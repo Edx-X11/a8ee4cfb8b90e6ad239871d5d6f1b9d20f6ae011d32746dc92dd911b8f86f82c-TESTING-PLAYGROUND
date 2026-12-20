@@ -1,0 +1,24 @@
+# Version History
+
+| Version | Headline |
+|---|---|
+| 0.1.20 | Highland Compendium, world types, mod manager, multiplayer menu, player list, whitelist, IRC bridge |
+| 0.1.19 | Sky Citadels and guardians, glider, Wind Skiff, thunderstorms, lightning rods, seasons |
+| 0.1.18 | world height 4352 (deep strata), RGB light, six biomes, `.rbiregionxlav`, GitHub releases for five platforms |
+| 0.1.17 | particle engine, infinite item ids, title panorama |
+| 0.1.16 | the piano soundtrack and music director |
+| 0.1.15 | abandoned Highland villages |
+| 0.1.14 | spline terrain, five biomes, Dwarven Cities, geodes |
+| 0.1.13 | Highland architecture, display blocks, storage |
+| 0.1.12 | fancy water, bloom, composed music, gamepads, accessibility |
+| 0.1.11 | installers and signed updates |
+| 0.1.10 | per-OS data folders, HiDPI, every OS and CPU |
+| 0.1.9 | the Misty Veil, two bosses, alchemy |
+| 0.1.8 | signed profiles, the chat mesh, co-op, the launcher |
+| 0.1.7 | dungeons, mineshafts, rails, machines |
+| 0.1.6 | block states, Marshdust, creative, ten hostile creatures |
+| 0.1.5 | survival systems in four phases |
+| 0.1.4 | RBIScript, biomes, structures, loot |
+| 0.1.1-0.1.3 | water, tall world and oceans, options, day cycle |
+
+Full details: CHANGELOG.md in the repository.

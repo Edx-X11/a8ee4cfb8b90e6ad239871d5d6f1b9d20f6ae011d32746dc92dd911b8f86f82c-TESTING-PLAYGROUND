@@ -1,0 +1,23 @@
+# Marshintine technical documentation
+
+![Highland meadows](../screenshots/highland-meadows.jpg)
+
+Marshintine is a voxel sandbox set in a stylised Scottish Highlands, written in **Java 21** on **LWJGL 3.3.6**
+(OpenGL, GLFW). This wiki describes how the game is built. For players, start with the
+[README](../../README.md) and the install guides in [docs/](../../docs/README.md).
+
+| Page | Covers |
+|---|---|
+| [Architecture](Architecture.md) | packages, the main loop, threads, where each system lives |
+| [World and Generation](World-and-Generation.md) | world height, sections, generation versions, biomes, deep strata, citadels, presets |
+| [Rendering and Lighting](Rendering-and-Lighting.md) | chunk meshing, the terrain shader, RGB block light, sky, clouds, particles |
+| [Data and Scripting](Data-and-Scripting.md) | RBIScript data files, events and the `game.*` API |
+| [Saves and Formats](Saves-and-Formats.md) | region files, world.dat and player files, the Compendium |
+| [Multiplayer and Networking](Multiplayer-and-Networking.md) | co-op protocol, identities, the chat mesh, LAN discovery, the dedicated server |
+| [Modding](Modding.md) | `.rbicrate` packs and the mod manager |
+| [Building, Testing and Releasing](Building-Testing-and-Releasing.md) | Gradle, test suites, CI workflows, packaging for five platforms |
+| [Screenshots](Screenshots.md) | the world as of v0.1.20 |
+| [Version History](Version-History.md) | a short history from v0.1.0 to v0.1.20 |
+
+**Current version:** Alpha v0.1.20 (the last Alpha). Ids and save formats are append-only: see
+[IDS.md](../../IDS.md).
