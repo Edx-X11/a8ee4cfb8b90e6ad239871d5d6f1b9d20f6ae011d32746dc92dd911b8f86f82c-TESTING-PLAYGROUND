@@ -73,7 +73,7 @@ public class LauncherOverhaulTest {
 
         List<String> cmd = GameStarter.commandLine(g, List.of("--user", "Ailsa"), Os.WINDOWS, Paths.get("C:/jdk-25"));
         String joined = String.join(" ", cmd);
-        check(cmd.get(0).endsWith("java.exe") && !joined.contains("gradle") && cmd.contains(GameStarter.MAIN) && cmd.get(cmd.indexOf("-cp") + 1).contains(";")
+        check(cmd.get(0).endsWith("java.exe") && cmd.stream().noneMatch(s2 -> s2.endsWith("gradlew") || s2.endsWith("gradlew.bat") || s2.equals("gradle")) && cmd.contains(GameStarter.MAIN) && cmd.get(cmd.indexOf("-cp") + 1).contains(";")
                 && cmd.get(cmd.size() - 1).equals("Ailsa"), "PLAY runs java directly with a ;-separated class path on Windows (no gradlew, no 'major version 69')");
         List<String> macCmd = GameStarter.commandLine(g, List.of(), Os.MACOS, Paths.get("/jdk"));
         check(macCmd.contains("-XstartOnFirstThread") && macCmd.contains("--enable-native-access=ALL-UNNAMED") && macCmd.get(macCmd.indexOf("-cp") + 1).contains(":"), "macOS gets -XstartOnFirstThread and native access for LWJGL on Java 22+");
