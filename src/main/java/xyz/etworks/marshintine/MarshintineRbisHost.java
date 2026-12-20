@@ -399,7 +399,9 @@ public final class MarshintineRbisHost {
                 int eq = line.indexOf('=');
                 if (line.startsWith("#") || eq < 0) continue;
                 String k = line.substring(0, eq), v = line.substring(eq + 1);
-                if (k.startsWith("quest.")) QUEST_PROGRESS.put(k.substring(6), Integer.parseInt(v));
+                if (k.startsWith("quest.")) {   // v0.1.22 audit: one bad number no longer throws away the rest of the saved state
+                    try { QUEST_PROGRESS.put(k.substring(6), Integer.parseInt(v.trim())); } catch (NumberFormatException bad) { RbiContentLoader.log("RBIS", "skipped quest line: " + line); }
+                }
                 else if (k.startsWith("done.")) QUEST_DONE.add(k.substring(5));
                 else if (k.startsWith("store.")) STORE.put(k.substring(6), parseValue(v));
             }
@@ -521,7 +523,11 @@ public final class MarshintineRbisHost {
         g.fn("biome_at", ca -> { World w = world; return w == null ? "none" : w.biomeAt((int) ca.integer(0), (int) ca.integer(1)); });
         g.fn("sound", ca -> { World w = world; if (w != null) w.sound(ca.str(0)); return null; });
         g.fn("random", ca -> Math.random());
-        g.fn("random_int", ca -> { long lo = ca.integer(0), hi = ca.integer(1); return lo + (long) Math.floor(Math.random() * (hi - lo + 1)); });
+        g.fn("random_int", ca -> {   // v0.1.22 audit: bounds either way round; no overflow on huge ranges
+            long a = ca.integer(0), b = ca.integer(1), lo = Math.min(a, b), hi = Math.max(a, b);
+            if (lo == hi) return lo;
+            return hi == Long.MAX_VALUE ? java.util.concurrent.ThreadLocalRandom.current().nextLong(lo, hi) : java.util.concurrent.ThreadLocalRandom.current().nextLong(lo, hi + 1);
+        });
         g.fn("mob_set", ca -> MarshintineMobTuning.set(ca.str(0), ca.str(1), ca.number(2)));
         g.fn("emit", ca -> (long) fire(ca.str(0), ca.size() > 1 ? asMap(ca.get(1)) : Map.of()));
         // v0.1.8: game.irc.send(channel, text) posts to the chat mesh (only when the player has chat switched on)

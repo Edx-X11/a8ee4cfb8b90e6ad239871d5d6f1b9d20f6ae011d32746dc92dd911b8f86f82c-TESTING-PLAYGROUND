@@ -19,7 +19,7 @@ public final class MarshintineItemRegistry {
 
     public static final int MAX_ID = 255;
     /** Highest item id above 255 (v0.1.6 items that are never blocks; 255 = none yet). Ids 245..255 stay free for blocks. */
-    public static final int LAST_EXTRA = 389;   // v0.1.21: 383..389 corundum tools and two broadswords
+    public static final int LAST_EXTRA = 396;   // v0.1.21: 383..389 corundum tools and two broadswords; v0.1.22: 390..396 Old Keeps and the Hollow
     static final int LAST_EXTRA_V119 = 382;   // v0.1.13: 324..348 architecture, display and storage; v0.1.14: 349..364; v0.1.16: 365..370 discs; v0.1.18: 371..376; v0.1.19: 377..382
     /** Highest registered id of all. */
     public static int lastId() { return LAST_EXTRA > 255 ? LAST_EXTRA : MAX_ID; }
@@ -576,6 +576,14 @@ public final class MarshintineItemRegistry {
         add(item(387, "corundum_sword", "CORUNDUM SWORD", Category.WEAPONS, "Upgrade: a Rose Crystal Sword, 2 Corundum and a Cobalt Ingot", "COMBAT").dur(1800).tool("SWORD", 5, 1.5f, 8f));
         add(item(388, "rose_gold_broadsword", "ROSE GOLD BROADSWORD", Category.WEAPONS, "Craft: 2 Rose Gold Ingots over Ingot-Stick-Ingot. Quick to swing, quick to wear", "COMBAT").dur(70).tool("SWORD", 3, 1.5f, 6f));
         add(item(389, "rose_crystal_broadsword", "ROSE CRYSTAL BROADSWORD", Category.WEAPONS, "Craft: 2 Rose Crystal over Crystal-Stick-Crystal", "COMBAT").dur(620).tool("SWORD", 4, 1.5f, 8f));
+        // v0.1.22 (append-only): Old Keeps, the Void Gate and the Hollow (MarshintineOldKeeps)
+        add(item(390, "void_eye", "VOID EYE", Category.MISCELLANEOUS, "Craft: a Wisp Mote, Marshdust and a Highland Amethyst. Set one in every frame of an Old Keep's Void Gate to open it", "MATERIALS").stack(16));
+        add(item(391, "wayfinder", "WAYFINDER", Category.TOOLS, "Craft: a Void Eye ringed by 4 Cobalt Ingots. Hold it to see how far, which way and how deep the nearest Old Keep lies", "TOOLS").stack(1));
+        add(item(392, "keep_brick", "KEEP BRICK", Category.BUILDING_MATERIALS, "The old grey stone of the buried keeps. Craft: 2 Cobblestone and 2 Mossy Cobblestone (makes 4)", "BUILDING").place(MarshintineStates114.STONE_HOST).placeMeta(MarshintineOldKeeps.S_KEEP_BRICK));
+        add(item(393, "void_gate_frame", "VOID GATE FRAME", Category.DECORATION, "The frame stones of a Void Gate. Twelve round a 3 x 3 pit, each with a Void Eye, open a gate. Takes a Corundum Pickaxe to lift", "DECORATION").place(MarshintineStates114.STONE_HOST).placeMeta(MarshintineOldKeeps.S_GATE_FRAME));
+        add(item(394, "hollowstone", "HOLLOWSTONE", Category.BUILDING_MATERIALS, "The dark, speckled stone of the Hollow", "BUILDING").place(MarshintineStates114.STONE_HOST).placeMeta(MarshintineOldKeeps.S_HOLLOWSTONE));
+        add(item(395, "hollow_shard", "HOLLOW SHARD", Category.MISCELLANEOUS, "Dropped by the Hollow Warden. Four and a stick make a Hollow Blade", "MATERIALS").stack(16));
+        add(item(396, "hollow_blade", "HOLLOW BLADE", Category.WEAPONS, "Craft: 2 Hollow Shards over Shard-Stick-Shard. The strongest blade in the Old Valley", "COMBAT").dur(2400).tool("SWORD", 6, 1.5f, 10f));
         add(item(382, "wisp_mote", "WISP MOTE", Category.MISCELLANEOUS, "A mote of light shed by a Sky Wisp", "MATERIALS").stack(64));
         add(item(348, "veil_coffer", "VEIL COFFER", Category.DECORATION, "Craft: 8 Smooth Stone round a Skeer Shard. Every Veil Coffer opens the same store: your own 27 slots, wherever you are", "DECORATION").place(MarshintineDecor.SHAPE_HOST).placeMeta(MarshintineDecor.SHAPE_COFFER));
 

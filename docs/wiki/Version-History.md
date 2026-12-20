@@ -2,6 +2,8 @@
 
 | Version | Headline |
 |---|---|
+| 0.1.22 | Old Keeps, the Void Gate, the Hollow and its Warden, Wayfinder |
+| 0.1.21 | full tool ladder with harvest tiers, dynamic and flickering light |
 | 0.1.20 | Highland Compendium, world types, mod manager, multiplayer menu, player list, whitelist, IRC bridge |
 | 0.1.19 | Sky Citadels and guardians, glider, Wind Skiff, thunderstorms, lightning rods, seasons |
 | 0.1.18 | world height 4352 (deep strata), RGB light, six biomes, `.rbiregionxlav`, GitHub releases for five platforms |

@@ -13,7 +13,7 @@ import static org.lwjgl.opengl.GL11.*;
  * Developer tool: takes a scripted set of screenshots for the docs and the wiki, then quits. Off unless the game is
  * started with {@code -Dmarshintine.showcase=<script file>}; it never runs for players.
  *
- * <p>Script lines (# starts a comment): {@code seed <n>}, {@code out <folder>}, {@code settle <seconds>}, then one
+ * <p>Script lines (# starts a comment): {@code seed <n>}, {@code out <folder>}, {@code settle <seconds>}, {@code dimension <n>}, then one
  * shot per line (and optionally {@code distance <chunks>}): {@code shot <name> <x> <z> <height above ground> <yaw> <pitch> <time 0..1> <clear|rain|snow> [hud]}.
  * A shot may give {@code y=<n>} instead of a height to place the camera at an absolute Y.
  */
@@ -24,7 +24,7 @@ public final class MarshintineShowcase {
 
     record Shot(String name, double x, double z, String height, float yaw, float pitch, float time, String weather, boolean hud) { }
     static final List<Shot> SHOTS = new ArrayList<>();
-    static long seed = 1L; static Path out = Paths.get("showcase"); static double settle = 20;
+    static long seed = 1L; static int dimension; static Path out = Paths.get("showcase"); static double settle = 20;
     static int index = -1, frames; static double shotStart; static boolean started;
 
     static void load() {
@@ -37,6 +37,7 @@ public final class MarshintineShowcase {
                     case "seed" -> seed = Long.parseLong(p[1]);
                     case "out" -> out = Paths.get(p[1]);
                     case "settle" -> settle = Double.parseDouble(p[1]);
+                    case "dimension" -> dimension = Integer.parseInt(p[1]);   // v0.1.22: 1 the Misty Veil, 2 the Hollow
                     case "distance" -> SodiumRendererOpt.renderDistance = Integer.parseInt(p[1]);
                     case "shot" -> SHOTS.add(new Shot(p[1], Double.parseDouble(p[2]), Double.parseDouble(p[3]), p[4], Float.parseFloat(p[5]), Float.parseFloat(p[6]),
                             Float.parseFloat(p[7]), p[8], p.length > 9 && p[9].equals("hud")));
@@ -54,6 +55,7 @@ public final class MarshintineShowcase {
             g.activeRealmName = "showcase_" + seed; g.activeRealmSeed = seed;
             g.worldLifecycle.initRealm(g.worldLifecycle.projectFor(seed));
             g.menu.screen = BetaMenuSystem.Screen.IN_GAME;
+            if (dimension != 0) g.veil.switchDimension(dimension);
             g.creative = true; g.flying = true;
             next(g, window);
         }

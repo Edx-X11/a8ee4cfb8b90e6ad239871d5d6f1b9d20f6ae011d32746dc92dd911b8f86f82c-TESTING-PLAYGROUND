@@ -18,10 +18,15 @@ final class MarshintineVeilGlue {
     float inPortal, travelCooldown, time;
     final List<float[]> splashes = new ArrayList<>();   // {x, y, z, life, r, g, b}
     String bossBar; float bossFrac;
+    // v0.1.22: open Void Gates near the player {x, frameY, z}, where a Hollow trip returns to, timers
+    final List<int[]> gates = new ArrayList<>();
+    int[] hollowReturn;
+    float gateScan, inGate, wardenTimer;
+    boolean keepFound;
 
     MarshintineVeilGlue(MarshintineGameApp app) { this.app = app; }
 
-    void reset() { dimension = MarshintineMistyVeil.OVERWORLD; portals.clear(); defeated = 0; alchemy.cauldrons.clear(); alchemy.active.clear(); alchemy.thrown.clear(); MarshintineBosses.BOULDERS.clear(); MarshintineBosses.EVENTS.clear(); }
+    void reset() { dimension = MarshintineMistyVeil.OVERWORLD; portals.clear(); gates.clear(); hollowReturn = null; inGate = 0; keepFound = false; defeated = 0; alchemy.cauldrons.clear(); alchemy.active.clear(); alchemy.thrown.clear(); MarshintineBosses.BOULDERS.clear(); MarshintineBosses.EVENTS.clear(); }
 
     final MarshintineMistyVeil.Blocks blocks = new MarshintineMistyVeil.Blocks() {
         public int id(int x, int y, int z) { return y < InfiniteChunkWorld.MIN_Y || y >= InfiniteChunkWorld.MAX_Y ? 0 : app.chunkWorld.getBlockIfLoaded(x, y, z) & 0xFF; }
@@ -41,6 +46,22 @@ final class MarshintineVeilGlue {
         int held = app.menu.invIds[app.selectedSlot] & 0xFFFF;
         int[] t = app.targetBlock;
         int tid = t == null ? 0 : blocks.id(t[0], t[1], t[2]);
+        if (t != null && (held == MarshintineOldKeeps.VOID_EYE || held == 0) && MarshintineOldKeeps.isFrame(tid, blocks.meta(t[0], t[1], t[2]))) {   // v0.1.22 Void Gate
+            boolean eyed = MarshintineOldKeeps.isEyed(tid, blocks.meta(t[0], t[1], t[2]));
+            if (!eyed && held == 0) return false;
+            if (!eyed) {
+                app.chunkWorld.setMeta(t[0], t[1], t[2], MarshintineOldKeeps.S_GATE_FRAME_EYE);
+                app.consumeHeld();
+                SoundEngine.playMachine("twinkle", 0);
+            }
+            int[] g = MarshintineOldKeeps.gateOf(blocks, t[0], t[1], t[2]);
+            if (g != null) {
+                boolean fresh = addGate(g);
+                app.chat.addMessage(fresh ? "THE VOID GATE OPENS: THE PIT FILLS WITH A STARLESS DARK" : "THE VOID GATE STANDS OPEN");
+                if (fresh) SoundEngine.playMachine("blast", 4);
+            } else app.chat.addMessage(eyed ? "THE EYE IS SET. EVERY FRAME ROUND THE PIT NEEDS ONE" : "THE VOID EYE SETTLES INTO THE FRAME");
+            return true;
+        }
         if (held == 273 && tid == MarshintineNewBlocks.STANDING_STONE && app.chunkWorld.getMeta(t[0], t[1], t[2]) <= MarshintineBlockStates.STONE_RUNESTONE) {
             MarshintineMistyVeil.Portal p = MarshintineMistyVeil.findFrame(blocks, dimension, t[0], t[1], t[2]);
             if (p == null) { app.chat.addMessage("THE STONES STAY SILENT: A 4 X 5 RING WITH AT LEAST TWO RUNESTONES IS NEEDED"); return true; }
@@ -119,11 +140,28 @@ final class MarshintineVeilGlue {
                 else travel(here);
             }
         } else inPortal = 0;
+        // v0.1.22: Void Gates and the Hollow
+        gateScan -= dt;
+        if (gateScan <= 0f) { gateScan = 0.5f; scanGates(); }
+        int[] gateHere = null;
+        for (int[] g : gates) if (MarshintineOldKeeps.inGate(g[0], g[1], g[2], app.px, app.py, app.pz)) gateHere = g;
+        if (gateHere != null && travelCooldown <= 0) {
+            inGate += dt;
+            if (inGate > 1.5f) {
+                if (app.social.coop != null && (app.social.coop.hosting() || app.social.coop.connected())) { app.chat.addMessage("THE VOID GATE WON'T TAKE YOU WHILE YOU ARE IN CO-OP (LEAVE OR STOP HOSTING FIRST)"); inGate = -3f; }
+                else if (dimension == MarshintineMistyVeil.OVERWORLD) enterHollow(gateHere);
+                else if (dimension == MarshintineOldKeeps.HOLLOW) leaveHollow();
+            }
+        } else inGate = 0;
+        if (dimension == MarshintineOldKeeps.HOLLOW) hollowTick(dt);
         // bosses
         if (dimension == MarshintineMistyVeil.VEIL) wakeBosses();
         bossBar = null;
         for (MarshintineGameApp.MobEntity m : app.mobs) if (MarshintineBosses.isBoss(m.kind) && Math.hypot(m.x - app.px, m.z - app.pz) < 64) {
             bossBar = MarshintineBosses.title(m.kind); bossFrac = (m.hp < 0 ? 1f : m.hp / (float) MarshintineMobTuning.maxHp(m.kind));
+        }
+        for (MarshintineGameApp.MobEntity m : app.mobs) if (m.kind == MarshintineOldKeeps.WARDEN && Math.hypot(m.x - app.px, m.z - app.pz) < 64) {
+            bossBar = "THE HOLLOW WARDEN"; bossFrac = (m.hp < 0 ? 1f : m.hp / (float) MarshintineMobTuning.maxHp(m.kind));
         }
         for (double[] e : MarshintineBosses.EVENTS) bossEvent(e);
         MarshintineBosses.EVENTS.clear();
@@ -168,6 +206,92 @@ final class MarshintineVeilGlue {
         fireworkSalute();
     }
 
+    /** v0.1.22: the Hollow Warden dies. */
+    void wardenDefeated() {
+        defeated |= MarshintineOldKeeps.WARDEN_BIT;
+        app.chat.addMessage("THE HOLLOW WARDEN IS UNMADE! THE GATE HOME STILL STANDS OPEN");
+        fireworkSalute();
+    }
+
+    // ------------------------------------------------------------------------------------------
+    // v0.1.22: Void Gates and the Hollow
+    // ------------------------------------------------------------------------------------------
+
+    boolean addGate(int[] g) {
+        for (int[] q : gates) if (q[0] == g[0] && q[1] == g[1] && q[2] == g[2]) return false;
+        gates.add(g.clone());
+        return true;
+    }
+
+    /** Drops gates whose ring has broken, finds the nearest keep's gate (and the Hollow's own), notes a keep found. */
+    void scanGates() {
+        gates.removeIf(g -> !MarshintineOldKeeps.gateOpen(blocks, g[0], g[1], g[2]));
+        if (dimension == MarshintineMistyVeil.OVERWORLD && app.chunkWorld != null) {
+            MarshintineOldKeeps.Keep k = MarshintineOldKeeps.nearest(app.chunkWorld.seed(), app.px, app.pz);
+            if (k != null && Math.hypot(k.x() - app.px, k.z() - app.pz) < 64) {
+                if (MarshintineOldKeeps.gateOpen(blocks, k.x(), k.gateY(), k.z())) addGate(new int[]{k.x(), k.gateY(), k.z()});
+                if (!keepFound && k.inside(app.px, app.py, app.pz) && MarshintineOldKeeps.isFrame(blocks.id(k.x(), k.gateY(), k.z() - 2), blocks.meta(k.x(), k.gateY(), k.z() - 2))) {
+                    keepFound = true;
+                    app.chat.addMessage("YOU HAVE FOUND AN OLD KEEP");
+                    MarshintineScripting.fire("keep_found", new java.util.LinkedHashMap<>(Map.of("x", (double) k.x(), "y", (double) k.y(), "z", (double) k.z())));
+                }
+            }
+        }
+        if (dimension == MarshintineOldKeeps.HOLLOW) {
+            int[] h = MarshintineOldKeeps.HOLLOW_GATE;
+            if (MarshintineOldKeeps.gateOpen(blocks, h[0], h[1], h[2])) addGate(h);
+        }
+    }
+
+    void enterHollow(int[] from) {
+        app.worldLifecycle.saveActiveRealm();
+        MarshintineSaveManager.flush();
+        hollowReturn = from.clone();
+        switchDimension(MarshintineOldKeeps.HOLLOW);
+        app.chunkWorld.getOrCreateChunk(0, 0);
+        double[] a = MarshintineOldKeeps.HOLLOW_ARRIVAL;
+        app.px = a[0]; app.py = a[1] + 0.05; app.pz = a[2];
+        app.vx = app.vy = app.vz = 0;
+        travelCooldown = 4f; inGate = 0; wardenTimer = 0;
+        app.chat.addMessage("YOU FALL THROUGH THE VOID GATE INTO THE HOLLOW");
+        MarshintineScripting.fire("hollow_entered", new java.util.LinkedHashMap<>());
+    }
+
+    void leaveHollow() {
+        app.worldLifecycle.saveActiveRealm();
+        MarshintineSaveManager.flush();
+        switchDimension(MarshintineMistyVeil.OVERWORLD);
+        int[] r = hollowReturn;
+        if (r != null) {
+            app.chunkWorld.getOrCreateChunk(Math.floorDiv(r[0], 16), Math.floorDiv(r[2] + 3, 16));
+            app.px = r[0] + 0.5; app.py = r[1] + 0.05; app.pz = r[2] + 3.5;   // beside the ring, on the gate hall floor
+        } else {
+            app.px = 0.5; app.pz = 0.5; app.py = app.chunkWorld.findSurfaceY(0, 0) + 1.05;
+        }
+        app.vx = app.vy = app.vz = 0;
+        travelCooldown = 4f; inGate = 0;
+        app.chat.addMessage("YOU CLIMB OUT OF THE PIT INTO THE OLD KEEP");
+    }
+
+    void hollowTick(float dt) {
+        double[] a = MarshintineOldKeeps.HOLLOW_ARRIVAL;
+        if (app.py < MarshintineOldKeeps.HOLLOW_TOP - 80) {   // fallen into the void: dragged back, at a price
+            app.hurtPlayerBy(6f, "void", app.px, app.pz);
+            app.px = a[0]; app.py = a[1] + 0.05; app.pz = a[2]; app.vx = app.vy = app.vz = 0;
+            app.chat.addMessage("THE HOLLOW DRAGS YOU BACK FROM THE DARK");
+        }
+        if ((defeated & MarshintineOldKeeps.WARDEN_BIT) == 0 && !present(MarshintineOldKeeps.WARDEN) && Math.hypot(app.px, app.pz) < MarshintineOldKeeps.ISLAND_R) {
+            wardenTimer += dt;
+            if (wardenTimer > 3f) {
+                double[] s = MarshintineOldKeeps.WARDEN_SPAWN;
+                app.mobs.add(MarshintineHostiles.create(MarshintineOldKeeps.WARDEN, s[0], s[1], s[2], app.worldRng));
+                app.chat.addMessage("THE HOLLOW WARDEN RISES OUT OF THE DARK!");
+                SoundEngine.playMachine("blast", 8);
+                wardenTimer = 0;
+            }
+        } else wardenTimer = 0;
+    }
+
     void fireworkSalute() { for (int i = 0; i < 3; i++) app.machines.fireworks.launch(0x400 | 0x100 | (1 << i) | 64, app.px + i * 2 - 2, app.py + 1, app.pz, 0, 0, 0); }
 
     // ------------------------------------------------------------------------------------------
@@ -206,7 +330,8 @@ final class MarshintineVeilGlue {
         app.chunkWorld.chunks.clear();
         dimension = to;
         app.chunkWorld.dimension = to;
-        MarshintineRegionStorage.dimension = to == MarshintineMistyVeil.VEIL ? MarshintineMistyVeil.DIR : null;
+        MarshintineRegionStorage.dimension = to == MarshintineMistyVeil.VEIL ? MarshintineMistyVeil.DIR : to == MarshintineOldKeeps.HOLLOW ? MarshintineOldKeeps.DIR : null;
+        gates.clear(); inGate = 0;   // v0.1.22
         app.mobs.removeIf(m -> !m.tamed);
         app.drops.clear();
         app.machines.carts.clear();
@@ -229,6 +354,18 @@ final class MarshintineVeilGlue {
                 glColor4f(0.82f + 0.1f * layer, 0.78f, 0.95f, a);
                 if (p.alongX) { float z = p.z + 0.5f + off; glVertex3f(p.x, p.y, z); glVertex3f(p.x + 2, p.y, z); glVertex3f(p.x + 2, p.y + 3, z); glVertex3f(p.x, p.y + 3, z); }
                 else { float x = p.x + 0.5f + off; glVertex3f(x, p.y, p.z); glVertex3f(x, p.y, p.z + 2); glVertex3f(x, p.y + 3, p.z + 2); glVertex3f(x, p.y + 3, p.z); }
+            }
+        }
+        for (int[] g : gates) {   // v0.1.22: an open Void Gate's pit, a starless dark with a few drifting motes
+            if (Math.hypot(g[0] - app.px, g[2] - app.pz) > 96) continue;
+            float y = g[1] + 0.75f;
+            glColor4f(0.03f, 0.02f, 0.07f, 0.94f);
+            glVertex3f(g[0] - 1, y, g[2] - 1); glVertex3f(g[0] - 1, y, g[2] + 2); glVertex3f(g[0] + 2, y, g[2] + 2); glVertex3f(g[0] + 2, y, g[2] - 1);
+            for (int i = 0; i < 9; i++) {
+                float fx = g[0] - 0.8f + ((i * 37) % 26) / 10f, fz = g[2] - 0.8f + ((i * 53) % 26) / 10f, s = 0.04f;
+                float a = 0.4f + 0.4f * (float) Math.sin(time * 1.7 + i * 1.3);
+                glColor4f(0.72f, 0.62f, 1f, a);
+                glVertex3f(fx - s, y + 0.01f, fz - s); glVertex3f(fx - s, y + 0.01f, fz + s); glVertex3f(fx + s, y + 0.01f, fz + s); glVertex3f(fx + s, y + 0.01f, fz - s);
             }
         }
         for (Map.Entry<Long, MarshintineAlchemy.Brew> e : alchemy.cauldrons.entrySet()) {
@@ -260,6 +397,11 @@ final class MarshintineVeilGlue {
             glColor3f(0.62f, 0.25f, 0.55f); BetaMenuSystem.fillRect(x0, y0, (int) (bw * Math.max(0, bossFrac)), 8);
             m.drawText(w / 2 - bossBar.length() * 4, y0 - 14, bossBar, 1.35f, 0.98f, 0.92f, 0.98f);
         }
+        if ((app.menu.invIds[app.selectedSlot] & 0xFFFF) == MarshintineOldKeeps.WAYFINDER && app.chunkWorld != null) {   // v0.1.22
+            String s = dimension == MarshintineMistyVeil.OVERWORLD ? MarshintineOldKeeps.wayfinderText(app.chunkWorld.seed(), app.px, app.py, app.pz) : "THE WAYFINDER SPINS IDLY: NO KEEP LIES IN THIS PLACE";
+            m.drawText(w / 2 - s.length() * 4, bossBar != null ? 48 : 30, s, 1.2f, 0.82f, 0.74f, 1f);
+        }
+        if (inGate > 0.2f) { glDisable(GL_TEXTURE_2D); glEnable(GL_BLEND); glColor4f(0.05f, 0.02f, 0.1f, Math.min(0.9f, inGate / 1.6f)); BetaMenuSystem.fillRect(0, 0, w, h); glDisable(GL_BLEND); glEnable(GL_TEXTURE_2D); }
         int y = h - 120;
         for (Map.Entry<Integer, Float> e : alchemy.active.entrySet()) {
             float[] c = MarshintineAlchemy.COLOUR[e.getKey()];

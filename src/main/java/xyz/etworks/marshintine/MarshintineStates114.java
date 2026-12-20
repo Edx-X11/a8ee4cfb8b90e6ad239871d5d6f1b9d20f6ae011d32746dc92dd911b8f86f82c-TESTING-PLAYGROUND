@@ -68,6 +68,10 @@ public final class MarshintineStates114 {
                 case S_WAYSTONE_LIFT -> MarshintineAtlasExt3.tile(dir <= 1 ? MarshintineAtlasExt3.T_LIFT_TOP : MarshintineAtlasExt3.T_LIFT_SIDE);
                 case MarshintineStratosphere.S_LIGHTNING_ROD -> MarshintineAtlasExt3.tile(dir <= 1 ? MarshintineAtlasExt3.T_ROD_TOP : MarshintineAtlasExt3.T_ROD_SIDE);   // v0.1.19
                 case MarshintineStratosphere.S_CITADEL_BRICK -> MarshintineAtlasExt3.tile(MarshintineAtlasExt3.T_CITADEL);
+                case MarshintineOldKeeps.S_KEEP_BRICK -> MarshintineAtlasExt.tile(MarshintineOldKeeps.T_KEEP_BRICK);   // v0.1.22
+                case MarshintineOldKeeps.S_GATE_FRAME -> MarshintineAtlasExt.tile(dir <= 1 ? MarshintineOldKeeps.T_GATE_TOP : MarshintineOldKeeps.T_GATE_SIDE);
+                case MarshintineOldKeeps.S_GATE_FRAME_EYE -> MarshintineAtlasExt.tile(dir <= 1 ? MarshintineOldKeeps.T_GATE_TOP_EYE : MarshintineOldKeeps.T_GATE_SIDE);
+                case MarshintineOldKeeps.S_HOLLOWSTONE -> MarshintineAtlasExt.tile(MarshintineOldKeeps.T_HOLLOW);
                 default -> null;
             };
         }
@@ -117,6 +121,8 @@ public final class MarshintineStates114 {
             case S_OBSIDIAN -> MarshintineVerticality.OBSIDIAN; case S_ASH -> MarshintineVerticality.HIGHLAND_ASH;   // v0.1.18
             case S_WAYSTONE_LIFT -> MarshintineVerticality.WAYSTONE_LIFT;
             case MarshintineStratosphere.S_LIGHTNING_ROD -> MarshintineStratosphere.LIGHTNING_ROD; case MarshintineStratosphere.S_CITADEL_BRICK -> MarshintineStratosphere.CITADEL_BRICK;   // v0.1.19
+            case MarshintineOldKeeps.S_KEEP_BRICK -> MarshintineOldKeeps.KEEP_BRICK; case MarshintineOldKeeps.S_HOLLOWSTONE -> MarshintineOldKeeps.HOLLOWSTONE;   // v0.1.22
+            case MarshintineOldKeeps.S_GATE_FRAME, MarshintineOldKeeps.S_GATE_FRAME_EYE -> MarshintineOldKeeps.VOID_GATE_FRAME;
             case S_BUDDING_ROSE, S_BUDDING_CORUNDUM -> 0;   // budding crystal crumbles when mined; only its shards can be gathered
             default -> -1;
         };

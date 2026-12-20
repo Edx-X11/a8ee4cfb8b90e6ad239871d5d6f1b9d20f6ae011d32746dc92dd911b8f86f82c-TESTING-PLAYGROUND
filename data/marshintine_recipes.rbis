@@ -168,3 +168,28 @@ game.recipe("marshintine:rose_gold_broadsword", {
     inputs: [{ item: "marshintine:rose_gold_ingot", count: 4 }, { item: "marshintine:stick", count: 1 }],
     output: { item: "marshintine:rose_gold_broadsword", count: 1 },
 })
+
+// v0.1.22: Old Keeps and the Hollow (shaped in MarshintineOldKeeps.recipe)
+game.recipe("marshintine:void_eye", {
+    station: :crafting,
+    inputs: [{ item: "marshintine:wisp_mote", count: 1 }, { item: "marshintine:marshdust", count: 1 }, { item: "marshintine:highland_amethyst", count: 1 }],
+    output: { item: "marshintine:void_eye", count: 1 },
+})
+
+game.recipe("marshintine:wayfinder", {
+    station: :crafting,
+    inputs: [{ item: "marshintine:void_eye", count: 1 }, { item: "marshintine:cobalt_ingot", count: 4 }],
+    output: { item: "marshintine:wayfinder", count: 1 },
+})
+
+game.recipe("marshintine:keep_brick", {
+    station: :crafting,
+    inputs: [{ item: "marshintine:cobblestone", count: 2 }, { item: "marshintine:mossy_cobblestone", count: 2 }],
+    output: { item: "marshintine:keep_brick", count: 4 },
+})
+
+game.recipe("marshintine:hollow_blade", {
+    station: :crafting,
+    inputs: [{ item: "marshintine:hollow_shard", count: 4 }, { item: "marshintine:stick", count: 1 }],
+    output: { item: "marshintine:hollow_blade", count: 1 },
+})

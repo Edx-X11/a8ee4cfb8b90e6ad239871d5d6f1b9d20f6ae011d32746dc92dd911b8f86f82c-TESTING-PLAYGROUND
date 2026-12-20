@@ -1,5 +1,12 @@
 # Development status (newest first)
 
+## 2026-12-20 (night)
+- v0.1.22 DONE: Old Keeps (MarshintineOldKeeps, genVersion 120), Void Gate (12 frames, Void Eyes), the Hollow
+  (dimension 2, `dimensions/the_hollow`), the Hollow Warden (kind 25), Wayfinder, items 390..396, states 14..17.
+  Test V0122KeepsAndVoidGateTest. Full run passes (36 suites).
+- Audit (RBIScript host): saved script state lost on one bad quest line; random_int overflow. Both fixed.
+- Next: v0.1.23 ideas in DEVELOPMENT.md; still to audit in depth: UI screens, IRC mesh crypto paths.
+
 ## 2026-12-20 (afternoon)
 - v0.1.19 first part done (`MarshintineStratosphere`, test `V0119StratosphereAndWeatherTest`): thin air, cirrus
   model, Sky Citadels in worldgen (genVersion 119), Highland Glider (wired), thunderstorms + lightning flash +

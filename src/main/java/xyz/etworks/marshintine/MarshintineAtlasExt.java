@@ -36,6 +36,7 @@ public final class MarshintineAtlasExt {
         }
         MarshintineAtlasExt2.paintTerrain(out, w, cell);   // later versions' faces
         MarshintineAtlasExt3.paintTerrain(out, w, cell);   // v0.1.18
+        MarshintineOldKeeps.paintTerrain(out, w, cell);   // v0.1.22
         return out;
     }
 

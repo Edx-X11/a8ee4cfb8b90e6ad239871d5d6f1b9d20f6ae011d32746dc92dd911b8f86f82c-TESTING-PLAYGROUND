@@ -40,7 +40,7 @@ public class V0121ToolsAndLightTest {
                 "the ladder climbs in tier, speed and durability; rose gold is fastest but frailest");
         boolean icons = true;
         for (int i = MarshintineTools121.FIRST_ITEM; i <= MarshintineTools121.LAST_ITEM; i++) { int[] ic = MarshintineAtlasExt2.icon16(i); int painted = 0; if (ic != null) for (int c : ic) if ((c >>> 24) != 0) painted++; icons &= painted > 20; }
-        check(icons && MarshintineItemRegistry.LAST_EXTRA == 389, "the seven new items (383..389) have painted icons");
+        check(icons && MarshintineItemRegistry.LAST_EXTRA >= 389, "the seven new items (383..389) have painted icons");
     }
 
     static void harvest() {
@@ -96,6 +96,6 @@ public class V0121ToolsAndLightTest {
         check(SlashCommandSystem.giveId("corundum_pickaxe") == 383 && SlashCommandSystem.giveId("marshintine:rope_coil") == 371 && SlashCommandSystem.giveId("17") == 17 && SlashCommandSystem.giveId("nothing") == -1, "/give takes an item name as well as an id");
         String s = src("SlashCommandSystem.java");
         check(s.contains("THAT PLACE IS OUT OF THE WORLD") && s.contains("Math.min(64 * 36"), "/tp refuses NaN and far-off places; /give can't make negative or endless stacks");
-        check(MarshintineVersion.NUMBER.equals("0.1.21"), "version 0.1.21");
+        check(MarshintineVersion.NUMBER.compareTo("0.1.21") >= 0, "version 0.1.21 or later");
     }
 }

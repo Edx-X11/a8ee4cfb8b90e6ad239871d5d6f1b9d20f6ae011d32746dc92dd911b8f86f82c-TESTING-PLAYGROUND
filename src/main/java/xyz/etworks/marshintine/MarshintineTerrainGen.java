@@ -410,6 +410,11 @@ public final class MarshintineTerrainGen {
             c.set(lx, y, lz, id);
             if (meta != 0) c.setMeta(lx, y, lz, meta);
         });
+        if (MarshintineOldKeeps.on(s)) MarshintineOldKeeps.buildKeep(seed, c.cx, c.cz, (x, y, z, id, meta) -> {   // v0.1.22 Old Keeps
+            int lx = x - c.cx * 16, lz = z - c.cz * 16;
+            c.set(lx, y, lz, id);
+            c.setMeta(lx, y, lz, meta);
+        }, (p, table) -> MarshintineLootEngine.registerLootChest(p[0], p[1], p[2], MarshintineLootEngine.has(table) ? table : "marshintine:dungeon_chest"));
 
         anchorSeaPlants(c);
         c.trimEmptySections();

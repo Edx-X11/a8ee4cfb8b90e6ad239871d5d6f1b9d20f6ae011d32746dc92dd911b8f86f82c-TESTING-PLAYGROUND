@@ -32,7 +32,7 @@ public final class MarshintineHostiles {
 
     public static boolean isHostile(int kind) { return (kind >= FIRST && kind <= LAST) || isGuardian(kind); }
     /** v0.1.19: the Sky Citadel guardians (Storm Sentinel 23, Sky Wisp 24) behave as hostile creatures. */
-    public static boolean isGuardian(int kind) { return kind == MarshintineStratosphere.SENTINEL || kind == MarshintineStratosphere.WISP; }
+    public static boolean isGuardian(int kind) { return kind == MarshintineStratosphere.SENTINEL || kind == MarshintineStratosphere.WISP || kind == MarshintineOldKeeps.WARDEN; }   // v0.1.22: and the Hollow Warden
 
     /** Melee damage per hit (Bog Slime by size: big, medium, small). */
     public static int damage(MarshintineGameApp.MobEntity m) {
@@ -43,6 +43,7 @@ public final class MarshintineHostiles {
             case DROVI, DREEK, LOST_MINER -> 3;
             case BOG_SLIME -> m.collar == 0 ? 4 : m.collar == 1 ? 2 : 0;
             case CRAG_SPIDER, DRAGGS, MarshintineStratosphere.WISP -> 2;
+            case MarshintineOldKeeps.WARDEN -> 8;   // v0.1.22
             case MarshintineStratosphere.SENTINEL -> 6;   // v0.1.20 balance (7 two-shot players in iron with the storm's help)
             default -> 0;
         };
@@ -67,6 +68,7 @@ public final class MarshintineHostiles {
             case GAUNT_MINER -> "CRUSHED BY A GAUNT MINER";
             case MarshintineStratosphere.SENTINEL -> "STRUCK DOWN BY A STORM SENTINEL";
             case MarshintineStratosphere.WISP -> "STUNG BY A SKY WISP";
+            case MarshintineOldKeeps.WARDEN -> "UNMADE BY THE HOLLOW WARDEN";
             default -> "SLAIN IN THE HIGHLANDS";
         };
     }
@@ -123,6 +125,7 @@ public final class MarshintineHostiles {
                 if (now - oreTime < 3 && Math.hypot(oreX - m.x, oreZ - m.z) < 24) m.anger = Math.max(m.anger, 15f);
                 return m.anger > 0;
             }
+            case MarshintineOldKeeps.WARDEN -> { return dist < 40; }   // v0.1.22: it knows you are on its island
             default -> { return dist < 18 && Math.abs(py - m.y) < 10; }
         }
     }
@@ -181,9 +184,13 @@ public final class MarshintineHostiles {
         if (m.kind == MarshintineStratosphere.SENTINEL && dist < 12 && dist > 3 && m.attackCooldown <= 0f && raining) {   // v0.1.19 calls lightning in a storm
             m.attackCooldown = 4f; pendingStrikes.add(new int[]{(int) Math.floor(px), (int) Math.floor(pz)});
         }
-        if (close) attack(m, m.kind == GAUNT_MINER || m.kind == MarshintineStratosphere.SENTINEL ? 1.6f : 1.0f);
+        if (m.kind == MarshintineOldKeeps.WARDEN && hunt && dist > 5 && dist < 18 && m.timer <= 0f && m.onGround) {   // v0.1.22: a long, low leap at the player
+            m.timer = 6f; double l = Math.max(0.01, dist); m.vx += dx / l * 9; m.vz += dz / l * 9; m.vy = 6.5;
+        }
+        if (close) attack(m, m.kind == GAUNT_MINER || m.kind == MarshintineStratosphere.SENTINEL || m.kind == MarshintineOldKeeps.WARDEN ? 1.6f : 1.0f);
         return switch (m.kind) {
             case MarshintineStratosphere.SENTINEL -> 0.7;
+            case MarshintineOldKeeps.WARDEN -> 0.9;
             case PALESKEER -> 1.6;
             case CRAG_SPIDER -> 1.5;
             case GAUNT_MINER -> 0.85;
@@ -319,7 +326,7 @@ public final class MarshintineHostiles {
     static final int T_SKEER = 32, T_SKEER_EYE = 33, T_DROVI = 34, T_DROVI_RAGS = 35, T_DREEK = 36, T_KELP = 37, T_BONE = 38, T_BONE_DARK = 39,
             T_BLADE = 40, T_SLIME = 41, T_SLIME_CORE = 42, T_SPIDER = 43, T_SPIDER_EYE = 44, T_MOSS = 45, T_HEATHER = 46, T_CANVAS = 47,
             T_MINER_SKIN = 48, T_HELMET = 49, T_LANTERN = 50, T_CHALK = 51, T_MILKY_EYE = 52, T_GAUNT = 53, T_CRYSTAL = 54, T_HANDLE = 55,
-            T_RUST = 56, T_BOW = 57;
+            T_RUST = 56, T_BOW = 57, T_HOLLOW = 58, T_HOLLOW_EYE = 59;   // 58, 59: v0.1.22 the Hollow Warden
 
     /** One texel of the hostile tiles (ARGB). */
     static int texel(int t, int x, int y, double n) {
@@ -350,6 +357,8 @@ public final class MarshintineHostiles {
             case T_HANDLE -> argb(255, (int) (112 + n * 20), (int) (74 + n * 14), (int) (40 + n * 10));
             case T_RUST -> argb(255, (int) (140 + n * 30), (int) (80 + n * 20), (int) (50 + n * 10));
             case T_BOW -> argb(255, (int) (96 + n * 16), (int) (70 + n * 12), (int) (44 + n * 10));
+            case T_HOLLOW -> { boolean speck = n > 0.97; int v = (int) (26 + n * 16); yield speck ? argb(255, 156, 136, 200) : argb(255, v + 6, v, v + 16); }
+            case T_HOLLOW_EYE -> { double d = Math.hypot(x - 7.5, y - 7.5); yield d < 5 ? argb(255, (int) Math.max(150, 240 - d * 14), (int) Math.max(110, 220 - d * 20), 255) : argb(255, 30, 22, 44); }
             default -> argb(255, 255, 0, 255);
         };
     }
@@ -408,6 +417,13 @@ public final class MarshintineHostiles {
                 humanoid(swing * 0.5f, 2.2f, 0.26f, T_CHALK, T_GAUNT, T_GAUNT, T_SKEER_EYE, false, m.attackCooldown > 1f ? 120f : 25f, 2);
                 box(-0.34f, 1.55f, -0.2f, 0.34f, 1.85f, 0.2f, T_HELMET);    // shoulder plates
                 box(-0.06f, 2.5f, -0.06f, 0.06f, 2.85f, 0.06f, T_BLADE);    // crest rod
+                glPopMatrix();
+            }
+            case MarshintineOldKeeps.WARDEN -> {   // v0.1.22: a towering figure of hollowstone with a violet eye and a crown of shards
+                glPushMatrix(); glScalef(1.45f, 1.45f, 1.45f);
+                humanoid(swing * 0.45f, 2.3f, 0.3f, T_HOLLOW, T_HOLLOW, T_HOLLOW, T_HOLLOW_EYE, true, m.attackCooldown > 1f ? 130f : 20f, -1);
+                box(-0.36f, 1.6f, -0.22f, 0.36f, 1.9f, 0.22f, T_HOLLOW);
+                for (int i = -2; i <= 2; i++) box(i * 0.1f - 0.03f, 2.42f, -0.03f, i * 0.1f + 0.03f, 2.6f + (2 - Math.abs(i)) * 0.09f, 0.03f, T_HOLLOW_EYE);
                 glPopMatrix();
             }
             case MarshintineStratosphere.WISP -> {   // a glowing mote with a soft halo

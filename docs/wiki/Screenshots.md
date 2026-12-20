@@ -38,3 +38,10 @@ Taken with the showcase tool (software rendering, 1280 x 720) from v0.1.20 code.
 ### Evening, with the HUD
 ![Evening, with the HUD](../screenshots/sunset-hud.jpg)
 
+## Old Keeps and the Hollow (v0.1.22)
+
+![The gate hall of an Old Keep](../screenshots/keep-gate-hall.jpg)
+
+![A keep's fountain hall](../screenshots/keep-fountain.jpg)
+
+![The Hollow's island and its open gate](../screenshots/hollow-gate.jpg)

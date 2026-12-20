@@ -40,6 +40,9 @@ public final class MarshintineCompendium {
             new Adv("cobalt", Tab.DEPTHS, "Blue in the Rock", "Mine deep cobalt ore.", "break:deep_cobalt_ore"),
             new Adv("rose_crystal", Tab.DEPTHS, "Rose Light", "Mine a rose crystal.", "break:rose_crystal"),
             new Adv("obsidian", Tab.DEPTHS, "Glass of the Ashlands", "Carry obsidian.", "have:obsidian"),
+            new Adv("old_keep", Tab.DEPTHS, "The Old Keep", "Find a buried Old Keep.", "event:keep_found"),           // v0.1.22
+            new Adv("void_eye", Tab.DEPTHS, "An Eye for the Dark", "Carry a Void Eye.", "have:void_eye"),
+            new Adv("the_hollow", Tab.DEPTHS, "Beyond the Gate", "Step through a Void Gate into the Hollow.", "event:hollow_entered"),
             // Skies
             new Adv("above_clouds", Tab.SKIES, "Above the Clouds", "Climb above Y 260.", "above:260"),
             new Adv("thin_air", Tab.SKIES, "Thin Air", "Climb above Y 900.", "above:900"),
@@ -52,6 +55,7 @@ public final class MarshintineCompendium {
             new Adv("kiln", Tab.CRAFT, "Fired Up", "Carry a Rose Kiln.", "have:rose_kiln"),
             new Adv("skiff", Tab.CRAFT, "Before the Wind", "Carry a Wind Skiff.", "have:wind_skiff"),
             new Adv("marshdust", Tab.CRAFT, "Live Wire", "Carry Marshdust.", "have:marshdust"),
+            new Adv("corundum", Tab.CRAFT, "The Hardest Edge", "Carry a Corundum Pickaxe.", "have:corundum_pickaxe"),   // v0.1.22
             new Adv("builder", Tab.CRAFT, "Builder", "Place 500 blocks.", "places:500"),
             new Adv("cook", Tab.CRAFT, "Hearty Fare", "Eat something.", "event:food_eaten"),
             // Battle
@@ -60,7 +64,8 @@ public final class MarshintineCompendium {
             new Adv("gaunt", Tab.BATTLE, "Crystal Breaker", "Defeat a Gaunt Miner.", "kill:gaunt_miner"),
             new Adv("sentinel", Tab.BATTLE, "Storm Breaker", "Defeat a Storm Sentinel.", "kill:storm_sentinel"),
             new Adv("colossus", Tab.BATTLE, "Cairn Fallen", "Defeat the Cairn Colossus.", "kill:cairn_colossus"),
-            new Adv("leviathan", Tab.BATTLE, "Loch Stilled", "Defeat the Abyssal Loch Leviathan.", "kill:loch_leviathan"));
+            new Adv("leviathan", Tab.BATTLE, "Loch Stilled", "Defeat the Abyssal Loch Leviathan.", "kill:loch_leviathan"),
+            new Adv("warden", Tab.BATTLE, "Warden of Nothing", "Defeat the Hollow Warden.", "kill:hollow_warden"));   // v0.1.22
 
     static final Set<String> HOSTILE_NAMES = Set.of("paleskeer", "drovi", "dreek", "skeleton_swordsman", "bog_slime", "crag_spider", "draggs",
             "lost_miner", "pale_miner", "gaunt_miner", "storm_sentinel", "sky_wisp", "cairn_colossus", "loch_leviathan");

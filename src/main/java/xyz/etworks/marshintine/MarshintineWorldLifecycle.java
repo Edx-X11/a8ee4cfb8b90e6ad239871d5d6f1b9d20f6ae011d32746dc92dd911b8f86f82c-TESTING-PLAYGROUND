@@ -105,6 +105,7 @@ public final class MarshintineWorldLifecycle {
         app.machines.save(w);   // v0.1.7 minecarts
         w.dimension = app.veil.dimension; w.defeated = app.veil.defeated;   // v0.1.9
         for (MarshintineMistyVeil.Portal pt : app.veil.portals) w.portals.add(new int[]{pt.dim, pt.x, pt.y, pt.z, pt.alongX ? 1 : 0});
+        if (app.veil.hollowReturn != null) w.portals.add(new int[]{-2, app.veil.hollowReturn[0], app.veil.hollowReturn[1], app.veil.hollowReturn[2], 0});   // v0.1.22: the gate a Hollow trip returns to
         for (Map.Entry<String, int[]> e : app.menu.chestTags.entrySet()) w.chestTags.put(e.getKey(), e.getValue().clone());
         for (MarshintineGameApp.MobEntity m : app.mobs) if (m.tamed) w.wolves.add(new double[]{m.x, m.y, m.z, m.collar, m.sitting ? 1 : 0, m.hp < 0 ? MarshintineWildlife.WOLF_TAME_HP : m.hp});
         w.signs.putAll(app.signs.texts);
@@ -149,8 +150,12 @@ public final class MarshintineWorldLifecycle {
             for (double[] b : w.boats) app.currachs.boats.add(MarshintineCurrach.fromSaved(b[0], b[1], b[2], (float) b[3]));
             app.machines.load(w);
             app.veil.defeated = w.defeated; app.veil.portals.clear();
-            for (int[] pt : w.portals) app.veil.portals.add(new MarshintineMistyVeil.Portal(pt[0], pt[1], pt[2], pt[3], pt[4] != 0));
+            for (int[] pt : w.portals) {
+                if (pt[0] == -2) { app.veil.hollowReturn = new int[]{pt[1], pt[2], pt[3]}; continue; }   // v0.1.22
+                app.veil.portals.add(new MarshintineMistyVeil.Portal(pt[0], pt[1], pt[2], pt[3], pt[4] != 0));
+            }
             if (w.dimension == MarshintineMistyVeil.VEIL) app.veil.switchDimension(MarshintineMistyVeil.VEIL);
+            else if (w.dimension == MarshintineOldKeeps.HOLLOW) app.veil.switchDimension(MarshintineOldKeeps.HOLLOW);
             app.menu.chestTags.putAll(w.chestTags);
             for (double[] v : w.wolves) { MarshintineGameApp.MobEntity m = new MarshintineGameApp.MobEntity(MarshintineWildlife.WOLF, v[0], v[1], v[2]); m.tamed = true; m.collar = (int) v[3]; m.sitting = v[4] != 0; m.hp = (float) v[5]; app.mobs.add(m); }
             app.signs.texts.putAll(w.signs);

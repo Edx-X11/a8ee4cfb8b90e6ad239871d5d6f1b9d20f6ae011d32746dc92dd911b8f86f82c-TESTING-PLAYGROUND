@@ -296,7 +296,7 @@ public final class MarshintinePlayerData {
                     int n = in.readInt();
                     for (int i = 0; i < n && in.available() >= 4; i++) { String k = in.readUTF(); w.signs.put(k, in.readUTF()); }
                 } else if (tag == VEIL_TAG) {
-                    w.dimension = in.readInt() == 1 ? 1 : 0; w.defeated = in.readInt() & 3;
+                    { int d = in.readInt(); w.dimension = d == 1 || d == 2 ? d : 0; } w.defeated = in.readInt() & 7;   // v0.1.22: 2 = the Hollow, bit 4 = the Warden
                     int n = in.readInt();
                     for (int i = 0; i < n && in.available() >= 20; i++) { int[] p = new int[5]; for (int j = 0; j < 5; j++) p[j] = in.readInt(); w.portals.add(p); }
                 } else if (tag == CART_TAG) {

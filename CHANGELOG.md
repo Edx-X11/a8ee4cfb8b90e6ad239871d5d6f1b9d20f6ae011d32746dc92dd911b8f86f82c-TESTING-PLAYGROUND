@@ -18,6 +18,41 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.22: Old Keeps, the Void Gate and the Hollow
+
+### Old Keeps
+- **Buried fortresses** between Y -70 and Y -30, one in about three of every four 40 x 40 chunk cells (realms made
+  with v0.1.22 or later; generator version 120). Each has a **gate hall** with four pillars and a raised dais, four
+  long corridors lit by lanterns, and four wings: a **library** (timber shelving, cobwebs, two chests), a
+  **cell block** (cells behind iron grates), **store rooms** (four chests) and a **fountain hall** with a still-running
+  basin. Walls are the new **Keep Brick** with mossy and cracked patches.
+- **Loot**: three new chest tables (`old_keep_store`, `old_keep_library`, `old_keep_cells`), with a chance of Void
+  Eyes, explorer journals, cobalt, rose gold and corundum.
+- **Wayfinder** (Void Eye ringed by 4 Cobalt Ingots): hold it to read how far, which way and how deep the nearest
+  keep lies; straight above the gate hall it points down.
+
+### The Void Gate
+- A ring of twelve **Void Gate frames** round a 3 x 3 obsidian pit. Right-click a frame with a **Void Eye**
+  (Wisp Mote + Marshdust + Highland Amethyst) to set it; with all twelve set the pit fills with a starless dark.
+  Stand in it for a moment to fall through. Frames take a Corundum Pickaxe to lift; break one and the gate closes.
+
+### The Hollow
+- A small, dark dimension (saved in its own `dimensions/the_hollow` regions): a hollowstone island with six
+  lamp-topped pillars and its own open gate home, and islets drifting out to 400 blocks. Fall off and the Hollow
+  drags you back, at a cost of 3 hearts.
+- **The Hollow Warden** (160 HP, hits for 8, leaps at you) rises when you reach the island and stays dead once
+  beaten. It drops **Hollow Shards** (4 make a **Hollow Blade**, a tier 6 sword), Void Eyes and Hollowstone.
+- Five new Compendium advancements: The Old Keep, An Eye for the Dark, Beyond the Gate, Warden of Nothing, and
+  The Hardest Edge (carry a Corundum Pickaxe).
+
+### Fixes and audit
+- RBIScript host: one unreadable quest number in a save no longer throws away all the saved script state;
+  `game.random_int` accepts its bounds either way round and no longer overflows on huge ranges.
+- The showcase tool can photograph other dimensions (`dimension <n>`).
+
+### Ids
+- Items 390..396; Smooth Stone (25) states 14..17; creature kind 25; dimension 2; extension tiles 62..66.
+
 ## Alpha v0.1.21: the full tool ladder, moving light and fixes
 
 ### Tools

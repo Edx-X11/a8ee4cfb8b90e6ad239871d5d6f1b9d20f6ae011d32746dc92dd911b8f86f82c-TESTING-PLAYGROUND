@@ -74,7 +74,7 @@ public class V0119StratosphereAndWeatherTest {
     static void generation() {
         MarshintineWorldgenSettings before = MarshintineTerrainGen.active;
         try {
-            check(MarshintineWorld114.GEN_VERSION == 119 && new MarshintineWorldgenSettings().genVersion == 119, "new realms are made with generation version 119");
+            check(MarshintineWorld114.GEN_VERSION >= 119 && new MarshintineWorldgenSettings().genVersion == MarshintineWorld114.GEN_VERSION, "new realms are made with generation version 119 or later");
             MarshintineStratosphere.Citadel c = MarshintineStratosphere.citadelIn(SEED, 0, 0);
             int[] bricks = new int[2];
             for (int v = 0; v < 2; v++) {

@@ -783,11 +783,12 @@ public final class MarshintineGameApp {
         float ex = Math.min(1f, skyExposure * 2f), caveR = 6f / 255f, caveG = 6f / 255f, caveB = 10f / 255f;
         float fogR = caveR + (0.68f * day - caveR) * ex, fogG = caveG + (0.78f * day - caveG) * ex, fogB = caveB + (0.92f * day - caveB) * ex;
         if (veil.dimension == MarshintineMistyVeil.VEIL) { fogR = 0.80f * Math.max(0.35f, day); fogG = 0.78f * Math.max(0.35f, day); fogB = 0.86f * Math.max(0.35f, day); }   // v0.1.9 the white haar
+        else if (veil.dimension == MarshintineOldKeeps.HOLLOW) { fogR = 0.05f; fogG = 0.035f; fogB = 0.09f; }   // v0.1.22 the Hollow's dark
         MarshintineAtmosphere.update(lastFrameDt, activeRealmSeed, worldTicks, py, weather.current == WeatherSystem.Weather.RAIN, veil.dimension == MarshintineMistyVeil.VEIL);   // v0.1.12 sea haar
         if (MarshintineAtmosphere.haar > 0f) { float[] hf = MarshintineAtmosphere.fogColour(fogR, fogG, fogB, day); fogR = hf[0]; fogG = hf[1]; fogB = hf[2]; }
         float waterMurk = 1f;   // visual polish: under water the view closes in and darkens with depth
         double eyeY = py + eyeHeight();
-        if (veil.dimension != MarshintineMistyVeil.VEIL) {   // v0.1.18: vertical streaming of the deep strata, and the void fog
+        if (veil.dimension == MarshintineMistyVeil.OVERWORLD) {   // v0.1.18: vertical streaming of the deep strata, and the void fog
             MarshintineDeepStrata.stream(chunkWorld, activeRealmSeed, px, py, pz, Math.max(2, Math.min(8, SodiumRendererOpt.renderDistance)), 12);
             if ((++deepReleaseTick & 255) == 0) MarshintineDeepStrata.release(chunkWorld, py, 10);
             float[] vf = MarshintineAtmosphere.voidFog(eyeY, SodiumRendererOpt.renderDistance * 15.5f, GameOptions.voidFog);
@@ -1305,6 +1306,7 @@ public final class MarshintineGameApp {
         mobs.remove(m);
         String name = MarshintineMobTuning.name(m.kind);
         if (MarshintineBosses.isBoss(m.kind)) veil.bossDefeated(m.kind);   // v0.1.9
+        if (m.kind == MarshintineOldKeeps.WARDEN) veil.wardenDefeated();   // v0.1.22
         if (m.kind == MarshintineHostiles.BOG_SLIME) mobs.addAll(MarshintineHostiles.split(m, worldRng));   // big slimes split (v0.1.6)
         if (m.kind == MarshintineHostiles.DREEK && m.collar == 1 && worldRng.nextInt(4) == 0) drops.add(new ItemDrop(MarshintineCombatGear.SEA_HARPOON, m.x, m.y + 0.5, m.z));
         if (m.kind == MarshintineHostiles.BOG_SLIME && m.collar < 2) { /* only the smallest slimes leave globules */ }
@@ -1358,7 +1360,7 @@ public final class MarshintineGameApp {
     /** What kind of music fits right now (v0.1.12; v0.1.16 uses it to tell when the player is in a realm). */
     MarshintineMusic.Mood musicMood() {
         if (menu == null || (menu.screen != BetaMenuSystem.Screen.IN_GAME && menu.screen != BetaMenuSystem.Screen.PAUSED && menu.screen != BetaMenuSystem.Screen.INVENTORY)) return MarshintineMusic.Mood.NONE;
-        if (veil != null && veil.dimension == MarshintineMistyVeil.VEIL) return MarshintineMusic.Mood.VEIL;
+        if (veil != null && (veil.dimension == MarshintineMistyVeil.VEIL || veil.dimension == MarshintineOldKeeps.HOLLOW)) return MarshintineMusic.Mood.VEIL;
         if (py <= InfiniteChunkWorld.SEA_LEVEL - 18 && skyExposure < 0.3f) return MarshintineMusic.Mood.CAVE;
         double day = Math.cos(worldTime * Math.PI * 2.0) * 0.5 + 0.5;
         return day < 0.35 ? MarshintineMusic.Mood.NIGHT : MarshintineMusic.Mood.DAY;

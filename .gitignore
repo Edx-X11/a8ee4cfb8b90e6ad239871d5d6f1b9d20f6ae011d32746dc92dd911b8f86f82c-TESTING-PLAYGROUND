@@ -9,7 +9,7 @@ MarshLauncher/.gradle/
 realms/
 save/
 server/
-screenshots/
+/screenshots/
 backups/
 options.properties
 portable.txt

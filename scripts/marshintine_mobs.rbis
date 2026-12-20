@@ -169,6 +169,13 @@ game.mob("marshintine:sky_wisp", {
     loot_table: "marshintine:mobs/sky_wisp",
 })
 
+game.mob("marshintine:hollow_warden", {
+    name: "Hollow Warden", max_hp: 160, speed: 0.9, hostile: true,
+    goals: [:heavy_melee, :leap],
+    note: "Keeper of the Hollow beyond the Old Keeps' Void Gates. Rises when you set foot on its island; stays dead once beaten.",
+    loot_table: "marshintine:mobs/hollow_warden",
+})
+
 // Planned fauna and villagers (designed, not in the game yet)
 game.mob("marshintine:rose_fox", {
     planned: true, max_hp: 10, speed: 2.8,

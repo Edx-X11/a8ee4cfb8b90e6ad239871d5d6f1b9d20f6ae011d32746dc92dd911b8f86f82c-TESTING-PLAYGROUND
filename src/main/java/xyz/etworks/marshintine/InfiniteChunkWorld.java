@@ -245,7 +245,7 @@ public final class InfiniteChunkWorld {
      * creating a section that is air apart from the one block (which clients would then keep as "edited" holes).
      */
     void ensureDeep(Chunk c, int wy) {
-        if (wy < BASE_MIN_Y && dimension != MarshintineMistyVeil.VEIL) MarshintineDeepStrata.ensure(c, seed(), sectionOf(wy));
+        if (wy < BASE_MIN_Y && dimension == MarshintineMistyVeil.OVERWORLD) MarshintineDeepStrata.ensure(c, seed(), sectionOf(wy));
     }
 
     /** Places a block with a state (v0.1.6). */
@@ -353,6 +353,7 @@ public final class InfiniteChunkWorld {
         if (c != null) return c;
         c = new Chunk(cx, cz);
         if (dimension == MarshintineMistyVeil.VEIL) MarshintineMistyVeil.generate(c, seed());   // v0.1.9
+        else if (dimension == MarshintineOldKeeps.HOLLOW) MarshintineOldKeeps.generateHollow(c, seed());   // v0.1.22
         else MarshintineTerrainGen.generate(c, seed(), project, settings, RbiScriptDatapackEngine.selectedWorldType);
         Chunk prev = chunks.putIfAbsent(k, c);
         return prev != null ? prev : c;

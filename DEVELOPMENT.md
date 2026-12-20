@@ -65,13 +65,20 @@ Keep the look and feel: original Highland names and pixel art painted in memory 
   glowing through fog, and a quality setting that keeps low-end machines fast.
 - Test `V0121ToolsAndLightTest`.
 
-### v0.1.22 - the Old Keeps and the Void Gate
+### v0.1.22 - the Old Keeps and the Void Gate (DONE)
+See CHANGELOG.md. Test: `V0122KeepsAndVoidGateTest`.
 - "Old Keeps": rare buried fortresses (one per large region, deep underground) built from slate and dwarven brick:
   corridors, a library, a cell block, store rooms with loot, a fountain hall, and a portal room with a ring of
   Void Gate frames over a void pool. Finding one is helped by a craftable Wayfinder (points to the nearest Keep).
 - The Void Gate: fill the frames with Void Eyes (crafted) to open a gate to a small, dark Void dimension, fitted to
   the game's existing dimension code (the Misty Veil), with a guardian and a reward. No copying of anything.
 - More bug fixes, more audit, version 0.1.22. Test `V0122KeepsAndVoidGateTest`.
+
+### v0.1.23 - ideas for the next pass (not started)
+- Audit the UI screens (text fields, scrolling lists, resize) and the IRC mesh crypto paths.
+- Keep variety: a second keep layout, stairs that climb toward the surface, and a rare keep with a library vault.
+- Hollow life: drifting Hollow Wisps on the islets and a hollowstone building set (slabs, pillars).
+- Fold v0.1.21's dynamic lights into the Hollow gate (a faint violet glow from an open pit).
 
 ### After v0.1.20
 Daily maintenance: audit, bug fixes and small improvements, each covered by a check, released through the workflow.

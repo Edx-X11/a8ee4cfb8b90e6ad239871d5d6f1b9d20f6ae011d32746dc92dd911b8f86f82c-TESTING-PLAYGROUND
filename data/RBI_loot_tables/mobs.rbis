@@ -128,6 +128,13 @@ game.loot_table("marshintine:mobs/sky_wisp", rolls: 0, entries: [
     { item: "marshintine:wisp_mote", chance: 1.0, count: [1, 2] },
 ])
 
+// ---- v0.1.22: the Hollow Warden ----
+game.loot_table("marshintine:mobs/hollow_warden", rolls: 0, entries: [
+    { item: "marshintine:hollow_shard", chance: 1.0, count: [4, 6] },
+    { item: "marshintine:void_eye",     chance: 1.0, count: [1, 2] },
+    { item: "marshintine:hollowstone",  chance: 1.0, count: [4, 10] },
+])
+
 // ---- v0.1.9: the bosses of the Misty Veil ----
 game.loot_table("marshintine:mobs/cairn_colossus", rolls: 0, entries: [
     { item: "marshintine:master_runestone_cairn", chance: 1.0, count: [1, 1] },

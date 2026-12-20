@@ -11,7 +11,7 @@ javac --release 21 -nowarn -encoding UTF-8 -d "$B/launcher" $(find MarshLauncher
 CP="$B/tests:$B/game:$ROOT/libs/*:$B/launcher:$ROOT/src/main/resources"
 javac -nowarn -encoding UTF-8 -d "$B/tests" -cp "$CP" tests/*.java 2>&1 | grep -v "^Note:\|warning\|Unsafe\|^ *^" || true
 java -cp "$B/game:libs/*:src/main/resources" xyz.etworks.marshintine.RbisValidator . | tail -1
-ALL="Test5 P15Test FluidTest MobTest XlaTest WorldgenTest RenderTest V013Test V014Test V015Test V015BTest V015CTest V015DTest V016Test V017Test V018Test V019Test V0110Test V0111Test V0112Test BaaTest VisualPolishTest V0113Test V0114TextureAndWorldgenTest V0115AbandonedVillageTest V0116MusicAndAudioTest LauncherOverhaulTest V0117InfiniteIdsAndParticlesTest V0118RegionLightingAndVerticalityTest V0119StratosphereAndWeatherTest V0120CompendiumAndPresetsTest V0121ToolsAndLightTest GateAudit XrayTest"
+ALL="Test5 P15Test FluidTest MobTest XlaTest WorldgenTest RenderTest V013Test V014Test V015Test V015BTest V015CTest V015DTest V016Test V017Test V018Test V019Test V0110Test V0111Test V0112Test BaaTest VisualPolishTest V0113Test V0114TextureAndWorldgenTest V0115AbandonedVillageTest V0116MusicAndAudioTest LauncherOverhaulTest V0117InfiniteIdsAndParticlesTest V0118RegionLightingAndVerticalityTest V0119StratosphereAndWeatherTest V0120CompendiumAndPresetsTest V0121ToolsAndLightTest V0122KeepsAndVoidGateTest GateAudit XrayTest"
 FAILED=""
 for t in ${SUITES:-$ALL}; do
   out="$(timeout 900 java -Djava.awt.headless="${HEADLESS:-false}" -Dmarsh.game="$ROOT" -cp "$CP" "xyz.etworks.marshintine.$t" 2>&1)"; code=$?
