@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# Builds and tests Marshintine with only a JDK 21 (no Gradle, no network): compiles the game against libs/*.jar
+# (put the LWJGL jars there first: git fetch origin dev-libs && git checkout origin/dev-libs -- libs/), compiles
+# MarshLauncher, then runs every suite (or SUITES="..."). Used by the daily maintenance runs.
+set -uo pipefail
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"; cd "$ROOT"
+ls libs/lwjgl-3*.jar >/dev/null 2>&1 || { echo "libs/lwjgl-*.jar missing: git fetch origin dev-libs && git checkout origin/dev-libs -- libs/"; exit 2; }
+B="$ROOT/build/offline"; rm -rf "$B"; mkdir -p "$B/game" "$B/launcher" "$B/tests"
+javac -nowarn -Xlint:none -encoding UTF-8 -proc:none -d "$B/game" -cp "libs/*" $(find src/main/java -name '*.java') || exit 1
+javac --release 21 -nowarn -encoding UTF-8 -d "$B/launcher" $(find MarshLauncher/src/main/java -name '*.java') || exit 1
+CP="$B/tests:$B/game:$ROOT/libs/*:$B/launcher:$ROOT/src/main/resources"
+javac -nowarn -encoding UTF-8 -d "$B/tests" -cp "$CP" tests/*.java 2>&1 | grep -v "^Note:\|warning\|Unsafe\|^ *^" || true
+java -cp "$B/game:libs/*:src/main/resources" xyz.etworks.marshintine.RbisValidator . | tail -1
+ALL="Test5 P15Test FluidTest MobTest XlaTest WorldgenTest RenderTest V013Test V014Test V015Test V015BTest V015CTest V015DTest V016Test V017Test V018Test V019Test V0110Test V0111Test V0112Test BaaTest VisualPolishTest V0113Test V0114TextureAndWorldgenTest V0115AbandonedVillageTest V0116MusicAndAudioTest LauncherOverhaulTest V0117InfiniteIdsAndParticlesTest V0118RegionLightingAndVerticalityTest GateAudit XrayTest"
+FAILED=""
+for t in ${SUITES:-$ALL}; do
+  out="$(timeout 900 java -Djava.awt.headless="${HEADLESS:-false}" -Dmarsh.game="$ROOT" -cp "$CP" "xyz.etworks.marshintine.$t" 2>&1)"; code=$?
+  echo "== $t: $(echo "$out" | grep -E '^FAIL|PASSED|FAILED|missing even' | tail -3 | tr '\n' ' ')"
+  if [ $code -ne 0 ] || echo "$out" | grep -q '^FAIL'; then FAILED="$FAILED $t"; fi
+done
+[ -n "$FAILED" ] && { echo "FAILED SUITES:$FAILED"; exit 1; }
+echo "ALL SUITES PASSED"

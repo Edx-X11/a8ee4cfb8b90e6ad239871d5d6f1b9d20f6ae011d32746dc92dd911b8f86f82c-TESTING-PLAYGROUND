@@ -57,7 +57,7 @@ On a new Windows PC, `.setup/Setup Marshintine.cmd` installs Java 21 and the lib
 | [`.setup/`](.setup/README.md) | one-click Windows setup (Java 21, libraries, OneDrive pin) |
 | [`.github/`](.github/README.md) | the CI and release workflows |
 | `CHANGELOG.md` | every version's notes (MarshLauncher shows them) |
-| `IDS.md`, `MODDING_RBIS.md` | the id table and the modding guide |
+| `IDS.md`, `MODDING_RBIS.md`, `DEVELOPMENT.md` | the id table, the modding guide, and rules + roadmap for developers |
 | `uwu.starter.ps1`, `launch_marshintine.ps1`, `autofix_marshintine.ps1` | the developer's own start scripts (paths for one PC) |
 
 ## Releases
