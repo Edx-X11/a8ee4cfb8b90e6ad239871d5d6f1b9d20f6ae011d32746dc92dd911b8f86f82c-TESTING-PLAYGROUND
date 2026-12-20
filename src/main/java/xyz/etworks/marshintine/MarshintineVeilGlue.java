@@ -22,6 +22,8 @@ final class MarshintineVeilGlue {
     final List<int[]> gates = new ArrayList<>();
     int[] hollowReturn;
     float gateScan, inGate, wardenTimer;
+    float crackleTimer = 8f, droneTimer = 20f;   // v0.1.23 the Hollow's ambience
+    final java.util.Set<Integer> hollowBiomesSeen = new java.util.HashSet<>();
     boolean keepFound;
 
     MarshintineVeilGlue(MarshintineGameApp app) { this.app = app; }
@@ -280,6 +282,12 @@ final class MarshintineVeilGlue {
             app.px = a[0]; app.py = a[1] + 0.05; app.pz = a[2]; app.vx = app.vy = app.vz = 0;
             app.chat.addMessage("THE HOLLOW DRAGS YOU BACK FROM THE DARK");
         }
+        // v0.1.23: a radiative crackle now and then, the Hollow's hum, and a note of every biome walked
+        crackleTimer -= dt; droneTimer -= dt;
+        if (crackleTimer <= 0f) { crackleTimer = 6f + (float) Math.random() * 16f; SoundEngine.playHollowCrackle(Math.random()); }
+        if (droneTimer <= 0f) { droneTimer = 22f + (float) Math.random() * 30f; SoundEngine.playHollowDrone(); }
+        if (app.chunkWorld != null && hollowBiomesSeen.add(MarshintineHollowBiomes.biomeAt(app.chunkWorld.seed(), app.px, app.pz)) && hollowBiomesSeen.size() == 5)
+            MarshintineScripting.fire("hollow_all_biomes", new java.util.LinkedHashMap<>());
         if ((defeated & MarshintineOldKeeps.WARDEN_BIT) == 0 && !present(MarshintineOldKeeps.WARDEN) && Math.hypot(app.px, app.pz) < MarshintineOldKeeps.ISLAND_R) {
             wardenTimer += dt;
             if (wardenTimer > 3f) {

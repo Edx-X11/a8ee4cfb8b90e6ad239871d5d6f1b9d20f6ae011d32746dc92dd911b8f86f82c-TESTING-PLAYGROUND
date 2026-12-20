@@ -74,11 +74,34 @@ See CHANGELOG.md. Test: `V0122KeepsAndVoidGateTest`.
   the game's existing dimension code (the Misty Veil), with a guardian and a reward. No copying of anything.
 - More bug fixes, more audit, version 0.1.22. Test `V0122KeepsAndVoidGateTest`.
 
-### v0.1.23 - ideas for the next pass (not started)
-- Audit the UI screens (text fields, scrolling lists, resize) and the IRC mesh crypto paths.
-- Keep variety: a second keep layout, stairs that climb toward the surface, and a rare keep with a library vault.
-- Hollow life: drifting Hollow Wisps on the islets and a hollowstone building set (slabs, pillars).
-- Fold v0.1.21's dynamic lights into the Hollow gate (a faint violet glow from an open pit).
+### "The Hollow Awakens" (v0.1.23 to v0.1.26)
+The Hollow becomes a full dimension: mouldy, mushroom-grown, hazy and spooky. Inspiration: a mix of a floating end
+dimension, a hot underworld and a dark, sound-sensitive deep, but every block, creature, sound and structure is our own.
+
+### v0.1.23 - mould and mist (DONE)
+Five Hollow biomes on a 700-block archipelago, giant and glowing mushrooms, mould, haze, drifting spores, the radiative
+crackle and hum, a six-piece Hollow soundtrack, Mould Crawlers and Spore Drifters. Test `V0123HollowAwakensTest`.
+
+### v0.1.24 - ruins, bones, ores and gear
+- Hollow ruins on basalt mountains: broken halls, stairs and towers of hollowstone brick on the Basalt Spires.
+- Giant skeleton remains in the Bone Barrens: ribcages, skulls and spines of bone blocks, some half-buried.
+- Hollow ores (two or three original ores in hollowstone, e.g. a pale void-silver and a glowing gloam crystal) and a
+  full Hollow toolset and armour set above Corundum, with harvest tiers.
+- Sound-sensitive veins (sensor blocks that hum and wake nearby creatures when you run or mine), hot vents in the
+  Spires. Audit: UI screens, IRC mesh crypto paths.
+
+### v0.1.25 - the sky shipyards and the Void Storage Network
+- Derelict Hollow airships drifting between isles, with loot and lore; Hollow shipwright yards with the Airship
+  Wright's Bench (a workstation, not an NPC) and blueprints.
+- The Void Storage Network: an original item network (a Void Core, storage cells, cables, terminals for searching
+  and crafting, import and export buses) powered by Hollow materials.
+
+### v0.1.26 - Highland airships
+- Build and fly airships in the Highlands: a passenger airship and a cargo ship with a hold, assembled from parts
+  made at the Airship Wright's Bench; helm, envelope, engines and propellers; saved with the realm.
+
+### Still to audit
+- UI screens (text fields, scrolling lists, resize) and the IRC mesh crypto paths.
 
 ### After v0.1.20
 Daily maintenance: audit, bug fixes and small improvements, each covered by a check, released through the workflow.

@@ -100,7 +100,40 @@ public final class MarshintineSoundtrack {
                 "high", true, true, 0.45f, 0xA040AL, new String[]{}),
     };
 
-    public static Plan track(String id) { for (Plan p : TRACKS) if (p.id().equals(id)) return p; for (Plan p : DISCS) if (p.id().equals(id)) return p; return null; }
+    // ---- v0.1.23 "The Hollow Awakens": the Hollow's own six pieces (slow, low, unsettled; only ever heard there) ----
+    public static final Plan[] HOLLOW = {
+        new Plan("mould_and_mist", "Mould & Mist", PHRYGIAN, 50, 46, 4,
+                new int[][]{{0, 1, 0, 6}, {0, 1, 5, 1}, {6, 5, 1, 0}, {0, 1, 0, 0}},
+                new double[][]{{0, 3, 7}, {3, 1, 8}, {4, 2, 7}, {6, 2, 4}},
+                "sparse", false, true, 0.35f, 0x401DL, new String[]{"hollow", "mouldfen"}),
+        new Plan("the_sporewood", "The Sporewood", AEOLIAN, 52, 54, 4,
+                new int[][]{{0, 5, 1, 0}, {0, 5, 6, 4}, {5, 1, 0, 4}, {0, 5, 1, 0}},
+                new double[][]{{0, 1, 4}, {1, 1, 5}, {2, 2, 4}, {4, 1, 2}, {5, 3, 1}},
+                "arpeggio", true, true, 0.45f, 0x5B02EL, new String[]{"hollow", "sporewood"}),
+        new Plan("gloomcap_lanterns", "Gloomcap Lanterns", DORIAN, 55, 50, 4,
+                new int[][]{{0, 6, 0, 1}, {0, 6, 3, 1}, {6, 3, 0, 1}, {0, 0, 0, 0}},
+                new double[][]{{0, 2, 9}, {2, 1, 8}, {3, 1, 7}, {4, 4, 5}},
+                "sparse", true, true, 0.35f, 0x61003L, new String[]{"hollow", "gloomcap"}),
+        new Plan("bones_of_the_barrens", "Bones of the Barrens", PHRYGIAN, 45, 44, 4,
+                new int[][]{{0, 0, 1, 0}, {0, 6, 1, 0}, {1, 1, 0, 6}, {0, 0, 0, 0}},
+                new double[][]{{0, 4, 4}, {4, 2, 5}, {6, 2, 4}},
+                "low", false, true, 0.3f, 0xB0E5L, new String[]{"hollow", "barrens"}),
+        new Plan("basalt_spires", "Basalt Spires", AEOLIAN, 47, 58, 4,
+                new int[][]{{0, 6, 5, 6}, {0, 6, 5, 4}, {5, 6, 0, 1}, {0, 6, 0, 0}},
+                new double[][]{{0, 1, 0}, {1, 1, 1}, {2, 2, 0}, {4, 1, 6}, {5, 3, 4}},
+                "octaves", false, true, 0.5f, 0xBA5A1L, new String[]{"hollow", "spires"}),
+        new Plan("the_warden_waits", "The Warden Waits", PHRYGIAN, 43, 40, 4,
+                new int[][]{{0, 1, 0, 1}, {0, 1, 6, 1}, {1, 0, 1, 0}, {0, 0, 0, 0}},
+                new double[][]{{0, 6, 7}, {6, 2, 8}},
+                "low", true, true, 0.25f, 0x3A2DL, new String[]{"hollow", "warden"}),
+    };
+
+    public static Plan track(String id) {
+        for (Plan p : TRACKS) if (p.id().equals(id)) return p;
+        for (Plan p : HOLLOW) if (p.id().equals(id)) return p;
+        for (Plan p : DISCS) if (p.id().equals(id)) return p;
+        return null;
+    }
 
     // ==============================================================================================
     // Composition

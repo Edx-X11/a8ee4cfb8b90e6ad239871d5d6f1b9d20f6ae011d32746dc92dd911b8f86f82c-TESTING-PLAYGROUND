@@ -193,3 +193,22 @@ game.recipe("marshintine:hollow_blade", {
     inputs: [{ item: "marshintine:hollow_shard", count: 4 }, { item: "marshintine:stick", count: 1 }],
     output: { item: "marshintine:hollow_blade", count: 1 },
 })
+
+// v0.1.23 The Hollow Awakens (shaped in MarshintineHollowBiomes.recipe)
+game.recipe("marshintine:hollow_mould", {
+    station: :crafting,
+    inputs: [{ item: "marshintine:mould_spores", count: 1 }, { item: "marshintine:highland_slate", count: 1 }],
+    output: { item: "marshintine:hollow_mould", count: 2 },
+})
+
+game.recipe("marshintine:gloomcap_lantern", {
+    station: :crafting,
+    inputs: [{ item: "marshintine:gloomcap", count: 1 }, { item: "marshintine:iron_rod_breaker", count: 2 }],
+    output: { item: "marshintine:highland_lantern", count: 1 },
+})
+
+game.recipe("marshintine:fungal_planks", {
+    station: :crafting,
+    inputs: [{ item: "marshintine:fungal_stem", count: 1 }],
+    output: { item: "marshintine:timber_planks", count: 3 },
+})

@@ -45,3 +45,11 @@ Taken with the showcase tool (software rendering, 1280 x 720) from v0.1.20 code.
 ![A keep's fountain hall](../screenshots/keep-fountain.jpg)
 
 ![The Hollow's island and its open gate](../screenshots/hollow-gate.jpg)
+
+## The Hollow Awakens (v0.1.23)
+
+![The Sporewood](../screenshots/hollow-sporewood.jpg)
+
+![The Gloomcap Forest](../screenshots/hollow-gloomcap.jpg)
+
+![The Basalt Spires](../screenshots/hollow-spires.jpg)

@@ -32,7 +32,7 @@ public final class MarshintineHostiles {
 
     public static boolean isHostile(int kind) { return (kind >= FIRST && kind <= LAST) || isGuardian(kind); }
     /** v0.1.19: the Sky Citadel guardians (Storm Sentinel 23, Sky Wisp 24) behave as hostile creatures. */
-    public static boolean isGuardian(int kind) { return kind == MarshintineStratosphere.SENTINEL || kind == MarshintineStratosphere.WISP || kind == MarshintineOldKeeps.WARDEN; }   // v0.1.22: and the Hollow Warden
+    public static boolean isGuardian(int kind) { return kind == MarshintineStratosphere.SENTINEL || kind == MarshintineStratosphere.WISP || kind == MarshintineOldKeeps.WARDEN || kind == MarshintineHollowBiomes.CRAWLER || kind == MarshintineHollowBiomes.DRIFTER; }   // v0.1.22 Warden, v0.1.23 Hollow creatures: and the Hollow Warden
 
     /** Melee damage per hit (Bog Slime by size: big, medium, small). */
     public static int damage(MarshintineGameApp.MobEntity m) {
@@ -44,6 +44,7 @@ public final class MarshintineHostiles {
             case BOG_SLIME -> m.collar == 0 ? 4 : m.collar == 1 ? 2 : 0;
             case CRAG_SPIDER, DRAGGS, MarshintineStratosphere.WISP -> 2;
             case MarshintineOldKeeps.WARDEN -> 8;   // v0.1.22
+            case MarshintineHollowBiomes.CRAWLER -> 3; case MarshintineHollowBiomes.DRIFTER -> 2;   // v0.1.23
             case MarshintineStratosphere.SENTINEL -> 6;   // v0.1.20 balance (7 two-shot players in iron with the storm's help)
             default -> 0;
         };
@@ -69,6 +70,8 @@ public final class MarshintineHostiles {
             case MarshintineStratosphere.SENTINEL -> "STRUCK DOWN BY A STORM SENTINEL";
             case MarshintineStratosphere.WISP -> "STUNG BY A SKY WISP";
             case MarshintineOldKeeps.WARDEN -> "UNMADE BY THE HOLLOW WARDEN";
+            case MarshintineHollowBiomes.CRAWLER -> "OVERRUN BY A MOULD CRAWLER";
+            case MarshintineHollowBiomes.DRIFTER -> "CHOKED BY A SPORE DRIFTER";
             default -> "SLAIN IN THE HIGHLANDS";
         };
     }
@@ -141,7 +144,7 @@ public final class MarshintineHostiles {
         double dx = px - m.x, dz = pz - m.z, dist = Math.hypot(dx, dz);
         boolean hunt = hunting(m, w, px, py, pz, dist, dt);
         if (m.kind == DREEK && MarshintinePassiveMobs.wetAt(w, m.x, m.y + 0.5, m.z)) { swim(m, w, rng, px, py, pz, hunt, dt); return -1; }
-        if (m.kind == MarshintineStratosphere.WISP) { hover(m, w, rng, px, py, pz, hunt, dt); return -1; }   // v0.1.19 wisps fly
+        if (m.kind == MarshintineStratosphere.WISP || m.kind == MarshintineHollowBiomes.DRIFTER) { hover(m, w, rng, px, py, pz, hunt, dt); return -1; }   // v0.1.19 wisps fly; v0.1.23 so do Spore Drifters
         if (!hunt) return 0.8;
         m.driven = true; m.state = 3; m.targetX = px; m.targetZ = pz;
         double reach = m.kind == GAUNT_MINER ? 2.7 : m.kind == BOG_SLIME ? 1.3 + 0.6 * (2 - m.collar) * 0.5 : 2.3;   // walkers stop 2 blocks short
@@ -191,6 +194,7 @@ public final class MarshintineHostiles {
         return switch (m.kind) {
             case MarshintineStratosphere.SENTINEL -> 0.7;
             case MarshintineOldKeeps.WARDEN -> 0.9;
+            case MarshintineHollowBiomes.CRAWLER -> 1.7;
             case PALESKEER -> 1.6;
             case CRAG_SPIDER -> 1.5;
             case GAUNT_MINER -> 0.85;
@@ -424,6 +428,24 @@ public final class MarshintineHostiles {
                 humanoid(swing * 0.45f, 2.3f, 0.3f, T_HOLLOW, T_HOLLOW, T_HOLLOW, T_HOLLOW_EYE, true, m.attackCooldown > 1f ? 130f : 20f, -1);
                 box(-0.36f, 1.6f, -0.22f, 0.36f, 1.9f, 0.22f, T_HOLLOW);
                 for (int i = -2; i <= 2; i++) box(i * 0.1f - 0.03f, 2.42f, -0.03f, i * 0.1f + 0.03f, 2.6f + (2 - Math.abs(i)) * 0.09f, 0.03f, T_HOLLOW_EYE);
+                glPopMatrix();
+            }
+            case MarshintineHollowBiomes.CRAWLER -> {   // v0.1.23: a low, many-legged clump of mould with a pale eye-spot
+                float k = (float) Math.sin(m.walkPhase * 2.2) * 0.06f;
+                box(-0.42f, 0.12f + k, -0.5f, 0.42f, 0.42f + k, 0.5f, T_MOSS);
+                box(-0.3f, 0.42f + k, -0.36f, 0.3f, 0.56f + k, 0.3f, T_HOLLOW);
+                box(-0.1f, 0.3f + k, -0.56f, 0.1f, 0.44f + k, -0.5f, T_HOLLOW_EYE);
+                for (int i = 0; i < 3; i++) for (int s = -1; s <= 1; s += 2) {
+                    float z = -0.32f + i * 0.32f, lift = (float) Math.abs(Math.sin(m.walkPhase * 2.2 + i + s)) * 0.12f;
+                    box(s * 0.42f, lift, z - 0.05f, s * 0.42f + s * 0.26f, 0.22f + lift, z + 0.05f, T_HOLLOW);
+                }
+            }
+            case MarshintineHollowBiomes.DRIFTER -> {   // v0.1.23: a bobbing puffball trailing spore threads
+                float bob = (float) Math.sin(m.walkPhase * 0.7) * 0.15f;
+                glPushMatrix(); glTranslatef(0, 0.9f + bob, 0);
+                box(-0.32f, -0.26f, -0.32f, 0.32f, 0.3f, 0.32f, T_MOSS);
+                box(-0.2f, 0.3f, -0.2f, 0.2f, 0.42f, 0.2f, T_HOLLOW);
+                for (int i = 0; i < 4; i++) { float a = i * 1.57f + m.walkPhase * 0.3f; float x = (float) Math.cos(a) * 0.18f, z = (float) Math.sin(a) * 0.18f; box(x - 0.03f, -0.75f, z - 0.03f, x + 0.03f, -0.26f, z + 0.03f, T_HOLLOW_EYE); }
                 glPopMatrix();
             }
             case MarshintineStratosphere.WISP -> {   // a glowing mote with a soft halo

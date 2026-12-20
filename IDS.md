@@ -31,6 +31,22 @@ an inventory. Blocks in the world are stored one byte per block, read as unsigne
 
 Creature kinds 23 (Storm Sentinel) and 24 (Sky Wisp) are the citadel guardians (21 and 22 are the v0.1.9 bosses).
 
+## Added in Alpha v0.1.23: The Hollow Awakens (mould and mist)
+
+| Id | Key | Name | Notes |
+|---|---|---|---|
+| 397 | hollow_mould | Hollow Mould | places Smooth Stone (25) state 18 |
+| 398 | fungal_stem | Fungal Stem | places Smooth Stone (25) state 19; splits into 3 planks |
+| 399 | grey_cap | Grey Cap | places Smooth Stone (25) state 20 |
+| 400 | gloomcap | Gloomcap | places Smooth Stone (25) state 21; glows (lit like glow lichen, 95) |
+| 401 | hollow_shroom | Hollow Shroom | places Wild Rose (9) state 4 (sprite) |
+| 402 | spore_tuft | Spore Tuft | places Wild Rose (9) state 5 (sprite) |
+| 403 | mould_spores | Mould Spores | Mould Crawler and Spore Drifter drop |
+
+- Creature kinds 26 Mould Crawler, 27 Spore Drifter. Terrain extension tiles 67..73.
+- Hollow biomes (not overworld biome ordinals): 0 Mouldfen, 1 Sporewood, 2 Gloomcap Forest, 3 Bone Barrens, 4 Basalt Spires.
+- Music: six Hollow pieces (`MarshintineSoundtrack.HOLLOW`), mood `hollow`.
+
 ## Added in Alpha v0.1.22: Old Keeps, the Void Gate and the Hollow
 
 | Id | Key | Name | Notes |
@@ -71,7 +87,7 @@ Creature kinds 23 (Storm Sentinel) and 24 (Sky Wisp) are the citadel guardians (
 - Every item has a namespaced name: built-in items are `marshintine:<key>` (`marshintine:highland_bed` is 29).
 - **Dynamic ids**: items a mod or data file adds by name (`game.item({ key: "mymod:thing", name: "Thing", max_stack: 16,
   food: 3, fuel: 200, color: 0x8E5C8A })`, no `id`) get ids from **1024** up, with no upper limit (ids are plain ints).
-  The same name keeps its id for the whole session, /reload included. Ids 397..1023 stay free for new built-in items (371..376 were taken by v0.1.18, 377..382 by v0.1.19, 383..389 by v0.1.21, 390..396 by v0.1.22).
+  The same name keeps its id for the whole session, /reload included. Ids 404..1023 stay free for new built-in items (371..376 were taken by v0.1.18, 377..382 by v0.1.19, 383..389 by v0.1.21, 390..396 by v0.1.22, 397..403 by v0.1.23).
 - **Per-realm palette**: `realms/<name>_<seed>/id_palette.dat` (RBIPAL01, CRC32, written atomically) records which name
   each id meant. Opening a realm renumbers items whose ids moved (inventories, backpack, armour, chests, the Veil
   Coffer, item frames, racks, armour stands, campfires and items on the ground). An item whose mod is gone becomes

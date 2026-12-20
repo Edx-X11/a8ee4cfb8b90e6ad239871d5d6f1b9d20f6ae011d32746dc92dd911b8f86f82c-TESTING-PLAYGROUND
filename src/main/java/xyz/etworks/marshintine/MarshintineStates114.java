@@ -72,6 +72,10 @@ public final class MarshintineStates114 {
                 case MarshintineOldKeeps.S_GATE_FRAME -> MarshintineAtlasExt.tile(dir <= 1 ? MarshintineOldKeeps.T_GATE_TOP : MarshintineOldKeeps.T_GATE_SIDE);
                 case MarshintineOldKeeps.S_GATE_FRAME_EYE -> MarshintineAtlasExt.tile(dir <= 1 ? MarshintineOldKeeps.T_GATE_TOP_EYE : MarshintineOldKeeps.T_GATE_SIDE);
                 case MarshintineOldKeeps.S_HOLLOWSTONE -> MarshintineAtlasExt.tile(MarshintineOldKeeps.T_HOLLOW);
+                case MarshintineHollowBiomes.S_MOULD -> MarshintineAtlasExt.tile(dir == 0 ? MarshintineHollowBiomes.T_MOULD_TOP : dir == 1 ? MarshintineOldKeeps.T_HOLLOW : MarshintineHollowBiomes.T_MOULD_SIDE);   // v0.1.23
+                case MarshintineHollowBiomes.S_STEM -> MarshintineAtlasExt.tile(MarshintineHollowBiomes.T_STEM);
+                case MarshintineHollowBiomes.S_GREY_CAP -> MarshintineAtlasExt.tile(MarshintineHollowBiomes.T_GREY_CAP);
+                case MarshintineHollowBiomes.S_GLOOMCAP -> MarshintineAtlasExt.tile(MarshintineHollowBiomes.T_GLOOMCAP);
                 default -> null;
             };
         }
@@ -96,6 +100,8 @@ public final class MarshintineStates114 {
             case F_GORSE -> MarshintineAtlasExt2.tile(MarshintineAtlasExt2.T_GORSE);
             case F_BLUEBELLS -> MarshintineAtlasExt2.tile(MarshintineAtlasExt2.T_BLUEBELLS);
             case F_THISTLE -> MarshintineAtlasExt2.tile(MarshintineAtlasExt2.T_THISTLE);
+            case MarshintineHollowBiomes.F_SHROOM -> MarshintineAtlasExt.tile(MarshintineHollowBiomes.T_SHROOM);   // v0.1.23
+            case MarshintineHollowBiomes.F_SPORE_TUFT -> MarshintineAtlasExt.tile(MarshintineHollowBiomes.T_SPORE_TUFT);
             default -> null;
         };
         if (b == CLUSTER_HOST && meta != 0) {
@@ -123,11 +129,13 @@ public final class MarshintineStates114 {
             case MarshintineStratosphere.S_LIGHTNING_ROD -> MarshintineStratosphere.LIGHTNING_ROD; case MarshintineStratosphere.S_CITADEL_BRICK -> MarshintineStratosphere.CITADEL_BRICK;   // v0.1.19
             case MarshintineOldKeeps.S_KEEP_BRICK -> MarshintineOldKeeps.KEEP_BRICK; case MarshintineOldKeeps.S_HOLLOWSTONE -> MarshintineOldKeeps.HOLLOWSTONE;   // v0.1.22
             case MarshintineOldKeeps.S_GATE_FRAME, MarshintineOldKeeps.S_GATE_FRAME_EYE -> MarshintineOldKeeps.VOID_GATE_FRAME;
+            case MarshintineHollowBiomes.S_MOULD -> MarshintineHollowBiomes.HOLLOW_MOULD; case MarshintineHollowBiomes.S_STEM -> MarshintineHollowBiomes.FUNGAL_STEM;   // v0.1.23
+            case MarshintineHollowBiomes.S_GREY_CAP -> MarshintineHollowBiomes.GREY_CAP; case MarshintineHollowBiomes.S_GLOOMCAP -> MarshintineHollowBiomes.GLOOMCAP;
             case S_BUDDING_ROSE, S_BUDDING_CORUNDUM -> 0;   // budding crystal crumbles when mined; only its shards can be gathered
             default -> -1;
         };
         if (b == LOG_HOST && meta != 0) return (meta & LOG_BIRCH) != 0 ? BIRCH_LOG : LOG_HOST;
-        if (b == FLOWER_HOST) return switch (meta) { case F_GORSE -> GORSE; case F_BLUEBELLS -> BLUEBELLS; case F_THISTLE -> THISTLE; default -> -1; };
+        if (b == FLOWER_HOST) return switch (meta) { case F_GORSE -> GORSE; case F_BLUEBELLS -> BLUEBELLS; case F_THISTLE -> THISTLE; case MarshintineHollowBiomes.F_SHROOM -> MarshintineHollowBiomes.HOLLOW_SHROOM; case MarshintineHollowBiomes.F_SPORE_TUFT -> MarshintineHollowBiomes.SPORE_TUFT; default -> -1; };
         if (b == CLUSTER_HOST && meta != 0) {
             if (clusterStage(meta) != 0) return 0;   // buds break to nothing: let them grow
             int kind = clusterKind(meta);

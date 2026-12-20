@@ -18,6 +18,38 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.23: The Hollow Awakens, part 1 of 4 (mould and mist)
+
+"The Hollow Awakens" runs from v0.1.23 to v0.1.26 and turns the Hollow into a full dimension.
+
+### Biomes and isles
+- The Hollow is now an archipelago reaching about 700 blocks out: one big isle (radius 14..30, rolling hills) and
+  one small islet in most 96 x 96 cells, each belonging to one of **five biomes** that come in regions:
+  - **Mouldfen**: soft Hollow Mould underfoot, small violet Hollow Shrooms and Spore Tufts (the home island too).
+  - **Sporewood**: forests of giant grey-capped mushrooms on pale Fungal Stems.
+  - **Gloomcap Forest**: glowing green Gloomcaps, the only real light out in the Hollow.
+  - **Bone Barrens**: pale ash plains (their remains arrive in v0.1.24).
+  - **Basalt Spires**: crowded columns of basalt rising from the isles.
+- Each biome shows its own area title. Parts of the Hollow explored in v0.1.22 keep their old shape.
+
+### Haze, ambience and music
+- **Haze**: the fog takes each biome's colour and closes in; spores in the biome's colour drift through the air.
+- **Ambience**: a radiative crackle now and then (sparse clicks, sometimes a quick burst over a thin hiss) and the
+  Hollow's hum, a low, slowly beating drone with a wavering whistle. Both have subtitles.
+- **Music**: six new pieces heard only in the Hollow (Mould & Mist, The Sporewood, Gloomcap Lanterns, Bones of the
+  Barrens, Basalt Spires, The Warden Waits), chosen by biome; the Warden gets its own. Scripts can set mood `hollow`.
+
+### Creatures
+- **Mould Crawlers** (kind 26: 14 HP, quick, low and many-legged) on the isles, **Spore Drifters** (kind 27:
+  floating puffballs that sting) in the air above them. Both drop Mould Spores. Highland creatures no longer spawn
+  in the Hollow.
+
+### Blocks, items and recipes
+- Hollow Mould, Fungal Stem, Grey Cap, Gloomcap, Hollow Shroom, Spore Tuft and Mould Spores (397..403).
+- Mould Spores + Highland Slate -> 2 Hollow Mould; a Gloomcap between two Iron Rods -> a Highland Lantern;
+  a Fungal Stem -> 3 Timber Planks.
+- Three new Compendium advancements: Light in the Gloom, The Hollow Awakens (walk all five biomes), Mould Remover.
+
 ## Alpha v0.1.22: Old Keeps, the Void Gate and the Hollow
 
 ### Old Keeps

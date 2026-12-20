@@ -2,6 +2,7 @@
 
 | Version | Headline |
 |---|---|
+| 0.1.23 | The Hollow Awakens 1: five Hollow biomes, giant mushrooms, haze, crackle and hum, six Hollow pieces, two creatures |
 | 0.1.22 | Old Keeps, the Void Gate, the Hollow and its Warden, Wayfinder |
 | 0.1.21 | full tool ladder with harvest tiers, dynamic and flickering light |
 | 0.1.20 | Highland Compendium, world types, mod manager, multiplayer menu, player list, whitelist, IRC bridge |

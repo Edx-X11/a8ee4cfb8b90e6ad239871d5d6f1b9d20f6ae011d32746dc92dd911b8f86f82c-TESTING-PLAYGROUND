@@ -63,8 +63,13 @@ public final class MarshintineMusicDirector {
     // ------------------------------------------------------------------------------------------
 
     /** The context's tags (also the moods scripts may set). */
+    /** v0.1.23: the Hollow's biome tag ("mouldfen", "sporewood", "gloomcap", "barrens", "spires", or "warden" near it) while the player is there, else null. */
+    public static volatile String hollow;
+
     public static java.util.Set<String> tags(Ctx c) {
         java.util.Set<String> t = new java.util.HashSet<>();
+        String h = hollow;
+        if (h != null) { t.add("hollow"); t.add(h); return t; }
         if (c.veil()) { t.add("veil"); return t; }
         if (c.underground()) { t.add(c.y() < -20 ? "deep" : "cave"); if (c.y() < -20) t.add("dwarven"); return t; }
         BiomeProvider.Biome b = c.biome();
@@ -86,11 +91,14 @@ public final class MarshintineMusicDirector {
     /** The best piece for these tags (the last one played is avoided unless nothing else fits). Pure apart from rng. */
     public static MarshintineSoundtrack.Plan choose(java.util.Set<String> tags, String avoid, Random rng) {
         MarshintineSoundtrack.Plan best = null; double bestScore = -1;
-        for (MarshintineSoundtrack.Plan p : MarshintineSoundtrack.TRACKS) {
+        java.util.List<MarshintineSoundtrack.Plan> all = new java.util.ArrayList<>(java.util.List.of(MarshintineSoundtrack.TRACKS));
+        all.addAll(java.util.List.of(MarshintineSoundtrack.HOLLOW));   // v0.1.23
+        for (MarshintineSoundtrack.Plan p : all) {
             double s = 0;
-            for (String tg : p.tags()) if (tags.contains(tg)) s += tg.equals("veil") || tg.equals("deep") || tg.equals("cave") || tg.equals("high") ? 10 : tg.equals("calm") ? 0.5 : 3;
+            for (String tg : p.tags()) if (tags.contains(tg)) s += tg.equals("veil") || tg.equals("deep") || tg.equals("cave") || tg.equals("high") || tg.equals("hollow") ? 10 : tg.equals("calm") ? 0.5 : 3;
             java.util.List<String> pt = java.util.Arrays.asList(p.tags());
-            boolean special = pt.contains("veil") || pt.contains("cave") || pt.contains("deep");
+            boolean special = pt.contains("veil") || pt.contains("cave") || pt.contains("deep") || pt.contains("hollow");
+            if (tags.contains("hollow") && !pt.contains("hollow")) s = -2;   // nothing from the Highlands plays in the Hollow
             if (special && s < 10) s = -1;   // the Veil and underground pieces never play in the open air
             if (p.id().equals(avoid)) s -= 5;   // not the same piece twice running, unless nothing else fits
             s += rng.nextDouble() * 0.9;      // a little variety between close scores
@@ -107,6 +115,7 @@ public final class MarshintineMusicDirector {
             case "deep" -> { t.add("deep"); t.add("dwarven"); }
             case "cave" -> t.add("cave");
             case "veil" -> t.add("veil");
+            case "hollow" -> t.add("hollow");   // v0.1.23
             case "high" -> t.add("high");
             case "forest", "rain" -> { t.add("forest"); t.add("rain"); }
             default -> { t.add("moor"); t.add("day"); }   // "calm" and anything else
@@ -114,7 +123,7 @@ public final class MarshintineMusicDirector {
         return t;
     }
 
-    public static final String[] MOODS = {"auto", "calm", "dawn", "night", "forest", "rain", "high", "cave", "deep", "veil"};
+    public static final String[] MOODS = {"auto", "calm", "dawn", "night", "forest", "rain", "high", "cave", "deep", "veil", "hollow"};
 
     // ------------------------------------------------------------------------------------------
     // Script hooks (game.music.*)

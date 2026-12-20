@@ -43,6 +43,8 @@ public final class MarshintineCompendium {
             new Adv("old_keep", Tab.DEPTHS, "The Old Keep", "Find a buried Old Keep.", "event:keep_found"),           // v0.1.22
             new Adv("void_eye", Tab.DEPTHS, "An Eye for the Dark", "Carry a Void Eye.", "have:void_eye"),
             new Adv("the_hollow", Tab.DEPTHS, "Beyond the Gate", "Step through a Void Gate into the Hollow.", "event:hollow_entered"),
+            new Adv("gloomcap", Tab.DEPTHS, "Light in the Gloom", "Carry a Gloomcap from the Gloomcap Forest.", "have:gloomcap"),   // v0.1.23
+            new Adv("hollow_wanderer", Tab.DEPTHS, "The Hollow Awakens", "Walk all five of the Hollow's biomes.", "event:hollow_all_biomes"),
             // Skies
             new Adv("above_clouds", Tab.SKIES, "Above the Clouds", "Climb above Y 260.", "above:260"),
             new Adv("thin_air", Tab.SKIES, "Thin Air", "Climb above Y 900.", "above:900"),
@@ -65,7 +67,8 @@ public final class MarshintineCompendium {
             new Adv("sentinel", Tab.BATTLE, "Storm Breaker", "Defeat a Storm Sentinel.", "kill:storm_sentinel"),
             new Adv("colossus", Tab.BATTLE, "Cairn Fallen", "Defeat the Cairn Colossus.", "kill:cairn_colossus"),
             new Adv("leviathan", Tab.BATTLE, "Loch Stilled", "Defeat the Abyssal Loch Leviathan.", "kill:loch_leviathan"),
-            new Adv("warden", Tab.BATTLE, "Warden of Nothing", "Defeat the Hollow Warden.", "kill:hollow_warden"));   // v0.1.22
+            new Adv("warden", Tab.BATTLE, "Warden of Nothing", "Defeat the Hollow Warden.", "kill:hollow_warden"),   // v0.1.22
+            new Adv("crawler", Tab.BATTLE, "Mould Remover", "Defeat a Mould Crawler.", "kill:mould_crawler"));   // v0.1.23
 
     static final Set<String> HOSTILE_NAMES = Set.of("paleskeer", "drovi", "dreek", "skeleton_swordsman", "bog_slime", "crag_spider", "draggs",
             "lost_miner", "pale_miner", "gaunt_miner", "storm_sentinel", "sky_wisp", "cairn_colossus", "loch_leviathan");

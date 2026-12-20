@@ -4,7 +4,7 @@
 the old floor of the world into the deep strata, and find what was left behind: empty villages, buried halls and
 citadels floating in the high air. Build, farm, sail, fight, and share a realm with friends.
 
-*Alpha v0.1.22. Proprietary software, see [LICENSE](LICENSE) and the [EULA](EULA.md).*
+*Alpha v0.1.23. Proprietary software, see [LICENSE](LICENSE) and the [EULA](EULA.md).*
 
 ![Highland meadows](docs/screenshots/highland-meadows.jpg)
 
@@ -14,6 +14,7 @@ citadels floating in the high air. Build, farm, sail, fight, and share a realm w
 | ![Crimson-gold autumn](docs/screenshots/crimson-gold-autumn.jpg) | ![A sky citadel](docs/screenshots/sky-citadel.jpg) | ![Misty lochs at dawn](docs/screenshots/misty-lochs-dawn.jpg) |
 | ![Skyward archipelago](docs/screenshots/skyward-archipelago.jpg) | ![Obsidian ashlands](docs/screenshots/obsidian-ashlands.jpg) | ![Evening in the glen](docs/screenshots/sunset-hud.jpg) |
 | ![An Old Keep's gate hall](docs/screenshots/keep-gate-hall.jpg) | ![A keep's fountain hall](docs/screenshots/keep-fountain.jpg) | ![The Hollow](docs/screenshots/hollow-gate.jpg) |
+| ![The Sporewood](docs/screenshots/hollow-sporewood.jpg) | ![The Gloomcap Forest](docs/screenshots/hollow-gloomcap.jpg) | ![The Basalt Spires](docs/screenshots/hollow-spires.jpg) |
 
 ## Play
 

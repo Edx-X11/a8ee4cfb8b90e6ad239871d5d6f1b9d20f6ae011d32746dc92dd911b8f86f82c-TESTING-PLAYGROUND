@@ -131,8 +131,8 @@ public class V0122KeepsAndVoidGateTest {
         check(mid != null && mid[1] == MarshintineOldKeeps.HOLLOW_TOP && mid[0] < mid[1] - 15, "the island stands deep under its top at Y 64");
         boolean islets = false, beyond = false;
         for (int x = -400; x <= 400; x += 3) for (int z = -400; z <= 400; z += 37) if (Math.hypot(x, z) > 60 && MarshintineOldKeeps.column(seed, x, z) != null) islets = true;
-        for (int x = 420; x < 900; x += 5) if (MarshintineOldKeeps.column(seed, x, 7) != null) beyond = true;
-        check(islets && !beyond, "islets drift round it; past 400 blocks there is only dark");
+        for (int x = MarshintineHollowBiomes.ISLE_REACH + 60; x < 1400; x += 5) if (MarshintineOldKeeps.column(seed, x, 7) != null) beyond = true;
+        check(islets && !beyond, "islets drift round it; past the last isles there is only dark");
         List<InfiniteChunkWorld.Chunk> four = new ArrayList<>();
         for (int cx = -1; cx <= 0; cx++) for (int cz = -1; cz <= 0; cz++) { InfiniteChunkWorld.Chunk c = new InfiniteChunkWorld.Chunk(cx, cz); MarshintineOldKeeps.generateHollow(c, seed); four.add(c); }
         Grid g = new Grid();

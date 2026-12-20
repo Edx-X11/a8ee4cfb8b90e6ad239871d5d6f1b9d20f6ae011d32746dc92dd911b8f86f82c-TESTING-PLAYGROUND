@@ -108,6 +108,10 @@ public final class MarshintineBaa {
     /** Chooses what title fits where the player is; equal keys mean "same place". */
     static String[] placeTitle(MarshintineGameApp app) {
         if (app.veil != null && app.veil.dimension == MarshintineMistyVeil.VEIL) return new String[]{"veil", "The Misty Veil", "Beyond the standing stones"};
+        if (app.veil != null && app.veil.dimension == MarshintineOldKeeps.HOLLOW) {   // v0.1.23: each of the Hollow's biomes has its own title
+            int b = MarshintineHollowBiomes.biomeAt(app.activeRealmSeed, app.px, app.pz);
+            return new String[]{"hollow" + b, MarshintineHollowBiomes.NAMES[b], "The Hollow"};
+        }
         int f = complexFloor(app.activeRealmSeed, app.px, app.py, app.pz);
         if (f >= 0) {
             MarshintineDeepStructures.Complex c = MarshintineDeepStructures.complexFor(app.activeRealmSeed, Math.floorDiv((int) Math.floor(app.px), 16), Math.floorDiv((int) Math.floor(app.pz), 16));

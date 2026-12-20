@@ -277,26 +277,8 @@ public final class MarshintineOldKeeps {
     /** Where a traveller lands in the Hollow (south of the gate) and where the Warden rises (north of it). */
     public static final double[] HOLLOW_ARRIVAL = {0.5, HOLLOW_TOP + 1, 6.5}, WARDEN_SPAWN = {0.5, HOLLOW_TOP + 1, -9.5};
 
-    /** Fills a chunk of the Hollow: void, the island in the middle and scattered islets. */
-    public static void generateHollow(InfiniteChunkWorld.Chunk c, long seed) {
-        for (int lx = 0; lx < 16; lx++) for (int lz = 0; lz < 16; lz++) {
-            int x = c.cx * 16 + lx, z = c.cz * 16 + lz;
-            int[] col = column(seed, x, z);
-            if (col == null) continue;
-            for (int y = col[0]; y <= col[1]; y++) { c.set(lx, y, lz, (byte) STONE_HOST); c.setMeta(lx, y, lz, S_HOLLOWSTONE); }
-            if (col[2] != 0) c.set(lx, col[1] + 1, lz, (byte) col[2]);
-        }
-        // pillars round the island, crystal lamps on top
-        for (int i = 0; i < 6; i++) {
-            double a = i * Math.PI / 3 + 0.3;
-            int px = (int) Math.round(Math.cos(a) * 20), pz = (int) Math.round(Math.sin(a) * 20);
-            for (int y = HOLLOW_TOP + 1; y <= HOLLOW_TOP + 9; y++) local(c, px, y, pz, STONE_HOST, S_HOLLOWSTONE);
-            local(c, px, HOLLOW_TOP + 10, pz, CRYSTAL_LAMP, 0);
-        }
-        // the gate home, already open
-        for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) local(c, HOLLOW_GATE[0] + dx, HOLLOW_TOP, HOLLOW_GATE[2] + dz, STONE_HOST, MarshintineStates114.S_OBSIDIAN);
-        for (int[] p : RING) local(c, HOLLOW_GATE[0] + p[0], HOLLOW_GATE[1], HOLLOW_GATE[2] + p[1], STONE_HOST, S_GATE_FRAME_EYE);
-    }
+    /** Fills a chunk of the Hollow. Since v0.1.23 the archipelago of biomes lives in MarshintineHollowBiomes. */
+    public static void generateHollow(InfiniteChunkWorld.Chunk c, long seed) { MarshintineHollowBiomes.generate(c, seed); }
 
     static void local(InfiniteChunkWorld.Chunk c, int x, int y, int z, int id, int meta) {
         int lx = x - c.cx * 16, lz = z - c.cz * 16;
@@ -305,29 +287,8 @@ public final class MarshintineOldKeeps {
         c.setMeta(lx, y, lz, meta);
     }
 
-    /** The solid run of a Hollow column: {bottom, top, block on top (0 none)}, or null for open void. */
-    public static int[] column(long seed, int x, int z) {
-        double d = Math.hypot(x + 0.5, z + 0.5);
-        if (d <= ISLAND_R) {
-            long h = hash(seed, x, z, 0x401L);
-            int top = HOLLOW_TOP - ((h & 15) == 0 && d > 10 ? 1 : 0);   // a few dips, none near the gate or the landing
-            int depth = (int) ((1 - d / ISLAND_R) * 22) + 3 + (int) ((h >>> 8) & 3);
-            int deco = d > 6 && d < ISLAND_R - 2 && ((h >>> 12) & 511) == 0 ? CRYSTAL_LAMP : 0;
-            return new int[]{top - depth, top, deco};
-        }
-        if (d > ISLET_REACH) return null;
-        int gx = Math.floorDiv(x, ISLET_CELL), gz = Math.floorDiv(z, ISLET_CELL);
-        long h = hash(seed, gx, gz, 0x15E7L);
-        if ((h & 1) == 0) return null;
-        int r = 4 + (int) ((h >>> 1) % 7);
-        int ix = gx * ISLET_CELL + r + 1 + (int) ((h >>> 8) % (ISLET_CELL - 2 * r - 2)), iz = gz * ISLET_CELL + r + 1 + (int) ((h >>> 20) % (ISLET_CELL - 2 * r - 2));
-        if (Math.hypot(ix, iz) < ISLAND_R + 16) return null;
-        int iy = 40 + (int) ((h >>> 32) % 50);
-        double e = Math.hypot(x - ix, z - iz);
-        if (e > r) return null;
-        int depth = (int) ((1 - e / r) * r * 0.9) + 1;
-        return new int[]{iy - depth, iy, ((h >>> 44) & 3) == 0 && e < 0.8 ? CRYSTAL_LAMP : 0};
-    }
+    /** The solid run of a Hollow column: {bottom, top, surface kind, biome}, or null for open void (MarshintineHollowBiomes). */
+    public static int[] column(long seed, int x, int z) { return MarshintineHollowBiomes.column(seed, x, z); }
 
     // ---- recipes ----------------------------------------------------------------------------------------------------
     /** Void Eye (shapeless), Wayfinder, Keep Brick and the Hollow Blade. */

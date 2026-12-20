@@ -272,6 +272,8 @@ public final class BetaMenuSystem {
         if (v121 != null) return v121;
         int[] v122 = MarshintineOldKeeps.recipe(p, h, w);   // v0.1.22 void eye, wayfinder, keep brick, hollow blade
         if (v122 != null) return v122;
+        int[] v123 = MarshintineHollowBiomes.recipe(p, h, w);   // v0.1.23 mould, gloomcap lantern, stem planks
+        if (v123 != null) return v123;
         // Broadswords (v0.1.6): two of the material over material-stick-material
         if (h == 3 && w == 3 && p[0] == 0 && p[2] == 0 && p[3] == 0 && p[5] == 0 && p[7] == 12 && p[1] == p[4] && p[4] == p[6] && p[6] == p[8]) {
             int sw = switch (p[1]) { case 10 -> 266; case 3 -> 267; case 85 -> 268; case 48 -> 269; default -> 0; };

@@ -19,7 +19,7 @@ public final class MarshintineItemRegistry {
 
     public static final int MAX_ID = 255;
     /** Highest item id above 255 (v0.1.6 items that are never blocks; 255 = none yet). Ids 245..255 stay free for blocks. */
-    public static final int LAST_EXTRA = 396;   // v0.1.21: 383..389 corundum tools and two broadswords; v0.1.22: 390..396 Old Keeps and the Hollow
+    public static final int LAST_EXTRA = 403;   // v0.1.21: 383..389 corundum tools and two broadswords; v0.1.22: 390..396 Old Keeps and the Hollow; v0.1.23: 397..403 the Hollow's biomes
     static final int LAST_EXTRA_V119 = 382;   // v0.1.13: 324..348 architecture, display and storage; v0.1.14: 349..364; v0.1.16: 365..370 discs; v0.1.18: 371..376; v0.1.19: 377..382
     /** Highest registered id of all. */
     public static int lastId() { return LAST_EXTRA > 255 ? LAST_EXTRA : MAX_ID; }
@@ -584,6 +584,14 @@ public final class MarshintineItemRegistry {
         add(item(394, "hollowstone", "HOLLOWSTONE", Category.BUILDING_MATERIALS, "The dark, speckled stone of the Hollow", "BUILDING").place(MarshintineStates114.STONE_HOST).placeMeta(MarshintineOldKeeps.S_HOLLOWSTONE));
         add(item(395, "hollow_shard", "HOLLOW SHARD", Category.MISCELLANEOUS, "Dropped by the Hollow Warden. Four and a stick make a Hollow Blade", "MATERIALS").stack(16));
         add(item(396, "hollow_blade", "HOLLOW BLADE", Category.WEAPONS, "Craft: 2 Hollow Shards over Shard-Stick-Shard. The strongest blade in the Old Valley", "COMBAT").dur(2400).tool("SWORD", 6, 1.5f, 10f));
+        // v0.1.23 (append-only): The Hollow Awakens, mould and mist (MarshintineHollowBiomes)
+        add(item(397, "hollow_mould", "HOLLOW MOULD", Category.BLOCKS, "The soft mould that grows over the Hollow's isles. Mould Spores on Highland Slate make 2", "BUILDING").place(MarshintineStates114.STONE_HOST).placeMeta(MarshintineHollowBiomes.S_MOULD));
+        add(item(398, "fungal_stem", "FUNGAL STEM", Category.BUILDING_MATERIALS, "The pale stalk of a giant Hollow mushroom. Splits into 3 Timber Planks", "BUILDING").place(MarshintineStates114.STONE_HOST).placeMeta(MarshintineHollowBiomes.S_STEM));
+        add(item(399, "grey_cap", "GREY CAP", Category.BUILDING_MATERIALS, "The spotted cap of a Sporewood mushroom", "BUILDING").place(MarshintineStates114.STONE_HOST).placeMeta(MarshintineHollowBiomes.S_GREY_CAP));
+        add(item(400, "gloomcap", "GLOOMCAP", Category.DECORATION, "A cap that glows green in the Gloomcap Forest. Between two Iron Rods it makes a lantern", "DECORATION").place(MarshintineStates114.STONE_HOST).placeMeta(MarshintineHollowBiomes.S_GLOOMCAP));
+        add(item(401, "hollow_shroom", "HOLLOW SHROOM", Category.DECORATION, "A little violet mushroom of the Mouldfen", "DECORATION").place(MarshintineStates114.FLOWER_HOST).placeMeta(MarshintineHollowBiomes.F_SHROOM));
+        add(item(402, "spore_tuft", "SPORE TUFT", Category.DECORATION, "Thin stalks topped with spores", "DECORATION").place(MarshintineStates114.FLOWER_HOST).placeMeta(MarshintineHollowBiomes.F_SPORE_TUFT));
+        add(item(403, "mould_spores", "MOULD SPORES", Category.MISCELLANEOUS, "Shed by Mould Crawlers and Spore Drifters. Spreads Hollow Mould onto Highland Slate", "MATERIALS").stack(64));
         add(item(382, "wisp_mote", "WISP MOTE", Category.MISCELLANEOUS, "A mote of light shed by a Sky Wisp", "MATERIALS").stack(64));
         add(item(348, "veil_coffer", "VEIL COFFER", Category.DECORATION, "Craft: 8 Smooth Stone round a Skeer Shard. Every Veil Coffer opens the same store: your own 27 slots, wherever you are", "DECORATION").place(MarshintineDecor.SHAPE_HOST).placeMeta(MarshintineDecor.SHAPE_COFFER));
 

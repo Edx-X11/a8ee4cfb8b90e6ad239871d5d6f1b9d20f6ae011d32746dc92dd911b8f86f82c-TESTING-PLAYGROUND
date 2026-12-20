@@ -1,5 +1,12 @@
 # Development status (newest first)
 
+## 2026-12-20 (late night)
+- "The Hollow Awakens" planned as v0.1.23..v0.1.26 (DEVELOPMENT.md).
+- v0.1.23 DONE: MarshintineHollowBiomes (five biomes, 96-block isle cells out to 700, giant mushrooms, mould, glowing
+  gloomcaps via a mesh-builder emitter hook), haze + spores, SoundEngine crackle and drone, six Hollow pieces
+  (MarshintineSoundtrack.HOLLOW, director tag `hollow`), Mould Crawler (26) and Spore Drifter (27), items 397..403,
+  states 18..21, flower states 4/5. Test V0123HollowAwakensTest. Full run passes (37 suites).
+
 ## 2026-12-20 (night)
 - v0.1.22 DONE: Old Keeps (MarshintineOldKeeps, genVersion 120), Void Gate (12 frames, Void Eyes), the Hollow
   (dimension 2, `dimensions/the_hollow`), the Hollow Warden (kind 25), Wayfinder, items 390..396, states 14..17.

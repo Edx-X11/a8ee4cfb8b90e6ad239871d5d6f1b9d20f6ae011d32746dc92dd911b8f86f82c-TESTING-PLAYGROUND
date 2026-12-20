@@ -169,6 +169,20 @@ game.mob("marshintine:sky_wisp", {
     loot_table: "marshintine:mobs/sky_wisp",
 })
 
+game.mob("marshintine:mould_crawler", {   // v0.1.23
+    name: "Mould Crawler", max_hp: 14, speed: 1.25, hostile: true,
+    goals: [:scuttle, :melee],
+    note: "A low, many-legged clump of mould on the Hollow's isles.",
+    loot_table: "marshintine:mobs/mould_crawler",
+})
+
+game.mob("marshintine:spore_drifter", {
+    name: "Spore Drifter", max_hp: 10, speed: 1.1, hostile: true,
+    goals: [:fly, :spore_sting],
+    note: "A puffball that drifts in the Hollow's haze and stings with spore threads.",
+    loot_table: "marshintine:mobs/spore_drifter",
+})
+
 game.mob("marshintine:hollow_warden", {
     name: "Hollow Warden", max_hp: 160, speed: 0.9, hostile: true,
     goals: [:heavy_melee, :leap],

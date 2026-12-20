@@ -231,6 +231,66 @@ public final class SoundEngine {
         });
     }
 
+    // ---- v0.1.23 The Hollow Awakens: the Hollow's own ambience ----------------------------------------------------------
+    /** A radiative crackle: sparse, sharp clicks over a thin hiss, now and then in a quick burst (density 0..1). */
+    public static void playHollowCrackle(double density) { MarshintineSubtitles.add("The Hollow crackles", 0);
+        final double gain = masterVolume * GameOptions.blockVolume;
+        if (gain <= 0.0) return;
+        final long seed = RNG.nextLong();
+        POOL.submit(() -> { try { playBuffer(22050f, crackleBuffer(22050f, 1.4, density, gain, seed)); } catch (Exception ignored) {} });
+    }
+
+    /** The Hollow's hum: a low, slowly beating drone with a faint, wavering whistle and a breath of air. */
+    public static void playHollowDrone() { MarshintineSubtitles.add("The Hollow hums", 0);
+        final double gain = masterVolume * GameOptions.blockVolume;
+        if (gain <= 0.0) return;
+        final long seed = RNG.nextLong();
+        POOL.submit(() -> { try { playBuffer(22050f, droneBuffer(22050f, 4.0, gain, seed)); } catch (Exception ignored) {} });
+    }
+
+    static byte[] crackleBuffer(float rate, double seconds, double density, double gain, long seed) {
+        java.util.Random r = new java.util.Random(seed);
+        int n = (int) (rate * seconds); double[] raw = new double[n];
+        double perSecond = 6 + density * 40, hiss = 0;
+        int i = 0;
+        while (i < n) {
+            boolean burst = r.nextDouble() < 0.12;   // a quick run of clicks
+            int clicks = burst ? 4 + r.nextInt(9) : 1;
+            for (int k = 0; k < clicks && i < n; k++) {
+                double amp = 0.55 + r.nextDouble() * 0.45, sign = r.nextBoolean() ? 1 : -1;
+                for (int j = 0; j < 60 && i + j < n; j++) raw[i + j] += sign * amp * Math.exp(-j / 6.0) * (j % 2 == 0 ? 1 : -0.6);
+                i += burst ? 80 + r.nextInt(500) : 1;
+            }
+            i += (int) (rate * (-Math.log(1 - r.nextDouble()) / perSecond));
+        }
+        byte[] buf = new byte[n];
+        for (int j = 0; j < n; j++) {
+            hiss += 0.25 * ((r.nextDouble() * 2 - 1) - hiss);
+            double env = Math.min(1, j / (rate * 0.05)) * Math.min(1, (n - j) / (rate * 0.2));
+            buf[j] = (byte) Math.max(-127, Math.min(127, (raw[j] * 0.32 + hiss * 0.03) * env * gain * 127.0));
+        }
+        return buf;
+    }
+
+    static byte[] droneBuffer(float rate, double seconds, double gain, long seed) {
+        java.util.Random r = new java.util.Random(seed);
+        int n = (int) (rate * seconds); byte[] buf = new byte[n];
+        double base = 48 + r.nextDouble() * 10, p1 = 0, p2 = 0, p3 = 0, p4 = 0, air = 0;
+        double whistle = 620 + r.nextDouble() * 260;
+        for (int i = 0; i < n; i++) {
+            double t = (double) i / n;
+            p1 += 2 * Math.PI * base / rate;
+            p2 += 2 * Math.PI * (base * 1.007 + 0.4) / rate;                 // slow beating against the first
+            p3 += 2 * Math.PI * (base * 1.498) / rate;                       // a hollow fifth
+            p4 += 2 * Math.PI * (whistle + Math.sin(t * 9.0) * 24) / rate;   // the wavering whistle
+            air += 0.04 * ((r.nextDouble() * 2 - 1) - air);
+            double env = Math.sin(Math.PI * Math.pow(t, 0.8)), wenv = Math.max(0, Math.sin(Math.PI * (t * 1.6 - 0.3)));
+            double v = Math.sin(p1) * 0.45 + Math.sin(p2) * 0.4 + Math.sin(p3) * 0.18 + Math.sin(p4) * 0.05 * wenv + air * 0.5;
+            buf[i] = (byte) Math.max(-127, Math.min(127, v * env * 0.2 * gain * 127.0));
+        }
+        return buf;
+    }
+
     private static void synth(double f0, double f1, int ms, double vol, double noiseMix, boolean triangle, boolean useReverb) {
         SoundPhysicsEngine.AcousticEnv envState = currentEnv;
         POOL.submit(() -> {

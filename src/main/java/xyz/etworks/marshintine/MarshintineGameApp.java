@@ -783,7 +783,7 @@ public final class MarshintineGameApp {
         float ex = Math.min(1f, skyExposure * 2f), caveR = 6f / 255f, caveG = 6f / 255f, caveB = 10f / 255f;
         float fogR = caveR + (0.68f * day - caveR) * ex, fogG = caveG + (0.78f * day - caveG) * ex, fogB = caveB + (0.92f * day - caveB) * ex;
         if (veil.dimension == MarshintineMistyVeil.VEIL) { fogR = 0.80f * Math.max(0.35f, day); fogG = 0.78f * Math.max(0.35f, day); fogB = 0.86f * Math.max(0.35f, day); }   // v0.1.9 the white haar
-        else if (veil.dimension == MarshintineOldKeeps.HOLLOW) { fogR = 0.05f; fogG = 0.035f; fogB = 0.09f; }   // v0.1.22 the Hollow's dark
+        else if (veil.dimension == MarshintineOldKeeps.HOLLOW) { float[] hz = MarshintineHollowBiomes.haze(activeRealmSeed, px, py, pz); fogR = hz[0]; fogG = hz[1]; fogB = hz[2]; }   // v0.1.22 the Hollow's dark; v0.1.23 its haze, by biome
         MarshintineAtmosphere.update(lastFrameDt, activeRealmSeed, worldTicks, py, weather.current == WeatherSystem.Weather.RAIN, veil.dimension == MarshintineMistyVeil.VEIL);   // v0.1.12 sea haar
         if (MarshintineAtmosphere.haar > 0f) { float[] hf = MarshintineAtmosphere.fogColour(fogR, fogG, fogB, day); fogR = hf[0]; fogG = hf[1]; fogB = hf[2]; }
         float waterMurk = 1f;   // visual polish: under water the view closes in and darkens with depth
@@ -798,7 +798,7 @@ public final class MarshintineGameApp {
             float[] mk = MarshintineAtmosphere.underwaterFog(eyeY, day, SodiumRendererOpt.renderDistance * 15.5f);
             fogR = mk[0]; fogG = mk[1]; fogB = mk[2]; waterMurk = mk[3];
         }
-        MarshintineTerrainRenderer.fogScale = (veil.dimension == MarshintineMistyVeil.VEIL ? 0.45f : 1f) * MarshintineAtmosphere.fogScale() * waterMurk;
+        MarshintineTerrainRenderer.fogScale = (veil.dimension == MarshintineMistyVeil.VEIL ? 0.45f : veil.dimension == MarshintineOldKeeps.HOLLOW ? 0.6f : 1f) * MarshintineAtmosphere.fogScale() * waterMurk;
         MarshintineTerrainRenderer.fogR = fogR; MarshintineTerrainRenderer.fogG = fogG; MarshintineTerrainRenderer.fogB = fogB;
         MarshintineTerrainRenderer.daylight = Math.max(0.16f, day); MarshintineTerrainRenderer.sunPhase = worldTime;
         MarshintineTerrainRenderer.brightness = veil.nightVision() ? 1.0f : GameOptions.brightness;   // v0.1.9 Night Vision
@@ -819,7 +819,7 @@ public final class MarshintineGameApp {
         postFx.begin(MarshintineHiDpi.fbW, MarshintineHiDpi.fbH); glClearColor(fogR, fogG, fogB, 1.0f); glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
         glEnable(GL_DEPTH_TEST); glShadeModel(GL_SMOOTH); glEnable(GL_ALPHA_TEST); glAlphaFunc(GL_GREATER, 0.2f);
         if (SodiumRendererOpt.fogEnabled) {
-            float fogEnd = SodiumRendererOpt.renderDistance * 15.5f * (veil.dimension == MarshintineMistyVeil.VEIL ? 0.45f : 1f) * MarshintineAtmosphere.fogScale() * waterMurk;   // v0.1.9 thick haar in the Veil, v0.1.12 sea haar, visual polish murk
+            float fogEnd = SodiumRendererOpt.renderDistance * 15.5f * (veil.dimension == MarshintineMistyVeil.VEIL ? 0.45f : veil.dimension == MarshintineOldKeeps.HOLLOW ? 0.6f : 1f) * MarshintineAtmosphere.fogScale() * waterMurk;   // v0.1.9 thick haar in the Veil, v0.1.12 sea haar, visual polish murk
             glEnable(GL_FOG); glFogi(GL_FOG_MODE, GL_LINEAR); glFogf(GL_FOG_START, fogEnd * 0.42f); glFogf(GL_FOG_END, fogEnd);
             glFogfv(GL_FOG_COLOR, new float[]{fogR, fogG, fogB, 1.0f});
         } else glDisable(GL_FOG);
@@ -1352,6 +1352,7 @@ public final class MarshintineGameApp {
         double jukebox = inGame && chunkWorld != null ? MarshintineJukebox.updateSpatial(this) : 0;
         boolean boss = false;
         if (inGame) for (MobEntity m : mobs) if (MarshintineBosses.isBoss(m.kind) && m.hp > 0 && Math.abs(m.x - px) < 64 && Math.abs(m.z - pz) < 64 && Math.abs(m.y - py) < 48) { boss = true; break; }
+        MarshintineMusicDirector.hollow = veil != null && veil.dimension == MarshintineOldKeeps.HOLLOW ? hollowMusicTag() : null;   // v0.1.23
         MarshintineMusicDirector.tick(dt, new MarshintineMusicDirector.Ctx(inGame, currentBiome, py, worldTime,
                 HighlandWeatherEngine.weatherState == 1 || HighlandWeatherEngine.weatherState == 2, veil != null && veil.dimension == MarshintineMistyVeil.VEIL,
                 py <= InfiniteChunkWorld.SEA_LEVEL - 18 && skyExposure < 0.3f, boss, jukebox));
@@ -1700,7 +1701,31 @@ public final class MarshintineGameApp {
         trySpawnHostile(day);
     }
 
+    /** v0.1.23: the Hollow piece that fits where the player is. */
+    String hollowMusicTag() {
+        for (MobEntity m : mobs) if (m.kind == MarshintineOldKeeps.WARDEN && Math.hypot(m.x - px, m.z - pz) < 48) return "warden";
+        return switch (MarshintineHollowBiomes.biomeAt(activeRealmSeed, px, pz)) {
+            case MarshintineHollowBiomes.SPOREWOOD -> "sporewood"; case MarshintineHollowBiomes.GLOOMCAP_FOREST -> "gloomcap";
+            case MarshintineHollowBiomes.BONE_BARRENS -> "barrens"; case MarshintineHollowBiomes.BASALT_SPIRES -> "spires"; default -> "mouldfen";
+        };
+    }
+
+    /** v0.1.23: Mould Crawlers on the isles' tops, Spore Drifters in the air above them. */
+    void trySpawnHollow() {
+        double a = worldRng.nextDouble() * Math.PI * 2, r = 14 + worldRng.nextDouble() * 22;
+        int x = (int) Math.floor(px + Math.cos(a) * r), z = (int) Math.floor(pz + Math.sin(a) * r);
+        if (!chunkWorld.isAreaLoaded(x, z, 1) || Math.hypot(x, z) < 12) return;   // the gate yard stays quiet
+        int[] col = MarshintineHollowBiomes.column(activeRealmSeed, x, z);
+        if (col == null) return;
+        int y = col[1] + 1;
+        if (chunkWorld.getBlockIfLoaded(x, y, z) != AIR && (chunkWorld.getBlockIfLoaded(x, y, z) & 0xFF) != MarshintineStates114.FLOWER_HOST) return;
+        boolean drifter = worldRng.nextInt(3) == 0;
+        if (drifter) y += 2 + worldRng.nextInt(4);
+        mobs.add(MarshintineHostiles.create(drifter ? MarshintineHollowBiomes.DRIFTER : MarshintineHollowBiomes.CRAWLER, x + 0.5, y, z + 0.5, worldRng));
+    }
+
     void trySpawnHostile(float day) {
+        if (veil.dimension == MarshintineOldKeeps.HOLLOW) { trySpawnHollow(); return; }   // v0.1.23
         if (MarshintineStratosphere.on(chunkWorld.settings()) && py > MarshintineStratosphere.CITADEL_MIN_Y - 80) { trySpawnGuardian(); return; }   // v0.1.19
         double a = worldRng.nextDouble() * Math.PI * 2, r = 24 + worldRng.nextDouble() * 20;
         int x = (int) Math.floor(px + Math.cos(a) * r), z = (int) Math.floor(pz + Math.sin(a) * r);
@@ -1924,6 +1949,12 @@ public final class MarshintineGameApp {
             default -> P.crystal(s[1], s[2], s[3], dt, 0xFFB8EE);
         }
         for (int[] f : nearFires) P.campfire(f[0], f[1], f[2], dt);
+        if (veil.dimension == MarshintineOldKeeps.HOLLOW && GameOptions.ambientParticles) {   // v0.1.23: spores drifting through the Hollow's haze
+            int rgb = MarshintineHollowBiomes.sporeColour(activeRealmSeed, px, pz);
+            for (int n = (int) Math.floor(dt * 14 + worldRng.nextDouble()); n > 0; n--)
+                P.spawn(MarshintineParticles.Kind.WISP, px + (worldRng.nextDouble() - 0.5) * 28, py + worldRng.nextDouble() * 10 - 3, pz + (worldRng.nextDouble() - 0.5) * 28,
+                        (worldRng.nextDouble() - 0.5) * 0.3, 0.05 + worldRng.nextDouble() * 0.12, (worldRng.nextDouble() - 0.5) * 0.3, rgb, 0.6f, 5f + (float) worldRng.nextDouble() * 3f);
+        }
         for (MarshintineMistyVeil.Portal pt : veil.portals) if (pt.dim == veil.dimension && Math.abs(pt.x - px) < 24 && Math.abs(pt.z - pz) < 24) P.portal(pt.x, pt.y, pt.z, pt.alongX, dt);
         if (weather.current != WeatherSystem.Weather.CLEAR && chunkWorld.highestBlockIfLoaded((int) Math.floor(px), (int) Math.floor(pz)) <= py + 2)
             P.weather(px, py, pz, weather.current == WeatherSystem.Weather.SNOW, dt, 0);

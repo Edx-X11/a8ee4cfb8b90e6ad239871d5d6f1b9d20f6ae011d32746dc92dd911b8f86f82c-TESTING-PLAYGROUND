@@ -266,4 +266,12 @@ game.register_items([
     { id: 394, key: "hollowstone", name: "HOLLOWSTONE", icon: [1, 20], stack: 64, category: :building_materials },
     { id: 395, key: "hollow_shard", name: "HOLLOW SHARD", icon: [2, 20], stack: 16, category: :miscellaneous },
     { id: 396, key: "hollow_blade", name: "HOLLOW BLADE", icon: [3, 20], stack: 1, category: :weapons },
+    // v0.1.23 The Hollow Awakens: mould and mist
+    { id: 397, key: "hollow_mould", name: "HOLLOW MOULD", icon: [4, 20], stack: 64, category: :blocks },
+    { id: 398, key: "fungal_stem", name: "FUNGAL STEM", icon: [5, 20], stack: 64, category: :building_materials },
+    { id: 399, key: "grey_cap", name: "GREY CAP", icon: [6, 20], stack: 64, category: :building_materials },
+    { id: 400, key: "gloomcap", name: "GLOOMCAP", icon: [7, 20], stack: 64, category: :decoration },
+    { id: 401, key: "hollow_shroom", name: "HOLLOW SHROOM", icon: [8, 20], stack: 64, category: :decoration },
+    { id: 402, key: "spore_tuft", name: "SPORE TUFT", icon: [9, 20], stack: 64, category: :decoration },
+    { id: 403, key: "mould_spores", name: "MOULD SPORES", icon: [10, 20], stack: 64, category: :miscellaneous },
 ])

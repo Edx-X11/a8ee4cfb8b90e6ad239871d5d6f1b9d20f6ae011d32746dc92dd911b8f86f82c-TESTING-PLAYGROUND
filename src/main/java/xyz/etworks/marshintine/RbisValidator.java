@@ -43,6 +43,7 @@ public final class RbisValidator {
         for (String core : RbiNbtStructureEngine.CORE) known.add("marshintine:" + core);
         known.addAll(MarshintineLootEngine.TABLES.keySet());
         for (MarshintineSoundtrack.Plan t : MarshintineSoundtrack.TRACKS) known.add("marshintine:" + t.id());   // v0.1.16 game.music.play ids
+        for (MarshintineSoundtrack.Plan t : MarshintineSoundtrack.HOLLOW) known.add("marshintine:" + t.id());   // v0.1.23
 
         for (Path p : MarshintineRbisHost.files(rootDir)) {
             rep.files++;

@@ -367,8 +367,9 @@ public final class MarshintineMeshBuilder {
                 for (int y = yMin - 6; y < yMax; y++) {
                     byte b = s.getLocal(lx, y, lz);
                     if (b == MAGMA_LIGHT && !magmaLights(s, lx, y, lz)) continue;   // v0.1.18: a lake glows from a sparse grid of its open surface
-                    if (isLightEmitter(b) && MarshintineBlockStates.emitsLight(b & 0xFF, s.metaLocal(lx, y, lz))) {
-                        emX[emitterCount] = baseWx + lx; emY[emitterCount] = y; emZ[emitterCount] = baseWz + lz; emId[emitterCount] = b;
+                    boolean gloom = (b & 0xFF) == MarshintineStates114.STONE_HOST && s.metaLocal(lx, y, lz) == MarshintineHollowBiomes.S_GLOOMCAP;   // v0.1.23: glowing caps
+                    if (gloom || (isLightEmitter(b) && MarshintineBlockStates.emitsLight(b & 0xFF, s.metaLocal(lx, y, lz)))) {
+                        emX[emitterCount] = baseWx + lx; emY[emitterCount] = y; emZ[emitterCount] = baseWz + lz; emId[emitterCount] = gloom ? (byte) MarshintineHollowBiomes.GLOOMCAP_LIGHT_AS : b;
                         emitterCount++;
                         if (emitterCount >= emX.length) break;
                     }
