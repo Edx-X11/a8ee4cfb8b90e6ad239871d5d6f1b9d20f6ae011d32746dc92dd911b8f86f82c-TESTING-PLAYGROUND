@@ -61,3 +61,9 @@ Taken with the showcase tool (software rendering, 1280 x 720) from v0.1.20 code.
 ![A derelict Hollow airship](../screenshots/hollow-derelict.jpg)
 
 ![Highland airships over the woods](../screenshots/highland-airships.jpg)
+
+## Menus (v0.1.27)
+
+![Mouse, touchpad and controls options](../screenshots/options-controls.jpg)
+
+![Key Binds: every action on a key or a mouse button](../screenshots/options-keybinds.jpg)

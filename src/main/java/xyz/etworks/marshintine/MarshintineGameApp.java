@@ -514,6 +514,7 @@ public final class MarshintineGameApp {
         if (menu.screen == BetaMenuSystem.Screen.IN_GAME && chunkWorld != null) MarshintineGeodes.tick(dt, chunkWorld, px, py, pz, worldRng, social.coop == null || !social.coop.connected());   // v0.1.14 budding crystal and chimes
         if (lastScreen == BetaMenuSystem.Screen.CHEST_UI && menu.screen != BetaMenuSystem.Screen.CHEST_UI) { social.containerChanged(menu.activeChestKey); if (MarshintineStorage.personal(menu.activeChestKey)) SoundEngine.playCoffer(false); }   // v0.1.13 co-op containers
         lastScreen = menu.screen;
+        if (MarshintineSettingsScreen.rawMouseDirty) { MarshintineSettingsScreen.rawMouseDirty = false; MarshintineControls.applyRawMouse(window); }   // v0.1.27
         if (MarshintineSettingsScreen.vsyncDirty) { MarshintineSettingsScreen.vsyncDirty = false; GameOptions.applyVsync(window); }
         if (MarshintineSettingsScreen.remeshRequested) { MarshintineSettingsScreen.remeshRequested = false; if (chunkWorld != null) for (var rc : chunkWorld.chunks.values()) rc.dirty = true; }
         if (menu.screen != BetaMenuSystem.Screen.IN_GAME && menu.screen != BetaMenuSystem.Screen.PAUSED) { renderFrame(window, (float) now); if (MarshintineShowcase.ON) MarshintineShowcase.afterRender(this, window); glfwSwapBuffers(window); glfwPollEvents(); double effectiveCap = (MarshintineSettingsScreen.fpsCap > 0) ? MarshintineSettingsScreen.fpsCap : 1000.0; double framePacerTarget = now + (1.0 / effectiveCap) * 0.94; while (org.lwjgl.glfw.GLFW.glfwGetTime() < framePacerTarget) { Thread.onSpinWait(); } continue; } MarshintineLuantiPolishEngine.tickControls(window, dt, chat, menu.screen == BetaMenuSystem.Screen.IN_GAME && !chat.chatOpen);
@@ -612,7 +613,8 @@ public final class MarshintineGameApp {
         MarshintineVoidNet.tick(this, veil.blocks, dt);   // v0.1.25 import and export buses
         tickHarpoons(dt);
         menu.hotbarSelected = selectedSlot;
-        combatRightClick(cursorLocked && menu.screen == BetaMenuSystem.Screen.IN_GAME && (org.lwjgl.glfw.GLFW.glfwGetMouseButton(windowHandle, org.lwjgl.glfw.GLFW.GLFW_MOUSE_BUTTON_RIGHT) == org.lwjgl.glfw.GLFW.GLFW_PRESS || MarshintineGamepad.mouseHeld(org.lwjgl.glfw.GLFW.GLFW_MOUSE_BUTTON_RIGHT)));
+        if (!cursorLocked || menu.screen != BetaMenuSystem.Screen.IN_GAME) MarshintineControls.releaseMouseLatches();   // v0.1.27
+        combatRightClick(cursorLocked && menu.screen == BetaMenuSystem.Screen.IN_GAME && MarshintineControls.useHeld(windowHandle));
         MarshintineWindAudio.update(py);   // high-altitude wind (Weather slider)
         ventScanTimer -= dt; if (ventScanTimer <= 0f) { ventScanTimer = 0.5f; scanVents(); }
         for (int[] v : nearVents) if (Math.abs(px - (v[0] + 0.5)) < 0.7 && Math.abs(pz - (v[2] + 0.5)) < 0.7 && py >= v[1] && py < v[1] + v[3]) { vy = Math.min(vy + 14.0 * dt, 3.5); }   // vent updraft
@@ -720,7 +722,7 @@ public final class MarshintineGameApp {
             prevX = bx; prevY = by; prevZ = bz;
         }
 
-        if (cursorLocked && (glfwGetMouseButton(window, GLFW_MOUSE_BUTTON_LEFT) == GLFW_PRESS || MarshintineGamepad.mouseHeld(GLFW_MOUSE_BUTTON_LEFT)) && targetBlock != null && aimedMob(3.5) == null) {
+        if (cursorLocked && menu.screen == BetaMenuSystem.Screen.IN_GAME && MarshintineControls.attackHeld(window) && targetBlock != null && aimedMob(3.5) == null) {
             byte tid = chunkWorld.getBlock(targetBlock[0], targetBlock[1], targetBlock[2]); int tool = menu.invIds[selectedSlot];
             // Hardness and the right tool come from data/marshintine_blocks.rbis (v0.1.4); hardness -1 cannot be broken
             float mult = MarshintineBlockData.breakRate(tid & 0xFF) * MarshintineBlockData.toolMultiplier(tid & 0xFF, tool);
@@ -831,7 +833,7 @@ public final class MarshintineGameApp {
             glFogfv(GL_FOG_COLOR, new float[]{fogR, fogG, fogB, 1.0f});
         } else glDisable(GL_FOG);
         glMatrixMode(GL_PROJECTION); glLoadIdentity();
-        boolean optiZoom = (menu.screen == BetaMenuSystem.Screen.IN_GAME && glfwGetKey(window, GLFW_KEY_F4) == GLFW_PRESS); smoothZoomFov += ((optiZoom ? 23.0f : 0f) - smoothZoomFov) * Math.min(1f, lastFrameDt * 12f); boolean zooming = optiZoom || (menu.screen == BetaMenuSystem.Screen.IN_GAME && menu.invIds[selectedSlot] == SPYGLASS && glfwGetMouseButton(window, GLFW_MOUSE_BUTTON_RIGHT) == GLFW_PRESS); double aspect = (double) Math.max(1, w[0]) / Math.max(1, h[0]), top = Math.tan(Math.toRadians(Math.max(9.5, (zooming && !optiZoom ? 11.5 : (MarshintineLuantiPolishEngine.baseFov * 0.5 + sprintFov - smoothZoomFov))))) * 0.08;
+        boolean optiZoom = (menu.screen == BetaMenuSystem.Screen.IN_GAME && !chat.isOpen() && MarshintineControls.rawDown(window, GameOptions.Key.ZOOM.code)); smoothZoomFov += ((optiZoom ? 23.0f : 0f) - smoothZoomFov) * Math.min(1f, lastFrameDt * 12f); boolean zooming = optiZoom || (menu.screen == BetaMenuSystem.Screen.IN_GAME && menu.invIds[selectedSlot] == SPYGLASS && MarshintineControls.useHeld(window)); double aspect = (double) Math.max(1, w[0]) / Math.max(1, h[0]), top = Math.tan(Math.toRadians(Math.max(9.5, (zooming && !optiZoom ? 11.5 : (MarshintineLuantiPolishEngine.baseFov * 0.5 + sprintFov - smoothZoomFov))))) * 0.08;
         double farPlane = Math.max(320.0, SodiumRendererOpt.renderDistance * 16 * 1.6 + Math.abs(InfiniteChunkWorld.CLOUD_HEIGHT - py) + 120.0); glFrustum(-top * aspect, top * aspect, -top, top, 0.08, Math.min(1400.0, farPlane));
         glMatrixMode(GL_MODELVIEW); glLoadIdentity();
         boolean snk = GameOptions.isDown(window, GameOptions.Key.SNEAK);
@@ -840,6 +842,7 @@ public final class MarshintineGameApp {
         MarshintineAtmosphere.step(lastFrameDt, (Math.abs(vx) + Math.abs(vz) > 0.05 && onGround) ? 4.3 : 0.0, onGround, false);
         if (!thirdPerson && !sleeping) { float[] bb = MarshintineAtmosphere.bob(); if (bb[1] != 0f) { glTranslatef(bb[0], bb[1], 0f); glRotatef(bb[2], 0, 0, 1); glRotatef(bb[3], 1, 0, 0); } }   // v0.1.12 view bobbing
         if (thirdPerson && !sleeping) { float tp = thirdPersonDistance(camEyeY); glTranslatef(0f, tp > 1.2f ? -0.35f : 0f, -tp); }
+        if (GameOptions.damageTilt && hurtFlash > 0f && !thirdPerson) glRotatef(hurtFlash * 11f, 0, 0, 1);   // v0.1.27 hurt tilt
         glRotatef(pitch, 1, 0, 0); glRotatef(yaw, 0, 1, 0);
         glTranslated(-px, -camEyeY, -pz);
         glDisable(GL_TEXTURE_2D); glDisable(GL_FOG); glDepthMask(false);
@@ -940,7 +943,7 @@ public final class MarshintineGameApp {
             glVertex3f(x0,y0,z0); glVertex3f(x0,y1,z0); glVertex3f(x1,y0,z0); glVertex3f(x1,y1,z0); glVertex3f(x1,y0,z1); glVertex3f(x1,y1,z1); glVertex3f(x0,y0,z1); glVertex3f(x0,y1,z1);
             glEnd();
         }
-        postFx.end(); long stEnt = System.nanoTime(); if (menu.screen == BetaMenuSystem.Screen.IN_GAME) { if (!thirdPerson && !sleeping && !hideHud) drawHand(); drawHud(w[0], h[0]); if (sleeping) drawSleepFade(w[0], h[0]); chat.render(menu, w[0], h[0]); social.renderNameTags(menu, w[0], h[0], py + eyeHeight(), GameOptions.fov); veil.renderHud(menu, w[0], h[0]); MarshintineSubtitles.render(menu, w[0], h[0]); MarshintineCompendium.renderToast(menu, w[0], lastFrameDt); if (org.lwjgl.glfw.GLFW.glfwGetKey(window, org.lwjgl.glfw.GLFW.GLFW_KEY_TAB) == org.lwjgl.glfw.GLFW.GLFW_PRESS && !chat.isOpen()) social.renderTabList(menu, w[0], h[0]); if (MarshintineCompendium.open) MarshintineCompendium.render(menu, w[0], h[0]); MarshintineAccessibility.renderHud(this, menu, w[0], h[0]); MarshintineBaa.renderHud(this, menu, w[0], h[0]); social.render(menu, w[0], h[0]); InfernalChampionSystem.renderBossBar(menu, w[0], px, pz); if (!menu.showF3) RecipeUnlockJournal.renderHud(menu, w[0], h[0]); if (BetterStatsTracker.statsOpen) BetterStatsTracker.render(menu, w[0], h[0], playerName); } if (ReesesOptionsScreen.open) ReesesOptionsScreen.render(menu, w[0], h[0]);
+        postFx.end(); long stEnt = System.nanoTime(); if (menu.screen == BetaMenuSystem.Screen.IN_GAME) { if (!thirdPerson && !sleeping && !hideHud && GameOptions.showHand) drawHand(); drawHud(w[0], h[0]); if (sleeping) drawSleepFade(w[0], h[0]); chat.render(menu, w[0], h[0]); social.renderNameTags(menu, w[0], h[0], py + eyeHeight(), GameOptions.fov); veil.renderHud(menu, w[0], h[0]); MarshintineSubtitles.render(menu, w[0], h[0]); MarshintineCompendium.renderToast(menu, w[0], lastFrameDt); if (org.lwjgl.glfw.GLFW.glfwGetKey(window, org.lwjgl.glfw.GLFW.GLFW_KEY_TAB) == org.lwjgl.glfw.GLFW.GLFW_PRESS && !chat.isOpen()) social.renderTabList(menu, w[0], h[0]); if (MarshintineCompendium.open) MarshintineCompendium.render(menu, w[0], h[0]); MarshintineAccessibility.renderHud(this, menu, w[0], h[0]); MarshintineBaa.renderHud(this, menu, w[0], h[0]); social.render(menu, w[0], h[0]); InfernalChampionSystem.renderBossBar(menu, w[0], px, pz); if (!menu.showF3) RecipeUnlockJournal.renderHud(menu, w[0], h[0]); if (BetterStatsTracker.statsOpen) BetterStatsTracker.render(menu, w[0], h[0], playerName); } if (ReesesOptionsScreen.open) ReesesOptionsScreen.render(menu, w[0], h[0]);
         menu.renderOverlay(w[0], h[0], currentFps, px, py, pz, yaw, activeRealmSeed, activeRealmName); if (MarshintineLoadingScreen.active) MarshintineLoadingScreen.stepAndRender(chunkWorld, menu, px, py, pz, this::rebuildChunk, w[0], h[0]); if (MarshintineSettingsScreen.open) MarshintineSettingsScreen.render(menu, w[0], h[0]); if (menu.screen == BetaMenuSystem.Screen.PAUSED) MarshintineSubtitles.render(menu, w[0], h[0]); if (social.open && menu.screen != BetaMenuSystem.Screen.IN_GAME) social.render(menu, w[0], h[0]); if (menu.screen == BetaMenuSystem.Screen.IN_GAME && (frameCounter % 30 == 0)) { long stEnd = System.nanoTime(); System.out.println("[STAGE-MS] total=" + ((stEnd - st0)/1_000_000L) + "ms (terrain=" + ((stTerrain - st0)/1_000_000L) + "ms water=" + ((stWater - stTerrain)/1_000_000L) + "ms ent=" + ((stEnt - stWater)/1_000_000L) + "ms hud=" + ((stEnd - stEnt)/1_000_000L) + "ms) | fps=" + currentFps); }
         
         if (menu.screen == BetaMenuSystem.Screen.IN_GAME && menu.showF3) {

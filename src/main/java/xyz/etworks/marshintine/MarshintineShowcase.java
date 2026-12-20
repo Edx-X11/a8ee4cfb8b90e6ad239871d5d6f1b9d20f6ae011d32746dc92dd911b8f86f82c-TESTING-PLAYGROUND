@@ -22,7 +22,7 @@ public final class MarshintineShowcase {
     public static final String SCRIPT = System.getProperty("marshintine.showcase");
     public static final boolean ON = SCRIPT != null;
 
-    record Shot(String name, double x, double z, String height, float yaw, float pitch, float time, String weather, boolean hud) { }
+    record Shot(String name, double x, double z, String height, float yaw, float pitch, float time, String weather, boolean hud, String page) { }
     static final List<Shot> SHOTS = new ArrayList<>();
     static long seed = 1L; static int dimension; static final List<double[]> SHIPS = new ArrayList<>(); static Path out = Paths.get("showcase"); static double settle = 20;
     static int index = -1, frames; static double shotStart; static boolean started;
@@ -41,7 +41,7 @@ public final class MarshintineShowcase {
                     case "dimension" -> dimension = Integer.parseInt(p[1]);   // v0.1.22: 1 the Misty Veil, 2 the Hollow
                     case "distance" -> SodiumRendererOpt.renderDistance = Integer.parseInt(p[1]);
                     case "shot" -> SHOTS.add(new Shot(p[1], Double.parseDouble(p[2]), Double.parseDouble(p[3]), p[4], Float.parseFloat(p[5]), Float.parseFloat(p[6]),
-                            Float.parseFloat(p[7]), p[8], p.length > 9 && p[9].equals("hud")));
+                            Float.parseFloat(p[7]), p[8], p.length > 9 && p[9].equals("hud"), java.util.Arrays.stream(p).filter(t -> t.startsWith("page=")).map(t -> t.substring(5)).findFirst().orElse(null)));   // v0.1.27 page=CONTROLS opens that options page
                     default -> { }
                 }
             }
@@ -67,6 +67,8 @@ public final class MarshintineShowcase {
         g.worldTicks = MarshintineDayCycle.ticksForPhase(s.time()); g.worldTime = MarshintineDayCycle.sunPhase(g.worldTicks);
         g.weather.current = switch (s.weather()) { case "rain" -> WeatherSystem.Weather.RAIN; case "snow" -> WeatherSystem.Weather.SNOW; default -> WeatherSystem.Weather.CLEAR; };
         g.hideHud = !s.hud();
+        if (s.page() != null) { MarshintineSettingsScreen.open = true; MarshintineSettingsScreen.page = MarshintineSettingsScreen.Page.valueOf(s.page()); g.menu.screen = BetaMenuSystem.Screen.PAUSED; }
+        else if (MarshintineSettingsScreen.open) { MarshintineSettingsScreen.open = false; g.menu.screen = BetaMenuSystem.Screen.IN_GAME; }
     }
 
     static void place(MarshintineGameApp g, Shot s) {

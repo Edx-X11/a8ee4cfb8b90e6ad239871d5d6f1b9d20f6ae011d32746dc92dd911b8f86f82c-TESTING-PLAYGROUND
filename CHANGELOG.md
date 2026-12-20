@@ -18,6 +18,41 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.27: Options, mouse and touchpad controls
+
+### Every action can be rebound, to a key or a mouse button
+- **Attack / Break, Use / Place and Pick Block** are now ordinary bindings. Put them on any key or any mouse
+  button: swap left and right for a left-handed set-up, or put Break and Place on keys (handy on a laptop).
+- The fixed keys are rebindable too: Open Chat (T), Open Command (/), Perspective (F5), Zoom (F4), Recipe Journal (J),
+  Compendium (L), Statistics (K), Social (F6), Hide HUD (F1) and Screenshot (F2). That makes 32 actions in all.
+- A mouse side button can carry any action, such as perspective, inventory or a hotbar slot.
+- New **Key Binds** page (Options > Controls > Key Binds): two pages, movement and actions first, hotbar and screen
+  keys second. Click an action, then press a key **or a mouse button**. A binding used twice is marked (TWICE).
+- Menus always use the real mouse buttons, so a rebind can never lock you out of a screen.
+- Gamepad buttons follow your bindings.
+
+### Mouse and touchpad options (Options > Controls)
+- **Break: Hold / Tap to toggle**. With toggle on, tap once to start mining and tap again to stop, so a trackpad
+  doesn't need a held click.
+- **Ctrl+Click as Use**: a one-button trackpad's right click. It is on by default on macOS.
+- **Sneak and Sprint: Hold / Toggle**.
+- **Scroll speed** and **Invert scroll**. A touchpad's many small scroll steps now add up to one slot instead of
+  spinning the hotbar; a mouse wheel still moves one slot per notch.
+- **Raw mouse input** (unaccelerated motion where the system supports it).
+- **Touchpad preset** and **Mouse preset** set all of the above in one click.
+
+### Other settings
+- **Damage tilt** (Accessibility): the camera tips a little when you are hurt. You can turn it off.
+- **Show hand** (Accessibility): hide the first-person hand and held item.
+- The options screen no longer lets the pause menu show through behind it.
+
+### Bug fixes
+- Taking a screenshot (F2) changed the weather as well. It now only takes the screenshot.
+- R sent you straight back to spawn in survival. It now only works in creative.
+- An old F6 weather toggle could still fire outside the game; it's gone.
+- Zoom no longer starts while you type in chat.
+- Two option labels lost characters the menu font doesn't have.
+
 ## Alpha v0.1.26: The Hollow Awakens, part 4 (Highland airships)
 
 - **Build airships** at an Airship Wright's Bench (found on derelict Hollow airships). Right-click the bench:

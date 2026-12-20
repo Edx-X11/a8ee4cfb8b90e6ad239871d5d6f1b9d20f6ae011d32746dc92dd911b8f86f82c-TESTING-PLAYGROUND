@@ -106,8 +106,10 @@ Test `V0126AirshipsTest`. "The Hollow Awakens" is complete.
 ### v0.1.27 to v0.1.32 - polish to a high standard
 Ideas and inspiration from classic and modern block games (their wikis), Terraria and well-loved mods (an alchemy
 and adventure mod, a sky dimension, a giant-creature mod); everything we make is our own.
-- Options upgrade and settings tweaks; full control rebinding including mouse and touchpad buttons (break, place,
-  pick block), touchpad-friendly options (tap to place, two-finger break, sensitivity, acceleration off).
+- v0.1.27 (DONE, test `V0127ControlsTest`): `MarshintineControls`; 32 rebindable actions on keys or mouse buttons
+  (attack, use and pick included), paged Key Binds screen, tap-to-break, Ctrl+Click as Use, toggle sneak and sprint,
+  scroll accumulator with speed and invert, raw mouse, touchpad and mouse presets, damage tilt, show hand. Fixes:
+  F2 changed the weather, R teleported in survival, stray F6 weather toggle, zoom while typing.
 - Audio management: fix the scratchy sound on macOS (buffer sizes, one shared mixer line instead of a line per
   sound, sample-rate matching, no 8-bit output), with a test that renders and checks for clipping.
 - More Hollow biomes (e.g. a crystal shelf, a fungal bog, a silent ash-rain field, a hanging root forest) and more

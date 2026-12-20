@@ -1,5 +1,12 @@
 # Development status (newest first)
 
+## 2026-12-20 (late night, 5)
+- v0.1.27 DONE: MarshintineControls (in-game mouse events become logical attack/use/pick; keys and mouse side buttons
+  can carry any action; Ctrl+Click use; toggle break/sneak/sprint; scrollSteps accumulator; raw mouse), 13 new
+  GameOptions.Key entries (codes 0..7 are mouse buttons), Key Binds page with BIND_ORDER, Controls page, Accessibility
+  damage tilt and show hand, showcase `page=` shots. Fixes: F2 weather, R teleport in survival, F6 weather cheat.
+  Test V0127ControlsTest. Next: v0.1.28 macOS audio (shared 16-bit mixer line).
+
 ## 2026-12-20 (late night, 4)
 - v0.1.26 DONE: Highland airships (MarshintineAirships.Ship, flight physics with block collision, helm, cargo hold as
   chest key airship:<id>, bench building with costs, airships.dat). "The Hollow Awakens" (v0.1.23..v0.1.26) is complete.

@@ -86,9 +86,16 @@ public final class MarshintineGamepad {
 
     private static boolean pressed(int b) { return now[b] && !before[b]; }
     private static boolean released(int b) { return !now[b] && before[b]; }
-    private static void key(long w, int key, int action) { if (keyCb != null) keyCb.invoke(w, key, glfwGetKeyScancode(key), action, 0); }
+    private static void key(long w, int key, int action) { if (keyCb != null) keyCb.invoke(w, key, key >= GLFW_KEY_SPACE ? glfwGetKeyScancode(key) : 0, action, 0); }
     private static void tap(long w, int key) { key(w, key, GLFW_PRESS); key(w, key, GLFW_RELEASE); }
-    private static void mouse(long w, int button, int action) { if (mouseCb != null) mouseCb.invoke(w, button, action, 0); }
+    /** v0.1.27: taps whatever the action is bound to (a key, or a mouse button sent as a logical click). */
+    private static void tapBound(long w, GameOptions.Key k) {
+        int c = k.code;
+        int logical = MarshintineControls.logicalForCode(c);
+        if (logical >= 0) { mouse(w, logical, GLFW_PRESS); mouse(w, logical, GLFW_RELEASE); }
+        else tap(w, c);   // a key, or a mouse button bound to a key action: the key callback compares codes
+    }
+    private static void mouse(long w, int button, int action) { if (mouseCb == null) return; boolean was = MarshintineControls.synthetic; MarshintineControls.synthetic = true; try { mouseCb.invoke(w, button, action, 0); } finally { MarshintineControls.synthetic = was; } }   // v0.1.27: already a logical button
 
     /** Reads the gamepad once a frame and turns it into the game's own input. */
     public static void tick(MarshintineGameApp app, long window, float dt) {
@@ -114,11 +121,11 @@ public final class MarshintineGamepad {
             if (ltDown != ltWas) mouse(window, GLFW_MOUSE_BUTTON_RIGHT, ltDown ? GLFW_PRESS : GLFW_RELEASE);
             if (pressed(GLFW_GAMEPAD_BUTTON_LEFT_BUMPER) && scrollCb != null) scrollCb.invoke(window, 0, 1);
             if (pressed(GLFW_GAMEPAD_BUTTON_RIGHT_BUMPER) && scrollCb != null) scrollCb.invoke(window, 0, -1);
-            if (pressed(GLFW_GAMEPAD_BUTTON_Y)) tap(window, GameOptions.Key.INVENTORY.code);
-            if (pressed(GLFW_GAMEPAD_BUTTON_DPAD_DOWN)) tap(window, GameOptions.Key.DROP.code);
-            if (pressed(GLFW_GAMEPAD_BUTTON_RIGHT_THUMB)) tap(window, GLFW_KEY_F5);
-            if (pressed(GLFW_GAMEPAD_BUTTON_DPAD_UP)) tap(window, GLFW_KEY_F6);
-            if (pressed(GLFW_GAMEPAD_BUTTON_BACK)) tap(window, GLFW_KEY_T);
+            if (pressed(GLFW_GAMEPAD_BUTTON_Y)) tapBound(window, GameOptions.Key.INVENTORY);
+            if (pressed(GLFW_GAMEPAD_BUTTON_DPAD_DOWN)) tapBound(window, GameOptions.Key.DROP);
+            if (pressed(GLFW_GAMEPAD_BUTTON_RIGHT_THUMB)) tapBound(window, GameOptions.Key.PERSPECTIVE);
+            if (pressed(GLFW_GAMEPAD_BUTTON_DPAD_UP)) tapBound(window, GameOptions.Key.SOCIAL);
+            if (pressed(GLFW_GAMEPAD_BUTTON_BACK)) tapBound(window, GameOptions.Key.CHAT);
         } else {
             // Menus: the left stick (or right stick) drives the pointer
             float mx = lx != 0 ? lx : rx, my = ly != 0 ? ly : ry;

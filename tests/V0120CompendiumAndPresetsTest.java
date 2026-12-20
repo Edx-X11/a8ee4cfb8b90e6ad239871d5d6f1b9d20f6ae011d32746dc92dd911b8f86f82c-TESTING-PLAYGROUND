@@ -69,7 +69,7 @@ public class V0120CompendiumAndPresetsTest {
         List<String> best = back.pageLines(5, new String[0]);
         check(almanac.get(0).startsWith("BIOMES VISITED: 5 OF ") && best.stream().anyMatch(l -> l.startsWith("STORM SENTINEL") && l.contains("DEFEATED 1")), "the almanac and bestiary pages show progress");
         String in = src("MarshintineInputHandler.java"), g = src("MarshintineGameApp.java");
-        check(in.contains("GLFW_KEY_L && action == GLFW_PRESS && app.menu.screen == BetaMenuSystem.Screen.IN_GAME && !app.chat.isOpen()) { MarshintineCompendium.open") && in.contains("GLFW_KEY_K"), "L opens the Compendium (statistics moved to K)");
+        check((in.contains("GLFW_KEY_L && action == GLFW_PRESS && app.menu.screen == BetaMenuSystem.Screen.IN_GAME && !app.chat.isOpen()) { MarshintineCompendium.open") && in.contains("GLFW_KEY_K")) || (in.contains("GameOptions.Key.COMPENDIUM.code && action == GLFW_PRESS && app.menu.screen == BetaMenuSystem.Screen.IN_GAME && !app.chat.isOpen()) { MarshintineCompendium.open") && GameOptions.Key.COMPENDIUM.defaultCode == org.lwjgl.glfw.GLFW.GLFW_KEY_L && GameOptions.Key.STATS.defaultCode == org.lwjgl.glfw.GLFW.GLFW_KEY_K), "L opens the Compendium (statistics moved to K; rebindable from v0.1.27)");
         check(src("MarshintineScripting.java").contains("MarshintineCompendium.current.observe(event, data)") && g.contains("compendiumTick()") && src("MarshintineRbisHost.java").contains("g.val(\"advancements\""), "it hears every game event, checks the player each second, and scripts get game.advancements.grant");
     }
 

@@ -4,7 +4,7 @@
 the old floor of the world into the deep strata, and find what was left behind: empty villages, buried halls and
 citadels floating in the high air. Build, farm, sail, fight, and share a realm with friends.
 
-*Alpha v0.1.26. Proprietary software, see [LICENSE](LICENSE) and the [EULA](EULA.md).*
+*Alpha v0.1.27. Proprietary software, see [LICENSE](LICENSE) and the [EULA](EULA.md).*
 
 ![Highland meadows](docs/screenshots/highland-meadows.jpg)
 
@@ -32,6 +32,7 @@ MarshLauncher; press **PLAY**. Step-by-step help: **[docs/](docs/README.md)**.
 - A record of your journey in the Highland Compendium.
 - Co-op with friends over the internet or your local network, with signed player profiles and peer-to-peer chat.
 - Mods packed as signed `.rbicrate` files.
+- Play your way: every control can go on any key or mouse button, with touchpad, gamepad and accessibility options.
 
 ## More
 

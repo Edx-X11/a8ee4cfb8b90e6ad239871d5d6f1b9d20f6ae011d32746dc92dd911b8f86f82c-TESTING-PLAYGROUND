@@ -17,12 +17,12 @@ public final class MarshintineInputHandler {
     private MarshintineInputHandler() {}
 
     public static void install(long window, MarshintineGameApp app) {
-            glfwSetKeyCallback(window, (win, key, scancode, action, mods) -> {
+            org.lwjgl.glfw.GLFWKeyCallbackI keyInner = (win, key, scancode, action, mods) -> {
                 // OPTIONS_KEY_REBIND: while a Controls button waits for a key, the next press is the new binding
                 if (MarshintineSettingsScreen.captureKey(key, action)) return;
                 // v0.1.8: F6 opens the SOCIAL screen (chat mesh, friends, co-op); while open it takes every key
                 if (action != GLFW_RELEASE && app.social.open) { app.social.key(key); return; }
-                if (action == GLFW_PRESS && key == GLFW_KEY_F6 && app.menu.screen == BetaMenuSystem.Screen.IN_GAME && !app.chat.chatOpen) { app.social.toggle(); return; }
+                if (action == GLFW_PRESS && key == GameOptions.Key.SOCIAL.code && app.menu.screen == BetaMenuSystem.Screen.IN_GAME && !app.chat.chatOpen) { app.social.toggle(); return; }
                 // v0.1.5: an open book takes every key (typing, Backspace, Enter, page turns; ESC closes and saves)
                 if (app.menu.screen == BetaMenuSystem.Screen.BOOK_UI) { app.menu.book.key(key, action); if (app.menu.book.closeRequested) app.closeBook(); return; }
                 if (app.menu.screen == BetaMenuSystem.Screen.SIGN_UI) { app.signs.key(key, action); if (app.signs.closeRequested) app.closeSignEditor(); return; }
@@ -46,13 +46,17 @@ public final class MarshintineInputHandler {
                     }
                     return;
                 }
+                // v0.1.27: keys bound to attack / use / pick act like those mouse buttons; toggle sneak and sprint
+                boolean play = app.menu.screen == BetaMenuSystem.Screen.IN_GAME && app.cursorLocked && !MarshintineSettingsScreen.open && !ReesesOptionsScreen.open && !BetterStatsTracker.statsOpen;
+                if (play) MarshintineControls.toggleHook(key, action);
+                if (MarshintineControls.keyAction(play, win, key, action, mods)) return;
                 if (action == GLFW_PRESS || action == GLFW_REPEAT) {
-                    if (key == GLFW_KEY_F5 && action == GLFW_PRESS) app.thirdPerson = !app.thirdPerson;
-                    else if (key == GLFW_KEY_J && action == GLFW_PRESS && app.menu.screen == BetaMenuSystem.Screen.IN_GAME && !app.chat.isOpen()) { RecipeUnlockJournal.journalOpen = !RecipeUnlockJournal.journalOpen; } else if (key == GLFW_KEY_L && action == GLFW_PRESS && app.menu.screen == BetaMenuSystem.Screen.IN_GAME && !app.chat.isOpen()) { MarshintineCompendium.open = !MarshintineCompendium.open; }   // v0.1.20 Highland Compendium
+                    if (key == GameOptions.Key.PERSPECTIVE.code && action == GLFW_PRESS && app.menu.screen == BetaMenuSystem.Screen.IN_GAME) app.thirdPerson = !app.thirdPerson;
+                    else if (key == GameOptions.Key.JOURNAL.code && action == GLFW_PRESS && app.menu.screen == BetaMenuSystem.Screen.IN_GAME && !app.chat.isOpen()) { RecipeUnlockJournal.journalOpen = !RecipeUnlockJournal.journalOpen; } else if (key == GameOptions.Key.COMPENDIUM.code && action == GLFW_PRESS && app.menu.screen == BetaMenuSystem.Screen.IN_GAME && !app.chat.isOpen()) { MarshintineCompendium.open = !MarshintineCompendium.open; }   // v0.1.20 Highland Compendium
                     else if (MarshintineCompendium.open && (key == GLFW_KEY_LEFT || key == GLFW_KEY_RIGHT) && action == GLFW_PRESS) { MarshintineCompendium.turnPage(key == GLFW_KEY_LEFT ? -1 : 1); }
-                    else if (key == GLFW_KEY_K && action == GLFW_PRESS && app.menu.screen == BetaMenuSystem.Screen.IN_GAME && !app.chat.isOpen()) { BetterStatsTracker.statsOpen = !BetterStatsTracker.statsOpen; app.cursorLocked = !BetterStatsTracker.statsOpen; glfwSetInputMode(win, GLFW_CURSOR, app.cursorLocked ? GLFW_CURSOR_DISABLED : GLFW_CURSOR_NORMAL); } else if (key == GLFW_KEY_F6 && action == GLFW_PRESS) app.weather.cycleWeather(); else if (key == GLFW_KEY_F7 && action == GLFW_PRESS) { app.colorGradeMode = (app.colorGradeMode + 1) % 4; String[] mNames = {"VIBRANT HIGHLANDS", "GOLDEN HOUR", "ROSE NOCTURNE", "CLASSIC BETA"}; app.chat.addMessage("SHADER PRESET: " + mNames[app.colorGradeMode]); } else if (key == GLFW_KEY_F1 && action == GLFW_PRESS) app.hideHud = !app.hideHud; else if (key == GLFW_KEY_F2 && action == GLFW_PRESS) { HighlandWeatherEngine.cycleWeather(); app.chat.addMessage("WEATHER: " + HighlandWeatherEngine.getWeatherName()); int[] sw = new int[1], sh = new int[1]; glfwGetFramebufferSize(win, sw, sh); String saved = ScreenshotCapture.saveFramebuffer(sw[0], sh[0]); if (saved != null) app.chat.addMessage("SAVED SCREENSHOT: " + saved); } else if (key == GameOptions.Key.DEBUG.code && action == GLFW_PRESS) app.menu.showF3 = !app.menu.showF3; else if (key == GLFW_KEY_G && action == GLFW_PRESS && glfwGetKey(win, GameOptions.Key.DEBUG.code) == GLFW_PRESS) app.showChunkBorders = !app.showChunkBorders;
+                    else if (key == GameOptions.Key.STATS.code && action == GLFW_PRESS && app.menu.screen == BetaMenuSystem.Screen.IN_GAME && !app.chat.isOpen()) { BetterStatsTracker.statsOpen = !BetterStatsTracker.statsOpen; app.cursorLocked = !BetterStatsTracker.statsOpen; glfwSetInputMode(win, GLFW_CURSOR, app.cursorLocked ? GLFW_CURSOR_DISABLED : GLFW_CURSOR_NORMAL); } else if (key == GLFW_KEY_F7 && action == GLFW_PRESS) { app.colorGradeMode = (app.colorGradeMode + 1) % 4; String[] mNames = {"VIBRANT HIGHLANDS", "GOLDEN HOUR", "ROSE NOCTURNE", "CLASSIC BETA"}; app.chat.addMessage("SHADER PRESET: " + mNames[app.colorGradeMode]); } else if (key == GameOptions.Key.HIDE_HUD.code && action == GLFW_PRESS) app.hideHud = !app.hideHud; else if (key == GameOptions.Key.SCREENSHOT.code && action == GLFW_PRESS) { int[] sw = new int[1], sh = new int[1]; glfwGetFramebufferSize(win, sw, sh); String saved = ScreenshotCapture.saveFramebuffer(sw[0], sh[0]); if (saved != null) app.chat.addMessage("SAVED SCREENSHOT: " + saved); } else if (key == GameOptions.Key.DEBUG.code && action == GLFW_PRESS) app.menu.showF3 = !app.menu.showF3; else if (key == GLFW_KEY_G && action == GLFW_PRESS && glfwGetKey(win, GameOptions.Key.DEBUG.code) == GLFW_PRESS) app.showChunkBorders = !app.showChunkBorders;
                     else if (key == GLFW_KEY_BACKSPACE) app.menu.handleBackspace();
-                    else if ((key == GLFW_KEY_T || key == GLFW_KEY_SLASH) && action == GLFW_PRESS && app.menu.screen == BetaMenuSystem.Screen.IN_GAME && !app.chat.isOpen()) { app.chat.openChat(key == GLFW_KEY_SLASH ? "/" : ""); }
+                    else if ((key == GameOptions.Key.CHAT.code || key == GameOptions.Key.COMMAND.code) && action == GLFW_PRESS && app.menu.screen == BetaMenuSystem.Screen.IN_GAME && !app.chat.isOpen()) { MarshintineControls.clearLatches(); app.chat.openChat(key == GameOptions.Key.COMMAND.code ? "/" : ""); }
                 }
                 if (key == GameOptions.Key.DROP.code && action == GLFW_PRESS && app.menu.screen == BetaMenuSystem.Screen.IN_GAME && !app.chat.isOpen()) {
                     int dId = app.menu.invIds[app.selectedSlot];
@@ -105,11 +109,14 @@ public final class MarshintineInputHandler {
                     else if (app.menu.screen == BetaMenuSystem.Screen.PAUSED || app.menu.screen == BetaMenuSystem.Screen.INVENTORY || app.menu.screen == BetaMenuSystem.Screen.CRAFTING_TABLE || app.menu.screen == BetaMenuSystem.Screen.CHEST_UI || app.menu.screen == BetaMenuSystem.Screen.KILN_UI || app.menu.screen == BetaMenuSystem.Screen.ENCHANT_UI || app.menu.screen == BetaMenuSystem.Screen.TINKER_UI) {
                         app.menu.returnAllGridItems(); app.menu.screen = BetaMenuSystem.Screen.IN_GAME; app.cursorLocked = true; glfwSetInputMode(win, GLFW_CURSOR, GLFW_CURSOR_DISABLED); app.firstMouse = true;
                     }
-                } else if (key == GLFW_KEY_R && action == GLFW_PRESS && app.menu.screen == BetaMenuSystem.Screen.IN_GAME) { app.px = app.spawnX; app.py = app.spawnY; app.pz = app.spawnZ; app.vy = 0; }
+                } else if (key == GLFW_KEY_R && action == GLFW_PRESS && app.menu.screen == BetaMenuSystem.Screen.IN_GAME && app.creative) {   // v0.1.27: creative only (was a free teleport in survival)
+                     app.px = app.spawnX; app.py = app.spawnY; app.pz = app.spawnZ; app.vy = 0; }
                 else if (action == GLFW_PRESS && !MarshintineSettingsScreen.open && GameOptions.hotbarSlotFor(key) >= 0) app.selectedSlot = GameOptions.hotbarSlotFor(key);
-            });
+            };
+            MarshintineControls.keyInner = keyInner::invoke;   // v0.1.27: mouse buttons bound to key actions come in here too
+            glfwSetKeyCallback(window, keyInner::invoke);
             glfwSetCharCallback(window, (win, codepoint) -> { if (app.social.open) { app.social.typeChar(codepoint); return; } if (app.chat.chatOpen) app.chat.typeChar(codepoint); else if (app.menu.screen == BetaMenuSystem.Screen.BOOK_UI) app.menu.book.typeChar(codepoint); else if (app.menu.screen == BetaMenuSystem.Screen.SIGN_UI) app.signs.typeChar(codepoint); else app.menu.handleCharInput(codepoint); });
-            glfwSetScrollCallback(window, (win, xoff, yoff) -> { if (app.menu.screen != BetaMenuSystem.Screen.IN_GAME) { double[] cx = new double[1], cy = new double[1]; int[] ww = new int[1], wh = new int[1]; glfwGetCursorPos(win, cx, cy); glfwGetWindowSize(win, ww, wh); MarshintineHiDpi.inUi(cx, cy, ww, wh); app.menu.handleScroll(cx[0], cy[0], ww[0], wh[0], yoff); return; } if (app.menu.invIds[app.selectedSlot] == MarshintineVerticality.DEPTH_SLICE_MAP && glfwGetKey(win, GLFW_KEY_LEFT_SHIFT) == GLFW_PRESS) { app.sliceOffset = Math.max(-256, Math.min(256, app.sliceOffset + (yoff > 0 ? 4 : -4))); return; } if (yoff > 0) app.selectedSlot = (app.selectedSlot + 8) % 9; else if (yoff < 0) app.selectedSlot = (app.selectedSlot + 1) % 9; });
+            glfwSetScrollCallback(window, (win, xoff, yoff) -> { if (app.menu.screen != BetaMenuSystem.Screen.IN_GAME) { double[] cx = new double[1], cy = new double[1]; int[] ww = new int[1], wh = new int[1]; glfwGetCursorPos(win, cx, cy); glfwGetWindowSize(win, ww, wh); MarshintineHiDpi.inUi(cx, cy, ww, wh); app.menu.handleScroll(cx[0], cy[0], ww[0], wh[0], yoff); return; } if (app.menu.invIds[app.selectedSlot] == MarshintineVerticality.DEPTH_SLICE_MAP && glfwGetKey(win, GLFW_KEY_LEFT_SHIFT) == GLFW_PRESS) { app.sliceOffset = Math.max(-256, Math.min(256, app.sliceOffset + (yoff > 0 ? 4 : -4))); return; } int steps = MarshintineControls.scrollSteps(yoff); if (steps != 0) app.selectedSlot = Math.floorMod(app.selectedSlot - steps, 9); });   // v0.1.27 touchpad-friendly
             glfwSetCursorPosCallback(window, (win, xpos, ypos) -> {
                 app.menu.mouseX = MarshintineHiDpi.ux(xpos); app.menu.mouseY = MarshintineHiDpi.ux(ypos);
                 if (!app.cursorLocked && MarshintineSettingsScreen.open) { app.firstMouse = true; if (glfwGetMouseButton(win, GLFW_MOUSE_BUTTON_LEFT) == GLFW_PRESS) { int[] ww = new int[1], wh = new int[1]; glfwGetWindowSize(win, ww, wh); MarshintineSettingsScreen.handleDrag(MarshintineHiDpi.ux(xpos), MarshintineHiDpi.ux(ypos), MarshintineHiDpi.uw(ww[0]), MarshintineHiDpi.uw(wh[0])); } else MarshintineSettingsScreen.releaseDrag(); return; }
@@ -123,7 +130,7 @@ public final class MarshintineInputHandler {
                 app.pitch = Math.max(-89f, Math.min(89f, app.pitch + (float) (dy * turn * (GameOptions.invertMouseY ? -1 : 1))));
                 app.lastMouseX = xpos; app.lastMouseY = ypos;
             });
-            glfwSetMouseButtonCallback(window, (win, button, action, mods) -> {
+            org.lwjgl.glfw.GLFWMouseButtonCallbackI mouseInner = (win, button, action, mods) -> {
                 // PAUSED_MENU_ROUTER & Settings click handler
                 if (button == GLFW_MOUSE_BUTTON_LEFT && action == GLFW_RELEASE) MarshintineSettingsScreen.releaseDrag();
                 if (button == GLFW_MOUSE_BUTTON_LEFT && action == GLFW_PRESS) {
@@ -427,6 +434,14 @@ public final class MarshintineInputHandler {
                         }
                     }
                 }
+            };
+            // v0.1.27: the GLFW callback turns in-game mouse buttons into actions (attack / use / pick) first
+            MarshintineControls.inner = mouseInner::invoke;
+            glfwSetMouseButtonCallback(window, (win, button, action, mods) -> {
+                boolean play = app.menu.screen == BetaMenuSystem.Screen.IN_GAME && app.cursorLocked && !MarshintineSettingsScreen.open && !ReesesOptionsScreen.open && !app.social.open && !BetterStatsTracker.statsOpen;
+                if (play) MarshintineControls.toggleHook(button, action);
+                MarshintineControls.mouseEvent(play, win, button, action, mods);
             });
+            MarshintineControls.applyRawMouse(window);
     }
 }

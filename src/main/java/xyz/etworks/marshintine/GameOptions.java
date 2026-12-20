@@ -50,6 +50,18 @@ public final class GameOptions {
     public static float mouseSensitivity = 0.5f;    // slider 0..1; 0.5 is the classic feel
     public static boolean invertMouseY = false;
     public static boolean autoJump = false;
+    // ---- v0.1.27: touchpad and mouse options (MarshintineControls) ------------------------------
+    /** Toggle instead of hold for sneak, sprint and attack (tap once to start mining, again to stop). */
+    public static boolean toggleSneak = false, toggleSprint = false, toggleAttack = false;
+    /** Ctrl+Click acts as Use / Place (a one-button trackpad's right click). On by default on macOS. */
+    public static boolean ctrlClickUse = MarshintineControls.isMac();
+    /** Unaccelerated mouse motion where supported (best for mice, usually off for touchpads). */
+    public static boolean rawMouse = false;
+    /** Hotbar scroll speed (0.25..3) and direction; fractional touchpad steps add up (see MarshintineControls). */
+    public static float scrollSensitivity = 1f;
+    public static boolean invertScroll = false;
+    /** v0.1.27 settings: the camera tilts when you are hurt; the hand and held item show in first person. */
+    public static boolean damageTilt = true, showHand = true;
 
     // ---- Display (v0.1.10) ----------------------------------------------------------------------
     /** Menu and HUD size: 1.0 is one UI unit per screen point; HiDPI screens are handled on top (MarshintineHiDpi). */
@@ -100,7 +112,13 @@ public final class GameOptions {
         HOTBAR_1("Hotbar 1", GLFW_KEY_1), HOTBAR_2("Hotbar 2", GLFW_KEY_2), HOTBAR_3("Hotbar 3", GLFW_KEY_3),
         HOTBAR_4("Hotbar 4", GLFW_KEY_4), HOTBAR_5("Hotbar 5", GLFW_KEY_5), HOTBAR_6("Hotbar 6", GLFW_KEY_6),
         HOTBAR_7("Hotbar 7", GLFW_KEY_7), HOTBAR_8("Hotbar 8", GLFW_KEY_8), HOTBAR_9("Hotbar 9", GLFW_KEY_9),
-        DEBUG("Debug Screen", GLFW_KEY_F3);
+        DEBUG("Debug Screen", GLFW_KEY_F3),
+        // v0.1.27: mouse actions and the old fixed keys are rebindable too (codes 0..7 are mouse buttons)
+        ATTACK("Attack / Break", GLFW_MOUSE_BUTTON_LEFT), USE("Use / Place", GLFW_MOUSE_BUTTON_RIGHT),
+        PICK("Pick Block", GLFW_MOUSE_BUTTON_MIDDLE), CHAT("Open Chat", GLFW_KEY_T), COMMAND("Open Command", GLFW_KEY_SLASH),
+        PERSPECTIVE("Perspective", GLFW_KEY_F5), ZOOM("Zoom", GLFW_KEY_F4), JOURNAL("Recipe Journal", GLFW_KEY_J),
+        COMPENDIUM("Compendium", GLFW_KEY_L), STATS("Statistics", GLFW_KEY_K), SOCIAL("Social", GLFW_KEY_F6),
+        HIDE_HUD("Hide HUD", GLFW_KEY_F1), SCREENSHOT("Screenshot", GLFW_KEY_F2);
 
         public final String label;
         public final int defaultCode;
@@ -120,6 +138,8 @@ public final class GameOptions {
         lagometer = false; fpsHud = true;
         masterVolume = 0.85f; musicVolume = 0.7f; blockVolume = 1.0f; mobVolume = 1.0f; weatherVolume = 0.8f;
         mouseSensitivity = 0.5f; invertMouseY = false; autoJump = false; uiScale = 1.0f;
+        toggleSneak = false; toggleSprint = false; toggleAttack = false; ctrlClickUse = MarshintineControls.isMac(); rawMouse = false;
+        scrollSensitivity = 1f; invertScroll = false; damageTilt = true; showHand = true;
         fancyWater = true; bloom = true; seaHaar = true; viewBobbing = true; itemSway = true; subtitles = false; gamepad = true; menuPanorama = true; panoramaSpeed = 1f; ambientParticles = true; voidFog = true; seasons = true; lightFlicker = true; aoMode = 1; lightingQuality = 2; showCoordinates = false; subtitleScale = 1f; subtitleBackground = 0.6f; colorblind = 0; gamepadLook = 0.5f; wayfarerTitles = true; snowDrifts = true; difficulty = 2;
         resetKeys();
     }
@@ -183,7 +203,19 @@ public final class GameOptions {
             invertMouseY = bool(p, "invertMouseY", invertMouseY);
             autoJump = bool(p, "autoJump", autoJump);
             difficulty = intIn(p, "difficulty", difficulty, 0, 3);
-            for (Key k : Key.values()) k.code = intIn(p, k.propertyName(), k.defaultCode, GLFW_KEY_SPACE, GLFW_KEY_LAST);
+            toggleSneak = bool(p, "controls.toggleSneak", toggleSneak);
+            toggleSprint = bool(p, "controls.toggleSprint", toggleSprint);
+            toggleAttack = bool(p, "controls.toggleAttack", toggleAttack);
+            ctrlClickUse = bool(p, "controls.ctrlClickUse", ctrlClickUse);
+            rawMouse = bool(p, "controls.rawMouse", rawMouse);
+            scrollSensitivity = floatIn(p, "controls.scrollSensitivity", scrollSensitivity, 0.25f, 3f);
+            invertScroll = bool(p, "controls.invertScroll", invertScroll);
+            damageTilt = bool(p, "fx.damageTilt", damageTilt);
+            showHand = bool(p, "hud.showHand", showHand);
+            for (Key k : Key.values()) {   // v0.1.27: 0..7 are mouse buttons; anything else invalid keeps the default
+                int c = intIn(p, k.propertyName(), k.defaultCode, GLFW_MOUSE_BUTTON_1, GLFW_KEY_LAST);
+                k.code = MarshintineControls.validCode(c) ? c : k.defaultCode;
+            }
         }
         apply();
     }
@@ -238,6 +270,15 @@ public final class GameOptions {
         p.setProperty("invertMouseY", Boolean.toString(invertMouseY));
         p.setProperty("autoJump", Boolean.toString(autoJump));
         p.setProperty("difficulty", Integer.toString(difficulty));
+        p.setProperty("controls.toggleSneak", Boolean.toString(toggleSneak));
+        p.setProperty("controls.toggleSprint", Boolean.toString(toggleSprint));
+        p.setProperty("controls.toggleAttack", Boolean.toString(toggleAttack));
+        p.setProperty("controls.ctrlClickUse", Boolean.toString(ctrlClickUse));
+        p.setProperty("controls.rawMouse", Boolean.toString(rawMouse));
+        p.setProperty("controls.scrollSensitivity", fmt(scrollSensitivity));
+        p.setProperty("controls.invertScroll", Boolean.toString(invertScroll));
+        p.setProperty("fx.damageTilt", Boolean.toString(damageTilt));
+        p.setProperty("hud.showHand", Boolean.toString(showHand));
         for (Key k : Key.values()) p.setProperty(k.propertyName(), Integer.toString(k.code));
         try {
             Path abs = file.toAbsolutePath();
@@ -303,9 +344,7 @@ public final class GameOptions {
     }
 
     public static boolean isDown(long window, Key k) {
-        int c = k.code;
-        if (c >= GLFW_MOUSE_BUTTON_1 && c <= GLFW_MOUSE_BUTTON_LAST && c < GLFW_KEY_SPACE) return false;
-        return glfwGetKey(window, c) == GLFW_PRESS || MarshintineGamepad.keyDown(k);   // v0.1.12 gamepads
+        return MarshintineControls.down(window, k);   // v0.1.27: keys or mouse buttons, toggle sneak/sprint; v0.1.12 gamepads
     }
 
     /** Hotbar slot (0..8) bound to a key code, or -1. */
@@ -319,6 +358,7 @@ public final class GameOptions {
 
     /** Short display name for a GLFW key code (the menu font is upper-case only). */
     public static String keyName(int code) {
+        if (MarshintineControls.isMouseCode(code)) return MarshintineControls.mouseName(code);   // v0.1.27
         if (code >= GLFW_KEY_A && code <= GLFW_KEY_Z) return String.valueOf((char) ('A' + code - GLFW_KEY_A));
         if (code >= GLFW_KEY_0 && code <= GLFW_KEY_9) return String.valueOf((char) ('0' + code - GLFW_KEY_0));
         if (code >= GLFW_KEY_F1 && code <= GLFW_KEY_F25) return "F" + (code - GLFW_KEY_F1 + 1);

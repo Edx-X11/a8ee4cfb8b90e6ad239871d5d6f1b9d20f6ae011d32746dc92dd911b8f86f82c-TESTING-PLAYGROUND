@@ -25,17 +25,33 @@ public class MarshintineSettingsScreen {
     public static float mouseSensitivity = 0.5f;
     public static float gammaBrightness = 0.5f;
 
-    public enum Page { MAIN, VIDEO, RBIFLICKERS, AUDIO, CONTROLS, EFFECTS, ACCESS }
+    public enum Page { MAIN, VIDEO, RBIFLICKERS, AUDIO, CONTROLS, EFFECTS, ACCESS, KEYBINDS }
     public static Page page = Page.MAIN;
 
     /** Set when an option needs every chunk re-meshed (lighting, grass, CTM); the game loop clears it. */
     public static volatile boolean remeshRequested = false;
     /** Set when VSync changed; the game loop applies it on the GL thread and clears it. */
     public static volatile boolean vsyncDirty = false;
+    /** v0.1.27: set when Raw Mouse Input changed; the game loop applies it on the main thread. */
+    public static volatile boolean rawMouseDirty = false;
     /** Key being rebound on the Controls page, or null. */
     public static GameOptions.Key awaitingKey = null;
     /** Slider currently dragged (index into the page's slider list), or -1. */
     private static int dragSlider = -1;
+    /** v0.1.27: which page of the Key Binds list is showing. */
+    static int bindPage = 0;
+    static final int BINDS_PER_PAGE = 20;
+    /** Key Binds order: movement and actions on page 1, the hotbar and screen keys on page 2. */
+    static final GameOptions.Key[] BIND_ORDER = bindOrder();
+    private static GameOptions.Key[] bindOrder() {
+        GameOptions.Key[] K = {GameOptions.Key.FORWARD, GameOptions.Key.BACK, GameOptions.Key.LEFT, GameOptions.Key.RIGHT, GameOptions.Key.JUMP, GameOptions.Key.SNEAK,
+            GameOptions.Key.SPRINT, GameOptions.Key.ATTACK, GameOptions.Key.USE, GameOptions.Key.PICK, GameOptions.Key.INVENTORY, GameOptions.Key.DROP,
+            GameOptions.Key.CHAT, GameOptions.Key.COMMAND, GameOptions.Key.PERSPECTIVE, GameOptions.Key.ZOOM, GameOptions.Key.JOURNAL, GameOptions.Key.COMPENDIUM,
+            GameOptions.Key.STATS, GameOptions.Key.SOCIAL};
+        java.util.LinkedHashSet<GameOptions.Key> all = new java.util.LinkedHashSet<>(java.util.Arrays.asList(K));
+        all.addAll(java.util.Arrays.asList(GameOptions.Key.values()));   // anything added later lands at the end
+        return all.toArray(new GameOptions.Key[0]);
+    }
     private static String lastSaveNote = "";
 
     // Layout: a two-column grid of buttons centred on screen
@@ -61,6 +77,7 @@ public class MarshintineSettingsScreen {
         lastSaveNote = ok ? "" : "COULD NOT SAVE OPTIONS.PROPERTIES";
         dragSlider = -1; awaitingKey = null;
         if (page == Page.RBIFLICKERS || page == Page.EFFECTS) page = Page.VIDEO;
+        else if (page == Page.KEYBINDS) page = Page.CONTROLS;   // v0.1.27
         else if (page != Page.MAIN) page = Page.MAIN;
         else { open = false; ReesesOptionsScreen.open = false; }
     }
@@ -71,6 +88,16 @@ public class MarshintineSettingsScreen {
         if (key == GLFW_KEY_ESCAPE) { awaitingKey = null; return true; }
         if (key == GLFW_KEY_UNKNOWN) return true;
         awaitingKey.code = key;
+        awaitingKey = null;
+        return true;
+    }
+
+    /** v0.1.27 mouse callback hook: a mouse button pressed while a binding waits becomes that binding. */
+    public static boolean captureMouse(int button, int action) {
+        if (!open || awaitingKey == null) return false;
+        if (action != GLFW_PRESS) return true;
+        if (!MarshintineControls.isMouseCode(button)) return true;
+        awaitingKey.code = button;
         awaitingKey = null;
         return true;
     }
@@ -206,6 +233,9 @@ public class MarshintineSettingsScreen {
                     public void set(float v) { GameOptions.gamepadLook = Math.round(v * 100f) / 100f; GameOptions.apply(); }
                     public String label() { return "STICK LOOK SPEED: " + Math.round(GameOptions.gamepadLook * 200f) + "%"; }
                 }));
+                y += ROW;   // v0.1.27
+                out.add(button(left, y, BW, "DAMAGE TILT: " + onOff(GameOptions.damageTilt), () -> GameOptions.damageTilt = !GameOptions.damageTilt));
+                out.add(button(right, y, BW, "SHOW HAND: " + onOff(GameOptions.showHand), () -> GameOptions.showHand = !GameOptions.showHand));
                 y += ROW + 24;
                 out.add(button(cx - BW / 2, y, BW, "DONE", MarshintineSettingsScreen::done));
             }
@@ -236,8 +266,8 @@ public class MarshintineSettingsScreen {
                 y += ROW + 24;
                 out.add(button(cx - BW / 2, y, BW, "DONE", MarshintineSettingsScreen::done));
             }
-            case CONTROLS -> {
-                int y = Math.max(56, h / 2 - 262);
+            case CONTROLS -> {   // v0.1.27: mouse, touchpad and toggle options; the bindings have their own page
+                int y = top;
                 out.add(slider(left, y, BW, new Slider() {
                     public float get() { return GameOptions.mouseSensitivity; }
                     public void set(float v) { GameOptions.mouseSensitivity = Math.round(v * 100f) / 100f; GameOptions.apply(); }
@@ -245,22 +275,57 @@ public class MarshintineSettingsScreen {
                 }));
                 out.add(button(right, y, BW, "INVERT MOUSE Y: " + onOff(GameOptions.invertMouseY), () -> { GameOptions.invertMouseY = !GameOptions.invertMouseY; GameOptions.apply(); }));
                 y += ROW;
-                out.add(button(left, y, BW, "AUTO-JUMP: " + onOff(GameOptions.autoJump), () -> { GameOptions.autoJump = !GameOptions.autoJump; GameOptions.apply(); }));
-                out.add(button(right, y, BW, "RESET KEYS", () -> { GameOptions.resetKeys(); awaitingKey = null; }));
-                y += ROW + 6;
-                GameOptions.Key[] keys = GameOptions.Key.values();
-                int kh = 26, krow = kh + 5, half = (keys.length + 1) / 2;
-                for (int i = 0; i < keys.length; i++) {
-                    GameOptions.Key k = keys[i];
+                out.add(slider(left, y, BW, new Slider() {
+                    public float get() { return (GameOptions.scrollSensitivity - 0.25f) / 2.75f; }
+                    public void set(float v) { GameOptions.scrollSensitivity = Math.round((0.25f + v * 2.75f) * 20f) / 20f; }
+                    public String label() { return "SCROLL SPEED: " + Math.round(GameOptions.scrollSensitivity * 100f) + "%"; }
+                }));
+                out.add(button(right, y, BW, "INVERT SCROLL: " + onOff(GameOptions.invertScroll), () -> GameOptions.invertScroll = !GameOptions.invertScroll));
+                y += ROW;
+                out.add(button(left, y, BW, "CTRL+CLICK AS USE: " + onOff(GameOptions.ctrlClickUse), () -> GameOptions.ctrlClickUse = !GameOptions.ctrlClickUse));
+                out.add(button(right, y, BW, "RAW MOUSE INPUT: " + onOff(GameOptions.rawMouse), () -> { GameOptions.rawMouse = !GameOptions.rawMouse; rawMouseDirty = true; }));
+                y += ROW;
+                out.add(button(left, y, BW, "BREAK: " + (GameOptions.toggleAttack ? "TAP TO TOGGLE" : "HOLD"), () -> { GameOptions.toggleAttack = !GameOptions.toggleAttack; MarshintineControls.releaseMouseLatches(); }));
+                out.add(button(right, y, BW, "AUTO-JUMP: " + onOff(GameOptions.autoJump), () -> { GameOptions.autoJump = !GameOptions.autoJump; GameOptions.apply(); }));
+                y += ROW;
+                out.add(button(left, y, BW, "SNEAK: " + (GameOptions.toggleSneak ? "TOGGLE" : "HOLD"), () -> { GameOptions.toggleSneak = !GameOptions.toggleSneak; MarshintineControls.clearLatches(); }));
+                out.add(button(right, y, BW, "SPRINT: " + (GameOptions.toggleSprint ? "TOGGLE" : "HOLD"), () -> { GameOptions.toggleSprint = !GameOptions.toggleSprint; MarshintineControls.clearLatches(); }));
+                y += ROW;
+                out.add(button(left, y, BW, "TOUCHPAD PRESET", () -> {   // one click: what most trackpad players want
+                    GameOptions.toggleAttack = true; GameOptions.ctrlClickUse = true; GameOptions.rawMouse = false; rawMouseDirty = true;
+                    GameOptions.scrollSensitivity = 0.5f; MarshintineControls.clearLatches();
+                }));
+                out.add(button(right, y, BW, "MOUSE PRESET", () -> {
+                    GameOptions.toggleAttack = false; GameOptions.ctrlClickUse = MarshintineControls.isMac(); GameOptions.scrollSensitivity = 1f; MarshintineControls.clearLatches();
+                }));
+                y += ROW + 8;
+                out.add(button(cx - BW / 2, y, BW, "KEY BINDS...", () -> { page = Page.KEYBINDS; bindPage = 0; }));
+                y += ROW + 16;
+                out.add(button(cx - BW / 2, y, BW, "DONE", MarshintineSettingsScreen::done));
+            }
+            case KEYBINDS -> {   // v0.1.27: every action, keyboard or mouse, a page at a time
+                int y = Math.max(56, h / 2 - 236);
+                GameOptions.Key[] keys = BIND_ORDER;
+                int pages = (keys.length + BINDS_PER_PAGE - 1) / BINDS_PER_PAGE;
+                bindPage = Math.max(0, Math.min(pages - 1, bindPage));
+                int from = bindPage * BINDS_PER_PAGE, to = Math.min(keys.length, from + BINDS_PER_PAGE), n = to - from;
+                int kh = 26, krow = kh + 5, half = (n + 1) / 2;
+                for (int i = 0; i < n; i++) {
+                    GameOptions.Key k = keys[from + i];
                     int col = i < half ? 0 : 1, rowI = i < half ? i : i - half;
                     int bx = col == 0 ? left : right, by = y + rowI * krow;
                     boolean waiting = awaitingKey == k;
                     boolean clash = !waiting && clashes(k);
-                    String val = waiting ? "> PRESS A KEY <" : GameOptions.keyName(k.code) + (clash ? " *" : "");
+                    String val = waiting ? "> PRESS A KEY OR BUTTON <" : GameOptions.keyName(k.code) + (clash ? " (TWICE)" : "");
                     out.add(new Widget(bx, by, BW, kh, k.label.toUpperCase() + ": " + val, () -> awaitingKey = (awaitingKey == k ? null : k), null, waiting || clash));
                 }
-                y += half * krow + 14;
-                out.add(button(cx - BW / 2, y, BW, "DONE", MarshintineSettingsScreen::done));
+                y += half * krow + 12;
+                final int pg = pages;
+                out.add(button(left, y, BW, "< PAGE " + (bindPage + 1) + " OF " + pages, () -> { bindPage = (bindPage + pg - 1) % pg; awaitingKey = null; }));
+                out.add(button(right, y, BW, "PAGE " + ((bindPage + 1) % pages + 1) + " >", () -> { bindPage = (bindPage + 1) % pg; awaitingKey = null; }));
+                y += ROW;
+                out.add(button(left, y, BW, "RESET KEYS", () -> { GameOptions.resetKeys(); awaitingKey = null; }));
+                out.add(button(right, y, BW, "DONE", MarshintineSettingsScreen::done));
             }
         }
         return out;
@@ -326,19 +391,20 @@ public class MarshintineSettingsScreen {
         glDisable(GL_TEXTURE_2D);
         glEnable(GL_BLEND);
         glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-        glColor4f(0.08f, 0.06f, 0.11f, 0.95f);
+        glColor4f(0.08f, 0.06f, 0.11f, 0.985f);   // v0.1.27: the pause menu no longer shows through
         rect(0, 0, w, h);
 
         int cx = w / 2;
         String title = switch (page) {
             case MAIN -> "OPTIONS"; case VIDEO -> "VIDEO SETTINGS"; case RBIFLICKERS -> "RBIFLICKERS";
-            case AUDIO -> "AUDIO AND MUSIC"; case CONTROLS -> "CONTROLS";
+            case AUDIO -> "AUDIO AND MUSIC"; case CONTROLS -> "MOUSE, TOUCHPAD AND CONTROLS"; case KEYBINDS -> "KEY BINDS";
             case EFFECTS -> "WATER, BLOOM AND HAAR"; case ACCESS -> "ACCESSIBILITY";
         };
         java.util.List<Widget> ws = layout(w, h);
         int titleY = ws.isEmpty() ? 40 : ws.get(0).y - 46;
         menu.drawCentered(cx, titleY, title, 2.6f, 0.99f, 0.97f, 0.98f);
-        if (page == Page.CONTROLS) menu.drawCentered(cx, titleY + 26, "CLICK A KEY THEN PRESS THE NEW KEY. ESC CANCELS. * = USED TWICE", 1.1f, 0.72f, 0.65f, 0.77f);
+        if (page == Page.KEYBINDS) menu.drawCentered(cx, titleY + 26, "CLICK AN ACTION, THEN PRESS A KEY OR MOUSE BUTTON. ESC CANCELS.", 1.1f, 0.72f, 0.65f, 0.77f);
+        if (page == Page.CONTROLS) menu.drawCentered(cx, titleY + 26, "TOUCHPAD: TRY THE PRESET, OR BIND BREAK AND PLACE TO KEYS IN KEY BINDS", 1.1f, 0.72f, 0.65f, 0.77f);
 
         double mx = menu.mouseX, my = menu.mouseY;
         for (Widget wd : ws) {

@@ -14,10 +14,11 @@ Marshintine is a voxel sandbox set in a stylised Scottish Highlands, written in 
 | [Data and Scripting](Data-and-Scripting.md) | RBIScript data files, events and the `game.*` API |
 | [Saves and Formats](Saves-and-Formats.md) | region files, world.dat and player files, the Compendium |
 | [Multiplayer and Networking](Multiplayer-and-Networking.md) | co-op protocol, identities, the chat mesh, LAN discovery, the dedicated server |
+| [Input and Options](Input-and-Options.md) | options file, bindings, the controls layer, touchpad helpers, gamepad |
 | [Modding](Modding.md) | `.rbicrate` packs and the mod manager |
 | [Building, Testing and Releasing](Building-Testing-and-Releasing.md) | Gradle, test suites, CI workflows, packaging for five platforms |
-| [Screenshots](Screenshots.md) | the world as of v0.1.20 |
-| [Version History](Version-History.md) | a short history from v0.1.0 to v0.1.20 |
+| [Screenshots](Screenshots.md) | the world, the Hollow and the menus |
+| [Version History](Version-History.md) | a short history from v0.1.0 to today |
 
-**Current version:** Alpha v0.1.20 (the last Alpha). Ids and save formats are append-only: see
+**Current version:** Alpha v0.1.27. Ids and save formats are append-only: see
 [IDS.md](../../IDS.md).
