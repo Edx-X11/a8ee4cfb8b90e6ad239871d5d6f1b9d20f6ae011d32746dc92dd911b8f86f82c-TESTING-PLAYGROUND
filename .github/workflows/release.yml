@@ -9,7 +9,7 @@ on:
   push:
     tags: ["v*"]
     branches: [main]
-    paths: ["build.gradle", "CHANGELOG.md", "src/**", "MarshLauncher/**", "data/**", "scripts/**", "packaging/**"]
+    paths: [".github/workflows/release.yml", "build.gradle", "CHANGELOG.md", "src/**", "MarshLauncher/**", "data/**", "scripts/**", "packaging/**"]
   schedule:
     - cron: "17 3 * * *"
   workflow_dispatch:
