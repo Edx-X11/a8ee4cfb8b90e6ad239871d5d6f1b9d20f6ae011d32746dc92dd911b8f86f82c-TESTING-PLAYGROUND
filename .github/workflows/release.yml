@@ -42,8 +42,8 @@ jobs:
           }
       - name: Package
         shell: pwsh
-        run: powershell -ExecutionPolicy Bypass -File packaging\package.ps1 -Types app,zip,exe,msi
-      - uses: actions/upload-artifact@v4
+        run: powershell -ExecutionPolicy Bypass -File packaging\package.ps1
+      - uses: actions/upload-artifact@v5
         with:
           name: windows-x64
           path: |
@@ -74,7 +74,7 @@ jobs:
       - name: Package
         env: { TYPES: "tar deb rpm appimage", APPIMAGE_EXTRACT_AND_RUN: "1" }
         run: packaging/package.sh
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         with:
           name: linux-${{ matrix.arch }}
           path: |
@@ -90,8 +90,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { label: "Apple silicon", os: macos-14, arch: arm64 }
-          - { label: "Intel", os: macos-13, arch: x86_64 }
+          - { label: "Apple silicon", os: macos-15, arch: arm64 }
+          - { label: "Intel", os: macos-15-intel, arch: x86_64 }
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v5
@@ -103,7 +103,7 @@ jobs:
           packaging/package.sh
           V="$(sed -nE "s/^version = '([^']+)'.*/\1/p" build.gradle)"
           ditto -c -k --keepParent build/dist/Marshintine.app "build/dist/Marshintine-$V-macos-${{ matrix.arch }}.zip"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         with:
           name: macos-${{ matrix.arch }}
           path: |
@@ -125,7 +125,7 @@ jobs:
           run: |
             export JAVA_HOME=/usr/local/openjdk21
             sh packaging/package-freebsd.sh
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         with:
           name: freebsd-amd64
           path: |
@@ -150,7 +150,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v5
         with: { path: dist, merge-multiple: true }
       - name: Release notes and publish
         env:

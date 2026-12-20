@@ -8,6 +8,7 @@
 # Toolset 3 (candle.exe, light.exe) on PATH; without it they are skipped and the zip is still made.
 param([string[]]$Types = @("app", "zip", "exe", "msi"), [switch]$SkipBuild)
 $ErrorActionPreference = "Stop"
+if ($Types.Count -eq 1 -and $Types[0] -like "*,*") { $Types = $Types[0].Split(",") }   # "-Types app,zip" through powershell -File arrives as one string
 $Root = Split-Path -Parent $PSScriptRoot
 Set-Location $Root
 if ($env:JAVA_HOME) { $env:PATH = "$env:JAVA_HOME\bin;$env:PATH" }
