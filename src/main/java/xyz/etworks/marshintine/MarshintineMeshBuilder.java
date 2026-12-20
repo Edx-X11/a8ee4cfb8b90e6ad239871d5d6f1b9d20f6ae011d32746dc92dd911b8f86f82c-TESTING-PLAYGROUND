@@ -15,6 +15,8 @@ import java.util.Arrays;
  * separately; the render thread uploads both to per-chunk VBOs via glBufferData.
  */
 public final class MarshintineMeshBuilder {
+    /** v0.1.19: the season's grass and leaf tint (null in summer or with seasons off). */
+    public static volatile float[] seasonTint;
 
     // Block ids mirrored from MarshintineGameApp
     private static final byte AIR = 0, GRASS = 1, DIRT = 2, STONE = 3, LOG = 4, LEAVES = 5, WATER = 6, ROSE_CRYSTAL = 7, ROSE_KILN = 8,
@@ -354,6 +356,8 @@ public final class MarshintineMeshBuilder {
             leafR[ci] = aut ? 0.92f : (gr[0] * 0.85f);
             leafG[ci] = aut ? 0.56f : (gr[1] * 0.92f);
             leafB[ci] = aut ? 0.22f : (gr[2] * 0.88f);
+            if (seasonTint != null) { grassR[ci] *= seasonTint[0]; grassG[ci] *= seasonTint[1]; grassB[ci] *= seasonTint[2];   // v0.1.19 seasons
+                if (!aut) { leafR[ci] *= seasonTint[0]; leafG[ci] *= seasonTint[1]; leafB[ci] *= seasonTint[2]; } }
             if (lb == BiomeProvider.Biome.CRIMSON_GOLD_AUTUMN) { float[] al = MarshintineBiomes118.autumnLeaf(s.seed, baseWx + gx, baseWz + gz); leafR[ci] = al[0]; leafG[ci] = al[1]; leafB[ci] = al[2]; }   // v0.1.18
         }
 

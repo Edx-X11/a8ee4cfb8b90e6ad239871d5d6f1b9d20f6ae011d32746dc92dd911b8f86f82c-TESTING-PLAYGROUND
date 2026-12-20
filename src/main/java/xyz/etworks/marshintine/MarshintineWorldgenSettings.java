@@ -52,6 +52,8 @@ public final class MarshintineWorldgenSettings {
      * {@link MarshintineWorld114#GEN_VERSION}: spline terrain, the five new biomes, Dwarven Cities and crystal geodes.
      */
     public int genVersion = MarshintineWorld114.GEN_VERSION;
+    /** v0.1.20: the realm's world type ({@link MarshintinePresets}); saved in world.dat. */
+    public int preset = MarshintinePresets.DEFAULT;
 
     public List<Ore> ores = new ArrayList<>();
 

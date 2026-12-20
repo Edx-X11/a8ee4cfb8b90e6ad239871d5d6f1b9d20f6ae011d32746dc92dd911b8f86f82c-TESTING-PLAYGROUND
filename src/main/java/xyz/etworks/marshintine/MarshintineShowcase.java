@@ -1,0 +1,106 @@
+package xyz.etworks.marshintine;
+
+import java.awt.image.BufferedImage;
+import java.nio.ByteBuffer;
+import java.nio.file.*;
+import java.util.*;
+import javax.imageio.ImageIO;
+import org.lwjgl.BufferUtils;
+import static org.lwjgl.glfw.GLFW.*;
+import static org.lwjgl.opengl.GL11.*;
+
+/**
+ * Developer tool: takes a scripted set of screenshots for the docs and the wiki, then quits. Off unless the game is
+ * started with {@code -Dmarshintine.showcase=<script file>}; it never runs for players.
+ *
+ * <p>Script lines (# starts a comment): {@code seed <n>}, {@code out <folder>}, {@code settle <seconds>}, then one
+ * shot per line (and optionally {@code distance <chunks>}): {@code shot <name> <x> <z> <height above ground> <yaw> <pitch> <time 0..1> <clear|rain|snow> [hud]}.
+ * A shot may give {@code y=<n>} instead of a height to place the camera at an absolute Y.
+ */
+public final class MarshintineShowcase {
+    private MarshintineShowcase() { }
+    public static final String SCRIPT = System.getProperty("marshintine.showcase");
+    public static final boolean ON = SCRIPT != null;
+
+    record Shot(String name, double x, double z, String height, float yaw, float pitch, float time, String weather, boolean hud) { }
+    static final List<Shot> SHOTS = new ArrayList<>();
+    static long seed = 1L; static Path out = Paths.get("showcase"); static double settle = 20;
+    static int index = -1, frames; static double shotStart; static boolean started;
+
+    static void load() {
+        try {
+            for (String raw : Files.readAllLines(Paths.get(SCRIPT))) {
+                String l = raw.replaceAll("#.*", "").trim();
+                if (l.isEmpty()) continue;
+                String[] p = l.split("\\s+");
+                switch (p[0]) {
+                    case "seed" -> seed = Long.parseLong(p[1]);
+                    case "out" -> out = Paths.get(p[1]);
+                    case "settle" -> settle = Double.parseDouble(p[1]);
+                    case "distance" -> SodiumRendererOpt.renderDistance = Integer.parseInt(p[1]);
+                    case "shot" -> SHOTS.add(new Shot(p[1], Double.parseDouble(p[2]), Double.parseDouble(p[3]), p[4], Float.parseFloat(p[5]), Float.parseFloat(p[6]),
+                            Float.parseFloat(p[7]), p[8], p.length > 9 && p[9].equals("hud")));
+                    default -> { }
+                }
+            }
+        } catch (Exception e) { System.out.println("[SHOWCASE] bad script: " + e); }
+    }
+
+    /** Called once a frame before anything else. */
+    static void beforeFrame(MarshintineGameApp g, long window) {
+        if (!started) {
+            started = true; load();
+            System.out.println("[SHOWCASE] " + SHOTS.size() + " shots, seed " + seed + " -> " + out.toAbsolutePath());
+            g.activeRealmName = "showcase_" + seed; g.activeRealmSeed = seed;
+            g.worldLifecycle.initRealm(g.worldLifecycle.projectFor(seed));
+            g.menu.screen = BetaMenuSystem.Screen.IN_GAME;
+            g.creative = true; g.flying = true;
+            next(g, window);
+        }
+        if (index < 0 || index >= SHOTS.size()) return;
+        Shot s = SHOTS.get(index);
+        place(g, s);   // hold the camera still while the land loads in
+        g.worldTicks = MarshintineDayCycle.ticksForPhase(s.time()); g.worldTime = MarshintineDayCycle.sunPhase(g.worldTicks);
+        g.weather.current = switch (s.weather()) { case "rain" -> WeatherSystem.Weather.RAIN; case "snow" -> WeatherSystem.Weather.SNOW; default -> WeatherSystem.Weather.CLEAR; };
+        g.hideHud = !s.hud();
+    }
+
+    static void place(MarshintineGameApp g, Shot s) {
+        double y;
+        if (s.height().startsWith("y=")) y = Double.parseDouble(s.height().substring(2));
+        else {
+            int top = InfiniteChunkWorld.BASE_MIN_Y;
+            for (int yy = 1400; yy > InfiniteChunkWorld.BASE_MIN_Y; yy--) if (g.chunkWorld.getBlockIfLoaded((int) Math.floor(s.x()), yy, (int) Math.floor(s.z())) != 0) { top = yy; break; }
+            y = top + 1 + Double.parseDouble(s.height());
+        }
+        g.px = s.x(); g.py = y; g.pz = s.z(); g.vx = g.vy = g.vz = 0; g.yaw = s.yaw(); g.pitch = s.pitch();
+    }
+
+    static void next(MarshintineGameApp g, long window) {
+        index++; frames = 0; shotStart = glfwGetTime();
+        if (index >= SHOTS.size()) { System.out.println("[SHOWCASE] done"); glfwSetWindowShouldClose(window, true); }
+    }
+
+    /** Called after the frame is drawn, before the buffers swap. */
+    static void afterRender(MarshintineGameApp g, long window) {
+        if (index < 0 || index >= SHOTS.size()) return;
+        frames++;
+        if (frames < 30 || glfwGetTime() - shotStart < settle) return;
+        int[] w = new int[1], h = new int[1]; glfwGetFramebufferSize(window, w, h);
+        try {
+            Files.createDirectories(out);
+            ByteBuffer buf = BufferUtils.createByteBuffer(w[0] * h[0] * 4);
+            glReadBuffer(GL_BACK);
+            glReadPixels(0, 0, w[0], h[0], GL_RGBA, GL_UNSIGNED_BYTE, buf);
+            BufferedImage img = new BufferedImage(w[0], h[0], BufferedImage.TYPE_INT_RGB);
+            for (int y = 0; y < h[0]; y++) for (int x = 0; x < w[0]; x++) {
+                int i = ((h[0] - 1 - y) * w[0] + x) * 4;
+                img.setRGB(x, y, ((buf.get(i) & 0xFF) << 16) | ((buf.get(i + 1) & 0xFF) << 8) | (buf.get(i + 2) & 0xFF));
+            }
+            Path f = out.resolve(SHOTS.get(index).name() + ".png");
+            ImageIO.write(img, "PNG", f.toFile());
+            System.out.println("[SHOWCASE] saved " + f + " after " + frames + " frames");
+        } catch (Exception e) { System.out.println("[SHOWCASE] capture failed: " + e); }
+        next(g, window);
+    }
+}

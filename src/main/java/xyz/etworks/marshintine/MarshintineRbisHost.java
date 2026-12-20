@@ -539,6 +539,10 @@ public final class MarshintineRbisHost {
             return MarshintineParticles.WORLD.spawn(k, optNum(ca, 1, 0), optNum(ca, 2, 0), optNum(ca, 3, 0), optNum(ca, 4, 0), optNum(ca, 5, 0), optNum(ca, 6, 0),
                     color, (float) optNum(ca, 8, 0), (float) optNum(ca, 9, 0)) >= 0;
         }));
+        // v0.1.20: game.advancements.grant(id) -> true when newly earned; game.advancements.has(id)
+        g.val("advancements", new RModule("advancements", "Highland Compendium")
+                .fn("grant", ca -> MarshintineCompendium.current.grant(String.valueOf(ca.get(0)).replace("marshintine:", "").replace(":", "")))
+                .fn("has", ca -> MarshintineCompendium.current.done.contains(String.valueOf(ca.get(0)).replace("marshintine:", "").replace(":", ""))));
         g.val("irc", new RModule("irc", "Marshintine chat mesh").fn("send", ca -> { java.util.function.BiFunction<String, String, Boolean> s = IRC_SEND; return s != null && s.apply(ca.str(0), ca.str(1)); }));
 
         // ---- quests and persistent values ----

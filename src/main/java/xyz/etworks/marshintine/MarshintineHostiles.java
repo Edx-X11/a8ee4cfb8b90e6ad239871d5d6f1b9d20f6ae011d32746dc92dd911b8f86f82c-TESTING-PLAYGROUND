@@ -30,7 +30,9 @@ public final class MarshintineHostiles {
             LOST_MINER = 18, PALE_MINER = 19, GAUNT_MINER = 20;
     public static final int FIRST = 11, LAST = 20;
 
-    public static boolean isHostile(int kind) { return kind >= FIRST && kind <= LAST; }
+    public static boolean isHostile(int kind) { return (kind >= FIRST && kind <= LAST) || isGuardian(kind); }
+    /** v0.1.19: the Sky Citadel guardians (Storm Sentinel 23, Sky Wisp 24) behave as hostile creatures. */
+    public static boolean isGuardian(int kind) { return kind == MarshintineStratosphere.SENTINEL || kind == MarshintineStratosphere.WISP; }
 
     /** Melee damage per hit (Bog Slime by size: big, medium, small). */
     public static int damage(MarshintineGameApp.MobEntity m) {
@@ -40,7 +42,8 @@ public final class MarshintineHostiles {
             case PALE_MINER -> 4;
             case DROVI, DREEK, LOST_MINER -> 3;
             case BOG_SLIME -> m.collar == 0 ? 4 : m.collar == 1 ? 2 : 0;
-            case CRAG_SPIDER, DRAGGS -> 2;
+            case CRAG_SPIDER, DRAGGS, MarshintineStratosphere.WISP -> 2;
+            case MarshintineStratosphere.SENTINEL -> 6;   // v0.1.20 balance (7 two-shot players in iron with the storm's help)
             default -> 0;
         };
     }
@@ -62,6 +65,8 @@ public final class MarshintineHostiles {
             case LOST_MINER -> "STRUCK BY A LOST MINER";
             case PALE_MINER -> "FOUND BY A PALE MINER";
             case GAUNT_MINER -> "CRUSHED BY A GAUNT MINER";
+            case MarshintineStratosphere.SENTINEL -> "STRUCK DOWN BY A STORM SENTINEL";
+            case MarshintineStratosphere.WISP -> "STUNG BY A SKY WISP";
             default -> "SLAIN IN THE HIGHLANDS";
         };
     }
@@ -133,6 +138,7 @@ public final class MarshintineHostiles {
         double dx = px - m.x, dz = pz - m.z, dist = Math.hypot(dx, dz);
         boolean hunt = hunting(m, w, px, py, pz, dist, dt);
         if (m.kind == DREEK && MarshintinePassiveMobs.wetAt(w, m.x, m.y + 0.5, m.z)) { swim(m, w, rng, px, py, pz, hunt, dt); return -1; }
+        if (m.kind == MarshintineStratosphere.WISP) { hover(m, w, rng, px, py, pz, hunt, dt); return -1; }   // v0.1.19 wisps fly
         if (!hunt) return 0.8;
         m.driven = true; m.state = 3; m.targetX = px; m.targetZ = pz;
         double reach = m.kind == GAUNT_MINER ? 2.7 : m.kind == BOG_SLIME ? 1.3 + 0.6 * (2 - m.collar) * 0.5 : 2.3;   // walkers stop 2 blocks short
@@ -172,8 +178,12 @@ public final class MarshintineHostiles {
             }
             default -> { }
         }
-        if (close) attack(m, m.kind == GAUNT_MINER ? 1.6f : 1.0f);
+        if (m.kind == MarshintineStratosphere.SENTINEL && dist < 12 && dist > 3 && m.attackCooldown <= 0f && raining) {   // v0.1.19 calls lightning in a storm
+            m.attackCooldown = 4f; pendingStrikes.add(new int[]{(int) Math.floor(px), (int) Math.floor(pz)});
+        }
+        if (close) attack(m, m.kind == GAUNT_MINER || m.kind == MarshintineStratosphere.SENTINEL ? 1.6f : 1.0f);
         return switch (m.kind) {
+            case MarshintineStratosphere.SENTINEL -> 0.7;
             case PALESKEER -> 1.6;
             case CRAG_SPIDER -> 1.5;
             case GAUNT_MINER -> 0.85;
@@ -207,6 +217,27 @@ public final class MarshintineHostiles {
     }
 
     /** Dreeks swim through open water toward a swimming player, otherwise drift near the sea floor. */
+    /** Lightning a Storm Sentinel calls down near the player this frame: {x, z}; the game strikes there. */
+    public static final java.util.List<int[]> pendingStrikes = new java.util.ArrayList<>();
+
+    /** Sky Wisps drift in the open air, bobbing, and dart in to sting. */
+    static void hover(MarshintineGameApp.MobEntity m, InfiniteChunkWorld w, Random rng, double px, double py, double pz, boolean hunt, float dt) {
+        double tx, ty, tz;
+        if (hunt) { tx = px; ty = py + 1.2; tz = pz; }
+        else {
+            if (m.timer <= 0f) { m.timer = 2.5f; m.targetX = m.x + rng.nextInt(17) - 8; m.targetZ = m.z + rng.nextInt(17) - 8; }
+            tx = m.targetX; ty = m.y + Math.sin(m.walkPhase * 0.4) * 0.6; tz = m.targetZ;
+        }
+        double dx = tx - m.x, dy = ty - m.y, dz = tz - m.z, l = Math.max(0.01, Math.sqrt(dx * dx + dy * dy + dz * dz));
+        double sp = hunt ? 4.2 : 1.4;
+        double nx = m.x + dx / l * sp * dt, ny = m.y + dy / l * sp * dt + Math.sin(m.walkPhase) * 0.02, nz = m.z + dz / l * sp * dt;
+        if (!MarshintinePassiveMobs.collides(w, nx, ny, nz)) { m.x = nx; m.y = ny; m.z = nz; } else m.timer = 0f;
+        m.vx = m.vy = m.vz = 0;
+        m.yaw = (float) Math.toDegrees(Math.atan2(dx, -dz)); m.bodyYaw = m.yaw;
+        m.walkPhase += dt * 5f; m.walkAmount = 1f;
+        if (hunt && l < 1.6) attack(m, 1.4f);
+    }
+
     static void swim(MarshintineGameApp.MobEntity m, InfiniteChunkWorld w, Random rng, double px, double py, double pz, boolean hunt, float dt) {
         double tx, ty, tz;
         boolean playerWet = MarshintinePassiveMobs.wetAt(w, px, py + 0.5, pz);
@@ -370,6 +401,22 @@ public final class MarshintineHostiles {
                 humanoid(swing * 0.6f, 2.0f, 0.24f, T_GAUNT, T_GAUNT, T_GAUNT, T_MILKY_EYE, false, m.attackCooldown > 1f ? 120f : 30f, 4);
                 box(-0.3f, 1.3f, 0.05f, -0.1f, 1.55f, 0.25f, T_CRYSTAL);
                 box(0.12f, 1.1f, 0.06f, 0.3f, 1.4f, 0.22f, T_CRYSTAL);
+                glPopMatrix();
+            }
+            case MarshintineStratosphere.SENTINEL -> {   // a tall cloud-stone warden with a rod-tipped spear
+                glPushMatrix(); glScalef(1.2f, 1.2f, 1.2f);
+                humanoid(swing * 0.5f, 2.2f, 0.26f, T_CHALK, T_GAUNT, T_GAUNT, T_SKEER_EYE, false, m.attackCooldown > 1f ? 120f : 25f, 2);
+                box(-0.34f, 1.55f, -0.2f, 0.34f, 1.85f, 0.2f, T_HELMET);    // shoulder plates
+                box(-0.06f, 2.5f, -0.06f, 0.06f, 2.85f, 0.06f, T_BLADE);    // crest rod
+                glPopMatrix();
+            }
+            case MarshintineStratosphere.WISP -> {   // a glowing mote with a soft halo
+                float bob = (float) Math.sin(m.walkPhase) * 0.12f;
+                glPushMatrix(); glTranslatef(0, 0.6f + bob, 0);
+                box(-0.16f, -0.16f, -0.16f, 0.16f, 0.16f, 0.16f, T_LANTERN);
+                glEnable(GL_BLEND); glBlendFunc(GL_SRC_ALPHA, GL_ONE);
+                box(-0.32f, -0.32f, -0.32f, 0.32f, 0.32f, 0.32f, T_SLIME);
+                glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA); glDisable(GL_BLEND);
                 glPopMatrix();
             }
             default -> { }

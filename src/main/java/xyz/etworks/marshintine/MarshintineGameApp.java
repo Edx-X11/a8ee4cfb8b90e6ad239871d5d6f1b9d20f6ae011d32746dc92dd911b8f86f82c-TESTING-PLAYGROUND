@@ -26,9 +26,46 @@ public final class MarshintineGameApp {
     // ---- v0.1.19 seasons and thunderstorms ----------------------------------------------------------------------
     MarshintineStratosphere.Storms storms;
     MarshintineStratosphere.Season season() { return MarshintineStratosphere.season((long) Math.floor(worldTicks / MarshintineDayCycle.TICKS_PER_DAY), GameOptions.seasons); }
+    /** v0.1.19: Storm Sentinels on the citadel walk-ways and Sky Wisps in the air around it (by day as well: they are not afraid of light). */
+    // ---- v0.1.20 Highland Compendium ----------------------------------------------------------------------------
+    void openCompendium(java.nio.file.Path realmFolder) {
+        MarshintineCompendium c = MarshintineCompendium.load(MarshintineCompendium.file(realmFolder, MarshintineSession.current.uuid()));
+        c.onEarned = a -> { chat.addMessage("ADVANCEMENT MADE: " + a.title().toUpperCase(java.util.Locale.ROOT)); SoundEngine.playPop(); social.advancementEarned(a); };
+        MarshintineCompendium.current = c;
+    }
+    float compendiumTimer;
+    void compendiumTick() {
+        compendiumTimer += 0.5f;
+        if (compendiumTimer < 1f) return;
+        compendiumTimer = 0f;
+        java.util.Set<String> carried = new java.util.HashSet<>();
+        for (int i = 0; i < menu.invIds.length; i++) if (menu.invIds[i] != 0 && menu.invCounts[i] > 0) { MarshintineItemRegistry.ItemDef d = MarshintineItemRegistry.get(menu.invIds[i]); if (d != null) carried.add(d.key); }
+        MarshintineCompendium.current.tick(py, (long) Math.floor(worldTicks / MarshintineDayCycle.TICKS_PER_DAY), carried);
+    }
+
+    void trySpawnGuardian() {
+        double a = worldRng.nextDouble() * Math.PI * 2, r = 16 + worldRng.nextDouble() * 24;
+        int x = (int) Math.floor(px + Math.cos(a) * r), z = (int) Math.floor(pz + Math.sin(a) * r);
+        if (!chunkWorld.isAreaLoaded(x, z, 1)) return;
+        int y;
+        if (worldRng.nextBoolean()) { y = chunkWorld.findSurfaceY(x, z) + 1; if (chunkWorld.getBlockIfLoaded(x, y, z) != AIR || chunkWorld.getBlockIfLoaded(x, y + 1, z) != AIR) return; }
+        else { y = (int) Math.floor(py) + worldRng.nextInt(17) - 4; if (chunkWorld.getBlockIfLoaded(x, y, z) != AIR) return; }
+        int kind = MarshintineStratosphere.guardianAt(chunkWorld.seed(), x, y, z, storms != null && storms.storming);
+        if (kind == 0) return;
+        if (kind == MarshintineStratosphere.SENTINEL && !MarshintineBlockProps.hasCollision(chunkWorld.getBlockIfLoaded(x, y - 1, z))) return;
+        mobs.add(MarshintineHostiles.create(kind, x + 0.5, y, z + 0.5, worldRng));
+    }
+
     void tickStorms(float dt) {
+        MarshintineStratosphere.Season se = season();
+        if (se != lastSeason) {   // v0.1.19: the land changes colour with the season
+            lastSeason = se;
+            MarshintineMeshBuilder.seasonTint = se == MarshintineStratosphere.Season.SUMMER ? null : MarshintineStratosphere.foliageTint(se);
+            if (chunkWorld != null) for (var rc : chunkWorld.chunks.values()) rc.dirty = true;
+        }
         if (storms == null) storms = new MarshintineStratosphere.Storms(chunkWorld.seed());
         int[] at = storms.tick(dt, weather.current == WeatherSystem.Weather.RAIN, season(), px, pz);
+        if (!MarshintineHostiles.pendingStrikes.isEmpty()) { at = MarshintineHostiles.pendingStrikes.remove(0); MarshintineHostiles.pendingStrikes.clear(); }   // a Storm Sentinel called it
         if (at == null) return;
         int[] hit = MarshintineStratosphere.strikeTarget(vertBlocks, (x, z) -> {
             for (int y = (int) Math.min(InfiniteChunkWorld.MAX_Y - 1, py + 96); y > py - 96; y--) if (chunkWorld.getBlockIfLoaded(x, y, z) != 0) return y;
@@ -37,10 +74,53 @@ public final class MarshintineGameApp {
         double dist = Math.hypot(hit[0] + 0.5 - px, hit[2] + 0.5 - pz);
         SoundEngine.playThunder(dist);
         lightningFlash = 1f;
+        bolt = MarshintineStratosphere.boltPath(chunkWorld.seed(), hit[0], hit[1], hit[2]); boltTime = 0.35f;
         if (hit[3] == 1) MarshintineStratosphere.strikeRod(hit[0], hit[1], hit[2]);   // the rod takes it: a 15-strength Marshdust pulse
         else if (dist < 3.0 && Math.abs(hit[1] + 1 - py) < 3.0 && !creative) hurtPlayer(5, "STRUCK BY LIGHTNING");
     }
-    float lightningFlash;
+    float lightningFlash, glideWear;
+    java.util.List<double[]> bolt; float boltTime;
+    MarshintineStratosphere.Season lastSeason;
+
+    /** A bright jagged bolt for a moment after a strike. */
+    void drawBolt() {
+        if (bolt == null || boltTime <= 0f) return;
+        boltTime -= lastFrameDt;
+        glPushAttrib(GL_ENABLE_BIT | GL_CURRENT_BIT | GL_LINE_BIT | GL_COLOR_BUFFER_BIT);
+        glDisable(GL_TEXTURE_2D); glDisable(GL_FOG); glEnable(GL_BLEND); glBlendFunc(GL_SRC_ALPHA, GL_ONE);
+        float a = Math.max(0f, Math.min(1f, boltTime / 0.35f));
+        for (int pass = 0; pass < 2; pass++) {
+            glLineWidth(pass == 0 ? 7f : 2.5f);
+            if (pass == 0) glColor4f(0.55f, 0.65f, 1f, 0.45f * a); else glColor4f(0.95f, 0.97f, 1f, a);
+            glBegin(GL_LINE_STRIP); for (double[] p : bolt) glVertex3d(p[0], p[1], p[2]); glEnd();
+        }
+        glPopAttrib();
+        if (boltTime <= 0f) bolt = null;
+    }
+
+    /** The cirrus layer: big soft translucent cells at Y 1100, seen from far below as streaks and from above as a floor of haze. */
+    void drawCirrus(float time, float day) {
+        if (!MarshintineStratosphere.on(chunkWorld.settings())) return;
+        final int cell = 48, n = 22;
+        double y = MarshintineStratosphere.CIRRUS_Y;
+        int ox = (int) Math.floor(px / cell), oz = (int) Math.floor(pz / cell);
+        glPushAttrib(GL_ENABLE_BIT | GL_CURRENT_BIT | GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+        glDisable(GL_TEXTURE_2D); glDisable(GL_CULL_FACE); glEnable(GL_BLEND); glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA); glDepthMask(false);
+        float b = Math.max(0.25f, day);
+        glBegin(GL_QUADS);
+        for (int gx = -n; gx < n; gx++) for (int gz = -n; gz < n; gz++) {
+            double x0 = (ox + gx) * cell, z0 = (oz + gz) * cell;
+            double c = MarshintineStratosphere.cirrus(activeRealmSeed, x0 + cell / 2.0, z0 + cell / 2.0, time);
+            if (c < 0.05) continue;
+            double edge = Math.max(Math.abs(gx + 0.5), Math.abs(gz + 0.5)) / n;
+            float al = (float) (c * 0.5 * (1 - edge * edge));
+            glColor4f(0.96f * b, 0.97f * b, 1f * b, al);
+            glVertex3d(x0, y, z0); glVertex3d(x0 + cell, y, z0); glVertex3d(x0 + cell, y, z0 + cell); glVertex3d(x0, y, z0 + cell);
+        }
+        glEnd();
+        glDepthMask(true);
+        glPopAttrib();
+    }
 
     final MarshintineVerticality.Blocks vertBlocks = new MarshintineVerticality.Blocks() {
         public int at(int x, int y, int z) { return y < InfiniteChunkWorld.MIN_Y || y >= InfiniteChunkWorld.MAX_Y ? 0 : chunkWorld.getBlockIfLoaded(x, y, z) & 0xFF; }
@@ -103,6 +183,7 @@ public final class MarshintineGameApp {
         int bx = (int) Math.floor(px), bz = (int) Math.floor(pz);
         currentBiome = BiomeProvider.getBiomeAt(activeRealmSeed, bx, bz);
         HorizonSkyRenderer.auroraStrength = BiomeProvider.auroraStrength(activeRealmSeed, bx, bz);
+        compendiumTick();   // v0.1.20
         if (!MarshintineScripting.available()) return;
         MarshintineScripting.setState("time_of_day", MarshintineDayCycle.partOfDay(worldTicks).toLowerCase(java.util.Locale.ROOT));
         MarshintineScripting.setState("weather", weather.current.name().toLowerCase(java.util.Locale.ROOT));
@@ -230,6 +311,7 @@ public final class MarshintineGameApp {
         for (int i = 0; i != args.length; i++) {
             if ("--user".equals(args[i]) && i + 1 != args.length) playerName = args[++i];
             if ("--seed".equals(args[i]) && i + 1 != args.length) seedArg = args[++i];
+            if ("--preset".equals(args[i]) && i + 1 != args.length) newRealmPreset = MarshintinePresets.of(args[++i]);   // v0.1.20
         }
         // v0.1.8: the signed profile the launcher started us with (or an unverified guest)
         MarshintineSession.current = MarshintineSession.fromArgs(args, System.getenv(), System.currentTimeMillis() / 1000);
@@ -241,6 +323,13 @@ public final class MarshintineGameApp {
         menu = new BetaMenuSystem(gameRoot); menu.net = net; net.startLanScanner();
         social.init(gameRoot);   // v0.1.8 friends, chat mesh and co-op
         menu.openChat = social::openChat;   // IRC CHAT button on the title and pause menus
+        MarshintineModManager.root = java.nio.file.Paths.get("").toAbsolutePath();   // v0.1.20 mod manager
+        MarshintineMultiplayer.load(MarshintinePlatformPaths.dataFor(java.nio.file.Paths.get("")).resolve("servers.txt"));   // v0.1.20 saved servers
+        MarshintineMultiplayer.joiner = (host, port) -> {
+            String r = social.join(host, port);
+            if (r != null && r.startsWith("JOINED")) { cursorLocked = true; org.lwjgl.glfw.GLFW.glfwSetInputMode(windowHandle, org.lwjgl.glfw.GLFW.GLFW_CURSOR, org.lwjgl.glfw.GLFW.GLFW_CURSOR_DISABLED); firstMouse = true; chat.addMessage(r); }
+            return r;
+        };
         menu.addItem(GRASS, 16); menu.addItem(STONE, 16); menu.addItem(LOG, 8); menu.addItem(ROSE_CRYSTAL, 4);
         if (!seedArg.isBlank()) { menu.returnAllGridItems(); menu.screen = BetaMenuSystem.Screen.IN_GAME; }
         MarshintineAudioMixer.start();   // v0.1.16: one stereo mixer for the soundtrack and jukeboxes (the director picks the music)
@@ -271,6 +360,7 @@ public final class MarshintineGameApp {
         while (!glfwWindowShouldClose(window)) {
             double now = glfwGetTime(); float dt = ModernFixEngine.clampDeltaTime((float) (now - lastTime)); lastFrameDt = dt; lastTime = now;
             frameCounter++; fpsTimer += dt;
+            if (MarshintineShowcase.ON) MarshintineShowcase.beforeFrame(this, window);   // developer screenshot tool (off for players)
             if (fpsTimer >= 0.5) { currentFps = (int) Math.round(frameCounter / fpsTimer); frameCounter = 0; fpsTimer = 0.0; }
             for (int ai = arrows.size() - 1; ai >= 0; ai--) {
             double[] ar = arrows.get(ai);
@@ -422,7 +512,7 @@ public final class MarshintineGameApp {
         lastScreen = menu.screen;
         if (MarshintineSettingsScreen.vsyncDirty) { MarshintineSettingsScreen.vsyncDirty = false; GameOptions.applyVsync(window); }
         if (MarshintineSettingsScreen.remeshRequested) { MarshintineSettingsScreen.remeshRequested = false; if (chunkWorld != null) for (var rc : chunkWorld.chunks.values()) rc.dirty = true; }
-        if (menu.screen != BetaMenuSystem.Screen.IN_GAME && menu.screen != BetaMenuSystem.Screen.PAUSED) { renderFrame(window, (float) now); glfwSwapBuffers(window); glfwPollEvents(); double effectiveCap = (MarshintineSettingsScreen.fpsCap > 0) ? MarshintineSettingsScreen.fpsCap : 1000.0; double framePacerTarget = now + (1.0 / effectiveCap) * 0.94; while (org.lwjgl.glfw.GLFW.glfwGetTime() < framePacerTarget) { Thread.onSpinWait(); } continue; } MarshintineLuantiPolishEngine.tickControls(window, dt, chat, menu.screen == BetaMenuSystem.Screen.IN_GAME && !chat.chatOpen);
+        if (menu.screen != BetaMenuSystem.Screen.IN_GAME && menu.screen != BetaMenuSystem.Screen.PAUSED) { renderFrame(window, (float) now); if (MarshintineShowcase.ON) MarshintineShowcase.afterRender(this, window); glfwSwapBuffers(window); glfwPollEvents(); double effectiveCap = (MarshintineSettingsScreen.fpsCap > 0) ? MarshintineSettingsScreen.fpsCap : 1000.0; double framePacerTarget = now + (1.0 / effectiveCap) * 0.94; while (org.lwjgl.glfw.GLFW.glfwGetTime() < framePacerTarget) { Thread.onSpinWait(); } continue; } MarshintineLuantiPolishEngine.tickControls(window, dt, chat, menu.screen == BetaMenuSystem.Screen.IN_GAME && !chat.chatOpen);
         String suiteMsg = MarshintineEngineSuite.tickQuickKeys(window, menu.screen == BetaMenuSystem.Screen.IN_GAME && !chat.isOpen()); if (suiteMsg != null) chat.addMessage(suiteMsg);
         MarshintineMovementFeel.tick(window, dt, onGround, Math.abs(vx) + Math.abs(vz) > 0.05, GameOptions.isDown(window, GameOptions.Key.SNEAK)); MarshintineCompanionEngine.tick(dt, chunkWorld, px, py, pz, menu); if (menu.screen == BetaMenuSystem.Screen.IN_GAME) { MarshintineFluidEngine.tick(chunkWorld, dt); MarshintineFallingBlocks.tick(chunkWorld, dt, (id, dx, dy, dz) -> drops.add(new ItemDrop(id, dx, dy, dz))); } chat.tick(dt); RecipeUnlockJournal.tick(dt); handSwayX *= Math.max(0f, 1f - dt * 12f); handSwayY *= Math.max(0f, 1f - dt * 12f); slowSubsystemsAccum += dt; if (slowSubsystemsAccum >= 0.20f) { float sDt = slowSubsystemsAccum; slowSubsystemsAccum = 0f; if (RbiScriptDatapackEngine.mobSpawning) HorizonWildlifeSystem.tick(chunkWorld, px, py, pz, sDt); HighlandWeatherEngine.tick(sDt, px, py, pz); MarshintineFishingEngine.tick(sDt, px, py, pz); MarshintineForagingEngine.tick(sDt, chunkWorld); MarshintineFertilizerAndWatering.tick(sDt); MarshintineFarmingEngine.tick(sDt, chunkWorld); MarshintineHusbandryEngine.tick(sDt, menu); HorizonWildlifeSystem.tickExtendedFauna(sDt, (float) px, (float) py, (float) pz, menu.invIds[selectedSlot]); InfernalChampionSystem.tick(chunkWorld, px, py, pz, sDt); FerriteChunkPool.tickPrune(chunkWorld, px, pz, sDt); }
 
@@ -441,7 +531,7 @@ public final class MarshintineGameApp {
             }
             if (physSteps >= MAX_PHYSICS_STEPS) physicsAccumulator = 0f;
         } else physicsAccumulator = 0f;
-            renderFrame(window, (float) now);
+            renderFrame(window, (float) now); if (MarshintineShowcase.ON) MarshintineShowcase.afterRender(this, window);
             glfwSwapBuffers(window); glfwPollEvents(); double effectiveCap = (MarshintineSettingsScreen.fpsCap > 0) ? MarshintineSettingsScreen.fpsCap : 1000.0; double framePacerTarget = now + (1.0 / effectiveCap) * 0.94; while (org.lwjgl.glfw.GLFW.glfwGetTime() < framePacerTarget) { Thread.onSpinWait(); }
         }
         worldLifecycle.saveOnExit();
@@ -564,6 +654,7 @@ public final class MarshintineGameApp {
             double[] gv = {vx, vy, vz}; double wx = vx, wz = vz;
             if (MarshintineStratosphere.glide(gv, yaw, MarshintineVerticality.updraft(vertBlocks, px, py, pz), dt, onGround)) {
                 vx = gv[0]; vy = gv[1]; vz = gv[2]; peakFallY = py;   // no fall damage while gliding
+                glideWear += dt; if (glideWear >= 1f && !creative) { glideWear = 0f; if (ToolAttributeSystem.damageTool(selectedSlot, MarshintineStratosphere.HIGHLAND_GLIDER)) { menu.invIds[selectedSlot] = 0; menu.invCounts[selectedSlot] = 0; chat.addMessage("YOUR GLIDER TORE"); } }   // v0.1.20 balance: 400 s of flight
                 double gx = px + (gv[0] - wx) * dt, gz = pz + (gv[2] - wz) * dt;   // walking already moved us by the input velocity; add the rest
                 if (!collidesBox(gx, py, pz)) px = gx;
                 if (!collidesBox(px, py, gz)) pz = gz;
@@ -804,6 +895,8 @@ public final class MarshintineGameApp {
         glBindTexture(GL_TEXTURE_2D, terrainTexId); MarshintineFallingBlocks.render(chunkWorld, px, py, pz, menu.invIds[selectedSlot], time);
         glPushAttrib(GL_ENABLE_BIT | GL_CURRENT_BIT | GL_TEXTURE_BIT); HorizonWildlifeSystem.render(chunkWorld, terrainTexId); glPopAttrib(); // loch trout
         if (MarshintineSettingsScreen.renderClouds) MarshintineCloudRenderer.render(px, py, pz, time, day, activeRealmSeed, SodiumRendererOpt.renderDistance);
+        if (MarshintineSettingsScreen.renderClouds) drawCirrus(time, day);   // v0.1.19 the high cirrus veil at Y 1100
+        drawBolt();
         if (SodiumRendererOpt.weatherParticles) { weather.render(px, py, pz, chunkWorld, GameOptions.weatherParticleCount(260)); } if (chunkWorld.getBlockIfLoaded((int)Math.floor(px), (int)Math.floor(py + 1.5), (int)Math.floor(pz)) == WATER) HorizonSkyRenderer.renderUnderwaterCaustics(px, py, pz, day, time); InfernalChampionSystem.render3D(terrainTexId, time); MarshintineCompanionRenderer3D.renderCompanions3D(px, pz); if (thirdPerson && !sleeping) { HorizonShadowRenderer.drawContactShadow(chunkWorld, px, py, pz, 0.42f); drawAvatar(snk); }
         if (targetBlock != null && breakProgress != 0.0f) drawBreakCracks(targetBlock[0], targetBlock[1], targetBlock[2], breakProgress);
         if (showChunkBorders) {
@@ -836,7 +929,7 @@ public final class MarshintineGameApp {
             glVertex3f(x0,y0,z0); glVertex3f(x0,y1,z0); glVertex3f(x1,y0,z0); glVertex3f(x1,y1,z0); glVertex3f(x1,y0,z1); glVertex3f(x1,y1,z1); glVertex3f(x0,y0,z1); glVertex3f(x0,y1,z1);
             glEnd();
         }
-        postFx.end(); long stEnt = System.nanoTime(); if (menu.screen == BetaMenuSystem.Screen.IN_GAME) { if (!thirdPerson && !sleeping) drawHand(); drawHud(w[0], h[0]); if (sleeping) drawSleepFade(w[0], h[0]); chat.render(menu, w[0], h[0]); social.renderNameTags(menu, w[0], h[0], py + eyeHeight(), GameOptions.fov); veil.renderHud(menu, w[0], h[0]); MarshintineSubtitles.render(menu, w[0], h[0]); MarshintineAccessibility.renderHud(this, menu, w[0], h[0]); MarshintineBaa.renderHud(this, menu, w[0], h[0]); social.render(menu, w[0], h[0]); InfernalChampionSystem.renderBossBar(menu, w[0], px, pz); if (!menu.showF3) RecipeUnlockJournal.renderHud(menu, w[0], h[0]); if (BetterStatsTracker.statsOpen) BetterStatsTracker.render(menu, w[0], h[0], playerName); } if (ReesesOptionsScreen.open) ReesesOptionsScreen.render(menu, w[0], h[0]);
+        postFx.end(); long stEnt = System.nanoTime(); if (menu.screen == BetaMenuSystem.Screen.IN_GAME) { if (!thirdPerson && !sleeping && !hideHud) drawHand(); drawHud(w[0], h[0]); if (sleeping) drawSleepFade(w[0], h[0]); chat.render(menu, w[0], h[0]); social.renderNameTags(menu, w[0], h[0], py + eyeHeight(), GameOptions.fov); veil.renderHud(menu, w[0], h[0]); MarshintineSubtitles.render(menu, w[0], h[0]); MarshintineCompendium.renderToast(menu, w[0], lastFrameDt); if (org.lwjgl.glfw.GLFW.glfwGetKey(window, org.lwjgl.glfw.GLFW.GLFW_KEY_TAB) == org.lwjgl.glfw.GLFW.GLFW_PRESS && !chat.isOpen()) social.renderTabList(menu, w[0], h[0]); if (MarshintineCompendium.open) MarshintineCompendium.render(menu, w[0], h[0]); MarshintineAccessibility.renderHud(this, menu, w[0], h[0]); MarshintineBaa.renderHud(this, menu, w[0], h[0]); social.render(menu, w[0], h[0]); InfernalChampionSystem.renderBossBar(menu, w[0], px, pz); if (!menu.showF3) RecipeUnlockJournal.renderHud(menu, w[0], h[0]); if (BetterStatsTracker.statsOpen) BetterStatsTracker.render(menu, w[0], h[0], playerName); } if (ReesesOptionsScreen.open) ReesesOptionsScreen.render(menu, w[0], h[0]);
         menu.renderOverlay(w[0], h[0], currentFps, px, py, pz, yaw, activeRealmSeed, activeRealmName); if (MarshintineLoadingScreen.active) MarshintineLoadingScreen.stepAndRender(chunkWorld, menu, px, py, pz, this::rebuildChunk, w[0], h[0]); if (MarshintineSettingsScreen.open) MarshintineSettingsScreen.render(menu, w[0], h[0]); if (menu.screen == BetaMenuSystem.Screen.PAUSED) MarshintineSubtitles.render(menu, w[0], h[0]); if (social.open && menu.screen != BetaMenuSystem.Screen.IN_GAME) social.render(menu, w[0], h[0]); if (menu.screen == BetaMenuSystem.Screen.IN_GAME && (frameCounter % 30 == 0)) { long stEnd = System.nanoTime(); System.out.println("[STAGE-MS] total=" + ((stEnd - st0)/1_000_000L) + "ms (terrain=" + ((stTerrain - st0)/1_000_000L) + "ms water=" + ((stWater - stTerrain)/1_000_000L) + "ms ent=" + ((stEnt - stWater)/1_000_000L) + "ms hud=" + ((stEnd - stEnt)/1_000_000L) + "ms) | fps=" + currentFps); }
         
         if (menu.screen == BetaMenuSystem.Screen.IN_GAME && menu.showF3) {
@@ -1006,12 +1099,14 @@ public final class MarshintineGameApp {
         }
         if (hurtFlash > 0f) { glDisable(GL_TEXTURE_2D); glEnable(GL_BLEND); glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA); glColor4f(0.75f, 0.08f, 0.12f, hurtFlash * 0.6f); glBegin(GL_QUADS); glVertex2f(0, 0); glVertex2f(w, 0); glVertex2f(w, h); glVertex2f(0, h); glEnd(); }
         glDisable(GL_TEXTURE_2D); glColor3f(0.99f, 0.97f, 0.98f); int cx = w / 2, cy = h / 2;
+        if (!hideHud) {   // F1 hides the HUD (the key was read but nothing checked it)
         byte aimId = targetBlock != null ? chunkWorld.getBlock(targetBlock[0], targetBlock[1], targetBlock[2]) : (byte) 0; boolean aimMob = false; for (MobEntity m : mobs) if (!m.isWisp && Math.hypot(m.x - px, m.z - pz) <= 3.5 && Math.abs(m.y - py) <= 2.2) aimMob = true; DynamicCrosshairRenderer.render(w, h, aimId, menu.invIds[selectedSlot], breakProgress, aimMob);
         int[] reach = getReacharoundTarget(menu.invIds[selectedSlot]);
         if (reach != null) {
             glDisable(GL_TEXTURE_2D); glColor3f(0.96f, 0.45f, 0.71f); glLineWidth(2.0f);
             int rcx = w / 2, rcy = h / 2 + 16;
             glBegin(GL_LINES); glVertex2f(rcx - 6, rcy - 3); glVertex2f(rcx, rcy + 4); glVertex2f(rcx, rcy + 4); glVertex2f(rcx + 6, rcy - 3); glEnd();
+        }
         }
         if (lightningFlash > 0.01f) {   // v0.1.19 the sky lights up when lightning strikes
             glDisable(GL_TEXTURE_2D); glEnable(GL_BLEND); glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
@@ -1040,6 +1135,7 @@ public final class MarshintineGameApp {
             else glColor4f(0.75f, 0.82f, 0.72f, 0.08f);
             glBegin(GL_QUADS); glVertex2f(0, 0); glVertex2f(w, 0); glVertex2f(w, h); glVertex2f(0, h); glEnd();
         }
+        if (hideHud) { glDisable(GL_TEXTURE_2D); return; }   // F1: screen effects stay, the HUD goes
         if (menu.invIds[selectedSlot] == MarshintineVerticality.DEPTH_SLICE_MAP) drawDepthSlice(w, h);   // v0.1.18 (and the FPS box is drawn once, not twice)
         if (!menu.showF3 && SodiumRendererOpt.showFpsHud) {
             glDisable(GL_TEXTURE_2D); glEnable(GL_BLEND); glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
@@ -1411,6 +1507,8 @@ public final class MarshintineGameApp {
     boolean creative = false, flying = false, blocking = false;
     /** Game mode the realm being created will start in (set on the Create Realm screen). */
     static boolean newRealmCreative = false;
+    /** v0.1.20: the world type of the next new realm (CREATE NEW REALM, or --preset from MarshLauncher). */
+    static int newRealmPreset = MarshintinePresets.DEFAULT;
     int worldGameMode = 0;
     private float jumpTapTimer = 0f, armorRemainder = 0f;
     private boolean jumpWasDown = false, rightWasDown = false;
@@ -1600,6 +1698,7 @@ public final class MarshintineGameApp {
     }
 
     void trySpawnHostile(float day) {
+        if (MarshintineStratosphere.on(chunkWorld.settings()) && py > MarshintineStratosphere.CITADEL_MIN_Y - 80) { trySpawnGuardian(); return; }   // v0.1.19
         double a = worldRng.nextDouble() * Math.PI * 2, r = 24 + worldRng.nextDouble() * 20;
         int x = (int) Math.floor(px + Math.cos(a) * r), z = (int) Math.floor(pz + Math.sin(a) * r);
         if (!chunkWorld.isAreaLoaded(x, z, 1)) return;
@@ -2144,7 +2243,9 @@ public final class MarshintineGameApp {
         for (MarshintineCurrach.Boat b : currachs.boats) {
             if (Math.hypot(b.x - px, b.z - pz) > 96 || !chunkWorld.isAreaLoaded((int) Math.floor(b.x), (int) Math.floor(b.z), 1)) continue;
             boolean mine = b == riding;
-            MarshintineCurrach.tick(b, boatBlocks, mine ? (fwd ? 1 : 0) - (bck ? 1 : 0) : 0, mine ? (rgt ? 1 : 0) - (lft ? 1 : 0) : 0, dt);
+            if (b.skiff) MarshintineCurrach.tickSkiff(b, boatBlocks, mine && fwd, mine && bck, mine ? (rgt ? 1 : 0) - (lft ? 1 : 0) : 0,
+                    MarshintineStratosphere.wind(chunkWorld.seed(), worldTicks / 20.0, b.y, storms != null && storms.storming), dt);   // v0.1.19 Wind Skiff
+            else MarshintineCurrach.tick(b, boatBlocks, mine ? (fwd ? 1 : 0) - (bck ? 1 : 0) : 0, mine ? (rgt ? 1 : 0) - (lft ? 1 : 0) : 0, dt);
             b.light = MarshintineEntityLight.sample(chunkWorld, b.x, b.y + 0.3, b.z, px, py, pz, menu.invIds[selectedSlot], (float) worldTime);
         }
         if (riding != null) { px = riding.x; py = MarshintineCurrach.seatY(riding); pz = riding.z; }
@@ -2251,11 +2352,12 @@ public final class MarshintineGameApp {
         double[] d = lookDir(); double ey = py + eyeHeight();
         if (riding != null) { riding = null; px += Math.sin(Math.toRadians(yaw)) * 1.2; pz -= Math.cos(Math.toRadians(yaw)) * 1.2; py += 0.8; return true; }
         MarshintineCurrach.Boat aimedBoat = currachs.aimed(px, ey, pz, d[0], d[1], d[2], 4.0);
-        if (aimedBoat != null) { riding = aimedBoat; chat.addMessage("ABOARD THE CURRACH - W/S ROW, A/D STEER, SNEAK TO LEAVE"); return true; }
-        if ((menu.invIds[selectedSlot] & 0xFFFF) == MarshintineItemRegistry.WOODEN_CURRACH && menu.invCounts[selectedSlot] > 0) {
+        if (aimedBoat != null) { riding = aimedBoat; chat.addMessage(aimedBoat.skiff ? "ABOARD THE WIND SKIFF - W RAISES THE SAIL, S BRAKES, A/D STEER, SNEAK TO LEAVE" : "ABOARD THE CURRACH - W/S ROW, A/D STEER, SNEAK TO LEAVE"); return true; }
+        int heldBoat = menu.invIds[selectedSlot] & 0xFFFF;
+        if ((heldBoat == MarshintineItemRegistry.WOODEN_CURRACH || heldBoat == MarshintineStratosphere.WIND_SKIFF) && menu.invCounts[selectedSlot] > 0) {
             double[] spot = MarshintineCurrach.placeSpot(boatBlocks, px, ey, pz, d[0], d[1], d[2], 5.0);
             if (spot == null) return false;
-            currachs.boats.add(new MarshintineCurrach.Boat(spot[0], spot[1], spot[2], yaw));
+            currachs.boats.add(new MarshintineCurrach.Boat(spot[0], spot[1], spot[2], yaw, heldBoat == MarshintineStratosphere.WIND_SKIFF));
             menu.invCounts[selectedSlot]--; if (menu.invCounts[selectedSlot] == 0) menu.invIds[selectedSlot] = 0;
             SoundEngine.playBlock(PLANKS, false);
             return true;
@@ -2269,7 +2371,7 @@ public final class MarshintineGameApp {
         MarshintineCurrach.Boat b = currachs.aimed(px, ey, pz, d[0], d[1], d[2], 4.0);
         if (b == null || b == riding) return false;
         SoundEngine.playBlock(PLANKS, true);
-        if (MarshintineCurrach.hit(b)) { currachs.boats.remove(b); drops.add(new ItemDrop((byte) MarshintineItemRegistry.WOODEN_CURRACH, b.x, b.y + 0.4, b.z)); }
+        if (MarshintineCurrach.hit(b)) { currachs.boats.remove(b); drops.add(new ItemDrop(b.skiff ? MarshintineStratosphere.WIND_SKIFF : MarshintineItemRegistry.WOODEN_CURRACH, b.x, b.y + 0.4, b.z)); }
         return true;
     }
 
@@ -2297,6 +2399,13 @@ public final class MarshintineGameApp {
                 drawLitCube(i >= 6 ? LOG : PLANKS, Math.min(1.2f, light), b.x, b.z);
                 glPopMatrix();
             }
+            if (b.skiff) {   // v0.1.19: a mast and a heather-wool sail that swings to the wind
+                glPushMatrix(); glTranslatef(-0.05f, 0.36f, -0.25f); glScalef(0.1f, 2.4f, 0.1f); drawLitCube(LOG, Math.min(1.2f, light), b.x, b.z); glPopMatrix();
+                double[] wd = MarshintineStratosphere.wind(chunkWorld.seed(), worldTicks / 20.0, b.y, storms != null && storms.storming);
+                float swing = (float) Math.max(-50, Math.min(50, Math.toDegrees(Math.atan2(Math.sin(wd[0] - Math.toRadians(b.yaw)), Math.cos(wd[0] - Math.toRadians(b.yaw)))) * 0.4));
+                glPushMatrix(); glTranslatef(0f, 1.0f, -0.2f); glRotatef(swing, 0, 1, 0); glTranslatef(0f, 0f, 0.05f);
+                glScalef(0.06f, 1.6f, 1.05f); drawLitCube(30, Math.min(1.2f, light), b.x, b.z); glPopMatrix();
+            }
             glPopMatrix();
         }
         glPopAttrib();
@@ -2316,7 +2425,7 @@ public final class MarshintineGameApp {
             playerHealth = ToolAttributeSystem.maxPlayerHealth;
             hungerState.reset(); playerHunger = 20; playerAir = 20; submergedAir = 10f;
             px = spawnX; py = spawnY; pz = spawnZ; vx = vy = vz = 0; peakFallY = py; wasAirborne = false;
-            chat.addMessage(cause + " - RESPAWNED AT BED");
+            chat.addMessage(cause + " - RESPAWNED AT BED"); social.playerDied(cause);   // v0.1.20 death message for everyone in the realm
         }
     }
 

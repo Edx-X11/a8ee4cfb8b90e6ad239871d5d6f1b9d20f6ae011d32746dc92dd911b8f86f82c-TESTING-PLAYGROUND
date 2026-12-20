@@ -24,12 +24,15 @@ import java.util.zip.*;
  * <p><b>Host commands</b>: /list, /kick name, /ban name, /tp name [to name].
  */
 public final class MarshintineCoop {
-    public static final int PORT = 48320, MAX_GUESTS = 8, VERSION = 1;
+    public static final int PORT = 48320, MAX_GUESTS = 8, VERSION = 2;   // 2: v0.1.20 (ping, player list, whispers, whitelist)
+    /** A link that has been silent this long is dropped (the host sends time and poses several times a second). */
+    public static final int TIMEOUT_MS = 30_000;
 
     // message types
     static final int HELLO = 1, CHALLENGE = 2, ANSWER = 3, WELCOME = 4, REJECT = 5, CHUNK_REQ = 6, CHUNK = 7, BLOCK = 8,
             BLOCK_REQ = 9, POSE = 10, TIME = 11, CHAT = 12, ENTITIES = 13, STATE = 14, LEAVE = 15, KICKED = 16,
-            KV = 17;   // v0.1.13: shared records (container contents, item frames, racks, armor stands): namespace, key, ints (or none = removed)
+            KV = 17,   // v0.1.13: shared records (container contents, item frames, racks, armor stands): namespace, key, ints (or none = removed)
+            PING = 18, PONG = 19, ROSTER = 20, WHISPER = 21;   // v0.1.20: round-trip time, the player list with pings, private messages
 
     /** What the host and guests need from the running game (the real game and the loopback tests both fill it). */
     public interface Game {
@@ -59,6 +62,8 @@ public final class MarshintineCoop {
     public static final class Remote {
         public UUID uuid; public String name = ""; public double x, y, z; public float yaw, pitch; public MarshintineFriends.Permission perm = MarshintineFriends.Permission.VISITOR;
         public long lastPose;
+        /** v0.1.20: last measured round trip in ms (-1 = not yet). */
+        public volatile int ping = -1;
         Conn conn;
     }
 
@@ -67,6 +72,14 @@ public final class MarshintineCoop {
     final MarshintineFriends friends;
     public final Map<UUID, Remote> players = new ConcurrentHashMap<>();
     public final Set<UUID> banned = ConcurrentHashMap.newKeySet();
+    /** v0.1.20: banned players by name, so /pardon can find them after they have gone. */
+    public final Map<String, UUID> bannedNames = new ConcurrentHashMap<>();
+    /** v0.1.20: when on, only whitelisted players (and the host's friends) may join; names are matched case-blind. */
+    public volatile boolean whitelistOn;
+    public final Set<String> whitelist = ConcurrentHashMap.newKeySet();
+    /** v0.1.20: guest side: everyone in the realm and their ping, from the host's ROSTER. */
+    public volatile List<String[]> roster = List.of();
+    long lastRosterMs;
     public volatile boolean openToLan;
     /** Dedicated server (no player of its own): the host is not shown to guests as a player. */
     public volatile boolean headless;
@@ -131,7 +144,8 @@ public final class MarshintineCoop {
 
     public void stopHosting() {
         try { if (server != null) server.close(); } catch (IOException ignored) { }
-        for (Remote r : players.values()) if (r.conn != null) { r.conn.send(KICKED, "The host closed the realm".getBytes(StandardCharsets.UTF_8)); r.conn.close(); }
+        for (Remote r : players.values()) if (r.conn != null) { r.conn.send(KICKED, utf("The host closed the realm")); r.conn.close(); }   // audit: was raw bytes, which the guest could not read as a message
+        MarshintineMultiplayer.stopBeacon();
         players.clear();
         if (game.world().changeListener != null) game.world().changeListener = null;
     }
@@ -146,7 +160,7 @@ public final class MarshintineCoop {
             int ver = h.readInt();
             UUID uuid = UUID.fromString(h.readUTF()); String name = h.readUTF();
             byte[] idKey = h.readNBytes(h.readUnsignedShort()); String token = h.readUTF(); String hash = h.readUTF();
-            if (ver != VERSION) { reject(c, "different game version"); return; }
+            if (ver != VERSION) { reject(c, "different game version (host protocol " + VERSION + ", yours " + ver + "): update to the same Marshintine version"); return; }
             PublicKey pk = MarshintineIdentity.publicKey(idKey);
             if (!MarshintineIdentity.uuidOf(pk).equals(uuid)) { reject(c, "profile key does not match its UUID"); return; }
             MarshintineIdentity.Profile prof = new MarshintineIdentity.Profile(); prof.username = name; prof.publicKey = pk;
@@ -158,6 +172,7 @@ public final class MarshintineCoop {
             if (System.currentTimeMillis() - ch.issuedMs > 30_000 || !MarshintineIdentity.verify(sessionKey, MarshintineIdentity.Challenge.payload(ch.context, ch.nonce, uuid), ans)) { reject(c, "identity check failed"); return; }
             if (!hash.equals(game.dataHash())) { reject(c, "your data folder or mods differ from the host's (" + hash.substring(0, Math.min(8, hash.length())) + " vs " + game.dataHash().substring(0, 8) + ")"); return; }
             if (banned.contains(uuid)) { reject(c, "you are banned from this realm"); return; }
+            if (whitelistOn && !whitelist.contains(name.toLowerCase(Locale.ROOT)) && friends.permission(uuid, me.uuid()) == null) { reject(c, "you are not on this realm's whitelist"); return; }
             MarshintineFriends.Permission perm = friends.permission(uuid, me.uuid());
             if (perm == null) { if (openToLan) perm = MarshintineFriends.Permission.VISITOR; else { reject(c, "this realm is for the host's friends"); return; } }
             if (players.size() >= MAX_GUESTS) { reject(c, "the realm is full"); return; }
@@ -167,7 +182,7 @@ public final class MarshintineCoop {
             final MarshintineFriends.Permission fp = perm;
             c.send(WELCOME, bytes(o -> { o.writeUTF(game.realmName()); o.writeLong(game.seed()); o.writeFloat(game.worldTime()); o.writeUTF(game.weather()); o.writeUTF(fp.name());
                 o.writeUTF(headless ? new UUID(0, 0).toString() : me.uuid().toString()); o.writeUTF(headless ? "" : me.username());   /* a dedicated server is nobody's avatar */ o.writeInt(saved == null ? -1 : saved.length); if (saved != null) o.write(saved); }));
-            c.s.setSoTimeout(0);
+            c.s.setSoTimeout(TIMEOUT_MS);   // v0.1.20: a silent guest is dropped instead of hanging forever
             game.chat(name + " joined the realm");
             broadcast(CHAT, utf("* " + name + " joined"), c);
             for (Map.Entry<String[], int[]> e : game.allKv().entrySet()) c.send(KV, kvMsg(e.getKey()[0], e.getKey()[1], e.getValue()));   // v0.1.13
@@ -212,11 +227,22 @@ public final class MarshintineCoop {
             case CHAT -> {
                 String line = i.readUTF();
                 if (line.length() > 256) line = line.substring(0, 256);
-                String full = "<" + r.name + "> " + line;
+                String full = line.startsWith("\u0001ME ") ? "* " + r.name + " " + line.substring(4) : "<" + r.name + "> " + line;   // v0.1.20 /me, deaths, advancements
                 game.chat(full); broadcast(CHAT, utf(full), null);
             }
             case STATE -> { int sl = i.readInt(); if (sl < 0 || sl > d.length) throw new IOException("bad state size"); byte[] st = i.readNBytes(sl); if (st.length == sl) game.saveGuest(r.uuid, st); }   // audit: a negative size threw an unchecked exception
             case LEAVE -> r.conn.close();
+            case PONG -> { long sent = i.readLong(); long rtt = System.currentTimeMillis() - sent; if (rtt >= 0 && rtt < 60_000) r.ping = (int) rtt; }
+            case PING -> r.conn.send(PONG, bytes(o -> o.writeLong(i.readLong())));
+            case WHISPER -> {   // a guest's private message to someone (the host included)
+                String to = i.readUTF(), text = i.readUTF();
+                if (text.length() > 256) text = text.substring(0, 256);
+                String line = "[" + r.name + " -> " + to + "] " + text;
+                Remote t = byName(to);
+                if (t != null) { t.conn.send(CHAT, utf(line)); r.conn.send(CHAT, utf(line)); }
+                else if (!headless && to.equalsIgnoreCase(me.username())) { game.chat(line); r.conn.send(CHAT, utf(line)); }
+                else r.conn.send(CHAT, utf("* Nobody called " + to + " is here"));
+            }
             default -> { }
         }
     }
@@ -234,6 +260,14 @@ public final class MarshintineCoop {
             List<double[]> ents = game.entities();
             byte[] e = bytes(o -> { o.writeInt(Math.min(ents.size(), 256)); for (int k = 0; k < Math.min(ents.size(), 256); k++) for (int j = 0; j < 5; j++) o.writeFloat((float) ents.get(k)[j]); });
             for (Remote r : players.values()) { r.conn.send(TIME, t); r.conn.send(ENTITIES, e); }
+        }
+        long now = System.currentTimeMillis();
+        if (now - lastRosterMs >= 2000) {   // v0.1.20: ping everyone and send the player list (Tab)
+            lastRosterMs = now;
+            byte[] ping = bytes(o -> o.writeLong(now));
+            List<String[]> list = rosterNow();
+            byte[] ro = bytes(o -> { o.writeInt(list.size()); for (String[] p : list) { o.writeUTF(p[0]); o.writeUTF(p[1]); } });
+            for (Remote r : players.values()) { r.conn.send(PING, ping); r.conn.send(ROSTER, ro); }
         }
     }
 
@@ -294,7 +328,19 @@ public final class MarshintineCoop {
         switch (w[0].toLowerCase(Locale.ROOT)) {
             case "/list" -> { StringBuilder sb = new StringBuilder("In the realm: " + me.username() + " (host)"); for (Remote p : players.values()) sb.append(", ").append(p.name).append(" (").append(p.perm.name().toLowerCase(Locale.ROOT)).append(')'); return sb.toString(); }
             case "/kick" -> { if (r == null) return "Nobody called " + (w.length > 1 ? w[1] : "?"); r.conn.send(KICKED, utf("You were kicked by the host")); r.conn.close(); players.remove(r.uuid); return "Kicked " + r.name; }
-            case "/ban" -> { if (r == null) return "Nobody called " + (w.length > 1 ? w[1] : "?"); banned.add(r.uuid); r.conn.send(KICKED, utf("You were banned by the host")); r.conn.close(); players.remove(r.uuid); return "Banned " + r.name; }
+            case "/ban" -> { if (r == null) return "Nobody called " + (w.length > 1 ? w[1] : "?"); banned.add(r.uuid); bannedNames.put(r.name.toLowerCase(Locale.ROOT), r.uuid); r.conn.send(KICKED, utf("You were banned by the host")); r.conn.close(); players.remove(r.uuid); return "Banned " + r.name; }
+            case "/pardon" -> { String n = w.length > 1 ? w[1] : ""; return bannedNames.containsKey(n.toLowerCase(Locale.ROOT)) && banned.remove(bannedNames.remove(n.toLowerCase(Locale.ROOT))) ? "Pardoned " + n : "Nobody called " + n + " is banned"; }
+            case "/whitelist" -> {   // v0.1.20
+                String sub = w.length > 1 ? w[1].toLowerCase(Locale.ROOT) : "";
+                switch (sub) {
+                    case "on" -> { whitelistOn = true; return "Whitelist ON: only listed players and your friends can join"; }
+                    case "off" -> { whitelistOn = false; return "Whitelist OFF"; }
+                    case "add" -> { if (w.length < 3) return "Usage: /whitelist add <name>"; whitelist.add(w[2].toLowerCase(Locale.ROOT)); return "Added " + w[2] + " to the whitelist"; }
+                    case "remove" -> { if (w.length < 3) return "Usage: /whitelist remove <name>"; return whitelist.remove(w[2].toLowerCase(Locale.ROOT)) ? "Removed " + w[2] : w[2] + " is not on the whitelist"; }
+                    case "list" -> { return "Whitelist " + (whitelistOn ? "ON" : "OFF") + ": " + (whitelist.isEmpty() ? "(empty)" : String.join(", ", new TreeSet<>(whitelist))); }
+                    default -> { return "Usage: /whitelist on|off|add <name>|remove <name>|list"; }
+                }
+            }
             case "/tp" -> {
                 if (r == null) return "Usage: /tp <name> [to <name>]";
                 Remote dest = w.length >= 4 ? byName(w[3]) : w.length == 3 ? byName(w[2]) : null;
@@ -306,6 +352,17 @@ public final class MarshintineCoop {
             default -> { return null; }
         }
     }
+
+    /** Everyone in the realm as {name, ping text}, the host first. */
+    public List<String[]> rosterNow() {
+        List<String[]> l = new ArrayList<>();
+        if (!headless) l.add(new String[]{me.username(), "HOST"});
+        for (Remote r : players.values()) l.add(new String[]{r.name, r.ping < 0 ? "..." : r.ping + " MS"});
+        return l;
+    }
+
+    /** Guest: sends a private message through the host. */
+    public void whisper(String to, String text) { if (connected()) hostConn.send(WHISPER, bytes(o -> { o.writeUTF(to); o.writeUTF(text); })); }
 
     Remote byName(String n) { for (Remote r : players.values()) if (r.name.equalsIgnoreCase(n)) return r; return null; }
 
@@ -337,7 +394,7 @@ public final class MarshintineCoop {
             int sl = w.readInt(); welcomeState = sl < 0 ? null : w.readNBytes(sl);
             welcomeRealm = realm; welcomeSeed = seed;
             game.setTimeWeather(t, weather);
-            s.setSoTimeout(0);
+            s.setSoTimeout(TIMEOUT_MS);   // v0.1.20: notice a host that has gone quiet
             hostConn = c; welcomed = true;
             Thread r = new Thread(() -> guestLoop(c), "coop-host"); r.setDaemon(true); r.start();
             return null;
@@ -366,11 +423,13 @@ public final class MarshintineCoop {
                     case CHAT -> { String line = i.readUTF(); mainThread.add(() -> game.chat(line)); }
                     case KV -> { String ns = i.readUTF(), key = i.readUTF(); int[] v = readKvValue(i); mainThread.add(() -> { applyingRemote = true; try { game.applyKv(ns, key, v); } finally { applyingRemote = false; } }); }
                     case LEAVE -> players.remove(UUID.fromString(i.readUTF()));
+                    case PING -> { long t = i.readLong(); c.send(PONG, bytes(o -> o.writeLong(t))); }
+                    case ROSTER -> { int n = Math.min(64, i.readInt()); List<String[]> l = new ArrayList<>(); for (int k = 0; k < n; k++) l.add(new String[]{i.readUTF(), i.readUTF()}); roster = List.copyOf(l); }
                     case KICKED, REJECT -> { lastReject = i.readUTF(); mainThread.add(() -> game.chat("Disconnected: " + lastReject)); c.close(); }
                     default -> { }
                 }
             }
-        } catch (IOException e) { c.close(); }
+        } catch (IOException e) { if (!c.closed) mainThread.add(() -> game.chat("Connection to the host lost - type /rejoin to try again")); c.close(); }
         catch (RuntimeException e) {   // audit: a malformed message from the host (bad UUID, unknown name) used to end this thread and leave the link hanging
             lastReject = "bad message from the host"; mainThread.add(() -> game.chat("Disconnected: bad message from the host")); c.close();
         }

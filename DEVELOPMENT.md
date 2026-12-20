@@ -49,29 +49,29 @@ pre-release is rebuilt from `main`. MarshLauncher's **Releases** tab reads the l
 
 Status is kept in `docs/dev/STATUS.md` (newest first). Remaining planned versions:
 
-### v0.1.19 - the stratosphere and the weather
-- Sky Citadels between Y 1200 and 1950, at most one per 36 x 36 chunks, guarded by Storm Sentinels and Sky Wisps.
-- A cirrus cloud layer at Y 1100; jump height x1.25 above Y 900.
-- Highland Glider (rides thermal updrafts, see `MarshintineVerticality.updraft`); Wind Skiff (two seats).
-- Thunderstorms and lightning; Lightning Rods that send a 15-strength Marshdust pulse when struck.
-- Seasons, 7 days each, can be turned off.
-- Test `V0119StratosphereAndWeatherTest`.
+### v0.1.19 - the stratosphere and the weather (DONE)
+See CHANGELOG.md. Test: `V0119StratosphereAndWeatherTest`.
 
-### v0.1.20 - final Alpha
-- Highland Compendium (hotkey L): advancements in 5 tabs with toasts, saved per player UUID,
-  `game.advancements.grant` for scripts; a bestiary and a biome almanac.
-- World presets: Superflat, Skyblock, Deep Cavern, Amplified Crags (MarshLauncher already lists them, enabled from
-  game version 0.1.20 via `LauncherContent.presets`).
-- An in-game `.rbicrate` mod manager; a balance pass.
-- **Finish multiplayer and IRC**: Multiplayer menu with saved servers, direct connect and LAN discovery;
-  server-authoritative world, mobs, drops, containers, Marshdust, signs, vehicles, time, weather and seasons synced to
-  every client; other players' skins, armour, held items, animations and name tags; tab list with ping; server chat
-  bridged both ways with the IRC mesh (`#server-<name>`); `/msg`, `/me`, `/kick`, `/ban`, `/whitelist`; join, leave
-  and death messages; per-UUID player data on the server; reconnects, timeouts, version check. IRC: saved history,
-  unread badges, friends' presence, invite-to-server cards. Signatures stay Ed25519. Still no villagers.
-- Test `V0120CompendiumAndPresetsTest` (with a multiplayer section: two headless clients and a server in one process)
-  and a full regression run. `DEVLOG_v0_1_20.md` describes the abandoned villages and says villager AI exists but is
-  switched off.
+### v0.1.20 - final Alpha (DONE)
+See CHANGELOG.md and DEVLOG_v0_1_20.md. Test: `V0120CompendiumAndPresetsTest`.
+
+### v0.1.21 - fixes, full tool sets and light
+Keep the look and feel: original Highland names and pixel art painted in memory (never overwrite the atlases).
+- Bug-fix sweep from the audits (STATUS.md) and anything CI or players report.
+- Full tool sets with a classic progression: Wood -> Slate -> Iron -> Cobalt -> Corundum, each with pickaxe, axe,
+  shovel, hoe and broadsword; harvest tiers (what each tier can mine), mining speed and durability per tier;
+  recipes in data/marshintine_recipes.rbis; icons for every tool. New ids append after the last used item id.
+- Lighting engine: smoother sky-light falloff into caves, light from held items in the RGB channel, emissive blocks
+  glowing through fog, and a quality setting that keeps low-end machines fast.
+- Test `V0121ToolsAndLightTest`.
+
+### v0.1.22 - the Old Keeps and the Void Gate
+- "Old Keeps": rare buried fortresses (one per large region, deep underground) built from slate and dwarven brick:
+  corridors, a library, a cell block, store rooms with loot, a fountain hall, and a portal room with a ring of
+  Void Gate frames over a void pool. Finding one is helped by a craftable Wayfinder (points to the nearest Keep).
+- The Void Gate: fill the frames with Void Eyes (crafted) to open a gate to a small, dark Void dimension, fitted to
+  the game's existing dimension code (the Misty Veil), with a guardian and a reward. No copying of anything.
+- More bug fixes, more audit, version 0.1.22. Test `V0122KeepsAndVoidGateTest`.
 
 ### After v0.1.20
 Daily maintenance: audit, bug fixes and small improvements, each covered by a check, released through the workflow.

@@ -27,8 +27,8 @@ public final class MarshintineStratosphere {
     public static final int FIRST_ITEM = HIGHLAND_GLIDER, LAST_ITEM = WISP_MOTE;
     /** Stone-host states (block 25), after v0.1.18's 9..11. */
     public static final int S_LIGHTNING_ROD = 12, S_CITADEL_BRICK = 13;
-    /** Hostile kinds reserved for the citadel guardians (after MarshintineHostiles.LAST = 20). */
-    public static final int SENTINEL = 21, WISP = 22;
+    /** Creature kinds of the citadel guardians (after the v0.1.9 bosses, 21 and 22). */
+    public static final int SENTINEL = 23, WISP = 24;
     public static final int GEN_VERSION = 119;
 
     // ---- heights -------------------------------------------------------------------------------------------------
@@ -217,6 +217,20 @@ public final class MarshintineStratosphere {
     }
     /** Storm chance multiplier per season. */
     public static double stormChance(Season s) { return switch (s) { case SUMMER -> 1.6; case AUTUMN -> 1.3; case SPRING -> 0.9; case WINTER -> 0.4; }; }
+
+    // ---- drawing (cirrus and the lightning bolt) -------------------------------------------------------------------
+    /** The jagged path of a bolt from the cloud base down to (x, y, z): a list of {x, y, z} points, seeded. */
+    public static java.util.List<double[]> boltPath(long seed, int x, int y, int z) {
+        java.util.List<double[]> pts = new java.util.ArrayList<>();
+        double top = Math.max(y + 60, 260), cx = x + 0.5, cz = z + 0.5;
+        int steps = 18; long h = hash(seed, x, z, y);
+        for (int i = 0; i <= steps; i++) {
+            double t = i / (double) steps, py = top + (y + 1 - top) * t;
+            double j = i == steps ? 0 : (1 - t) * 5;
+            pts.add(new double[]{cx + (unit(hash(h, i, 1, 3)) - 0.5) * j * 2, py, cz + (unit(hash(h, i, 2, 3)) - 0.5) * j * 2});
+        }
+        return pts;
+    }
 
     // ---- storms ----------------------------------------------------------------------------------------------------
     /** Thunderstorms: a seeded state machine; {@link #tick} returns strikes to apply. */

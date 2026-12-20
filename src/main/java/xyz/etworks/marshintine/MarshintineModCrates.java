@@ -43,6 +43,26 @@ public final class MarshintineModCrates {
     public static List<Mounted> mounted() { return mounted; }
     public static List<String> problems() { return problems; }
 
+    /** v0.1.20: crates switched off in the mod manager, listed by file name in {@code mods/disabled.txt}. */
+    public static final String DISABLED = "disabled.txt";
+    public static java.util.Set<String> disabled(Path root) {
+        java.util.Set<String> d = new java.util.TreeSet<>();
+        try { Path f = root.resolve(MODS).resolve(DISABLED); if (Files.exists(f)) for (String l : Files.readAllLines(f)) { l = l.trim(); if (!l.isEmpty() && !l.startsWith("#")) d.add(l); } } catch (IOException ignored) { }
+        return d;
+    }
+    public static void setEnabled(Path root, String crateFile, boolean on) throws IOException {
+        java.util.Set<String> d = disabled(root);
+        if (on) d.remove(crateFile); else d.add(crateFile);
+        Files.createDirectories(root.resolve(MODS));
+        Files.writeString(root.resolve(MODS).resolve(DISABLED), "# mods switched off in the game's mod manager (v0.1.20)\n" + String.join("\n", d) + "\n");
+    }
+    /** Every crate file in mods/, sorted. */
+    public static List<Path> crateFiles(Path root) {
+        try (Stream<Path> s = Files.list(root.resolve(MODS))) {
+            return s.filter(p -> Files.isRegularFile(p) && p.getFileName().toString().toLowerCase(Locale.ROOT).endsWith(".rbicrate")).sorted().toList();
+        } catch (IOException e) { return List.of(); }
+    }
+
     /** Checks and unpacks every crate in {@code <root>/mods}. Returns the problems found (also kept for the log). */
     public static synchronized List<String> mountAll(Path root) {
         List<Mounted> ok = new ArrayList<>();
@@ -55,8 +75,10 @@ public final class MarshintineModCrates {
             try (Stream<Path> s = Files.list(mods)) {
                 crates = s.filter(p -> Files.isRegularFile(p) && p.getFileName().toString().toLowerCase(Locale.ROOT).endsWith(".rbicrate")).sorted().toList();
             } catch (IOException e) { crates = List.of(); }
+            java.util.Set<String> off = disabled(root);
             for (Path crate : crates) {
                 String file = crate.getFileName().toString();
+                if (off.contains(file)) { RbiContentLoader.log("MODS", "Switched off: " + file); continue; }   // v0.1.20 mod manager
                 String name = file.substring(0, file.length() - ".rbicrate".length()).replaceAll("[^A-Za-z0-9_.-]", "_");
                 Path dest = into.resolve(name);
                 String err = unpack(crate, dest);

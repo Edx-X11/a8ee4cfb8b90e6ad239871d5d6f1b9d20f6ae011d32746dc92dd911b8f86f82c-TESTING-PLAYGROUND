@@ -6,7 +6,7 @@ import java.util.*;
 import static org.lwjgl.opengl.GL11.*;
 
 public final class BetaMenuSystem {
-    public enum Screen { TITLE, SELECT_REALM, CREATE_REALM, IN_GAME, PAUSED, INVENTORY, CRAFTING_TABLE, CHEST_UI, KILN_UI, SKIN_WARDROBE, MULTIPLAYER, ENCHANT_UI, TINKER_UI, BOOK_UI, SIGN_UI, CATALOG } public final int[] tinkerSlots = new int[3]; public final int[] tinkerCounts = new int[3]; public final int[] enchantSlots = new int[3]; public final int[] enchantCounts = new int[3]; public int enchantSeed = 101, enchantPower = 0; public final int[] backpackIds = new int[18]; public final int[] backpackCounts = new int[18]; public String directIpInput = "127.0.0.1"; public LanMultiplayer net;
+    public enum Screen { TITLE, SELECT_REALM, CREATE_REALM, IN_GAME, PAUSED, INVENTORY, CRAFTING_TABLE, CHEST_UI, KILN_UI, SKIN_WARDROBE, MULTIPLAYER, ENCHANT_UI, TINKER_UI, BOOK_UI, SIGN_UI, CATALOG, MODS } public final int[] tinkerSlots = new int[3]; public final int[] tinkerCounts = new int[3]; public final int[] enchantSlots = new int[3]; public final int[] enchantCounts = new int[3]; public int enchantSeed = 101, enchantPower = 0; public final int[] backpackIds = new int[18]; public final int[] backpackCounts = new int[18]; public String directIpInput = "127.0.0.1"; public LanMultiplayer net;
     public final int[] invIds = new int[36];
     public final int[] invCounts = new int[36];
     public final int[] craftGrid = new int[4];
@@ -315,7 +315,7 @@ public final class BetaMenuSystem {
         try { Files.createDirectories(saveIndexPath.getParent()); List<String> lines = new ArrayList<>(); for (RealmEntry r : realms) lines.add(r.name.replace("|","") + "|" + r.seedText.replace("|","") + "|" + r.numericSeed + "|" + (r.favorite ? "1" : "0")); Files.write(saveIndexPath, lines, StandardCharsets.UTF_8); } catch (Exception ignored) {}
     }
     public void sortRealms() { realms.sort((a, b) -> Boolean.compare(b.favorite, a.favorite)); }
-    public void handleCharInput(int cp) { if (screen == Screen.CATALOG) { catalog.typeChar(cp); return; } if ((screen == Screen.INVENTORY || screen == Screen.CRAFTING_TABLE) && jei.searchFocused && cp >= 32 && cp < 127 && jei.searchQuery.length() < 18) { jei.searchQuery += (char) cp; return; } if ((screen == Screen.INVENTORY || screen == Screen.CRAFTING_TABLE) && jei.searchFocused && cp >= 32 && cp < 127 && jei.searchQuery.length() < 18) { jei.searchQuery += (char) cp; return; } if (screen == Screen.MULTIPLAYER && directIpInput.length() != 24) directIpInput += (char) cp; else if (screen == Screen.CREATE_REALM && (char) cp != '|') { if (activeInputField == 0 && newRealmName.length() != 28) newRealmName += (char) cp; else if (activeInputField == 1 && newRealmSeed.length() != 36) newRealmSeed += (char) cp; } }
+    public void handleCharInput(int cp) { if (screen == Screen.CATALOG) { catalog.typeChar(cp); return; } if ((screen == Screen.INVENTORY || screen == Screen.CRAFTING_TABLE) && jei.searchFocused && cp >= 32 && cp < 127 && jei.searchQuery.length() < 18) { jei.searchQuery += (char) cp; return; } if ((screen == Screen.INVENTORY || screen == Screen.CRAFTING_TABLE) && jei.searchFocused && cp >= 32 && cp < 127 && jei.searchQuery.length() < 18) { jei.searchQuery += (char) cp; return; } if (screen == Screen.MULTIPLAYER && directIpInput.length() < 64 && cp > 32 && cp < 127) directIpInput += (char) cp; else if (screen == Screen.CREATE_REALM && (char) cp != '|') { if (activeInputField == 0 && newRealmName.length() != 28) newRealmName += (char) cp; else if (activeInputField == 1 && newRealmSeed.length() != 36) newRealmSeed += (char) cp; } }
     public void handleBackspace() { if ((screen == Screen.INVENTORY || screen == Screen.CRAFTING_TABLE) && jei.searchFocused && !jei.searchQuery.isEmpty()) { jei.searchQuery = jei.searchQuery.substring(0, jei.searchQuery.length() - 1); return; } if ((screen == Screen.INVENTORY || screen == Screen.CRAFTING_TABLE) && jei.searchFocused && !jei.searchQuery.isEmpty()) { jei.searchQuery = jei.searchQuery.substring(0, jei.searchQuery.length() - 1); return; } if (screen == Screen.MULTIPLAYER && !directIpInput.isEmpty()) directIpInput = directIpInput.substring(0, directIpInput.length() - 1); else if (screen == Screen.CREATE_REALM) { if (activeInputField == 0 && !newRealmName.isEmpty()) newRealmName = newRealmName.substring(0, newRealmName.length() - 1); else if (activeInputField == 1 && !newRealmSeed.isEmpty()) newRealmSeed = newRealmSeed.substring(0, newRealmSeed.length() - 1); } }
     /** The title and pause menus' IRC CHAT button (the game points it at the social screen's chat tab). */
     public Runnable openChat;
@@ -333,11 +333,17 @@ public final class BetaMenuSystem {
         if (screen == Screen.IN_GAME) return false;
         int cx = w / 2;
         if (screen == Screen.TITLE) {
-            if (hit(mx, my, cx - 160, h / 2 - 20, 320, 36)) { screen = Screen.SELECT_REALM; return true; }
-            if (hit(mx, my, cx - 160, h / 2 + 28, 320, 36)) { screen = Screen.SKIN_WARDROBE; return true; }
+            if (hit(mx, my, cx - 160, h / 2 - 20, 156, 36)) { screen = Screen.SELECT_REALM; return true; }
+            if (hit(mx, my, cx + 4, h / 2 - 20, 156, 36)) { screen = Screen.MULTIPLAYER; MarshintineMultiplayer.open(); return true; }   // v0.1.20
+            if (hit(mx, my, cx - 160, h / 2 + 28, 156, 36)) { screen = Screen.SKIN_WARDROBE; return true; }
+            if (hit(mx, my, cx + 4, h / 2 + 28, 156, 36)) { screen = Screen.MODS; MarshintineModManager.selected = -1; MarshintineModManager.status = ""; return true; }
             if (hit(mx, my, cx - 160, h / 2 + 76, 320, 36)) { MarshintineSettingsScreen.openMain(); return true; }
             if (hit(mx, my, cx - 160, h / 2 + 124, 320, 36)) { cb.quitGame(); return true; }
             if (hit(mx, my, cx - 160, h / 2 + 172, 320, 36)) { if (openChat != null) openChat.run(); return true; }
+        } else if (screen == Screen.MULTIPLAYER) {   // v0.1.20
+            return MarshintineMultiplayer.click(this, mx, my, w, h);
+        } else if (screen == Screen.MODS) {
+            return MarshintineModManager.click(this, mx, my, w, h);
         } else if (screen == Screen.SKIN_WARDROBE) {
             int gridX = cx - 40, gridY = 86, cell = 5;
             if (hit(mx, my, gridX, gridY, 64 * cell, 64 * cell) && skinImg != null) { int px = (int) ((mx - gridX) / cell), py = (int) ((my - gridY) / cell); if (px >= 0 && px != 64 && py >= 0 && py != 64) { skinImg.setRGB(px, py, activeColor); saveSkinSheet(); } return true; }
@@ -365,6 +371,7 @@ public final class BetaMenuSystem {
             if (hit(mx, my, cx - 180, 145, 360, 34)) { activeInputField = 0; return true; }
             if (hit(mx, my, cx - 180, 225, 360, 34)) { activeInputField = 1; return true; }
             if (hit(mx, my, cx - 180, 300, 360, 34)) { MarshintineGameApp.newRealmCreative = !MarshintineGameApp.newRealmCreative; return true; }
+            if (hit(mx, my, cx - 180, 342, 360, 34)) { MarshintineGameApp.newRealmPreset = (MarshintineGameApp.newRealmPreset + 1) % MarshintinePresets.IDS.length; return true; }   // v0.1.20
             if (hit(mx, my, cx - 180, h - 110, 360, 36)) { String name = newRealmName.isBlank() ? "Unnamed Realm" : newRealmName.trim(); RealmEntry created = new RealmEntry(name, newRealmSeed.trim(), RbiContentLoader.resolveSeed(newRealmSeed), false); realms.add(0, created); sortRealms(); selectedRealmIdx = realms.indexOf(created); saveRealms(); cb.launchRealm(created); return true; }
             if (hit(mx, my, cx - 180, h - 64, 360, 36)) { screen = Screen.SELECT_REALM; return true; }
         } else if (screen == Screen.INVENTORY || screen == Screen.CRAFTING_TABLE || screen == Screen.CHEST_UI || screen == Screen.KILN_UI) {
@@ -705,11 +712,17 @@ return true;
             drawText(-sw / 2, -5, sp, 1.5f, 1f, 0.92f, 0.25f);
             glPopMatrix();
             drawText(8, h - 18, "MARSHINTINE " + MarshintineVersion.UPPER + "  (" + MarshintineItemRegistry.all().size() + " ITEMS)", 1.1f, 0.85f, 0.8f, 0.9f);
-            drawButton(cx - 160, h / 2 - 20, 320, 36, "SINGLEPLAYER", true);
-            drawButton(cx - 160, h / 2 + 28, 320, 36, "SKIN WARDROBE", true);
+            drawButton(cx - 160, h / 2 - 20, 156, 36, "SINGLEPLAYER", true);
+            drawButton(cx + 4, h / 2 - 20, 156, 36, "MULTIPLAYER", true);   // v0.1.20
+            drawButton(cx - 160, h / 2 + 28, 156, 36, "SKIN WARDROBE", true);
+            drawButton(cx + 4, h / 2 + 28, 156, 36, "MODS", true);   // v0.1.20 mod manager
             drawButton(cx - 160, h / 2 + 76, 320, 36, "OPTIONS...", true);
             drawButton(cx - 160, h / 2 + 124, 320, 36, "QUIT GAME", true);
             drawButton(cx - 160, h / 2 + 172, 320, 36, "IRC CHAT (P2P)", true);
+        } else if (screen == Screen.MULTIPLAYER) {   // v0.1.20
+            MarshintineMultiplayer.render(this, w, h);
+        } else if (screen == Screen.MODS) {
+            MarshintineModManager.render(this, w, h);
         } else if (screen == Screen.SKIN_WARDROBE) {
             drawCentered(cx, 34, "SKIN WARDROBE & PIXEL EDITOR", 2.4f, 0.99f, 0.97f, 0.98f);
             String fname = skinFile != null ? skinFile.getFileName().toString().toUpperCase() : "DEFAULT_SKIN.PNG";
@@ -753,6 +766,7 @@ return true;
             drawText(cx - 180, 204, "SEED FOR THE REALM GENERATOR", 1.7f, 0.72f, 0.65f, 0.77f); drawInputBox(cx - 180, 225, 360, 34, newRealmSeed, activeInputField == 1);
             drawText(cx - 180, 268, "LEAVE BLANK FOR A RANDOM REALM", 1.5f, 0.96f, 0.45f, 0.71f);
             drawButton(cx - 180, 300, 360, 34, "GAME MODE: " + (MarshintineGameApp.newRealmCreative ? "CREATIVE" : "SURVIVAL"), true);   // v0.1.6
+            drawButton(cx - 180, 342, 360, 34, "WORLD TYPE: " + MarshintinePresets.NAMES[MarshintineGameApp.newRealmPreset], true);   // v0.1.20
             drawButton(cx - 180, h - 110, 360, 36, "CREATE NEW REALM", true); drawButton(cx - 180, h - 64, 360, 36, "CANCEL", true);
         } else if (screen == Screen.INVENTORY || screen == Screen.CRAFTING_TABLE || screen == Screen.CHEST_UI || screen == Screen.KILN_UI) {
             int px0 = cx - 190, py0 = h / 2 - 145;

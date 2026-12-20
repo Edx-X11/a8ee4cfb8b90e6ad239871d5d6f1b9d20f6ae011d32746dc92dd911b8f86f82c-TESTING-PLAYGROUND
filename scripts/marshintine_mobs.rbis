@@ -154,6 +154,21 @@ game.mob("marshintine:gaunt_miner", {
     loot_table: "marshintine:mobs/gaunt_miner",
 })
 
+// v0.1.19: the Sky Citadel guardians (Y 1200..1950, generation 119 realms)
+game.mob("marshintine:storm_sentinel", {
+    name: "Storm Sentinel", max_hp: 40, speed: 0.7, hostile: true,
+    goals: [:heavy_melee, :call_lightning],
+    note: "Cloud-stone warden of the Sky Citadels; in a storm it calls lightning down on you.",
+    loot_table: "marshintine:mobs/storm_sentinel",
+})
+
+game.mob("marshintine:sky_wisp", {
+    name: "Sky Wisp", max_hp: 8, speed: 1.6, hostile: true,
+    goals: [:fly, :dart_sting],
+    note: "A drifting mote of light round the citadel rock; more of them in storms.",
+    loot_table: "marshintine:mobs/sky_wisp",
+})
+
 // Planned fauna and villagers (designed, not in the game yet)
 game.mob("marshintine:rose_fox", {
     planned: true, max_hp: 10, speed: 2.8,

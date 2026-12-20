@@ -15,9 +15,10 @@ public final class MarshintineMobTuning {
 
     static final String[] NAMES = {"baa", "coo", "wisp", "ultra_elder_coo", "chicken", "duck", "wolf", "red_deer", "puffin", "seal", "jellyfish",
             "paleskeer", "drovi", "dreek", "skeleton_swordsman", "bog_slime", "crag_spider", "draggs", "lost_miner", "pale_miner", "gaunt_miner",
-            "cairn_colossus", "loch_leviathan"};   // v0.1.9 bosses (kinds 21, 22)
-    static final double[] DEF_HP = {8, 10, 6, 60, 4, 4, 8, 10, 4, 10, 3, 40, 20, 20, 20, 16, 16, 20, 20, 24, 40, 300, 350},
-            DEF_SPEED = {1, 1, 1, 0.7, 1, 1, 1.1, 1.2, 1, 1, 1, 1, 0.9, 1, 1.05, 1, 1.1, 1, 1, 1, 0.8, 0.6, 1.3};
+            "cairn_colossus", "loch_leviathan",   // v0.1.9 bosses (kinds 21, 22)
+            "storm_sentinel", "sky_wisp"};          // v0.1.19 citadel guardians (kinds 23, 24)
+    static final double[] DEF_HP = {8, 10, 6, 60, 4, 4, 8, 10, 4, 10, 3, 40, 20, 20, 20, 16, 16, 20, 20, 24, 40, 300, 350, 40, 8},
+            DEF_SPEED = {1, 1, 1, 0.7, 1, 1, 1.1, 1.2, 1, 1, 1, 1, 0.9, 1, 1.05, 1, 1.1, 1, 1, 1, 0.8, 0.6, 1.3, 0.7, 1.6};
     static final double[] maxHp = DEF_HP.clone(), baseSpeed = DEF_SPEED.clone(), speedMult = new double[NAMES.length];
     static { java.util.Arrays.fill(speedMult, 1); }
 

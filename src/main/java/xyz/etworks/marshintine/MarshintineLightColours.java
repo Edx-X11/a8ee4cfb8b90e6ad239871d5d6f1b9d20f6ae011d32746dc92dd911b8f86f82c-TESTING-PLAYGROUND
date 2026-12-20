@@ -39,9 +39,10 @@ public final class MarshintineLightColours {
     public static int colourOf(float packed) { return (int) Math.floor(packed * 0.5f); }
     public static float levelOf(float packed) { return packed - 2f * colourOf(packed); }
 
-    /** GLSL helper inserted into the terrain shaders: unpacks the channel into an RGB block light. */
+    /** GLSL helper inserted into the terrain shaders: unpacks the channel into an RGB block light. (`packed` is a reserved
+     *  word in GLSL: strict compilers such as Mesa, used by AMD and Intel on Linux, rejected the shader before v0.1.19.) */
     static String glsl() {
-        StringBuilder s = new StringBuilder("uniform float uRgbLight;\nvec3 blockRgb(float packed) {\n    float idx = floor(packed * 0.5);\n    float lvl = packed - idx * 2.0;\n    vec3 c = vec3(1.0);\n");
+        StringBuilder s = new StringBuilder("uniform float uRgbLight;\nvec3 blockRgb(float lightCode) {\n    float idx = floor(lightCode * 0.5);\n    float lvl = lightCode - idx * 2.0;\n    vec3 c = vec3(1.0);\n");
         for (int i = 0; i < 8; i++)
             s.append("    ").append(i == 0 ? "if" : "else if").append(" (idx < ").append(i).append(".5) c = vec3(")
              .append(PALETTE[i * 3]).append(", ").append(PALETTE[i * 3 + 1]).append(", ").append(PALETTE[i * 3 + 2]).append(");\n");

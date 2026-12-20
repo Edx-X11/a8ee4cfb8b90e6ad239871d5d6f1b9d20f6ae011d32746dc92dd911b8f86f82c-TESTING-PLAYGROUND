@@ -13,7 +13,7 @@ public class V0119StratosphereAndWeatherTest {
     static final long SEED = 20261220L;
 
     public static void main(String[] a) throws Exception {
-        air(); citadels(); generation(); glider(); skiff(); seasons(); storms(); rods(); keys(); items(); wiring(); audit();
+        air(); citadels(); generation(); glider(); skiff(); seasons(); storms(); rods(); keys(); items(); wiring(); audit(); guardians(); skiffBoat(); drawing();
         System.out.println(fails == 0 ? "ALL V0119 CHECKS PASSED" : fails + " CHECK(S) FAILED");
         if (fails > 0) System.exit(1);
     }
@@ -215,7 +215,53 @@ public class V0119StratosphereAndWeatherTest {
         check(rec, "recipes reach the crafting grid: glider, skiff, lightning rod, citadel brick " + got);
         String rbis = Files.readString(ROOT.resolve("data/marshintine_recipes.rbis"));
         check(rbis.contains("marshintine:highland_glider") && rbis.contains("marshintine:citadel_brick") && Files.readString(ROOT.resolve("data/marshintine_items.rbis")).contains("id: 382"), "the RBIScript data lists the new items and recipes");
-        check(MarshintineVersion.NUMBER.equals("0.1.19"), "version 0.1.19");
+        check(MarshintineVersion.NUMBER.compareTo("0.1.19") >= 0, "version 0.1.19 or later");
+    }
+
+    static void guardians() throws Exception {
+        check(MarshintineStratosphere.SENTINEL == 23 && MarshintineStratosphere.WISP == 24 && MarshintineMobTuning.name(21).equals("cairn_colossus"), "guardians take kinds 23 and 24 (the bosses keep 21 and 22)");
+        check(MarshintineHostiles.isHostile(23) && MarshintineHostiles.isHostile(24) && !MarshintineHostiles.isHostile(21), "guardians fight like hostile creatures; bosses stay bosses");
+        check(MarshintineMobTuning.maxHp(23) == 40 && MarshintineMobTuning.maxHp(24) == 8 && MarshintineMobTuning.name(23).equals("storm_sentinel") && MarshintineMobTuning.name(24).equals("sky_wisp"), "Storm Sentinel 40 HP, Sky Wisp 8 HP");
+        String loot = Files.readString(ROOT.resolve("data/RBI_loot_tables/mobs.rbis"));
+        check(loot.contains("marshintine:mobs/storm_sentinel") && loot.contains("marshintine:storm_core") && loot.contains("marshintine:mobs/sky_wisp") && loot.contains("marshintine:wisp_mote"), "Sentinels drop Storm Cores, Wisps drop Wisp Motes");
+        check(MarshintineHostiles.deathCause(23).contains("STORM SENTINEL") && MarshintineHostiles.damage(new MarshintineGameApp.MobEntity(23, 0, 0, 0)) >= 6, "Sentinels hit hard and name your death");
+        // a wisp flies: no gravity, it closes on the player in open air
+        InfiniteChunkWorld w = new InfiniteChunkWorld(); w.init(null); w.getOrCreateChunk(0, 0);
+        MarshintineGameApp.MobEntity m = MarshintineHostiles.create(24, 4.5, 1500, 4.5, new Random(1));
+        MarshintineHostiles.playerCreative = false;
+        double d0 = Math.hypot(m.x - 12, m.z - 12);
+        for (int i = 0; i < 40; i++) MarshintineHostiles.steer(m, w, new Random(i), 12, 1500, 12, 0.05f);
+        check(Math.abs(m.y - 1500) < 4 && Math.hypot(m.x - 12, m.z - 12) < d0 - 3, "a Sky Wisp hovers and darts at you (no falling)");
+        String g = src("MarshintineGameApp.java");
+        check(g.contains("trySpawnGuardian()") && g.contains("MarshintineStratosphere.guardianAt(chunkWorld.seed()") && g.contains("MarshintineHostiles.pendingStrikes"), "guardians spawn round the citadels and Sentinels call lightning");
+        check(src("MarshintineHostiles.java").contains("case MarshintineStratosphere.SENTINEL -> {   // a tall cloud-stone warden"), "both have models");
+    }
+
+    static void skiffBoat() {
+        MarshintineCurrach.Blocks sea = (x, y, z) -> y <= 63 ? 6 : 0;
+        double[] wind = {Math.PI / 2, 1};   // blowing towards +Z
+        MarshintineCurrach.Boat run = new MarshintineCurrach.Boat(0.5, 63.82, 0.5, 180, true), beat = new MarshintineCurrach.Boat(0.5, 63.82, 0.5, 0, true);
+        for (int i = 0; i < 200; i++) { MarshintineCurrach.tickSkiff(run, sea, true, false, 0, wind, 0.05); MarshintineCurrach.tickSkiff(beat, sea, true, false, 0, wind, 0.05); }
+        check(run.z > 30 && run.z - 0.5 > 2 * Math.abs(beat.z - 0.5), "a Wind Skiff under sail runs fast downwind and slowly upwind (" + Math.round(run.z) + " vs " + Math.round(beat.z) + " blocks in 10 s)");
+        MarshintineCurrach.Boat still = new MarshintineCurrach.Boat(0.5, 63.82, 0.5, 180, true);
+        for (int i = 0; i < 100; i++) MarshintineCurrach.tickSkiff(still, sea, false, false, 0, wind, 0.05);
+        check(Math.abs(still.z - 0.5) < 2, "with the sail down it stays put");
+        MarshintineCurrach.Boat back = MarshintineCurrach.fromSaved(1, 2, 3, MarshintineCurrach.savedYaw(run));
+        MarshintineCurrach.Boat oldBoat = MarshintineCurrach.fromSaved(1, 2, 3, 270f);
+        check(back.skiff && Math.abs(back.yaw - 180) < 1e-3 && !oldBoat.skiff && oldBoat.yaw == 270f, "skiffs save and load as skiffs; old saves' currachs stay currachs");
+        String g; try { g = src("MarshintineGameApp.java"); } catch (Exception e) { g = ""; }
+        check(g.contains("heldBoat == MarshintineStratosphere.WIND_SKIFF") && g.contains("new ItemDrop(b.skiff ? MarshintineStratosphere.WIND_SKIFF : MarshintineItemRegistry.WOODEN_CURRACH"), "the skiff item launches a skiff, and a broken boat drops the right item (the currach used to drop id -54)");
+    }
+
+    static void drawing() throws Exception {
+        List<double[]> b = MarshintineStratosphere.boltPath(SEED, 10, 70, -4);
+        double[] end = b.get(b.size() - 1);
+        check(b.size() > 10 && b.get(0)[1] >= 130 && Math.abs(end[0] - 10.5) < 1e-9 && Math.abs(end[1] - 71) < 1e-9, "a lightning bolt runs from the clouds down to the struck block");
+        String g = src("MarshintineGameApp.java");
+        check(g.contains("drawCirrus(time, day)") && g.contains("drawBolt();"), "the cirrus veil and the bolt are drawn");
+        check(g.contains("MarshintineMeshBuilder.seasonTint = ") && src("MarshintineMeshBuilder.java").contains("seasonTint[0]"), "seasons tint grass and leaves (the land re-meshes when the season turns)");
+        check(!MarshintineLightColours.glsl().matches("(?s).*\\bpacked\\b.*"), "audit: the terrain shader no longer uses the GLSL reserved word 'packed' (Mesa, AMD and Intel rejected it)");
+        check(g.contains("if (hideHud) { glDisable(GL_TEXTURE_2D); return; }") && g.contains("!sleeping && !hideHud) drawHand()"), "audit: F1 hides the HUD and hand (the key toggled a flag nothing read)");
     }
 
     static void audit() throws Exception {

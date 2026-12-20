@@ -357,6 +357,7 @@ public final class MarshintineTerrainGen {
     public static void generate(Chunk c, long seed, RbiContentLoader.LoadedProject project,
                                 MarshintineWorldgenSettings s, int worldType) {
         active = s;
+        if (MarshintinePresets.generate(c, s)) return;   // v0.1.20 Superflat and Skyblock
         int bx = c.cx * 16, bz = c.cz * 16;
         ColumnInfo[] col = new ColumnInfo[18 * 18];
         for (int x = -1; x <= 16; x++) for (int z = -1; z <= 16; z++)
@@ -403,6 +404,7 @@ public final class MarshintineTerrainGen {
         landmarks(c, seed, s, col, project, rng);
         RbiNbtStructureEngine.tryPlaceRbiNbtStructures(c, seed, worldType);
         if (s.useSkyIslands) MarshintineSkyIslandsGen.generateSkyIslands(c, seed, worldType);
+        if (s.preset == MarshintinePresets.DEEP_CAVERN && c.cx == 0 && c.cz == 0) MarshintinePresets.carveDeepRoom(c, seed);   // v0.1.20
         if (MarshintineStratosphere.on(s)) MarshintineStratosphere.buildCitadel(seed, c.cx, c.cz, (x, y, z, id, meta) -> {   // v0.1.19 Sky Citadels
             int lx = x - c.cx * 16, lz = z - c.cz * 16;
             c.set(lx, y, lz, id);

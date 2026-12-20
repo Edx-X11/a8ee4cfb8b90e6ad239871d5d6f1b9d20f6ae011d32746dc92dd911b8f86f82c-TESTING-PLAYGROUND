@@ -1,0 +1,247 @@
+package xyz.etworks.marshintine;
+
+import java.nio.charset.StandardCharsets;
+import java.nio.file.*;
+import java.util.*;
+import static org.lwjgl.opengl.GL11.*;
+
+/**
+ * Alpha v0.1.20: the Highland Compendium (key L). Advancements in five tabs, a bestiary and a biome almanac, kept per
+ * player (by profile UUID) inside each realm as {@code compendium/<uuid>.txt}.
+ *
+ * <p>Advancements are earned from what the game already reports to scripts ({@link #observe}: block_broken,
+ * mob_killed, enter_biome, fish_caught, food_eaten and so on) and from a once-a-second look at the player
+ * ({@link #tick}: height, items carried, days survived). Scripts can grant one with {@code game.advancements.grant(id)}.
+ * Earning one shows a toast in the top-right corner.</p>
+ */
+public final class MarshintineCompendium {
+
+    public enum Tab { HIGHLANDS, DEPTHS, SKIES, CRAFT, BATTLE }
+    public static final String[] PAGES = {"HIGHLANDS", "DEPTHS", "SKIES", "CRAFT & BUILD", "BATTLE", "BESTIARY", "ALMANAC"};
+
+    /** An advancement: it is earned when its trigger fires ({@code kind:arg}). */
+    public record Adv(String id, Tab tab, String title, String desc, String trigger) { }
+
+    public static final List<Adv> ALL = List.of(
+            // Highlands: exploring the surface
+            new Adv("first_steps", Tab.HIGHLANDS, "First Steps", "Enter a realm of the Old Valley.", "days:0"),
+            new Adv("wanderer", Tab.HIGHLANDS, "Wanderer", "Visit 5 different biomes.", "biomes:5"),
+            new Adv("cartographer", Tab.HIGHLANDS, "Cartographer", "Visit 15 different biomes.", "biomes:15"),
+            new Adv("heather_and_gorse", Tab.HIGHLANDS, "Purple Hills", "Walk the Heather Moorland.", "biome:heather_moorland"),
+            new Adv("causeway", Tab.HIGHLANDS, "Giants' Steps", "Stand on the Basalt Causeway.", "biome:basalt_causeway"),
+            new Adv("week_survived", Tab.HIGHLANDS, "A Week in the Glen", "Survive 7 days.", "days:7"),
+            new Adv("all_seasons", Tab.HIGHLANDS, "Turn of the Year", "Survive 28 days: a whole year of seasons.", "days:28"),
+            new Adv("angler", Tab.HIGHLANDS, "Loch Angler", "Catch a fish.", "event:fish_caught"),
+            // Depths
+            new Adv("below_sea", Tab.DEPTHS, "Under the Hill", "Go below Y 0.", "below:0"),
+            new Adv("old_floor", Tab.DEPTHS, "Past the Old Floor", "Go below Y -100, where the world once ended.", "below:-100"),
+            new Adv("deep_strata", Tab.DEPTHS, "The Second Deep", "Go below Y -700.", "below:-700"),
+            new Adv("void_fog", Tab.DEPTHS, "Into the Void Fog", "Go below Y -1900.", "below:-1900"),
+            new Adv("cobalt", Tab.DEPTHS, "Blue in the Rock", "Mine deep cobalt ore.", "break:deep_cobalt_ore"),
+            new Adv("rose_crystal", Tab.DEPTHS, "Rose Light", "Mine a rose crystal.", "break:rose_crystal"),
+            new Adv("obsidian", Tab.DEPTHS, "Glass of the Ashlands", "Carry obsidian.", "have:obsidian"),
+            // Skies
+            new Adv("above_clouds", Tab.SKIES, "Above the Clouds", "Climb above Y 260.", "above:260"),
+            new Adv("thin_air", Tab.SKIES, "Thin Air", "Climb above Y 900.", "above:900"),
+            new Adv("cirrus", Tab.SKIES, "Through the Veil", "Climb above the cirrus at Y 1100.", "above:1100"),
+            new Adv("glider", Tab.SKIES, "Wings of Wool", "Carry a Highland Glider.", "have:highland_glider"),
+            new Adv("storm_core", Tab.SKIES, "Heart of the Storm", "Take a Storm Core from a Storm Sentinel.", "have:storm_core"),
+            new Adv("rod", Tab.SKIES, "Catch the Lightning", "Carry a Lightning Rod.", "have:lightning_rod"),
+            // Craft & build
+            new Adv("planks", Tab.CRAFT, "Timber!", "Carry timber planks.", "have:timber_planks"),
+            new Adv("kiln", Tab.CRAFT, "Fired Up", "Carry a Rose Kiln.", "have:rose_kiln"),
+            new Adv("skiff", Tab.CRAFT, "Before the Wind", "Carry a Wind Skiff.", "have:wind_skiff"),
+            new Adv("marshdust", Tab.CRAFT, "Live Wire", "Carry Marshdust.", "have:marshdust"),
+            new Adv("builder", Tab.CRAFT, "Builder", "Place 500 blocks.", "places:500"),
+            new Adv("cook", Tab.CRAFT, "Hearty Fare", "Eat something.", "event:food_eaten"),
+            // Battle
+            new Adv("first_blood", Tab.BATTLE, "First Blood", "Defeat a hostile creature.", "kills:1"),
+            new Adv("hunter", Tab.BATTLE, "Hunter of the Glens", "Defeat 50 hostile creatures.", "kills:50"),
+            new Adv("gaunt", Tab.BATTLE, "Crystal Breaker", "Defeat a Gaunt Miner.", "kill:gaunt_miner"),
+            new Adv("sentinel", Tab.BATTLE, "Storm Breaker", "Defeat a Storm Sentinel.", "kill:storm_sentinel"),
+            new Adv("colossus", Tab.BATTLE, "Cairn Fallen", "Defeat the Cairn Colossus.", "kill:cairn_colossus"),
+            new Adv("leviathan", Tab.BATTLE, "Loch Stilled", "Defeat the Abyssal Loch Leviathan.", "kill:loch_leviathan"));
+
+    static final Set<String> HOSTILE_NAMES = Set.of("paleskeer", "drovi", "dreek", "skeleton_swordsman", "bog_slime", "crag_spider", "draggs",
+            "lost_miner", "pale_miner", "gaunt_miner", "storm_sentinel", "sky_wisp", "cairn_colossus", "loch_leviathan");
+
+    // ---- one player's progress ----------------------------------------------------------------------------------------
+    public final Set<String> done = new LinkedHashSet<>();
+    public final Map<String, Integer> kills = new TreeMap<>();
+    public final Set<String> biomes = new TreeSet<>();
+    public int placed;
+    final Deque<String[]> toasts = new ArrayDeque<>();
+    float toastTime;
+    /** Called once for each newly earned advancement (chat line, sound, co-op broadcast). */
+    public java.util.function.Consumer<Adv> onEarned = a -> { };
+
+    public static Adv find(String id) { for (Adv a : ALL) if (a.id().equals(id)) return a; return null; }
+    public int hostileKills() { int n = 0; for (var e : kills.entrySet()) if (HOSTILE_NAMES.contains(e.getKey())) n += e.getValue(); return n; }
+
+    /** Grants an advancement (true when it is new). */
+    public boolean grant(String id) {
+        Adv a = find(id);
+        if (a == null || !done.add(id)) return false;
+        toasts.add(new String[]{"ADVANCEMENT MADE!", a.title().toUpperCase(Locale.ROOT)});
+        onEarned.accept(a);
+        return true;
+    }
+
+    /** Checks every trigger that depends on counts. */
+    void recheck() {
+        for (Adv a : ALL) {
+            if (done.contains(a.id())) continue;
+            String[] t = a.trigger().split(":", 2);
+            boolean ok = switch (t[0]) {
+                case "biomes" -> biomes.size() >= Integer.parseInt(t[1]);
+                case "biome" -> biomes.contains(t[1]);
+                case "kills" -> hostileKills() >= Integer.parseInt(t[1]);
+                case "kill" -> kills.getOrDefault(t[1], 0) > 0;
+                case "places" -> placed >= Integer.parseInt(t[1]);
+                default -> false;
+            };
+            if (ok) grant(a.id());
+        }
+    }
+
+    /** A game event (the same ones scripts receive). */
+    public void observe(String event, Map<String, Object> data) {
+        switch (event) {
+            case "mob_killed" -> kills.merge(String.valueOf(data.get("mob")), 1, Integer::sum);
+            case "enter_biome" -> biomes.add(String.valueOf(data.get("biome")).replace("marshintine:", ""));
+            case "block_placed" -> placed++;
+            case "block_broken" -> {
+                String key = String.valueOf(data.get("key"));
+                for (Adv a : ALL) if (a.trigger().equals("break:" + key)) grant(a.id());
+            }
+            default -> { }
+        }
+        for (Adv a : ALL) if (a.trigger().equals("event:" + event)) grant(a.id());
+        recheck();
+    }
+
+    /** Once a second: where the player is and what they carry. */
+    public void tick(double y, long day, Collection<String> carriedKeys) {
+        for (Adv a : ALL) {
+            if (done.contains(a.id())) continue;
+            String[] t = a.trigger().split(":", 2);
+            boolean ok = switch (t[0]) {
+                case "below" -> y < Integer.parseInt(t[1]);
+                case "above" -> y > Integer.parseInt(t[1]);
+                case "days" -> day >= Integer.parseInt(t[1]);
+                case "have" -> carriedKeys.contains(t[1]);
+                default -> false;
+            };
+            if (ok) grant(a.id());
+        }
+    }
+
+    // ---- saving -------------------------------------------------------------------------------------------------------
+    public static Path file(Path realmFolder, UUID player) { return realmFolder.resolve("compendium").resolve(player + ".txt"); }
+
+    public void save(Path f) {
+        try {
+            StringBuilder b = new StringBuilder("# Highland Compendium (Marshintine v0.1.20)\n");
+            for (String d : done) b.append("done ").append(d).append('\n');
+            for (var e : kills.entrySet()) b.append("kill ").append(e.getKey()).append(' ').append(e.getValue()).append('\n');
+            for (String bi : biomes) b.append("biome ").append(bi).append('\n');
+            b.append("placed ").append(placed).append('\n');
+            Files.createDirectories(f.getParent());
+            Path tmp = f.resolveSibling(f.getFileName() + ".tmp");
+            Files.writeString(tmp, b, StandardCharsets.UTF_8);
+            Files.move(tmp, f, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+        } catch (Exception e) { System.out.println("[COMPENDIUM] could not save: " + e.getMessage()); }
+    }
+
+    public static MarshintineCompendium load(Path f) {
+        MarshintineCompendium c = new MarshintineCompendium();
+        try {
+            if (Files.exists(f)) for (String l : Files.readAllLines(f, StandardCharsets.UTF_8)) {
+                String[] p = l.trim().split("\\s+");
+                if (p.length < 2 || p[0].startsWith("#")) continue;
+                switch (p[0]) {
+                    case "done" -> { if (find(p[1]) != null) c.done.add(p[1]); }
+                    case "kill" -> { if (p.length > 2) try { c.kills.put(p[1], Math.max(0, Integer.parseInt(p[2]))); } catch (NumberFormatException ignored) { } }
+                    case "biome" -> c.biomes.add(p[1]);
+                    case "placed" -> { try { c.placed = Math.max(0, Integer.parseInt(p[1])); } catch (NumberFormatException ignored) { } }
+                    default -> { }
+                }
+            }
+        } catch (Exception e) { System.out.println("[COMPENDIUM] could not read " + f + ": " + e.getMessage()); }
+        return c;
+    }
+
+    // ---- the screen ---------------------------------------------------------------------------------------------------
+    public static boolean open;
+    public static int page;
+    /** The progress shown and updated in game (set by the game when a realm opens). */
+    public static MarshintineCompendium current = new MarshintineCompendium();
+
+    public static void turnPage(int d) { page = Math.floorMod(page + d, PAGES.length); }
+
+    static void panel(float x0, float y0, float x1, float y1, float r, float g, float b, float a) {
+        glDisable(GL_TEXTURE_2D); glEnable(GL_BLEND); glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+        glColor4f(r, g, b, a); glBegin(GL_QUADS); glVertex2f(x0, y0); glVertex2f(x1, y0); glVertex2f(x1, y1); glVertex2f(x0, y1); glEnd();
+    }
+
+    /** Lines for a page (used by the screen and the tests). */
+    public List<String> pageLines(int p, String[] biomeIds) {
+        List<String> out = new ArrayList<>();
+        if (p < 5) {
+            Tab t = Tab.values()[p];
+            for (Adv a : ALL) if (a.tab() == t) out.add((done.contains(a.id()) ? "[X] " : "[ ] ") + a.title().toUpperCase(Locale.ROOT) + " - " + a.desc());
+        } else if (p == 5) {
+            for (String n : MarshintineMobTuning.NAMES) {
+                int k = kills.getOrDefault(n, 0);
+                out.add(String.format(Locale.ROOT, "%-22s %s", n.replace('_', ' ').toUpperCase(Locale.ROOT), k > 0 ? "DEFEATED " + k : HOSTILE_NAMES.contains(n) ? "NOT YET MET" : "-"));
+            }
+        } else {
+            int seen = 0;
+            for (String b : biomeIds) { boolean v = biomes.contains(b); if (v) seen++; out.add((v ? "[X] " : "[ ] ") + b.replace('_', ' ').toUpperCase(Locale.ROOT)); }
+            out.add(0, "BIOMES VISITED: " + seen + " OF " + biomeIds.length);
+        }
+        return out;
+    }
+
+    public static void render(BetaMenuSystem menu, int w, int h) {
+        MarshintineCompendium c = current;
+        float x0 = w * 0.12f, y0 = h * 0.1f, x1 = w * 0.88f, y1 = h * 0.9f;
+        panel(x0, y0, x1, y1, 0.08f, 0.05f, 0.11f, 0.9f);
+        panel(x0, y0, x1, y0 + 44, 0.36f, 0.16f, 0.34f, 0.95f);
+        txt(menu, x0 + 16, y0 + 12, "HIGHLAND COMPENDIUM   " + c.done.size() + " / " + ALL.size(), 2f, 1f, 0.86f, 0.95f);
+        float tx = x0 + 16;
+        for (int i = 0; i < PAGES.length; i++) {
+            boolean sel = i == page;
+            txt(menu, tx, y0 + 56, PAGES[i], 1.3f, sel ? 1f : 0.62f, sel ? 0.55f : 0.55f, sel ? 0.8f : 0.62f);
+            tx += PAGES[i].length() * 9.5f + 22;
+        }
+        String[] ids = new String[BiomeProvider.Biome.values().length];
+        for (int i = 0; i < ids.length; i++) ids[i] = MarshintineBiomeConfig.id(BiomeProvider.Biome.values()[i]).replace("marshintine:", "");
+        float ly = y0 + 86;
+        for (String l : c.pageLines(page, ids)) {
+            if (ly > y1 - 30) break;
+            boolean doneLine = l.startsWith("[X]");
+            txt(menu, x0 + 20, ly, l, 1.25f, doneLine ? 0.7f : 0.9f, doneLine ? 0.95f : 0.88f, doneLine ? 0.6f : 0.92f);
+            ly += 19;
+        }
+        txt(menu, x0 + 16, y1 - 22, "LEFT / RIGHT: PAGE    L OR ESC: CLOSE    K: STATISTICS", 1.1f, 0.7f, 0.62f, 0.75f);
+        glEnable(GL_TEXTURE_2D);
+    }
+
+    /** The toast in the top-right corner (call every frame in game). */
+    public static void renderToast(BetaMenuSystem menu, int w, float dt) {
+        MarshintineCompendium c = current;
+        if (c.toasts.isEmpty()) return;
+        c.toastTime += dt;
+        String[] t = c.toasts.peek();
+        float slide = Math.min(1f, Math.min(c.toastTime, 4f - c.toastTime) * 4f);
+        float x1 = w - 12, x0 = x1 - 300 * slide;
+        panel(x0, 12, x1, 64, 0.12f, 0.07f, 0.16f, 0.92f);
+        panel(x0, 12, x0 + 4, 64, 0.96f, 0.45f, 0.71f, 1f);
+        if (slide > 0.9f) { txt(menu, x0 + 14, 20, t[0], 1.2f, 0.96f, 0.75f, 0.35f); txt(menu, x0 + 14, 40, t[1], 1.4f, 1f, 1f, 1f); }
+        glEnable(GL_TEXTURE_2D);
+        if (c.toastTime >= 4f) { c.toasts.poll(); c.toastTime = 0f; }
+    }
+
+    static void txt(BetaMenuSystem m, float x, float y, String s, float sc, float r, float g, float b) { m.drawText(Math.round(x), Math.round(y), s, sc, r, g, b); }
+}

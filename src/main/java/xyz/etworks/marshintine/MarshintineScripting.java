@@ -35,6 +35,7 @@ public final class MarshintineScripting {
     }
 
     public static long fire(String event, Map<String, Object> data) {
+        try { MarshintineCompendium.current.observe(event, data); } catch (RuntimeException e) { System.out.println("[COMPENDIUM] " + e); }   // v0.1.20 advancements
         if (!available) return 0;
         try { return MarshintineRbisHost.fire(event, data); } catch (LinkageError e) { missing(e); return 0; }
     }

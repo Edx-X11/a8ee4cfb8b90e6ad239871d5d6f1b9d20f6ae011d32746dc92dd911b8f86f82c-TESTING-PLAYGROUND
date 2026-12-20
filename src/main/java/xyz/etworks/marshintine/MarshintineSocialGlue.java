@@ -54,7 +54,13 @@ final class MarshintineSocialGlue {
             }
         }
         mesh.listeners.add(new MarshintineIrcMesh.Listener() {
-            public void line(MarshintineIrcMesh.Line l) { if (!open && !l.mine && !l.system && !l.channel.equals(MarshintineIrcMesh.LOBBY)) app.chat.addMessage("[" + l.channel + "] " + l.from + ": " + l.text); }
+            public void line(MarshintineIrcMesh.Line l) {
+                if (!l.mine && !l.system && coop.hosting() && l.channel.equalsIgnoreCase(bridgeChannel()) && !l.text.startsWith("[realm] ")) {   // v0.1.20 IRC -> realm
+                    String line = "[IRC] " + l.from + ": " + l.text;
+                    app.chat.addMessage(line); coop.broadcast(MarshintineCoop.CHAT, MarshintineCoop.utf(line), null); return;
+                }
+                if (!open && !l.mine && !l.system && !l.channel.equals(MarshintineIrcMesh.LOBBY)) app.chat.addMessage("[" + l.channel + "] " + l.from + ": " + l.text);
+            }
         });
         dataHash = MarshintineCoop.dataHash(gameRoot);
         try { MarshintineRbisHost.IRC_SEND = (ch, text) -> mesh.say(ch.startsWith("#") ? ch : "#" + ch, "[script] " + text, false); } catch (LinkageError ignored) { }
@@ -72,7 +78,7 @@ final class MarshintineSocialGlue {
             app.worldTicks = t; app.worldTime = MarshintineDayCycle.sunPhase(app.worldTicks);
             try { app.weather.current = WeatherSystem.Weather.valueOf(w); } catch (IllegalArgumentException ignored) { }
         }
-        public void chat(String line) { app.chat.addMessage(line); }
+        public void chat(String line) { app.chat.addMessage(line); bridgeToIrc(line); }
         public List<double[]> entities() {
             List<double[]> l = new ArrayList<>();
             for (MarshintineGameApp.MobEntity m : app.mobs) if (Math.abs(m.x - app.px) < 96 && Math.abs(m.z - app.pz) < 96) l.add(new double[]{m.kind, m.x, m.y, m.z, m.bodyYaw});
@@ -89,6 +95,7 @@ final class MarshintineSocialGlue {
         // v0.1.13: shared records: display blocks ("disp") and container contents ("chest": 27 ids then 27 counts)
         public void applyKv(String ns, String key, int[] v) {
             if ("disp".equals(ns)) { if (v == null) app.display.data.remove(key); else app.display.data.put(key, v); }
+            else if ("gen".equals(ns) && "preset".equals(key) && v != null && v.length == 1) { app.chunkWorld.settings().preset = v[0]; MarshintinePresets.applyTo(app.chunkWorld.settings()); MarshintineTerrainGen.active = app.chunkWorld.settings(); }   // v0.1.20
             else if ("gen".equals(ns) && v != null && v.length == 1) { app.chunkWorld.settings().genVersion = v[0]; MarshintineTerrainGen.active = app.chunkWorld.settings(); }   // v0.1.14: the host's terrain version
             else if ("chest".equals(ns)) {
                 if (v == null) { app.menu.chestIds.remove(key); app.menu.chestCounts.remove(key); }
@@ -98,6 +105,7 @@ final class MarshintineSocialGlue {
         public java.util.Map<String[], int[]> allKv() {
             java.util.Map<String[], int[]> m = new java.util.LinkedHashMap<>();
             m.put(new String[]{"gen", "version"}, new int[]{app.chunkWorld.settings().genVersion});   // v0.1.14: sent first on join
+            m.put(new String[]{"gen", "preset"}, new int[]{app.chunkWorld.settings().preset});   // v0.1.20
             for (java.util.Map.Entry<String, int[]> e : app.display.data.entrySet()) m.put(new String[]{"disp", e.getKey()}, e.getValue().clone());
             for (java.util.Map.Entry<String, int[]> e : app.menu.chestIds.entrySet()) { if (MarshintineStorage.personal(e.getKey())) continue; int[] c = chestRecord(e.getKey()); if (c != null) m.put(new String[]{"chest", e.getKey()}, c); }
             return m;
@@ -189,6 +197,7 @@ final class MarshintineSocialGlue {
         try {
             if (!coop.hosting()) coop.host(MarshintineCoop.PORT);
             coop.openToLan = lan;
+            if (lan) MarshintineMultiplayer.startBeacon(adapter.realmName(), coop.port());   // v0.1.20: show up in other players' MULTIPLAYER list
             if (mesh.mode == MarshintineIrcMesh.Mode.OFFLINE && lan) mesh.setMode(MarshintineIrcMesh.Mode.FRIENDS_ONLY, null);
             mesh.setStatus("hosting", adapter.realmName(), true, localAddress(), coop.port());
             return (lan ? "OPEN TO LAN" : "OPEN TO FRIENDS") + " ON PORT " + coop.port();
@@ -196,6 +205,7 @@ final class MarshintineSocialGlue {
     }
 
     String join(String host, int port) {
+        lastHost = host; lastPort = port;   // v0.1.20 /rejoin
         String err = coop.join(host, port, dataHash);
         if (err != null) return "JOIN FAILED: " + err;
         app.saveForCoop();
@@ -215,8 +225,10 @@ final class MarshintineSocialGlue {
             if (c.equals("/host")) return host(raw.contains("lan"));
             if (c.equals("/join")) { String[] w = raw.trim().split("\\s+"); if (w.length < 2) return "USAGE: /JOIN HOST[:PORT]"; String h = w[1]; int port = MarshintineCoop.PORT; int i = h.lastIndexOf(':'); if (i > 0) { port = Integer.parseInt(h.substring(i + 1)); h = h.substring(0, i); } return join(h, port); }
             if (c.equals("/leave") && coop.connected()) { coop.leave(); return "LEFT THE REALM"; }
+            if (c.equals("/rejoin")) { if (lastHost == null) return "NO REALM TO REJOIN"; if (coop.connected()) coop.leave(); return join(lastHost, lastPort); }   // v0.1.20
             if (c.equals("/friend")) return friendCommand(raw);
-            if (coop.hosting() && (c.equals("/list") || c.equals("/kick") || c.equals("/ban") || c.equals("/tp") && raw.trim().split("\\s+").length >= 2 && !raw.trim().split("\\s+")[1].matches("-?\\d.*")))
+            if ((c.equals("/me") || c.equals("/msg") || c.equals("/tell") || c.equals("/w")) && (coop.connected() || coop.hosting())) return coopChatCommand(c, raw);   // v0.1.20
+            if (coop.hosting() && (c.equals("/list") || c.equals("/kick") || c.equals("/ban") || c.equals("/pardon") || c.equals("/whitelist") || c.equals("/tp") && raw.trim().split("\\s+").length >= 2 && !raw.trim().split("\\s+")[1].matches("-?\\d.*")))
                 return coop.command(raw, new double[]{app.px, app.py, app.pz});
             return null;
         }
@@ -224,6 +236,55 @@ final class MarshintineSocialGlue {
         if (coop.hosting()) { String full = "<" + app.playerName + "> " + raw; app.chat.addMessage(full); coop.broadcast(MarshintineCoop.CHAT, MarshintineCoop.utf(full), null); return ""; }
         return null;
     }
+
+    /** v0.1.20: /me and /msg inside a co-op realm (outside one they go to the chat mesh as before). */
+    String coopChatCommand(String c, String raw) {
+        String[] w = raw.trim().split("\\s+", 3);
+        if (c.equals("/me")) {
+            String text = raw.trim().length() > 3 ? raw.trim().substring(3).trim() : "";
+            if (text.isEmpty()) return "USAGE: /ME <ACTION>";
+            String line = "* " + app.playerName + " " + text;
+            if (coop.hosting()) { app.chat.addMessage(line); coop.broadcast(MarshintineCoop.CHAT, MarshintineCoop.utf(line), null); } else coop.sendChat("\u0001ME " + text);
+            return "";
+        }
+        if (w.length < 3) return "USAGE: /MSG <NAME> <TEXT>";
+        if (coop.connected()) { coop.whisper(w[1], w[2]); return ""; }
+        MarshintineCoop.Remote r = coop.byName(w[1]);
+        if (r == null) return "NOBODY CALLED " + w[1].toUpperCase(java.util.Locale.ROOT) + " IS HERE";
+        String line = "[" + app.playerName + " -> " + r.name + "] " + w[2];
+        r.conn.send(MarshintineCoop.CHAT, MarshintineCoop.utf(line)); app.chat.addMessage(line);
+        return "";
+    }
+
+    /** v0.1.20: tells everyone in the realm that this player earned an advancement or died. */
+    void advancementEarned(MarshintineCompendium.Adv a) { announce("made the advancement [" + a.title() + "]"); }
+    void playerDied(String cause) { announce("died: " + cause.toLowerCase(java.util.Locale.ROOT)); }
+    /** "* name text" to everyone; a guest's line goes through the host, which puts the guest's own name on it. */
+    void announce(String text) {
+        if (coop.hosting()) coop.broadcast(MarshintineCoop.CHAT, MarshintineCoop.utf("* " + app.playerName + " " + text), null);
+        else if (coop.connected()) coop.sendChat("\u0001ME " + text);
+    }
+
+    /** v0.1.20: a hosted realm's chat is bridged both ways with this mesh channel while chat is switched on. */
+    String bridgeChannel() { return MarshintineIrcBridge.channelFor(adapter.realmName()); }
+    void bridgeToIrc(String line) {
+        if (!coop.hosting() || mesh.mode == MarshintineIrcMesh.Mode.OFFLINE || line.startsWith("[IRC] ")) return;
+        try { mesh.say(bridgeChannel(), "[realm] " + line, false); } catch (RuntimeException ignored) { }
+    }
+
+    /** v0.1.20: the player list (hold Tab in a shared realm). */
+    void renderTabList(BetaMenuSystem m, int w, int h) {
+        if (!(coop.hosting() || coop.connected())) return;
+        java.util.List<String[]> l = coop.hosting() ? coop.rosterNow() : coop.roster;
+        MarshintineMultiplayer.panel(w / 2f - 170, 40, w / 2f + 170, 70 + l.size() * 20, 0.06f, 0.04f, 0.08f, 0.82f);
+        MarshintineMultiplayer.txt(m, w / 2f - 160, 48, "IN THIS REALM (" + l.size() + ")", 1.3f, 0.96f, 0.6f, 0.8f);
+        for (int i = 0; i < l.size(); i++) {
+            MarshintineMultiplayer.txt(m, w / 2f - 160, 70 + i * 20, l.get(i)[0].toUpperCase(java.util.Locale.ROOT), 1.2f, 1f, 1f, 1f);
+            MarshintineMultiplayer.txt(m, w / 2f + 90, 70 + i * 20, l.get(i)[1], 1.1f, 0.7f, 0.95f, 0.7f);
+        }
+    }
+
+    String lastHost; int lastPort;
 
     String friendCommand(String raw) {
         String[] w = raw.trim().split("\\s+", 3);

@@ -41,7 +41,8 @@ public final class MarshintinePlayerData {
     public static final int CHEST_TAGS_TAG = 0x43544147; // "CTAG" (v0.1.5 trailing tag in world.dat)
     public static final int ARMOR_TAG = 0x41524D52, MODE_TAG = 0x474D4F44;   // "ARMR", "GMOD" (v0.1.6 trailing tags)
     public static final int WOLF_TAG = 0x574F4C46, SIGN_TAG = 0x5349474E, FIRE_TAG = 0x46495245; // "WOLF", "SIGN", "FIRE" (v0.1.5)
-    public static final int CART_TAG = 0x43415254;   // "CART" (v0.1.7 minecarts: x, y, z, chest, id)
+    public static final int CART_TAG = 0x43415254;
+    public static final int PRESET_TAG = 0x50525354;   // "PRST" (v0.1.20 world type in world.dat)   // "CART" (v0.1.7 minecarts: x, y, z, chest, id)
     public static final int BONUS_TAG = 0x424F4E55, VEIL_TAG = 0x5645494C;   // "BONU" (player), "VEIL" (world): v0.1.9
     /** "PLOT" (world, visual polish): unopened structure chests {"x,y,z" -> loot table}, so saved chunks keep their loot. */
     public static final int LOOT_TAG = 0x504C4F54;
@@ -92,6 +93,7 @@ public final class MarshintinePlayerData {
         public final java.util.List<int[]> portals = new java.util.ArrayList<>();
         /** v0.1.14: terrain generation version (GENV tag); a world.dat without the tag is from before v0.1.14. */
         public int genVersion = MarshintineWorld114.GEN_VERSION;
+        public int preset;   // v0.1.20 world type
         /** v0.1.7 minecarts: {x, y, z, chest 0/1, id} each (trailing CART tag; chest carts keep their load under "cart:id"). */
         public final java.util.List<double[]> carts = new java.util.ArrayList<>();
         /** v0.1.5 stack tags of chest slots (trailing CTAG tag). */
@@ -250,6 +252,7 @@ public final class MarshintinePlayerData {
             for (int i = 0; i < n; i++) { double[] d = w.drops.get(i); out.writeInt((int) d[0]); out.writeInt((int) d[1]); out.writeDouble(d[2]); out.writeDouble(d[3]); out.writeDouble(d[4]); }
         }
         out.writeInt(GENV_TAG); out.writeInt(w.genVersion);   // v0.1.14
+        if (w.preset != 0) { out.writeInt(PRESET_TAG); out.writeInt(w.preset); }   // v0.1.20 (older versions stop reading here, harmlessly)
         writeChecked(worldFile(worldDir), buf.toByteArray());
     }
 
@@ -303,6 +306,7 @@ public final class MarshintinePlayerData {
                         if (Double.isFinite(x) && Double.isFinite(y) && Double.isFinite(z)) w.carts.add(new double[]{x, y, z, chest, id});
                     }
                 } else if (tag == GENV_TAG) { w.genVersion = in.readInt();   // v0.1.14
+                } else if (tag == PRESET_TAG) { int p = in.readInt(); w.preset = p >= 0 && p < MarshintinePresets.IDS.length ? p : 0;   // v0.1.20
                 } else if (tag == DROP_TAG) {   // v0.1.17
                     int n = in.readInt();
                     for (int i = 0; i < Math.min(n, MAX_SAVED_DROPS) && in.available() >= 32; i++) {

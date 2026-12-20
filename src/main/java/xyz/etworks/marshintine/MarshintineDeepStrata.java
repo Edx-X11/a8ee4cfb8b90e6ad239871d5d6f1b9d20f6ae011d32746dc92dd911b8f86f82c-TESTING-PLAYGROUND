@@ -39,6 +39,7 @@ public final class MarshintineDeepStrata {
     /** Generates one deep section of a chunk if it has not been yet. Returns true when it generated something. */
     public static boolean ensure(InfiniteChunkWorld.Chunk c, long seed, int si) {
         if (!isDeepSection(si) || c.deepGen.get(si)) return false;
+        if (MarshintineTerrainGen.active != null && MarshintinePresets.empty(MarshintineTerrainGen.active.preset)) { c.deepGen.set(si); return false; }   // v0.1.20 Superflat / Skyblock
         c.deepGen.set(si);
         if (c.sections[si] != null) { c.deepEdited.set(si); return false; }   // saved by a player: keep it as it is
         byte[] blocks = new byte[4096];

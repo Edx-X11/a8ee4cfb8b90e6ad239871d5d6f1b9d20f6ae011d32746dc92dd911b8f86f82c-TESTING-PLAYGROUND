@@ -9,13 +9,17 @@
   MOTD validated, list capped at 32); legacy LAN peers capped at 64 and their block edits bounded to the world;
   co-op STATE frames size-checked (negative size threw an unchecked exception); the guest loop now disconnects cleanly
   on a malformed host message instead of hanging. Still to audit: IRC mesh crypto paths, RBIScript host, UI screens.
-- Still to do for v0.1.19:
-  1. Storm Sentinel (21) and Sky Wisp (22) in `MarshintineHostiles` (FIRST/LAST range, models, AI, spawning via
-     `MarshintineStratosphere.guardianAt`, drops 380/382).
-  2. Wind Skiff vehicle entity (reuse `MarshintineCurrach` boat code; `skiffVelocity` + `wind`, 2 seats).
-  3. Render the cirrus layer at Y 1100 (`HorizonSkyRenderer` / clouds) and apply `foliageTint(season)` in the mesh
-     builder's grass/leaf colour.
-  4. Lightning bolt visual (a jagged quad strip) in addition to the screen flash.
+- v0.1.19 part 2 done: Storm Sentinels (kind 23) and Sky Wisps (24) spawn round citadels, Sentinels call
+  lightning; Wind Skiff vehicle (yaw-tagged in saves); cirrus veil drawn; seasonal grass/leaf tint; lightning bolt.
+  Audit fixes: GLSL reserved word `packed` broke the terrain shader on Mesa/AMD/Intel; F1 did nothing; currach
+  dropped id -54. New dev tool: `-Dmarshintine.showcase=<script>` (MarshintineShowcase) takes scripted screenshots
+  under Xvfb + Mesa for docs.
+- v0.1.20 DONE: Compendium (MarshintineCompendium), world types (MarshintinePresets, PRST tag), mod manager
+  (MarshintineModManager, mods/disabled.txt), Multiplayer screen + LAN beacon (MarshintineMultiplayer, UDP 48321),
+  co-op protocol 2 (PING/PONG/ROSTER/WHISPER, whitelist, pardon, 30 s timeouts, /rejoin), IRC bridge
+  (MarshintineIrcBridge), glider wear. Test V0120CompendiumAndPresetsTest. Full run: 34 suites pass.
+  Audit fix: stopHosting sent an unreadable KICKED message.
+- Next: v0.1.21 then v0.1.22 (DEVELOPMENT.md). Not yet audited in depth: RBIScript host, UI screens.
 
 ## 2026-12-20
 - v0.1.18 released through GitHub Actions: the deep strata (Y -2300..2043), `.rbiregionxlav`, RGB light, AO and

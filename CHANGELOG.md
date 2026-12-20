@@ -18,6 +18,44 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.20: the Highland Compendium, world types and real multiplayer (the last Alpha)
+
+### Highland Compendium (key L)
+- 33 advancements in five tabs (Highlands, Depths, Skies, Craft & Build, Battle), earned from what you do: biomes
+  you visit, how deep or high you go, what you carry, mine, catch, eat and defeat. Each one pops a toast in the
+  top-right corner and is announced to everyone in a shared realm.
+- A **bestiary** (every creature, and how many you have defeated) and a **biome almanac** (which of the biomes you
+  have walked). Left / Right turns the page. Statistics moved from L to K.
+- Kept per player (by profile UUID) inside each realm: `compendium/<uuid>.txt`.
+- Scripts: `game.advancements.grant(id)` and `game.advancements.has(id)`.
+
+### World types
+- CREATE NEW REALM > WORLD TYPE (or MarshLauncher's preset list, now all available):
+  **Highlands** (default), **Superflat** (bedrock, two dirt, grass at Y 63), **Skyblock** (one small island with a
+  tree in an empty sky), **Deep Cavern** (start in a lit chamber at Y -400 in the deep strata) and **Amplified
+  Crags** (hills, mountains and peaks turned up). A realm keeps its type (world.dat), and co-op guests learn it.
+
+### Mods
+- **MODS** on the title screen: every `.rbicrate` in `mods/`, whether it is on, off or failed its checks. Switch
+  crates on or off (kept in `mods/disabled.txt`; switched-off crates are not even opened) and RELOAD at once.
+
+### Multiplayer
+- **MULTIPLAYER** on the title screen: saved servers (`servers.txt`), realms on your network (hosts open to LAN
+  now announce themselves) and direct connect (host, host:port or [IPv6]:port).
+- Hold **Tab** for everyone in the realm with their ping.
+- `/me`, `/msg <name> <text>` (also `/tell`, `/w`), and join, leave, death and advancement messages for everyone.
+- Host commands: `/whitelist on|off|add|remove|list` and `/pardon` beside `/list`, `/kick`, `/ban`, `/tp`.
+- A hosted realm's chat is bridged both ways with the chat-mesh channel `#server-<realm>` while chat is on.
+- Links that go silent for 30 seconds are dropped; a guest is told and can `/rejoin`. Protocol version 2: a
+  mismatch now says to update to the same Marshintine version.
+- Fixed: when a host closed a realm, guests got an unreadable message instead of "The host closed the realm".
+
+### Balance
+- The Highland Glider wears out after 400 seconds of gliding. Storm Sentinels hit for 6 (was 7).
+
+### Still true
+- No villagers spawn. Villager behaviour exists in the code but is switched off (see DEVLOG_v0_1_20.md).
+
 ## Alpha v0.1.19: the stratosphere and its storms
 
 ### Up high
@@ -27,34 +65,43 @@
   of rock: a pale Citadel Brick platform, a broken curtain wall, four towers and a keep of 3 to 5 floors with
   windows, a lantern under every floor, a ladder shaft and a lightning rod on the roof. Only realms made with v0.1.19
   or later get them (generation version 119), so existing realms never change.
-- Storm Sentinels and Sky Wisps are defined (spawn rules, stats and drops in `MarshintineStratosphere.guardianAt`);
-  hooking them into the hostile-mob engine is the next step and is tracked in docs/dev/STATUS.md.
+- **Citadel guardians**: **Storm Sentinels** (40 HP, heavy blows; in a storm they call lightning down on you; drop a
+  Storm Core and Citadel Brick) patrol the platforms and walls, and **Sky Wisps** (8 HP, fast) drift round the rock
+  and dart in to sting, more of them in storms (drop Wisp Motes). They spawn by day too, near citadels only.
+- The cirrus veil is drawn at Y 1100: soft translucent streaks seen from below, a floor of haze from above.
 
 ### Getting about
 - **Highland Glider** (3 Heather Wool over 2 Iron Rods): hold it while falling to glide. The fall is capped at
   2.4 blocks a second, there is no fall damage, you are carried the way you look and magma-vent updrafts lift you.
-- **Wind Skiff** (Heather Wool over an Iron Rod over 3 Timber Planks): the item, its two seats and its sailing model
-  (fastest running before the wind, slow beating into it) are in; the vehicle entity follows in the next update.
+- **Wind Skiff** (Heather Wool over an Iron Rod over 3 Timber Planks): place it on water like a currach. W raises the
+  sail and the wind drives it (up to 10 blocks a second running before the wind, slowly beating into it, harder in
+  storms), S brakes, A/D steer. The sail swings to the wind. Skiffs are saved with the realm.
 
 ### Weather
 - **Thunderstorms**: rain can turn into a storm (most often in summer, rarely in winter). Lightning strikes every
-  4 to 18 seconds within 100 blocks, with a flash and rolling or cracking thunder (with subtitles). Standing right
-  under a strike hurts.
+  4 to 18 seconds within 100 blocks: a jagged bolt, a flash and rolling or cracking thunder (with subtitles).
+  Standing right under a strike hurts.
 - **Lightning Rod** (2 Iron Rods over a Cobalt Ingot): a strike within 32 blocks jumps to the rod, which becomes a
   full-strength (15) Marshdust source for 8 ticks.
 - **Seasons**: spring, summer, autumn and winter, 7 days each. Winter brings the snow line down 120 blocks, summer
-  lifts it. Options > SEASONS turns them off (an endless summer).
+  lifts it. Grass and leaves change colour with the season (fresh in spring, golden in autumn, pale in winter).
+  Options > SEASONS turns them off (an endless summer).
 
 ### Fixes
 - Marshdust and alchemy position keys had 12 bits of height, so circuits below Y -2048 (and pairs 4096 blocks apart)
   shared a key in the taller v0.1.18 world. Keys now carry 13 bits of height (`MarshintineMarshdust.pack`).
+- The terrain shader used `packed`, a reserved word in GLSL. NVIDIA accepted it; strict drivers (Mesa, so AMD and
+  Intel on Linux) rejected the shader and showed untextured land since v0.1.18. Renamed.
+- F1 (hide HUD) toggled a flag that nothing read; it now hides the HUD, crosshair and hand.
+- Breaking a currach dropped item id -54 (a byte cast of 202) instead of the currach.
 - Networking audit: one malformed LAN broadcast no longer stops server discovery for the session; LAN peers, the
   discovered-server list and legacy block edits are bounded; co-op state frames are size-checked; a guest now
   disconnects cleanly (with a message) on a malformed host message instead of hanging.
 
 ### Ids
 - Items 377 Highland Glider, 378 Wind Skiff, 379 Lightning Rod, 380 Storm Core, 381 Citadel Brick, 382 Wisp Mote.
-  Smooth Stone (25) states 12 (lightning rod) and 13 (citadel brick). Hostile kinds 21 and 22 reserved.
+  Smooth Stone (25) states 12 (lightning rod) and 13 (citadel brick). Creature kinds 23 (Storm Sentinel) and
+  24 (Sky Wisp).
 
 ## Alpha v0.1.18: the deep, coloured light, six biomes and a new region format
 

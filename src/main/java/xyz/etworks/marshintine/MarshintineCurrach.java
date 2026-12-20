@@ -22,6 +22,25 @@ public final class MarshintineCurrach {
     public static final double ACCEL = 5.0, MAX_SPEED = 7.0, TURN_DEG = 95.0, WATER_DRAG = 0.55, LAND_DRAG = 6.0;
     /** How deep the hull sits below the water surface. */
     public static final double DRAFT = 0.18;
+    /** v0.1.19 Wind Skiff top speed. */
+    public static final double SKIFF_MAX = 10.0;
+    /** Saves keep a boat as {x, y, z, yaw}: a skiff is stored with this added to its yaw, so the format is unchanged. */
+    public static final float SKIFF_YAW_TAG = 3600f;
+    public static float savedYaw(Boat b) { return b.yaw % 360f + (b.skiff ? SKIFF_YAW_TAG : 0f); }
+    public static Boat fromSaved(double x, double y, double z, float yaw) { boolean s = yaw >= SKIFF_YAW_TAG - 360f; return new Boat(x, y, z, s ? yaw - SKIFF_YAW_TAG : yaw, s); }
+
+    /**
+     * One frame for a Wind Skiff: with the sail up (forward held) it is pushed towards the speed the wind gives for its
+     * heading ({@link MarshintineStratosphere#skiffVelocity}); back lowers the sail and brakes. Then the usual boat rules.
+     */
+    public static void tickSkiff(Boat b, Blocks w, boolean sail, boolean brake, double turn, double[] wind, double dt) {
+        if (b.inWater && sail) {
+            double[] want = MarshintineStratosphere.skiffVelocity(b.yaw, wind);
+            double k = Math.min(1, dt * 0.9);
+            b.vx += (want[0] - b.vx) * k; b.vz += (want[1] - b.vz) * k;
+        }
+        tick(b, w, brake ? -0.6 : 0, turn, dt);
+    }
     public static final int HITS = 3;
 
     public static final class Boat {
@@ -29,7 +48,10 @@ public final class MarshintineCurrach {
         public float yaw, bob, light = 1f, hurtTimer;
         public int hits;
         public boolean inWater;
+        /** v0.1.19: a Wind Skiff (sail craft) rather than a rowed currach. */
+        public boolean skiff;
         public Boat(double x, double y, double z, float yaw) { this.x = x; this.y = y; this.z = z; this.yaw = yaw; }
+        public Boat(double x, double y, double z, float yaw, boolean skiff) { this(x, y, z, yaw); this.skiff = skiff; }
     }
 
     public final List<Boat> boats = new ArrayList<>();
@@ -73,8 +95,8 @@ public final class MarshintineCurrach {
         double hx = Math.sin(r), hz = -Math.cos(r);
         b.vx += hx * forward * ACCEL * dt * grip;
         b.vz += hz * forward * ACCEL * dt * grip;
-        double sp = Math.hypot(b.vx, b.vz);
-        if (sp > MAX_SPEED) { b.vx *= MAX_SPEED / sp; b.vz *= MAX_SPEED / sp; }
+        double sp = Math.hypot(b.vx, b.vz), cap = b.skiff ? SKIFF_MAX : MAX_SPEED;
+        if (sp > cap) { b.vx *= cap / sp; b.vz *= cap / sp; }
         // inertia: keep most velocity along the heading, bleed the sideways part (keel effect)
         double along = b.vx * hx + b.vz * hz, side = b.vx * hz - b.vz * hx;
         side *= Math.exp(-4.0 * dt);

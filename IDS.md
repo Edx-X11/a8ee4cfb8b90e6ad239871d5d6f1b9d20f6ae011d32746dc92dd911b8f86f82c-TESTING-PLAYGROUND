@@ -29,7 +29,7 @@ an inventory. Blocks in the world are stored one byte per block, read as unsigne
 | 381 | citadel_brick | Citadel Brick | places Smooth Stone (25) state 13 |
 | 382 | wisp_mote | Wisp Mote | Sky Wisp drop |
 
-Hostile kinds 21 (Storm Sentinel) and 22 (Sky Wisp) are reserved for the citadel guardians.
+Creature kinds 23 (Storm Sentinel) and 24 (Sky Wisp) are the citadel guardians (21 and 22 are the v0.1.9 bosses).
 
 - Smooth Stone (25) gains states 9 obsidian, 10 ash and 11 waystone lift (extension tiles 55..58).
 - Highland Magma (39) now gives light level 10, in the new magma colour of the RGB block light.

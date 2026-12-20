@@ -29,10 +29,14 @@ public final class MarshintineWorldLifecycle {
         chunkWorld.strictAsync = false; // realm setup (spawn search, landmarks) is allowed to generate synchronously
         chunkWorld.init(proj);
         resetSessionState();
+        if (app.activeRealmName != null) app.openCompendium(MarshintineRealmStorage.getRealmFolder(app.activeRealmName, app.activeRealmSeed));   // v0.1.20
         if (!loadActiveRealm()) {
             app.menu.resetForNewRealm();
+            chunkWorld.settings().preset = MarshintineGameApp.newRealmPreset; MarshintinePresets.applyTo(chunkWorld.settings()); MarshintineTerrainGen.active = chunkWorld.settings();   // v0.1.20 world type
+            double[] presetSpawn = MarshintinePresets.spawn(chunkWorld.settings().preset);
             int bestSx = 8, bestSz = 8, bestSy = chunkWorld.findSurfaceY(8, 8);
             // Spawn on dry grass: never in water, on a beach or under the sea
+            if (presetSpawn == null)   // v0.1.20: the presets choose their own start
             outerClear:
             for (int rad = 0; rad <= 256; rad += 4) {
                 for (int ox = -rad; ox <= rad; ox += 4) {
@@ -50,7 +54,8 @@ public final class MarshintineWorldLifecycle {
             }
             app.px = bestSx + 0.5; app.pz = bestSz + 0.5; app.py = bestSy + 1.1;
             int cottageY = chunkWorld.findSurfaceY(bestSx + 10, bestSz + 10);
-            if (cottageY > InfiniteChunkWorld.SEA_LEVEL) LandmarkBuilder.buildHighlandCottage(chunkWorld, bestSx + 10, cottageY, bestSz + 10);
+            if (presetSpawn != null) { chunkWorld.getOrCreateChunk(0, 0); app.px = presetSpawn[0]; app.py = presetSpawn[1]; app.pz = presetSpawn[2]; }
+            else if (cottageY > InfiniteChunkWorld.SEA_LEVEL) LandmarkBuilder.buildHighlandCottage(chunkWorld, bestSx + 10, cottageY, bestSz + 10);
             app.spawnX = app.px; app.spawnY = app.py; app.spawnZ = app.pz;
         }
         for (int i = 0; i != 10; i++) {
@@ -67,6 +72,7 @@ public final class MarshintineWorldLifecycle {
     public void saveActiveRealm() {
         if (app.menu == null || app.activeRealmName == null) return;
         final java.nio.file.Path dir = MarshintineRealmStorage.getRealmFolder(app.activeRealmName, app.activeRealmSeed);
+        MarshintineCompendium.current.save(MarshintineCompendium.file(dir, MarshintineSession.current.uuid()));   // v0.1.20
         final MarshintinePlayerData.Player p = new MarshintinePlayerData.Player();
         p.x = app.px; p.y = app.py; p.z = app.pz; p.yaw = app.yaw; p.pitch = app.pitch;
         System.arraycopy(app.menu.armorIds, 0, p.armor, 0, 4); p.gameMode = app.creative ? 1 : 0;   // v0.1.6
@@ -86,6 +92,7 @@ public final class MarshintineWorldLifecycle {
         w.slept = BetterStatsTracker.timesSlept; w.enchanted = BetterStatsTracker.itemsEnchanted;
         w.walked = BetterStatsTracker.distanceWalked;
         w.genVersion = app.chunkWorld.settings().genVersion;   // v0.1.14
+        w.preset = app.chunkWorld.settings().preset;   // v0.1.20
         for (Map.Entry<String, int[]> e : app.menu.chestIds.entrySet()) {
             if (MarshintineStorage.personal(e.getKey())) continue;   // v0.1.13: the Veil Coffer store is saved with the player
             int[] cnts = app.menu.chestCounts.get(e.getKey());
@@ -93,7 +100,7 @@ public final class MarshintineWorldLifecycle {
             w.chestCounts.put(e.getKey(), cnts != null ? cnts.clone() : new int[27]);
         }
         w.gameMode = app.worldGameMode;
-        for (MarshintineCurrach.Boat b : app.currachs.boats) w.boats.add(new double[]{b.x, b.y, b.z, b.yaw});
+        for (MarshintineCurrach.Boat b : app.currachs.boats) w.boats.add(new double[]{b.x, b.y, b.z, MarshintineCurrach.savedYaw(b)});   // v0.1.19: skiffs tagged in the yaw
         for (MarshintineGameApp.ItemDrop d : app.drops) if (d.blockId != 0 && w.drops.size() < MarshintinePlayerData.MAX_SAVED_DROPS) w.drops.add(new double[]{d.blockId, d.tag, d.x, d.y, d.z});   // v0.1.17: items on the ground
         app.machines.save(w);   // v0.1.7 minecarts
         w.dimension = app.veil.dimension; w.defeated = app.veil.defeated;   // v0.1.9
@@ -130,6 +137,7 @@ public final class MarshintineWorldLifecycle {
         if (!remap.isEmpty()) System.out.println("[IDS] " + remap.size() + " item id(s) renumbered for this realm");
         // v0.1.14: an existing realm keeps the terrain it was made with; a brand-new one gets the current generator
         app.chunkWorld.settings().genVersion = w != null ? w.genVersion : MarshintineWorld114.GEN_VERSION;
+        if (w != null) { app.chunkWorld.settings().preset = w.preset; MarshintinePresets.applyTo(app.chunkWorld.settings()); }   // v0.1.20
         MarshintineTerrainGen.active = app.chunkWorld.settings();
         if (w != null) {
             app.spawnX = w.spawnX; app.spawnY = w.spawnY; app.spawnZ = w.spawnZ; app.worldTicks = MarshintineDayCycle.ticksFromSaved(w.worldTime); app.worldTime = MarshintineDayCycle.sunPhase(app.worldTicks);
@@ -138,7 +146,7 @@ public final class MarshintineWorldLifecycle {
             BetterStatsTracker.timesSlept = w.slept; BetterStatsTracker.itemsEnchanted = w.enchanted;
             BetterStatsTracker.distanceWalked = w.walked;
             app.menu.chestIds.putAll(w.chestIds); app.menu.chestCounts.putAll(w.chestCounts);
-            for (double[] b : w.boats) app.currachs.boats.add(new MarshintineCurrach.Boat(b[0], b[1], b[2], (float) b[3]));
+            for (double[] b : w.boats) app.currachs.boats.add(MarshintineCurrach.fromSaved(b[0], b[1], b[2], (float) b[3]));
             app.machines.load(w);
             app.veil.defeated = w.defeated; app.veil.portals.clear();
             for (int[] pt : w.portals) app.veil.portals.add(new MarshintineMistyVeil.Portal(pt[0], pt[1], pt[2], pt[3], pt[4] != 0));

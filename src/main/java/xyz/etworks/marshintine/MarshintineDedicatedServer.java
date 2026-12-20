@@ -186,6 +186,7 @@ public final class MarshintineDedicatedServer {
         public Map<String[], int[]> allKv() {
             Map<String[], int[]> m = new LinkedHashMap<>();
             m.put(new String[]{"gen", "version"}, new int[]{world.settings().genVersion});
+            m.put(new String[]{"gen", "preset"}, new int[]{world.settings().preset});   // v0.1.20
             for (Map.Entry<String, int[]> e : display.entrySet()) m.put(new String[]{"disp", e.getKey()}, e.getValue().clone());
             for (Map.Entry<String, int[]> e : chestIds.entrySet()) {
                 int[] c = chestCounts.get(e.getKey()); if (c == null) continue;
