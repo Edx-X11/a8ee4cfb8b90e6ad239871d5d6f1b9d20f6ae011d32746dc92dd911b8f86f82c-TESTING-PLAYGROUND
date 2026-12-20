@@ -1,0 +1,126 @@
+// data/marshintine_recipes.rbis - station recipes (Alpha v0.1.5)
+// Recipes marked planned: true use stations and items that are designed but not in the game yet.
+// Since v0.1.5 the Rose Kiln runs on the :rose_kiln recipes below (edit and /reload to change them).
+game.recipe("marshintine:craft_rose_lantern", {
+    station: :rose_kiln,
+    craft_time_ticks: 40,
+    inputs: [
+        { item: "marshintine:rose_crystal", count: 2 },
+        { item: "marshintine:highland_slate", count: 4 },
+    ],
+    output: { item: "marshintine:crystal_lamp", count: 2 },
+})
+
+game.recipe("marshintine:roast_mutton", {
+    station: :rose_kiln,
+    craft_time_ticks: 60,
+    inputs: [{ item: "marshintine:raw_mutton", count: 1 }],
+    output: { item: "marshintine:roast_mutton", count: 1 },
+})
+
+game.recipe("marshintine:roast_beef", {
+    station: :rose_kiln,
+    craft_time_ticks: 60,
+    inputs: [{ item: "marshintine:raw_beef", count: 1 }],
+    output: { item: "marshintine:roast_beef", count: 1 },
+})
+
+game.recipe("marshintine:roast_poultry", {
+    station: :rose_kiln,
+    craft_time_ticks: 60,
+    inputs: [{ item: "marshintine:raw_poultry", count: 1 }],
+    output: { item: "marshintine:roast_poultry", count: 1 },
+})
+
+game.recipe("marshintine:cook_trout", {
+    station: :rose_kiln,
+    craft_time_ticks: 60,
+    inputs: [{ item: "marshintine:loch_trout", count: 1 }],
+    output: { item: "marshintine:cooked_trout", count: 1 },
+})
+
+game.recipe("marshintine:fry_egg", {
+    station: :rose_kiln,
+    craft_time_ticks: 40,
+    inputs: [{ item: "marshintine:egg", count: 1 }],
+    output: { item: "marshintine:fried_egg", count: 1 },
+})
+
+// ---- v0.1.5 Phase B: the Rose Kiln reads every :rose_kiln recipe here (1 or 2 inputs; 20 ticks = 1 second) ----
+game.recipe("marshintine:smooth_stone", { station: :rose_kiln, craft_time_ticks: 60,
+    inputs: [{ item: "marshintine:highland_slate", count: 1 }], output: { item: "marshintine:smooth_stone", count: 1 } })
+game.recipe("marshintine:clear_glass", { station: :rose_kiln, craft_time_ticks: 60,
+    inputs: [{ item: "marshintine:valley_soil", count: 1 }], output: { item: "marshintine:clear_glass", count: 1 } })
+game.recipe("marshintine:charcoal", { station: :rose_kiln, craft_time_ticks: 60,
+    inputs: [{ item: "marshintine:timber_log", count: 1 }], output: { item: "marshintine:charcoal", count: 1 } })
+game.recipe("marshintine:baked_apple", { station: :rose_kiln, craft_time_ticks: 60,
+    inputs: [{ item: "marshintine:highland_apple", count: 1 }], output: { item: "marshintine:baked_apple", count: 1 } })
+game.recipe("marshintine:barley_bread", { station: :rose_kiln, craft_time_ticks: 80,
+    inputs: [{ item: "marshintine:wheat", count: 3 }], output: { item: "marshintine:bread", count: 1 } })
+game.recipe("marshintine:rose_glass", { station: :rose_kiln, craft_time_ticks: 60,
+    inputs: [{ item: "marshintine:gravisand", count: 1 }], output: { item: "marshintine:rose_glass", count: 1 } })
+game.recipe("marshintine:highland_bricks", { station: :rose_kiln, craft_time_ticks: 80,
+    inputs: [{ item: "marshintine:clay", count: 1 }], output: { item: "marshintine:highland_bricks", count: 1 } })
+game.recipe("marshintine:sulfur_crystal", { station: :rose_kiln, craft_time_ticks: 60,
+    inputs: [{ item: "marshintine:sulfur_stone", count: 1 }], output: { item: "marshintine:sulfur_crystal", count: 2 } })
+game.recipe("marshintine:blank_runestone", { station: :rose_kiln, craft_time_ticks: 100,
+    inputs: [{ item: "marshintine:corundum_cluster", count: 1 }], output: { item: "marshintine:blank_runestone", count: 1 } })
+game.recipe("marshintine:diving_helm", { station: :rose_kiln, craft_time_ticks: 200,
+    inputs: [{ item: "marshintine:rose_glass", count: 3 }, { item: "marshintine:corundum_cluster", count: 2 }],
+    output: { item: "marshintine:rose_glass_diving_helm", count: 1 } })
+
+// ---- crafting grid (documented here; the grid itself is built into the game) ----
+game.recipe("marshintine:wooden_currach", { station: :crafting,
+    inputs: [{ item: "marshintine:timber_planks", count: 5 }], output: { item: "marshintine:wooden_currach", count: 1 } })
+game.recipe("marshintine:reed_snorkel", { station: :crafting,
+    inputs: [{ item: "marshintine:loch_sugar_reeds", count: 3 }], output: { item: "marshintine:reed_snorkel", count: 1 } })
+
+game.recipe("marshintine:highland_porridge", {
+    station: :crafting,
+    inputs: [{ item: "marshintine:wheat", count: 1 }, { item: "marshintine:bowl", count: 1 }],
+    output: { item: "marshintine:highland_porridge", count: 1 },
+})
+
+game.recipe("marshintine:forge_rose_chisel", {
+    planned: true,
+    station: :village_anvil,
+    craft_time_ticks: 60,
+    inputs: [
+        { item: "marshintine:rose_crystal", count: 3 },
+        { item: "marshintine:highland_slate", count: 2 },
+    ],
+    output: { item: "marshintine:rose_chisel", count: 1 },
+})
+
+game.recipe("marshintine:brew_valley_tea", {
+    planned: true,
+    station: :apothecary_table,
+    craft_time_ticks: 30,
+    inputs: [{ item: "marshintine:rose_clover", count: 3 }],
+    output: { item: "marshintine:valley_tea", count: 1 },
+})
+
+// v0.1.18: getting up and down the taller world (the shaped versions live in MarshintineVerticality.recipe)
+game.recipe("marshintine:rope_coil", {
+    station: :crafting,
+    inputs: [{ item: "marshintine:heather_wool", count: 3 }],
+    output: { item: "marshintine:rope_coil", count: 2 },
+})
+
+game.recipe("marshintine:grappling_hook", {
+    station: :crafting,
+    inputs: [{ item: "marshintine:iron_rod_breaker", count: 1 }, { item: "marshintine:cobalt_ingot", count: 1 }, { item: "marshintine:rope_coil", count: 1 }],
+    output: { item: "marshintine:grappling_hook", count: 1 },
+})
+
+game.recipe("marshintine:waystone_lift", {
+    station: :crafting,
+    inputs: [{ item: "marshintine:rose_crystal", count: 2 }, { item: "marshintine:highland_slate", count: 2 }],
+    output: { item: "marshintine:waystone_lift", count: 2 },
+})
+
+game.recipe("marshintine:depth_slice_map", {
+    station: :crafting,
+    inputs: [{ item: "marshintine:parchment_map", count: 1 }, { item: "marshintine:highland_amethyst", count: 1 }],
+    output: { item: "marshintine:depth_slice_map", count: 1 },
+})

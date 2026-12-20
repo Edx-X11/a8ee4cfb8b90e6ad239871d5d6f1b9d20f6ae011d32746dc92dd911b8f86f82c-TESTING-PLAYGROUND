@@ -1,0 +1,60 @@
+package xyz.etworks.marshintine;
+
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+
+/**
+ * Mob values that RBIScript can tune (v0.1.4): {@code game.mob("marshintine:baa", { max_hp: 8, speed: 1.0 })} in
+ * scripts/marshintine_mobs.rbis sets the base values, and rules can change them while the game runs with
+ * {@code game.mob_set("baa", "speed", 0.6)} (sleepy herds at night, say). Indexed by
+ * {@link MarshintinePassiveMobs#BAA}, {@code COO}, {@code WISP} and (v0.1.5) {@code ULTRA_ELDER_COO}.
+ */
+public final class MarshintineMobTuning {
+    private MarshintineMobTuning() {}
+
+    static final String[] NAMES = {"baa", "coo", "wisp", "ultra_elder_coo", "chicken", "duck", "wolf", "red_deer", "puffin", "seal", "jellyfish",
+            "paleskeer", "drovi", "dreek", "skeleton_swordsman", "bog_slime", "crag_spider", "draggs", "lost_miner", "pale_miner", "gaunt_miner",
+            "cairn_colossus", "loch_leviathan"};   // v0.1.9 bosses (kinds 21, 22)
+    static final double[] DEF_HP = {8, 10, 6, 60, 4, 4, 8, 10, 4, 10, 3, 40, 20, 20, 20, 16, 16, 20, 20, 24, 40, 300, 350},
+            DEF_SPEED = {1, 1, 1, 0.7, 1, 1, 1.1, 1.2, 1, 1, 1, 1, 0.9, 1, 1.05, 1, 1.1, 1, 1, 1, 0.8, 0.6, 1.3};
+    static final double[] maxHp = DEF_HP.clone(), baseSpeed = DEF_SPEED.clone(), speedMult = new double[NAMES.length];
+    static { java.util.Arrays.fill(speedMult, 1); }
+
+    public static int kindOf(String name) {
+        String n = name.toLowerCase(Locale.ROOT);
+        if (n.startsWith("marshintine:")) n = n.substring(12);
+        if (n.startsWith("wool_")) n = n.substring(5);
+        if (n.startsWith("highland_")) n = n.substring(9);
+        for (int i = 0; i < NAMES.length; i++) if (NAMES[i].equals(n)) return i;
+        return -1;
+    }
+
+    public static String name(int kind) { return kind >= 0 && kind < NAMES.length ? NAMES[kind] : "mob"; }
+    public static double maxHp(int kind) { return kind >= 0 && kind < NAMES.length ? maxHp[kind] : 8; }
+    /** Movement speed factor (base value from the mob entry times the live rule multiplier). */
+    public static double speed(int kind) { return kind >= 0 && kind < NAMES.length ? baseSpeed[kind] * speedMult[kind] : 1; }
+
+    static void apply(Map<String, Map<String, Object>> mobs, List<String> problems) {
+        for (int i = 0; i < NAMES.length; i++) { maxHp[i] = DEF_HP[i]; baseSpeed[i] = DEF_SPEED[i]; speedMult[i] = 1; }
+        for (Map.Entry<String, Map<String, Object>> e : mobs.entrySet()) {
+            if (Boolean.TRUE.equals(e.getValue().get("planned"))) continue;
+            int k = kindOf(e.getKey());
+            if (k < 0) { problems.add("mob " + e.getKey() + " is not in the game (" + String.join(", ", NAMES) + ")"); continue; }
+            if (e.getValue().get("max_hp") instanceof Number n) maxHp[k] = Math.max(1, n.doubleValue());
+            if (e.getValue().get("speed") instanceof Number n) baseSpeed[k] = Math.max(0, Math.min(4, n.doubleValue()));
+        }
+    }
+
+    /** Live change from a script rule. Returns false for an unknown mob or key. */
+    static boolean set(String mob, String key, double value) {
+        int k = kindOf(mob);
+        if (k < 0) return false;
+        switch (key) {
+            case "speed" -> speedMult[k] = Math.max(0, Math.min(4, value));
+            case "max_hp" -> maxHp[k] = Math.max(1, value);
+            default -> { return false; }
+        }
+        return true;
+    }
+}

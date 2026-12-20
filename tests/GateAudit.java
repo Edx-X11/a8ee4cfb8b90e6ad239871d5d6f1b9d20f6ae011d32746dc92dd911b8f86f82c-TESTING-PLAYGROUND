@@ -1,0 +1,87 @@
+package xyz.etworks.marshintine;
+
+import java.nio.file.*;
+import java.util.*;
+import java.util.regex.*;
+
+/** FINAL THREAD GATE id audit (v0.1.12): ids, keys, icons, icon cells and "Craft:" recipes. */
+public class GateAudit {
+    static int fails = 0;
+    static void check(boolean ok, String what) { System.out.println((ok ? "PASS " : "FAIL ") + what); if (!ok) fails++; }
+    static final Path ROOT = Paths.get(TestPaths.p("/home/claude/work/proj"));
+
+    public static void main(String[] a) throws Exception {
+        MarshintineScripting.loadAll(ROOT);
+        int last = MarshintineItemRegistry.LAST_EXTRA;
+        Set<String> keys = new HashSet<>(); List<String> dupKeys = new ArrayList<>(), missing = new ArrayList<>(), noIcon = new ArrayList<>();
+        Map<String, Integer> cells = new HashMap<>(); List<String> cellClash = new ArrayList<>();
+        for (int id = 1; id <= last; id++) {
+            var d = MarshintineItemRegistry.get(id);
+            if (d == null) { missing.add("" + id); continue; }
+            if (!keys.add(d.key)) dupKeys.add(id + ":" + d.key);
+            if (id > 255) {
+                if (!MarshintineItemIcons.has(id) || MarshintineItemIcons.icon16(id) == null) noIcon.add(id + ":" + d.key);
+                int[] c = MarshintineAtlasMap.itemSlot(id);
+                String k = c[0] + "," + c[1];
+                Integer prev = cells.put(k, id);
+                if (prev != null) cellClash.add(prev + "/" + id);
+            }
+        }
+        check(missing.isEmpty(), "every id 1.." + last + " is registered" + (missing.isEmpty() ? "" : ": missing " + missing));
+        check(dupKeys.isEmpty(), "no two ids share a key" + (dupKeys.isEmpty() ? "" : ": " + dupKeys));
+        check(noIcon.isEmpty(), "every item above 255 has a hand-drawn icon" + (noIcon.isEmpty() ? "" : ": " + noIcon));
+        check(cellClash.isEmpty(), "items 256.." + last + " use distinct spare atlas cells" + (cellClash.isEmpty() ? "" : ": " + cellClash));
+        check(last <= MarshintineAtlasMap.EXT_MAX, "the last item id (" + last + ") has an icon cell (spare cells to " + MarshintineAtlasMap.MAX_EXTRA + ", extension rows to " + MarshintineAtlasMap.EXT_MAX + "; " + (MarshintineAtlasMap.EXT_MAX - last) + " left)");
+        check(MarshintineItemRegistry.MAX_ID == 255, "block ids stay within one byte (0..255)");
+
+        // data files agree with the registry
+        String items = Files.readString(ROOT.resolve("data/marshintine_items.rbis"));
+        List<String> notInData = new ArrayList<>();
+        for (int id = 256; id <= last; id++) if (!items.contains("id: " + id + ", key: \"" + MarshintineItemRegistry.get(id).key + "\"")) notInData.add("" + id);
+        check(notInData.isEmpty(), "data/marshintine_items.rbis lists every item above 255 with the registry's key" + (notInData.isEmpty() ? "" : ": " + notInData));
+        String ids = Files.readString(ROOT.resolve("IDS.md"));
+        List<String> notDocumented = new ArrayList<>();
+        for (int id = 294; id <= last; id++) if (!ids.contains("| " + id + " |") && !(id >= 301 && id <= 312)) notDocumented.add("" + id);
+        check(notDocumented.isEmpty(), "IDS.md documents items 294.." + last + (notDocumented.isEmpty() ? "" : ": missing " + notDocumented));
+
+        // "Craft:" items must have a crafting recipe somewhere
+        Set<Integer> outputs = new HashSet<>();
+        String menu = Files.readString(ROOT.resolve("src/main/java/xyz/etworks/marshintine/BetaMenuSystem.java"));
+        Matcher m = Pattern.compile("return new int\\[\\]\\{(\\d+),").matcher(menu);
+        while (m.find()) outputs.add(Integer.parseInt(m.group(1)));
+        // v0.1.13 recipes live in MarshintineDecor and name their outputs by constant (STAINED_GLASS + t covers the 5 tints)
+        String decor = Files.readString(ROOT.resolve("src/main/java/xyz/etworks/marshintine/MarshintineDecor.java"));
+        Matcher dm = Pattern.compile("return new int\\[\\]\\{([A-Z_]+)( \\+ t)?,").matcher(decor);
+        while (dm.find()) { int v = MarshintineDecor.class.getField(dm.group(1)).getInt(null); if (dm.group(2) != null) for (int t = 0; t < 5; t++) outputs.add(v + t); else outputs.add(v); }
+        // v0.1.14 recipes live in MarshintineStates114, by constant name or number
+        String st114 = Files.readString(ROOT.resolve("src/main/java/xyz/etworks/marshintine/MarshintineStates114.java"));
+        Matcher sm = Pattern.compile("return new int\\[\\]\\{([A-Z_]+|\\d+),").matcher(st114);
+        while (sm.find()) outputs.add(sm.group(1).matches("\\d+") ? Integer.parseInt(sm.group(1)) : MarshintineStates114.class.getField(sm.group(1)).getInt(null));
+        String rec = Files.readString(ROOT.resolve("data/marshintine_recipes.rbis"));
+        Matcher r = Pattern.compile("output:\\s*\\{\\s*item:\\s*\"marshintine:([a-z0-9_]+)\"").matcher(rec);
+        Map<String, Integer> byKey = new HashMap<>();
+        for (int id = 1; id <= last; id++) { var d = MarshintineItemRegistry.get(id); if (d != null) byKey.put(d.key, id); }
+        while (r.find()) { Integer id = byKey.get(r.group(1)); if (id != null) outputs.add(id); }
+        // recipes computed in code rather than listed: armour sets, broadswords and fireworks
+        for (int m2 : new int[]{184, 48}) {
+            int[][] shapes = {{m2, m2, m2, m2, 0, m2}, {m2, 0, m2, m2, m2, m2, m2, m2, m2}, {m2, m2, m2, m2, 0, m2, m2, 0, m2}, {m2, 0, m2, m2, 0, m2}};
+            int[] hs = {2, 3, 3, 2};
+            for (int s = 0; s < 4; s++) { int[] o = BetaMenuSystem.armourRecipe(shapes[s], hs[s], 3); if (o != null) outputs.add(o[0]); }
+        }
+        var mbr = BetaMenuSystem.class.getDeclaredMethod("matchBetaRecipe", int[].class); mbr.setAccessible(true);
+        for (int mat : new int[]{10, 3, 85, 48}) { int[] o = (int[]) mbr.invoke(null, (Object) new int[]{0, mat, 0, 0, mat, 0, mat, 12, mat}); if (o != null) outputs.add(o[0]); }
+        int[] star = MarshintineFireworks.craft(new int[]{196, MarshintineFireworks.ROSE_PINK_DYE, 0, 0}, null), rocket = MarshintineFireworks.craft(new int[]{196, 143, 0, 0}, null);
+        if (star != null) outputs.add(star[0]); if (rocket != null) outputs.add(rocket[0]);
+        List<String> noRecipe = new ArrayList<>();
+        for (int id = 245; id <= last; id++) {
+            var d = MarshintineItemRegistry.get(id);
+            if (d != null && d.acquisitionSource != null && d.acquisitionSource.startsWith("Craft:") && !outputs.contains(id)) {
+                if (id >= 307 && id <= 312) continue;   // splash vials: any potion + sulfur (computed recipe)
+                noRecipe.add(id + ":" + d.key);
+            }
+        }
+        check(noRecipe.isEmpty(), "every item that says \"Craft:\" (245.." + last + ") has a recipe" + (noRecipe.isEmpty() ? "" : ": " + noRecipe));
+        System.out.println(fails == 0 ? "ALL GATE AUDIT CHECKS PASSED" : fails + " CHECK(S) FAILED");
+        System.exit(fails == 0 ? 0 : 1);
+    }
+}

@@ -1,0 +1,36 @@
+// data/marshintine_classic_feel.rbis - classic Alpha/Beta sensory and mechanics rules (Alpha v0.1.4)
+game.classic_feel("marshintine:beta_rules", {
+    // 1. Square sun and moon, classic distance fog
+    sky: {
+        square_sun_and_moon: true,
+        starfield_at_night: true,
+        classic_horizon_fog: true,
+        cloud_layer_y: 260,
+        cloud_drift_speed: 0.03,
+    },
+
+    // 2. Step-up and edge sneaking (never fall off a bridge while crouching)
+    movement: {
+        auto_step_height: 0.5,
+        sneak_ledge_prevent_fall: true,
+        water_swim_up_key: :space,
+        sprint_double_tap_w: true,
+    },
+
+    // 3. Block-breaking cracks, dropped item spin and pickup pop
+    items_and_blocks: {
+        break_crack_stages: 10,
+        dropped_item_spin_bob: true,
+        dropped_item_merge_radius: 1.5,
+        pickup_pop_pitch_random: [1.4, 2.0],
+        leaf_decay_radius: 4,
+        sapling_drop_chance: 0.05,
+    },
+
+    // 4. Mysterious cave ambience and sparse piano cues
+    audio: {
+        cave_ambience_light_threshold: 4,
+        music_interval_seconds: 180,
+        footstep_material_pitch: { grass: 1.0, stone: 0.85, wood: 0.95, sand: 1.15 },
+    },
+})

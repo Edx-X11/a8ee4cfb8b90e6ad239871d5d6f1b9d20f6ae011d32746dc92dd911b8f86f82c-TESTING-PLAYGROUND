@@ -1,0 +1,296 @@
+package xyz.etworks.marshintine;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+import static org.lwjgl.glfw.GLFW.*;
+
+/**
+ * World lifecycle extraction: spawn/realm initialization, active-realm load/save, async save
+ * snapshots and realm switching. All mutable resume/save data is snapshotted on the render thread
+ * before being handed to {@link MarshintineSaveManager}, so disk I/O never blocks the main loop.
+ */
+public final class MarshintineWorldLifecycle {
+
+    private final MarshintineGameApp app;
+
+    public MarshintineWorldLifecycle(MarshintineGameApp app) {
+        this.app = app;
+    }
+
+    /** Resets the chunk world for the given project, loading the active-realm save or picking a spawn. */
+    public void initRealm(RbiContentLoader.LoadedProject proj) {
+        InfiniteChunkWorld chunkWorld = app.chunkWorld;
+        chunkWorld.strictAsync = false; // realm setup (spawn search, landmarks) is allowed to generate synchronously
+        chunkWorld.init(proj);
+        resetSessionState();
+        if (!loadActiveRealm()) {
+            app.menu.resetForNewRealm();
+            int bestSx = 8, bestSz = 8, bestSy = chunkWorld.findSurfaceY(8, 8);
+            // Spawn on dry grass: never in water, on a beach or under the sea
+            outerClear:
+            for (int rad = 0; rad <= 256; rad += 4) {
+                for (int ox = -rad; ox <= rad; ox += 4) {
+                    for (int oz = -rad; oz <= rad; oz += 4) {
+                        if (Math.max(Math.abs(ox), Math.abs(oz)) != rad) continue;   // walk the ring only
+                        int sy = chunkWorld.findSurfaceY(ox, oz);
+                        if (sy > InfiniteChunkWorld.SEA_LEVEL + 1 && chunkWorld.getBlock(ox, sy, oz) == MarshintineGameApp.GRASS
+                            && chunkWorld.getBlock(ox, sy + 1, oz) == MarshintineGameApp.AIR
+                            && chunkWorld.getBlock(ox, sy + 2, oz) == MarshintineGameApp.AIR) {
+                            bestSx = ox; bestSz = oz; bestSy = sy;
+                            break outerClear;
+                        }
+                    }
+                }
+            }
+            app.px = bestSx + 0.5; app.pz = bestSz + 0.5; app.py = bestSy + 1.1;
+            int cottageY = chunkWorld.findSurfaceY(bestSx + 10, bestSz + 10);
+            if (cottageY > InfiniteChunkWorld.SEA_LEVEL) LandmarkBuilder.buildHighlandCottage(chunkWorld, bestSx + 10, cottageY, bestSz + 10);
+            app.spawnX = app.px; app.spawnY = app.py; app.spawnZ = app.pz;
+        }
+        for (int i = 0; i != 10; i++) {
+            int mx = (int) app.px - 32 + app.worldRng.nextInt(64), mz = (int) app.pz - 32 + app.worldRng.nextInt(64), my = chunkWorld.findSurfaceY(mx, mz);
+            boolean water = chunkWorld.getBlock(mx, my, mz) == MarshintineGameApp.WATER;
+            app.mobs.add(new MarshintineGameApp.MobEntity(water || (i % 3 == 0), mx + 0.5, my + (water ? 2.2 : 1.1), mz + 0.5));
+        }
+    }
+
+    /**
+     * Snapshots the player (player.dat) and world state (world.dat) on the render thread and writes both into
+     * the world's own folder on the save thread. Blocks are saved separately as .rbiregionsxla regions.
+     */
+    public void saveActiveRealm() {
+        if (app.menu == null || app.activeRealmName == null) return;
+        final java.nio.file.Path dir = MarshintineRealmStorage.getRealmFolder(app.activeRealmName, app.activeRealmSeed);
+        final MarshintinePlayerData.Player p = new MarshintinePlayerData.Player();
+        p.x = app.px; p.y = app.py; p.z = app.pz; p.yaw = app.yaw; p.pitch = app.pitch;
+        System.arraycopy(app.menu.armorIds, 0, p.armor, 0, 4); p.gameMode = app.creative ? 1 : 0;   // v0.1.6
+        p.bonuses = app.veil.bonuses;   // v0.1.9
+        p.health = app.playerHealth; p.hunger = app.hungerState.hunger; p.saturation = app.hungerState.saturation; p.exhaustion = app.hungerState.exhaustion;
+        System.arraycopy(app.menu.invIds, 0, p.invIds, 0, MarshintinePlayerData.INV_SLOTS);
+        System.arraycopy(app.menu.invCounts, 0, p.invCounts, 0, MarshintinePlayerData.INV_SLOTS);
+        System.arraycopy(app.menu.backpackIds, 0, p.backpackIds, 0, MarshintinePlayerData.BACKPACK_SLOTS);
+        System.arraycopy(app.menu.invTags, 0, p.invTags, 0, MarshintinePlayerData.INV_SLOTS);
+        System.arraycopy(app.menu.backpackTags, 0, p.backpackTags, 0, MarshintinePlayerData.BACKPACK_SLOTS);
+        System.arraycopy(app.menu.backpackCounts, 0, p.backpackCounts, 0, MarshintinePlayerData.BACKPACK_SLOTS);
+        MarshintineStorage.cofferToPlayer(app.menu, p);   // v0.1.13
+        final MarshintinePlayerData.World w = new MarshintinePlayerData.World();
+        w.spawnX = app.spawnX; w.spawnY = app.spawnY; w.spawnZ = app.spawnZ; w.worldTime = (float) app.worldTicks;
+        w.mined = BetterStatsTracker.blocksMined; w.placed = BetterStatsTracker.blocksPlaced;
+        w.crystals = BetterStatsTracker.crystalsHarvested; w.sheep = BetterStatsTracker.sheepSheared;
+        w.slept = BetterStatsTracker.timesSlept; w.enchanted = BetterStatsTracker.itemsEnchanted;
+        w.walked = BetterStatsTracker.distanceWalked;
+        w.genVersion = app.chunkWorld.settings().genVersion;   // v0.1.14
+        for (Map.Entry<String, int[]> e : app.menu.chestIds.entrySet()) {
+            if (MarshintineStorage.personal(e.getKey())) continue;   // v0.1.13: the Veil Coffer store is saved with the player
+            int[] cnts = app.menu.chestCounts.get(e.getKey());
+            w.chestIds.put(e.getKey(), e.getValue() != null ? e.getValue().clone() : new int[27]);
+            w.chestCounts.put(e.getKey(), cnts != null ? cnts.clone() : new int[27]);
+        }
+        w.gameMode = app.worldGameMode;
+        for (MarshintineCurrach.Boat b : app.currachs.boats) w.boats.add(new double[]{b.x, b.y, b.z, b.yaw});
+        for (MarshintineGameApp.ItemDrop d : app.drops) if (d.blockId != 0 && w.drops.size() < MarshintinePlayerData.MAX_SAVED_DROPS) w.drops.add(new double[]{d.blockId, d.tag, d.x, d.y, d.z});   // v0.1.17: items on the ground
+        app.machines.save(w);   // v0.1.7 minecarts
+        w.dimension = app.veil.dimension; w.defeated = app.veil.defeated;   // v0.1.9
+        for (MarshintineMistyVeil.Portal pt : app.veil.portals) w.portals.add(new int[]{pt.dim, pt.x, pt.y, pt.z, pt.alongX ? 1 : 0});
+        for (Map.Entry<String, int[]> e : app.menu.chestTags.entrySet()) w.chestTags.put(e.getKey(), e.getValue().clone());
+        for (MarshintineGameApp.MobEntity m : app.mobs) if (m.tamed) w.wolves.add(new double[]{m.x, m.y, m.z, m.collar, m.sitting ? 1 : 0, m.hp < 0 ? MarshintineWildlife.WOLF_TAME_HP : m.hp});
+        w.signs.putAll(app.signs.texts);
+        w.fires.putAll(app.campfires.saveState());
+        w.pendingLoot.putAll(MarshintineLootEngine.PENDING_CHEST_LOOT);   // visual polish: unopened structure chests survive a save
+        for (Map.Entry<String, int[]> e : app.display.data.entrySet()) w.display.put(e.getKey(), e.getValue().clone());   // v0.1.13
+        app.mapData.save();   // discovered map pixels and pins (v0.1.5)
+        MarshintineScripting.saveState(dir.resolve("scripts_state.properties"));   // quest progress and game.store_* (v0.1.4)
+        final java.util.Map<Integer, String> palette = MarshintineIdPalette.current();   // v0.1.17
+        MarshintineSaveManager.submit(() -> {
+            try {
+                MarshintineIdPalette.write(dir.resolve(MarshintineIdPalette.FILE), palette);
+                MarshintinePlayerData.writePlayer(dir, p);
+                MarshintinePlayerData.writeWorld(dir, w);
+            } catch (Exception e) {
+                System.err.println("[SAVE] could not write player/world data: " + e.getMessage());
+            }
+        });
+    }
+
+    /** Loads player.dat and world.dat for the active world. Returns false when this world has no player yet. */
+    private boolean loadActiveRealm() {
+        java.nio.file.Path dir = MarshintineRealmStorage.getRealmFolder(app.activeRealmName, app.activeRealmSeed);
+        MarshintineScripting.loadState(dir.resolve("scripts_state.properties"));
+        MarshintineBooks.open(dir);                          // v0.1.5: books/book_<id>.dat
+        app.mapData.open(dir, app.activeRealmSeed);          // v0.1.5: maps/region_*.dat and pins
+        MarshintinePlayerData.World w = MarshintinePlayerData.readWorld(dir);
+        // v0.1.17: the realm's id palette: items whose ids moved since it was saved are renumbered below
+        java.util.Map<Integer, Integer> remap = MarshintineIdPalette.open(dir);
+        if (!remap.isEmpty()) System.out.println("[IDS] " + remap.size() + " item id(s) renumbered for this realm");
+        // v0.1.14: an existing realm keeps the terrain it was made with; a brand-new one gets the current generator
+        app.chunkWorld.settings().genVersion = w != null ? w.genVersion : MarshintineWorld114.GEN_VERSION;
+        MarshintineTerrainGen.active = app.chunkWorld.settings();
+        if (w != null) {
+            app.spawnX = w.spawnX; app.spawnY = w.spawnY; app.spawnZ = w.spawnZ; app.worldTicks = MarshintineDayCycle.ticksFromSaved(w.worldTime); app.worldTime = MarshintineDayCycle.sunPhase(app.worldTicks);
+            BetterStatsTracker.blocksMined = w.mined; BetterStatsTracker.blocksPlaced = w.placed;
+            BetterStatsTracker.crystalsHarvested = w.crystals; BetterStatsTracker.sheepSheared = w.sheep;
+            BetterStatsTracker.timesSlept = w.slept; BetterStatsTracker.itemsEnchanted = w.enchanted;
+            BetterStatsTracker.distanceWalked = w.walked;
+            app.menu.chestIds.putAll(w.chestIds); app.menu.chestCounts.putAll(w.chestCounts);
+            for (double[] b : w.boats) app.currachs.boats.add(new MarshintineCurrach.Boat(b[0], b[1], b[2], (float) b[3]));
+            app.machines.load(w);
+            app.veil.defeated = w.defeated; app.veil.portals.clear();
+            for (int[] pt : w.portals) app.veil.portals.add(new MarshintineMistyVeil.Portal(pt[0], pt[1], pt[2], pt[3], pt[4] != 0));
+            if (w.dimension == MarshintineMistyVeil.VEIL) app.veil.switchDimension(MarshintineMistyVeil.VEIL);
+            app.menu.chestTags.putAll(w.chestTags);
+            for (double[] v : w.wolves) { MarshintineGameApp.MobEntity m = new MarshintineGameApp.MobEntity(MarshintineWildlife.WOLF, v[0], v[1], v[2]); m.tamed = true; m.collar = (int) v[3]; m.sitting = v[4] != 0; m.hp = (float) v[5]; app.mobs.add(m); }
+            app.signs.texts.putAll(w.signs);
+            app.campfires.loadState(w.fires);
+            for (Map.Entry<String, String> e : w.pendingLoot.entrySet()) MarshintineLootEngine.PENDING_CHEST_LOOT.putIfAbsent(e.getKey(), e.getValue());
+            app.display.data.putAll(w.display);   // v0.1.13 frames, racks and armor stands
+            for (double[] d : w.drops) { MarshintineGameApp.ItemDrop it = new MarshintineGameApp.ItemDrop(MarshintineIdPalette.map(remap, (int) d[0]), d[2], d[3], d[4]); it.tag = (int) d[1]; it.vy = 0; app.drops.add(it); }   // v0.1.17
+            app.worldGameMode = w.gameMode;
+            if (!remap.isEmpty()) {   // v0.1.17
+                for (int[] ids : app.menu.chestIds.values()) MarshintineIdPalette.apply(remap, ids);
+                MarshintineIdPalette.applyDisplay(remap, app.display.data);
+                java.util.Map<String, float[]> fires = app.campfires.saveState(); MarshintineIdPalette.applyFires(remap, fires); app.campfires.loadState(fires);
+            }
+        } else {   // a brand-new realm: the mode chosen on the Create Realm screen
+            app.worldGameMode = MarshintineGameApp.newRealmCreative ? 1 : 0; MarshintineGameApp.newRealmCreative = false;
+        }
+        app.setGameMode(app.worldGameMode == 1);
+        MarshintinePlayerData.Player p = MarshintinePlayerData.readPlayer(dir);
+        if (p == null) return false;
+        app.px = p.x; app.py = p.y; app.pz = p.z;
+        if (Float.isFinite(p.yaw) && Float.isFinite(p.pitch)) { app.yaw = p.yaw % 360f; app.pitch = Math.max(-89f, Math.min(89f, p.pitch)); }
+        app.playerHealth = p.health > 0 ? p.health : ToolAttributeSystem.maxPlayerHealth;
+        app.hungerState.reset();
+        app.hungerState.hunger = Math.max(0, Math.min(20, p.hunger));
+        app.hungerState.saturation = Float.isNaN(p.saturation) ? Math.min(5f, app.hungerState.hunger) : Math.min(p.saturation, app.hungerState.hunger);
+        if (!Float.isNaN(p.exhaustion)) app.hungerState.exhaustion = p.exhaustion;
+        app.playerHunger = app.hungerState.hunger;
+        System.arraycopy(p.invIds, 0, app.menu.invIds, 0, MarshintinePlayerData.INV_SLOTS);
+        System.arraycopy(p.invCounts, 0, app.menu.invCounts, 0, MarshintinePlayerData.INV_SLOTS);
+        System.arraycopy(p.backpackIds, 0, app.menu.backpackIds, 0, MarshintinePlayerData.BACKPACK_SLOTS);
+        System.arraycopy(p.backpackCounts, 0, app.menu.backpackCounts, 0, MarshintinePlayerData.BACKPACK_SLOTS);
+        System.arraycopy(p.invTags, 0, app.menu.invTags, 0, MarshintinePlayerData.INV_SLOTS);
+        System.arraycopy(p.backpackTags, 0, app.menu.backpackTags, 0, MarshintinePlayerData.BACKPACK_SLOTS);
+        System.arraycopy(p.armor, 0, app.menu.armorIds, 0, 4);
+        MarshintineStorage.cofferFromPlayer(app.menu, p);   // v0.1.13
+        if (!remap.isEmpty()) {   // v0.1.17
+            MarshintineIdPalette.apply(remap, app.menu.invIds); MarshintineIdPalette.apply(remap, app.menu.backpackIds); MarshintineIdPalette.apply(remap, app.menu.armorIds);
+            for (java.util.Map.Entry<String, int[]> e : app.menu.chestIds.entrySet()) if (MarshintineStorage.personal(e.getKey())) MarshintineIdPalette.apply(remap, e.getValue());
+        }
+        app.setGameMode((p.gameMode >= 0 ? p.gameMode : app.worldGameMode) == 1);
+        app.veil.bonuses = p.bonuses;   // v0.1.9
+        if (w == null) { app.spawnX = app.px; app.spawnY = app.py; app.spawnZ = app.pz; }
+        return true;
+    }
+
+    /**
+     * Clears everything that belongs to the world being left: items, entities, drops, the fluid queue,
+     * pending chest loot and per-world subsystems. Called before any world loads and when quitting to the title.
+     */
+    public void resetSessionState() {
+        if (app.menu != null) app.menu.clearAllItems();
+        app.mobs.clear(); app.harpoons.clear(); app.flying = false; app.creative = false;
+        app.currachs.boats.clear(); app.riding = null; app.signs.texts.clear(); app.campfires.clear();
+        app.machines.reset(app.activeRealmSeed);   // v0.1.7 carts, rockets, cages
+        app.veil.reset(); app.chunkWorld.dimension = 0; MarshintineRegionStorage.dimension = null;   // v0.1.9
+        app.mapData.open(null, 0L); MarshintineBooks.open(null); app.thrownEggs.clear(); MarshintinePassiveMobs.pendingDrops.clear();
+        app.drops.clear();
+        MarshintineFluidEngine.reset();
+        MarshintineFallingBlocks.clear();
+        MarshintineLootEngine.resetDefaults();
+        MarshintineScripting.loadState(null);   // forget the previous world's quest progress
+        MarshintineSubsystemOrchestrator.resetAll();
+        app.playerHealth = ToolAttributeSystem.maxPlayerHealth;
+        app.playerHunger = 20; app.hungerState.reset();
+        app.worldTicks = 0.0; app.worldTime = MarshintineDayCycle.sunPhase(0.0);
+        app.sleepingTimer = 0f;
+        app.display.clear();   // v0.1.13 frames, racks and armor stands
+        app.vx = app.vy = app.vz = 0;
+    }
+
+    /** Queues all realm saves for the active game and waits for the writer thread to finish (window shutdown). */
+    public void saveOnExit() {
+        if (app.menu != null && app.menu.screen != BetaMenuSystem.Screen.TITLE) {
+            MarshintineRealmStorage.saveRealmState(app.activeRealmName, app.activeRealmSeed, app.px, app.py, app.pz, app.yaw, app.pitch, app.playerHealth, app.playerHunger, 0);
+            MarshintineRegionStorage.saveFullRealm(app.activeRealmName, app.activeRealmSeed, app.chunkWorld, app.px, app.py, app.pz, app.yaw, app.pitch, app.playerHealth, app.playerHunger, app.menu.invIds, app.menu.invCounts);
+            saveActiveRealm();
+        }
+        MarshintineSaveManager.shutdown();
+    }
+
+    /** Saves realm files when returning to the title screen, then clears the session so nothing carries over. */
+    public void saveForQuitToTitle() {
+        MarshintineRealmStorage.saveRealmState(app.activeRealmName, app.activeRealmSeed, app.px, app.py, app.pz, app.yaw, app.pitch, app.playerHealth, app.playerHunger, 0);
+        MarshintineRegionStorage.saveFullRealm(app.activeRealmName, app.activeRealmSeed, app.chunkWorld, app.px, app.py, app.pz, app.yaw, app.pitch, app.playerHealth, app.playerHunger, app.menu.invIds, app.menu.invCounts);
+        saveActiveRealm();
+        MarshintineSaveManager.flush();
+        resetSessionState();
+    }
+
+    /** The project for a seed (v0.1.8 co-op guests open the host's seed). */
+    public RbiContentLoader.LoadedProject projectFor(long seed) { return projectForSeed(app.baseProject, seed); }
+
+    private static RbiContentLoader.LoadedProject projectForSeed(RbiContentLoader.LoadedProject base, long seed) {
+        return new RbiContentLoader.LoadedProject(base.blocksCount(), base.itemsCount(), base.biomesCount(), base.recipesCount(),
+                base.achievementsCount(), base.featuresCount(), base.scriptsCount(), base.activeStructures(), base.seaLevel(),
+                base.overhangStrength(), base.cavernCarverEnabled(), seed);
+    }
+
+    /** Switches to a realm selected in the menu (flushes prior saves, loads realm save, then starts the loading screen). */
+    public void launchRealm(BetaMenuSystem.RealmEntry realm, long window) {
+        if (MarshintineRegionStorage.isLegacyRealm(realm.name, realm.numericSeed)) {
+            // Older worlds are intentionally locked out: refuse to open (and never convert or overwrite) them
+            realm.legacy = true;
+            app.menu.realmNotice = "\"" + realm.name.toUpperCase() + "\" WAS MADE BEFORE " + MarshintineVersion.UPPER + " AND CANNOT BE OPENED";
+            app.menu.screen = BetaMenuSystem.Screen.SELECT_REALM;
+            return;
+        }
+        app.menu.realmNotice = null;
+        MarshintineRegionStorage.ensureLevelFile(realm.name, realm.numericSeed);
+        app.activeRealmName = realm.name; app.activeRealmSeed = realm.numericSeed;
+        RbiContentLoader.LoadedProject lp = projectForSeed(app.baseProject, realm.numericSeed);
+        MarshintineSaveManager.flush();
+        initRealm(lp);
+        MarshintineRegionStorage.loadRegionsIntoWorld(app.activeRealmName, app.activeRealmSeed, app.chunkWorld);
+        settleLoadedWater();
+        saveActiveRealm();
+        MarshintineLoadingScreen.startForSpawn(Math.floorDiv((int) Math.floor(app.px), 16), Math.floorDiv((int) Math.floor(app.pz), 16), 1);
+        app.menu.returnAllGridItems(); app.menu.screen = BetaMenuSystem.Screen.IN_GAME;
+        app.cursorLocked = true; app.firstMouse = true;
+        glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
+    }
+
+    /** Flowing water was saved as air: forget queued updates, then wake water next to openings in saved chunks. */
+    private void settleLoadedWater() {
+        MarshintineFluidEngine.reset();
+        for (InfiniteChunkWorld.Chunk ch : app.chunkWorld.chunks.values()) {
+            if (ch.modified) MarshintineFluidEngine.settleLoadedChunk(app.chunkWorld, ch);
+        }
+    }
+
+    /** Joins a multiplayer host and loads the matching local realm save. */
+    public void joinMultiplayer(String ip, String realmName, long seed, long window) {
+        if (MarshintineRegionStorage.isLegacyRealm(realmName, seed)) {
+            app.menu.realmNotice = "THE LOCAL COPY OF \"" + realmName.toUpperCase() + "\" IS A LEGACY WORLD AND CANNOT BE OPENED";
+            return;
+        }
+        if (app.net.joinHost(ip)) {
+            app.activeRealmName = realmName; app.activeRealmSeed = seed;
+            RbiContentLoader.LoadedProject lp = projectForSeed(app.baseProject, seed);
+            MarshintineSaveManager.flush();
+            initRealm(lp);
+            MarshintineRegionStorage.loadRegionsIntoWorld(app.activeRealmName, app.activeRealmSeed, app.chunkWorld);
+            settleLoadedWater();
+            saveActiveRealm();
+            MarshintineLoadingScreen.startForSpawn(Math.floorDiv((int) Math.floor(app.px), 16), Math.floorDiv((int) Math.floor(app.pz), 16), 1);
+            app.menu.returnAllGridItems(); app.menu.screen = BetaMenuSystem.Screen.IN_GAME;
+            app.cursorLocked = true; app.firstMouse = true;
+            glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
+        }
+    }
+}

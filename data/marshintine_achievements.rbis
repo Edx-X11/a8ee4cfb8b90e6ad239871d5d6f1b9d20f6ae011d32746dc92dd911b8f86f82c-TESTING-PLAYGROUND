@@ -1,0 +1,31 @@
+// data/marshintine_achievements.rbis - Marshintine achievement tree (Alpha v0.1.4)
+game.achievement("marshintine:taking_inventory", {
+    title: "Taking Inventory",
+    description: "Press E to open your backpack.",
+    icon: "items/rose_clover.png",
+    grid_pos: [0, 0],
+})
+
+game.achievement("marshintine:getting_wood", {
+    title: "Getting Wood",
+    description: "Harvest highland timber from a valley tree.",
+    icon: "blocks/timber_log.png",
+    parent: "marshintine:taking_inventory",
+    grid_pos: [2, 0],
+})
+
+game.achievement("marshintine:rose_kiln", {
+    title: "Hot Topic",
+    description: "Build a Glassmaker Rose Kiln from highland slate.",
+    icon: "blocks/rose_kiln.png",
+    parent: "marshintine:getting_wood",
+    grid_pos: [4, -1],
+})
+
+game.achievement("marshintine:shrine_awakener", {
+    title: "Shrine Awakener",
+    description: "Restore a Ruined Rose Shrine in the Old Valley.",
+    icon: "blocks/rose_crystal.png",
+    parent: "marshintine:rose_kiln",
+    grid_pos: [6, 0],
+})

@@ -1,0 +1,28 @@
+// scripts/marshintine_irc.rbis - chat mesh hooks (Alpha v0.1.8)
+//
+// The game sends :irc_message { from, channel, text } for every chat line you receive and :irc_join { from } when
+// someone joins the mesh. game.irc.send(channel, text) posts a line (marked [script]) when chat is switched on.
+// Channels: #global, #friends-only (encrypted per friend) and #seeds-and-builds. Sends obey the mesh limit of
+// 3 lines a second, so a script can never flood it.
+
+script HighlandChat {
+    var greeted = 0
+
+    on init {
+        self.register_event(:irc_message)
+        self.register_event(:irc_join)
+    }
+
+    on event(:irc_join, info) {
+        greeted += 1
+    }
+
+    on event(:irc_message, info) {
+        if info.text == "!seed" {
+            game.log("a chat peer asked for the seed")
+        }
+        if info.text == "!help" && info.channel == "#seeds-and-builds" {
+            game.irc.send(info.channel, "Share a seed with /seed and your friend card with /card; click a chip to copy or add it.")
+        }
+    }
+}

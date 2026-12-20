@@ -1,0 +1,24 @@
+# build output
+build/
+out/
+.gradle/
+MarshLauncher/build/
+MarshLauncher/.gradle/
+*.class
+# player data and local settings (never commit someone's worlds or options)
+realms/
+save/
+server/
+screenshots/
+backups/
+options.properties
+portable.txt
+# copies of the LWJGL jars that tests/run-all.sh puts in libs/
+libs/lwjgl*.jar
+# editors and OS clutter
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db
+desktop.ini

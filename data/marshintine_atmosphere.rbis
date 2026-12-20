@@ -1,0 +1,17 @@
+// data/marshintine_atmosphere.rbis - RBI Atmos day/night cycle and seasonal weather (Alpha v0.1.4)
+// Colours are "#RRGGBB" strings.
+game.atmosphere("marshintine:valley_sky", {
+    day_length_seconds: 1200,      // classic 20-minute full day/night cycle
+    sky_zenith_day: "#60A5FA",
+    sky_horizon_day: "#F9A8D4",
+    sky_zenith_night: "#0F0A14",
+    fog_color_day: "#E2D4EB",
+    fog_color_night: "#18131D",
+
+    seasons: {
+        spring: { rain_chance: 0.30, snow_elevation: 115, foliage_tint: "#F9A8D4" },
+        summer: { rain_chance: 0.15, snow_elevation: 130, foliage_tint: "#4ADE80" },
+        autumn: { rain_chance: 0.40, snow_elevation: 105, foliage_tint: "#FB923C" },
+        winter: { rain_chance: 0.55, snow_elevation: 58,  foliage_tint: "#E0F2FE" },
+    },
+})

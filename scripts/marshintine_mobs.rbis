@@ -1,0 +1,208 @@
+// scripts/marshintine_mobs.rbis - passive fauna and their behaviour rules (Alpha v0.1.5)
+//
+// game.mob(id, { max_hp, speed, ... }) sets each mob's base values; game.mob_set(mob, "speed", f) changes the speed
+// factor while the game runs, so rules can make herds drowsy at night or hurry them out of the rain.
+// Drops are in data/RBI_loot_tables/mobs.rbis.
+
+game.mob("marshintine:baa", {
+    name: "Highland Baa", max_hp: 8, speed: 1.0,
+    goals: [:float_water, :panic_flee, :tempt_follow, :eat_grass, :random_stroll],
+    tempted_by: ["marshintine:heather_fern", "marshintine:highland_apple"],
+    loot_table: "marshintine:mobs/baa",
+})
+
+game.mob("marshintine:coo", {
+    name: "Highland Coo", max_hp: 10, speed: 1.0,
+    goals: [:float_water, :panic_flee, :tempt_follow, :graze, :random_stroll],
+    tempted_by: ["marshintine:heather_fern", "marshintine:highland_apple"],
+    loot_table: "marshintine:mobs/coo",
+})
+
+game.mob("marshintine:wisp", {
+    name: "Rose Wisp", max_hp: 6, speed: 1.0,
+    goals: [:hover, :drift_to_light, :fade_at_dawn],
+    loot_table: "marshintine:mobs/wisp",
+})
+
+game.mob("marshintine:ultra_elder_coo", {
+    name: "Ultra Elder Coo", max_hp: 60, speed: 0.7,
+    goals: [:float_water, :retaliate, :graze, :random_stroll],
+    note: "Rare (1 coo spawn in 40) in meadows, valleys, crags and old growth; calm until struck, then charges for 12 s",
+    loot_table: "marshintine:mobs/ultra_elder_coo",
+})
+
+game.mob("marshintine:chicken", {
+    name: "Chicken", max_hp: 4, speed: 1.0,
+    goals: [:float_water, :panic_flee, :tempt_follow, :flap_slow_fall, :lay_egg, :random_stroll],
+    tempted_by: ["marshintine:wheat", "marshintine:heather_fern"],
+    loot_table: "marshintine:mobs/chicken",
+})
+
+game.mob("marshintine:duck", {
+    name: "Highland Duck", max_hp: 4, speed: 1.0,
+    goals: [:swim_surface, :panic_flee, :tempt_follow, :flap_slow_fall, :lay_egg, :random_stroll],
+    tempted_by: ["marshintine:wheat", "marshintine:heather_fern"],
+    note: "Spawns on ponds, rivers and Sleepy Valley shores; sits on the water at Y 64",
+    loot_table: "marshintine:mobs/duck",
+})
+
+// Wildlife (v0.1.5)
+game.mob("marshintine:wolf", {
+    name: "Highland Wolf", max_hp: 8, speed: 1.1,
+    goals: [:float_water, :pack_follow, :pack_revenge, :sit, :follow_owner, :owner_hurt_target, :random_stroll],
+    tamed_by: "marshintine:bone", tame_chance: 0.33, tame_hp: 20, collar_dyes: ["marshintine:berry_dye", "marshintine:heather_dye", "marshintine:sulfur_dye"],
+    heals_with: ["marshintine:raw_beef", "marshintine:raw_mutton", "marshintine:raw_poultry", "marshintine:raw_venison", "marshintine:roast_venison"],
+    note: "Packs of 3-5 in Old Growth and Snowy Woodland; neutral until struck, then the pack turns on you (red eyes). Followers teleport when over 12 blocks away",
+})
+
+game.mob("marshintine:red_deer", {
+    name: "Red Deer", max_hp: 10, speed: 1.2,
+    goals: [:float_water, :flee_player, :panic_flee, :random_stroll],
+    note: "Herds of 2-4 in Old Growth and Windswept Crags; the first of each herd is an antlered stag",
+    loot_table: "marshintine:mobs/red_deer",
+})
+
+game.mob("marshintine:puffin", {
+    name: "Puffin", max_hp: 4, speed: 1.0,
+    goals: [:swim_surface, :panic_flee, :flap_slow_fall, :random_stroll],
+    note: "Snowy Shore and survival islands",
+    loot_table: "marshintine:mobs/puffin",
+})
+
+game.mob("marshintine:seal", {
+    name: "Grey Seal", max_hp: 10, speed: 1.0,
+    goals: [:swim_surface, :panic_flee, :random_stroll],
+    note: "Snowy Shore and survival islands; slow on land, quick in the sea",
+})
+
+game.mob("marshintine:jellyfish", {
+    name: "Glow Jellyfish", max_hp: 3, speed: 1.0,
+    goals: [:drift],
+    note: "Deep tropical and coral seas between Y 20 and -75; glows in the dark",
+    loot_table: "marshintine:mobs/jellyfish",
+})
+
+
+// Hostile creatures (v0.1.6). None spawn on Fungal Isles; Peaceful difficulty and Creative mode stop spawning.
+game.mob("marshintine:paleskeer", {
+    name: "PaleSkeer", max_hp: 40, speed: 1.0, hostile: true,
+    goals: [:teleport, :gaze_trigger, :melee_attack, :avoid_water],
+    note: "Tall mist-pale stalker with violet eyes; calm until you look at its head, then screeches and blinks around obstacles. Water and rain hurt it.",
+    loot_table: "marshintine:mobs/paleskeer",
+})
+
+game.mob("marshintine:drovi", {
+    name: "Drovi", max_hp: 20, speed: 0.9, hostile: true,
+    goals: [:melee_attack, :burn_in_sun, :random_stroll],
+    note: "Peat-stained walker of dark caves and the night surface (light 7 or less); burns in sunlight.",
+    loot_table: "marshintine:mobs/drovi",
+})
+
+game.mob("marshintine:dreek", {
+    name: "Dreek", max_hp: 20, speed: 1.0, hostile: true,
+    goals: [:swim_hunt, :melee_attack],
+    note: "Kelp-draped sea-dweller of deep oceans and sunken ruins; one in seven carries a Sea Harpoon.",
+    loot_table: "marshintine:mobs/dreek",
+})
+
+game.mob("marshintine:skeleton_swordsman", {
+    name: "Skeleton Swordsman", max_hp: 20, speed: 1.05, hostile: true,
+    goals: [:melee_attack, :lunge, :burn_in_sun],
+    note: "Clattering skeleton with a notched broadsword; lunges from a few blocks out; burns in sunlight.",
+    loot_table: "marshintine:mobs/skeleton_swordsman",
+})
+
+game.mob("marshintine:bog_slime", {
+    name: "Bog Slime", max_hp: 16, speed: 1.0, hostile: true,
+    goals: [:hop_attack, :split_on_death],
+    note: "Translucent moss-and-amber cube of Peat Bogs and caverns below Y 20; splits into 2..4 smaller slimes (16 / 4 / 1 health).",
+    loot_table: "marshintine:mobs/bog_slime",
+})
+
+game.mob("marshintine:crag_spider", {
+    name: "Crag Spider", max_hp: 16, speed: 1.1, hostile: true,
+    goals: [:climb_walls, :melee_attack, :neutral_in_daylight],
+    note: "Slate-and-moss spider that climbs cliffs; calm in bright daylight unless struck.",
+    loot_table: "marshintine:mobs/crag_spider",
+})
+
+game.mob("marshintine:draggs", {
+    name: "Draggs", max_hp: 20, speed: 1.0, hostile: true,
+    goals: [:keep_distance, :shoot_venom_arrows],
+    note: "Moss-and-heather draped skeletal archer of Peat Bogs and Old Growth hollows; Venom Arrows poison (green hearts, down to half a heart).",
+    loot_table: "marshintine:mobs/draggs",
+})
+
+game.mob("marshintine:lost_miner", {
+    name: "Lost Miner", max_hp: 20, speed: 1.0, hostile: true,
+    goals: [:melee_attack, :guard_ore],
+    note: "Half-cursed miner with a belt lantern, Y 0..45; turns on you when you mine ore near it.",
+    loot_table: "marshintine:mobs/lost_miner",
+})
+
+game.mob("marshintine:pale_miner", {
+    name: "Pale Miner", max_hp: 24, speed: 1.0, hostile: true,
+    goals: [:hunt_by_sound, :melee_attack],
+    note: "Chalk-pale deep miner, Y -45..-1; blind, hunts by footsteps and mining. Sneak to slip past.",
+    loot_table: "marshintine:mobs/pale_miner",
+})
+
+game.mob("marshintine:gaunt_miner", {
+    name: "Gaunt Miner", max_hp: 40, speed: 0.8, hostile: true,
+    goals: [:heavy_melee, :knockback_resistant],
+    note: "Stone-and-crystal husk of the deepest caverns, Y -100..-46; slow, heavy blows.",
+    loot_table: "marshintine:mobs/gaunt_miner",
+})
+
+// Planned fauna and villagers (designed, not in the game yet)
+game.mob("marshintine:rose_fox", {
+    planned: true, max_hp: 10, speed: 2.8,
+    goals: [:float_water, :panic_flee, :tempt_follow, :random_stroll],
+})
+game.mob("marshintine:wool_baa", { planned: true, note: "older name of marshintine:baa" })
+game.mob("marshintine:glassmaker_villager", {
+    planned: true, profession: "Glassmaker", trade_tier: 1,
+    schedule: [
+        { at: "06:00", go: "marshintine:village_square" },
+        { at: "08:00", work_at: "marshintine:rose_kiln" },
+        { at: "17:00", go: "marshintine:village_square" },
+        { at: "20:00", sleep_in: "marshintine:glassmaker_bed" },
+    ],
+})
+game.poi("marshintine:village_square", { planned: true, kind: :gathering })
+game.poi("marshintine:village_fountain", { planned: true, kind: :gathering })
+
+// ---- Behaviour rules ----
+
+// Herds slow to a drowsy amble after dark and wake at dawn
+rule "herds_sleep" when time_of_day == "night" {
+    game.mob_set("baa", "speed", 0.55)
+    game.mob_set("coo", "speed", 0.5)
+}
+rule "herds_wake" when time_of_day == "dawn" or time_of_day == "day" {
+    game.mob_set("baa", "speed", 1.0)
+    game.mob_set("coo", "speed", 1.0)
+}
+
+// Coos hurry along in the rain; wisps grow restless in snow
+rule "rain_hurry" when weather == "rain" {
+    game.mob_set("coo", "speed", 1.3)
+}
+rule "snow_wisps" when weather == "snow" {
+    game.mob_set("wisp", "speed", 1.4)
+}
+rule "fair_weather" when weather == "clear" {
+    game.mob_set("wisp", "speed", 1.0)
+}
+
+script MobEvents {
+    on init {
+        self.register_event(:mob_killed)
+    }
+
+    on event(:mob_killed, info) {
+        if info.mob == "wisp" {
+            game.sound("chime")
+        }
+    }
+}

@@ -1,0 +1,24 @@
+// scripts/marshintine_particles.rbis - particle effects from scripts (Alpha v0.1.17)
+//
+//   game.particles.spawn(type, x, y, z, vx, vy, vz, color, scale, lifetime)   -> true when spawned
+// Only type, x, y and z are needed. color is 0xRRGGBB (-1 or left out: the type's own), scale multiplies the size
+// (0: normal) and lifetime is in seconds (0: the type's own). The Particles setting thins every spawn the same way.
+// Types: :rune :wisp :sparkle :ember :smoke :spark :debris :splash :bubble :rain :snow :generic
+// (also :veil_wisp, :rune_glyph, :crystal_sparkle, :torch_spark, :snowflake).
+
+script HighlandSparkles {
+    on init {
+        self.register_event(:block_broken)
+    }
+
+    // Breaking a crystal cluster lets out a little shower of rose sparkles.
+    on event(:block_broken, info) {
+        if info.key == "corundum_cluster" {
+            var i = 0
+            while i < 8 {
+                game.particles.spawn(:sparkle, info.x + 0.5, info.y + 0.5, info.z + 0.5, (i % 3) * 0.4 - 0.4, 0.8 + (i % 2) * 0.4, (i % 4) * 0.3 - 0.45, 0xF472B6, 1.2, 1.1)
+                i += 1
+            }
+        }
+    }
+}

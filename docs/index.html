@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Marshintine - download and setup</title>
+<style>
+  :root { --bg:#141019; --card:#1e1826; --line:#352b40; --text:#f2ecf4; --muted:#b4a8bc; --pink:#f472b6; --heather:#8e5c8a; --moss:#6fa84e; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:radial-gradient(ellipse at top, #2a1f33 0%, var(--bg) 60%); color:var(--text); font:16px/1.55 system-ui, -apple-system, "Segoe UI", Ubuntu, sans-serif; }
+  header { padding:56px 20px 28px; text-align:center; }
+  h1 { margin:0; font-size:clamp(34px, 6vw, 58px); letter-spacing:.14em; color:var(--pink); font-weight:800; }
+  .tag { color:var(--muted); margin-top:6px; letter-spacing:.06em; }
+  main { max-width:980px; margin:0 auto; padding:0 20px 60px; }
+  .hero { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:26px; text-align:center; }
+  .big { display:inline-block; margin:14px 0 6px; padding:16px 34px; border-radius:999px; background:var(--pink); color:#1a0f19; font-weight:800; font-size:19px; text-decoration:none; }
+  .big:hover { filter:brightness(1.08); }
+  .small { color:var(--muted); font-size:14px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:14px; margin-top:22px; }
+  .os { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:18px; }
+  .os h3 { margin:0 0 4px; font-size:17px; }
+  .os .sub { color:var(--muted); font-size:13px; margin-bottom:10px; }
+  .os a.dl { display:block; margin:6px 0; padding:8px 12px; border-radius:10px; background:#2a2233; border:1px solid var(--line); color:var(--text); text-decoration:none; font-size:14px; word-break:break-all; }
+  .os a.dl:hover { border-color:var(--pink); }
+  .os a.guide { color:var(--pink); font-size:14px; }
+  h2 { margin:40px 0 10px; color:var(--pink); font-size:22px; }
+  ol li { margin:6px 0; }
+  code { background:#2a2233; padding:2px 6px; border-radius:6px; font-size:14px; }
+  footer { text-align:center; color:var(--muted); font-size:13px; padding:30px; border-top:1px solid var(--line); }
+  a { color:var(--pink); }
+</style>
+</head>
+<body>
+<header>
+  <h1>MARSHINTINE</h1>
+  <div class="tag">A SCOTTISH HIGHLANDS VOXEL SANDBOX &middot; ALPHA</div>
+</header>
+<main>
+  <section class="hero">
+    <div id="detected">Finding the newest build&hellip;</div>
+    <a class="big" id="primary" href="#">Download</a>
+    <div class="small" id="version"></div>
+  </section>
+
+  <div class="grid" id="oses">
+    <div class="os" data-os="windows"><h3>Windows</h3><div class="sub">10 and 11, 64-bit</div><div class="files"></div><a class="guide" href="https://github.com/Edx-X11/a8ee4cfb8b90e6ad239871d5d6f1b9d20f6ae011d32746dc92dd911b8f86f82c-TESTING-PLAYGROUND/blob/main/docs/install-windows.md">Setup guide</a></div>
+    <div class="os" data-os="mac-arm"><h3>macOS &middot; Apple silicon</h3><div class="sub">M1, M2, M3, M4 and later</div><div class="files"></div><a class="guide" href="https://github.com/Edx-X11/a8ee4cfb8b90e6ad239871d5d6f1b9d20f6ae011d32746dc92dd911b8f86f82c-TESTING-PLAYGROUND/blob/main/docs/install-macos.md">Setup guide</a></div>
+    <div class="os" data-os="mac-intel"><h3>macOS &middot; Intel</h3><div class="sub">macOS 11 or newer</div><div class="files"></div><a class="guide" href="https://github.com/Edx-X11/a8ee4cfb8b90e6ad239871d5d6f1b9d20f6ae011d32746dc92dd911b8f86f82c-TESTING-PLAYGROUND/blob/main/docs/install-macos.md">Setup guide</a></div>
+    <div class="os" data-os="linux"><h3>Linux</h3><div class="sub">deb, rpm, AppImage, tar.gz &middot; x64 and arm64</div><div class="files"></div><a class="guide" href="https://github.com/Edx-X11/a8ee4cfb8b90e6ad239871d5d6f1b9d20f6ae011d32746dc92dd911b8f86f82c-TESTING-PLAYGROUND/blob/main/docs/install-linux.md">Setup guide</a></div>
+    <div class="os" data-os="freebsd"><h3>FreeBSD</h3><div class="sub">14, amd64 &middot; pkg or tar.gz</div><div class="files"></div><a class="guide" href="https://github.com/Edx-X11/a8ee4cfb8b90e6ad239871d5d6f1b9d20f6ae011d32746dc92dd911b8f86f82c-TESTING-PLAYGROUND/blob/main/docs/install-freebsd.md">Setup guide</a></div>
+  </div>
+
+  <h2>Getting started</h2>
+  <ol>
+    <li>Download the file for your system above and install it (each guide has the details and how to get past the
+        "unsigned app" warning on Windows and macOS).</li>
+    <li>Open <b>Marshintine</b>. MarshLauncher appears: make or pick a profile.</li>
+    <li>Press <b>PLAY</b>, then <b>Singleplayer &gt; Create realm</b>.</li>
+    <li>Your worlds live outside the install folder, so updates never touch them.</li>
+  </ol>
+
+  <h2>What's new</h2>
+  <p>Every release's notes are on the <a id="rel" href="#">Releases page</a>, and MarshLauncher shows them under
+     <b>Patch notes</b> and <b>Releases</b>.</p>
+
+  <h2>Licence</h2>
+  <p>Marshintine is proprietary software in Alpha. By installing it you accept the
+     <a href="https://github.com/Edx-X11/a8ee4cfb8b90e6ad239871d5d6f1b9d20f6ae011d32746dc92dd911b8f86f82c-TESTING-PLAYGROUND/blob/main/EULA.md">End User Licence Agreement</a>. Mods, videos and streams are welcome.</p>
+</main>
+<footer>&copy; 2026 RBIndustries &middot; Marshintine is not affiliated with any other game.</footer>
+<script>
+const REPO = "Edx-X11/a8ee4cfb8b90e6ad239871d5d6f1b9d20f6ae011d32746dc92dd911b8f86f82c-TESTING-PLAYGROUND";
+const RELEASES = "https://github.com/" + REPO + "/releases";
+document.getElementById("rel").href = RELEASES;
+function kind(name) {
+  const n = name.toLowerCase();
+  if (n.endsWith(".msi") || n.endsWith(".exe") || n.includes("windows")) return "windows";
+  if (n.endsWith(".dmg") && (n.includes("arm64") || n.includes("aarch64"))) return "mac-arm";
+  if (n.endsWith(".dmg") || n.includes("macos")) return "mac-intel";
+  if (n.endsWith(".pkg") || n.includes("freebsd")) return "freebsd";
+  if (n.endsWith(".deb") || n.endsWith(".rpm") || n.endsWith(".appimage") || n.includes("linux")) return "linux";
+  return null;
+}
+function detect() {
+  const ua = navigator.userAgent.toLowerCase(), pf = (navigator.userAgentData && navigator.userAgentData.platform || navigator.platform || "").toLowerCase();
+  if (ua.includes("windows")) return "windows";
+  if (ua.includes("mac")) return "mac-arm";   // browsers hide the chip; Apple silicon is the safe modern default
+  if (ua.includes("freebsd")) return "freebsd";
+  if (ua.includes("linux") || pf.includes("linux")) return "linux";
+  return null;
+}
+const names = { "windows": "Windows", "mac-arm": "macOS (Apple silicon)", "mac-intel": "macOS (Intel)", "linux": "Linux", "freebsd": "FreeBSD" };
+fetch("https://api.github.com/repos/" + REPO + "/releases?per_page=10").then(r => r.json()).then(list => {
+  const rel = (list || []).find(r => !r.draft && !r.prerelease) || (list || [])[0];
+  if (!rel) throw new Error("no releases yet");
+  document.getElementById("version").textContent = rel.name + " · " + (rel.published_at || "").slice(0, 10) + (rel.prerelease ? " · pre-release" : "");
+  const byOs = {};
+  for (const a of rel.assets || []) { const k = kind(a.name); if (!k) continue; (byOs[k] = byOs[k] || []).push(a); }
+  for (const box of document.querySelectorAll(".os")) {
+    const files = box.querySelector(".files");
+    for (const a of byOs[box.dataset.os] || []) {
+      const l = document.createElement("a"); l.className = "dl"; l.href = a.browser_download_url;
+      l.textContent = a.name + "  (" + (a.size / 1048576).toFixed(0) + " MB)"; files.appendChild(l);
+    }
+    if (!(byOs[box.dataset.os] || []).length) files.innerHTML = '<div class="sub">Not in this release yet: see <a href="' + rel.html_url + '">all files</a>.</div>';
+  }
+  const me = detect(), pick = me && byOs[me] && (byOs[me].find(a => /\.(msi|dmg|pkg|deb)$/i.test(a.name)) || byOs[me][0]);
+  const p = document.getElementById("primary");
+  if (pick) { p.href = pick.browser_download_url; p.textContent = "Download for " + names[me]; document.getElementById("detected").textContent = "Looks like you're on " + names[me] + "."; }
+  else { p.href = rel.html_url; p.textContent = "See all downloads"; document.getElementById("detected").textContent = "Choose your system below."; }
+}).catch(() => {
+  document.getElementById("detected").textContent = "Couldn't reach GitHub just now.";
+  const p = document.getElementById("primary"); p.href = RELEASES; p.textContent = "Open the Releases page";
+});
+</script>
+</body>
+</html>

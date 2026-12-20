@@ -1,0 +1,90 @@
+// scripts/marshintine_quests.rbis - Old Valley story and Highland quests (Alpha v0.1.5)
+//
+// game.quest(id, { title, description, goal, reward }) declares a quest; game.quest_progress(id, n) in any script
+// moves it on, and it completes (with its reward) when the count reaches the goal. Progress is saved with the world.
+// Reactive `rule` blocks watch the world-state globals: biome, time_of_day, weather, player_y, day and (v0.1.5) hunger.
+
+game.quest("marshintine:roofer", {   // v0.1.13
+    title: "A Roof Over Your Head", description: "Lay 24 pitched roof tiles.", goal: 24,
+    reward: { item: "marshintine:wrought_iron_chandelier", count: 1 },
+})
+game.quest("marshintine:castellan", {   // v0.1.13
+    title: "Castellan", description: "Crown a wall with 16 Stone Battlements.", goal: 16,
+    reward: { item: "marshintine:armor_stand", count: 1 },
+})
+game.quest("marshintine:geode_prospector", {   // v0.1.14
+    title: "Geode Prospector", description: "Gather 12 crystal clusters from a geode, below Y 25.", goal: 12,
+    reward: { item: "marshintine:rose_crystal_cluster", count: 4 },
+})
+game.quest("marshintine:dwarven_mason", {   // v0.1.14
+    title: "Dwarven Mason", description: "Build with 32 Dark Slate Bricks.", goal: 32,
+    reward: { item: "marshintine:dwarven_mattock", count: 1 },
+})
+game.quest("marshintine:woodcutter", {
+    title: "Highland Woodcutter", description: "Chop 16 Timber Logs.", goal: 16,
+    reward: { item: "marshintine:stone_axe", count: 1 },
+})
+game.quest("marshintine:kiln_builder", {
+    title: "Hot Topic", description: "Build a Rose Kiln.", goal: 1,
+    reward: { item: "marshintine:charcoal", count: 8 },
+})
+game.quest("marshintine:berry_picker", {
+    title: "Berry Picker", description: "Harvest 8 Highland Berry Bushes.", goal: 8,
+    reward: { item: "marshintine:berry_pie", count: 2 },
+})
+game.quest("marshintine:first_harvest", {
+    title: "First Harvest", description: "Grow a barley crop until it is ripe.", goal: 1,
+    reward: { item: "marshintine:bread", count: 3 },
+})
+game.quest("marshintine:deep_crystals", {
+    title: "Below the Valley", description: "Mine 6 Rose Crystal below Y 0.", goal: 6,
+    reward: { item: "marshintine:crystal_lamp", count: 2 },
+})
+game.quest("marshintine:hearty_highlander", {
+    title: "Hearty Highlander", description: "Eat 10 cooked Highland meals (roasts, cooked trout, porridge, barley bread).", goal: 10,
+    reward: { item: "marshintine:highland_porridge", count: 4 },
+})
+game.quest("marshintine:highland_wanderer", {
+    title: "Highland Wanderer", description: "Discover 6 different biomes.", goal: 6,
+    reward: { item: "marshintine:wayfinder_compass", count: 1 },
+})
+game.quest("marshintine:shrine_awakener", {
+    title: "Shrine Awakener", description: "Light 4 Rose Shrines: set Rose Crystal on slate or mossy pillars.", goal: 4,
+    reward: { item: "marshintine:rose_gold_charm", count: 1 },
+})
+game.quest("marshintine:aurora_watcher", {
+    title: "Aurora Watcher", description: "Spend a clear night on the Snowy Tundra.", goal: 1,
+    reward: { item: "marshintine:glow_dust", count: 4 },
+})
+game.quest("marshintine:sky_pilgrim", {
+    title: "Sky Pilgrim", description: "Stand on a sky island above the clouds.", goal: 1,
+    reward: { item: "marshintine:bottled_cloud", count: 2 },
+})
+game.quest("marshintine:herd_keeper", {
+    title: "Herd Keeper", description: "Visit the Baa and Coo herds of the Sleepy Valley at dawn.", goal: 1,
+    reward: { item: "marshintine:highland_shears", count: 1 },
+})
+
+// ---- Reactive quests ----
+
+rule "aurora_night" when biome == "marshintine:snowy_tundra" and time_of_day == "night" and weather == "clear" {
+    game.quest_progress("marshintine:aurora_watcher", 1)
+}
+
+rule "above_the_clouds" when player_y > 290 {
+    game.quest_progress("marshintine:sky_pilgrim", 1)
+}
+
+rule "valley_dawn" when biome == "marshintine:sleepy_valley" and time_of_day == "dawn" {
+    game.quest_progress("marshintine:herd_keeper", 1)
+}
+
+script QuestAnnouncer {
+    on init {
+        self.register_event(:quest_completed)
+    }
+
+    on event(:quest_completed, info) {
+        game.log("quest completed: {info.quest}")
+    }
+}

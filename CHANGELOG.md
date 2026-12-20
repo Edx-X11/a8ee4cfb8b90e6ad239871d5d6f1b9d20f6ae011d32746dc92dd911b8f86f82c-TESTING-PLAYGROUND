@@ -1,0 +1,1262 @@
+# Marshintine changelog
+
+## Summary: Alpha v0.1.9 to v0.1.12
+
+- **v0.1.9, the Misty Veil**: standing-stone portals to a second dimension under a white haar; two bosses (the Cairn
+  Colossus and the Abyssal Loch Leviathan) with Master Runestones; alchemy with six potions and splash vials.
+- **v0.1.10, every OS**: saves in the proper per-OS data folder (Windows, macOS, Linux/XDG) with portable mode and a
+  safe, copy-only `--migrate-data`; HiDPI-correct menus and a UI scale; LWJGL natives for every OS and CPU;
+  `uwu.starter.sh`; the key store on DPAPI, Keychain, Secret Service or a passphrase.
+- **v0.1.11, shipping**: jlink + jpackage packaging for Windows (zip/exe/msi), Linux (tar.gz/deb/AppImage) and macOS
+  (.app/.dmg) with MarshLauncher as the entry point; self-hosted, Ed25519-signed `.rbicrate` updates and patches
+  with backups and one-click roll back.
+- **v0.1.12, feel and reach**: Fancy water, sea haar, bloom, view bobbing and hand sway; music the game composes and
+  plays itself, four jukebox discs; gamepads; subtitles; colour-vision filter and markers; options for all of it.
+  Plus the **[[Baa Added Ideas]]**: area titles, Cairn Lifts, the Stew Pot and four Scottish meals, rich veins, the
+  Wind Vane, loot injection and weather snow drifts.
+- **Ids** over the four versions: block 255 (the last block id; its states carry megaliths, runestone blocks,
+  cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
+- **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
+
+## Alpha v0.1.18: the deep, coloured light, six biomes and a new region format
+
+- **Coloured (RGB) block light**: every light has a colour. Rose torches, campfires and kilns are warm; magma burns
+  red-orange; rose crystal and crystal lamps glow pink; marshdust is blue; glowing lichen and toadstools are green;
+  lanterns are gold; corundum is violet. Faces take the colour of the strongest light reaching them, and a held light
+  takes its block's colour too. Highland Magma now gives light (level 10), so the lava lakes of the deep glow.
+- **Smooth lighting: OFF / CLASSIC / ENHANCED** (Options > Video). Enhanced ambient occlusion has deeper corners.
+- **Lighting quality: LOW / MEDIUM / HIGH**. Low keeps the old single warm block light, Medium adds the colours, High
+  also turns the faces that look away from the sun into soft shade by day (directional sun shading, not shadow maps).
+- **Six new biomes** (in realms made with v0.1.18 or later, so older worlds never grow seams):
+  - **Alpine Cloud-Peaks**: cold high ground with snow and calcite crags, and Sky Cloud wisps clinging to the summits.
+  - **Crimson & Gold Autumn Highlands**: rolling woods whose leaves turn crimson or gold.
+  - **Petrified Sea-Arch Coast**: pale calcite and granite cliffs, sea stacks and great natural arches in the shallows.
+  - **Luminous Moss Grotto**: deep moss, glowing lichen and toadstools, and mossy sinkholes.
+  - **Obsidian Ashlands**: grey ash plains, obsidian spires and open magma vents.
+  - **Skyward Archipelago**: meadows under a sky full of small floating islets.
+- **Getting up and down** (new items 371..376):
+  - **Rope Coil** (3 Heather Wool in a column makes 2): right-click the side of a ledge to hang 24 blocks of climbable
+    rope; right-click the rope with an empty hand to coil it back up.
+  - **Grappling Hook** (Iron Rod over a Cobalt Ingot over a Rope Coil): cast up to 32 blocks and be hauled to the rock.
+  - **Waystone Lift** (2 Rose Crystal over 2 Highland Slate makes 2): stand on one and right-click it to ride to the
+    next lift stone straight above, or sneak to go down, up to 512 blocks.
+  - **Thermal updrafts**: the air above open magma rises; stand over a vent and it lifts you (sneak to drop through).
+  - **Depth-Slice Map** (a Parchment Map beside a Highland Amethyst): hold it to see the single layer of rock you stand
+    in, 64 blocks across; sneak and scroll to look higher or lower.
+  - **Obsidian** and **Highland Ash** blocks from the Ashlands.
+- The FPS box was drawn twice (one darker box over another); it is drawn once now.
+
+- **Crafting book**: in Survival, shift-clicking an item in the book shows its recipe instead of handing you 16 of
+  it. Only Creative can take items from the book.
+- **A much deeper world**: the world now runs from a bedrock floor at Y -2300 up to Y 2043 (272 sections of 16).
+  The land you know is unchanged; below the old floor at -100 lie the deep strata:
+  - **Tier I, the Undercroft** (-100 to -700): Highland Slate with granite bodies, narrow winding tunnels and
+    aquifers: caves flooded below a water table that rises and falls from place to place.
+  - **Tier II, the Basalt Deeps** (-700 to -1400): basalt and slate, wide open caverns, richer cobalt and amethyst.
+  - **Tier III, the Ember Abyss** (-1400 to -2300): basalt shot through with magma veins, huge lava caverns floored
+    with glowing magma lakes, and rose crystal.
+  - **Void fog**: below -1900 the view fades into a dark violet murk that closes to about 10 blocks at the floor.
+    Options > Video > VOID FOG turns it off.
+- **Vertical streaming**: the deep is generated 16 blocks at a time as you go down (your own column at once, the
+  rest a few sections a frame) and let go again when you climb away, unless you changed it. At the surface it
+  costs nothing.
+- **New region format, `.rbiregionxlav`**: sections are stored with a block palette (a few bits per block),
+  addressed by absolute Y, checked with a CRC32 and written to a temporary file that is flushed and then moved into
+  place, so a crash can never leave half a region. Room for dynamic block ids.
+  - **Your worlds migrate by themselves**: an older `.rbiregionsxla` region is read once and the next save writes the
+    new file beside it; the old file is never changed or deleted. The old bedrock floor at -100 becomes Highland
+    Slate, so the deep opens up under existing worlds too.
+  - Untouched deep rock is not saved (it regenerates exactly); anything you dig or build down there is.
+- **Font**: the capital A is full height again, so the title reads MARSHINTINE.
+
+## Alpha v0.1.17: particles, infinite ids and a title panorama
+
+- **Particle engine**: one pooled, batched system for small effects. It keeps up to 6,144 particles in fixed arrays,
+  so nothing new is created while it runs, and the oldest particle gives way when the pool is full. All particles are
+  drawn in two calls per frame (soft, then glowing).
+  - Effects:
+    - runes drifting to enchanting altars, wisps curling round Misty Veil portals and glints on crystal clusters;
+    - embers and smoke from campfires and kilns, and sparks from torches;
+    - debris in the block's own colour when it breaks, and splashes when you wade or swim;
+    - raindrops that end where they land, and snowflakes.
+  - The Particles setting thins every one of them the same way (All, Decreased about half, Minimal about a sixth).
+    The new Ambient Particles option switches off the torch, kiln, altar and crystal ones.
+  - Scripts: `game.particles.spawn(type, x, y, z, vx, vy, vz, color, scale, lifetime)`. The new
+    `scripts/marshintine_particles.rbis` lets a broken crystal cluster burst into rose sparkles.
+- **Infinite item ids**: every item has a namespaced name (`marshintine:<key>`).
+  - **Dynamic items**: mods and data files add items by name (`game.item({ key: "mymod:thing", ... })`) and get ids from
+    1024 up, with no ceiling.
+  - **Per-realm palette**: each realm keeps an `id_palette.dat`, so a realm's items keep their meaning when ids move.
+    Opening it renumbers inventories, chests, the Coffer, display blocks, campfires and ground items.
+  - **Missing mods**: an item from a mod that's gone stays as a MISSING item and turns back into the real one when the
+    mod returns.
+  - **Icons**: dynamic items get icons on pages that are added as needed: the mod's own art, or a generated gem.
+  - See IDS.md.
+- **Playtest follow-up**:
+  - Basalt Causeway is now a dense field of packed hexagonal columns about three blocks across. Neighbouring columns
+    step by a block or two, rising from just under the waterline out at sea to a few blocks above it inland, with
+    only the odd sunken gap. The old biome left thin, scattered pillars.
+  - Under water: the blue screen overlay was being drawn twice (once over the FPS box too). It is now a single soft
+    wash that is light and sea-green near the surface and darker deeper down, with a gentle vignette. The fog near
+    the surface is greener and reaches a little further.
+  - Kelp has a stalk running the full height of each block, so stacked kelp reads as one frond, not floating clumps.
+  - Highland Gravel is repainted (in memory; the atlas file is untouched) as rounded river pebbles in mixed greys,
+    slate-blues and warm browns.
+- **Title screen**: a slowly turning panorama of a real world sits behind the menu. It shows the land round the
+  spawn of the first realm in your list (or a showcase spot by the sea), built by the game's own terrain generator
+  (13 x 13 chunks, under a second, nothing saved) and drawn with the real block textures under a golden-hour sky.
+  A painted glen is the fallback. A yellow splash line pulses under the title.
+- **Subtitles work**: their text was drawn with a texture still bound, which hid it. All menu text is now drawn
+  untextured. Creatures, machines and crystals now give their position, so their lines get left/right arrows.
+  Subtitles also show on the pause menu.
+- **More options**:
+  - Menu Panorama and Panorama Speed;
+  - Ambient Particles;
+  - Show Coordinates (XYZ and facing);
+  - Subtitle Size and Subtitle Background.
+- **Bug sweep**:
+  - co-op chunk messages with impossible sizes, bad section numbers or short sections are refused, not crashed on;
+  - guests can't make the host generate chunks far from them, edit outside the world, or send NaN positions;
+  - items lying on the ground are now saved with the realm (they used to vanish on quit);
+  - the pause menu's OPEN TO LAN button works, and clicking between buttons no longer quits to the title without
+    the full save;
+  - breaking a block no longer runs the sound analysis twice.
+  - XrayTest still finds no seams.
+- **Tests**: V0117InfiniteIdsAndParticlesTest (12,000 dynamic ids, remapping 12,000 slots between sessions, palette
+  CRC, icon pages, the particle pool, batching, thinning and effects, the script hook, the panorama, subtitles,
+  options and the sweep).
+
+## MarshLauncher overhaul, P2P IRC chat and the dedicated server (after Alpha v0.1.16)
+
+- **PLAY without Gradle**: the launcher starts the game with `java` itself. From a source checkout it compiles the game
+  into `build/marshlauncher/classes` with `--release 21` whenever a source file is newer (any JDK 21-25), then runs
+  it with `src/main/resources`, `libs/*.jar` and the LWJGL jars from `lib/`, `libs/` or the Gradle cache. This fixes
+  "Unsupported class file major version 69" on Java 25. macOS still gets `-XstartOnFirstThread`.
+- **PLAY checks only this computer's natives**: natives-windows on Windows, natives-linux on Linux, natives-macos on
+  macOS (and -arm64 on ARM). A Windows machine is no longer held back by missing Linux natives; other systems' natives
+  are only checked for cross-platform packaging.
+- **A new launcher window**: dark plum and rose, 15 pt text and 22 pt headings, HiDPI-scaled. FlatLaf is used when it is
+  present, with the same look drawn by hand without it. The sidebar has a profile card (Username#TAG, Discord badge)
+  and a profile switcher.
+  - **Play**: the patch notes and the newest `DEVLOG_v*.md`, read from the game folder.
+  - **Profile**: Ed25519 UUID, Copy Friend Code, friend card, display-name editor (the UUID, tag and friend code stay;
+    the crate is re-signed), 1-click Discord link (OAuth2 + PKCE on localhost:48291-48293) and `.rbicrate` backups.
+  - **Friends** and **IRC Chat** (see below).
+  - **Mods & Presets**: switch `mods/*.rbicrate` on and off (switched-off ones are renamed `.disabled` and are not
+    loaded). Each mod's hashes and Ed25519 signature are checked. You can trust a mod's signer, and choose the seed and
+    world preset (the presets other than the default arrive with v0.1.20).
+  - **Server**, **Updates** and **Log**.
+  - The first launch is now one welcome dialog. Discord Rich Presence is kept.
+- **Dedicated server** (`--server`, or the launcher's Launch Server button): a headless realm with no window, hosted on
+  the co-op port for your friends (or everyone as visitors with `--open`).
+  - Saving: every five minutes and on stop, in the same format as single player.
+  - Web panel at `https://localhost:25580`: a self-signed certificate made once with keytool, this computer only
+    unless `--panel-public`, an admin token, an HttpOnly cookie and a token header on every action. It shows the
+    realm, the players, the time, the weather and the log, and runs say, kick, ban, open, time, save and stop.
+  - The same commands work from the console.
+  - Creatures are not simulated on the server yet.
+- **IRC chat**: the signed peer-to-peer mesh is now in the launcher (an IRC Chat tab under Friends) as well as in the
+  game. In the game it opens from the title screen, from the pause menu or with F6.
+  - Channels: `#global`, `#friends-only` (encrypted for each pinned friend) and `#seeds-and-builds`. Lines from older
+    games on `#highlands` and `#friends` land in the new channels.
+  - Every frame is signed with your profile's key, and forged ones are dropped.
+  - Linked Discord names show as a badge.
+  - Chips: `[Seed: ...]` (click to copy, or to set PLAY's seed in the launcher) and `[Friend Card: ...]` (click to add).
+  - Commands: `/me /msg /join /who /block /unblock /seed /card`.
+  - Safety: 1-click Block (kept in `blocked.rbis`) and a word-filter toggle.
+  - Mesh limits: no frame may claim a TTL above 6, and each sender is limited to 3 lines a second.
+  - Three modes: Offline, Friends-Only P2P and Public P2P Mesh. The launcher steps aside while the game is open.
+  - `scripts/marshintine_irc.rbis` answers `!help` in #seeds-and-builds with `game.irc.send`.
+- **Mod authors**: `LauncherContent sign-mod MOD.rbicrate KEYDIR` signs a mod; players see the key's fingerprint.
+- **Building the launcher**: Gradle 9.1 (it runs on Java 25) with `--release 21`, or `run-launcher.ps1` / `run-launcher.sh`,
+  which build `build/libs/marshlauncher.jar` with the JDK alone if it is missing.
+- **Tests**: LauncherOverhaulTest (new); V018Test now expects `java`, not `gradlew`, from a source checkout.
+
+## Alpha v0.1.16: the piano soundtrack
+
+- **Eight original pieces**, written and played by the game itself (no recordings, no samples, no borrowed tunes):
+  Dawn Over the Loch, Heather & Stone, Highland Drift, Above the Cloud Deck, Starlight & Aurora, Lanterns in the Deep,
+  Forges of the Ancients and Silver Veil. Each is a hand-written plan (key, mode, tempo, chord progression per section and
+  a motif) that the game turns into a slow, spacious piano piece: broken chords under a sparse melody, plenty of rests.
+- **Three new instruments**: a warm felt piano (inharmonic partials, two-stage decay, beating unison strings, a soft felt
+  attack, a dull hammer knock and a gentle damper), a celesta and a soft pad, in stereo through a hall reverb, with the top
+  end kept warm (partials fade above 3.5 kHz).
+- **The music director**: one piece, then 45 to 120 seconds of silence, then the next, chosen for where you are and what
+  the world is doing: the Misty Veil, deep underground, caves, high peaks, clear nights, dawn by water, moors, woods and
+  rain each have their piece. The last piece is never repeated straight away. Changing dimension cross-fades the playing
+  piece into the right one over 4 seconds (equal power). Music ducks to a quarter under a boss fight and almost away
+  under a jukebox you can hear.
+- **One mixer** for all music: every voice glides to its new volume (no clicks) and a soft limiter keeps the output
+  strictly inside [-1, 1]. Master and Music volume sliders apply as before.
+- **The jukebox in 3D**: heard from the side it stands on, fading with distance and dulled (quieter and darker) through
+  each wall between you.
+- **Six new music discs** (items 365..370): Dwarven Echoes (Dwarven treasuries), Peat & Rain (sunken barrels), Currach
+  Waltz (sea temples), Glassmaker's Lullaby (geodes), Baa in the Heather (village cellars), Northern Lights (sky islands).
+- **RBIScript**: `game.music.play(track_id)`, `game.music.setMood(mood)` (also `set_mood`), `game.music.now_playing()`
+  and the `:music_track_start` event; `scripts/marshintine_audio.rbis` plays Dawn Over the Loch after a boss falls and
+  night music on the Fungal Isles. The validator knows the track ids.
+- Tests: V0116MusicAndAudioTest (every piece rendered and checked, click-free notes, limiter, ducking, cross-fade,
+  silences, choices, jukebox position and walls, scripts).
+
+## Alpha v0.1.15: abandoned Highland villages
+
+Nobody lives here any more. Villages generate in realms created with v0.1.15 or later (generation version 115); older
+realms keep their land as it was.
+
+- **Where**: one can stand in each 22 x 22 chunk grid cell, when the cell's chosen centre is Sleepy Valley, Heather &
+  Gorse Moorland, Silver Birch Glade or Snowy Woodland on level, dry ground.
+- **What**: a town square with a cold campfire ring, a well and lantern posts; gravel lanes out to the four quarters with
+  signposts at their ends; 4 to 12 cottages along the lanes, timber-framed with walls of planks (timber or silver birch)
+  or cobble and pitched roofs of golden thatch, mossy slate or dark slate depending on the land; fenced pens and
+  overgrown barley plots behind them; a rotting dock wherever a lane runs into water.
+- **Ruin**: roof tiles and wall blocks fallen in, floorboards rotted through, moss on the walls, ferns through the floor,
+  cobwebs in the rafters. Chests and barrels of what was left behind (new `abandoned_village_chest` table).
+- **One cellar** per village under a cottage floor, where a Drovi has moved in beside the best chest
+  (`village_cellar_chest`).
+- Villages are planned from their grid cell alone and painted chunk by chunk, so they are always whole; they save in
+  the region files and reach co-op guests like any other blocks.
+- No villagers or traders spawn. Their AI code stays in the project, switched off.
+- Tests: V0115AbandonedVillageTest (placement, seamlessness, ruin, cellar guard, X-ray, saves, co-op, no villagers).
+
+## Alpha v0.1.14: spline terrain, five new biomes, Abandoned Dwarven Cities and Crystal Geodes
+
+Realms created before v0.1.14 keep their old terrain generator (a new `GENV` tag in world.dat records which one a realm
+uses), so unexplored land still joins their saved chunks without seams. Everything below generates in new realms.
+
+- **Terrain**: three splines shape the land: continentalness (beach flats at the coast, rising gently inland), erosion
+  (where mountains may rise) and a folded peaks-and-valleys field. Foothills break into terraces in patches; valleys never
+  sink below the sea. Rivers run on to the sea and widen into estuaries. Biome heights still blend over a 56-block
+  footprint, so no border forms a cliff.
+- **Five biomes**: Basalt Causeway (stepped hexagonal basalt columns, sea stacks offshore, seals), Heather & Gorse
+  Moorland (peaty uplands, gorse and thistles, granite tors), Silver Birch Glade (white birches with golden crowns, golden
+  leaf litter, bluebells, red deer and Baas), Thermal Sulfur Springs (steaming pools over clay and sulfur, magma vents,
+  vapour) and Deep Kelp Forest (temperate sea floors down to Y 30..45, kelp to the surface, fish, sunken loot barrels).
+- **Details everywhere**: fallen mossy logs, cattails along still water, boulder outcrops, wildflower patches and
+  wind-sculpted snow drifts. Logs now lie along the face they are placed on.
+- **Abandoned Dwarven Cities**: one per 32 x 32 chunk cell, floor between Y -85 and -35. The Grand Forge Hall (pillars,
+  Rose Kilns, Runestone Altars, chandeliers, lit Marshdust lamp circuits), two-level residential galleries, a flooded
+  aqueduct with a bridge and the Treasury Vault behind a heavy slate door. Gaunt Miners, Pale Miners, PaleSkeers and
+  Skeleton Swordsmen guard it. The keeper's chest always holds a Treasury Key; three Dwarven journals map the vault.
+- **Crystal & Corundum Geodes**: Y -85 to 25, 10..18 blocks across: basalt shell, calcite rind, rose crystal lining with
+  budding rose crystal and budding corundum, and rose crystal, corundum and marshdust clusters inside. Budding blocks
+  keep growing buds near the player, and the crystals chime.
+- **Texture audit**: every obtainable item now has its own inventory picture (Sky Cloud, Gravisand, Slate Megalith,
+  Timber Ladder, the fence variant and the Miner's Lantern Helm had borrowed another item's). Slabs, walls and troughs
+  show their own shapes in the inventory. All art is drawn in memory; the atlas PNGs are untouched.
+- **Items 349..364**: Basalt, Granite, Calcite, Dark Slate Bricks, Budding Rose Crystal, Budding Corundum, Rose Crystal
+  and Marshdust Clusters, Gorse, Bluebells, Thistle, Golden Leaf Litter, Silver Birch Log, Dwarven Mattock, Dwarven War
+  Axe and Treasury Key.
+- Quests: Geode Prospector (12 crystal clusters below Y 25) and Dwarven Mason (build with 32 Dark Slate Bricks).
+- Sea temples in new realms are never buried in a sloping sea floor.
+- Tests: V0114TextureAndWorldgenTest (texture audit, biomes, seamless cities and geodes, X-ray, growth, legacy realms).
+  Three older checks were adjusted for the new terrain: WorldgenTest counts crag ledges joined to a cliff as anchored,
+  V014Test skips cave mouths when checking tundra ground, and Test5 rounds the wolfhound's standing height.
+
+## Alpha v0.1.13: Highland architecture, display blocks and storage
+
+Every block id was already taken, so each new block is a state of an existing block with a matching shape, and each
+has its own item (324..348). New faces and icons are painted at start-up into an in-memory extension of the atlases
+(rows 16..31; the hand-made PNG files are never rewritten), so items can now go up to id 584.
+
+- **Pitched roofs** in Dark Slate, Mossy Slate and Golden Barley Thatch: true 45 degree slopes that join by themselves
+  into outer (hip) and inner (valley) corners and draw a ridge cap where two slopes meet back to back. You can stand on
+  the low half and walk up them like stairs.
+- **Carved stonework and ironwork**: Chiseled Runic Slate (with a faintly glowing rune), Fluted Stone Pillars that form
+  a moulded base, fluted shaft and capital as you stack them, Stone Battlements, and wrought-iron Chandeliers (hang from
+  a ceiling) and Wall Sconces (on the clicked wall), both lit like a lantern.
+- **Stained glass**: Stained Rose Glass and auto-joining Stained Glass Panes in Heather Purple, Berry Red, Sulfur Yellow,
+  Sea Cyan and Peat Amber (new Peat Amber Dye from Peat). Leaded see-through glass drawn in the translucent pass;
+  sunlight falling through a stained glass roof colours the floor beneath it. All glass panes and Iron Grates now
+  join their neighbours.
+- **Item Frames** (sticks round Coo Leather) on walls, floors or ceilings show any item and turn 45 degrees per click;
+  Parchment Maps in frames side by side join into one wall mural of the land around it. **Weapon Racks** hold two
+  Broadswords, Sea Harpoons or Pickaxes. **Armor Stands** wear Leather, Cobalt/Slate, Rose, Wool, Corundum or the
+  Miner's Lantern Helm and take four poses (sneak-right-click). What they hold is saved in world.dat (DISP tag).
+- **Storage**: Wooden Barrels and Large Crates (27 slots, open with a block on top); the **Veil Coffer** (8 Smooth Stone
+  round a Skeer Shard): every coffer opens the same personal 27-slot store, saved with the player (player.dat VCOF),
+  each co-op player their own. **Sort** (groups by id, merges partial stacks, keeps tags) and **Stack** (quick-stack
+  the main inventory into nearby containers that already hold those items) buttons in the inventory and container
+  screens; shift-click now also takes items back out of the Rose Kiln. (Hoppers and minecart chests already used the
+  chest screen's shift-click; alchemy has no brewing screen to shift-click into.)
+- **Co-op**: a new shared-record message carries container contents, frames, racks and armor stands both ways (visitors
+  may look, not change); roofs, panes and glass travel as block states.
+- Quests "A Roof Over Your Head" and "Castellan"; block events now report `state` and `item_key`; new items in the
+  ruined shrine and sea temple chests.
+
+## Visual polish (after v0.1.12, from the GPU playtest)
+
+- **Weather**: snow falls only in the cold biomes (Snowy Tundra, Snowy Woodland, Snowy Shore, Glacial Peaks, Frozen
+  River, Frozen and Deep Frozen Sea) or from Y 140 up; everywhere else the same front is rain, also after
+  `/weather snow`. Snowfall lays thin snow carpets (2/16 per layer, up to 8/16; a passable state of block 230) on
+  grass, soil, slate and leaves, never full cubes or sea-ice sheets, and they melt a layer at a time once the weather
+  clears above freezing. Old weather cubes and ice sheets left by earlier versions clear themselves.
+- **Icebergs**: a berg's existence is decided at its own centre from the smooth ocean temperature, so bergs that cross
+  a sea-biome edge (or a chunk border) are generated whole.
+- **Peat Bog**: about half of every bog is now winding, interlinked channels and pools (water surface Y 64, 1..3
+  deep), with mossy peat hummocks (Y 64..66) between them, clay and peat banks with reeds, lily pads on the water,
+  vine-draped bog trees standing in the shallows, and darker olive water and foliage. Bogs stay flat right to the coast.
+- **Enchanting tables / Runestone Altars**: an open book floats 0.65 above each one, bobbing, turning to face the
+  nearest player within 8 blocks and opening (and turning a page) as they come close.
+- **Cake**: a crown of berries on the half-height, 1/16-inset cake (it already shrank 14/16 to 2/16 over 7 bites).
+- **Highland Bed**: both halves remember the bed's direction, so mining one breaks exactly its partner (never the bed
+  beside it); a wool pillow at the head; beds let you sleep only from late dusk to before dawn, and sleeping fades and
+  eases the clock forward to sunrise (and clears the weather).
+- **Iron Grates**: now thin 2/16 bars that join each other, fences, gates, walls and solid blocks (fences join grates
+  too); collision follows the bars, and a broken grate leaves nothing behind.
+- **Daylight/Night Sensor**: a low 6/16 slab, a slate base and rim framing a crystal pane, warm amber by day and cool
+  indigo in night mode.
+- **Names**: block 241 is the STONE PRESSURE PLATE; hover names of items above 255 no longer show the block 256 lower.
+- **Biome titles**: bright cream text with a dark drop shadow on a soft translucent dark-purple panel.
+- **Structure loot**: unopened structure chests are saved with the world (trailing PLOT tag in world.dat), so chests
+  in saved chunks keep their loot; loot is keyed and seeded by each chest's own coordinates; a broken chest spills its
+  load (rolling unopened loot first) instead of keeping a hidden inventory.
+- **Open to LAN** reports the real port (or why it could not open), and chat lines from network threads can no longer
+  crash the game. **Seats**: riders in a currach or minecart sit 0.48 lower with bent knees (the camera too).
+  **Swimming** plays a soft synthesized swoosh with bubbles, and paddling in the shallows splashes, instead of a
+  gritty crunch. **Deep water** grows murkier and darker with depth, from about 30 blocks of view near the surface to
+  about 7 blocks 60 down.
+- **Fix**: runestone blocks, alchemy cauldrons, Cairn Lifts and Stew Pots (items 294, 295, 317, 318) can be placed
+  again.
+
+## Alpha v0.1.12
+
+Water, mist, light, music and a game that more people can play.
+
+- **Fancy water** (Options > Video > Water, Bloom, Haar): a new water shader with a slowly flowing surface, wave
+  normals, a Fresnel reflection of the sky (clear looking down, mirror-like at a low angle) and a warm sun glint.
+  **Fast** keeps the old water. If the graphics card can't build the shader the game quietly uses Fast.
+- **Sea haar**: on about one morning in three (the same for everyone in a realm) a cold grey sea mist rolls over low
+  ground at dawn, thickest just after sunrise and burning off by late morning; rain thickens it and makes it linger,
+  and it thins as you climb (gone above Y 120). It pulls the fog in and greys it. The Misty Veil keeps its own haar;
+  the Veil's thicker fog now also reaches the terrain shader (before, terrain ignored it).
+- **Bloom**: the world is drawn off-screen, its brightest parts are blurred at quarter size and added back as a soft
+  glow (sun on water, lava, glow dust, fireworks). It switches itself off on cards without framebuffer objects.
+- **View bobbing** and **held-item sway**: the camera rocks gently with each step, and the item in your hand trails a
+  little behind fast turns. Both can be switched off.
+- **Composed music**: the game writes and plays its own music, note by note, with small built-in instruments (a
+  plucked clarsach, tin whistle, fiddle, soft pad, drone and hand bells) and a little room reverb. No recordings or
+  samples. Every few minutes while you explore a new piece plays, in the mood of the moment: bright airs by day,
+  slow haar music at night, drones and bells underground, an eerie pad in the Misty Veil.
+- **Music discs** (items 313-316) for the **Highland Jukebox**: *Heather on the Brae* (a Dorian air),
+  *Haar over Loch Brannoch* (a slow night tune), *The Clachan Reel* (a fiddle reel over a drone) and *Song of the
+  Standing Stones* (bells and drones). Found in dungeon, complex, mineshaft-cart and spider-gallery chests.
+  Right-click a jukebox with one to play it (the tune fades with distance), again to take it out; a broken
+  jukebox drops its disc, which is kept in the block's state and saved with the realm.
+- **Gamepads**: any controller GLFW recognises (Xbox, PlayStation, Switch Pro and more), plugged in at any time.
+  Left stick walk, right stick look, A jump, B sneak, RT break/attack, LT use/place, LB/RB hotbar, Y inventory, L3
+  sprint, R3 third person, Start pause, Back chat, D-pad down drop, D-pad up social. In menus the stick moves the
+  pointer, A clicks, X right-clicks and B goes back. Look speed is adjustable.
+- **Subtitles** (Options > Accessibility): creature calls, splashes, rain, machines, blocks, cave rumbles and music
+  appear as short lines in the corner, refreshed instead of repeated.
+- **Colour vision** (Options > Accessibility): deuteranopia, protanopia or tritanopia. A screen filter shifts colours
+  that are hard to tell apart into ones that aren't (greys are untouched), and colour-only information is also put
+  into words: Marshdust power ("POWER 7"), torches, repeaters, lamps, powered and detector rails, which disc a
+  jukebox holds, and a "POISONED" tag beside the hearts.
+- **UI scale** button: 75 %, 100 %, 125 %, 150 % or 200 %, on top of the automatic HiDPI handling from v0.1.10.
+- Every new setting is saved in `options.properties` (`fx.*`, `access.*`, `gamepad.*`, `uiScale`).
+- Ids: items 313-316 are the discs. No block ids were used.
+- Tests: `bench/V0112Test.java` (65 checks: options round trip, haar timing/height/rain/determinism, bobbing and
+  sway, the shaders' sources, the colour filter keeping greys, four distinct discs that render loud but never clip,
+  that the Clachan Reel stays in key, new ambient music each time, distance fading, discs in chests, gamepad dead
+  zones, subtitle sides and expiry, and the colour-vision words).
+
+### [[Baa Added Ideas]]
+
+Original Marshintine features whose *ideas* came from eight mods the player admires (a roguelike-dungeon mod, a
+farming-and-cooking mod, an elevator mod, an engineering mod, a pack of structure and travel-title mods, a dense-ore
+mod, a loot-integration mod and a realistic-snow mod). They were read for ideas only: no code, models, textures,
+sounds, names or recipes were taken; everything is written for Marshintine (`MarshintineBaa`).
+
+- **Wayfarer Titles** (from: area titles when travelling): a large fading title names the biome, the Misty Veil or the
+  Deep Complex floor you've just entered, with a line of local colour ("Misty Lochs - still water, and something
+  under it"). It waits a moment so walking along a border doesn't flicker. Options > Video > Water, Bloom, Haar >
+  Area Titles.
+- **Cairn Lift** (from: elevator blocks; item 317, block 255 state 3): stack lifts in a column; stand on one and jump to
+  rise to the next lift above (up to 64 blocks, it needs two free blocks over it), sneak to sink to the one below.
+  Craft: a Slate Megalith in 7 Slate over Marshdust -> 2.
+- **Highland Stew Pot** (from: a cooking pot; item 318, block 255 state 4) and four meals: **Cullen Skink** (Loch
+  Trout, Tiny Potato, Milk), **Stovies** (Raw Beef, Tiny Potato, Brown Toadstool), **Scotch Broth** (Raw Mutton,
+  Barley, Tiny Potato) and **Cranachan** (Sweet Roseberries, Milk, Barley), items 319-322, filling 8-10. Set the pot
+  over a campfire or magma, hold one ingredient and right-click: if you carry the rest it simmers for eight seconds
+  (pausing if the fire goes out) and the meal pops out. Milk gives its bucket back. Craft: Cobalt Ingots in a bowl
+  with a Stick handle.
+- **Rich Veins** (from: denser ores): about one ore block in nine (coal, deep cobalt, deep amethyst, Marshdust) is a
+  rich vein that yields three times as much. It's fixed by the realm seed and position (no new blocks or saved data),
+  and the crosshair says "RICH VEIN (TRIPLE YIELD)".
+- **Wind Vane** (from: wind power for machines; item 323, sensor kind 3): Marshdust power from the wind, stronger the
+  higher it stands (from about 2 at sea level to 10 up high), plus 3 in rain and 2 in snow, with gusts; 0-15.
+  Craft: a Plank over a Stick over Slate, Marshdust and Slate.
+- **Loot Injection** (from: adding loot to other mods' chests): `game.loot_inject("marshintine:slate_dungeon_chest",
+  entries: [...], bonus_rolls: 1)` in any data file or `.rbicrate` mod adds entries (and optional extra rolls) to a
+  table without replacing it, whatever order files load in; a table that doesn't exist is reported.
+- **Snow Drifts and Frost** (from: snow that behaves like weather): while it snows, drift snow settles on open grass,
+  soil, slate and treetops near you and still loch water skins over with ice; when the snow stops it thaws again.
+  Weather-made snow and ice carry a state flag, so nothing you placed ever melts. Options > ... > Snow Drifts.
+- **The Deep Complex, named** (from: multi-floor roguelike dungeons, which v0.1.7 already brought in its own form):
+  each of the five floors announces itself and its theme through the Wayfarer Titles.
+- **Fix found on the way**: breaking a Runestone Block or an Alchemy Cauldron (v0.1.9) gave back a Slate Megalith;
+  every standing-stone state now returns its own item.
+- Ids: items 317-323. Free item ids left: 324-328 (the last spare icon cells). No block ids were used.
+- Tests: `bench/BaaTest.java` (50 checks) and the gate's `bench/GateAudit.java`.
+
+## Alpha v0.1.11
+
+Installers for every OS, and updates you host yourself.
+
+- **Packaging** (`packaging/`, see its README): `package.ps1` on Windows makes an app folder, a `.zip`, an `.exe`
+  and an `.msi` (the installers need WiX 3; per-user install, Start-menu entry, desktop shortcut, a fixed upgrade
+  id so new MSIs replace old ones). `package.sh` on Linux makes a `.tar.gz`, a `.deb` (dpkg-deb + fakeroot) and an
+  AppImage (appimagetool; otherwise the AppDir is left ready); on macOS it makes `Marshintine.app` and a `.dmg`.
+  Every package carries its own trimmed Java 21 (jlink, about 60 MB in all), so players install nothing else.
+- **MarshLauncher is the entry point** of every package; the game sits next to it in `game/` and is started through
+  the crash-reporting safe launcher (with `-XstartOnFirstThread` on macOS). The launcher finds the game in a
+  packaged app, a game folder or a source checkout.
+- **macOS `Info.plist`**: `NSHighResolutionCapable`, `NSSupportsAutomaticGraphicsSwitching`, the games category,
+  macOS 11 minimum and the real version in `CFBundleShortVersionString`. Not code-signed (see the README).
+- **Original app icon**: a standing stone with a glowing rune under a heather-dusk sky (PNG, ICO, ICNS).
+- **Gradle**: `stageGame` lays out the game half of a package (jar as `lib/marshintine.jar`, libraries, data,
+  scripts, structures, mods, textures, skins, `version.txt`); MarshLauncher has `stageLauncher`.
+- **Self-hosted updates** (MarshLauncher's new **Updates** tab): set an `https://` address (any static web folder
+  you control) and a channel in `launcher_config.rbis`; the launcher reads `<address>/<channel>.rbis`, offers a
+  newer version, downloads the `.rbicrate`, checks its SHA-256, then installs it. **Install patch file...** applies a
+  patch you were given. **Roll back last update** undoes the last one.
+- **Patches are signed**: Ed25519 over the crate's `rbi-crate.json`, which holds a SHA-256 for every file, checked
+  against the `trusted_key` in `launcher_config.rbis`. Unsigned or foreign patches are refused (an unsigned local
+  patch only after a clear warning). Paths can't leave the game folder; worlds, saves, options, profiles and the
+  hand-made texture atlases can never be written or deleted by a patch.
+- **Safe installs**: every file that will be replaced or removed is copied to
+  `backups/updates/<time>_<from>_to_<to>/` in the data folder first; files are written under a temporary name and
+  moved into place; if anything fails the backup goes straight back. History is in `updates/history.log`.
+  Read-only installs (the .deb's `/opt`, an all-users Program Files) say so and ask for the new package instead.
+- **Publishing tools**: `MarshintineUpdater keygen`, `pack` (optionally only files changed `--since` an older game
+  folder, plus `--delete`) and `manifest`, from the launcher jar.
+- Tests: `bench/V0111Test.java` (45 checks, including an end-to-end update from a local web server, tampered,
+  foreign and unsigned patches, path escapes, an install that fails half-way, and rollback). The Linux packaging
+  script was run for real here (jlink + jpackage app image + tar.gz + AppDir).
+
+## Alpha v0.1.10
+
+Marshintine runs the same way on Windows, macOS and Linux.
+
+- **Per-OS data folder**: worlds, the realm list, options, screenshots and guest profiles now live in
+  `%APPDATA%\Marshintine` (Windows), `~/Library/Application Support/Marshintine` (macOS) or
+  `$XDG_DATA_HOME/Marshintine`, else `~/.local/share/Marshintine` (Linux). `MARSHINTINE_HOME` overrides it.
+  Game data, scripts, structures and mods stay next to the program.
+- **Portable mode**: start with `--portable`, or put a `portable.txt` next to the program, and everything stays in
+  the program folder (for a USB stick).
+- **Your old worlds are safe**: a program folder that already has worlds from before v0.1.10 keeps being used as it
+  was, so nothing disappears after the update. Start once with `--migrate-data` to copy them to the OS folder:
+  nothing is moved or deleted, nothing that already exists there is overwritten, and a `data_moved.txt` note is left
+  behind. Delete the old copies yourself when you are happy.
+- **Logs**: still `Desktop/marshilogs` when there is a Desktop folder, otherwise the data folder's `logs`.
+- **HiDPI**: menus and HUD are laid out in UI units (screen points), while the 3D view fills every framebuffer pixel.
+  Clicks now land on the right buttons on Retina Macs, Windows displays scaled 125-200 % and Wayland HiDPI outputs
+  (before, menus were drawn at framebuffer size but clicked at window size). New `uiScale` option (0.5-3) in
+  `options.properties`; it gets a slider in v0.1.12.
+- **Builds for every OS**: `build.gradle` picks this machine's LWJGL natives (including Apple silicon and Linux
+  arm64), or bundles all of them with `-PlwjglTargets=all`. `gradle run` adds `-XstartOnFirstThread` on macOS,
+  runs from the game folder and passes `-PgameArgs="..."` on to the game; the jar has a Main-Class.
+- **`uwu.starter.sh`** for macOS and Linux, the companion of `uwu.starter.ps1` (which is unchanged): checks for
+  Java 21, keeps the custom terrain atlas copies in step with the master, logs to `marshilogs` and starts the game
+  through Gradle; arguments such as `--portable` are passed on.
+- **Key store on every OS**: Windows DPAPI, macOS Keychain, the Linux desktop keyring (Secret Service), or a
+  passphrase (PBKDF2, 310 000 rounds, AES-256-GCM). Secret Service is only offered when there is a desktop session
+  bus, so SSH and TTY logins fall back to the passphrase instead of failing.
+- MarshLauncher 0.1.10 shares the same path rules (identical `MarshintinePlatformPaths`).
+- Tests: `bench/V0110Test.java` (31 checks); the version checks in older tests now compare numbers, not text.
+
+## Alpha v0.1.9
+
+The Misty Veil: a second dimension behind standing stones, two bosses, and alchemy. Still no villagers.
+
+- **Standing-stone portals**: Slate Megaliths (block 255; craft Slate and Highland Bricks in a checker -> 4) and
+  Runestone Blocks (8 Slate round a Blank Runestone). Stand them in a ring 4 wide and 5 tall around an empty 2x3
+  opening, along X or Z, with at least two Runestone Blocks (corners optional), then right-click a stone with a Skeer
+  Shard: mist fills the opening. Stand in it for two seconds to cross. You arrive at the same X and Z; a return frame
+  is built there (with a stone landing) if there isn't one already. Lit portals are saved with the realm.
+- **The Misty Veil**: pale rolling moorland around Y 70 under a thick white haar (fog closes in at about half the
+  usual distance), with mossy outcrops, peat, still silver lochs and lone standing stones. Its chunks are saved in
+  `realms/<name>_<seed>/dimensions/misty_veil/`. Portals can't be used during co-op (leave or stop hosting first).
+- **Cairn Colossus** (300 HP) wakes when you step onto the Great Cairn's dais (96, 0): it lumbers after you, winds
+  up for 1.2 s and slams (8 damage and a shove within 5 blocks), hurls boulders at range, and calls two Skeleton
+  Swordsmen at half health. Drops the **Master Runestone of the Cairn** (right-click: the Cairn's Ward, a fifth less
+  damage for good).
+- **Abyssal Loch Leviathan** (350 HP) circles the Abyssal Loch (-120, 72; about 40 deep): it surges at swimmers
+  (7 damage), raises spouts that throw you up, and dives for 4 s every 12 s, when it can't be hurt. Drops the **Master
+  Runestone of the Loch** (right-click: you never run out of air again).
+- Both have a boss bar, never despawn, and wake only once per realm; a small firework salute marks each victory.
+- **Alchemy Cauldron** (7 Cobalt Ingots in a U): fill it with a Water Bucket (3 doses, you keep the bucket), put it on a
+  campfire or magma, add an ingredient, wait 10 s (it bubbles in the brew's colour), then fill Glass Vials (3 Rose
+  Glass in a V -> 3).
+  Night Vision (Glow Dust), Water Breathing (Jellyfish Biolume, from jellyfish), Swiftness (Sugar, +30 % speed),
+  Healing (Sweet Roseberries, +8 at once), Poison Resistance (Venom Gland, from Crag Spiders and Draggs; also cures
+  poison) and Frost Walker (Skeer Shard: still water freezes underfoot for 8 s). Effects last 3 minutes (Frost Walker
+  2) and show with a countdown in the corner.
+- **Splash Vials**: a potion and a Sulfur Crystal. Thrown, they burst where they land and give their effect to everyone
+  within 4 blocks (Healing heals creatures too).
+- Saves: world.dat gains a `VEIL` tag (dimension, beaten bosses, portals), player.dat a `BONU` tag (the runestone
+  gifts). Blocks and items: 255 (the last block id; its state picks megalith, runestone or cauldron), items 294..312.
+
+Tests: `bench/V019Test.java` (35 checks).
+
+## Alpha v0.1.8
+
+Profiles, friends, a peer-to-peer chat mesh and co-op, and a rebuilt MarshLauncher. No servers or accounts: your
+identity is a key pair made on your computer. Only the JDK's own cryptography is used (Ed25519, X25519, AES-GCM,
+PBKDF2, SHA-256); no new libraries.
+
+### Part 1: profiles and friends
+
+- **Profiles**: an Ed25519 key pair per profile. UUID = `UUID.nameUUIDFromBytes(publicKey.getEncoded())`; the
+  4-digit tag is `%04X` of `(uuid.getMostSignificantBits() >>> 48) & 0xFFFF` (shown as `Name#1A2B`).
+- **Signed profile crates** (`profile.rbicrate`): the same zip layout RBIScript's `crate` module reads (stored
+  mimetype, `rbi-crate.json` with a SHA-256 per file) holding `profile.rbis` and its signature. A changed crate is
+  refused. The private key never goes into it.
+- **keystore.enc**: every profile's keys, AES-256-GCM under a random data key that the OS protects - DPAPI on
+  Windows (through PowerShell), the macOS Keychain, the Linux Secret Service - or a passphrase (PBKDF2-HMAC-SHA256,
+  310 000 rounds) when those aren't there.
+- **Launcher to game**: `--profile-crate --uuid --username --pubkey --session`. The session token is signed by the
+  profile and vouches for a fresh session key, which the game receives in an environment variable (never on the
+  command line); the profile key never reaches the game. The game checks the crate, the arguments, the token and the
+  key. Without the launcher (or if a check fails) you play as an unverified guest; single player is unchanged.
+- **Challenge-response** (`AuthChallengeVerifier`): a fresh 32-byte nonce, signed with the context and UUID, valid for 30 s.
+- **Per-player saves**: `realms/<realm>/players/<uuid>.dat`. Older realms' `player.dat` is still read (and kept).
+- **Discord**: link a Discord account with OAuth2 + PKCE (client 1583461947293048834, scope `identify`, redirect
+  `http://localhost:48291/callback`, falling back to 48292 and 48293; no client secret). The id and name are written
+  into the re-signed crate.
+- **Friends**: friend codes (`MRSH-XXXX-XXXX-XXXX`, a key fingerprint) and friend cards (`MRSHCARD1:...`, the signed
+  profile plus the chat key), `friends.rbis` with realm permissions (visitor / builder / admin) and `blocked.rbis`.
+- **Backups**: export a profile with its keys sealed by a backup passphrase (`<name>-backup.rbicrate`), import it on
+  another computer, and an optional auto-sync folder that gets a fresh backup after every change.
+
+### Part 2: the chat mesh (IRC-style)
+
+- Peer-to-peer: LAN multicast (239.42.19.1:48310), gossiped PEER_LISTs, and the bootstrap peers and STUN servers in
+  `data/marshintine_network.rbis` for Public mode. Packets are flooded with TTL 6 and a 60 s de-duplication cache;
+  forged packets are dropped before their id is remembered (so they can't block the real one).
+- Every packet is signed (JOIN, PART, MSG, WHISPER, STATUS, PING, PEER_LIST) and checked against the sender's profile
+  and session token.
+- **Modes**: Offline (default; nothing is sent), Friends-Only and Public (asks to confirm first).
+- **Safety**: 3 chat lines a second or 10 in 10 s per sender, a block list, an optional word filter, and private
+  messages and `#friends` encrypted end to end (X25519 + HKDF-SHA256 + AES-256-GCM per recipient).
+- **SOCIAL screen (F6)**: CHAT (channel tabs, unread badges, who's around, /me /msg /join /who /block /unblock /seed,
+  clickable seed chips and friend-card chips), FRIENDS (your code, add by card or code, permissions, message, remove)
+  and REALM (host, open to LAN, join friends' realms, direct connect).
+- **RBIScript**: `:irc_message { from, channel, text }`, `:irc_join { from }`, and `game.irc.send(channel, text)`
+  (`scripts/marshintine_irc.rbis`).
+
+### Part 3: co-op
+
+- Host for friends or open to the LAN (TCP 48320, up to 8 guests). Friends show as joinable on the mesh
+  (JOINABLE_REALM in their status); Join buttons, or Direct Connect / `/join host[:port]`.
+- Joining: HELLO with the profile key, session token and a SHA-256 of `data/`, `scripts/` and `mods/` (they must
+  match), then the challenge, then WELCOME (seed, time, weather, your permission, your saved state) or REJECT.
+- The host's world is authoritative: guests get chunk sections streamed (deflated) around them, then every block and
+  state change (Marshdust included), time and weather, every player's position (avatars with name tags), nearby
+  creatures and chat. Builders' and admins' block changes go to the host; visitors' are refused and put back.
+- The host keeps each guest's inventory and position in `players/<uuid>.dat`. Host commands: `/list`, `/kick`,
+  `/ban`, `/tp name [to name]`. Guests play in a separate local copy (`coop_<realm>`), so your own realms are never
+  touched.
+
+### MarshLauncher (redone)
+
+First-launch onboarding (name, key protection, optional Discord), several profiles, PLAY with a verified session,
+Profile tab (friend code, copy card, link Discord, export/import backup, auto-sync folder, delete), Friends tab
+(add from card, permissions, remove), Discord Rich Presence kept. Data lives in the platform folder (`%APPDATA%`,
+`~/Library/Application Support`, `$XDG_DATA_HOME` or `~/.local/share`, each `/Marshintine`) or next to the launcher
+with `--portable`. It starts the game through the Gradle wrapper from a source tree, or straight from `lib/` when
+packaged (with `-XstartOnFirstThread` on macOS). FlatLaf is used when present, as before.
+
+Tests: `bench/V018Test.java` (75 checks: crypto, crates, keystore, friends, sessions, a three-node mesh, a loopback
+co-op session, the launcher's profiles, backups, Discord PKCE and start commands).
+
+## Alpha v0.1.7
+
+Dungeons, mineshafts, rails, machines and fireworks. Everything is original: layouts, code, sounds (synthesized) and
+the item icons; blocks use art already in the terrain atlas. Still no villagers.
+
+**Monster Cage** (245): the dungeon spawner. While a player is within 16 blocks it raises 1-3 of its creature every
+10-40 s in dark spots (light 7 or less) within 4 blocks, until 4-6 of them are already near (the cap is fixed per
+cage). Torches around it keep it quiet; Peaceful stops hostile cages. Its creature spins inside it (faster when you
+are close) and it sheds embers. Mining it drops nothing.
+
+**Underground structures** (`MarshintineDeepStructures`, rules in `data/marshintine_structures.rbis`)
+- **Slate Room Dungeons**, Y -85..30: 5x4x5 or 7x4x7 slate rooms with a Drovi, Skeleton Swordsman or Bog Slime cage
+  and 1-2 chests (`marshintine:slate_dungeon_chest`: bones, Marshdust, lore journals, Name Tags, Blank Runestones).
+- **Roguelike Dungeon Complexes**, one per 24x24-chunk grid cell (on land): a brick entrance tower with a spiral stair
+  running down through five floors at Y 35, 10, -20, -55 and -85. Each floor is a 5x5 grid of rooms joined by
+  doorways (a random spanning tree plus a few loops). Themes and cage creatures by floor: Mossy Cellar (Drovi), Slate
+  Crypts (Skeleton Swordsmen), Flooded Cisterns (Bog Slimes), Spider Warrens (Crag Spiders) and Ember Vaults (Pale
+  Miners). Rooms are data modules (`marshintine:complex_room_*`: halls, cage rooms, stores, crypts, cisterns, web rooms,
+  ore vaults, empty rooms) with per-floor loot tables `marshintine:complex_floor_1..5`.
+- **Branching mineshafts**, Y -50..35, about one system per two 8x8-chunk regions: 3x3 corridors with timber posts and
+  a plank lintel every 4 blocks, crossings, stairs, plank bridges over caves, cobwebs, rails and chest minecarts
+  (`marshintine:mineshaft_cart_chest`). Each system may hold a **Cobweb Spider Gallery** (Crag Spider cage) and an
+  **Abandoned Ore Heading** (Lost or Pale Miner cage, ore in the walls). These replace the old straight shafts.
+- **Slate stalactites and stalagmites** (254) hang from cave ceilings and grow from floors below Y 30.
+- Nothing is carved under the sea: cells of water and cells right under water are left alone.
+
+**Rails and minecarts**
+- Rail (246): picks straight, curved or sloped shapes from its neighbours. Powered Rail (288) pushes carts up to
+  8 blocks/s while it carries a signal (passed along up to 8 powered rails) and brakes them hard when not; a stopped cart
+  on one is kicked away from a wall. Detector Rail (289) gives a full signal while a cart is on it.
+- Minecart (286) and Minecart with Chest (287): place on a rail, right-click to ride (W pushes, S brakes, sneak
+  gets out), walk into one to shove it. A chest cart opens like a chest. Three hits break a cart. Carts save with the
+  realm (trailing `CART` tag in world.dat).
+
+**Machines** (`MarshintineMechanisms`, on the 20 Hz Marshdust tick)
+- Piston (248) and Sticky Piston (290): push up to 12 blocks, crush plants and wire, can't move bedrock, cages,
+  containers, doors or extended pistons; the sticky one pulls the block back (craft: Slime Globule over a Piston).
+- Hopper (250): moves one item every 0.4 s from the container or dropped item above into itself and out of its spout
+  into the container it points at; a signal locks it.
+- Dispenser (251) and Dropper (291): fire once per rising signal. A dispenser shoots arrows and venom arrows, launches
+  firework rockets, sets down lit blasting charges and lights charges with flint and steel; anything else (and
+  everything from a dropper) is thrown out, or a dropper feeds the container in front of it.
+- Daylight Sensor (252): 0..15 by daylight; right-click for night mode. Player Sensor (292): 15 within a block of a
+  player, falling to 1 at 6 blocks. Wire next to a sensor carries its level.
+- Sulfur Blasting Charge (253): lit by flint and steel or a signal, 4 s fuse, falls if unsupported, then blasts a rough
+  3.6-block sphere (hard blocks resist, bedrock, cages and water stay), drops about a third of what it breaks, hurts and
+  throws creatures and players, lights other charges, and breaks carts.
+- Hoppers, dispensers and droppers keep their items in the chest store (they open in the chest screen and save with
+  the realm); breaking one spills its contents.
+
+**Fireworks**: Firework Star (284) = Sulfur Crystal + 1..5 dyes (Heather Purple, Berry Red, Sulfur Yellow and the new
+Rose Pink 282 and Sea Cyan 283) + Glow Dust (twinkle) / Feather (large ball) / Rose Crystal Shard (star shape).
+Firework Rocket (285) = Paper + 1..3 Sulfur Crystals (+ a star), 3 per craft. Right-click the ground to launch; rockets
+climb, burst into coloured spark balls or five-pointed stars and light the scene briefly. Star and rocket details
+are kept in the item tag (crafting grids now keep tags too).
+
+**Also**: Cobweb (247) slows players and creatures (not spiders). Name Tag (293): right-click a creature to give it
+a Highland name; named creatures never wander off. Synthesized sounds for pistons, hoppers, dispensers, fuses,
+blasts, rocket launches and bursts, minecart clatter and cages.
+
+**Under the hood**: blocks 245..254 (255 is the last free block id), items 282..293. `MarshintineRails`,
+`MarshintineMechanisms`, `MarshintineFireworks`, `MarshintineMonsterCage`, `MarshintineDeepStructures` and
+`MarshintineMachinesGlue` are new. Tests: `bench/V017Test.java` (62 checks).
+
+## Alpha v0.1.6
+
+Alpha v0.1.6 was delivered in four phases (A: biomes and block states, B: Marshdust and mods, C: Creative and
+combat gear, D: hostile creatures). No villagers yet.
+
+### Phase A: block states and five new biomes
+
+**Block states**
+- Every block can now carry a state byte next to its id (facing, power, open/closed, rotation...). Chunks only
+  allocate it where something uses it. Region files are now format v3, which stores these states; v2 regions from
+  Alpha v0.1.5 still load, with every state at its default. Block ids stay one byte (225..255 left after this round).
+
+**New biomes** (temperature, humidity and continentalness, like the v0.1.4 ones)
+- **Peat Bog**: mild, damp lowland basins. Nearly flat wet ground at Y 62..66 with murky olive pools, lily pads,
+  peat and clay patches, reeds, heather, brown toadstools and short crooked bog trees trailing vines into the water.
+- **Fungal Isle**: one survival island in four out at sea. Mycelium, red and brown toadstools and giant mushrooms
+  (red domes and broad brown caps on pale stems), no trees. No hostile creatures will spawn here.
+- **Golden Dunes**: hot and dry. Long rolling sand ridges (Y 66..84) over a sandstone shelf, scrub bushes, rare oasis
+  pools ringed with reeds (about 1 dune chunk in 32) and half-buried sandstone ruins with a chest (about 1 in 64,
+  loot table `marshintine:desert_ruin_chest`). Dune sand falls like the other sand.
+- **Mossy Tanglewood**: hot and wet. Towering 2x2 canopy trees (14..22 tall) and smaller ones, vines down the trunks
+  and from the canopy rim, moss and leafy shrubs on the floor, wild berries, and overgrown ruined shrines.
+- **Glacial Peaks**: jagged snow and packed-ice ranges rising out of the tundra, from about Y 140 to 330+, with bare
+  blue ice on the steep faces.
+
+**New blocks**: Mycelium (225), Red and Brown Mushroom Cap (226, 227), Mushroom Stem (228), Sandstone (229, craft 4
+Sand), Lily Pad (230), Climbing Vines (231, climbable like a ladder), Peat (232, slow fuel), Scrub Bush (233, drops
+sticks), Red and Brown Toadstool (234, 235). They use the matching art already in the terrain atlas.
+
+### Phase B: Marshdust logic, doors and trapdoors, .rbicrate mods
+
+**Marshdust** (a 1.5.2-style signal system, written from scratch)
+- **Marshdust Ore** (236) in veins from Y -80 to 15, plus a shallow band under Peat Bogs; drops 4..5 **Marshdust** (237).
+- **Marshdust wire**: placed on solid ground, carries a signal 0..15 that loses 1 per block, runs up and down
+  one-block steps and joins torches, repeaters, buttons, plates, levers and lamps. It glows from dull marsh violet
+  (0) to bright amber (15).
+- **Marshdust Torch** (238): a constant 15 source; it goes out when the block it hangs on is powered (an inverter).
+- **Marshdust Repeater** (239): boosts a signal back to 15 after 1..4 ticks (right-click to change the delay) and
+  only passes signals forward (a diode).
+- **Inputs**: Highland Levers, Slate and Wooden **Buttons** (240 / 256; down for 1 s / 1.5 s) and Slate and Wooden
+  **Pressure Plates** (241 / 257; players and mobs press both, dropped items press wooden ones).
+- **Mechanisms**: Timber Doors, the new **Heavy Slate Door** (242, opens only by signal), **Trapdoors** (the trapdoor
+  item now places a real trapdoor, 243: right-click to open, hangs from the top half when placed under a block),
+  Timber Fence Gates and the **Marsh Lamp** (244, lights when powered). Doors, trapdoors and gates only move when the
+  signal changes, so they can still be opened by hand.
+- Signal parts pop off as items when the block under (or behind) them is removed.
+- Logic runs at 20 ticks a second over an index of logic blocks in loaded chunks, so idle worlds cost nothing.
+  The old Rose Dust door scan is no longer used.
+- Recipes: torch = Marshdust over Stick; repeater = Torch, Marshdust, Torch over 3 Slate; button = 1 Slate (or
+  1 Planks); plate = 2 Slate side by side (or 2 Planks); heavy slate door = 6 Slate (2x3); marsh lamp = 4 Marshdust
+  around a Highland Lantern.
+
+**Items above 255**: item ids can now go past 255 (blocks still stop at 255). Their icons use item-atlas cells of
+blocks that are always drawn as cubes, painted in memory, so the atlas files are untouched. The first two are the
+Wooden Button (256) and Wooden Pressure Plate (257).
+
+**.rbicrate mod packs**
+- Put `.rbicrate` archives in `mods/`. On startup and `/reload`, rbis.jar's own `crate` module checks each one
+  (stored mimetype, `rbi-crate.json` manifest, a SHA-256 for every file) and unpacks it into `mods/.mounted/`.
+- The crate's `data/*.rbis`, `data/RBI_loot_tables/*.rbis` and `scripts/*.rbis` load after the base game's, with
+  the same sandbox and checks. A crate that fails the check (tampered, broken, not a crate) is skipped with a warning.
+
+### Phase D: ten hostile creatures
+
+All original designs (models, textures, sounds and behaviour). They spawn 24..44 blocks from you, in light 7 or
+less (Dreeks: deep water), up to 14 nearby; none on Fungal Isles, none on Peaceful, none in Creative. They wander off
+(despawn) beyond 80 blocks.
+
+| Creature | Health | Hit | Where | Behaviour | Drops |
+|---|---|---|---|---|---|
+| **PaleSkeer** | 40 | 7 | anywhere dark, rare | tall mist-pale stalker with violet eyes; calm until you look at its head, then screeches and blinks around obstacles toward you; water and rain hurt it and make it flee | Skeer Shard |
+| **Drovi** | 20 | 3 | caves, night surface | peat-stained walker; burns in sunlight | Cured Flesh, sometimes Sulfur |
+| **Dreek** | 20 | 3 | deep and cold seas | kelp-draped swimmer that hunts swimmers; one in seven carries a Sea Harpoon | Sea Shards, Bones (Harpoon 1 in 4 when carried) |
+| **Skeleton Swordsman** | 20 | 5 | caves, night surface | lunges from a few blocks out; burns in sunlight | Bones, Iron Scraps |
+| **Bog Slime** | 16 / 4 / 1 | 4 / 2 / 0 | Peat Bog nights, caverns below Y 20 | hops at you; splits into 2..4 smaller slimes | Slime Globules (smallest only) |
+| **Crag Spider** | 16 | 2 | caves, night | climbs straight up walls; calm in bright daylight unless struck | Spider Silk |
+| **Draggs** | 20 | 2 + poison | Peat Bogs, Old Growth hollows at night | keeps 6..14 blocks away and shoots Venom Arrows | Bones, Rose Arrows, Moss Clump, Venom Arrows |
+| **Lost Miner** | 20 | 3 | underground, Y 0..45 | belt lantern and rusty pick; turns on you if you mine ore within 16 blocks | Charcoal, Torches, Iron Scraps, Paper, Marshdust |
+| **Pale Miner** | 24 | 4 | Y -45..-1 | blind: hunts by footsteps (16 blocks) and mining (24); sneak past it | Sulfur, Glow Lichen, Cobalt Ingot, Marshdust, rarely a Miner's Lantern Helm |
+| **Gaunt Miner** | 40 | 7 | Y -100..-46 | slow, heavy mattock blows; barely knocked back | Rose Crystal Shards, Corundum, Blank Runestones |
+
+- **Poison** (Venom Arrows): hearts turn green and drain half a heart every 1.2 s for 5 s, never below half a heart.
+  A raised shield stops the arrow and the poison.
+- Armour and shields apply to every creature hit. Death messages name what got you.
+- **New items** (273..281): Skeer Shard, Cured Flesh (food 4), Sea Shard, Iron Scraps (9 make a Cobalt Ingot), Slime
+  Globule, Spider Silk (1 makes 2 String), Moss Clump (4 make Lush Cave Moss), Venom Arrow, and the **Miner's Lantern
+  Helm** (a helmet worth 2 armour that lights the way like a held lantern; craft a Leather Helmet over a Highland
+  Lantern).
+- Each creature has its own synthesised call: a screech, groans, bone clatter, a squelch, a hiss, pick clinks and a
+  deep rumble.
+- Food values now cover every item id (an item above 255 can never be mistaken for food).
+
+**Tests**: `V016Test D` covers kinds and health, textures, spawn rules by place and depth, light levels, chasing and
+striking, Creative immunity, the PaleSkeer's gaze and blink, wall climbing, slime hops and splits, Draggs arrows,
+the Lost Miner's ore guarding, the Pale Miner's hearing, Dreek swimming, loot, food ids, icons and recipes.
+
+### Phase C: Creative mode, armour, broadswords, the Sea Harpoon and shields
+
+**Game modes**
+- `/gamemode survival | creative` (or `/gm`), and a **Game Mode** button on the Create Realm screen. The realm's
+  default and each player's own mode are saved (`GMOD` tags in world.dat and player.dat).
+- **Creative**: double-tap Space to fly (Space up, Sneak down, Sprint for speed; sneak onto the ground to land),
+  blocks break instantly and drop nothing, placing never uses up a stack, and nothing hurts you (falls, mobs,
+  drowning, hunger). The health and hunger bars are hidden.
+- **Creative catalog**: in Creative the Inventory key opens a catalog of every obtainable block and item, with tabs
+  (All, Building, Nature, Marshdust, Combat, Food, Other), type-to-search, a scrolling grid and your hotbar below.
+  Click an entry to pick up a full stack and click a hotbar slot to put it there; shift-click fills the selected
+  slot; click the grid while holding something to throw it away.
+
+**Armour**
+- Four armour slots in the inventory screen (helmet, chestplate, leggings, boots) and a 10-icon armour bar above the
+  hearts. Right-click with a piece of armour to put it on.
+- New **Leather** (258..261, 7 points) and **Corundum-Trimmed** (262..265, 20 points) sets alongside Iron (15), Rose
+  Gold, Rose Crystal and Wool. All sets are craftable now with the classic patterns.
+- Each point takes 4% off damage from mobs, arrows and blasts (up to 80%); falls, drowning, hunger and suffocation
+  ignore armour. Armour is saved in player.dat (`ARMR` tag).
+
+**Weapons and shields**
+- **Broadswords**: Wooden, Slate, Iron and Corundum (266..269; 5, 6, 7 and 9 damage): two of the material over
+  material, stick, material.
+- **Sea Harpoon** (270): 7 damage in melee, or right-click to throw it for 8. It arcs in air, flies true
+  underwater and drops where it lands. Craft: a cobalt ingot tip on a diagonal of two sticks; Dreeks carry them.
+- **Wooden and Iron Shields** (271, 272): hold right-click to raise. Hits from the front are blocked (iron: all,
+  wooden: two thirds) and you slow to a walk.
+
+**Under the hood**: item ids in inventory code are no longer cut to 8 bits, so every item above 255 behaves like
+any other (giving, eating, recipes, mods). `/give` takes any item id.
+
+**Tests**: `V016Test C` covers the catalog (tabs, search, picking, placing, binning), armour slots, points and
+reduction, shields, harpoon flight, the new save tags, every new recipe, icons and `/gamemode`.
+
+**Tests**: `V016Test B` covers wire strength and decay, lamps, repeater delay, boost and diode, the torch inverter,
+steps, buttons, plates, all four mechanisms, hand-opened doors, pop-off, recipes, ore, icons above 255 and mod crates.
+
+## Alpha v0.1.5
+
+Alpha v0.1.5 is delivered in phases. This entry grows with each one.
+
+### Phase A: bug fixes, swimming, ladders, walls, suffocation, hunger
+
+**Hunger, saturation and exhaustion**
+- New hunger system (`MarshintineHunger`): hunger 0..20, saturation 0..hunger, exhaustion 0..4.
+  - Exhaustion builds up from sprinting, jumping (more when sprint-jumping), swimming, mining, attacking, taking
+    damage and healing. Every 4 exhaustion takes 1 saturation, or 1 hunger once saturation is gone.
+  - Full hunger with saturation left heals 1 HP every 0.5 s; hunger 18 or more heals 1 HP every 4 s.
+  - At hunger 6 or less you cannot sprint.
+  - At hunger 0 you lose 1 HP every 4 s: down to 10 HP on Easy, 1 HP on Normal, and to death on Hard.
+- New option: **Options > Difficulty** (Peaceful, Easy, Normal, Hard; Normal by default). On Peaceful the bar
+  refills by itself.
+- Hunger, saturation and exhaustion are saved in `player.dat` as an optional trailing `HUNG` tag. The save format
+  stays version 3, so v0.1.4 worlds open normally (they start with 5 saturation).
+- HUD: ten drumsticks above the right side of the hotbar (half drumsticks for odd values). They shake when
+  saturation is empty, faster when hunger is low. The air bubbles moved up above the drumsticks.
+- Food fills the hunger bar instead of healing directly; you can eat whenever the bar is not full.
+  - Food values come from `data/marshintine_items.rbis` (`food:` hunger points, `saturation:` modifier) and change
+    with `/reload`.
+  - New foods: Highland Porridge (187, Wheat over a Bowl), Roast Mutton (188), Roast Beef (189), Raw Poultry (190),
+    Roast Poultry (191), Cooked Trout (192) and Fried Egg (193).
+  - Bread is now Barley Bread, crafted from 3 Wheat in a row; bowls are crafted from 3 planks in a V.
+  - The Rose Kiln roasts Raw Mutton, Raw Beef, Raw Poultry, Loch Trout and Eggs into their cooked foods.
+- Every damage source now goes through one place: a red flash, exhaustion, and death and respawn at 0 HP. Before,
+  drowning and starving could leave you at 0 HP without respawning.
+- Drowning deals 2 HP per second once the air bar is empty.
+- Scripts:
+  - New `:food_eaten` event and a `hunger` rule global.
+  - New quest: Hearty Highlander (eat 10 cooked meals).
+
+**Swimming**
+- Classic swimming for the player and for mobs: 0.8 drag per tick, a slow sink, and Space to swim up (about
+  1.8 blocks a second either way).
+- Movement is slower in water.
+- No fall damage when landing in water or waterlogged blocks.
+- Swimming into a shore, or the edge of a block, with Space held hops you up onto it.
+- Animals that end up in water paddle to the surface and climb out.
+
+**Ladders**
+- Ladders are one thin quad 0.05 off the wall that holds them (north, south, west or east, whichever is solid),
+  drawn with a new wooden rung tile.
+- The Wooden Ladder (21) was a full opaque cube. That hid the faces behind it (an x-ray hole); it is now passable
+  and see-through.
+- Walk into a ladder or hold Jump to climb. Sneak to slide down slowly. Falls on a ladder are capped and do no
+  fall damage.
+
+**Walls and fences**
+- Slate walls and timber fences, waterlogged ones included, reach toward each horizontal neighbour that is a wall,
+  fence, fence gate or full solid block.
+  - Walls: arms 0.3125..0.6875 wide and 0.8125 tall. A straight run shows only its arm. The tall 8x16x8 post stays
+    at ends, corners, junctions, and under a block or lantern.
+  - Fences: a post with two rails per arm.
+- Collision uses the same shapes, raised to 1.5 blocks, so you can stand beside a lone post and cannot jump a
+  fence. Fences hold you up at 1.5.
+- The old Timber Fence (22) now uses the fence shape too.
+
+**Suffocation**
+- With your eyes inside a full, opaque, solid block you take 1 HP every 0.5 s.
+- The whole screen shows that block's own texture, darkened, so nothing behind walls can be seen while buried.
+
+**Textures and icons (in memory; the PNG files are not changed)**
+- Original 16x16 icons for every item whose atlas cell held only the dark filler (65 items): iron, gold and rose
+  tools, all armour, flint and steel, fishing rod, string, flint, feather, paper, book, sugar, cake, bread, pie,
+  stew, bowl, trapdoor, painting, milk bucket, egg, wheat, the v0.1.4 mob loot and the v0.1.5 foods.
+  - Tools and armour come from shape templates coloured per material.
+  - Crops and sea plants show their terrain sprite.
+- Sea Ice uses a new borderless, translucent frost-blue tile with diagonal white streaks (tile 9,13) instead of
+  the framed glass look. Ice-to-ice faces stay culled.
+
+**World generation**
+- The surface ruins (Crumbling Watchtower Base, Forgotten Grave Mound, Solitary Monolith, Valley Village Hut) share
+  one grid of 14 x 14 chunk cells.
+  - Each cell has one candidate chunk and one ruin, so ruins are at least 10 chunks apart.
+  - New rule `marshintine:surface_ruins` in `data/marshintine_structures.rbis` (`cell_chance`, default 0.8).
+- Sky islands still use their own grid.
+
+**Other (Phase A)**
+- Version is now Alpha v0.1.5 (`MarshintineVersion`, `build.gradle`).
+- Tests: new `V015Test` (hunger math, food data and reload, player.dat, swimming, ladders, walls and fences,
+  suffocation, icons, frost tile, ruin grid). New render checks for wall and ladder meshes.
+
+### Phase D: wolves, wildlife, campfires, signs, bones and dyes, sounds
+
+**Highland Wolves (mob kind 6)**
+- Packs of 3-5 roam Old Growth and Snowy Woodland. They are neutral until struck; then the whole pack within 16
+  blocks turns on the attacker for 30 s, eyes glowing red.
+- Right-click with a Bone to tame (1 chance in 3; hearts on success). A tamed wolf has 20 health, a red collar, and
+  never despawns.
+- Right-click toggles Sit / Follow. A follower stays within about 3 blocks and teleports to you when it falls more
+  than 12 blocks behind.
+- Tamed wolves attack whatever you hit and whatever hurts you. The tail droops as health falls; raw or roast meat
+  heals it. Dyes recolour the collar (berry red, heather purple, sulfur yellow). A badly hurt wolf whines.
+- Tamed wolves, their collars, health and sit state are saved in `world.dat` (`WOLF` tag).
+
+**Wildlife**
+- Red Deer (kind 7) in herds of 2-4 in Old Growth and Windswept Crags, led by an antlered stag. They flee from you
+  and drop venison and leather.
+- Puffins (kind 8) and Grey Seals (kind 9) on the Snowy Shore and survival islands; both float on the sea.
+- Glow Jellyfish (kind 10) drift in deep tropical and coral seas between Y 20 and -75, glowing in the dark.
+
+**Campfires**
+- Light flickers on the terrain around a campfire (up to 8 fires near you), and smoke rises from it.
+- Right-click with raw food to cook up to 4 items at once, 30 s each; cooked food pops off the fire. Raw venison,
+  beef, mutton, poultry, trout, eggs and apples cook here. Food on the fire is saved (`FIRE` tag).
+- Warmth: in snowy biomes at night or in snowfall the cold drains hunger faster and frost creeps in at the edges of
+  the screen, unless you are within 5 blocks of a campfire.
+
+**Signs**
+- The Timber Signpost now places a post with a board on top of a block, or a wall sign (ids 221-224) on a block's
+  side. Placing opens an editor with 4 lines of 15 characters; right-click a sign to edit it again.
+- Text is drawn on the board in the world and saved with the world (`SIGN` tag). Breaking a sign removes its text.
+
+**Bones and dyes**
+- Bone (215) from fishing, forgotten graves and ruined shrines, and from wisps in the deep caves.
+- Heather Dye (216), Berry Dye (217) and Sulfur Dye (218), two from one Heather Bloom, Wild Berries or Sulfur
+  Crystal / Yellow Coral. Used for wolf collars.
+- Raw Venison (219, food 3) and Roast Venison (220, food 8); the Rose Kiln roasts venison too.
+
+**Sounds (all synthesised, routed through the options sliders)**
+- Footsteps now differ on snow, gravel, ice and glass as well as stone, grass and wood; wading splashes.
+- Calls for wolves (bark, whine), deer (bellow), puffins and seals.
+- High-altitude wind fades in above Y 120 and is full on the peaks (Weather slider).
+
+**Tests**: `V015DTest` covers taming, collars, sit and follow, teleporting, pack anger, bites, tail angle, deer
+fleeing, floating, jellyfish depth, campfire cooking, chill, signs, save round-trips, dyes and loot.
+
+### Phase C: Parchment Map, books and journals, chickens and ducks, cake
+
+**Parchment Map (205)**
+- Crafted from 4 Paper in a square.
+- While it is in your inventory it charts the land around you, 64 blocks out, a little each frame. It shows:
+  - deep and shallow seas, coastlines inked where water meets land, and rivers;
+  - beaches, grassland (lighter on high ground), forest, bare crag rock and snow peaks.
+  Colours come from the world generator, so charting never loads chunks.
+- Hold it to see a north-up parchment minimap at the right of the screen, with a heading arrow and your
+  coordinates.
+- Sneak + use drops a pin where you stand; doing it near a pin removes it. Up to 16 pins.
+- Charted land and pins are saved per world in `realms/<name>_<seed>/maps/` (`region_<rx>_<rz>.dat`, 256 x 256
+  blocks each, and `pins.txt`).
+
+**Book & Quill (206) and Signed Journal (207)**
+- A Book & Quill is crafted from a Book and a Feather. Right-click to open it as a two-page parchment spread.
+  - Click a page to put the pen on it, type, Backspace, Enter for a new line, and use Prev / Next (or the arrow
+    keys) to turn pages.
+  - Embed Map (needs a Parchment Map in the inventory) prints the charted land around you, with your pins, onto
+    the page.
+  - Sign asks for a title and turns it into a read-only Signed Journal by you.
+- Every book stack carries its book id as a stack tag. The pages live in
+  `realms/<name>_<seed>/books/book_<id>.dat`, a small text file.
+  - Tags follow the book through clicks, shift-clicks, chests, the backpack, the cursor and dropped items.
+  - Books never stack.
+  - Tags are saved in `player.dat` (`TAGS`) and `world.dat` (`CTAG`) as optional trailing tags; the save format
+    stays version 3.
+- Explorer journals: village huts, watchtowers, grave mounds, sunken loch ruins, sea temples, sky islands and
+  mineshafts sometimes hold one of five pre-written journals (original texts).
+  - Three carry a treasure map, drawn from the world generator the first time you open them: one of the nearest
+    sky island, two of the nearest ruined sea temple.
+
+**Chickens and Highland Ducks (original models)**
+- Chicken (mob kind 4): white and cream feathers, red comb and wattle, orange beak and legs.
+  - Wings flap as it falls; it glides down slowly instead of dropping.
+  - Spawns in flocks on grassland in meadows, valleys and woods. Babies are yellow chicks.
+- Highland Duck (mob kind 5): emerald head, chestnut breast, slate wings with a blue bar, yellow bill.
+  - Spawns on ponds, rivers, lochs and Sleepy Valley shores, and sits on the water (top water block Y 64) with
+    its body half under.
+- Both lay an egg every 5 to 10 minutes, are tempted by and bred with wheat, cluck or quack, and drop feathers
+  and raw poultry (`marshintine:mobs/chicken`, `marshintine:mobs/duck`).
+- Eggs can be thrown with right-click. One in eight hatches a chick, and now and then four.
+
+**Cake**
+- Crafted from 3 Milk Buckets / Sugar or Berries, Egg, Sugar or Berries / 3 Wheat. The buckets come back empty.
+- Placed with right-click on a block (ids 208..214 hold 7..1 slices).
+- Right-click it to eat a slice (2 hunger) when you are not full. It shrinks visibly, shows its sponge and jam
+  where it was cut, and is gone after the seventh slice. Its outline and collision follow the cake.
+- New cake tiles are painted in memory into empty atlas cells (12,11), (12,13) and (14,0).
+
+**Other**
+- Tests: new `V015CTest`:
+  - stack tags and their saves;
+  - typing, signing and map stamps in books;
+  - explorer journals, checked against a sea temple that really generates;
+  - map charting, coastlines, river/deep/snow colours, pins and region files;
+  - cake slices and recipe;
+  - chicken slow fall and egg laying, and ducks afloat.
+
+### Phase B: Rose Kiln, runestone altar, currachs, diving gear, vents, Ultra Elder Coo
+
+**Rose Kiln**
+- The kiln now runs on `data/marshintine_recipes.rbis`: every `:rose_kiln` recipe with one or two inputs (and
+  counts), an output count and `craft_time_ticks` (20 a second). Edit it and `/reload`. Built-in copies keep the
+  kiln working if the file is missing.
+- New kiln screen: two input slots, a fuel slot with a flame that burns down, a progress arrow and the output.
+  - The line under the slots names what is cooking.
+  - Shift-click sends fuel to the fuel slot and anything else to an input.
+- Fuel burns for the item's `fuel` value: charcoal and rose crystal 24 s, logs and planks 4.5 s, sticks 1.5 s, the
+  new Sulfur Crystal 18 s. Cooking needs fuel, and progress cools back down when the fuel runs out.
+- New smelting:
+  - Gravisand -> Rose Glass (194)
+  - Sea Clay -> Highland Bricks (195)
+  - Sulfur Stone -> 2 Sulfur Crystals (196)
+  - Corundum Cluster -> Blank Runestone (197)
+  - 3 Wheat -> Barley Bread
+  - 3 Rose Glass + 2 Corundum -> Rose-Glass Diving Helm (204, the first two-input recipe)
+  - The meat, fish and egg recipes from Phase A.
+
+**Runestone altar**
+- Right-clicking an Enchanting Table opens a dark purple and pink Runestone Altar. It replaces the old enchanting
+  screen, which could not be clicked.
+- Put a base (Paper or a Blank Runestone), Rose Crystal Shards and Glow Dust in its three slots, then engrave:
+  | Rune | Shards | Glow Dust | Effect |
+  |---|---|---|---|
+  | Loch Lung (198) | 2 | 1 | swim faster, breath lasts twice as long |
+  | Crag Climber (199) | 3 | 0 | pickaxe blocks break 1.6x faster |
+  | Shepherd's Charm (200) | 1 | 2 | +1 wool per shearing; baas and coos breed twins |
+  | Feather Fall (201) | 2 | 2 | falls start hurting 3 blocks later and deal 3 less |
+- Runestones work while they are anywhere in your inventory, like the Rose Charm.
+
+**Wooden Currach (202)**
+- Crafted from 5 planks in a U.
+- Right-click water to put it down, right-click the boat to board, Sneak (or right-click) to leave. Three hits
+  break it back into its item.
+- W / S row with inertia, A / D steer. It floats at the water surface (Y 64 on the sea), bobs, glides to a stop,
+  runs aground on shallows and stops against shores. Out of water it falls and drags.
+- Swimming next to a currach and holding Space climbs in.
+- Currachs are saved with the world (an optional `BOAT` tag in `world.dat`; the format stays version 3).
+
+**Diving and the deep sea**
+- The oxygen meter is the 10 bubbles above the drumsticks. At 0 air you drown at 2 HP a second (from Phase A).
+- Reed Snorkel (203), crafted from 3 Loch Sugar Reeds in a column: no air is lost while your head is within one
+  block of the surface.
+- Rose-Glass Diving Helm (204): air lasts three times as long (six with Loch Lung) and the water looks clearer.
+- Hydrothermal vents now form on every deep sea floor between Y -40 and -85:
+  - Magma chimneys ringed with sulfur, and sulfur chimneys with a glowing magma mouth.
+  - Columns of bubbles rise from their mouths (the Particles setting thins them out).
+  - Swimming into a column lifts you up.
+
+**Ultra Elder Coo**
+- A rare, huge (1.8x), ancient coo with 60 HP. About one coo spawn in 40 is a lone Elder in meadows, Sleepy
+  Valley, Windswept Crags and Old Growth.
+- It is calm until struck. Then it charges for 12 seconds and butts for 3 HP. It cannot be bred.
+- Boss loot (`marshintine:mobs/ultra_elder_coo` in `data/RBI_loot_tables/mobs.rbis`): one random runestone, a
+  Blank Runestone or two, 2..4 Corundum, rose crystal shards, leather and beef.
+- Tunable in `scripts/marshintine_mobs.rbis` (`game.mob("marshintine:ultra_elder_coo", ...)`, `game.mob_set`).
+
+**Other**
+- Rose Glass and Highland Bricks have new tiles painted in memory into empty atlas cells (10,14) and (11,13). The
+  PNG files are unchanged.
+- Tests: new `V015BTest` (kiln and reload, altar, gear, currach physics, vent depths, Elder loot, boat saves).
+
+## Alpha v0.1.4
+
+**RBIScript engine**
+- `data/*.rbis`, `data/RBI_loot_tables/*.rbis` and `scripts/*.rbis` now run on the real RBIScript engine
+  (`libs/rbis.jar`, RBIScript 0.14.6, added to `build.gradle`, `uwu.starter.ps1` and `launch_marshintine.ps1`).
+  Every file was rewritten in valid RBIScript and passes `rbis check`.
+- Scripts see one global, `game`: a sandboxed host API for blocks, items, biomes, structures, loot tables,
+  world events, quests and chat. File access, shell commands, network, environment and native code are all
+  refused for game scripts. See `MODDING_RBIS.md`.
+- New chat command `/reload`: checks every `.rbis` file with RBIScript's checker first. If anything fails, the
+  errors are shown in chat as `file:line` and nothing changes. Otherwise all files hot-reload: blocks, loot tables,
+  structure rules, biome values and scripts take effect at once (new chunks for worldgen values).
+- Block behaviour comes from `data/marshintine_blocks.rbis`: all 95 block ids from 0 to 181 with `id, key, name,
+  tile/top/bottom, hardness, tool, dropId (dropMin/dropMax), passable, gravity, waterloggable, lightLevel,
+  renderPass`. Mining speed, drops, collision, falling, waterlogging, block light and render passes read it.
+  The built-in Java values remain as the fallback when a file is missing or broken.
+- `data/marshintine_items.rbis` lists every non-block item; the host checks each id/key pair against the
+  registry.
+- New `data/marshintine_structures.rbis`: spawn rules, biome filters, palettes and loot bindings for Ruined Sea
+  Temples, Survival Islands, Sea Platforms, Sky Islands, Dungeons, Mossy Boulders and the `.rbinbt`
+  structures.
+- New `scripts/marshintine_events.rbis`, plus expanded `marshintine_quests.rbis` and `marshintine_mobs.rbis`.
+  They use native `script` blocks with `on event(:block_broken)`, `:block_placed`, `:crop_tick` and
+  `:enter_biome` (also `:mob_killed`, `:fish_caught`, `:quest_completed`, `:world_loaded`). Reactive `rule`
+  blocks watch `biome`, `time_of_day`, `weather`, `player_y` and `day`.
+- There are 10 Highland quests (Woodcutter, Shrine Awakener, Aurora Watcher, Sky Pilgrim and more). Quest
+  progress and `game.store_set` values are saved per world in `scripts_state.properties`.
+- Mob behaviour rules: herds slow down at night, Coos hurry in the rain, and wisps grow restless in snow.
+- Old declarative files that described content not yet in the game (`rose_chisel`, villagers, trades, the
+  `rbi:` samples) are kept as `planned: true` entries.
+
+**Biomes** (temperature, humidity, continentalness and river noise)
+- Windswept Crags: steep stepped cliffs, rock ledges jutting out as overhangs, coal and cobalt pockets in the
+  cliff faces, sparse pines, and snow above Y 140.
+- Sleepy Valley: broad mild basins of rolling hills held between Y 66 and 82, with dense heather, wild roses and
+  berry bushes. Baa and Coo spawn in herds of 2 to 4 here.
+- Old Growth Woodland: giant 2x2-trunk conifers and tall pines, fern and heather undergrowth, and Mossy
+  Cobblestone boulders.
+- Snowy Tundra: snow plains, sea-ice patches, the odd stunted pine and the strongest aurora at night.
+- Snowy Shore: snow-and-gravel beaches running into the Frozen and Iceberg seas.
+- Frozen River: winding rivers in cold country, with sea ice at Y 64 over gravel and clay beds. Rivers in milder
+  country are open water (Valley River).
+- Snowy Woodland: dense snowy pines and broadleaf trees with snow-topped crowns, broken by clearings.
+- Biome heights blend over about 56 blocks, so biome borders no longer leave steps. Snow weather now falls in
+  every snowy biome.
+
+**Structures**
+- The 8 `.rbinbt` structures are rebuilt at DataVersion 3954 with exact RLE counts: `mossy_cobble_dungeon`,
+  `ruined_shrine`, `solitary_monolith`, `forgotten_grave_mound`, `sunken_loch_ruin`, `valley_village_hut`,
+  `abandoned_mineshaft_hub` and `crumbling_watchtower_base`. Each has an explicit `placement_zone`, a biome
+  filter and its own loot table. The loader still pads short RLE data with air, clamps long data and logs both.
+- Zones: `surface_meadow` (Sleepy Valley and meadows), `surface_ridge` (Windswept Crags and ridges),
+  `underwater_loch` (temperate and coral seas, river and loch beds) and `underground_cavern` (caves, Y -80..40).
+- The hut's `poi_markers` (`rose_kiln`, `glassmaker_bed`) are placed and registered with world generation.
+- Fixes: `.rbinbt` structures were never loaded (nothing called the loader), so they never generated. Palette
+  names now resolve through the registry, which also fixes timber logs and lanterns that were placed as slate
+  and the kiln that was placed as magma. Placeholder "landmark" pillars are gone. The bundled copies in the game
+  resources are used when `structures/` is missing a file. Drafts in `structures/workingon_struct/` stay
+  untouched and are not loaded.
+
+**Sky islands**
+- About 90% rarer than before. Each cell of 20 x 20 chunks holds one island, jittered so that neighbouring
+  islands sit about 16 to 24 chunks apart (9 x 9 chunks in the Aetheric Archipelago world type).
+- Each island is now a 16 to 28 block wide grass and heather plateau at Y 310 to 349. It is crowned with a small
+  grove or with the `solitary_monolith` and a ring of mossy stones.
+- The stone underside has Rose Crystal veins with Corundum clusters hanging beneath them, and a sky chest
+  (`sky_island_chest`) with a lantern post.
+- Islands span chunk borders seamlessly, and islands that would sit too close to high mountains are skipped.
+
+**Loot tables** (`data/RBI_loot_tables/`, hot-reloaded)
+- `chests.rbis`: weighted entries with min-max rolls for 11 chest tables.
+- `mobs.rbis`: Baa drops wool and raw mutton, Coo drops leather and raw beef, and Wisps drop glow dust and rose
+  crystal shards.
+- `blocks.rbis`: gravel drops flint 10% of the time and gravel 90%. Ripe barley drops wheat plus 1 to 3 seeds.
+  Berry bushes, ores and leaves have their own tables.
+- `fishing.rbis`: catches depend on the biome where the bobber lands (kelp at sea, rose crystal shards in frozen
+  water, rare treasure everywhere).
+- New items 182 to 186: Raw Mutton, Raw Beef, Coo Leather, Glow Dust and Rose Crystal Shard. Roast mutton and
+  beef in the Rose Kiln. Their icons are painted in memory over the empty atlas cells, never over existing art.
+- Mobs can be fought. Aim at a mob and left-click: shears (or a bare hand) still shear an unsheared Baa, and
+  anything else is an attack, with knockback and a red flash. A slain mob drops its loot table.
+
+**Fixes from playtesting**
+- Drop audit of every block from 0 to 181: all drop nothing or a real item. Cube drops (logs, leaves,
+  cobblestone and the like) used to render as untextured grey boxes, or with the wrong atlas, because the drop's
+  contact shadow switched texturing off. Each drop now re-binds the terrain atlas.
+- Dropped items and falling blocks are lit like terrain: sky light times the day curve, block light from nearby
+  emitters, and ambient light, with directional face shading. Torches, lanterns, rose crystal and glow dust stay
+  bright.
+- Falling blocks interpolate between ticks (smooth at any frame rate). A collapsing column falls one block every
+  2 ticks.
+- Flowers, heather, saplings, sea grass and crops have compact 0.2 to 0.8 selection boxes, so clicking beside a
+  plant reaches the block behind it. Berry bushes get 0.1 to 0.9.
+- Rain is now a seamless 5 second loop of pink and brown noise, crossfaded and low-passed. It fades in and out and
+  is muffled under cover. The old 1 s bursts also blocked other sounds.
+- Mining: hardness and the right tool decide the speed. The speed bonus is 1.6 x the square root of the tool's
+  efficiency when the tool class matches. Plants break instantly, and bedrock cannot be broken.
+- `/give` accepts ids above 127, and fishing catches keep their item ids.
+
+## Alpha v0.1.3
+
+**Options**
+- `OPTIONS...` replaces `VIDEO OPTIONS (RBIFLICKERS)` on the title screen and in the game menu, in the same
+  purple-and-pink style. Pages: Options (FOV 60..110, default 75), Video Settings (render distance, 3D clouds,
+  smooth lighting, VSync, max FPS 30/60/120/unlimited, brightness, particles all/decreased/minimal),
+  RBIFlickers (better grass, better snow, smart leaves, emissive ores, connected textures, lagometer, FPS badge),
+  Audio and Music (master, music, blocks and ambient, mobs, weather) and Controls (mouse sensitivity, invert
+  mouse Y, auto-jump, rebindable movement, jump, sneak, sprint, inventory, drop, hotbar 1-9 and debug keys,
+  Reset Keys). Sliders drag; keys bound twice are marked with `*`.
+- Everything is saved to `options.properties` (UTF-8, plain `key=value`) when you press Done or Esc. Missing or
+  broken values fall back to their defaults.
+- New: rain ambience (Weather volume) and the odd call from nearby sheep and coos (Mobs volume).
+
+**Time**
+- A day now lasts 20 minutes: 10 minutes of day, 1.5 of dusk, 7 of night and 1.5 of dawn (24,000 ticks at 20 per
+  second). The sun, moon, sky, stars, aurora and wisps all follow it. `world.dat` stores the tick of the day;
+  v0.1.2 saves convert their time on load.
+- `/time day` and `/time night` work (chat used to have no command handler, so any chat line failed).
+
+**Lighting**
+- Sky light now floods sideways and down from the open sky (one level per block, two through leaves), so the
+  ground under a one-block overhang or a tree is shaded instead of pitch black, and cave mouths fade gradually.
+- Terrain darkens at night. Lighting is applied in the terrain shader from per-vertex sky and block light.
+- A held torch, lantern or rose crystal lights a radius of about 14 blocks around you and nothing else: no more
+  whole-world brightening at night, and holding one no longer re-meshes chunks.
+- Fog fades to cave darkness underground instead of glowing sky blue at the end of tunnels.
+- Rain and snow only fall above the highest block of each column: never in caves or under roofs. Rain sounds
+  muffled when you have no open sky overhead.
+
+**Waterlogging**
+- New ids 173..181: waterlogged timber slab, fence, Highland Lantern, stairs, vertical slab, fence gate and slate
+  wall, plus a new cobblestone slab (179, crafted from 3 cobblestone) and its waterlogged form (see `IDS.md`).
+- Place one of these blocks into a water source, or pour a water bucket onto it, to waterlog it. An empty bucket
+  scoops the water back out; breaking it leaves a water source and drops the dry block.
+- Waterlogged blocks draw both their own shape and the water around them (no water faces between them and
+  neighbouring water), and act as water sources for flowing water.
+- Angler piers: plank deck, waterlogged fence pilings, a step of waterlogged slabs at sea level, and the lantern
+  now stands on a fence post instead of floating.
+
+**World generation**
+- Icebergs are rebuilt: wide, lumpy bodies that straddle the waterline, with jagged peaks up to Y 72..88 and
+  roots down to Y 35..55, made of opaque packed ice under a snow cap, with clear sea ice only on the rims.
+- Kelp always grows up from the sea floor with no gaps; sea plants left floating by carvers turn back into water.
+
+**Blocks**
+- Sand and gravel fall when the block under them is removed (or when placed over a gap): falling blocks drop
+  through air, water and plants, land on full blocks, and pop off as items on slabs, lanterns, chests and the like.
+- Placed heather shows the purple heather flower instead of the green fern.
+- Heather, flowers, reeds, berry bushes, barley, sea grass, kelp, coral fans and glow lichen can be walked through
+  (they can still be targeted and broken).
+- Glow lichen grows flat against the wall, floor or ceiling it touches, and its black square background is gone.
+- The Highland Lantern's sides show only its glass cage; its lid and base use the cage square instead of the
+  striped header.
+- Timber slabs can now be crafted (3 planks in a row for 6).
+
+**Realm list**
+- The legacy realm label is shorter (`LEGACY WORLD (PRE-V0.1.2) - CANNOT OPEN`) and fits inside the card.
+
+## Alpha v0.1.2
+
+**A much taller world**
+- The world now runs from Y -100 to Y 911 (1012 blocks, 64 sections of 16). Sea level is Y 64 and clouds float at
+  Y 260. Chunks only store the 16-high sections that hold blocks, so the empty sky costs no memory.
+- Mountain ranges rise to about Y 250; rare giant peaks pierce the clouds (up to about Y 580). Peaks are capped
+  well below the build limit and never leave floating tips. The floating "inverted cones" were sky islands
+  generating at mountain-top height; they now float above the clouds, always well clear of the ground.
+- Caves, ravines, magma pools, ore veins, dungeons, geodes and mineshafts fill the new underground down to the
+  bedrock floor at Y -100. Underground features never break through a sea floor.
+
+**Oceans**
+- Coastal seas 5..15 blocks deep, and deep oceans whose floor plunges down a steep continental slope to an abyss
+  80..150 blocks deep.
+- Ten ocean biomes (frozen, iceberg, temperate, tropical and coral, each with a deep variant): sea ice, icebergs,
+  classic sand/gravel/clay seabed patches, hydrothermal vents, sea grass, kelp forests, coral reefs and reef walls.
+  Water colour follows the sea.
+- Ruined sea temples with loot chests on shallow and deep sea floors, and small survival islands with a tree,
+  heather or barley, and stone and coal on the shore.
+
+**Saves and inventories**
+- Each world keeps its own player: `player.dat` (position, health, hunger, inventory) and `world.dat` (spawn, time,
+  chests) inside the world's folder. Fixed: a new world used to inherit the previous world's inventory.
+- Inventories, chests, crafting and loot store item ids as int, so ids above 127 work everywhere.
+- Save format 3. Worlds from v0.1.1 and older are marked legacy in the realm list and cannot be opened (they are
+  left untouched).
+
+**Blocks**
+- New blocks 156..172: sea ice, packed ice, barley crop stages, three corals, coral fan, sea grass, kelp, sea clay,
+  coal ore, bedrock, cobblestone, mossy cobblestone (see `IDS.md`).
+- Barley grows through its own stages and ripe barley no longer looks like glowing lichen; harvests give wheat.
+- All open id mismatches fixed (paper, ice, the runestone enchanting table).
+
+**Rendering**
+- Water draws no internal faces between water blocks (no grid lines inside oceans), only surfaces, falls and steps.
+- Ice is see-through and drawn in its own translucent pass; blocks next to ice never show holes.
+- The Highland Lantern is a proper 3D lantern; hanging from a ceiling it drops on a chain.
+- Lighting fades with depth below the ground and below the water surface, so caves and the deep sea are dark.
+
+**Settings**
+- `data/marshintine_worldgen.rbis` now drives terrain, oceans, features and ore veins (see `MODDING_RBIS.md`).
+
+## Alpha v0.1.1
+
+**World and water**
+- Water flows like classic sandbox water: sources spread 7 blocks, fall down ledges as waterfalls, dry up
+  when their source is removed, and a gap between two sources becomes a new source (infinite water).
+  Flowing water has lower surfaces and visible sides. Buckets only pick up source blocks.
+- Flowing water is saved as air and re-flows from its sources when a realm loads, so saves never flood.
+- Fixed: pouring a water bucket read past the end of an array (it could not place water).
+
+**Sky**
+- Blocky 3D clouds that drift east, about 40% cover, fading with distance.
+- The sun, moon, stars and aurora are drawn (the renderer existed but was never called).
+
+**Animals**
+- Rebuilt passive mobs: Highland Baa (sheep) and Highland Coo (shaggy cattle) with textured models,
+  walking animation, heads that turn toward you and bow to graze. Wisps only appear at night.
+- They no longer walk through blocks; they hop up single steps, avoid ledges deeper than 3 blocks and
+  water, follow you when you hold wheat, heather or apples, and walk back out from under roofs.
+- Shearing now marks a sheep as sheared (wool was endless); grazing on grass regrows it.
+- Bred animals are born as babies and grow up after 4 minutes.
+- Loch trout are drawn; invisible duplicate land animals from the old wildlife system were removed.
+
+**Textures**
+- Mountain-top snow uses the snow tile (it showed the grey grass tile with no tint).
+- Lush cave moss, glowing lichen, berry bush, heather fern, corundum cluster, cobalt and amethyst ore,
+  sulfur stone, gravel and thatch now use matching tiles. Cherry blossom leaves are tinted pink.
+
+**Ids**
+- `IDS.md` documents the canonical id table. Unconnected subsystems that used old ids for the Rose
+  Kiln (39 -> 8), Storage Chest (27 -> 14) and Magma (42 -> 39) were corrected. World generation places
+  real chests directly.
+
+**Saves**
+- New region format `.rbiregionsxla` (RBI Regions Xtra Large Additions): versioned, records the world
+  height, stores only non-empty 16-block sections, carries a checksum so damaged files are skipped, and is
+  written to a temporary file first so a crash can never leave half a region. Old `.rbiregion` files still
+  load and are renamed to `.rbiregion.bak` after the first save in the new format.
+
+**Version**
+- Version is set in one place (`MarshintineVersion`) and shown in the title bar, menus and F3.

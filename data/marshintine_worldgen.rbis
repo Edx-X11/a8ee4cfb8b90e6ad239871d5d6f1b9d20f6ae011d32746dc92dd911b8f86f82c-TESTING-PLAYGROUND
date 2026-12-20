@@ -1,0 +1,67 @@
+// data/marshintine_worldgen.rbis - Highland valley terrain for the Y -100 .. 912 world (Alpha v0.1.4)
+//
+// Read by the world generator when a world starts. Any value left out keeps its built-in default, so this file
+// can be trimmed down to just the values you want to change. Heights are world Y.
+
+game.worldgen("marshintine:valley_terrain", {
+    seed_source: :edx_seedgen,
+    sea_level: 64,
+    min_y: -100,
+    max_y: 912,
+    cloud_height: 260,
+
+    generation_settings: {
+        // Continents and mountains
+        continent_scale: 1300,         // blocks per continent "wave"; bigger = larger landmasses and oceans
+        hill_scale: 140,
+        hill_height: 12,
+        mountain_scale: 520,
+        mountain_height: 175,          // ordinary ranges stay below the clouds (y 260)
+        mega_peak_scale: 1600,
+        mega_peak_height: 360,         // rare giants that pierce the cloud layer
+        peak_limit: 904,               // hard ceiling (MAX_Y - 8): peaks never touch the build limit
+        snow_line: 190,
+        tree_line: 175,
+
+        // Oceans: two-tier depth curve driven by continentalness
+        coast_threshold: -0.12,        // below this the land becomes sea
+        coastal_floor_min: 49,         // coastal shelf 5..15 blocks deep
+        coastal_floor_max: 59,
+        deep_ocean_threshold: -0.30,   // further offshore the floor plunges down the continental slope
+        deep_ocean_transition: 0.10,
+        deep_floor_min: -85,           // abyssal floor 80..150 blocks deep, bedrock buffer below
+        deep_floor_max: -20,
+        island_chance: 0.07,           // per 192 x 192 open-sea cell (marshintine_structures.rbis can override)
+        iceberg_chance: 0.30,          // per 48 x 48 cell in cold seas (less in frozen seas)
+        sea_temple_chance: 0.04,       // per deep enough ocean chunk
+
+        // Underground and features (a "customized" world, rescaled to this height range)
+        use_caves: true,
+        use_ravines: true,
+        use_mineshafts: true,
+        use_dungeons: true,
+        use_temples: true,
+        use_water_lakes: true,
+        use_lava_lakes: true,          // magma pools deep underground
+        use_sky_islands: true,
+        dungeon_chance: 8,             // attempts per chunk; a room is kept only where it meets a cave
+        water_lake_chance: 4,
+        lava_lake_chance: 80,
+        ravine_chance: 50,
+        cave_min_y: -95,
+    },
+})
+
+// Ore and underground blob rules: count veins per chunk of up to `size` blocks, between min_y and max_y.
+// Counts and sizes follow a classic customized world; heights are mapped from its 0..255 range onto this world
+// (its sea level 63 lines up with ours at 64, its bedrock with our -100).
+game.ore("marshintine:valley_soil",       { size: 33, count: 10, min_y: -60,  max_y: 160 })   // dirt
+game.ore("marshintine:highland_gravel",   { size: 33, count: 8,  min_y: -100, max_y: 160 })   // gravel
+game.ore("marshintine:smooth_stone",      { size: 33, count: 10, min_y: -100, max_y: 60 })    // granite / diorite / andesite
+game.ore("marshintine:coal_ore",          { size: 17, count: 20, min_y: -40,  max_y: 230 })   // coal
+game.ore("marshintine:deep_cobalt_ore",   { size: 9,  count: 20, min_y: -100, max_y: 40 })    // iron
+game.ore("marshintine:deep_amethyst_ore", { size: 9,  count: 2,  min_y: -100, max_y: -20 })   // gold
+game.ore("marshintine:rose_crystal",      { size: 8,  count: 8,  min_y: -100, max_y: -55 })   // redstone
+game.ore("marshintine:highland_magma",    { size: 8,  count: 1,  min_y: -100, max_y: -60 })   // diamond depth band (magma pockets)
+game.ore("marshintine:sulfur_stone",      { size: 7,  count: 1,  min_y: -80,  max_y: -10 })   // lapis
+game.ore("marshintine:marshdust_ore",     { size: 7,  count: 6,  min_y: -80,  max_y: 15 })    // Marshdust (v0.1.6); Peat Bogs add a shallow band

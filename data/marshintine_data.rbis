@@ -1,0 +1,11 @@
+// data/marshintine_data.rbis - sample content in the rbi: namespace (Alpha v0.1.4)
+game.biome("rbi:marshintine_meadow", { temperature: 0.65, downfall: 0.8, planned: true })
+
+game.item_def("rbi:rose_blade", {
+    name: "E_DX Rose Blade",
+    planned: true,
+    components: [
+        { kind: :durability, max: 750 },
+        { kind: :melee_damage, base: 9.5 },
+    ],
+})

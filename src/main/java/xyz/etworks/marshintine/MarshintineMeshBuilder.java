@@ -1,0 +1,2057 @@
+package xyz.etworks.marshintine;
+
+import java.util.Arrays;
+
+/**
+ * Off-thread terrain mesh builder.
+ *
+ * All world reads go through an immutable Snapshot captured on the render thread with
+ * InfiniteChunkWorld.getBlockIfLoaded(...), so mesh workers never trigger synchronous chunk generation
+ * and never touch the live block arrays while chunks are being edited or generated.
+ *
+ * Vertex layout (interleaved, 10 floats): x, y, z, localU, localV, r, g, b, tileU, tileV
+ * localU/localV are greedy quad spans in tile units; the terrain shader repeats the atlas tile
+ * with fract() and offsets by (tileU, tileV). Opaque geometry and batched water quads are packed
+ * separately; the render thread uploads both to per-chunk VBOs via glBufferData.
+ */
+public final class MarshintineMeshBuilder {
+
+    // Block ids mirrored from MarshintineGameApp
+    private static final byte AIR = 0, GRASS = 1, DIRT = 2, STONE = 3, LOG = 4, LEAVES = 5, WATER = 6, ROSE_CRYSTAL = 7, ROSE_KILN = 8,
+        ROSE_FLOWER = 9, PLANKS = 10, CRAFTING_TABLE = 11, TORCH = 13, CHEST = 14, SAPLING = 23, SMOOTH_STONE = 25, CLEAR_GLASS = 26,
+        BED = 29, WOOL = 30, BED_HEAD = 31, SNOW_BLOCK = 32, DOOR_CLOSED = 33, LEVER_OFF = 34, ROSE_DUST = 35, DOOR_OPEN = 36, LEVER_ON = 37,
+        ENCHANT_TABLE = 38, MAGMA = 39, BOOKSHELF = 40, QUICKSAND = 42, TIMBER_POST = 45, CORUNDUM_CLUSTER = 48, VERTICAL_SLAB = 52,
+        TIMBER_STAIRS = 53, TINY_POTATO = 54, IRON_ROD = 55, GRAVISAND = 57, STONE_LAMP = 58, HOLLOW_LOG = 59, JUKEBOX = 60, STOOL = 61,
+        PAPER_LANTERN = 62, THATCH = 63, FEEDING_TROUGH = 64, TIMBER_SLAB = 65, SLATE_WALL = 66, TIMBER_FENCE = 67, FENCE_GATE = 68,
+        GLASS_PANE = 69, LADDER = 70, FENCE_GATE_OPEN = 71, CAMPFIRE = 72, SIGNPOST = 73, LANTERN = 82, GLOW_LICHEN = 95, SUGAR_REEDS = 99,
+        HEATHER_FERN = 100, BERRY_BUSH = 101, WOODEN_LADDER = 21, OLD_FENCE = 22, COBALT_ORE = 83, AMETHYST_ORE = 84, ROSE_DIAMOND_UNUSED = 85, SKY_CLOUD = 51, TINKER_STATION = 88;
+
+    public static final int FLOATS_PER_VERTEX = 12; // x,y,z, localU, localV, r,g,b, tileU, tileV, skyLight, blockLight
+    public static final int PAD = 6;                              // covers light radius (6) + AO border (1)
+    public static final int SPAN = 16 + PAD * 2;                  // 28 columns per side
+    /** Value of {@link MeshData#deepCutY} when a chunk has no separate cave section. */
+    public static final int NO_CUT = Integer.MIN_VALUE;
+    private static final byte ICE = (byte) 156, PACKED_ICE = (byte) 157,
+        CORAL_FAN = (byte) 165, SEA_GRASS = (byte) 166, KELP = (byte) 167, BEDROCK = (byte) 170, COBBLE_SLAB = (byte) 179, ROSE_GLASS_B = (byte) 194;
+
+    /** Full opaque cube: hides neighbouring faces, casts AO and counts for the cave cut. Indexed by id & 0xFF. */
+    private static final boolean[] OCCLUDER = new boolean[256];
+    /** Neighbour that leaves a cube face visible (air, props, plants, see-through blocks). */
+    private static final boolean[] OPEN = new boolean[256];
+    /** Cross-billboard plants and sprites. */
+    private static final boolean[] CROSS = new boolean[256];
+    /** Plants that live inside water: the water around them is drawn as if they were water. */
+    private static final boolean[] WATERLOGGED = new boolean[256];
+    /** Sky-light cost of entering a block: 0 = blocks light, 1 = air and see-through blocks, 2 = leaves. */
+    private static final byte[] LIGHT_COST = new byte[256];
+    /** Light level (0..15) to brightness, like the classic table: 15 -> 1.0, 14 -> 0.78, 12 -> 0.57, 8 -> 0.25. */
+    private static final float[] LEVEL_CURVE = new float[16];
+    static {
+        java.util.Arrays.fill(OCCLUDER, true);
+        int[] notOccluding = {0, 6, 9, 13, 21, 22, 23, 26, 194, 208, 209, 210, 211, 212, 213, 214, 221, 222, 223, 224, 33, 34, 35, 36, 37, 44, 48, 49, 54, 58, 61, 62, 63, 66, 67, 68, 69, 70, 71, 82,
+                95, 99, 100, 101, 156, 158, 159, 160, 161, 165, 166, 167};
+        for (int id : notOccluding) OCCLUDER[id] = false;
+        int[] open = {0, 9, 21, 22, 23, 13, 194, 208, 209, 210, 211, 212, 213, 214, 221, 222, 223, 224, 29, 31, 33, 36, 34, 37, 35, 38, 44, 45, 48, 52, 53, 54, 55, 59, 61, 62, 65, 66, 67, 68, 71, 69, 70,
+                72, 73, 82, 95, 99, 100, 101, 158, 159, 160, 161, 165, 166, 167};
+        for (int id : open) OPEN[id] = true;
+        int[] cross = {9, 23, 13, 48, 95, 99, 100, 101, 158, 159, 160, 161, 165, 166, 167};
+        for (int id : cross) CROSS[id] = true;
+        // v0.1.6 blocks: cubes cull like stone; sprites and shapes are see-through
+        for (int id = MarshintineNewBlocks.FIRST; id <= MarshintineNewBlocks.LAST; id++) {
+            boolean cube = MarshintineNewBlocks.isCube(id);
+            OCCLUDER[id] = cube; OPEN[id] = !cube; CROSS[id] = MarshintineNewBlocks.isCross(id);
+        }
+        // Cobblestone slab and the waterlogged variants (173+) share their dry block's shape and culling
+        OCCLUDER[COBBLE_SLAB & 0xFF] = true; OPEN[COBBLE_SLAB & 0xFF] = true;
+        for (int id = 0; id < 256; id++) {
+            if (MarshintineWaterlogging.isWaterlogged(id)) WATERLOGGED[id] = true;
+            if (MarshintineWaterlogging.isVariant(id)) {
+                int dry = MarshintineWaterlogging.dryOf(id);
+                OCCLUDER[id] = OCCLUDER[dry]; OPEN[id] = OPEN[dry]; CROSS[id] = false;
+            }
+        }
+        // Sky light: full cubes stop it, leaves let it through at a cost of 2 per block, everything else costs 1
+        for (int id = 0; id < 256; id++) LIGHT_COST[id] = (byte) ((OCCLUDER[id] && !OPEN[id]) ? 0 : 1);
+        LIGHT_COST[LEAVES & 0xFF] = 2; LIGHT_COST[97] = 2;
+        for (int l = 0; l <= 15; l++) { float f = l / 15f; LEVEL_CURVE[l] = l == 0 ? 0f : f / (4f - 3f * f); }
+    }
+    public static boolean isWaterlogged(byte b) { return WATERLOGGED[b & 0xFF]; }
+
+    private static final boolean[] BASE_OCCLUDER = OCCLUDER.clone(), BASE_OPEN = OPEN.clone(), BASE_CROSS = CROSS.clone();
+    private static final byte[] BASE_LIGHT_COST = LIGHT_COST.clone();
+
+    /** Render pass the built-in tables give a block (see {@link MarshintineBlockData#PASS_NAMES}). */
+    public static byte defaultRenderPass(int id) {
+        int b = id & 0xFF;
+        if (b == 0) return MarshintineBlockData.PASS_AIR;
+        if (b == 6) return MarshintineBlockData.PASS_WATER;
+        if (b == 156 || b == 26 || b == 69 || b == 194) return MarshintineBlockData.PASS_TRANSLUCENT;
+        if (BASE_CROSS[b]) return MarshintineBlockData.PASS_CROSS;
+        if (BASE_OCCLUDER[b] && !BASE_OPEN[b]) return MarshintineBlockData.PASS_OPAQUE;
+        return MarshintineBlockData.PASS_CUTOUT;
+    }
+
+    /**
+     * Re-derives culling for blocks whose data-file render pass differs from the built-in one (opaque, cutout and
+     * cross can be swapped; water and translucent keep their dedicated code). Call after the block data changes,
+     * then remesh.
+     */
+    public static void applyRenderPasses() {
+        for (int id = 1; id < 256; id++) {
+            OCCLUDER[id] = BASE_OCCLUDER[id]; OPEN[id] = BASE_OPEN[id]; CROSS[id] = BASE_CROSS[id]; LIGHT_COST[id] = BASE_LIGHT_COST[id];
+            byte want = MarshintineBlockData.renderPass(id);
+            if (want == MarshintineBlockData.defaultRenderPassOf(id) || id == 6) continue;
+            switch (want) {
+                case MarshintineBlockData.PASS_OPAQUE -> { OCCLUDER[id] = true; OPEN[id] = false; CROSS[id] = false; LIGHT_COST[id] = 0; }
+                case MarshintineBlockData.PASS_CUTOUT -> { OCCLUDER[id] = false; OPEN[id] = true; CROSS[id] = false; LIGHT_COST[id] = 1; }
+                case MarshintineBlockData.PASS_CROSS -> { OCCLUDER[id] = false; OPEN[id] = true; CROSS[id] = true; LIGHT_COST[id] = 1; }
+                default -> { }
+            }
+        }
+    }
+
+    private MarshintineMeshBuilder() {}
+
+    /** Immutable chunk-centred block snapshot (indexed by local coords that may range -PAD..15+PAD). */
+    public static final class Snapshot {
+        public final int baseWx, baseWz;
+        public final long seed;
+        /** Lowest world Y held (the lowest allocated section nearby, v0.1.18) and number of Y levels held: the column up to the highest block nearby. */
+        public final int yBase, yCount;
+        public final byte[] blocks;
+        /** Water levels for the padded area (0 = source); null when no chunk in range has flowing water. */
+        public byte[] fluid = null;
+        /** Block states for the padded area (v0.1.6); null when no chunk in range has any. */
+        public byte[] meta = null;
+        public final double playerX, playerY, playerZ;
+        public final int heldItem;
+        public final float lightTime;
+        /** When false the builder skips cave geometry below the chunk's deep-cut height (far chunks never draw it). */
+        public boolean includeDeep = true;
+
+        public Snapshot(int baseWx, int baseWz, long seed, double playerX, double playerY, double playerZ, int heldItem, float lightTime) {
+            this(baseWx, baseWz, seed, playerX, playerY, playerZ, heldItem, lightTime, InfiniteChunkWorld.MIN_Y, 16);
+        }
+
+        public Snapshot(int baseWx, int baseWz, long seed, double playerX, double playerY, double playerZ, int heldItem, float lightTime,
+                        int yBase, int yCount) {
+            this.baseWx = baseWx; this.baseWz = baseWz; this.seed = seed;
+            this.yBase = yBase; this.yCount = yCount;
+            this.blocks = new byte[SPAN * SPAN * yCount];
+            this.playerX = playerX; this.playerY = playerY; this.playerZ = playerZ;
+            this.heldItem = heldItem; this.lightTime = lightTime;
+        }
+
+        public byte getLocal(int lx, int y, int lz) {
+            int ax = lx + PAD, az = lz + PAD, ry = y - yBase;
+            if (ry < 0 || ry >= yCount || ax < 0 || ax >= SPAN || az < 0 || az >= SPAN) return 0;
+            return blocks[(ax * SPAN + az) * yCount + ry];
+        }
+
+        public int metaLocal(int lx, int y, int lz) {
+            if (meta == null) return 0;
+            int ax = lx + PAD, az = lz + PAD, ry = y - yBase;
+            if (ry < 0 || ry >= yCount || ax < 0 || ax >= SPAN || az < 0 || az >= SPAN) return 0;
+            return meta[(ax * SPAN + az) * yCount + ry] & 0xFF;
+        }
+
+        public int fluidLocal(int lx, int y, int lz) {
+            if (fluid == null) return 0;
+            int ax = lx + PAD, az = lz + PAD, ry = y - yBase;
+            if (ry < 0 || ry >= yCount || ax < 0 || ax >= SPAN || az < 0 || az >= SPAN) return 0;
+            return fluid[(ax * SPAN + az) * yCount + ry];
+        }
+
+        /** Highest Y (exclusive) held in this snapshot. */
+        public int yTop() { return yBase + yCount; }
+    }
+
+    /** Packed vertex payload returned by a worker thread. */
+    public static final class MeshData {
+        public final float[] opaque;
+        public final int opaqueVertices;
+        public final float[] water;
+        public final int waterVertices;
+        /** See-through cubes (ice), drawn in the translucent pass after opaque terrain and water. */
+        public float[] translucent = new float[0];
+        public int translucentVertices = 0;
+        public final int revision;
+        /** Cave geometry lying entirely below {@link #deepCutY}; invisible from the surface, drawn only near the player. */
+        public final float[] deep;
+        public final int deepVertices;
+        /** True when the deep section was built (or the chunk has no deep section at all). */
+        public final boolean hasDeep;
+        /** World Y below which faces were routed to the deep section; 0 = chunk has no deep section. */
+        public final int deepCutY;
+
+        public MeshData(float[] opaque, int opaqueVertices, float[] water, int waterVertices, int revision) {
+            this(opaque, opaqueVertices, water, waterVertices, new float[0], 0, true, NO_CUT, revision);
+        }
+
+        public MeshData(float[] opaque, int opaqueVertices, float[] water, int waterVertices,
+                        float[] deep, int deepVertices, boolean hasDeep, int deepCutY, int revision) {
+            this.opaque = opaque; this.opaqueVertices = opaqueVertices;
+            this.water = water; this.waterVertices = waterVertices;
+            this.deep = deep; this.deepVertices = deepVertices;
+            this.hasDeep = hasDeep; this.deepCutY = deepCutY;
+            this.revision = revision;
+        }
+
+        public static MeshData empty(int revision) {
+            return new MeshData(new float[0], 0, new float[0], 0, revision);
+        }
+    }
+
+    /** Captures the padded neighbourhood using getBlockIfLoaded only (never triggers worldgen). */
+    public static Snapshot captureSnapshot(InfiniteChunkWorld world, InfiniteChunkWorld.Chunk c, long seed,
+                                           double playerX, double playerY, double playerZ, int heldItem, float lightTime) {
+        return captureSnapshot(world, c, seed, playerX, playerY, playerZ, heldItem, lightTime, true);
+    }
+
+    public static Snapshot captureSnapshot(InfiniteChunkWorld world, InfiniteChunkWorld.Chunk c, long seed,
+                                           double playerX, double playerY, double playerZ, int heldItem, float lightTime,
+                                           boolean includeDeep) {
+        int baseWx = c.cx * InfiniteChunkWorld.CHUNK_W, baseWz = c.cz * InfiniteChunkWorld.CHUNK_D;
+        int minCx = Math.floorDiv(baseWx - PAD, 16), maxCx = Math.floorDiv(baseWx + 15 + PAD, 16);
+        int minCz = Math.floorDiv(baseWz - PAD, 16), maxCz = Math.floorDiv(baseWz + 15 + PAD, 16);
+        // Vertical window: from the bottom of the world to just above the highest allocated section nearby,
+        // so the empty sky above the terrain costs nothing.
+        // v0.1.18: and from the lowest allocated section nearby, so the empty deep world below costs nothing either
+        int topSec = 0, b0 = InfiniteChunkWorld.SECTIONS;
+        for (int ccx = minCx; ccx <= maxCx; ccx++) for (int ccz = minCz; ccz <= maxCz; ccz++) {
+            InfiniteChunkWorld.Chunk src = world.chunks.get(InfiniteChunkWorld.key(ccx, ccz));
+            if (src != null) { topSec = Math.max(topSec, src.topSection()); int lo = src.bottomSection(); if (lo >= 0) b0 = Math.min(b0, lo); }
+        }
+        if (b0 > topSec) b0 = Math.min(topSec, InfiniteChunkWorld.sectionOf(InfiniteChunkWorld.BASE_MIN_Y));
+        int yBase = InfiniteChunkWorld.sectionBaseY(b0);
+        int yCount = Math.min(InfiniteChunkWorld.MAX_Y - yBase, (topSec - b0 + 1) * 16 + 2);
+        Snapshot s = new Snapshot(baseWx, baseWz, seed, playerX, playerY, playerZ, heldItem, lightTime, yBase, yCount);
+        s.includeDeep = includeDeep;
+        // Copy from the (at most 3x3) loaded chunks overlapping the padded area. Only world.chunks.get()
+        // is used here, so this never triggers synchronous worldgen on the render thread.
+        for (int ccx = minCx; ccx <= maxCx; ccx++) {
+            for (int ccz = minCz; ccz <= maxCz; ccz++) {
+                InfiniteChunkWorld.Chunk src = world.chunks.get(InfiniteChunkWorld.key(ccx, ccz));
+                if (src == null) continue;
+                int chunkBaseX = ccx * 16, chunkBaseZ = ccz * 16;
+                for (int clx = 0; clx < 16; clx++) {
+                    int ax = chunkBaseX + clx - baseWx + PAD;
+                    if (ax < 0 || ax >= SPAN) continue;
+                    for (int clz = 0; clz < 16; clz++) {
+                        int az = chunkBaseZ + clz - baseWz + PAD;
+                        if (az < 0 || az >= SPAN) continue;
+                        int dst = (ax * SPAN + az) * yCount;
+                        int inSec = (clx << 4) | clz;
+                        for (int si = b0; (si - b0) * 16 < yCount && si < InfiniteChunkWorld.SECTIONS; si++) {
+                            byte[] sec = src.sections[si];
+                            if (sec == null) continue;
+                            int n = Math.min(16, yCount - (si - b0) * 16);
+                            for (int ly = 0; ly < n; ly++) s.blocks[dst + (si - b0) * 16 + ly] = sec[(ly << 8) | inSec];
+                        }
+                        if (src.meta != null) {
+                            for (int si = b0; (si - b0) * 16 < yCount && si < InfiniteChunkWorld.SECTIONS; si++) {
+                                byte[] sec = src.meta[si];
+                                if (sec == null) continue;
+                                if (s.meta == null) s.meta = new byte[SPAN * SPAN * yCount];
+                                int n = Math.min(16, yCount - (si - b0) * 16);
+                                for (int ly = 0; ly < n; ly++) s.meta[dst + (si - b0) * 16 + ly] = sec[(ly << 8) | inSec];
+                            }
+                        }
+                        if (src.fluid != null) {
+                            for (int si = b0; (si - b0) * 16 < yCount && si < InfiniteChunkWorld.SECTIONS; si++) {
+                                byte[] sec = src.fluid[si];
+                                if (sec == null) continue;
+                                if (s.fluid == null) s.fluid = new byte[SPAN * SPAN * yCount];
+                                int n = Math.min(16, yCount - (si - b0) * 16);
+                                for (int ly = 0; ly < n; ly++) s.fluid[dst + (si - b0) * 16 + ly] = sec[(ly << 8) | inSec];
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        return s;
+    }
+
+    public static MeshData build(Snapshot snapshot, int revision) {
+        return new MarshintineMeshBuilder().run(snapshot, revision);
+    }
+
+    // ------------------------------------------------------------------------------------------
+    // Builder state
+    // ------------------------------------------------------------------------------------------
+
+    private static final class FloatList {
+        float[] a = new float[10240];
+        int n = 0;
+        void ensure(int k) { if (n + k > a.length) a = Arrays.copyOf(a, Math.max(a.length * 2, n + k)); }
+        void addRange(float[] src, int off, int len) { ensure(len); System.arraycopy(src, off, a, n, len); n += len; }
+        /** Light written with every vertex: sky light (0..1, before the time of day) and block light (level 0..1 + 2 x colour, v0.1.18). */
+        float lSky = 1f, lBlk = 0f;
+        void light(float sky, float blk) { lSky = sky; lBlk = blk; }
+        void add10(float x, float y, float z, float lu, float lv, float r, float g, float b, float tu, float tv) {
+            ensure(12);
+            a[n++] = x; a[n++] = y; a[n++] = z; a[n++] = lu; a[n++] = lv; a[n++] = r; a[n++] = g; a[n++] = b; a[n++] = tu; a[n++] = tv;
+            a[n++] = lSky; a[n++] = lBlk;
+        }
+        float[] toArray() { return n == a.length ? a : Arrays.copyOf(a, n); }
+    }
+
+    private Snapshot snap;
+    private FloatList opaque, water, translucent, target;
+    private int deepCut = NO_CUT;     // faces whose highest vertex is <= deepCut belong to the deep (cave) section
+    private int yMin, yMax;           // meshed Y range (exclusive top)
+    /** v0.1.13: per padded column, the stained glass colour (1..5) the sunlight passed through, or 0; null when none. */
+    private int[] stainedAbove;
+    private int[] skyTop, waterTop;   // per padded column: highest occluding block / highest water above it
+    private byte[] skyLvl;            // sky light level 0..15 per padded cell inside [lyLo, lyLo + lyN)
+    private int lyLo, lyN;
+    private int[] bfs = new int[4096];
+    private float waterR = 0.36f, waterG = 0.58f, waterB = 0.92f;
+    private boolean skipDeep = false; // true when the snapshot asked us not to build the deep section
+    private float curR = 1f, curG = 1f, curB = 1f;
+    private final float[] grassR = new float[256], grassG = new float[256], grassB = new float[256];
+    private final float[] leafR = new float[256], leafG = new float[256], leafB = new float[256];
+    private float[] lightCache = new float[0];
+    private int emitterCount = 0;
+    private final int[] emX = new int[1024], emY = new int[1024], emZ = new int[1024], emId = new int[1024];   // v0.1.18: room for magma-lit caverns
+
+    // Greedy mask buffers, sized per build for the tallest plane (16 x meshed height)
+    private long[] maskSig = new long[256];
+    private long[] maskLight = new long[256];
+    private float[] maskCol = new float[256 * 11];
+    private boolean[] maskNoMerge = new boolean[256];
+    private final float[] aoTmp = new float[4];
+
+    private MeshData run(Snapshot s, int revision) {
+        this.snap = s;
+        this.opaque = new FloatList();
+        this.water = new FloatList();
+        this.translucent = new FloatList();
+        this.target = opaque;
+        computeColumnTops();
+        computeSkyLight();
+        this.deepCut = computeDeepCut();
+        this.skipDeep = !s.includeDeep && deepCut != NO_CUT;
+        this.yMax = s.yTop() - 1;
+        this.yMin = skipDeep ? Math.max(s.yBase + 1, deepCut - 1) : s.yBase + 1;
+        if (yMax < yMin) yMax = yMin;
+        int cells = 16 * Math.max(16, yMax - yMin);
+        if (maskSig.length < cells) { maskSig = new long[cells]; maskLight = new long[cells]; maskCol = new float[cells * 11]; maskNoMerge = new boolean[cells]; }
+        lightCache = new float[16 * 16 * s.yCount];
+        Arrays.fill(lightCache, -1f);
+        BiomeProvider.Biome wb = BiomeProvider.getBiomeAt(s.seed, s.baseWx + 8, s.baseWz + 8);
+        waterR = wb.waterR; waterG = wb.waterG; waterB = wb.waterB;
+
+        // Biome tints for the 16x16 columns of this chunk
+        int baseWx = s.baseWx, baseWz = s.baseWz;
+        for (int gx = 0; gx < 16; gx++) for (int gz = 0; gz < 16; gz++) {
+            float[] gr = BiomeProvider.sampleBlendedGrass(s.seed, baseWx + gx, baseWz + gz);
+            int ci = gx * 16 + gz;
+            grassR[ci] = gr[0]; grassG[ci] = gr[1]; grassB[ci] = gr[2];
+            BiomeProvider.Biome lb = BiomeProvider.getBiomeAt(s.seed, baseWx + gx, baseWz + gz);
+            boolean aut = lb == BiomeProvider.Biome.AUTUMN_WOODS;
+            leafR[ci] = aut ? 0.92f : (gr[0] * 0.85f);
+            leafG[ci] = aut ? 0.56f : (gr[1] * 0.92f);
+            leafB[ci] = aut ? 0.22f : (gr[2] * 0.88f);
+            if (lb == BiomeProvider.Biome.CRIMSON_GOLD_AUTUMN) { float[] al = MarshintineBiomes118.autumnLeaf(s.seed, baseWx + gx, baseWz + gz); leafR[ci] = al[0]; leafG[ci] = al[1]; leafB[ci] = al[2]; }   // v0.1.18
+        }
+
+        // Index all light emitters inside the padded snapshot once
+        for (int lx = -PAD; lx < 16 + PAD && emitterCount < emX.length; lx++) {
+            for (int lz = -PAD; lz < 16 + PAD && emitterCount < emX.length; lz++) {
+                for (int y = yMin - 6; y < yMax; y++) {
+                    byte b = s.getLocal(lx, y, lz);
+                    if (b == MAGMA_LIGHT && !magmaLights(s, lx, y, lz)) continue;   // v0.1.18: a lake glows from a sparse grid of its open surface
+                    if (isLightEmitter(b) && MarshintineBlockStates.emitsLight(b & 0xFF, s.metaLocal(lx, y, lz))) {
+                        emX[emitterCount] = baseWx + lx; emY[emitterCount] = y; emZ[emitterCount] = baseWz + lz; emId[emitterCount] = b;
+                        emitterCount++;
+                        if (emitterCount >= emX.length) break;
+                    }
+                }
+            }
+        }
+
+        // 1. Special (non-cube / partial) blocks
+        for (int lx = 0; lx < 16; lx++) {
+            for (int y = yMin; y < yMax; y++) {
+                for (int lz = 0; lz < 16; lz++) {
+                    if (skipDeep && y + 1 <= deepCut) continue;
+                    byte b = s.getLocal(lx, y, lz);
+                    if (b == AIR || b == WATER) continue;
+                    if (isSpecial(b)) {
+                        opaque.light(specialSkyLight(lx, y, lz), isLightEmitter(b) ? MarshintineLightColours.pack(1f, MarshintineLightColours.of(b)) : sampleLightAtLocal(lx, y, lz));
+                        emitSpecial(lx, y, lz, (byte) MarshintineWaterlogging.dryOf(b));
+                    }
+                }
+            }
+        }
+
+        // 2. Greedy-meshed full opaque cubes (all 6 face directions)
+        for (int dir = 0; dir < 6; dir++) greedySweep(dir);
+
+        // 3. Batched greedy-merged water surface quads
+        buildWater();
+
+        // 4. Route cave faces that lie entirely below the deep-cut height into their own section.
+        //    They can only be seen from inside the caves, so the renderer draws them just around the player.
+        FloatList surface = opaque, deep = new FloatList();
+        deep.a = new float[0];
+        if (deepCut != NO_CUT) {
+            surface = new FloatList();
+            final int quad = 4 * FLOATS_PER_VERTEX;
+            float[] all = opaque.a;
+            for (int o = 0; o + quad <= opaque.n; o += quad) {
+                float maxY = Math.max(Math.max(all[o + 1], all[o + 1 + FLOATS_PER_VERTEX]),
+                        Math.max(all[o + 1 + 2 * FLOATS_PER_VERTEX], all[o + 1 + 3 * FLOATS_PER_VERTEX]));
+                if (maxY <= deepCut) { if (!skipDeep) deep.addRange(all, o, quad); }
+                else surface.addRange(all, o, quad);
+            }
+        }
+        float[] op = surface.toArray();
+        float[] wa = water.toArray();
+        float[] dp = deep.toArray();
+        MeshData md = new MeshData(op, op.length / FLOATS_PER_VERTEX, wa, wa.length / FLOATS_PER_VERTEX,
+                dp, dp.length / FLOATS_PER_VERTEX, !skipDeep, deepCut, revision);
+        md.translucent = translucent.toArray();
+        md.translucentVertices = md.translucent.length / FLOATS_PER_VERTEX;
+        return md;
+    }
+
+    /** Per padded column: highest sky-blocking block and the water surface above it (for depth lighting). */
+    private void computeColumnTops() {
+        skyTop = new int[SPAN * SPAN];
+        waterTop = new int[SPAN * SPAN];
+        stainedAbove = null;
+        for (int lx = -PAD; lx < 16 + PAD; lx++) for (int lz = -PAD; lz < 16 + PAD; lz++) {
+            int top = snap.yBase - 1, wt = Integer.MIN_VALUE;
+            for (int y = snap.yTop() - 1; y >= snap.yBase; y--) {
+                byte b = snap.getLocal(lx, y, lz);
+                if (b == WATER || isWaterlogged(b) || b == ICE) { if (wt == Integer.MIN_VALUE) wt = y; continue; }
+                if ((b == ROSE_GLASS_B || b == GLASS_PANE) && snap.meta != null) {   // v0.1.13: remember the first stained glass the sun passes
+                    int sm = snap.metaLocal(lx, y, lz);
+                    if (sm >= 1 && sm <= 5) { if (stainedAbove == null) stainedAbove = new int[SPAN * SPAN]; int si = (lx + PAD) * SPAN + (lz + PAD); if (stainedAbove[si] == 0) stainedAbove[si] = sm; }
+                }
+                if (OCCLUDER[b & 0xFF]) { top = y; break; }
+            }
+            int i = (lx + PAD) * SPAN + (lz + PAD);
+            skyTop[i] = top; waterTop[i] = wt;
+        }
+    }
+
+    /**
+     * Sky light flood fill. Cells above the highest sky-blocking block of their column get level 15; from
+     * there light spreads sideways and down (-1 per block, -2 through leaves) into overhangs, under tree
+     * canopies and into cave mouths, so a block under a one-block ledge is level 14 instead of pitch black.
+     * Only the band of heights where columns differ is flooded; everything below it stays 0.
+     */
+    private void computeSkyLight() {
+        int cols = SPAN * SPAN, minTop = Integer.MAX_VALUE, maxTop = Integer.MIN_VALUE;
+        for (int i = 0; i < cols; i++) { minTop = Math.min(minTop, skyTop[i]); maxTop = Math.max(maxTop, skyTop[i]); }
+        lyLo = Math.max(snap.yBase, minTop - 15);
+        int lyHi = Math.min(snap.yTop() - 1, maxTop + 1);
+        lyN = Math.max(0, lyHi - lyLo + 1);
+        skyLvl = new byte[cols * Math.max(1, lyN)];
+        if (lyN == 0) return;
+        int head = 0, tail = 0;
+        for (int ax = 0; ax < SPAN; ax++) for (int az = 0; az < SPAN; az++) {
+            int i = ax * SPAN + az, base = i * lyN, top = skyTop[i];
+            for (int y = Math.max(top + 1, lyLo); y <= lyHi; y++) skyLvl[base + y - lyLo] = 15;
+            // Seed the lit cells that border something darker: next to a taller neighbour column, or just above our own top
+            int nTop = top;
+            if (ax > 0) nTop = Math.max(nTop, skyTop[i - SPAN]);
+            if (ax < SPAN - 1) nTop = Math.max(nTop, skyTop[i + SPAN]);
+            if (az > 0) nTop = Math.max(nTop, skyTop[i - 1]);
+            if (az < SPAN - 1) nTop = Math.max(nTop, skyTop[i + 1]);
+            for (int y = Math.max(top + 1, lyLo); y <= Math.min(lyHi, nTop + 1); y++) {
+                if (tail == bfs.length) bfs = Arrays.copyOf(bfs, bfs.length * 2);
+                bfs[tail++] = base + y - lyLo;
+            }
+        }
+        final int strideX = SPAN * lyN, strideZ = lyN;
+        while (head < tail) {
+            int idx = bfs[head++];
+            int l = skyLvl[idx];
+            if (l <= 1) continue;
+            int ry = idx % lyN, i = idx / lyN, ax = i / SPAN, az = i % SPAN;
+            for (int d = 0; d < 6; d++) {
+                int n;
+                switch (d) {
+                    case 0 -> { if (ry == 0) continue; n = idx - 1; }
+                    case 1 -> { if (ry == lyN - 1) continue; n = idx + 1; }
+                    case 2 -> { if (ax == 0) continue; n = idx - strideX; }
+                    case 3 -> { if (ax == SPAN - 1) continue; n = idx + strideX; }
+                    case 4 -> { if (az == 0) continue; n = idx - strideZ; }
+                    default -> { if (az == SPAN - 1) continue; n = idx + strideZ; }
+                }
+                int nry = n % lyN, ni = n / lyN;
+                byte nb = snap.getLocal(ni / SPAN - PAD, nry + lyLo, ni % SPAN - PAD);
+                int cost = LIGHT_COST[nb & 0xFF];
+                if (cost == 0) continue;
+                int nl = l - cost;
+                if (nl > skyLvl[n]) {
+                    skyLvl[n] = (byte) nl;
+                    if (tail == bfs.length) {
+                        if (head > bfs.length / 2) { System.arraycopy(bfs, head, bfs, 0, tail - head); tail -= head; head = 0; }
+                        else bfs = Arrays.copyOf(bfs, bfs.length * 2);
+                    }
+                    bfs[tail++] = n;
+                }
+            }
+        }
+    }
+
+    /** Sky light level 0..15 of a cell (outside the flooded band: 15 above it, 0 below it). */
+    private int skyLevel(int lx, int y, int lz) {
+        int ax = lx + PAD, az = lz + PAD;
+        if (ax < 0 || ax >= SPAN || az < 0 || az >= SPAN) return 15;
+        if (y >= lyLo + lyN) return 15;
+        if (y < lyLo) return 0;
+        return skyLvl[(ax * SPAN + az) * lyN + (y - lyLo)];
+    }
+
+    /**
+     * Sky light of an open cell as brightness 0..1 before the time of day is applied (the shader multiplies
+     * in daylight): the flood-filled level, dimmed further with depth below a water surface.
+     */
+    private float skyLight(int lx, int y, int lz) {
+        float sky = LEVEL_CURVE[Math.max(0, Math.min(15, skyLevel(lx, y, lz)))];
+        int ax = lx + PAD, az = lz + PAD;
+        if (ax >= 0 && ax < SPAN && az >= 0 && az < SPAN) {
+            int wt = waterTop[ax * SPAN + az];
+            if (wt != Integer.MIN_VALUE && y <= wt) sky *= Math.max(0.16f, 1f - (wt - y) / 56f);
+        }
+        return sky;
+    }
+
+    /** Light for partial blocks (slabs, fences, plants): their own cell may count as solid, so take the brightest neighbour too. */
+    private float specialSkyLight(int lx, int y, int lz) {
+        int l = skyLevel(lx, y, lz);
+        l = Math.max(l, skyLevel(lx, y + 1, lz));
+        l = Math.max(l, skyLevel(lx + 1, y, lz) - 1); l = Math.max(l, skyLevel(lx - 1, y, lz) - 1);
+        l = Math.max(l, skyLevel(lx, y, lz + 1) - 1); l = Math.max(l, skyLevel(lx, y, lz - 1) - 1);
+        float sky = LEVEL_CURVE[Math.max(0, Math.min(15, l))];
+        int ax = lx + PAD, az = lz + PAD;
+        if (ax >= 0 && ax < SPAN && az >= 0 && az < SPAN) {
+            int wt = waterTop[ax * SPAN + az];
+            if (wt != Integer.MIN_VALUE && y <= wt) sky *= Math.max(0.16f, 1f - (wt - y) / 56f);
+        }
+        return sky;
+    }
+
+    /**
+     * Height below which nothing in this chunk can be seen from the open surface.
+     * Takes the lowest "ground top" over the chunk and its whole padded border, so hillsides, loch beds
+     * and player-dug pits all pull the cut down. Any unloaded neighbour (all air) disables the split.
+     */
+    private int computeDeepCut() {
+        int minTop = Integer.MAX_VALUE;
+        int start = Math.min(snap.yTop() - 1, InfiniteChunkWorld.CLOUD_HEIGHT); // below the sky-island band
+        for (int lx = -PAD; lx < 16 + PAD; lx++) {
+            for (int lz = -PAD; lz < 16 + PAD; lz++) {
+                int top = snap.yBase - 1;
+                for (int y = start; y >= snap.yBase; y--) {
+                    byte b = snap.getLocal(lx, y, lz);
+                    if (b != LOG && b != LEAVES && occludesLocal(lx, y, lz)) { top = y; break; }
+                }
+                if (top < minTop) minTop = top;
+                if (minTop - 4 <= snap.yBase + 1) return NO_CUT;
+            }
+        }
+        return minTop - 4;
+    }
+
+    // ------------------------------------------------------------------------------------------
+    // Greedy meshing of generic cube faces
+    // ------------------------------------------------------------------------------------------
+
+    private static final class FaceOut {
+        long sig;
+        boolean noMerge;
+        float r, g, b, a0, a1, a2, a3, ox, oy, su, sv, sky, blk;
+    }
+    private final FaceOut faceOut = new FaceOut();
+
+    private void greedySweep(int dir) {
+        int na = 16;                                        // i axis: x for dir 0..3, z for dir 4..5
+        int nb = (dir <= 1) ? 16 : (yMax - yMin);           // j axis: z for Y planes, y for side planes
+        int planes = (dir <= 1) ? (yMax - yMin) : 16;       // number of slices along the normal axis
+        int planeStart = (dir <= 1) ? yMin : 0;
+
+        for (int p = 0; p < planes; p++) {
+            int pv = planeStart + p;
+            // Fill mask for this plane
+            for (int j = 0; j < nb; j++) {
+                for (int i = 0; i < na; i++) {
+                    int cell = j * na + i;
+                    int lx, y, lz;
+                    if (dir <= 1) { lx = i; y = pv; lz = j; }
+                    else if (dir <= 3) { lx = i; y = yMin + j; lz = pv; }
+                    else { lx = pv; y = yMin + j; lz = i; }
+                    FaceOut fo = faceOut;
+                    if (computeGenericFace(lx, y, lz, dir, fo)) {
+                        maskSig[cell] = fo.sig;
+                        maskLight[cell] = ((long) MarshintineLightColours.colourOf(fo.blk) << 16) | ((long) Math.round(clamp01(fo.sky) * 255f) << 8) | Math.round(clamp01(MarshintineLightColours.levelOf(fo.blk)) * 255f);   // v0.1.18: + light colour
+                        maskNoMerge[cell] = fo.noMerge;
+                        int o = cell * 11;
+                        maskCol[o] = fo.r; maskCol[o + 1] = fo.g; maskCol[o + 2] = fo.b;
+                        maskCol[o + 3] = fo.a0; maskCol[o + 4] = fo.a1; maskCol[o + 5] = fo.a2; maskCol[o + 6] = fo.a3;
+                        maskCol[o + 7] = fo.ox; maskCol[o + 8] = fo.oy; maskCol[o + 9] = fo.su; maskCol[o + 10] = fo.sv;
+                    } else {
+                        maskSig[cell] = 0L;
+                        maskNoMerge[cell] = false;
+                    }
+                }
+            }
+            // Greedy merge equal runs into large rectangles
+            for (int j = 0; j < nb; j++) {
+                for (int i = 0; i < na; ) {
+                    long sig = maskSig[j * na + i];
+                    if (sig == 0L) { i++; continue; }
+                    long lsig = maskLight[j * na + i];
+                    int w = 1;
+                    if (!maskNoMerge[j * na + i]) {
+                        while (i + w < na && maskSig[j * na + i + w] == sig && maskLight[j * na + i + w] == lsig && !maskNoMerge[j * na + i + w]) w++;
+                    }
+                    int h = 1;
+                    if (!maskNoMerge[j * na + i]) {
+                        heightLoop:
+                        while (j + h < nb) {
+                            for (int t = 0; t < w; t++) {
+                                if (maskSig[(j + h) * na + i + t] != sig || maskLight[(j + h) * na + i + t] != lsig || maskNoMerge[(j + h) * na + i + t]) break heightLoop;
+                            }
+                            h++;
+                        }
+                    }
+                    int o = (j * na + i) * 11;
+                    float ox = maskCol[o + 7], oy = maskCol[o + 8], su = maskCol[o + 9], sv = maskCol[o + 10];
+                    float X, Y, Z;
+                    if (dir <= 1) { X = snap.baseWx + i; Y = pv; Z = snap.baseWz + j; }
+                    else if (dir <= 3) { X = snap.baseWx + i; Y = yMin + j; Z = snap.baseWz + pv; }
+                    else { X = snap.baseWx + pv; Y = yMin + j; Z = snap.baseWz + i; }
+                    target = ((sig & 0xFFL) == (ICE & 0xFFL) || MarshintineAtlasExt.translucent((int) ((sig >>> 8) & 31), (int) ((sig >>> 13) & 31))) ? translucent : opaque;   // ice and v0.1.13 stained glass
+                    target.light(((lsig >>> 8) & 0xFF) / 255f, MarshintineLightColours.pack((lsig & 0xFF) / 255f, (int) ((lsig >>> 16) & 7)));
+                    emitQuad(dir, X, Y, Z, w, h, ox, oy, su * w, sv * h,
+                            maskCol[o], maskCol[o + 1], maskCol[o + 2],
+                            maskCol[o + 3], maskCol[o + 4], maskCol[o + 5], maskCol[o + 6]);
+                    target = opaque;
+                    for (int jj = j; jj < j + h; jj++) for (int ii = i; ii < i + w; ii++) { maskSig[jj * na + ii] = 0L; maskNoMerge[jj * na + ii] = false; }
+                    i += w;
+                }
+            }
+        }
+    }
+
+    /** Surface height of a water cell (0..1): sources sit at 0.9, weaker flow lower, water under water is full. */
+    private float waterHeight(int lx, int y, int lz) {
+        byte above = snap.getLocal(lx, y + 1, lz);
+        if (above == WATER || above == ICE || isWaterlogged(above)) return 1.0f;
+        int level = snap.fluidLocal(lx, y, lz);
+        if (level == 0) return 0.90f;
+        if (level >= 8) return 0.90f;
+        return Math.max(0.12f, 0.90f - level * 0.11f);
+    }
+
+    private void waterQuad(float x0, float y0, float z0, float x1, float y1, float z1, float lu, float lv, float c) {
+        final float wtu = 14f, wtv = 12f;
+        // Biome water colour relative to the classic loch blue (the renderer multiplies in the loch blue itself)
+        float cr = c * (waterR / 0.36f), cg = c * (waterG / 0.58f), cb = c * (waterB / 0.92f);
+        if (x0 == x1) { // X-facing side
+            water.add10(x0, y0, z0, 0f, lv, cr, cg, cb, wtu, wtv);
+            water.add10(x0, y0, z1, lu, lv, cr, cg, cb, wtu, wtv);
+            water.add10(x0, y1, z1, lu, 0f, cr, cg, cb, wtu, wtv);
+            water.add10(x0, y1, z0, 0f, 0f, cr, cg, cb, wtu, wtv);
+        } else if (z0 == z1) { // Z-facing side
+            water.add10(x0, y0, z0, 0f, lv, cr, cg, cb, wtu, wtv);
+            water.add10(x1, y0, z0, lu, lv, cr, cg, cb, wtu, wtv);
+            water.add10(x1, y1, z0, lu, 0f, cr, cg, cb, wtu, wtv);
+            water.add10(x0, y1, z0, 0f, 0f, cr, cg, cb, wtu, wtv);
+        } else { // horizontal
+            water.add10(x0, y0, z0, 0f, 0f, cr, cg, cb, wtu, wtv);
+            water.add10(x0, y0, z1, 0f, lv, cr, cg, cb, wtu, wtv);
+            water.add10(x1, y0, z1, lu, lv, cr, cg, cb, wtu, wtv);
+            water.add10(x1, y0, z0, lu, 0f, cr, cg, cb, wtu, wtv);
+        }
+    }
+
+    /** Open to view for water purposes: air and anything that is not a full opaque block (water itself excluded). */
+    private boolean waterFaceOpen(int lx, int y, int lz) {
+        if (y < snap.yBase) return false;
+        if (y >= snap.yTop()) return true;
+        byte b = snap.getLocal(lx, y, lz);
+        // Water never draws against water, waterlogged plants or ice (no internal grid lines)
+        return b != WATER && b != ICE && !isWaterlogged(b) && !occludesLocal(lx, y, lz);
+    }
+
+    private boolean waterLike(int lx, int y, int lz) {
+        byte b = snap.getLocal(lx, y, lz);
+        return b == WATER || isWaterlogged(b);
+    }
+
+    private void buildWater() {
+        // 1. Top surfaces, greedy-merged per height so lakes stay a handful of quads
+        for (int y = yMin; y < yMax; y++) {
+            boolean any = false;
+            for (int lz = 0; lz < 16; lz++) {
+                for (int lx = 0; lx < 16; lx++) {
+                    int cell = lz * 16 + lx;
+                    boolean top = waterLike(lx, y, lz) && waterFaceOpen(lx, y + 1, lz);
+                    // key: surface height (0..100) + sky light in 16 steps, so lit and shaded water never merge
+                    maskSig[cell] = top ? 1L + Math.round(waterHeight(lx, y, lz) * 100f) + 1000L * Math.min(15, Math.round(skyLight(lx, y + 1, lz) * 15f)) : 0L;
+                    if (top) { float pl = sampleLightAtLocal(lx, y, lz); maskLight[cell] = Math.round(MarshintineLightColours.levelOf(pl) * 15f) | ((long) MarshintineLightColours.colourOf(pl) << 8); } else maskLight[cell] = 0L;
+                    if (top) any = true;
+                }
+            }
+            if (!any) continue;
+            for (int j = 0; j < 16; j++) {
+                for (int i = 0; i < 16; ) {
+                    long sig = maskSig[j * 16 + i];
+                    if (sig == 0L) { i++; continue; }
+                    int w = 1;
+                    long lsig = maskLight[j * 16 + i];
+                    while (i + w < 16 && maskSig[j * 16 + i + w] == sig && maskLight[j * 16 + i + w] == lsig) w++;
+                    int h = 1;
+                    heightLoop:
+                    while (j + h < 16) {
+                        for (int t = 0; t < w; t++) if (maskSig[(j + h) * 16 + i + t] != sig || maskLight[(j + h) * 16 + i + t] != lsig) break heightLoop;
+                        h++;
+                    }
+                    float ty = y + ((sig - 1L) % 1000L) / 100f;
+                    water.light(((sig - 1L) / 1000L) / 15f, MarshintineLightColours.pack((lsig & 0xFF) / 15f, (int) ((lsig >>> 8) & 7)));
+                    float x0 = snap.baseWx + i, z0 = snap.baseWz + j;
+                    waterQuad(x0, ty, z0, x0 + w, ty, z0 + h, w * 0.936f, h * 0.936f, 1f);
+                    for (int jj = j; jj < j + h; jj++) for (int ii = i; ii < i + w; ii++) maskSig[jj * 16 + ii] = 0L;
+                    i += w;
+                }
+            }
+        }
+        // 2. Sides (waterfalls, ledges, steps between levels) and undersides over open space
+        for (int lx = 0; lx < 16; lx++) {
+            for (int y = yMin; y < yMax; y++) {
+                for (int lz = 0; lz < 16; lz++) {
+                    if (!waterLike(lx, y, lz)) continue;
+                    water.light(skyLight(lx, y, lz), sampleLightAtLocal(lx, y, lz));
+                    // Fully submerged cells (water or plants on every side and above, water or rock below) draw nothing
+                    if (waterLike(lx, y + 1, lz) && waterLike(lx + 1, y, lz) && waterLike(lx - 1, y, lz)
+                            && waterLike(lx, y, lz + 1) && waterLike(lx, y, lz - 1) && !waterFaceOpen(lx, y - 1, lz)) continue;
+                    float h = waterHeight(lx, y, lz);
+                    float X = snap.baseWx + lx, Z = snap.baseWz + lz;
+                    for (int d = 0; d < 4; d++) {
+                        int nx = lx + (d == 0 ? 1 : d == 1 ? -1 : 0), nz = lz + (d == 2 ? 1 : d == 3 ? -1 : 0);
+                        float low;
+                        byte nbk = snap.getLocal(nx, y, nz);
+                        if (isWaterlogged(nbk)) continue;
+                        if (nbk == WATER) {
+                            low = waterHeight(nx, y, nz);
+                            if (low >= h - 0.01f) continue;
+                        } else if (waterFaceOpen(nx, y, nz)) {
+                            low = 0f;
+                        } else continue;
+                        float y0 = y + low, y1 = y + h, sideV = (h - low) * 0.936f;
+                        if (d == 0) waterQuad(X + 1, y0, Z, X + 1, y1, Z + 1, 0.936f, sideV, 0.82f);
+                        else if (d == 1) waterQuad(X, y0, Z, X, y1, Z + 1, 0.936f, sideV, 0.82f);
+                        else if (d == 2) waterQuad(X, y0, Z + 1, X + 1, y1, Z + 1, 0.936f, sideV, 0.74f);
+                        else waterQuad(X, y0, Z, X + 1, y1, Z, 0.936f, sideV, 0.74f);
+                    }
+                    if (waterFaceOpen(lx, y - 1, lz)) waterQuad(X, y, Z, X + 1, y, Z + 1, 0.936f, 0.936f, 0.6f);
+                }
+            }
+        }
+    }
+
+    private boolean computeGenericFace(int lx, int y, int lz, int dir, FaceOut out) {
+        if (skipDeep && y + 1 <= deepCut) return false;
+        byte b = snap.getLocal(lx, y, lz);
+        if (!isGenericCube(b)) return false;
+        int nx = lx + (dir == 4 ? 1 : (dir == 5 ? -1 : 0));
+        int ny = y + (dir == 0 ? 1 : (dir == 1 ? -1 : 0));
+        int nz = lz + (dir == 2 ? 1 : (dir == 3 ? -1 : 0));
+        if (!openLocal(b, nx, ny, nz)) return false;
+
+        int[] uv = tileUv(b, dir == 0 ? 0 : (dir == 1 ? 2 : 1));
+        int decorMeta = (b == 25 || b == PLANKS || b == ROSE_GLASS_B || b == LOG) ? snap.metaLocal(lx, y, lz) : 0;   // v0.1.13 host cube states (v0.1.14: logs)
+        int[] t114 = decorMeta != 0 ? MarshintineStates114.cubeTile(b, decorMeta, dir) : null;   // v0.1.14 basalt, granite, calcite, bricks, budding crystal, sideways and birch logs
+        if (t114 != null) { uv = t114; decorMeta = 0; }
+        if (decorMeta != 0) {
+            boolean below = snap.getLocal(lx, y - 1, lz) == b && snap.metaLocal(lx, y - 1, lz) == decorMeta, above = snap.getLocal(lx, y + 1, lz) == b && snap.metaLocal(lx, y + 1, lz) == decorMeta;
+            int[] d = MarshintineDecor.cubeTile(b, decorMeta, dir == 0 ? 0 : (dir == 1 ? 2 : 1), below, above);
+            if (d != null) uv = d;
+        }
+        int uTile = uv[0], vTile = uv[1];
+        float u0 = uTile / 16f, v0 = vTile / 16f, u1 = u0 + 1f / 16f, v1 = v0 + 1f / 16f;
+        float shade = dir == 0 ? 1.0f : (dir == 1 ? 0.50f : (dir <= 3 ? 0.80f : 0.60f));
+
+        // Continuity CTM: connected glass & bookshelf faces get trimmed atlas UVs and flat shading
+        if (ContinuityCtm.enabled && (b == CLEAR_GLASS || b == BOOKSHELF)) {
+            float trim = 1.2f / 256f;
+            boolean connL = false, connR = false, connU = false, connD = false;
+            if (dir == 2) { connL = snap.getLocal(lx - 1, y, lz) == b; connR = snap.getLocal(lx + 1, y, lz) == b; connU = snap.getLocal(lx, y + 1, lz) == b; connD = snap.getLocal(lx, y - 1, lz) == b; }
+            else if (dir == 3) { connL = snap.getLocal(lx + 1, y, lz) == b; connR = snap.getLocal(lx - 1, y, lz) == b; connU = snap.getLocal(lx, y + 1, lz) == b; connD = snap.getLocal(lx, y - 1, lz) == b; }
+            else if (dir == 4) { connL = snap.getLocal(lx, y, lz + 1) == b; connR = snap.getLocal(lx, y, lz - 1) == b; connU = snap.getLocal(lx, y + 1, lz) == b; connD = snap.getLocal(lx, y - 1, lz) == b; }
+            else if (dir == 5) { connL = snap.getLocal(lx, y, lz - 1) == b; connR = snap.getLocal(lx, y, lz + 1) == b; connU = snap.getLocal(lx, y + 1, lz) == b; connD = snap.getLocal(lx, y - 1, lz) == b; }
+            if (connL) u0 += trim;
+            if (connR) u1 -= trim;
+            if (connU && b == CLEAR_GLASS) v0 += trim;
+            if (connD && b == CLEAR_GLASS) v1 -= trim;
+            out.ox = u0 * 16f; out.oy = v0 * 16f; out.su = (u1 - u0) * 16f; out.sv = (v1 - v0) * 16f;
+            out.r = shade; out.g = shade; out.b = shade;
+            out.a0 = out.a1 = out.a2 = out.a3 = 1f;
+            out.sky = skyLight(nx, ny, nz); out.blk = sampleLightAtLocal(lx, y, lz);
+            out.noMerge = true;
+            out.sig = packSig(b, uv[0], uv[1], false, shade, shade, shade, 1f, 1f, 1f, 1f);
+            return true;
+        }
+
+        boolean betterGrassSide = false;
+        if (b == GRASS && dir >= 2 && y > 1) {
+            int gx = lx + (dir == 4 ? 1 : (dir == 5 ? -1 : 0));
+            int gz = lz + (dir == 2 ? 1 : (dir == 3 ? -1 : 0));
+            betterGrassSide = OptifineVisualEngine.betterGrass && snap.getLocal(gx, y - 1, gz) == GRASS;
+        }
+        if (betterGrassSide) {
+            uTile = 0; vTile = 0;
+            u0 = 0f; v0 = 0f; u1 = 1f / 16f; v1 = 1f / 16f;
+        }
+
+        out.blk = sampleLightAtLocal(lx, y, lz);
+        out.sky = skyLight(nx, ny, nz);
+        final float lit = 1f, rTint = 1f, gTint = 1f, bTint = 1f; // light is applied in the shader (sky x daylight, block, held)
+        float baseR = shade * lit * rTint, baseG = shade * lit * gTint, baseB = shade * lit * bTint;
+        int ci = lx * 16 + lz;
+        if (b == GRASS && (dir == 0 || betterGrassSide)) {
+            boolean adjSnow = OptifineVisualEngine.betterSnow &&
+                    (snap.getLocal(lx + 1, y, lz) == SNOW_BLOCK || snap.getLocal(lx - 1, y, lz) == SNOW_BLOCK
+                    || snap.getLocal(lx, y, lz + 1) == SNOW_BLOCK || snap.getLocal(lx, y, lz - 1) == SNOW_BLOCK);
+            float m = betterGrassSide ? shade : 1f;
+            baseR = (adjSnow ? 0.86f : grassR[ci]) * lit * rTint * m;
+            baseG = (adjSnow ? 0.90f : grassG[ci]) * lit * gTint * m;
+            baseB = (adjSnow ? 0.96f : grassB[ci]) * lit * bTint * m;
+        } else if (b == LEAVES) {
+            baseR = leafR[ci] * shade * lit * rTint;
+            baseG = leafG[ci] * shade * lit * gTint;
+            baseB = leafB[ci] * shade * lit * bTint;
+        } else if (b == 97) { // CHERRY BLOSSOM LEAVES: grey leaf tile tinted blossom pink
+            baseR = 0.98f * shade * lit * rTint;
+            baseG = 0.66f * shade * lit * gTint;
+            baseB = 0.80f * shade * lit * bTint;
+        }
+        if (b == ROSE_GLASS_B && decorMeta >= 1 && decorMeta <= 5) { float[] tt = MarshintineDecor.glassTint(decorMeta); baseR *= tt[0]; baseG *= tt[1]; baseB *= tt[2]; }   // v0.1.13 stained glass
+        if (dir == 0 && stainedAbove != null) {   // v0.1.13: sunlight through a stained glass roof colours the floor under it
+            int ci2 = (lx + PAD) * SPAN + (lz + PAD), st = stainedAbove[ci2];
+            if (st != 0 && y == skyTop[ci2]) { float[] tt = MarshintineDecor.glassTint(st); baseR *= 0.45f + 0.55f * tt[0]; baseG *= 0.45f + 0.55f * tt[1]; baseB *= 0.45f + 0.55f * tt[2]; }
+        }
+        baseR = clamp01(baseR); baseG = clamp01(baseG); baseB = clamp01(baseB);
+        sampleFaceAo(lx, y, lz, dir, aoTmp);
+
+        out.ox = uTile; out.oy = vTile; out.su = 1f; out.sv = 1f;
+        out.noMerge = (b == GRASS && dir >= 2 && !betterGrassSide);
+        out.r = baseR; out.g = baseG; out.b = baseB;
+        out.a0 = aoTmp[0]; out.a1 = aoTmp[1]; out.a2 = aoTmp[2]; out.a3 = aoTmp[3];
+        out.sig = packSig(b, uTile, vTile, betterGrassSide, baseR, baseG, baseB, aoTmp[0], aoTmp[1], aoTmp[2], aoTmp[3]);
+        return true;
+    }
+
+    private static long packSig(byte b, int uTile, int vTile, boolean betterGrass, float r, float g, float bl, float a0, float a1, float a2, float a3) {
+        int qr = (int) Math.round(clamp01(r) * 255f), qg = (int) Math.round(clamp01(g) * 255f), qb = (int) Math.round(clamp01(bl) * 255f);
+        int q0 = Math.round(clamp01(a0) * 31f), q1 = Math.round(clamp01(a1) * 31f), q2 = Math.round(clamp01(a2) * 31f), q3 = Math.round(clamp01(a3) * 31f);
+        long sig = (b & 0xFFL)
+                | ((long) (uTile & 31) << 8)
+                | ((long) (vTile & 31) << 13)
+                | ((betterGrass ? 1L : 0L) << 18)
+                | ((long) qr << 19)
+                | ((long) qg << 27)
+                | ((long) qb << 35)
+                | ((long) q0 << 43)
+                | ((long) q1 << 48)
+                | ((long) q2 << 53)
+                | ((long) q3 << 58);
+        return sig == 0L ? 1L : sig; // 0 is reserved for "no face"
+    }
+
+    /**
+     * Emits one axis-aligned face quad. Extents follow the face direction:
+     * dir 0/1: w along +X, h along +Z; dir 2/3: w along +X, h along +Y; dir 4/5: w along +Z, h along +Y.
+     */
+    private void emitQuad(int dir, float X, float Y, float Z, float w, float h,
+                          float ox, float oy, float su, float sv,
+                          float r, float g, float b, float a0, float a1, float a2, float a3) {
+        float r0 = r * a0, g0 = g * a0, b0 = b * a0;
+        float r1 = r * a1, g1 = g * a1, b1 = b * a1;
+        float r2 = r * a2, g2 = g * a2, b2 = b * a2;
+        float r3 = r * a3, g3 = g * a3, b3 = b * a3;
+        switch (dir) {
+            case 0 -> {
+                target.add10(X, Y + 1, Z, 0f, 0f, r0, g0, b0, ox, oy);
+                target.add10(X, Y + 1, Z + h, 0f, sv, r1, g1, b1, ox, oy);
+                target.add10(X + w, Y + 1, Z + h, su, sv, r2, g2, b2, ox, oy);
+                target.add10(X + w, Y + 1, Z, su, 0f, r3, g3, b3, ox, oy);
+            }
+            case 1 -> {
+                target.add10(X, Y, Z + h, 0f, 0f, r0, g0, b0, ox, oy);
+                target.add10(X, Y, Z, 0f, sv, r1, g1, b1, ox, oy);
+                target.add10(X + w, Y, Z, su, sv, r2, g2, b2, ox, oy);
+                target.add10(X + w, Y, Z + h, su, 0f, r3, g3, b3, ox, oy);
+            }
+            case 2 -> {
+                target.add10(X, Y, Z + 1, 0f, sv, r0, g0, b0, ox, oy);
+                target.add10(X + w, Y, Z + 1, su, sv, r1, g1, b1, ox, oy);
+                target.add10(X + w, Y + h, Z + 1, su, 0f, r2, g2, b2, ox, oy);
+                target.add10(X, Y + h, Z + 1, 0f, 0f, r3, g3, b3, ox, oy);
+            }
+            case 3 -> {
+                target.add10(X + w, Y, Z, su, sv, r0, g0, b0, ox, oy);
+                target.add10(X, Y, Z, 0f, sv, r1, g1, b1, ox, oy);
+                target.add10(X, Y + h, Z, 0f, 0f, r2, g2, b2, ox, oy);
+                target.add10(X + w, Y + h, Z, su, 0f, r3, g3, b3, ox, oy);
+            }
+            case 4 -> { // +X face: width runs along Z (w), height along Y (h)
+                target.add10(X + 1, Y, Z + w, 0f, sv, r0, g0, b0, ox, oy);
+                target.add10(X + 1, Y, Z, su, sv, r1, g1, b1, ox, oy);
+                target.add10(X + 1, Y + h, Z, su, 0f, r2, g2, b2, ox, oy);
+                target.add10(X + 1, Y + h, Z + w, 0f, 0f, r3, g3, b3, ox, oy);
+            }
+            case 5 -> {
+                target.add10(X, Y, Z, 0f, sv, r0, g0, b0, ox, oy);
+                target.add10(X, Y, Z + w, su, sv, r1, g1, b1, ox, oy);
+                target.add10(X, Y + h, Z + w, su, 0f, r2, g2, b2, ox, oy);
+                target.add10(X, Y + h, Z, 0f, 0f, r3, g3, b3, ox, oy);
+            }
+        }
+    }
+
+    /** Single full face with lighting + AO, used by special blocks that embed a solid cube face. */
+    private void emitDirectFace(byte b, int lx, int y, int lz, int dir, float shade, int[] uv) {
+        float blk = sampleLightAtLocal(lx, y, lz);
+        float depthSky = skyLight(lx + (dir == 4 ? 1 : dir == 5 ? -1 : 0), y + (dir == 0 ? 1 : dir == 1 ? -1 : 0), lz + (dir == 2 ? 1 : dir == 3 ? -1 : 0));
+        float baseR = clamp01(shade), baseG = clamp01(shade), baseB = clamp01(shade);
+        sampleFaceAo(lx, y, lz, dir, aoTmp);
+        target.light(depthSky, blk);
+        emitQuad(dir, snap.baseWx + lx, y, snap.baseWz + lz, 1, 1, uv[0], uv[1], 1f, 1f,
+                baseR, baseG, baseB, aoTmp[0], aoTmp[1], aoTmp[2], aoTmp[3]);
+    }
+
+    // ------------------------------------------------------------------------------------------
+    // Snapshot lighting & AO
+    // ------------------------------------------------------------------------------------------
+
+    static final byte MAGMA_LIGHT = 39;
+
+    /** Magma lights its surroundings only where it lies open to air or water above, on every third block in x and z. */
+    static boolean magmaLights(Snapshot s, int lx, int y, int lz) {
+        int wx = s.baseWx + lx, wz = s.baseWz + lz;
+        if (Math.floorMod(wx, 3) != 0 || Math.floorMod(wz, 3) != 0) return false;
+        byte up = s.getLocal(lx, y + 1, lz);
+        return up == 0 || up == 6;
+    }
+
+    private static boolean isLightEmitter(byte b) {
+        return MarshintineBlockData.lightLevel(b) > 0;
+    }
+
+    /** Reach of a block light in blocks: torches (14+) 8.5, a level-12 emitter about 6.5, dimmer ones less. */
+    static float emitterRadius(int id) {
+        int l = MarshintineBlockData.lightLevel(id);
+        return l >= 14 ? 8.5f : l * 0.54f;
+    }
+
+    private float sampleLightAtLocal(int lx, int y, int lz) {
+        int ry = y - snap.yBase;
+        int ci = (lx >= 0 && lx < 16 && lz >= 0 && lz < 16 && ry >= 0 && ry < snap.yCount) ? (lx * 16 + lz) * snap.yCount + ry : -1;
+        if (ci >= 0) { float cached = lightCache[ci]; if (cached >= 0f) return cached; }
+        float fx = snap.baseWx + lx + 0.5f, fy = y + 0.5f, fz = snap.baseWz + lz + 0.5f;
+        float flicker = 0.94f + (float) Math.sin(snap.lightTime * 11.0 + fx * 1.7 + fz * 2.3) * 0.06f;
+        float max = 0f; int col = MarshintineLightColours.WARM;
+        // (A held torch is lit per pixel in the terrain shader around the player, so meshes never depend on it.)
+        int bx = (int) Math.floor(fx), by = (int) Math.floor(fy), bz = (int) Math.floor(fz);
+        for (int e = 0; e < emitterCount; e++) {
+            int dx = emX[e] - bx, dy = emY[e] - by, dz = emZ[e] - bz;
+            if (dx < -6 || dx > 6 || dy < -5 || dy > 5 || dz < -6 || dz > 6) continue;
+            double dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
+            float rad = emitterRadius(emId[e]);
+            if (dist < rad) { float lv = (float) (1.0 - dist / rad) * flicker; if (lv > max) { max = lv; col = MarshintineLightColours.of(emId[e]); } }
+        }
+        // v0.1.18 RGB light: the value carries the strongest light's colour too (see MarshintineLightColours.pack)
+        float packed = MarshintineLightColours.pack(Math.min(1.0f, max), col);
+        if (ci >= 0) lightCache[ci] = packed;
+        return packed;
+    }
+
+    private boolean occludesLocal(int lx, int y, int lz) {
+        return OCCLUDER[snap.getLocal(lx, y, lz) & 0xFF];
+    }
+
+    /** Full opaque block for culling and cave-cut purposes (air, water, glass, ice, plants and props do not count). */
+    public static boolean isCutOccluder(byte b) {
+        return OCCLUDER[b & 0xFF];
+    }
+
+    /** v0.1.18 ENHANCED ambient occlusion: deeper corners and a softer falloff. */
+    public static volatile boolean aoEnhanced = false;
+
+    static float aoCurve(boolean s1, boolean s2, boolean c) {
+        int occ = (s1 && s2) ? 3 : ((s1 ? 1 : 0) + (s2 ? 1 : 0) + (c ? 1 : 0));
+        if (aoEnhanced) return switch (occ) { case 3 -> 0.42f; case 2 -> 0.60f; case 1 -> 0.80f; default -> 1.0f; };
+        return switch (occ) {
+            case 3 -> 0.58f;
+            case 2 -> 0.72f;
+            case 1 -> 0.86f;
+            default -> 1.0f;
+        };
+    }
+
+    /** Mirrors HorizonVertexAo.sampleFaceAo but reads the immutable snapshot. */
+    private void sampleFaceAo(int lx, int y, int lz, int dir, float[] out) {
+        if (!HorizonVertexAo.enabled || !OptifineVisualEngine.smoothLighting) {
+            out[0] = out[1] = out[2] = out[3] = 1f;
+            return;
+        }
+        switch (dir) {
+            case 0 -> {
+                out[0] = aoCurve(occludesLocal(lx - 1, y + 1, lz), occludesLocal(lx, y + 1, lz - 1), occludesLocal(lx - 1, y + 1, lz - 1));
+                out[1] = aoCurve(occludesLocal(lx - 1, y + 1, lz), occludesLocal(lx, y + 1, lz + 1), occludesLocal(lx - 1, y + 1, lz + 1));
+                out[2] = aoCurve(occludesLocal(lx + 1, y + 1, lz), occludesLocal(lx, y + 1, lz + 1), occludesLocal(lx + 1, y + 1, lz + 1));
+                out[3] = aoCurve(occludesLocal(lx + 1, y + 1, lz), occludesLocal(lx, y + 1, lz - 1), occludesLocal(lx + 1, y + 1, lz - 1));
+            }
+            case 1 -> {
+                out[0] = aoCurve(occludesLocal(lx - 1, y - 1, lz), occludesLocal(lx, y - 1, lz + 1), occludesLocal(lx - 1, y - 1, lz + 1));
+                out[1] = aoCurve(occludesLocal(lx - 1, y - 1, lz), occludesLocal(lx, y - 1, lz - 1), occludesLocal(lx - 1, y - 1, lz - 1));
+                out[2] = aoCurve(occludesLocal(lx + 1, y - 1, lz), occludesLocal(lx, y - 1, lz - 1), occludesLocal(lx + 1, y - 1, lz - 1));
+                out[3] = aoCurve(occludesLocal(lx + 1, y - 1, lz), occludesLocal(lx, y - 1, lz + 1), occludesLocal(lx + 1, y - 1, lz + 1));
+            }
+            case 2 -> {
+                out[0] = aoCurve(occludesLocal(lx - 1, y, lz + 1), occludesLocal(lx, y - 1, lz + 1), occludesLocal(lx - 1, y - 1, lz + 1));
+                out[1] = aoCurve(occludesLocal(lx + 1, y, lz + 1), occludesLocal(lx, y - 1, lz + 1), occludesLocal(lx + 1, y - 1, lz + 1));
+                out[2] = aoCurve(occludesLocal(lx + 1, y, lz + 1), occludesLocal(lx, y + 1, lz + 1), occludesLocal(lx + 1, y + 1, lz + 1));
+                out[3] = aoCurve(occludesLocal(lx - 1, y, lz + 1), occludesLocal(lx, y + 1, lz + 1), occludesLocal(lx - 1, y + 1, lz + 1));
+            }
+            case 3 -> {
+                out[0] = aoCurve(occludesLocal(lx + 1, y, lz - 1), occludesLocal(lx, y - 1, lz - 1), occludesLocal(lx + 1, y - 1, lz - 1));
+                out[1] = aoCurve(occludesLocal(lx - 1, y, lz - 1), occludesLocal(lx, y - 1, lz - 1), occludesLocal(lx - 1, y - 1, lz - 1));
+                out[2] = aoCurve(occludesLocal(lx - 1, y, lz - 1), occludesLocal(lx, y + 1, lz - 1), occludesLocal(lx - 1, y + 1, lz - 1));
+                out[3] = aoCurve(occludesLocal(lx + 1, y, lz - 1), occludesLocal(lx, y + 1, lz - 1), occludesLocal(lx + 1, y + 1, lz - 1));
+            }
+            case 4 -> {
+                out[0] = aoCurve(occludesLocal(lx + 1, y, lz + 1), occludesLocal(lx + 1, y - 1, lz), occludesLocal(lx + 1, y - 1, lz + 1));
+                out[1] = aoCurve(occludesLocal(lx + 1, y, lz - 1), occludesLocal(lx + 1, y - 1, lz), occludesLocal(lx + 1, y - 1, lz - 1));
+                out[2] = aoCurve(occludesLocal(lx + 1, y, lz - 1), occludesLocal(lx + 1, y + 1, lz), occludesLocal(lx + 1, y + 1, lz - 1));
+                out[3] = aoCurve(occludesLocal(lx + 1, y, lz + 1), occludesLocal(lx + 1, y + 1, lz), occludesLocal(lx + 1, y + 1, lz + 1));
+            }
+            case 5 -> {
+                out[0] = aoCurve(occludesLocal(lx - 1, y, lz - 1), occludesLocal(lx - 1, y - 1, lz), occludesLocal(lx - 1, y - 1, lz - 1));
+                out[1] = aoCurve(occludesLocal(lx - 1, y, lz + 1), occludesLocal(lx - 1, y - 1, lz), occludesLocal(lx - 1, y - 1, lz + 1));
+                out[2] = aoCurve(occludesLocal(lx - 1, y, lz + 1), occludesLocal(lx - 1, y + 1, lz), occludesLocal(lx - 1, y + 1, lz + 1));
+                out[3] = aoCurve(occludesLocal(lx - 1, y, lz - 1), occludesLocal(lx - 1, y + 1, lz), occludesLocal(lx - 1, y + 1, lz - 1));
+            }
+            default -> out[0] = out[1] = out[2] = out[3] = 1f;
+        }
+    }
+
+    private static float clamp01(float v) { return v < 0f ? 0f : (v > 1f ? 1f : v); }
+
+    // ------------------------------------------------------------------------------------------
+    // Face culling rules & special block classification
+    // ------------------------------------------------------------------------------------------
+
+    private boolean openLocal(byte s, int lx, int y, int lz) {
+        if (y < snap.yBase) return false;                 // nothing is ever seen from below the bedrock floor
+        if (y >= snap.yTop()) return true;
+        byte n = snap.getLocal(lx, y, lz);
+        if (n == ICE) return s != ICE;                     // solid faces show through ice; ice-to-ice faces are culled
+        if (n == ROSE_GLASS_B) return s != ROSE_GLASS_B;   // rose glass panes join seamlessly (v0.1.5)
+        if (n == WATER || WATERLOGGED[n & 0xFF]) return s != WATER;
+        if (OPEN[n & 0xFF]) return true;
+        return false;
+    }
+
+    /** Six faces of a cell-local box, texture cropped to the box so posts and arms show the tile at its real scale. */
+    /** Berry spots on a cake, in 16ths {x, z} (visual polish). */
+    static final float[][] CAKE_BERRIES = {{4, 4}, {10, 4}, {7, 8}, {12, 11}, {3, 11}};
+
+    /** A small cube tinted one colour, sampling a single texel at (tu, tv) (berries and other trims; visual polish). */
+    private void tintCube(float x0, float y0, float z0, float x1, float y1, float z1, float r, float g, float b, float tu, float tv) {
+        col(r, g, b);
+        v(x0,y1,z0,tu,tv); v(x0,y1,z1,tu,tv); v(x1,y1,z1,tu,tv); v(x1,y1,z0,tu,tv);
+        col(r * 0.8f, g * 0.8f, b * 0.8f);
+        v(x0,y0,z1,tu,tv); v(x1,y0,z1,tu,tv); v(x1,y1,z1,tu,tv); v(x0,y1,z1,tu,tv);
+        v(x1,y0,z0,tu,tv); v(x0,y0,z0,tu,tv); v(x0,y1,z0,tu,tv); v(x1,y1,z0,tu,tv);
+        col(r * 0.68f, g * 0.68f, b * 0.68f);
+        v(x1,y0,z1,tu,tv); v(x1,y0,z0,tu,tv); v(x1,y1,z0,tu,tv); v(x1,y1,z1,tu,tv);
+        v(x0,y0,z0,tu,tv); v(x0,y0,z1,tu,tv); v(x0,y1,z1,tu,tv); v(x0,y1,z0,tu,tv);
+    }
+
+    private void emitBox(int wx, int y, int wz, float[] b, float tu, float tv) {
+        float x0 = wx + b[0], y0 = y + b[1], z0 = wz + b[2], x1 = wx + b[3], y1 = y + b[4], z1 = wz + b[5];
+        float t = 1f / 16f;
+        float ua = tu + b[0] * t, ub = tu + b[3] * t, uc = tu + b[2] * t, ud = tu + b[5] * t;
+        float va = tv + (1f - b[4]) * t, vb = tv + (1f - b[1]) * t, vc = tv + b[2] * t, vd = tv + b[5] * t;
+        col(0.94f, 0.92f, 0.90f);
+        v(x0,y1,z0,ua,vc); v(x0,y1,z1,ua,vd); v(x1,y1,z1,ub,vd); v(x1,y1,z0,ub,vc);
+        col(0.62f, 0.60f, 0.58f);
+        v(x0,y0,z1,ua,vd); v(x0,y0,z0,ua,vc); v(x1,y0,z0,ub,vc); v(x1,y0,z1,ub,vd);
+        col(0.82f, 0.80f, 0.78f);
+        v(x0,y0,z1,ua,vb); v(x1,y0,z1,ub,vb); v(x1,y1,z1,ub,va); v(x0,y1,z1,ua,va);
+        v(x1,y0,z0,ua,vb); v(x0,y0,z0,ub,vb); v(x0,y1,z0,ub,va); v(x1,y1,z0,ua,va);
+        col(0.70f, 0.68f, 0.66f);
+        v(x1,y0,z1,uc,vb); v(x1,y0,z0,ud,vb); v(x1,y1,z0,ud,va); v(x1,y1,z1,uc,va);
+        v(x0,y0,z0,uc,vb); v(x0,y0,z1,ud,vb); v(x0,y1,z1,ud,va); v(x0,y1,z0,uc,va);
+    }
+
+    /** Crystal colour of a Daylight/Night Sensor (visual polish): warm amber in day mode, cool indigo in night mode. */
+    public static float[] sensorTint(int meta) {
+        return switch (MarshintineBlockStates.sensorKind(meta)) {
+            case 1 -> new float[]{0.40f, 0.36f, 0.98f};
+            case 2 -> new float[]{0.75f, 0.55f, 1.00f};
+            case 3 -> new float[]{0.85f, 0.88f, 0.92f};
+            default -> new float[]{1.00f, 0.70f, 0.26f};
+        };
+    }
+
+    private static boolean isSpecial(byte b) {
+        if (CROSS[b & 0xFF]) return true;
+        if (MarshintineWaterlogging.isVariant(b) || b == COBBLE_SLAB || MarshintineConnectShapes.isCake(b) || MarshintineConnectShapes.isGrate(b) || MarshintineSigns.isWallSign(b)) return true;
+        if (MarshintineNewBlocks.isShaped(b)) return true;
+        return switch (b) {
+            case ROSE_FLOWER, SAPLING, TORCH, CORUNDUM_CLUSTER, GLOW_LICHEN, SUGAR_REEDS, HEATHER_FERN, BERRY_BUSH, BED, BED_HEAD,
+                 DOOR_CLOSED, DOOR_OPEN, ROSE_DUST, LEVER_OFF, LEVER_ON, ENCHANT_TABLE, TIMBER_POST, LANTERN, CAMPFIRE, SIGNPOST,
+                 FENCE_GATE, FENCE_GATE_OPEN, GLASS_PANE, LADDER, TIMBER_SLAB, SLATE_WALL, TIMBER_FENCE, STOOL, PAPER_LANTERN,
+                 HOLLOW_LOG, TINY_POTATO, VERTICAL_SLAB, TIMBER_STAIRS, WOODEN_LADDER, OLD_FENCE -> true;
+            default -> false;
+        };
+    }
+
+    private static boolean isGenericCube(byte b) {
+        return b != AIR && b != WATER && !isSpecial(b);
+    }
+
+    // ------------------------------------------------------------------------------------------
+    // Special partial-block geometry (ported 1:1 from the legacy display-list mesher)
+    // ------------------------------------------------------------------------------------------
+
+    private void col(float r, float g, float b) { curR = r; curG = g; curB = b; }
+
+    private void v(float x, float y, float z, float u, float vv) {
+        float au = u * 16f, av = vv * 16f;
+        int tu = (int) Math.floor(au), tv = (int) Math.floor(av);
+        if (tu > 15) tu = 15; if (tv > MarshintineAtlasMap.ROWS - 1) tv = MarshintineAtlasMap.ROWS - 1;   // v0.1.13: rows 16..31 are the extension
+        if (tu < 0) tu = 0; if (tv < 0) tv = 0;
+        float lu = au - tu, lv = av - tv;
+        if (lu < 0f) lu = 0f; if (lv < 0f) lv = 0f;
+        FloatList dst = seeThrough ? translucent : opaque;   // v0.1.13 stained glass draws in the see-through pass
+        dst.add10(x, y, z, lu, lv, curR, curG, curB, (float) tu, (float) tv);
+    }
+    /** v0.1.13: while true, special-block vertices go to the see-through (translucent) list. */
+    private boolean seeThrough;
+
+    // ------------------------------------------------------------------------------------------
+    // v0.1.6 shaped blocks (state-driven): lily pads, vines, Marshdust wire, torches, repeaters, buttons,
+    // pressure plates, heavy slate doors, trapdoors and the Marsh Lamp
+    // ------------------------------------------------------------------------------------------
+
+    private static final float T16 = 1f / 16f;
+
+    /** One quad with explicit corners (counter-clockwise from outside) and tile-local uv rectangle (0..1). */
+    private void quad16(float[] p, int tx, int ty, float u0, float v0, float u1, float v1) {
+        float bu = tx * T16, bv = ty * T16;
+        float[][] uv = {{u0, v1}, {u1, v1}, {u1, v0}, {u0, v0}};
+        for (int i = 0; i < 4; i++) v(p[i * 3], p[i * 3 + 1], p[i * 3 + 2], bu + uv[i][0] * T16 * 0.999f, bv + uv[i][1] * T16 * 0.999f);
+    }
+
+    /** A flat horizontal quad seen from above and below. uvRot rotates the tile by 90 degree steps. */
+    private void flat16(float x0, float z0, float x1, float z1, float y, int tx, int ty, float u0, float v0, float u1, float v1, int uvRot) {
+        float bu = tx * T16, bv = ty * T16;
+        float[][] c = {{u0, v0}, {u0, v1}, {u1, v1}, {u1, v0}};
+        float[][] pos = {{x0, z0}, {x0, z1}, {x1, z1}, {x1, z0}};
+        for (int i = 0; i < 4; i++) { float[] q = c[(i + uvRot) & 3]; v(pos[i][0], y, pos[i][1], bu + q[0] * T16 * 0.999f, bv + q[1] * T16 * 0.999f); }
+        for (int i = 3; i >= 0; i--) { float[] q = c[(i + uvRot) & 3]; v(pos[i][0], y, pos[i][1], bu + q[0] * T16 * 0.999f, bv + q[1] * T16 * 0.999f); }
+    }
+
+    private boolean signalLink(int lx, int y, int lz) {
+        int b = snap.getLocal(lx, y, lz) & 0xFF;
+        return b == MarshintineNewBlocks.MARSHDUST_WIRE || b == MarshintineNewBlocks.MARSHDUST_TORCH || b == MarshintineNewBlocks.MARSHDUST_REPEATER
+                || b == MarshintineNewBlocks.BUTTON || b == MarshintineNewBlocks.PRESSURE_PLATE || b == MarshintineNewBlocks.MARSH_LAMP
+                || b == (LEVER_OFF & 0xFF) || b == (LEVER_ON & 0xFF);
+    }
+
+    private void emitShaped016(int lx, int y, int lz, int wx, int wz, int id, int m) {
+        switch (id) {
+            case MarshintineNewBlocks.LILY_PAD -> {
+                if ((m & MarshintineBlockStates.SNOW_LAYER) != 0) {   // a thin carpet of weather snow (visual polish)
+                    float h = MarshintineBlockStates.snowLayers(m) * 2f / 16f;
+                    emitBox(wx, y, wz, new float[]{0, 0, 0, 1, h, 1}, 2 * T16, 4 * T16);
+                    break;
+                }
+                col(0.50f, 0.78f, 0.38f);
+                flat16(wx, wz, wx + 1, wz + 1, y + 0.016f, 12, 4, 0, 0, 1, 1, m & 3);
+            }
+            case MarshintineNewBlocks.VINES -> {
+                int f = m & 15; if (f == 0) f = MarshintineBlockStates.VINE_N;
+                int ci = Math.floorMod(lx, 16) * 16 + Math.floorMod(lz, 16);
+                col(leafR[ci] * 0.9f, leafG[ci], leafB[ci] * 0.9f);
+                float e = 0.05f;
+                for (int pass = 0; pass < 2; pass++) {
+                    boolean back = pass == 1;
+                    if ((f & MarshintineBlockStates.VINE_N) != 0) vineFace(new float[]{wx, y, wz + e, wx + 1, y, wz + e, wx + 1, y + 1, wz + e, wx, y + 1, wz + e}, back);
+                    if ((f & MarshintineBlockStates.VINE_S) != 0) vineFace(new float[]{wx + 1, y, wz + 1 - e, wx, y, wz + 1 - e, wx, y + 1, wz + 1 - e, wx + 1, y + 1, wz + 1 - e}, back);
+                    if ((f & MarshintineBlockStates.VINE_W) != 0) vineFace(new float[]{wx + e, y, wz + 1, wx + e, y, wz, wx + e, y + 1, wz, wx + e, y + 1, wz + 1}, back);
+                    if ((f & MarshintineBlockStates.VINE_E) != 0) vineFace(new float[]{wx + 1 - e, y, wz, wx + 1 - e, y, wz + 1, wx + 1 - e, y + 1, wz + 1, wx + 1 - e, y + 1, wz}, back);
+                }
+            }
+            case MarshintineNewBlocks.MARSHDUST_WIRE -> {
+                float p = MarshintineBlockStates.power(m) / 15f;
+                col(0.36f + 0.64f * p, 0.16f + 0.56f * p, 0.48f - 0.18f * p);   // dull marsh violet to bright amber
+                boolean n = signalLink(lx, y, lz - 1) || wireStep(lx, y, lz - 1), s = signalLink(lx, y, lz + 1) || wireStep(lx, y, lz + 1);
+                boolean w = signalLink(lx - 1, y, lz) || wireStep(lx - 1, y, lz), e = signalLink(lx + 1, y, lz) || wireStep(lx + 1, y, lz);
+                if (!n && !s && !w && !e) { n = s = w = e = true; }
+                else if ((n || s) && !w && !e) { n = s = true; }
+                else if ((w || e) && !n && !s) { w = e = true; }
+                float a = 5 / 16f, b = 11 / 16f, yy = y + 0.02f;
+                flat16(wx + a, wz + a, wx + b, wz + b, yy, 4, 10, a, a, b, b, 0);
+                if (n) flat16(wx + a, wz, wx + b, wz + a, yy, 4, 10, a, 0, b, a, 0);
+                if (s) flat16(wx + a, wz + b, wx + b, wz + 1, yy, 4, 10, a, b, b, 1, 0);
+                if (w) flat16(wx, wz + a, wx + a, wz + b, yy, 4, 10, 0, a, a, b, 0);
+                if (e) flat16(wx + b, wz + a, wx + 1, wz + b, yy, 4, 10, b, a, 1, b, 0);
+                // climbing up the side of a block to a wire one higher
+                int[][] dirs = {{0, -1}, {0, 1}, {-1, 0}, {1, 0}};
+                for (int[] d : dirs) {
+                    if ((snap.getLocal(lx + d[0], y + 1, lz + d[1]) & 0xFF) != MarshintineNewBlocks.MARSHDUST_WIRE || !OCCLUDER[snap.getLocal(lx + d[0], y, lz + d[1]) & 0xFF]) continue;
+                    float ox = d[0] > 0 ? wx + 0.98f : d[0] < 0 ? wx + 0.02f : 0, oz = d[1] > 0 ? wz + 0.98f : d[1] < 0 ? wz + 0.02f : 0;
+                    for (int back = 0; back < 2; back++) {
+                        float[] q = d[0] != 0 ? new float[]{ox, y, wz + a, ox, y, wz + b, ox, y + 1, wz + b, ox, y + 1, wz + a}
+                                              : new float[]{wx + a, y, oz, wx + b, y, oz, wx + b, y + 1, oz, wx + a, y + 1, oz};
+                        if (back == 1) q = new float[]{q[3], q[4], q[5], q[0], q[1], q[2], q[9], q[10], q[11], q[6], q[7], q[8]};
+                        quad16(q, 5, 10, a, 0, b, 1);
+                    }
+                }
+            }
+            case MarshintineNewBlocks.MARSHDUST_TORCH -> {
+                boolean lit = (m & MarshintineBlockStates.TORCH_OFF) == 0;
+                int mt = MarshintineBlockStates.mount(m);
+                float ox = MarshintineBlockStates.MX[mt] * 0.28f, oz = MarshintineBlockStates.MZ[mt] * 0.28f, oy = mt == 0 ? 0 : 0.18f;
+                col(1f, 1f, 1f);
+                crossSprite(wx + 0.5f + ox, y + oy, wz + 0.5f + oz, 0.32f, 0.85f, 3, lit ? 6 : 7);
+            }
+            case MarshintineNewBlocks.MARSHDUST_REPEATER -> {
+                int f = MarshintineBlockStates.repFacing(m);
+                boolean on = (m & MarshintineBlockStates.REP_POWERED) != 0;
+                emitBox(wx, y, wz, new float[]{0, 0, 0, 1, 0.125f, 1}, 6 * T16, 0);
+                col(1f, 1f, 1f);
+                // the tile's arrow points up (north); rotate it to the output side
+                int rot = (4 - f) & 3;
+                flat16Top(wx, wz, wx + 1, wz + 1, y + 0.126f, 3, on ? 9 : 8, rot);
+                float d = MarshintineBlockStates.repDelay(m);
+                float[] tc = {0.5f, 0.5f - 0.1f * d};   // the delay torch slides back as the delay grows
+                float ax = MarshintineBlockStates.FX[f], az = MarshintineBlockStates.FZ[f];
+                crossSprite(wx + 0.5f - ax * 0.25f, y + 0.05f, wz + 0.5f - az * 0.25f, 0.18f, 0.5f, 3, on ? 6 : 7);
+                crossSprite(wx + 0.5f - ax * (tc[1] - 0.45f), y + 0.05f, wz + 0.5f - az * (tc[1] - 0.45f), 0.18f, 0.5f, 3, on ? 6 : 7);
+            }
+            case MarshintineNewBlocks.BUTTON -> {
+                int mt = MarshintineBlockStates.mount(m);
+                boolean pressed = (m & MarshintineBlockStates.BTN_PRESSED) != 0, wood = (m & MarshintineBlockStates.BTN_WOOD) != 0;
+                float t = pressed ? 1 / 16f : 2 / 16f;
+                float[] box = switch (mt) {
+                    case 1 -> new float[]{5 / 16f, 6 / 16f, 0, 11 / 16f, 10 / 16f, t};
+                    case 2 -> new float[]{5 / 16f, 6 / 16f, 1 - t, 11 / 16f, 10 / 16f, 1};
+                    case 3 -> new float[]{0, 6 / 16f, 5 / 16f, t, 10 / 16f, 11 / 16f};
+                    case 4 -> new float[]{1 - t, 6 / 16f, 5 / 16f, 1, 10 / 16f, 11 / 16f};
+                    default -> new float[]{5 / 16f, 0, 6 / 16f, 11 / 16f, t, 10 / 16f};
+                };
+                emitBox(wx, y, wz, box, (wood ? 4 : 6) * T16, 0);
+            }
+            case MarshintineNewBlocks.PRESSURE_PLATE -> {
+                boolean pressed = (m & MarshintineBlockStates.PLATE_PRESSED) != 0, wood = (m & MarshintineBlockStates.PLATE_WOOD) != 0;
+                emitBox(wx, y, wz, new float[]{1 / 16f, 0, 1 / 16f, 15 / 16f, pressed ? 0.5f / 16f : 1 / 16f, 15 / 16f}, (wood ? 4 : 6) * T16, 0);
+            }
+            case MarshintineNewBlocks.SLATE_DOOR -> {
+                boolean top = (m & MarshintineBlockStates.DOOR_TOP) != 0, open = (m & MarshintineBlockStates.DOOR_OPEN) != 0;
+                int f = (m >> 2) & 3;
+                if (open) f = (f + 1) & 3;   // swings a quarter turn on its hinge
+                float t = 3 / 16f;
+                float[] box = switch (f) {
+                    case 0 -> new float[]{0, 0, 0, 1, 1, t};
+                    case 1 -> new float[]{1 - t, 0, 0, 1, 1, 1};
+                    case 2 -> new float[]{0, 0, 1 - t, 1, 1, 1};
+                    default -> new float[]{0, 0, 0, t, 1, 1};
+                };
+                emitBox(wx, y, wz, box, 2 * T16, (top ? 5 : 6) * T16);
+            }
+            case MarshintineNewBlocks.TRAPDOOR -> {
+                boolean open = (m & MarshintineBlockStates.TRAP_OPEN) != 0, top = (m & MarshintineBlockStates.TRAP_TOP) != 0;
+                int f = m & 3;
+                float t = 3 / 16f;
+                float[] box;
+                if (!open) box = top ? new float[]{0, 1 - t, 0, 1, 1, 1} : new float[]{0, 0, 0, 1, t, 1};
+                else box = switch (f) {
+                    case 0 -> new float[]{0, 0, 0, 1, 1, t};
+                    case 1 -> new float[]{1 - t, 0, 0, 1, 1, 1};
+                    case 2 -> new float[]{0, 0, 1 - t, 1, 1, 1};
+                    default -> new float[]{0, 0, 0, t, 1, 1};
+                };
+                emitBox(wx, y, wz, box, 4 * T16, 5 * T16);
+            }
+            case MarshintineNewBlocks.MARSH_LAMP -> {
+                boolean lit = (m & MarshintineBlockStates.LAMP_LIT) != 0;
+                emitBox(wx, y, wz, new float[]{0, 0, 0, 1, 1, 1}, (lit ? 4 : 3) * T16, 13 * T16);
+            }
+            default -> emitShaped017(lx, y, lz, wx, wz, id, m);
+        }
+    }
+
+    // ------------------------------------------------------------------------------------------
+    // v0.1.7 shapes: monster cage, rails, pistons, hoppers, dispensers, sensors, stalactites
+    // ------------------------------------------------------------------------------------------
+
+    private void emitShaped017(int lx, int y, int lz, int wx, int wz, int id, int m) {
+        switch (id) {
+            case MarshintineNewBlocks.MONSTER_CAGE -> {
+                emitBox(wx, y, wz, new float[]{0, 0, 0, 1, 1, 1}, 1 * T16, 4 * T16);
+                emitBox(wx, y, wz, new float[]{0.999f, 0.999f, 0.999f, 0.001f, 0.001f, 0.001f}, 1 * T16, 4 * T16);   // inside faces
+            }
+            case MarshintineNewBlocks.RAIL -> emitRail(wx, y, wz, m);
+            case MarshintineNewBlocks.PISTON -> {
+                int f = MarshintineBlockStates.facing6(m);
+                boolean ext = (m & MarshintineBlockStates.PISTON_EXTENDED) != 0, sticky = (m & MarshintineBlockStates.PISTON_STICKY) != 0;
+                float[] box = cut6(f, ext ? 12 / 16f : 1f);
+                emitBox(wx, y, wz, box, 12 * T16, 6 * T16);
+                faceQuad(wx, y, wz, f, ext ? 12 / 16f + 0.002f : 1.002f, ext ? 14 : sticky ? 10 : 11, 6);
+                faceQuad(wx, y, wz, f ^ 1, 1.002f, 13, 6);
+            }
+            case MarshintineNewBlocks.PISTON_HEAD -> {
+                int f = MarshintineBlockStates.facing6(m);
+                boolean sticky = (m & MarshintineBlockStates.PISTON_STICKY) != 0;
+                float[] plate = cut6(f ^ 1, 4 / 16f);   // the plate sits at the far side of the cell
+                emitBox(wx, y, wz, flip6(plate, f), 12 * T16, 6 * T16);
+                faceQuad(wx, y, wz, f, 1.002f, sticky ? 10 : 11, 6);
+                float a = 6 / 16f, b = 10 / 16f;
+                float[] rod = switch (f) {
+                    case 0 -> new float[]{a, 4 / 16f, a, b, 1.25f, b};
+                    case 1 -> new float[]{a, -0.25f, a, b, 12 / 16f, b};
+                    case 2 -> new float[]{a, a, 4 / 16f, b, b, 1.25f};
+                    case 3 -> new float[]{a, a, -0.25f, b, b, 12 / 16f};
+                    case 4 -> new float[]{4 / 16f, a, a, 1.25f, b, b};
+                    default -> new float[]{-0.25f, a, a, 12 / 16f, b, b};
+                };
+                emitBox(wx, y, wz, rod, 4 * T16, 0);
+            }
+            case MarshintineNewBlocks.HOPPER -> {
+                int f = MarshintineBlockStates.facing6(m);
+                emitBox(wx, y, wz, new float[]{0, 10 / 16f, 0, 1, 1, 1}, 11 * T16, 8 * T16);
+                flat16Top(wx + 2 / 16f, wz + 2 / 16f, wx + 14 / 16f, wz + 14 / 16f, y + 15.0f / 16f + 0.005f, 10, 8, 0);
+                emitBox(wx, y, wz, new float[]{4 / 16f, 4 / 16f, 4 / 16f, 12 / 16f, 10 / 16f, 12 / 16f}, 11 * T16, 8 * T16);
+                float[] spout = switch (f) {
+                    case 2 -> new float[]{6 / 16f, 4 / 16f, 0, 10 / 16f, 8 / 16f, 4 / 16f};
+                    case 3 -> new float[]{6 / 16f, 4 / 16f, 12 / 16f, 10 / 16f, 8 / 16f, 1};
+                    case 4 -> new float[]{0, 4 / 16f, 6 / 16f, 4 / 16f, 8 / 16f, 10 / 16f};
+                    case 5 -> new float[]{12 / 16f, 4 / 16f, 6 / 16f, 1, 8 / 16f, 10 / 16f};
+                    default -> new float[]{6 / 16f, 0, 6 / 16f, 10 / 16f, 4 / 16f, 10 / 16f};
+                };
+                emitBox(wx, y, wz, spout, 11 * T16, 8 * T16);
+            }
+            case MarshintineNewBlocks.DISPENSER -> {
+                int f = MarshintineBlockStates.facing6(m);
+                emitBox(wx, y, wz, new float[]{0, 0, 0, 1, 1, 1}, 13 * T16, 2 * T16);
+                faceQuad(wx, y, wz, f, 1.002f, 14, 2);
+            }
+            case MarshintineNewBlocks.SENSOR -> {
+                boolean player = MarshintineBlockStates.sensorKind(m) == 2, night = MarshintineBlockStates.sensorKind(m) == 1;
+                // visual polish: a low 6/16 slab, a slate base and rim framing a crystal pane (amber by day, indigo by night)
+                float fu = player ? 6 * T16 : 1 * T16, fv = 0;
+                emitBox(wx, y, wz, new float[]{0, 0, 0, 1, 4 / 16f, 1}, fu, fv);
+                emitBox(wx, y, wz, new float[]{0, 4 / 16f, 0, 1, 6 / 16f, 2 / 16f}, fu, fv);
+                emitBox(wx, y, wz, new float[]{0, 4 / 16f, 14 / 16f, 1, 6 / 16f, 1}, fu, fv);
+                emitBox(wx, y, wz, new float[]{0, 4 / 16f, 2 / 16f, 2 / 16f, 6 / 16f, 14 / 16f}, fu, fv);
+                emitBox(wx, y, wz, new float[]{14 / 16f, 4 / 16f, 2 / 16f, 1, 6 / 16f, 14 / 16f}, fu, fv);
+                float[] glow = sensorTint(m);
+                col(glow[0], glow[1], glow[2]);
+                flat16Top(wx + 2 / 16f, wz + 2 / 16f, wx + 14 / 16f, wz + 14 / 16f, y + 5 / 16f, 9, 7, 0);
+                col(glow[0] * 0.8f, glow[1] * 0.8f, glow[2] * 0.85f);   // a smaller raised facet catches the light
+                flat16Top(wx + 5 / 16f, wz + 5 / 16f, wx + 11 / 16f, wz + 11 / 16f, y + 5.6f / 16f, 9, 7, 1);
+                if (MarshintineBlockStates.sensorKind(m) == 3) {   // Wind Vane: a pole and a fin ([[Baa Added Ideas]])
+                    col(0.85f, 0.85f, 0.9f);
+                    emitBox(wx, y, wz, new float[]{7.5f / 16f, 6 / 16f, 7.5f / 16f, 8.5f / 16f, 15 / 16f, 8.5f / 16f}, 10 * T16, 9 * T16);
+                    emitBox(wx, y, wz, new float[]{8.5f / 16f, 11 / 16f, 7.8f / 16f, 14 / 16f, 14 / 16f, 8.2f / 16f}, 10 * T16, 9 * T16);
+                    emitBox(wx, y, wz, new float[]{3 / 16f, 12 / 16f, 7.8f / 16f, 7.5f / 16f, 13 / 16f, 8.2f / 16f}, 10 * T16, 9 * T16);
+                }
+                float lv = (m & 15) / 15f;   // a small glowing gem shows the output level
+                col(0.4f + 0.6f * lv, 0.3f + 0.5f * lv, 0.5f);
+                emitBox(wx, y, wz, new float[]{7.25f / 16f, 5.6f / 16f, 7.25f / 16f, 8.75f / 16f, 6 / 16f, 8.75f / 16f}, 4 * T16, 10 * T16);   // stays within the 6/16 slab
+            }
+            case MarshintineNewBlocks.STANDING_STONE -> {
+                if (m == MarshintineBlockStates.STONE_CAULDRON) {   // an iron pot on short feet
+                    emitBox(wx, y, wz, new float[]{0, 3 / 16f, 0, 1, 1, 2 / 16f}, 10 * T16, 9 * T16);
+                    emitBox(wx, y, wz, new float[]{0, 3 / 16f, 14 / 16f, 1, 1, 1}, 10 * T16, 9 * T16);
+                    emitBox(wx, y, wz, new float[]{0, 3 / 16f, 2 / 16f, 2 / 16f, 1, 14 / 16f}, 10 * T16, 9 * T16);
+                    emitBox(wx, y, wz, new float[]{14 / 16f, 3 / 16f, 2 / 16f, 1, 1, 14 / 16f}, 10 * T16, 9 * T16);
+                    emitBox(wx, y, wz, new float[]{2 / 16f, 3 / 16f, 2 / 16f, 14 / 16f, 5 / 16f, 14 / 16f}, 10 * T16, 9 * T16);
+                    for (float[] f : new float[][]{{0, 0}, {13, 0}, {0, 13}, {13, 13}}) emitBox(wx, y, wz, new float[]{f[0] / 16f, 0, f[1] / 16f, (f[0] + 3) / 16f, 3 / 16f, (f[1] + 3) / 16f}, 10 * T16, 9 * T16);
+                } else if (m == MarshintineBlockStates.STONE_RUNESTONE) {
+                    emitBox(wx, y, wz, new float[]{0, 0, 0, 1, 1, 1}, 5 * T16, 13 * T16);
+                } else if (m == MarshintineBlockStates.STONE_LIFT) {   // Cairn Lift: a slate block with a glowing band ([[Baa Added Ideas]])
+                    emitBox(wx, y, wz, new float[]{0, 0, 0, 1, 1, 1}, 6 * T16, 3 * T16);
+                    col(0.55f, 1f, 0.95f);
+                    flat16Top(wx, wz, wx + 1, wz + 1, y + 1.003f, 5, 13, 0);
+                    col(1f, 1f, 1f);
+                } else if (m == MarshintineBlockStates.STONE_POT) {   // Highland Stew Pot: a squat iron pot ([[Baa Added Ideas]])
+                    emitBox(wx, y, wz, new float[]{2 / 16f, 2 / 16f, 2 / 16f, 14 / 16f, 10 / 16f, 3 / 16f}, 10 * T16, 9 * T16);
+                    emitBox(wx, y, wz, new float[]{2 / 16f, 2 / 16f, 13 / 16f, 14 / 16f, 10 / 16f, 14 / 16f}, 10 * T16, 9 * T16);
+                    emitBox(wx, y, wz, new float[]{2 / 16f, 2 / 16f, 3 / 16f, 3 / 16f, 10 / 16f, 13 / 16f}, 10 * T16, 9 * T16);
+                    emitBox(wx, y, wz, new float[]{13 / 16f, 2 / 16f, 3 / 16f, 14 / 16f, 10 / 16f, 13 / 16f}, 10 * T16, 9 * T16);
+                    emitBox(wx, y, wz, new float[]{3 / 16f, 2 / 16f, 3 / 16f, 13 / 16f, 4 / 16f, 13 / 16f}, 10 * T16, 9 * T16);
+                    emitBox(wx, y, wz, new float[]{0.5f / 16f, 8 / 16f, 7 / 16f, 2 / 16f, 9 / 16f, 9 / 16f}, 10 * T16, 9 * T16);   // handles
+                    emitBox(wx, y, wz, new float[]{14 / 16f, 8 / 16f, 7 / 16f, 15.5f / 16f, 9 / 16f, 9 / 16f}, 10 * T16, 9 * T16);
+                    for (float[] f : new float[][]{{3, 3}, {11, 3}, {3, 11}, {11, 11}}) emitBox(wx, y, wz, new float[]{f[0] / 16f, 0, f[1] / 16f, (f[0] + 2) / 16f, 2 / 16f, (f[1] + 2) / 16f}, 10 * T16, 9 * T16);
+                } else emitBox(wx, y, wz, new float[]{0, 0, 0, 1, 1, 1}, 6 * T16, 3 * T16);
+            }
+            case MarshintineNewBlocks.SPELEOTHEM -> {
+                boolean hang = (m & MarshintineBlockStates.SPEL_HANGING) != 0;
+                int size = (m >> 1) & 3;
+                float hw = 0.12f + size * 0.07f;
+                col(0.92f, 0.90f, 0.88f);
+                taperedSpike(wx + 0.5f, y, wz + 0.5f, hw, size == 0 ? 0.05f : hw * 0.75f, hang);
+            }
+            default -> { }
+        }
+    }
+
+    /** Box filling the cell up to {@code depth} from the side opposite facing f (pistons: the base stays at the back). */
+    private static float[] cut6(int f, float depth) {
+        return switch (f) {
+            case 0 -> new float[]{0, 1 - depth, 0, 1, 1, 1};
+            case 1 -> new float[]{0, 0, 0, 1, depth, 1};
+            case 2 -> new float[]{0, 0, 1 - depth, 1, 1, 1};
+            case 3 -> new float[]{0, 0, 0, 1, 1, depth};
+            case 4 -> new float[]{1 - depth, 0, 0, 1, 1, 1};
+            default -> new float[]{0, 0, 0, depth, 1, 1};
+        };
+    }
+
+    /** cut6 of the opposite facing describes the near slab; this keeps it as is (named for readability). */
+    private static float[] flip6(float[] b, int f) { return b; }
+
+    /** A quad on side f of the cell at distance d (1 = the cell face) with a whole terrain tile. */
+    private void faceQuad(int wx, int y, int wz, int f, float d, int tx, int ty) {
+        float o = d - 1f;
+        float[] q = switch (f) {
+            case 0 -> new float[]{wx, y - o, wz + 1, wx + 1, y - o, wz + 1, wx + 1, y - o, wz, wx, y - o, wz};
+            case 1 -> new float[]{wx, y + 1 + o, wz, wx + 1, y + 1 + o, wz, wx + 1, y + 1 + o, wz + 1, wx, y + 1 + o, wz + 1};
+            case 2 -> new float[]{wx + 1, y, wz - o, wx, y, wz - o, wx, y + 1, wz - o, wx + 1, y + 1, wz - o};
+            case 3 -> new float[]{wx, y, wz + 1 + o, wx + 1, y, wz + 1 + o, wx + 1, y + 1, wz + 1 + o, wx, y + 1, wz + 1 + o};
+            case 4 -> new float[]{wx - o, y, wz, wx - o, y, wz + 1, wx - o, y + 1, wz + 1, wx - o, y + 1, wz};
+            default -> new float[]{wx + 1 + o, y, wz + 1, wx + 1 + o, y, wz, wx + 1 + o, y + 1, wz, wx + 1 + o, y + 1, wz + 1};
+        };
+        col(0.9f, 0.9f, 0.9f);
+        quad16(q, tx, ty, 0, 0, 1, 1);
+    }
+
+    /** A rail: straight, curved or sloped, plain (0,8 / 0,7), powered (3,10 off / 3,11 on) or detector (3,12). */
+    private void emitRail(int wx, int y, int wz, int m) {
+        int shape = MarshintineBlockStates.railShape(m), kind = MarshintineBlockStates.railKind(m);
+        boolean active = (m & MarshintineBlockStates.RAIL_ACTIVE) != 0;
+        int tx = kind == 0 ? 0 : 3, ty = kind == 0 ? 8 : kind == 1 ? (active ? 11 : 10) : 12;
+        col(1f, 1f, 1f);
+        float h = 0.02f;
+        if (shape >= MarshintineBlockStates.RAIL_SE && kind == 0) {
+            int rot = switch (shape) { case MarshintineBlockStates.RAIL_SE -> 0; case MarshintineBlockStates.RAIL_SW -> 1; case MarshintineBlockStates.RAIL_NW -> 2; default -> 3; };
+            flat16(wx, wz, wx + 1, wz + 1, y + h, 0, 7, 0, 0, 1, 1, rot);
+            return;
+        }
+        if (shape >= MarshintineBlockStates.RAIL_UP_E && shape <= MarshintineBlockStates.RAIL_UP_S) {
+            float[] q = switch (shape) {   // rises one block towards the uphill side
+                case MarshintineBlockStates.RAIL_UP_E -> new float[]{wx, y + h, wz + 1, wx + 1, y + 1 + h, wz + 1, wx + 1, y + 1 + h, wz, wx, y + h, wz};
+                case MarshintineBlockStates.RAIL_UP_W -> new float[]{wx + 1, y + h, wz, wx, y + 1 + h, wz, wx, y + 1 + h, wz + 1, wx + 1, y + h, wz + 1};
+                case MarshintineBlockStates.RAIL_UP_N -> new float[]{wx, y + h, wz + 1, wx + 1, y + h, wz + 1, wx + 1, y + 1 + h, wz, wx, y + 1 + h, wz};
+                default -> new float[]{wx + 1, y + h, wz, wx, y + h, wz, wx, y + 1 + h, wz + 1, wx + 1, y + 1 + h, wz + 1};
+            };
+            quad16(q, tx, ty, 0, 0, 1, 1);
+            quad16(new float[]{q[9], q[10], q[11], q[6], q[7], q[8], q[3], q[4], q[5], q[0], q[1], q[2]}, tx, ty, 0, 0, 1, 1);
+            return;
+        }
+        boolean ew = shape == MarshintineBlockStates.RAIL_EW;
+        flat16(wx, wz, wx + 1, wz + 1, y + h, tx, ty, 0, 0, 1, 1, ew ? 1 : 0);
+    }
+
+    /** Four tapered quads (two crossed pairs) narrowing from the base to the tip. */
+    private void taperedSpike(float cx, int y, float cz, float base, float tip, boolean hanging) {
+        float yb = hanging ? y + 1 : y, yt = hanging ? y : y + 1;
+        float u0 = 1 * T16, v0 = 0, u1 = u0 + T16 * 0.999f, v1 = v0 + T16 * 0.999f;
+        for (int k = 0; k < 2; k++) {
+            float ax = k == 0 ? 1 : 0, az = k == 0 ? 0 : 1;
+            for (int back = 0; back < 2; back++) {
+                float s = back == 0 ? 1 : -1;
+                v(cx - ax * base * s, yb, cz - az * base * s, u0, v1); v(cx + ax * base * s, yb, cz + az * base * s, u1, v1);
+                v(cx + ax * tip * s, yt, cz + az * tip * s, u1 - T16 * 0.3f, v0); v(cx - ax * tip * s, yt, cz - az * tip * s, u0 + T16 * 0.3f, v0);
+            }
+        }
+    }
+
+    /** True when a wire one block lower sits beside this cell's air (the wire runs down the step). */
+    private boolean wireStep(int lx, int y, int lz) {
+        return (snap.getLocal(lx, y - 1, lz) & 0xFF) == MarshintineNewBlocks.MARSHDUST_WIRE && !OCCLUDER[snap.getLocal(lx, y, lz) & 0xFF];
+    }
+
+    private void vineFace(float[] q, boolean back) {
+        if (back) q = new float[]{q[3], q[4], q[5], q[0], q[1], q[2], q[9], q[10], q[11], q[6], q[7], q[8]};
+        quad16(q, 15, 8, 0, 0, 1, 1);
+    }
+
+    /** Upward-facing quad only (used for the repeater top). */
+    private void flat16Top(float x0, float z0, float x1, float z1, float y, int tx, int ty, int uvRot) {
+        float bu = tx * T16, bv = ty * T16;
+        float[][] c = {{0, 0}, {0, 1}, {1, 1}, {1, 0}};
+        float[][] pos = {{x0, z0}, {x0, z1}, {x1, z1}, {x1, z0}};
+        for (int i = 0; i < 4; i++) { float[] q = c[(i + uvRot) & 3]; v(pos[i][0], y, pos[i][1], bu + q[0] * T16 * 0.999f, bv + q[1] * T16 * 0.999f); }
+    }
+
+    /** A crystal hanging from a ceiling at yTop: crossed quads drawn downwards, the sprite turned upside down (v0.1.14). */
+    private void crossSpriteHanging(float cx, float yTop, float cz, float hw, float h, int tx, int ty) {
+        float u0 = tx * T16, v0 = ty * T16, u1 = u0 + T16 * 0.999f, v1 = v0 + T16 * 0.999f;
+        float y0 = yTop - h;
+        v(cx - hw, y0, cz - hw, u0, v0); v(cx + hw, y0, cz + hw, u1, v0); v(cx + hw, yTop, cz + hw, u1, v1); v(cx - hw, yTop, cz - hw, u0, v1);
+        v(cx + hw, y0, cz + hw, u0, v0); v(cx - hw, y0, cz - hw, u1, v0); v(cx - hw, yTop, cz - hw, u1, v1); v(cx + hw, yTop, cz + hw, u0, v1);
+        v(cx + hw, y0, cz - hw, u0, v0); v(cx - hw, y0, cz + hw, u1, v0); v(cx - hw, yTop, cz + hw, u1, v1); v(cx + hw, yTop, cz - hw, u0, v1);
+        v(cx - hw, y0, cz + hw, u0, v0); v(cx + hw, y0, cz - hw, u1, v0); v(cx + hw, yTop, cz - hw, u1, v1); v(cx - hw, yTop, cz + hw, u0, v1);
+    }
+
+    /** Two crossed quads centred on (cx, cz), half-width hw, height h, from a terrain tile. */
+    private void crossSprite(float cx, float y0, float cz, float hw, float h, int tx, int ty) {
+        float u0 = tx * T16, v0 = ty * T16, u1 = u0 + T16 * 0.999f, v1 = v0 + T16 * 0.999f;
+        float y1 = y0 + h;
+        v(cx - hw, y0, cz - hw, u0, v1); v(cx + hw, y0, cz + hw, u1, v1); v(cx + hw, y1, cz + hw, u1, v0); v(cx - hw, y1, cz - hw, u0, v0);
+        v(cx + hw, y0, cz + hw, u0, v1); v(cx - hw, y0, cz - hw, u1, v1); v(cx - hw, y1, cz - hw, u1, v0); v(cx + hw, y1, cz + hw, u0, v0);
+        v(cx + hw, y0, cz - hw, u0, v1); v(cx - hw, y0, cz + hw, u1, v1); v(cx - hw, y1, cz + hw, u1, v0); v(cx + hw, y1, cz - hw, u0, v0);
+        v(cx - hw, y0, cz + hw, u0, v1); v(cx + hw, y0, cz - hw, u1, v1); v(cx + hw, y1, cz - hw, u1, v0); v(cx - hw, y1, cz + hw, u0, v0);
+    }
+
+    private void emitSpecial(int lx, int y, int lz, byte b) {
+        int wx = snap.baseWx + lx, wz = snap.baseWz + lz;
+        col(1f, 1f, 1f);
+        if (b == GLOW_LICHEN && emitLichen(lx, y, lz, wx, wz)) return;
+        if (emitDecor(lx, y, lz, wx, wz, b & 0xFF)) return;   // v0.1.13 roofs, panes, chandeliers, sconces, frames, racks
+        if (MarshintineNewBlocks.isShaped(b)) { emitShaped016(lx, y, lz, wx, wz, b & 0xFF, snap.metaLocal(lx, y, lz)); return; }
+        if (CROSS[b & 0xFF]) { int[] cuv = tileUv(b, 0); float u0 = cuv[0]/16f, v0 = cuv[1]/16f, u1 = u0+1/16f, v1 = v0+1/16f;
+            col(1f, 1f, 1f); v(wx+0.15f,y,wz+0.15f,u0,v1); v(wx+0.85f,y,wz+0.85f,u1,v1); v(wx+0.85f,y+0.9f,wz+0.85f,u1,v0); v(wx+0.15f,y+0.9f,wz+0.15f,u0,v0); v(wx+0.85f,y,wz+0.15f,u0,v1); v(wx+0.15f,y,wz+0.85f,u1,v1); v(wx+0.15f,y+0.9f,wz+0.85f,u1,v0); v(wx+0.85f,y+0.9f,wz+0.15f,u0,v0); return; }
+        if (b == BED || b == BED_HEAD) {
+            boolean isHead = (b == BED_HEAD);
+            int dx = 0, dz = 0;
+            for (int[] d : new int[][]{{1,0},{-1,0},{0,1},{0,-1}}) {
+                byte nb = snap.getLocal(lx + d[0], y, lz + d[1]);
+                if (nb == (isHead ? BED : BED_HEAD)) { dx = isHead ? -d[0] : d[0]; dz = isHead ? -d[1] : d[1]; break; }
+            }
+            int bm = snap.metaLocal(lx, y, lz);
+            if ((bm & MarshintineBlockStates.BED_ORIENTED) != 0) { int[] st = MarshintineBlockStates.bedStep(bm); dx = st[0]; dz = st[1]; }   // visual polish
+            if (dx == 0 && dz == 0) dz = -1;
+            int rot = (dx == -1) ? 0 : (dz == -1 ? 1 : (dx == 1 ? 2 : 3));
+            int[] uT = tileUv(b, 0), uS = tileUv(b, 1);
+            float u0 = uT[0]/16f, v0 = uT[1]/16f, u1 = u0+1/16f, v1 = v0+1/16f;
+            float[][] tc = {{u0,v0},{u0,v1},{u1,v1},{u1,v0}};
+            float su0 = uS[0]/16f, sv0 = uS[1]/16f + 0.44f/16f, su1 = su0+1/16f, sv1 = uS[1]/16f + 1/16f;
+            float wu0 = 4f/16f, wv0 = 0f, wu1 = 5f/16f, wv1 = 1f/16f;
+            float by0 = y + 0.1875f, ty = y + 0.5625f;
+            col(1f, 1f, 1f);
+            v(wx,ty,wz,tc[rot][0],tc[rot][1]);
+            v(wx,ty,wz+1,tc[(rot+1)%4][0],tc[(rot+1)%4][1]);
+            v(wx+1,ty,wz+1,tc[(rot+2)%4][0],tc[(rot+2)%4][1]);
+            v(wx+1,ty,wz,tc[(rot+3)%4][0],tc[(rot+3)%4][1]);
+            col(0.55f, 0.42f, 0.30f); v(wx,by0,wz+1,wu0,wv0); v(wx,by0,wz,wu0,wv1); v(wx+1,by0,wz,wu1,wv1); v(wx+1,by0,wz+1,wu1,wv0);
+            boolean endZPos = (dz == 1 && isHead) || (dz == -1 && !isHead);
+            boolean endZNeg = (dz == -1 && isHead) || (dz == 1 && !isHead);
+            boolean endXPos = (dx == 1 && isHead) || (dx == -1 && !isHead);
+            boolean endXNeg = (dx == -1 && isHead) || (dx == 1 && !isHead);
+            col(0.84f, 0.84f, 0.84f);
+            if (endZPos) { v(wx,by0,wz+1,wu0,wv1); v(wx+1,by0,wz+1,wu1,wv1); v(wx+1,ty,wz+1,wu1,wv0); v(wx,ty,wz+1,wu0,wv0); }
+            else if (dz == 0) { float a0 = dx == 1 ? su1 : su0, a1 = dx == 1 ? su0 : su1; v(wx,by0,wz+1,a0,sv1); v(wx+1,by0,wz+1,a1,sv1); v(wx+1,ty,wz+1,a1,sv0); v(wx,ty,wz+1,a0,sv0); }
+            if (endZNeg) { v(wx+1,by0,wz,wu0,wv1); v(wx,by0,wz,wu1,wv1); v(wx,ty,wz,wu1,wv0); v(wx+1,ty,wz,wu0,wv0); }
+            else if (dz == 0) { float a0 = dx == -1 ? su1 : su0, a1 = dx == -1 ? su0 : su1; v(wx+1,by0,wz,a0,sv1); v(wx,by0,wz,a1,sv1); v(wx,ty,wz,a1,sv0); v(wx+1,ty,wz,a0,sv0); }
+            col(0.70f, 0.70f, 0.70f);
+            if (endXPos) { v(wx+1,by0,wz+1,wu0,wv1); v(wx+1,by0,wz,wu1,wv1); v(wx+1,ty,wz,wu1,wv0); v(wx+1,ty,wz+1,wu0,wv0); }
+            else if (dx == 0) { float a0 = dz == -1 ? su1 : su0, a1 = dz == -1 ? su0 : su1; v(wx+1,by0,wz+1,a0,sv1); v(wx+1,by0,wz,a1,sv1); v(wx+1,ty,wz,a1,sv0); v(wx+1,ty,wz+1,a0,sv0); }
+            if (endXNeg) { v(wx,by0,wz,wu0,wv1); v(wx,by0,wz+1,wu1,wv1); v(wx,ty,wz+1,wu1,wv0); v(wx,ty,wz,wu0,wv0); }
+            else if (dx == 0) { float a0 = dz == 1 ? su1 : su0, a1 = dz == 1 ? su0 : su1; v(wx,by0,wz,a0,sv1); v(wx,by0,wz+1,a1,sv1); v(wx,ty,wz+1,a1,sv0); v(wx,ty,wz,a0,sv0); }
+            col(0.65f, 0.50f, 0.35f);
+            for (float[] lg : new float[][]{{0f,0f},{0.8125f,0f},{0f,0.8125f},{0.8125f,0.8125f}}) {
+                boolean skip = (dx == 1 && ((isHead && lg[0] < 0.5f) || (!isHead && lg[0] > 0.5f))) || (dx == -1 && ((isHead && lg[0] > 0.5f) || (!isHead && lg[0] < 0.5f))) || (dz == 1 && ((isHead && lg[1] < 0.5f) || (!isHead && lg[1] > 0.5f))) || (dz == -1 && ((isHead && lg[1] > 0.5f) || (!isHead && lg[1] < 0.5f)));
+                if (skip) continue;
+                float lx0 = wx + lg[0], lx1 = lx0 + 0.1875f, lz0 = wz + lg[1], lz1 = lz0 + 0.1875f;
+                v(lx0,y,lz1,wu0,wv1); v(lx1,y,lz1,wu1,wv1); v(lx1,by0,lz1,wu1,wv0); v(lx0,by0,lz1,wu0,wv0);
+                v(lx1,y,lz0,wu0,wv1); v(lx0,y,lz0,wu1,wv1); v(lx0,by0,lz0,wu1,wv0); v(lx1,by0,lz0,wu0,wv0);
+                v(lx1,y,lz1,wu0,wv1); v(lx1,y,lz0,wu1,wv1); v(lx1,by0,lz0,wu1,wv0); v(lx1,by0,lz1,wu0,wv0);
+                v(lx0,y,lz0,wu0,wv1); v(lx0,y,lz1,wu1,wv1); v(lx0,by0,lz1,wu1,wv0); v(lx0,by0,lz0,wu0,wv0);
+            }
+            if (isHead) {   // visual polish: a plump wool pillow at the head end
+                float[] pb = dx == 1 ? new float[]{10 / 16f, 0.5625f, 2 / 16f, 15 / 16f, 0.6875f, 14 / 16f}
+                        : dx == -1 ? new float[]{1 / 16f, 0.5625f, 2 / 16f, 6 / 16f, 0.6875f, 14 / 16f}
+                        : dz == 1 ? new float[]{2 / 16f, 0.5625f, 10 / 16f, 14 / 16f, 0.6875f, 15 / 16f}
+                        : new float[]{2 / 16f, 0.5625f, 1 / 16f, 14 / 16f, 0.6875f, 6 / 16f};
+                int[] wt = tileUv(WOOL, 0);
+                emitBox(wx, y, wz, pb, wt[0] * T16, wt[1] * T16);
+            }
+            return;
+        }
+        if (b == DOOR_CLOSED || b == DOOR_OPEN) {
+            byte belowDoor = (y > 0) ? snap.getLocal(lx, y - 1, lz) : AIR; int[] duv = (belowDoor == DOOR_CLOSED || belowDoor == DOOR_OPEN) ? new int[]{2, 5} : new int[]{2, 6};
+            float u0 = duv[0]/16f, v0 = duv[1]/16f, u1 = u0 + 1f/16f, v1 = v0 + 1f/16f;
+            float x0 = wx, x1 = b == DOOR_CLOSED ? wx + 1f : wx + 0.18f, z0 = wz, z1 = b == DOOR_CLOSED ? wz + 0.18f : wz + 1f;
+            col(0.95f, 0.90f, 0.85f);
+            v(x0,y,z1,u0,v1); v(x1,y,z1,u1,v1); v(x1,y+1,z1,u1,v0); v(x0,y+1,z1,u0,v0);
+            v(x1,y,z0,u0,v1); v(x0,y,z0,u1,v1); v(x0,y+1,z0,u1,v0); v(x1,y+1,z0,u0,v0);
+            v(x1,y,z1,u0,v1); v(x1,y,z0,u1,v1); v(x1,y+1,z0,u1,v0); v(x1,y+1,z1,u0,v0);
+            v(x0,y,z0,u0,v1); v(x0,y,z1,u1,v1); v(x0,y+1,z1,u1,v0); v(x0,y+1,z0,u0,v0);
+            return;
+        }
+        if (b == ROSE_DUST || b == LEVER_OFF || b == LEVER_ON) {
+            int[] duv = tileUv(PLANKS, 0);
+            float u0 = duv[0]/16f, v0 = duv[1]/16f, u1 = u0 + 1f/16f, v1 = v0 + 1f/16f;
+            if (b == ROSE_DUST) col(0.96f, 0.35f, 0.68f); else if (b == LEVER_ON) col(0.96f, 0.45f, 0.71f); else col(0.55f, 0.48f, 0.52f);
+            float hTop = (b == ROSE_DUST) ? 0.04f : 0.45f, pad = (b == ROSE_DUST) ? 0.25f : 0.38f;
+            v(wx+pad,y+hTop,wz+pad,u0,v0); v(wx+pad,y+hTop,wz+1-pad,u0,v1); v(wx+1-pad,y+hTop,wz+1-pad,u1,v1); v(wx+1-pad,y+hTop,wz+pad,u1,v0);
+            return;
+        }
+        if (b == ENCHANT_TABLE) {
+            int[] uT = tileUv(ENCHANT_TABLE, 0), uS = tileUv(ENCHANT_TABLE, 1);
+            emitDirectFace(ENCHANT_TABLE, lx, y, lz, 1, 0.50f, uS);
+            float u0 = uT[0]/16f, v0 = uT[1]/16f, u1 = u0+1/16f, v1 = v0+1/16f;
+            float su0 = uS[0]/16f, sv0 = uS[1]/16f + 0.25f/16f, su1 = su0+1/16f, sv1 = uS[1]/16f + 1/16f;
+            float ty = y + 0.75f;
+            col(1f, 1f, 1f); v(wx,ty,wz,u0,v0); v(wx,ty,wz+1,u0,v1); v(wx+1,ty,wz+1,u1,v1); v(wx+1,ty,wz,u1,v0);
+            col(0.82f, 0.82f, 0.82f);
+            v(wx,y,wz+1,su0,sv1); v(wx+1,y,wz+1,su1,sv1); v(wx+1,ty,wz+1,su1,sv0); v(wx,ty,wz+1,su0,sv0);
+            v(wx+1,y,wz,su0,sv1); v(wx,y,wz,su1,sv1); v(wx,ty,wz,su1,sv0); v(wx+1,ty,wz,su0,sv0);
+            col(0.68f, 0.68f, 0.68f);
+            v(wx+1,y,wz+1,su0,sv1); v(wx+1,y,wz,su1,sv1); v(wx+1,ty,wz,su1,sv0); v(wx+1,ty,wz+1,su0,sv0);
+            v(wx,y,wz,su0,sv1); v(wx,y,wz+1,su1,sv1); v(wx,ty,wz+1,su1,sv0); v(wx,ty,wz,su0,sv0);
+            return;
+        }
+        if (b == TIMBER_POST) {
+            int[] muv = tileUv(PLANKS, 0);
+            float u0 = muv[0]/16f, v0 = muv[1]/16f, u1 = u0 + 1f/16f, v1 = v0 + 1f/16f;
+            float p0 = 0.375f, p1 = 0.625f;
+            col(0.85f, 0.85f, 0.85f);
+            v(wx+p0,y,wz+p1,u0,v1); v(wx+p1,y,wz+p1,u1,v1); v(wx+p1,y+1,wz+p1,u1,v0); v(wx+p0,y+1,wz+p1,u0,v0);
+            v(wx+p1,y,wz+p0,u0,v1); v(wx+p0,y,wz+p0,u1,v1); v(wx+p0,y+1,wz+p0,u1,v0); v(wx+p1,y+1,wz+p0,u0,v0);
+            col(0.70f, 0.70f, 0.70f);
+            v(wx+p1,y,wz+p1,u0,v1); v(wx+p1,y,wz+p0,u1,v1); v(wx+p1,y+1,wz+p0,u1,v0); v(wx+p1,y+1,wz+p1,u0,v0);
+            v(wx+p0,y,wz+p0,u0,v1); v(wx+p0,y,wz+p1,u1,v1); v(wx+p0,y+1,wz+p1,u1,v0); v(wx+p0,y+1,wz+p0,u0,v0);
+            return;
+        }
+        if (b == LANTERN) {
+            emitLantern(lx, y, lz, wx, wz);
+            return;
+        }
+        if (b == SIGNPOST || MarshintineSigns.isWallSign(b)) {   // v0.1.5: a board (on a post, or against its wall)
+            int[] puv = tileUv(b, 1);
+            float u0 = puv[0] / 16f, v0 = puv[1] / 16f;
+            if (b == SIGNPOST) emitBox(wx, y, wz, new float[]{0.44f, 0f, 0.44f, 0.56f, 0.5f, 0.56f}, u0, v0);
+            emitBox(wx, y, wz, MarshintineSigns.board(b), u0, v0);
+            return;
+        }
+        if (b == CAMPFIRE) {
+            int[] fw = tileUv(PLANKS, 0);
+            float u0 = fw[0] / 16f, v0 = fw[1] / 16f, u1 = u0 + 1f/16f, v1 = v0 + 1f/16f;
+            float pad = (b == CAMPFIRE) ? 0.08f : 0.42f, hTop = (b == CAMPFIRE) ? 0.38f : 0.92f;
+            col(b == CAMPFIRE ? 0.72f : 0.92f, b == CAMPFIRE ? 0.52f : 0.86f, b == CAMPFIRE ? 0.38f : 0.76f);
+            v(wx+pad,y+hTop,wz+pad,u0,v0); v(wx+pad,y+hTop,wz+1-pad,u0,v1); v(wx+1-pad,y+hTop,wz+1-pad,u1,v1); v(wx+1-pad,y+hTop,wz+pad,u1,v0);
+            v(wx+pad,y,wz+1-pad,u0,v1); v(wx+1-pad,y,wz+1-pad,u1,v1); v(wx+1-pad,y+hTop,wz+1-pad,u1,v0); v(wx+pad,y+hTop,wz+1-pad,u0,v0);
+            v(wx+1-pad,y,wz+pad,u0,v1); v(wx+pad,y,wz+pad,u1,v1); v(wx+pad,y+hTop,wz+pad,u1,v0); v(wx+1-pad,y+hTop,wz+pad,u0,v0);
+            v(wx+1-pad,y,wz+1-pad,u0,v1); v(wx+1-pad,y,wz+pad,u1,v1); v(wx+1-pad,y+hTop,wz+pad,u1,v0); v(wx+1-pad,y+hTop,wz+1-pad,u0,v0);
+            v(wx+pad,y,wz+pad,u0,v1); v(wx+pad,y,wz+1-pad,u1,v1); v(wx+pad,y+hTop,wz+1-pad,u1,v0); v(wx+pad,y+hTop,wz+pad,u0,v0);
+            if (b == CAMPFIRE) {
+                int[] fuv = tileUv(CAMPFIRE, 0);
+                float fu0 = fuv[0]/16f, fv0 = fuv[1]/16f, fu1 = fu0 + 1f/16f, fv1 = fv0 + 1f/16f;
+                col(1f, 0.85f, 0.55f);
+                v(wx+0.2f,y+0.35f,wz+0.2f,fu0,fv1); v(wx+0.8f,y+0.35f,wz+0.8f,fu1,fv1); v(wx+0.8f,y+0.92f,wz+0.8f,fu1,fv0); v(wx+0.2f,y+0.92f,wz+0.2f,fu0,fv0);
+                v(wx+0.8f,y+0.35f,wz+0.2f,fu0,fv1); v(wx+0.2f,y+0.35f,wz+0.8f,fu1,fv1); v(wx+0.2f,y+0.92f,wz+0.8f,fu1,fv0); v(wx+0.8f,y+0.92f,wz+0.2f,fu0,fv0);
+            }
+            return;
+        }
+        if (b == LADDER || b == WOODEN_LADDER) {   // v0.1.5: one quad 0.05 off the wall that holds it, seen from both sides
+            int[] uv = tileUv(b, 0);
+            float u0 = uv[0]/16f, v0 = uv[1]/16f, u1 = u0+1f/16f, v1 = v0+1f/16f;
+            float[][] q = MarshintineConnectShapes.ladderQuad(MarshintineConnectShapes.ladderFacing((x, yy, z) -> snap.getLocal(x, yy, z), lx, y, lz));
+            col(0.95f, 0.95f, 0.95f);
+            v(wx+q[0][0],y+q[0][1],wz+q[0][2],u0,v1); v(wx+q[1][0],y+q[1][1],wz+q[1][2],u1,v1); v(wx+q[2][0],y+q[2][1],wz+q[2][2],u1,v0); v(wx+q[3][0],y+q[3][1],wz+q[3][2],u0,v0);
+            v(wx+q[1][0],y+q[1][1],wz+q[1][2],u1,v1); v(wx+q[0][0],y+q[0][1],wz+q[0][2],u0,v1); v(wx+q[3][0],y+q[3][1],wz+q[3][2],u0,v0); v(wx+q[2][0],y+q[2][1],wz+q[2][2],u1,v0);
+            return;
+        }
+        if (b == FENCE_GATE || b == FENCE_GATE_OPEN || b == GLASS_PANE) {
+            int[] uv = tileUv(b, 0);
+            float u0 = uv[0]/16f, v0 = uv[1]/16f, u1 = u0+1f/16f, v1 = v0+1f/16f;
+            float x0 = (b == FENCE_GATE_OPEN ? wx : wx + 0.44f);
+            float x1 = (b == FENCE_GATE_OPEN ? wx + 0.14f : wx + 0.56f);
+            float z0 = wz;
+            float z1 = wz + 1f;
+            col(0.95f, 0.95f, 0.95f);
+            v(x0,y,z1,u0,v1); v(x1,y,z1,u1,v1); v(x1,y+1,z1,u1,v0); v(x0,y+1,z1,u0,v0);
+            v(x1,y,z0,u0,v1); v(x0,y,z0,u1,v1); v(x0,y+1,z0,u1,v0); v(x1,y+1,z0,u0,v0);
+            v(x1,y,z1,u0,v1); v(x1,y,z0,u1,v1); v(x1,y+1,z0,u1,v0); v(x1,y+1,z1,u0,v0);
+            v(x0,y,z0,u0,v1); v(x0,y,z1,u1,v1); v(x0,y+1,z1,u1,v0); v(x0,y+1,z0,u0,v0);
+            return;
+        }
+        if (MarshintineConnectShapes.isCake(b)) {   // v0.1.5: cake, shrinking one slice at a time
+            float[] bx = MarshintineConnectShapes.cakeBox(b);
+            int[] top = tileUv(b, 0), side = tileUv(b, 1);
+            float x0 = wx + bx[0], x1 = wx + bx[3], z0 = wz + bx[2], z1 = wz + bx[5], y1 = y + bx[4];
+            float t = 1f / 16f, tu = top[0] / 16f, tv = top[1] / 16f, su = side[0] / 16f, sv = side[1] / 16f, iu = 14 / 16f, iv = 0f;
+            col(1f, 1f, 1f);
+            v(x0,y1,z0,tu+bx[0]*t,tv+bx[2]*t); v(x0,y1,z1,tu+bx[0]*t,tv+bx[5]*t); v(x1,y1,z1,tu+bx[3]*t,tv+bx[5]*t); v(x1,y1,z0,tu+bx[3]*t,tv+bx[2]*t);
+            col(0.62f, 0.60f, 0.58f);
+            v(x0,y,z1,su,sv+t); v(x0,y,z0,su,sv); v(x1,y,z0,su+t,sv); v(x1,y,z1,su+t,sv+t);
+            float hi = sv + t;   // the side tile is squashed to the cake's half height
+            col(0.86f, 0.84f, 0.82f);
+            v(x0,y,z1,su+bx[0]*t,hi); v(x1,y,z1,su+bx[3]*t,hi); v(x1,y1,z1,su+bx[3]*t,sv); v(x0,y1,z1,su+bx[0]*t,sv);
+            v(x1,y,z0,su+bx[0]*t,hi); v(x0,y,z0,su+bx[3]*t,hi); v(x0,y1,z0,su+bx[3]*t,sv); v(x1,y1,z0,su+bx[0]*t,sv);
+            col(0.74f, 0.72f, 0.70f);
+            v(x1,y,z1,su+bx[2]*t,hi); v(x1,y,z0,su+bx[5]*t,hi); v(x1,y1,z0,su+bx[5]*t,sv); v(x1,y1,z1,su+bx[2]*t,sv);
+            boolean cut = MarshintineConnectShapes.cakeSlices(b) < 7;
+            float wu = cut ? iu : su, wv = cut ? iv : sv;   // a cut face shows the sponge and jam inside
+            v(x0,y,z0,wu+bx[2]*t,wv+t); v(x0,y,z1,wu+bx[5]*t,wv+t); v(x0,y1,z1,wu+bx[5]*t,wv); v(x0,y1,z0,wu+bx[2]*t,wv);
+            // visual polish: a crown of plump berries on the icing (only on the part of the cake that is left)
+            float cu = tu + 1.5f * t / 16f, cv = tv + 1.5f * t / 16f;
+            for (float[] be : CAKE_BERRIES) if (be[0] / 16f >= bx[0] + 0.5f / 16f)
+                tintCube(wx + be[0] / 16f, y1, wz + be[1] / 16f, wx + (be[0] + 2) / 16f, y1 + 2 / 16f, wz + (be[1] + 2) / 16f, 0.78f, 0.12f, 0.22f, cu, cv);
+            return;
+        }
+        if (MarshintineConnectShapes.isGrate(b)) {   // visual polish: thin iron bars joined to their neighbours
+            int[] suv = tileUv(b, 1);
+            for (float[] bx : MarshintineConnectShapes.boxes(b, (x, yy, z) -> snap.getLocal(x, yy, z), lx, y, lz)) emitBox(wx, y, wz, bx, suv[0] / 16f, suv[1] / 16f);
+            return;
+        }
+        if (b == SLATE_WALL || b == TIMBER_FENCE || b == OLD_FENCE) {   // v0.1.5: posts with arms toward their neighbours
+            int[] suv = tileUv(b, 1);
+            float u0 = suv[0] / 16f, v0 = suv[1] / 16f;
+            for (float[] bx : MarshintineConnectShapes.boxes(b, (x, yy, z) -> snap.getLocal(x, yy, z), lx, y, lz)) emitBox(wx, y, wz, bx, u0, v0);
+            return;
+        }
+        if (b == TIMBER_SLAB || b == COBBLE_SLAB) {
+            int[] suv = tileUv(b, 1);
+            float u0 = suv[0] / 16f, v0 = suv[1] / 16f, u1 = u0 + 1f/16f, v1 = v0 + 1f/16f;
+            boolean slab = b == TIMBER_SLAB || b == COBBLE_SLAB;
+            float pad = 0f;
+            float hTop = slab ? 0.50f : 1.0f;
+            if (slab) { // the underside, seen from the water or a drop below
+                col(0.62f, 0.60f, 0.58f);
+                v(wx,y,wz+1,u0,v1); v(wx,y,wz,u0,v0); v(wx+1,y,wz,u1,v0); v(wx+1,y,wz+1,u1,v1);
+            }
+            col(0.94f, 0.92f, 0.90f);
+            v(wx+pad,y+hTop,wz+pad,u0,v0); v(wx+pad,y+hTop,wz+1-pad,u0,v1); v(wx+1-pad,y+hTop,wz+1-pad,u1,v1); v(wx+1-pad,y+hTop,wz+pad,u1,v0);
+            col(0.82f, 0.80f, 0.78f);
+            v(wx+pad,y,wz+1-pad,u0,v1); v(wx+1-pad,y,wz+1-pad,u1,v1); v(wx+1-pad,y+hTop,wz+1-pad,u1,v0); v(wx+pad,y+hTop,wz+1-pad,u0,v0);
+            v(wx+1-pad,y,wz+pad,u0,v1); v(wx+pad,y,wz+pad,u1,v1); v(wx+pad,y+hTop,wz+pad,u1,v0); v(wx+1-pad,y+hTop,wz+pad,u0,v0);
+            col(0.70f, 0.68f, 0.66f);
+            v(wx+1-pad,y,wz+1-pad,u0,v1); v(wx+1-pad,y,wz+pad,u1,v1); v(wx+1-pad,y+hTop,wz+pad,u1,v0); v(wx+1-pad,y+hTop,wz+1-pad,u0,v0);
+            v(wx+pad,y,wz+pad,u0,v1); v(wx+pad,y,wz+1-pad,u1,v1); v(wx+pad,y+hTop,wz+1-pad,u1,v0); v(wx+pad,y+hTop,wz+pad,u0,v0);
+            return;
+        }
+        if (b == STOOL || b == PAPER_LANTERN) {
+            int[] tuv = tileUv(b, 0);
+            float u0 = tuv[0] / 16f, v0 = tuv[1] / 16f, u1 = u0 + 1f/16f, v1 = v0 + 1f/16f;
+            float p0 = (b == STOOL) ? 0.22f : 0.28f, p1 = 1f - p0;
+            float y0 = (b == STOOL) ? y : y + 0.12f, y1 = (b == STOOL) ? y + 0.50f : y + 0.88f;
+            col(1f, 0.95f, 0.98f);
+            v(wx+p0,y1,wz+p0,u0,v0); v(wx+p0,y1,wz+p1,u0,v1); v(wx+p1,y1,wz+p1,u1,v1); v(wx+p1,y1,wz+p0,u1,v0);
+            col(0.86f, 0.82f, 0.85f);
+            v(wx+p0,y0,wz+p1,u0,v1); v(wx+p1,y0,wz+p1,u1,v1); v(wx+p1,y1,wz+p1,u1,v0); v(wx+p0,y1,wz+p1,u0,v0);
+            v(wx+p1,y0,wz+p0,u0,v1); v(wx+p0,y0,wz+p0,u1,v1); v(wx+p0,y1,wz+p0,u1,v0); v(wx+p1,y1,wz+p0,u0,v0);
+            v(wx+p1,y0,wz+p1,u0,v1); v(wx+p1,y0,wz+p0,u1,v1); v(wx+p1,y1,wz+p0,u1,v0); v(wx+p1,y1,wz+p1,u0,v0);
+            v(wx+p0,y0,wz+p0,u0,v1); v(wx+p0,y0,wz+p1,u1,v1); v(wx+p0,y1,wz+p1,u1,v0); v(wx+p0,y1,wz+p0,u0,v0);
+            return;
+        }
+        if (b == HOLLOW_LOG) {
+            int[] huv = tileUv(HOLLOW_LOG, 1);
+            int[] hiv = tileUv(PLANKS, 0);
+            float u0 = huv[0]/16f, v0 = huv[1]/16f, u1 = u0 + 1f/16f, v1 = v0 + 1f/16f, t = 0.14f;
+            col(0.84f, 0.84f, 0.84f);
+            v(wx,y,wz+1,u0,v1); v(wx+1,y,wz+1,u1,v1); v(wx+1,y+1,wz+1,u1,v0); v(wx,y+1,wz+1,u0,v0);
+            v(wx+1,y,wz,u0,v1); v(wx,y,wz,u1,v1); v(wx,y+1,wz,u1,v0); v(wx+1,y+1,wz,u0,v0);
+            col(0.70f, 0.70f, 0.70f);
+            v(wx+1,y,wz+1,u0,v1); v(wx+1,y,wz,u1,v1); v(wx+1,y+1,wz,u1,v0); v(wx+1,y+1,wz+1,u0,v0);
+            v(wx,y,wz,u0,v1); v(wx,y,wz+1,u1,v1); v(wx,y+1,wz+1,u1,v0); v(wx,y+1,wz,u0,v0);
+            float wu0 = hiv[0]/16f, wv0 = hiv[1]/16f, wu1 = wu0 + 1f/16f, wv1 = wv0 + 1f/16f;
+            col(0.58f, 0.54f, 0.48f);
+            v(wx+t,y+t,wz+t,wu0,wv0); v(wx+t,y+t,wz+1-t,wu0,wv1); v(wx+1-t,y+t,wz+1-t,wu1,wv1); v(wx+1-t,y+t,wz+t,wu1,wv0);
+            v(wx+t,y+1-t,wz+1-t,wu0,wv0); v(wx+t,y+1-t,wz+t,wu0,wv1); v(wx+1-t,y+1-t,wz+t,wu1,wv1); v(wx+1-t,y+1-t,wz+1-t,wu1,wv0);
+            return;
+        }
+        if (b == TINY_POTATO) {
+            int[] puv = tileUv(TINY_POTATO, 0);
+            float u0 = puv[0]/16f, v0 = puv[1]/16f, u1 = u0 + 1f/16f, v1 = v0 + 1f/16f;
+            float p0 = 0.34f, p1 = 0.66f, hTop = 0.44f;
+            col(0.88f, 0.72f, 0.44f);
+            v(wx+p0,y+hTop,wz+p0,u0,v0); v(wx+p0,y+hTop,wz+p1,u0,v1); v(wx+p1,y+hTop,wz+p1,u1,v1); v(wx+p1,y+hTop,wz+p0,u1,v0);
+            col(0.80f, 0.64f, 0.38f);
+            v(wx+p0,y,wz+p1,u0,v1); v(wx+p1,y,wz+p1,u1,v1); v(wx+p1,y+hTop,wz+p1,u1,v0); v(wx+p0,y+hTop,wz+p1,u0,v0);
+            v(wx+p1,y,wz+p0,u0,v1); v(wx+p0,y,wz+p0,u1,v1); v(wx+p0,y+hTop,wz+p0,u1,v0); v(wx+p1,y+hTop,wz+p0,u0,v0);
+            v(wx+p1,y,wz+p1,u0,v1); v(wx+p1,y,wz+p0,u1,v1); v(wx+p1,y+hTop,wz+p0,u1,v0); v(wx+p1,y+hTop,wz+p1,u0,v0);
+            v(wx+p0,y,wz+p0,u0,v1); v(wx+p0,y,wz+p1,u1,v1); v(wx+p0,y+hTop,wz+p1,u1,v0); v(wx+p0,y+hTop,wz+p0,u0,v0);
+            return;
+        }
+        if (b == VERTICAL_SLAB || b == TIMBER_STAIRS) {
+            int[] vuv = tileUv(b, 0);
+            float u0 = vuv[0]/16f, v0 = vuv[1]/16f, u1 = u0 + 1f/16f, v1 = v0 + 1f/16f;
+            float x1 = (b == VERTICAL_SLAB) ? wx + 0.5f : wx + 1.0f;
+            float yTop1 = (b == TIMBER_STAIRS) ? y + 0.5f : y + 1.0f;
+            col(0.95f, 0.92f, 0.88f);
+            v(wx,yTop1,wz,u0,v0); v(wx,yTop1,wz+1,u0,v1); v(x1,yTop1,wz+1,u1,v1); v(x1,yTop1,wz,u1,v0);
+            col(0.82f, 0.80f, 0.76f);
+            v(wx,y,wz+1,u0,v1); v(x1,y,wz+1,u1,v1); v(x1,yTop1,wz+1,u1,v0); v(wx,yTop1,wz+1,u0,v0);
+            v(x1,y,wz,u0,v1); v(wx,y,wz,u1,v1); v(wx,yTop1,wz,u1,v0); v(x1,yTop1,wz,u0,v0);
+            col(0.70f, 0.68f, 0.64f);
+            v(x1,y,wz+1,u0,v1); v(x1,y,wz,u1,v1); v(x1,yTop1,wz,u1,v0); v(x1,yTop1,wz+1,u0,v0);
+            v(wx,y,wz,u0,v1); v(wx,y,wz+1,u1,v1); v(wx,yTop1,wz+1,u1,v0); v(wx,yTop1,wz,u0,v0);
+            if (b == TIMBER_STAIRS) {
+                col(0.95f, 0.92f, 0.88f); v(wx+0.5f,y+1f,wz,u0,v0); v(wx+0.5f,y+1f,wz+1,u0,v1); v(wx+1f,y+1f,wz+1,u1,v1); v(wx+1f,y+1f,wz,u1,v0);
+                col(0.72f, 0.70f, 0.66f); v(wx+0.5f,y+0.5f,wz,u0,v1); v(wx+0.5f,y+0.5f,wz+1,u1,v1); v(wx+0.5f,y+1f,wz+1,u1,v0); v(wx+0.5f,y+1f,wz,u0,v0);
+            }
+        }
+    }
+
+    /** Atlas tile lookup delegated to the single shared atlas map. */
+    /**
+     * Highland Lantern: a 6 x 7 x 6 pixel cuboid textured with the lantern face (atlas 14,10). When a solid
+     * block is above and air below it hangs: the body is raised and a chain (centre strip of tile 13,9)
+     * runs up to the ceiling.
+     */
+    private void emitLantern(int lx, int y, int lz, int wx, int wz) {
+        final float px = 1f / 16f;
+        // Sub-regions of the lantern tile (14,10): its opaque art spans u 4..12 and v 0..12 (sixteenths).
+        // Sides take only the glass cage below the striped header, so no cap stripes repeat around the body;
+        // the lid and base take the same square of cage (dark frame round a bright centre), tinted to metal,
+        // which reads as a concentric trim instead of stripes.
+        final float bodyU0 = (14f + 4.5f / 16f) / 16f, bodyU1 = (14f + 11.5f / 16f) / 16f;
+        final float bodyV0 = (10f + 4.5f / 16f) / 16f, bodyV1 = (10f + 11.75f / 16f) / 16f;
+        final float capU0 = (14f + 4.25f / 16f) / 16f, capU1 = (14f + 11.75f / 16f) / 16f;
+        final float capV0 = (10f + 4.5f / 16f) / 16f, capV1 = (10f + 11.75f / 16f) / 16f;
+        byte belowL = snap.getLocal(lx, y - 1, lz);
+        boolean hanging = OCCLUDER[snap.getLocal(lx, y + 1, lz) & 0xFF] && (belowL == AIR || belowL == WATER);
+        float x0 = wx + 5 * px, x1 = wx + 11 * px, z0 = wz + 5 * px, z1 = wz + 11 * px;
+        float y0 = hanging ? y + 5 * px : y, y1 = y0 + 7 * px;
+        col(1f, 0.97f, 0.92f);
+        // sides
+        v(x0,y0,z1,bodyU0,bodyV1); v(x1,y0,z1,bodyU1,bodyV1); v(x1,y1,z1,bodyU1,bodyV0); v(x0,y1,z1,bodyU0,bodyV0);
+        v(x1,y0,z0,bodyU0,bodyV1); v(x0,y0,z0,bodyU1,bodyV1); v(x0,y1,z0,bodyU1,bodyV0); v(x1,y1,z0,bodyU0,bodyV0);
+        v(x1,y0,z1,bodyU0,bodyV1); v(x1,y0,z0,bodyU1,bodyV1); v(x1,y1,z0,bodyU1,bodyV0); v(x1,y1,z1,bodyU0,bodyV0);
+        v(x0,y0,z0,bodyU0,bodyV1); v(x0,y0,z1,bodyU1,bodyV1); v(x0,y1,z1,bodyU1,bodyV0); v(x0,y1,z0,bodyU0,bodyV0);
+        // lid and base: square cap region, darkened to the frame's metal colour
+        col(0.62f, 0.54f, 0.46f);
+        v(x0,y1,z0,capU0,capV0); v(x0,y1,z1,capU0,capV1); v(x1,y1,z1,capU1,capV1); v(x1,y1,z0,capU1,capV0);
+        v(x0,y0,z1,capU0,capV0); v(x0,y0,z0,capU0,capV1); v(x1,y0,z0,capU1,capV1); v(x1,y0,z1,capU1,capV0);
+        // chain (two crossed thin quads) or a small top handle
+        float topY = hanging ? y + 1f : y1 + 2 * px;
+        float cu0 = (13f + 0.45f) / 16f, cu1 = (13f + 0.55f) / 16f, cv0 = 9.02f / 16f, cv1 = 9.40f / 16f;
+        float cx = wx + 0.5f, cz = wz + 0.5f, hw = 1.0f * px;
+        col(0.85f, 0.85f, 0.85f);
+        v(cx-hw,y1,cz,cu0,cv1); v(cx+hw,y1,cz,cu1,cv1); v(cx+hw,topY,cz,cu1,cv0); v(cx-hw,topY,cz,cu0,cv0);
+        v(cx+hw,y1,cz,cu0,cv1); v(cx-hw,y1,cz,cu1,cv1); v(cx-hw,topY,cz,cu1,cv0); v(cx+hw,topY,cz,cu0,cv0);
+        v(cx,y1,cz-hw,cu0,cv1); v(cx,y1,cz+hw,cu1,cv1); v(cx,topY,cz+hw,cu1,cv0); v(cx,topY,cz-hw,cu0,cv0);
+        v(cx,y1,cz+hw,cu0,cv1); v(cx,y1,cz-hw,cu1,cv1); v(cx,topY,cz-hw,cu1,cv0); v(cx,topY,cz+hw,cu0,cv0);
+    }
+
+    /**
+     * Glow lichen grows flat on whichever solid faces surround it: one thin quad 0.04 blocks off each wall,
+     * floor or ceiling it touches. Returns false when nothing solid is next to it (it then draws as a sprite).
+     */
+    private boolean emitLichen(int lx, int y, int lz, int wx, int wz) {
+        int[] uv = tileUv(GLOW_LICHEN, 0);
+        float u0 = uv[0] / 16f, v0 = uv[1] / 16f, u1 = u0 + 1f / 16f, v1 = v0 + 1f / 16f;
+        final float o = 0.04f;
+        boolean any = false;
+        col(1f, 1f, 1f);
+        if (OCCLUDER[snap.getLocal(lx + 1, y, lz) & 0xFF]) { any = true; float x = wx + 1 - o;
+            v(x,y,wz,u0,v1); v(x,y,wz+1,u1,v1); v(x,y+1,wz+1,u1,v0); v(x,y+1,wz,u0,v0); }
+        if (OCCLUDER[snap.getLocal(lx - 1, y, lz) & 0xFF]) { any = true; float x = wx + o;
+            v(x,y,wz+1,u0,v1); v(x,y,wz,u1,v1); v(x,y+1,wz,u1,v0); v(x,y+1,wz+1,u0,v0); }
+        if (OCCLUDER[snap.getLocal(lx, y, lz + 1) & 0xFF]) { any = true; float z = wz + 1 - o;
+            v(wx+1,y,z,u0,v1); v(wx,y,z,u1,v1); v(wx,y+1,z,u1,v0); v(wx+1,y+1,z,u0,v0); }
+        if (OCCLUDER[snap.getLocal(lx, y, lz - 1) & 0xFF]) { any = true; float z = wz + o;
+            v(wx,y,z,u0,v1); v(wx+1,y,z,u1,v1); v(wx+1,y+1,z,u1,v0); v(wx,y+1,z,u0,v0); }
+        if (OCCLUDER[snap.getLocal(lx, y - 1, lz) & 0xFF]) { any = true; float yy = y + o;
+            v(wx,yy,wz,u0,v0); v(wx,yy,wz+1,u0,v1); v(wx+1,yy,wz+1,u1,v1); v(wx+1,yy,wz,u1,v0); }
+        if (OCCLUDER[snap.getLocal(lx, y + 1, lz) & 0xFF]) { any = true; float yy = y + 1 - o;
+            v(wx,yy,wz+1,u0,v1); v(wx,yy,wz,u0,v0); v(wx+1,yy,wz,u1,v0); v(wx+1,yy,wz+1,u1,v1); }
+        return any;
+    }
+
+    private static int[] tileUv(byte b, int fg) {
+        return MarshintineAtlasMap.terrainTile(b & 0xFF, fg);
+    }
+
+    // ------------------------------------------------------------------------------------------
+    // v0.1.13 Highland architecture: roofs, stained panes, chandeliers and sconces, frames and racks,
+    // battlements and armor stand bases (see MarshintineDecor for the states)
+    // ------------------------------------------------------------------------------------------
+
+    private final MarshintineDecor.Cells snapCells = new MarshintineDecor.Cells() {
+        public int id(int x, int y, int z) { return snap.getLocal(x, y, z) & 0xFF; }
+        public int meta(int x, int y, int z) { return snap.metaLocal(x, y, z); }
+    };
+
+    /** Draws a v0.1.13 decor state; false when (b, meta) is not one of them. */
+    private boolean emitDecor(int lx, int y, int lz, int wx, int wz, int b) {
+        int m = snap.metaLocal(lx, y, lz);
+        // v0.1.14: gorse, bluebells and thistles; rose crystal, marshdust and corundum buds and clusters; golden leaf litter
+        if ((b == ROSE_FLOWER || b == CORUNDUM_CLUSTER) && m != 0) {
+            int[] t = MarshintineStates114.spriteTile(b, m);
+            if (t != null) {
+                col(1f, 1f, 1f);
+                if (b == ROSE_FLOWER) crossSprite(wx + 0.5f, y, wz + 0.5f, 0.36f, 0.92f, t[0], t[1]);
+                else {
+                    float h = MarshintineStates114.clusterHeight(m), hw = 0.18f + 0.26f * h;
+                    if (MarshintineStates114.clusterHanging(m)) crossSpriteHanging(wx + 0.5f, y + 1f, wz + 0.5f, hw, h, t[0], t[1]);
+                    else crossSprite(wx + 0.5f, y, wz + 0.5f, hw, h, t[0], t[1]);
+                }
+                return true;
+            }
+        }
+        if (MarshintineStates114.isLitter(b, m)) {
+            int[] t = MarshintineAtlasExt2.tile(MarshintineAtlasExt2.T_LEAF_LITTER);
+            col(1f, 1f, 1f);
+            flat16Top(wx, wz, wx + 1, wz + 1, y + 0.03f, t[0], t[1], (int) (MarshintineNoise.hash(0x4C49L, wx, wz) & 3));
+            return true;
+        }
+        if (b == TIMBER_STAIRS && (m & MarshintineDecor.ROOF) != 0) { emitRoof(lx, y, lz, wx, wz, m); return true; }
+        if (b == GLASS_PANE) { emitPane(lx, y, lz, wx, wz, b, m); return true; }
+        if (b == LANTERN && MarshintineDecor.lampKind(m) != 0) { emitLamp(wx, y, wz, m); return true; }
+        if (b == MarshintineNewBlocks.LILY_PAD && MarshintineDecor.mountKind(b, m) != 0) { emitMount(wx, y, wz, m); return true; }
+        if (b == MarshintineNewBlocks.STANDING_STONE && m >= MarshintineDecor.SHAPE_BATTLEMENT && m <= MarshintineDecor.SHAPE_COFFER) {
+            if (m == MarshintineDecor.SHAPE_BATTLEMENT) {
+                int[] t = MarshintineAtlasExt.tile(MarshintineAtlasExt.T_BATTLE);
+                emitBox(wx, y, wz, new float[]{0, 0, 0, 1, 0.5f, 1}, t[0] * T16, t[1] * T16);
+                emitBox(wx, y, wz, new float[]{3 / 16f, 0.5f, 3 / 16f, 13 / 16f, 1, 13 / 16f}, t[0] * T16, t[1] * T16);
+            } else if (m == MarshintineDecor.SHAPE_COFFER) {   // a squat carved chest with a glowing lid seam
+                int[] s = MarshintineAtlasExt.tile(MarshintineAtlasExt.T_COFFER_SIDE), tp = MarshintineAtlasExt.tile(MarshintineAtlasExt.T_COFFER_TOP);
+                emitBox(wx, y, wz, new float[]{1 / 16f, 0, 1 / 16f, 15 / 16f, 14 / 16f, 15 / 16f}, s[0] * T16, s[1] * T16);
+                col(1f, 1f, 1f); flat16Top(wx + 1 / 16f, wz + 1 / 16f, wx + 15 / 16f, wz + 15 / 16f, y + 14 / 16f + 0.003f, tp[0], tp[1], 0);
+            } else if (m == MarshintineDecor.SHAPE_STAND_FOOT) {
+                int[] t = MarshintineAtlasExt.tile(MarshintineAtlasExt.T_STAND_BASE);
+                emitBox(wx, y, wz, new float[]{1 / 16f, 0, 1 / 16f, 15 / 16f, 1 / 16f, 15 / 16f}, t[0] * T16, t[1] * T16);
+            }
+            return true;   // the mannequin itself is drawn with the display blocks
+        }
+        return false;
+    }
+
+    private void emitRoof(int lx, int y, int lz, int wx, int wz, int m) {
+        int[] sh = MarshintineDecor.roofShape(snapCells, lx, y, lz);
+        int shape = sh[0], f = MarshintineDecor.roofFacing(m), g = sh[1];
+        int[] tile = MarshintineDecor.roofTile(MarshintineDecor.roofMaterial(m));
+        float tu = tile[0] * T16, tv = tile[1] * T16;
+        float[][] c = {{0, 0}, {0, 1}, {1, 1}, {1, 0}};   // corners (u = x, v = z) in the order the mesher winds top faces
+        float[] h = new float[4];
+        for (int i = 0; i < 4; i++) h[i] = MarshintineDecor.roofHeight(shape, f, g, c[i][0], c[i][1]);
+        int d = 0;   // the diagonal to split along: the crease where both slopes meet (corners where they agree)
+        if (shape != MarshintineDecor.STRAIGHT)
+            for (int i = 0; i < 4; i++) if (Math.abs(MarshintineDecor.along(f, c[i][0], c[i][1]) - MarshintineDecor.along(g, c[i][0], c[i][1])) < 1e-4f) { d = i; break; }
+        for (int tri = 0; tri < 2; tri++) {
+            int a = tri == 0 ? d : (d + 2) & 3, bb = (a + 1) & 3, cc = (a + 2) & 3;
+            float cu = (c[a][0] + c[bb][0] + c[cc][0]) / 3f, cv = (c[a][1] + c[bb][1] + c[cc][1]) / 3f;
+            int gov = f;   // the slope that governs this half sets the shingle courses' direction
+            if (shape == MarshintineDecor.OUTER && MarshintineDecor.along(g, cu, cv) < MarshintineDecor.along(f, cu, cv)) gov = g;
+            if (shape == MarshintineDecor.INNER && MarshintineDecor.along(g, cu, cv) > MarshintineDecor.along(f, cu, cv)) gov = g;
+            col(0.98f, 0.97f, 0.95f);
+            int[] idx = {a, bb, cc, cc};
+            for (int k : idx) {
+                float u = c[k][0], vv = c[k][1];
+                float down = 1 - MarshintineDecor.along(gov, u, vv), across = (gov & 1) == 0 ? u : vv;
+                v(wx + u, y + h[k], wz + vv, tu + across * T16, tv + down * T16);
+            }
+        }
+        // the four sides, each following the roof line along its edge (a triangle gable, the tall back or nothing)
+        int[][] sides = {{3, 0}, {1, 2}, {2, 3}, {0, 1}};   // north (z=0): (1,0)->(0,0); south (z=1): (0,1)->(1,1); east (x=1): (1,1)->(1,0); west (x=0): (0,0)->(0,1)
+        float[] shadeOf = {0.80f, 0.80f, 0.64f, 0.64f};
+        for (int s = 0; s < 4; s++) {
+            int p = sides[s][0], q = sides[s][1];
+            if (h[p] < 1e-4f && h[q] < 1e-4f) continue;
+            col(shadeOf[s], shadeOf[s] * 0.98f, shadeOf[s] * 0.95f);
+            float x0 = wx + c[p][0], z0 = wz + c[p][1], x1 = wx + c[q][0], z1 = wz + c[q][1];
+            v(x0, y, z0, tu, tv + T16); v(x1, y, z1, tu + T16, tv + T16);
+            v(x1, y + h[q], z1, tu + T16, tv + (1 - h[q]) * T16); v(x0, y + h[p], z0, tu, tv + (1 - h[p]) * T16);
+        }
+        col(0.52f, 0.50f, 0.48f);   // underside
+        v(wx, y, wz + 1, tu, tv + T16); v(wx, y, wz, tu, tv); v(wx + 1, y, wz, tu + T16, tv); v(wx + 1, y, wz + 1, tu + T16, tv + T16);
+        if (sh[2] == 1 && (f == 0 || f == 1)) {   // a ridge cap straddling the meeting line (drawn once, by the north/east tile)
+            float[] box = f == 0 ? new float[]{0, 0.92f, -1.5f / 16f, 1, 1.07f, 1.5f / 16f} : new float[]{1 - 1.5f / 16f, 0.92f, 0, 1 + 1.5f / 16f, 1.07f, 1};
+            emitBox(wx, y, wz, box, tu, tv);
+        }
+    }
+
+    private void emitPane(int lx, int y, int lz, int wx, int wz, int b, int m) {
+        boolean stained = m >= 1 && m <= 5;
+        int[] t = stained ? MarshintineAtlasExt.tile(MarshintineAtlasExt.T_STAINED) : tileUv((byte) b, 0);
+        float[] tint = stained ? MarshintineDecor.glassTint(m) : new float[]{1, 1, 1};
+        if (stained) { translucent.light(opaque.lSky, opaque.lBlk); seeThrough = true; }
+        for (float[] bx : MarshintineConnectShapes.boxes(b, (x, yy, z) -> snap.getLocal(x, yy, z), lx, y, lz)) tintBox(wx, y, wz, bx, t[0] * T16, t[1] * T16, tint);
+        seeThrough = false;
+    }
+
+    /** A textured box tinted one colour (stained panes): like emitBox, with the colour multiplied in. */
+    private void tintBox(int wx, int y, int wz, float[] b, float tu, float tv, float[] k) {
+        float x0 = wx + b[0], y0 = y + b[1], z0 = wz + b[2], x1 = wx + b[3], y1 = y + b[4], z1 = wz + b[5];
+        float t = 1f / 16f;
+        float ua = tu + b[0] * t, ub = tu + b[3] * t, uc = tu + b[2] * t, ud = tu + b[5] * t;
+        float va = tv + (1f - b[4]) * t, vb = tv + (1f - b[1]) * t, vc = tv + b[2] * t, vd = tv + b[5] * t;
+        col(0.96f * k[0], 0.96f * k[1], 0.96f * k[2]);
+        v(x0,y1,z0,ua,vc); v(x0,y1,z1,ua,vd); v(x1,y1,z1,ub,vd); v(x1,y1,z0,ub,vc);
+        col(0.62f * k[0], 0.62f * k[1], 0.62f * k[2]);
+        v(x0,y0,z1,ua,vd); v(x0,y0,z0,ua,vc); v(x1,y0,z0,ub,vc); v(x1,y0,z1,ub,vd);
+        col(0.86f * k[0], 0.86f * k[1], 0.86f * k[2]);
+        v(x0,y0,z1,ua,vb); v(x1,y0,z1,ub,vb); v(x1,y1,z1,ub,va); v(x0,y1,z1,ua,va);
+        v(x1,y0,z0,ua,vb); v(x0,y0,z0,ub,vb); v(x0,y1,z0,ub,va); v(x1,y1,z0,ua,va);
+        col(0.74f * k[0], 0.74f * k[1], 0.74f * k[2]);
+        v(x1,y0,z1,uc,vb); v(x1,y0,z0,ud,vb); v(x1,y1,z0,ud,va); v(x1,y1,z1,uc,va);
+        v(x0,y0,z0,uc,vb); v(x0,y0,z1,ud,vb); v(x0,y1,z1,ud,va); v(x0,y1,z0,uc,va);
+    }
+
+    private void emitLamp(int wx, int y, int wz, int m) {
+        int[] iron = MarshintineAtlasExt.tile(MarshintineAtlasExt.T_IRON), wax = MarshintineAtlasExt.tile(MarshintineAtlasExt.T_CANDLE);
+        float iu = iron[0] * T16, iv = iron[1] * T16, cu = wax[0] * T16 + 0.5f * T16, cv = wax[1] * T16 + 0.5f * T16;
+        float p = 1 / 16f;
+        if (MarshintineDecor.lampKind(m) == MarshintineDecor.LAMP_CHANDELIER) {
+            emitBox(wx, y, wz, new float[]{7.5f * p, 7 * p, 7.5f * p, 8.5f * p, 1, 8.5f * p}, iu, iv);           // chain to the ceiling
+            emitBox(wx, y, wz, new float[]{2 * p, 6 * p, 2 * p, 14 * p, 7 * p, 3 * p}, iu, iv);                  // the ring
+            emitBox(wx, y, wz, new float[]{2 * p, 6 * p, 13 * p, 14 * p, 7 * p, 14 * p}, iu, iv);
+            emitBox(wx, y, wz, new float[]{2 * p, 6 * p, 3 * p, 3 * p, 7 * p, 13 * p}, iu, iv);
+            emitBox(wx, y, wz, new float[]{13 * p, 6 * p, 3 * p, 14 * p, 7 * p, 13 * p}, iu, iv);
+            emitBox(wx, y, wz, new float[]{3 * p, 6.5f * p, 7.5f * p, 13 * p, 7 * p, 8.5f * p}, iu, iv);           // cross bars
+            emitBox(wx, y, wz, new float[]{7.5f * p, 6.5f * p, 3 * p, 8.5f * p, 7 * p, 13 * p}, iu, iv);
+            for (float[] k : new float[][]{{2, 2}, {13, 2}, {2, 13}, {13, 13}}) {
+                tintCube(wx + k[0] * p, y + 7 * p, wz + k[1] * p, wx + (k[0] + 1) * p, y + 10 * p, wz + (k[1] + 1) * p, 0.96f, 0.92f, 0.84f, cu, cv);
+                tintCube(wx + (k[0] + 0.25f) * p, y + 10 * p, wz + (k[1] + 0.25f) * p, wx + (k[0] + 0.75f) * p, y + 11.5f * p, wz + (k[1] + 0.75f) * p, 1.0f, 0.80f, 0.36f, cu, cv);
+            }
+        } else {   // a sconce: a wall plate, an arm and a candle, against the wall it was hung on
+            int side = m & 3;
+            float[][] parts = {{6, 3, 0, 10, 11, 1}, {7.5f, 5, 1, 8.5f, 6, 6}, {6.5f, 6, 4.5f, 9.5f, 6.5f, 7.5f}};
+            for (float[] q : parts) emitBox(wx, y, wz, rotY(q, side, p), iu, iv);
+            float[] candle = rotY(new float[]{7.25f, 6.5f, 5.25f, 8.75f, 10, 6.75f}, side, p), flame = rotY(new float[]{7.6f, 10, 5.6f, 8.4f, 11.6f, 6.4f}, side, p);
+            tintCube(wx + candle[0], y + candle[1], wz + candle[2], wx + candle[3], y + candle[4], wz + candle[5], 0.96f, 0.92f, 0.84f, cu, cv);
+            tintCube(wx + flame[0], y + flame[1], wz + flame[2], wx + flame[3], y + flame[4], wz + flame[5], 1.0f, 0.80f, 0.36f, cu, cv);
+        }
+    }
+
+    /** A box given in sixteenths for a north wall (z = 0 side), turned to face the wall on another side; cell units. */
+    static float[] rotY(float[] q, int side, float p) {
+        float x0 = q[0] * p, y0 = q[1] * p, z0 = q[2] * p, x1 = q[3] * p, y1 = q[4] * p, z1 = q[5] * p;
+        return switch (side & 3) {
+            case 0 -> new float[]{x0, y0, z0, x1, y1, z1};
+            case 1 -> new float[]{1 - z1, y0, x0, 1 - z0, y1, x1};
+            case 2 -> new float[]{1 - x1, y0, 1 - z1, 1 - x0, y1, 1 - z0};
+            default -> new float[]{z0, y0, 1 - x1, z1, y1, 1 - x0};
+        };
+    }
+
+    private void emitMount(int wx, int y, int wz, int m) {
+        int kind = (m >> 5) & 7, side = m & 7;
+        float[] board = MarshintineDecor.mountBoard(kind, side);
+        int[] wood = MarshintineAtlasExt.tile(kind == MarshintineDecor.MOUNT_RACK ? MarshintineAtlasExt.T_RACK_WOOD : MarshintineAtlasExt.T_FRAME_WOOD);
+        emitBox(wx, y, wz, board, wood[0] * T16, wood[1] * T16);
+        if (kind == MarshintineDecor.MOUNT_FRAME) {   // the leather backing, a hair proud of the frame
+            float in = 1.5f / 16f; float[] back = board.clone();
+            int thin = side == 0 || side == 2 ? 2 : side == 1 || side == 3 ? 0 : 1;   // the axis the board is thin along
+            for (int ax = 0; ax < 3; ax++) if (ax != thin) { back[ax] += in; back[ax + 3] -= in; }
+            if (side == 0) back[5] += 0.004f; else if (side == 2) back[2] -= 0.004f; else if (side == 1) back[0] -= 0.004f; else if (side == 3) back[3] += 0.004f; else if (side == 4) back[4] += 0.004f; else back[1] -= 0.004f;
+            int[] leather = MarshintineAtlasExt.tile(MarshintineAtlasExt.T_FRAME_BACK);
+            emitBox(wx, y, wz, back, leather[0] * T16, leather[1] * T16);
+        } else {   // two iron pegs
+            int[] iron = MarshintineAtlasExt.tile(MarshintineAtlasExt.T_IRON);
+            float p = 1 / 16f;
+            for (float px0 : new float[]{3.5f, 11.5f}) emitBox(wx, y, wz, rotY(new float[]{px0, 9, 1, px0 + 1, 10, 3}, side, p), iron[0] * T16, iron[1] * T16);
+        }
+    }
+}

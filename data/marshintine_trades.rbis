@@ -1,0 +1,30 @@
+// data/marshintine_trades.rbis - silent item-for-item villager trades (Alpha v0.1.4)
+// Villagers are not in the game yet; the valley_village_hut structure marks their kiln and bed points of interest.
+game.trades("marshintine:glassmaker", {
+    station_poi: "marshintine:rose_kiln",
+    voice_pitch: 1.05,
+    tiers: [
+        [
+            { want: "marshintine:rose_crystal", count: 4, give: "marshintine:crystal_lamp", give_count: 2, max_uses: 12, xp: 5 },
+            { want: "marshintine:highland_slate", count: 16, give: "marshintine:clear_glass", give_count: 8, max_uses: 16, xp: 5 },
+        ],
+        [
+            { want: "marshintine:rose_crystal", count: 8, give: "marshintine:rose_crystal_shard", give_count: 6, max_uses: 6, xp: 15 },
+        ],
+    ],
+})
+
+game.trades("marshintine:herbalist", {
+    planned: true,
+    station_poi: "marshintine:apothecary_table",
+    voice_pitch: 1.20,
+    tiers: [
+        [
+            { want: "marshintine:sweet_roseberries", count: 6, give: "marshintine:berry_stew", give_count: 2, max_uses: 16, xp: 4 },
+        ],
+    ],
+})
+
+game.poi("marshintine:rose_kiln", { block: "marshintine:rose_kiln", kind: :workstation })
+game.poi("marshintine:glassmaker_bed", { block: "marshintine:heather_wool", kind: :bed, owner: "marshintine:glassmaker" })
+game.poi("marshintine:apothecary_table", { planned: true, kind: :workstation })

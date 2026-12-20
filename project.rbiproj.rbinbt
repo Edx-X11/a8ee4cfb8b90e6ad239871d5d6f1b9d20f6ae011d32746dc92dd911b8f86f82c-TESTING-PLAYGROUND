@@ -1,0 +1,17 @@
+{
+  "format": "0.1",
+  "project_name": "Marshintine",
+  "studio_min_version": "0.6.0",
+  "namespace": "marshintine",
+  "entry_scene": "data/marshintine_biomes.rbis",
+  "default_skin": "skins/default_skin.png",
+  "seed_placeholder": "Leave blank for a random realm",
+  "directories": {
+    "data": "data",
+    "scripts": "scripts",
+    "structures": "structures",
+    "textures": "textures",
+    "skins": "skins",
+    "saves": "save"
+  }
+}

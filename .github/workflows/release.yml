@@ -1,0 +1,171 @@
+# Builds Marshintine for every platform and publishes the installers as a GitHub release.
+#   push a tag v*          -> release "Marshintine Alpha <tag>" with that version's CHANGELOG section
+#   every day / by hand    -> the "nightly" pre-release is rebuilt from main
+name: Build and release
+
+on:
+  push:
+    tags: ["v*"]
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  JAVA_VERSION: "21"
+
+jobs:
+  windows:
+    name: Windows x64 (msi, exe, zip)
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "${{ env.JAVA_VERSION }}", cache: gradle }
+      - name: WiX Toolset 3 (for the msi and exe installers)
+        shell: pwsh
+        run: |
+          if (-not (Get-Command candle.exe -ErrorAction SilentlyContinue)) {
+            choco install wixtoolset --no-progress -y
+            $wix = Get-ChildItem "C:\Program Files (x86)" -Directory -Filter "WiX Toolset v3*" | Select-Object -First 1
+            "$($wix.FullName)\bin" | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
+          }
+      - name: Package
+        shell: pwsh
+        run: powershell -ExecutionPolicy Bypass -File packaging\package.ps1 -Types app,zip,exe,msi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-x64
+          path: |
+            build/dist/*.msi
+            build/dist/*.exe
+            build/dist/*.zip
+          if-no-files-found: error
+
+  linux:
+    name: Linux ${{ matrix.arch }} (deb, rpm, AppImage, tar.gz)
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { arch: x86_64, os: ubuntu-22.04, tool: appimagetool-x86_64.AppImage }
+          - { arch: aarch64, os: ubuntu-22.04-arm, tool: appimagetool-aarch64.AppImage }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "${{ env.JAVA_VERSION }}", cache: gradle }
+      - name: Packaging tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq fakeroot rpm libfuse2 file
+          curl -fsSL -o /usr/local/bin/appimagetool "https://github.com/AppImage/appimagetool/releases/download/continuous/${{ matrix.tool }}"
+          sudo chmod +x /usr/local/bin/appimagetool
+      - name: Package
+        env: { TYPES: "tar deb rpm appimage", APPIMAGE_EXTRACT_AND_RUN: "1" }
+        run: packaging/package.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-${{ matrix.arch }}
+          path: |
+            build/dist/*.deb
+            build/dist/*.rpm
+            build/dist/*.AppImage
+            build/dist/*.tar.gz
+          if-no-files-found: error
+
+  macos:
+    name: macOS ${{ matrix.label }} (dmg, zip)
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { label: "Apple silicon", os: macos-14, arch: arm64 }
+          - { label: "Intel", os: macos-13, arch: x86_64 }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "${{ env.JAVA_VERSION }}", cache: gradle }
+      - name: Package
+        env: { TYPES: "app dmg" }
+        run: |
+          packaging/package.sh
+          V="$(sed -nE "s/^version = '([^']+)'.*/\1/p" build.gradle)"
+          ditto -c -k --keepParent build/dist/Marshintine.app "build/dist/Marshintine-$V-macos-${{ matrix.arch }}.zip"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos-${{ matrix.arch }}
+          path: |
+            build/dist/*.dmg
+            build/dist/*.zip
+          if-no-files-found: error
+
+  freebsd:
+    name: FreeBSD amd64 (pkg, tar.gz)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build in a FreeBSD 14 VM
+        uses: vmactions/freebsd-vm@v1
+        with:
+          release: "14.2"
+          usesh: true
+          prepare: pkg install -y openjdk21 bash curl
+          run: |
+            export JAVA_HOME=/usr/local/openjdk21
+            sh packaging/package-freebsd.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: freebsd-amd64
+          path: |
+            build/dist/*.pkg
+            build/dist/*.tar.gz
+          if-no-files-found: error
+
+  tests:
+    name: Test suites
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "${{ env.JAVA_VERSION }}", cache: gradle }
+      - run: sudo apt-get install -y -qq xvfb
+      - run: xvfb-run -a tests/run-all.sh
+
+  release:
+    name: Publish release
+    needs: [windows, linux, macos, freebsd]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: dist, merge-multiple: true }
+      - name: Release notes and publish
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          ls -la dist
+          V="$(sed -nE "s/^version = '([^']+)'.*/\1/p" build.gradle)"
+          awk -v v="v$V" 'BEGIN{p=0} /^## /{ if (p) exit; if (index($0, "Alpha " v)) p=1 } p' CHANGELOG.md > notes.md
+          [ -s notes.md ] || echo "Marshintine Alpha $V" > notes.md
+          {
+            echo; echo "---"
+            echo "**Install:** Windows \`.msi\`/\`.exe\` · macOS \`-arm64.dmg\` (Apple silicon) or \`-x86_64.dmg\` (Intel) · Linux \`.deb\`/\`.rpm\`/\`.AppImage\` · FreeBSD \`.pkg\`."
+            echo "Guides: https://github.com/${{ github.repository }}/tree/main/docs · By installing you accept the EULA (EULA.md)."
+          } >> notes.md
+          if [ "${GITHUB_REF_TYPE}" = "tag" ]; then
+            gh release create "$GITHUB_REF_NAME" dist/* --title "Marshintine Alpha $GITHUB_REF_NAME" --notes-file notes.md --verify-tag
+          else
+            gh release delete nightly --yes --cleanup-tag 2>/dev/null || true
+            { echo "Automated build of \`main\` at $(git rev-parse --short HEAD), $(date -u +%Y-%m-%d). May be unstable."; echo; cat notes.md; } > nightly.md
+            gh release create nightly dist/* --title "Marshintine nightly ($V, $(date -u +%Y-%m-%d))" --notes-file nightly.md --prerelease --target "$GITHUB_SHA"
+          fi

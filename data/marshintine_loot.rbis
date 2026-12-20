@@ -1,0 +1,10 @@
+// data/marshintine_loot.rbis - design items from earlier versions (Alpha v0.1.4)
+//
+// Chest, mob, block and fishing loot tables now live in data/RBI_loot_tables/. The items below were designed for
+// the shrine chest but are not in the game yet, so they are kept here as planned entries.
+game.item_def("marshintine:rose_chisel", { name: "Rose Quartz Chisel", category: :tool, max_stack: 1, durability: 250, mining_speed: 3.5, planned: true })
+game.item_def("marshintine:rose_clover", { name: "Sweet Rose Clover", category: :tempt_food, max_stack: 64, tempts: ["marshintine:wool_baa", "marshintine:rose_fox"], planned: true })
+game.item_def("marshintine:valley_tea", { name: "Warm Heather & Rose Tea", category: :consumable, max_stack: 16, heal_hearts: 3, planned: true })
+game.item_def("marshintine:stained_rose_glass", { name: "Stained Rose Glass", hardness: 0.3, transparent: true, planned: true })
+game.item_def("marshintine:village_anvil", { name: "Village Anvil", hardness: 5.0, interactive_station: :village_anvil, planned: true })
+game.item_def("marshintine:apothecary_table", { name: "Apothecary Table", hardness: 2.5, interactive_station: :apothecary_table, planned: true })

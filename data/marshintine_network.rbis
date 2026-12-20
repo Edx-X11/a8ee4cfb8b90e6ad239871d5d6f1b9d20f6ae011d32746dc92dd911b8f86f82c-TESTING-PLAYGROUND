@@ -1,0 +1,15 @@
+// data/marshintine_network.rbis - the chat mesh and co-op (Alpha v0.1.8)
+//
+// The chat mesh finds people on your LAN by multicast without any of this. For Public mode across the internet it
+// also needs somewhere to start: `bootstrap` lists "host:port" peers that relay the mesh (empty until the community
+// runs some; add your own), and `stun` lists STUN servers used to learn your public address behind a router.
+// Nothing here is contacted while chat is Offline (the default) or Friends-Only on a LAN.
+
+game.network("marshintine:mesh", {
+    lan_group: "239.42.19.1", lan_port: 48310, ttl: 6, dedup_seconds: 60,
+    bootstrap: [],
+    stun: ["stun.l.google.com:19302", "stun.cloudflare.com:3478"],
+    rate_per_second: 3, rate_per_ten_seconds: 10,
+})
+
+game.network("marshintine:coop", { port: 48320, max_guests: 8 })

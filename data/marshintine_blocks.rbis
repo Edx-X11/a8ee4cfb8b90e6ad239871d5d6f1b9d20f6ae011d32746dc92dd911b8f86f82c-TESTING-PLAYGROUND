@@ -1,0 +1,181 @@
+// data/marshintine_blocks.rbis - Marshintine block registry (Alpha v0.1.9)
+//
+// Every block id the game knows (0..181), read by the RBIScript host at start-up and on /reload.
+// The game takes block behaviour from here: change a value, type /reload in chat, and new breaks,
+// physics and lighting use it (tile and renderPass changes remesh the loaded chunks).
+//
+//   id, key       registry id and key (must match IDS.md; ids are never reused)
+//   name          display name
+//   tile          terrain atlas tile [column, row] of the sides; top / bottom when they differ
+//   hardness      mining effort (1.0 = timber; 0 breaks instantly; -1 cannot be broken)
+//   tool          :pickaxe, :axe, :shovel, :hoe, :shears or :none (the tool that speeds mining up)
+//   dropId        item dropped when broken (0 = nothing); dropMin / dropMax for a count range
+//                 (a loot table in data/RBI_loot_tables/blocks.rbis takes precedence)
+//   passable      true = players and mobs walk through it (it can still be targeted)
+//   gravity       true = falls when nothing holds it up
+//   waterloggable true = can share its cell with water (needs a waterlogged variant id)
+//   lightLevel    0..15 block light it gives off
+//   renderPass    :opaque, :cutout, :cross, :translucent, :water or :air
+//
+// Alpha v0.1.13: every id is taken, so the new building and display blocks are STATES of existing blocks (their
+// items 324..348 place them; see IDS.md). Tiles of these states live in the in-memory atlas extension rows 16..31.
+//   Timber Stairs 53, state flag 128   pitched roofs (dark slate, mossy slate, golden barley thatch; auto corners)
+//   Smooth Stone 25, state 1 / 2        Chiseled Runic Slate / Fluted Stone Pillar (base, shaft and capital join)
+//   Timber Planks 10, state 1 / 2       Wooden Barrel / Large Crate (27-slot storage)
+//   Rose Glass 194, states 1..5         Stained Rose Glass (heather purple, berry red, sulfur yellow, sea cyan, peat amber)
+//   Glass Pane 69, states 1..5          Stained Glass Panes (all panes and Iron Grates now join their neighbours)
+//   Lantern 82, state kinds 1 / 2       Wrought-iron Chandelier / Wall Sconce (they glow like a lantern)
+//   Lily Pad 230, kind bits 5..7        Item Frame / Weapon Rack (contents in world.dat, DISP tag)
+//   Slate Megalith 255, states 5..8     Stone Battlement / Armor Stand foot / Armor Stand top / Veil Coffer
+//
+// Alpha v0.1.14: more states (items 349..364; see IDS.md and MarshintineStates114):
+//   Smooth Stone 25, states 3..8        Basalt / Granite / Calcite / Dark Slate Bricks / Budding Rose Crystal / Budding Corundum
+//   Timber Log 4, bits 0-1 axis, 2, 3   sideways logs (any log lies along the face it is placed on), Silver Birch Log, mossy fallen logs
+//   Wild Rose 9, states 1..3            Gorse / Bluebells / Thistle
+//   Corundum Cluster 48, bits 0..4      Rose Crystal and Marshdust clusters; small, medium and large buds; hanging from ceilings
+//   Lily Pad 230, kind 3                Golden Leaf Litter
+// Texture audit (v0.1.14): Sky Cloud 51, Gravisand 57 and Slate Megalith 255 now draw faces of their own from the
+// atlas extension (their tile entries below are kept for older tools; the game uses the new faces).
+
+game.register_blocks([
+    { id: 0, key: "air", name: "Air", hardness: 0.0, dropId: 0, passable: true, gravity: false, waterloggable: false, lightLevel: 0, renderPass: :air },
+    { id: 1, key: "highland_grass", name: "Highland Grass", tile: [3, 0], top: [0, 0], bottom: [2, 0], hardness: 0.6, tool: :shovel, dropId: 1, passable: false, gravity: false, waterloggable: false, lightLevel: 0, renderPass: :opaque },
+    { id: 2, key: "valley_soil", name: "Valley Soil", tile: [2, 0], hardness: 0.55, tool: :shovel, dropId: 2, passable: false, gravity: false, waterloggable: false, lightLevel: 0, renderPass: :opaque },
+    { id: 3, key: "highland_slate", name: "Highland Slate", tile: [1, 0], hardness: 1.5, tool: :pickaxe, dropId: 3, passable: false, gravity: false, waterloggable: false, lightLevel: 0, renderPass: :opaque },
+    { id: 4, key: "timber_log", name: "Timber Log", tile: [4, 1], top: [5, 1], bottom: [5, 1], hardness: 1.0, tool: :axe, dropId: 4, passable: false, gravity: false, waterloggable: false, lightLevel: 0, renderPass: :opaque },
+    { id: 5, key: "valley_leaves", name: "Valley Leaves", tile: [4, 3], hardness: 0.25, tool: :shears, dropId: 5, passable: false, gravity: false, waterloggable: false, lightLevel: 0, renderPass: :opaque },
+    { id: 6, key: "loch_water", name: "Loch Water", tile: [13, 12], hardness: 0.0, dropId: 0, dropMin: 0, dropMax: 0, passable: true, gravity: false, waterloggable: false, lightLevel: 0, renderPass: :water },
+    { id: 7, key: "rose_crystal", name: "Rose Crystal", tile: [3, 3], hardness: 1.6, tool: :pickaxe, dropId: 7, passable: false, gravity: false, waterloggable: false, lightLevel: 12, renderPass: :opaque },
+    { id: 8, key: "rose_kiln", name: "Rose Kiln", tile: [13, 3], top: [14, 3], bottom: [14, 3], hardness: 1.8, tool: :pickaxe, dropId: 8, passable: false, gravity: false, waterloggable: false, lightLevel: 12, renderPass: :opaque },
+    { id: 9, key: "wild_rose", name: "Wild Rose", tile: [12, 0], hardness: 0.0, dropId: 9, passable: true, gravity: false, waterloggable: false, lightLevel: 0, renderPass: :cross },
+    { id: 10, key: "timber_planks", name: "Timber Planks", tile: [4, 0], hardness: 1.0, tool: :axe, dropId: 10, passable: false, gravity: false, waterloggable: false, lightLevel: 0, renderPass: :opaque },
+    { id: 11, key: "crafting_table", name: "Crafting Table", tile: [11, 3], top: [11, 2], hardness: 1.0, tool: :axe, dropId: 11, passable: false, gravity: false, waterloggable: false, lightLevel: 0, renderPass: :opaque },
+    { id: 13, key: "rose_torch", name: "Rose Torch", tile: [0, 5], hardness: 0.0, dropId: 13, passable: true, gravity: false, waterloggable: false, lightLevel: 14, renderPass: :cross },
+    { id: 14, key: "storage_chest", name: "Storage Chest", tile: [11, 1], top: [9, 1], bottom: [9, 1], hardness: 1.0, tool: :axe, dropId: 14, passable: false, gravity: false, waterloggable: false, lightLevel: 0, renderPass: :opaque },
+    { id: 21, key: "wooden_ladder", name: "Wooden Ladder", tile: [9, 14], hardness: 1.0, tool: :axe, dropId: 21, passable: true, gravity: false, waterloggable: false, lightLevel: 0, renderPass: :cutout },
+    { id: 22, key: "timber_fence", name: "Timber Fence", tile: [4, 0], hardness: 1.0, tool: :axe, dropId: 22, passable: false, gravity: false, waterloggable: false, lightLevel: 0, renderPass: :cutout },
+    { id: 23, key: "valley_sapling", name: "Valley Sapling", tile: [15, 0], hardness: 0.0, dropId: 23, passable: true, gravity: false, waterloggable: false, lightLevel: 0, renderPass: :cross },
+    { id: 25, key: "smooth_stone", name: "Smooth Stone", tile: [6, 0], hardness: 1.5, tool: :pickaxe, dropId: 25, passable: false, gravity: false, waterloggable: false, lightLevel: 0, renderPass: :opaque },
+    { id: 26, key: "clear_glass", name: "Clear Glass", tile: [1, 3], hardness: 0.35, dropId: 26, passable: false, gravity: false, waterloggable: false, lightLevel: 0, renderPass: :translucent },
+    { id: 29, key: "highland_bed", name: "Highland Bed", tile: [7, 9], top: [7, 8], hardness: 0.6, dropId: 29, passable: true, gravity: false, waterloggable: false, lightLevel: 0, renderPass: :cutout },
+    { id: 30, key: "heather_wool", name: "Heather Wool", tile: [0, 4], hardness: 0.6, dropId: 30, passable: false, gravity: false, waterloggable: false, lightLevel: 0, renderPass: :opaque },
+    { id: 31, key: "highland_bed_head", name: "Highland Bed Head", tile: [6, 9], top: [6, 8], hardness: 0.6, dropId: 29, passable: true, gravity: false, waterloggable: false, lightLevel: 0, renderPass: :cutout },
+    { id: 32, key: "highland_snow", name: "Highland Snow", tile: [2, 4], hardness: 0.25, tool: :shovel, dropId: 32, passable: false, gravity: false, waterloggable: false, lightLevel: 0, renderPass: :opaque },
+    { id: 33, key: "timber_door", name: "Timber Door", tile: [2, 5], hardness: 1.0, tool: :axe, dropId: 33, passable: false, gravity: false, waterloggable: false, lightLevel: 0, renderPass: :cutout },
+    { id: 34, key: "highland_lever", name: "Highland Lever", tile: [4, 0], hardness: 0.0, dropId: 34, passable: true, gravity: false, waterloggable: false, lightLevel: 0, renderPass: :cutout },
+    { id: 36, key: "timber_door_open", name: "Timber Door (Open)", tile: [2, 5], hardness: 1.0, tool: :axe, dropId: 33, passable: true, gravity: false, waterloggable: false, lightLevel: 0, renderPass: :cutout },
+    { id: 37, key: "highland_lever_on", name: "Highland Lever (On)", tile: [4, 0], hardness: 0.0, dropId: 34, passable: true, gravity: false, waterloggable: false, lightLevel: 0, renderPass: :cutout },
+    { id: 38, key: "rose_enchanting_table", name: "Rose Enchanting Table", tile: [6, 11], top: [6, 10], hardness: 2.5, tool: :pickaxe, dropId: 38, passable: false, gravity: false, waterloggable: false, lightLevel: 0, renderPass: :cutout },
+    { id: 39, key: "highland_magma", name: "Highland Magma", tile: [13, 14], hardness: 1.5, tool: :pickaxe, dropId: 39, passable: false, gravity: false, waterloggable: false, lightLevel: 0, renderPass: :opaque },
+    { id: 40, key: "oak_bookshelf", name: "Oak Bookshelf", tile: [3, 2], top: [4, 0], bottom: [4, 0], hardness: 1.0, tool: :axe, dropId: 40, passable: false, gravity: false, waterloggable: false, lightLevel: 0, renderPass: :opaque },
+    { id: 42, key: "bog_quicksand", name: "Bog Quicksand", tile: [2, 1], hardness: 0.55, tool: :shovel, dropId: 42, passable: true, gravity: false, waterloggable: false, lightLevel: 0, renderPass: :opaque },
+    { id: 44, key: "iron_grate", name: "Iron Grate", tile: [5, 5], hardness: 2.5, tool: :pickaxe, dropId: 44, passable: false, gravity: false, waterloggable: false, lightLevel: 0, renderPass: :cutout },
+    { id: 45, key: "timber_post", name: "Timber Post", tile: [4, 0], hardness: 1.0, tool: :axe, dropId: 45, passable: false, gravity: false, waterloggable: false, lightLevel: 0, renderPass: :cutout },
+    { id: 48, key: "corundum_cluster", name: "Corundum Cluster", tile: [8, 0], hardness: 0.0, dropId: 48, passable: true, gravity: false, waterloggable: false, lightLevel: 7, renderPass: :cross },
+    { id: 49, key: "crystal_lamp", name: "Crystal Lamp", tile: [9, 6], hardness: 0.8, dropId: 49, passable: false, gravity: false, waterloggable: false, lightLevel: 15, renderPass: :cutout },
+    { id: 51, key: "sky_cloud", name: "Sky Cloud", tile: [0, 4], hardness: 0.25, dropId: 51, passable: false, gravity: false, waterloggable: false, lightLevel: 0, renderPass: :opaque },
+    { id: 52, key: "timber_vertical_slab", name: "Timber Vertical Slab", tile: [4, 0], hardness: 1.0, tool: :axe, dropId: 52, passable: false, gravity: false, waterloggable: true, lightLevel: 0, renderPass: :cutout },
+    { id: 53, key: "timber_stairs", name: "Timber Stairs", tile: [4, 0], hardness: 1.0, tool: :axe, dropId: 53, passable: false, gravity: false, waterloggable: true, lightLevel: 0, renderPass: :cutout },
+    { id: 54, key: "tiny_potato", name: "Tiny Potato", tile: [1, 4], hardness: 0.0, dropId: 54, passable: false, gravity: false, waterloggable: false, lightLevel: 0, renderPass: :cutout },
+    { id: 55, key: "iron_rod_breaker", name: "Iron Rod Breaker", tile: [5, 0], hardness: 1.0, dropId: 55, passable: false, gravity: false, waterloggable: false, lightLevel: 0, renderPass: :cutout },
+    { id: 57, key: "gravisand", name: "Gravisand", tile: [2, 1], hardness: 0.55, tool: :shovel, dropId: 57, passable: false, gravity: true, waterloggable: false, lightLevel: 0, renderPass: :opaque },
+    { id: 58, key: "stone_brick_lamp", name: "Stone Brick Lamp", tile: [6, 3], hardness: 0.8, dropId: 58, passable: false, gravity: false, waterloggable: false, lightLevel: 15, renderPass: :cutout },
+    { id: 59, key: "hollow_timber_log", name: "Hollow Timber Log", tile: [4, 1], top: [5, 1], bottom: [5, 1], hardness: 1.0, tool: :axe, dropId: 59, passable: true, gravity: false, waterloggable: false, lightLevel: 0, renderPass: :cutout },
+    { id: 60, key: "highland_jukebox", name: "Highland Jukebox", tile: [10, 4], top: [11, 4], hardness: 1.0, tool: :axe, dropId: 60, passable: false, gravity: false, waterloggable: false, lightLevel: 0, renderPass: :opaque },
+    { id: 61, key: "timber_stool", name: "Timber Stool", tile: [8, 4], hardness: 1.0, tool: :axe, dropId: 61, passable: false, gravity: false, waterloggable: false, lightLevel: 0, renderPass: :cutout },
+    { id: 62, key: "paper_lantern", name: "Paper Lantern", tile: [11, 6], hardness: 0.6, dropId: 62, passable: false, gravity: false, waterloggable: false, lightLevel: 12, renderPass: :cutout },
+    { id: 63, key: "golden_thatch", name: "Golden Thatch", tile: [12, 7], hardness: 0.4, dropId: 63, passable: false, gravity: false, waterloggable: false, lightLevel: 0, renderPass: :cutout },
+    { id: 64, key: "feeding_trough", name: "Feeding Trough", tile: [4, 0], hardness: 1.0, tool: :axe, dropId: 64, passable: false, gravity: false, waterloggable: false, lightLevel: 0, renderPass: :opaque },
+    { id: 65, key: "timber_slab", name: "Timber Slab", tile: [4, 0], hardness: 1.0, tool: :axe, dropId: 65, passable: false, gravity: false, waterloggable: true, lightLevel: 0, renderPass: :cutout },
+    { id: 66, key: "slate_wall", name: "Slate Wall", tile: [1, 0], hardness: 1.5, tool: :pickaxe, dropId: 66, passable: false, gravity: false, waterloggable: true, lightLevel: 0, renderPass: :cutout },
+    { id: 67, key: "timber_fence_variant", name: "Timber Fence", tile: [4, 0], hardness: 1.0, tool: :axe, dropId: 67, passable: false, gravity: false, waterloggable: true, lightLevel: 0, renderPass: :cutout },
+    { id: 68, key: "timber_fence_gate", name: "Timber Fence Gate", tile: [4, 0], hardness: 1.0, tool: :axe, dropId: 68, passable: false, gravity: false, waterloggable: true, lightLevel: 0, renderPass: :cutout },
+    { id: 69, key: "clear_glass_pane", name: "Clear Glass Pane", tile: [1, 3], hardness: 0.35, dropId: 69, passable: false, gravity: false, waterloggable: false, lightLevel: 0, renderPass: :translucent },
+    { id: 70, key: "timber_ladder", name: "Timber Ladder", tile: [9, 14], hardness: 1.0, tool: :axe, dropId: 70, passable: true, gravity: false, waterloggable: false, lightLevel: 0, renderPass: :cutout },
+    { id: 71, key: "timber_fence_gate_open", name: "Timber Fence Gate (Open)", tile: [4, 0], hardness: 1.0, tool: :axe, dropId: 68, passable: true, gravity: false, waterloggable: false, lightLevel: 0, renderPass: :cutout },
+    { id: 72, key: "highland_campfire", name: "Highland Campfire", tile: [15, 1], hardness: 0.8, dropId: 72, passable: false, gravity: false, waterloggable: false, lightLevel: 15, renderPass: :cutout },
+    { id: 73, key: "timber_signpost", name: "Timber Signpost", tile: [4, 0], hardness: 1.0, tool: :axe, dropId: 73, passable: true, gravity: false, waterloggable: false, lightLevel: 0, renderPass: :cutout },
+    { id: 82, key: "highland_lantern", name: "Highland Lantern", tile: [14, 10], hardness: 0.6, dropId: 82, passable: false, gravity: false, waterloggable: true, lightLevel: 15, renderPass: :cutout },
+    { id: 83, key: "deep_cobalt_ore", name: "Deep Cobalt Ore", tile: [0, 10], hardness: 2.0, tool: :pickaxe, dropId: 83, passable: false, gravity: false, waterloggable: false, lightLevel: 0, renderPass: :opaque },
+    { id: 84, key: "deep_amethyst_ore", name: "Deep Amethyst Ore", tile: [13, 7], hardness: 2.0, tool: :pickaxe, dropId: 86, passable: false, gravity: false, waterloggable: false, lightLevel: 0, renderPass: :opaque },
+    { id: 88, key: "tinker_station", name: "Tinker Station", tile: [14, 3], top: [14, 2], hardness: 1.8, tool: :pickaxe, dropId: 88, passable: false, gravity: false, waterloggable: false, lightLevel: 0, renderPass: :opaque },
+    { id: 94, key: "lush_cave_moss", name: "Lush Cave Moss", tile: [4, 2], hardness: 0.4, tool: :shovel, dropId: 94, passable: false, gravity: false, waterloggable: false, lightLevel: 0, renderPass: :opaque },
+    { id: 95, key: "glowing_cave_lichen", name: "Glowing Cave Lichen", tile: [8, 2], hardness: 0.0, dropId: 95, passable: true, gravity: false, waterloggable: false, lightLevel: 7, renderPass: :cross },
+    { id: 96, key: "sulfur_stone", name: "Sulfur Stone", tile: [0, 3], hardness: 1.5, tool: :pickaxe, dropId: 96, passable: false, gravity: false, waterloggable: false, lightLevel: 0, renderPass: :opaque },
+    { id: 97, key: "cherry_blossom_leaves", name: "Cherry Blossom Leaves", tile: [5, 3], hardness: 0.25, tool: :shears, dropId: 97, passable: false, gravity: false, waterloggable: false, lightLevel: 0, renderPass: :opaque },
+    { id: 98, key: "highland_gravel", name: "Highland Gravel", tile: [3, 1], hardness: 0.55, tool: :shovel, dropId: 98, passable: false, gravity: true, waterloggable: false, lightLevel: 0, renderPass: :opaque },
+    { id: 99, key: "loch_sugar_reeds", name: "Loch Sugar Reeds", tile: [9, 4], hardness: 0.0, dropId: 99, passable: true, gravity: false, waterloggable: false, lightLevel: 0, renderPass: :cross },
+    { id: 100, key: "heather_fern", name: "Heather Fern", tile: [10, 13], hardness: 0.0, dropId: 100, passable: true, gravity: false, waterloggable: false, lightLevel: 0, renderPass: :cross },
+    { id: 101, key: "highland_berry_bush", name: "Highland Berry Bush", tile: [15, 4], hardness: 0.0, dropId: 101, passable: true, gravity: false, waterloggable: false, lightLevel: 0, renderPass: :cross },
+    { id: 151, key: "trapdoor", name: "Trapdoor", tile: [1, 0], hardness: 1.0, tool: :axe, dropId: 0, passable: false, gravity: false, waterloggable: false, lightLevel: 0, renderPass: :opaque },
+    { id: 156, key: "ice", name: "Sea Ice", tile: [9, 13], hardness: 0.5, tool: :pickaxe, dropId: 156, passable: false, gravity: false, waterloggable: false, lightLevel: 0, renderPass: :translucent },
+    { id: 157, key: "packed_ice", name: "Packed Ice", tile: [2, 11], hardness: 0.6, tool: :pickaxe, dropId: 157, passable: false, gravity: false, waterloggable: false, lightLevel: 0, renderPass: :opaque },
+    { id: 158, key: "barley_sprout", name: "Barley Sprout", tile: [9, 5], hardness: 0.0, dropId: 100, passable: true, gravity: false, waterloggable: false, lightLevel: 0, renderPass: :cross },
+    { id: 159, key: "barley_young", name: "Young Barley", tile: [11, 5], hardness: 0.0, dropId: 100, passable: true, gravity: false, waterloggable: false, lightLevel: 0, renderPass: :cross },
+    { id: 160, key: "barley_growing", name: "Growing Barley", tile: [13, 5], hardness: 0.0, dropId: 100, passable: true, gravity: false, waterloggable: false, lightLevel: 0, renderPass: :cross },
+    { id: 161, key: "barley_ripe", name: "Ripe Barley", tile: [15, 5], hardness: 0.0, dropId: 155, dropMin: 1, dropMax: 2, passable: true, gravity: false, waterloggable: false, lightLevel: 0, renderPass: :cross },
+    { id: 162, key: "coral_pink", name: "Pink Coral", tile: [14, 8], hardness: 1.0, dropId: 162, passable: false, gravity: false, waterloggable: false, lightLevel: 0, renderPass: :opaque },
+    { id: 163, key: "coral_blue", name: "Blue Coral", tile: [1, 11], hardness: 1.0, dropId: 163, passable: false, gravity: false, waterloggable: false, lightLevel: 0, renderPass: :opaque },
+    { id: 164, key: "coral_yellow", name: "Yellow Coral", tile: [2, 10], hardness: 1.0, dropId: 164, passable: false, gravity: false, waterloggable: false, lightLevel: 0, renderPass: :opaque },
+    { id: 165, key: "coral_fan", name: "Coral Fan", tile: [4, 14], hardness: 0.0, dropId: 165, passable: true, gravity: false, waterloggable: false, lightLevel: 0, renderPass: :cross },
+    { id: 166, key: "sea_grass", name: "Sea Grass", tile: [10, 12], hardness: 0.0, dropId: 0, dropMin: 0, dropMax: 0, passable: true, gravity: false, waterloggable: false, lightLevel: 0, renderPass: :cross },
+    { id: 167, key: "kelp", name: "Kelp", tile: [11, 12], hardness: 0.0, dropId: 167, passable: true, gravity: false, waterloggable: false, lightLevel: 0, renderPass: :cross },
+    { id: 168, key: "clay", name: "Sea Clay", tile: [1, 14], hardness: 0.55, tool: :shovel, dropId: 168, passable: false, gravity: false, waterloggable: false, lightLevel: 0, renderPass: :opaque },
+    { id: 169, key: "coal_ore", name: "Coal Ore", tile: [2, 2], hardness: 2.0, tool: :pickaxe, dropId: 27, dropMin: 1, dropMax: 2, passable: false, gravity: false, waterloggable: false, lightLevel: 0, renderPass: :opaque },
+    { id: 170, key: "bedrock", name: "Highland Bedrock", tile: [1, 1], hardness: -1.0, dropId: 0, dropMin: 0, dropMax: 0, passable: false, gravity: false, waterloggable: false, lightLevel: 0, renderPass: :opaque },
+    { id: 171, key: "cobblestone", name: "Cobblestone", tile: [0, 1], hardness: 1.5, tool: :pickaxe, dropId: 171, passable: false, gravity: false, waterloggable: false, lightLevel: 0, renderPass: :opaque },
+    { id: 172, key: "mossy_cobblestone", name: "Mossy Cobblestone", tile: [4, 6], hardness: 1.5, tool: :pickaxe, dropId: 172, passable: false, gravity: false, waterloggable: false, lightLevel: 0, renderPass: :opaque },
+    { id: 173, key: "waterlogged_timber_slab", name: "Waterlogged Timber Slab", tile: [4, 0], hardness: 1.0, tool: :axe, dropId: 65, passable: false, gravity: false, waterloggable: false, lightLevel: 0, renderPass: :cutout },
+    { id: 174, key: "waterlogged_timber_fence", name: "Waterlogged Timber Fence", tile: [4, 0], hardness: 1.0, tool: :axe, dropId: 67, passable: false, gravity: false, waterloggable: false, lightLevel: 0, renderPass: :cutout },
+    { id: 175, key: "waterlogged_highland_lantern", name: "Waterlogged Highland Lantern", tile: [14, 10], hardness: 0.6, dropId: 82, passable: false, gravity: false, waterloggable: false, lightLevel: 15, renderPass: :cutout },
+    { id: 176, key: "waterlogged_timber_stairs", name: "Waterlogged Timber Stairs", tile: [4, 0], hardness: 1.0, tool: :axe, dropId: 53, passable: false, gravity: false, waterloggable: false, lightLevel: 0, renderPass: :cutout },
+    { id: 177, key: "waterlogged_timber_vertical_slab", name: "Waterlogged Vertical Slab", tile: [4, 0], hardness: 1.0, tool: :axe, dropId: 52, passable: false, gravity: false, waterloggable: false, lightLevel: 0, renderPass: :cutout },
+    { id: 178, key: "waterlogged_fence_gate", name: "Waterlogged Fence Gate", tile: [4, 0], hardness: 1.0, tool: :axe, dropId: 68, passable: false, gravity: false, waterloggable: false, lightLevel: 0, renderPass: :cutout },
+    { id: 179, key: "cobblestone_slab", name: "Cobblestone Slab", tile: [0, 1], hardness: 1.5, tool: :pickaxe, dropId: 179, passable: false, gravity: false, waterloggable: true, lightLevel: 0, renderPass: :cutout },
+    { id: 180, key: "waterlogged_cobblestone_slab", name: "Waterlogged Cobblestone Slab", tile: [0, 1], hardness: 1.5, tool: :pickaxe, dropId: 179, passable: false, gravity: false, waterloggable: false, lightLevel: 0, renderPass: :cutout },
+    { id: 181, key: "waterlogged_slate_wall", name: "Waterlogged Slate Wall", tile: [1, 0], hardness: 1.5, tool: :pickaxe, dropId: 66, passable: false, gravity: false, waterloggable: false, lightLevel: 0, renderPass: :cutout },
+    { id: 194, key: "rose_glass", name: "Rose Glass", tile: [10, 14], hardness: 0.35, dropId: 194, passable: false, gravity: false, waterloggable: false, lightLevel: 0, renderPass: :translucent },
+    { id: 195, key: "highland_bricks", name: "Highland Bricks", tile: [11, 13], hardness: 1.5, tool: :pickaxe, dropId: 195, passable: false, gravity: false, waterloggable: false, lightLevel: 0, renderPass: :opaque },
+    { id: 208, key: "cake_block", name: "Cake", tile: [12, 13], top: [12, 11], hardness: 0.5, dropId: 0, passable: false, gravity: false, waterloggable: false, lightLevel: 0, renderPass: :cutout },
+    { id: 209, key: "cake_block_6", name: "Cake", tile: [12, 13], top: [12, 11], hardness: 0.5, dropId: 0, passable: false, gravity: false, waterloggable: false, lightLevel: 0, renderPass: :cutout },
+    { id: 210, key: "cake_block_5", name: "Cake", tile: [12, 13], top: [12, 11], hardness: 0.5, dropId: 0, passable: false, gravity: false, waterloggable: false, lightLevel: 0, renderPass: :cutout },
+    { id: 211, key: "cake_block_4", name: "Cake", tile: [12, 13], top: [12, 11], hardness: 0.5, dropId: 0, passable: false, gravity: false, waterloggable: false, lightLevel: 0, renderPass: :cutout },
+    { id: 212, key: "cake_block_3", name: "Cake", tile: [12, 13], top: [12, 11], hardness: 0.5, dropId: 0, passable: false, gravity: false, waterloggable: false, lightLevel: 0, renderPass: :cutout },
+    { id: 213, key: "cake_block_2", name: "Cake", tile: [12, 13], top: [12, 11], hardness: 0.5, dropId: 0, passable: false, gravity: false, waterloggable: false, lightLevel: 0, renderPass: :cutout },
+    { id: 214, key: "cake_block_1", name: "Cake", tile: [12, 13], top: [12, 11], hardness: 0.5, dropId: 0, passable: false, gravity: false, waterloggable: false, lightLevel: 0, renderPass: :cutout },
+    { id: 221, key: "timber_wall_sign_n", name: "Timber Wall Sign", tile: [4, 0], hardness: 1.0, dropId: 73, passable: true, gravity: false, waterloggable: false, lightLevel: 0, renderPass: :cutout },
+    { id: 222, key: "timber_wall_sign_s", name: "Timber Wall Sign", tile: [4, 0], hardness: 1.0, dropId: 73, passable: true, gravity: false, waterloggable: false, lightLevel: 0, renderPass: :cutout },
+    { id: 223, key: "timber_wall_sign_w", name: "Timber Wall Sign", tile: [4, 0], hardness: 1.0, dropId: 73, passable: true, gravity: false, waterloggable: false, lightLevel: 0, renderPass: :cutout },
+    { id: 224, key: "timber_wall_sign_e", name: "Timber Wall Sign", tile: [4, 0], hardness: 1.0, dropId: 73, passable: true, gravity: false, waterloggable: false, lightLevel: 0, renderPass: :cutout },
+    { id: 225, key: "mycelium", name: "Mycelium", tile: [13, 4], top: [14, 4], bottom: [2, 0], hardness: 0.6, tool: :shovel, dropId: 2, passable: false, gravity: false, waterloggable: false, lightLevel: 0, renderPass: :opaque },
+    { id: 226, key: "red_mushroom_cap", name: "Red Mushroom Cap", tile: [7, 8], hardness: 0.2, tool: :axe, dropId: 234, dropMin: 0, dropMax: 2, passable: false, gravity: false, waterloggable: false, lightLevel: 0, renderPass: :opaque },
+    { id: 227, key: "brown_mushroom_cap", name: "Brown Mushroom Cap", tile: [8, 8], hardness: 0.2, tool: :axe, dropId: 235, dropMin: 0, dropMax: 2, passable: false, gravity: false, waterloggable: false, lightLevel: 0, renderPass: :opaque },
+    { id: 228, key: "mushroom_stem", name: "Mushroom Stem", tile: [13, 8], top: [14, 8], bottom: [14, 8], hardness: 0.2, tool: :axe, dropId: 228, passable: false, gravity: false, waterloggable: false, lightLevel: 0, renderPass: :opaque },
+    { id: 229, key: "sandstone", name: "Sandstone", tile: [0, 12], top: [0, 11], bottom: [0, 13], hardness: 0.8, tool: :pickaxe, dropId: 229, passable: false, gravity: false, waterloggable: false, lightLevel: 0, renderPass: :opaque },
+    { id: 230, key: "lily_pad", name: "Lily Pad", tile: [12, 4], hardness: 0.0, dropId: 230, passable: true, gravity: false, waterloggable: false, lightLevel: 0, renderPass: :cutout },
+    { id: 231, key: "climbing_vines", name: "Climbing Vines", tile: [15, 8], hardness: 0.0, tool: :shears, dropId: 231, passable: true, gravity: false, waterloggable: false, lightLevel: 0, renderPass: :cutout },
+    { id: 232, key: "peat", name: "Peat", tile: [4, 7], hardness: 0.6, tool: :shovel, dropId: 232, passable: false, gravity: false, waterloggable: false, lightLevel: 0, renderPass: :opaque },
+    { id: 233, key: "scrub_bush", name: "Scrub Bush", tile: [8, 3], hardness: 0.0, dropId: 12, dropMin: 0, dropMax: 2, passable: true, gravity: false, waterloggable: false, lightLevel: 0, renderPass: :cross },
+    { id: 234, key: "red_toadstool", name: "Red Toadstool", tile: [12, 1], hardness: 0.0, dropId: 234, passable: true, gravity: false, waterloggable: false, lightLevel: 0, renderPass: :cross },
+    { id: 235, key: "brown_toadstool", name: "Brown Toadstool", tile: [13, 1], hardness: 0.0, dropId: 235, passable: true, gravity: false, waterloggable: false, lightLevel: 1, renderPass: :cross },
+    { id: 236, key: "marshdust_ore", name: "Marshdust Ore", tile: [15, 11], hardness: 2.0, tool: :pickaxe, dropId: 237, dropMin: 4, dropMax: 5, passable: false, gravity: false, waterloggable: false, lightLevel: 3, renderPass: :opaque },
+    { id: 237, key: "marshdust", name: "Marshdust", tile: [4, 10], hardness: 0.0, dropId: 237, passable: true, gravity: false, waterloggable: false, lightLevel: 0, renderPass: :cutout },
+    { id: 238, key: "marshdust_torch", name: "Marshdust Torch", tile: [3, 6], hardness: 0.0, dropId: 238, passable: true, gravity: false, waterloggable: false, lightLevel: 7, renderPass: :cutout },
+    { id: 239, key: "marshdust_repeater", name: "Marshdust Repeater", tile: [3, 8], hardness: 0.0, dropId: 239, passable: true, gravity: false, waterloggable: false, lightLevel: 0, renderPass: :cutout },
+    { id: 240, key: "slate_button", name: "Button", tile: [6, 0], hardness: 0.5, dropId: 240, passable: true, gravity: false, waterloggable: false, lightLevel: 0, renderPass: :cutout },
+    { id: 241, key: "pressure_plate", name: "Stone Pressure Plate", tile: [6, 0], hardness: 0.5, dropId: 241, passable: true, gravity: false, waterloggable: false, lightLevel: 0, renderPass: :cutout },
+    { id: 242, key: "heavy_slate_door", name: "Heavy Slate Door", tile: [2, 6], hardness: 3.0, tool: :pickaxe, dropId: 242, passable: false, gravity: false, waterloggable: false, lightLevel: 0, renderPass: :cutout },
+    { id: 243, key: "trapdoor_block", name: "Trapdoor", tile: [4, 5], hardness: 1.0, tool: :axe, dropId: 151, passable: false, gravity: false, waterloggable: false, lightLevel: 0, renderPass: :cutout },
+    { id: 244, key: "marsh_lamp", name: "Marsh Lamp", tile: [3, 13], hardness: 0.3, dropId: 244, passable: false, gravity: false, waterloggable: false, lightLevel: 15, renderPass: :cutout },
+    { id: 245, key: "monster_cage", name: "Monster Cage", tile: [1, 4], hardness: 5.0, tool: :pickaxe, dropId: 0, dropMin: 0, dropMax: 0, passable: false, gravity: false, waterloggable: false, lightLevel: 4, renderPass: :cutout },
+    { id: 246, key: "rail", name: "Rail", tile: [0, 8], hardness: 0.7, tool: :pickaxe, dropId: 246, passable: true, gravity: false, waterloggable: false, lightLevel: 0, renderPass: :cutout },
+    { id: 247, key: "cobweb", name: "Cobweb", tile: [11, 0], hardness: 4.0, tool: :shears, dropId: 140, passable: true, gravity: false, waterloggable: false, lightLevel: 0, renderPass: :cross },
+    { id: 248, key: "piston", name: "Piston", tile: [12, 6], top: [11, 6], bottom: [13, 6], hardness: 0.5, tool: :pickaxe, dropId: 248, passable: false, gravity: false, waterloggable: false, lightLevel: 0, renderPass: :cutout },
+    { id: 249, key: "piston_head", name: "Piston Head", tile: [12, 6], top: [11, 6], bottom: [13, 6], hardness: 0.5, tool: :pickaxe, dropId: 0, dropMin: 0, dropMax: 0, passable: false, gravity: false, waterloggable: false, lightLevel: 0, renderPass: :cutout },
+    { id: 250, key: "hopper", name: "Hopper", tile: [11, 8], top: [10, 8], hardness: 3.0, tool: :pickaxe, dropId: 250, passable: false, gravity: false, waterloggable: false, lightLevel: 0, renderPass: :cutout },
+    { id: 251, key: "dispenser", name: "Dispenser", tile: [14, 2], top: [13, 2], bottom: [13, 2], hardness: 3.0, tool: :pickaxe, dropId: 251, passable: false, gravity: false, waterloggable: false, lightLevel: 0, renderPass: :cutout },
+    { id: 252, key: "daylight_sensor", name: "Daylight Sensor", tile: [10, 7], top: [9, 7], hardness: 0.2, tool: :axe, dropId: 252, passable: false, gravity: false, waterloggable: false, lightLevel: 0, renderPass: :cutout },
+    { id: 253, key: "sulfur_blasting_charge", name: "Sulfur Blasting Charge", tile: [10, 0], top: [14, 2], bottom: [6, 0], hardness: 0.0, dropId: 253, passable: false, gravity: false, waterloggable: false, lightLevel: 0, renderPass: :opaque },
+    { id: 254, key: "slate_speleothem", name: "Slate Stalactite", tile: [1, 0], hardness: 1.5, tool: :pickaxe, dropId: 254, passable: true, gravity: false, waterloggable: false, lightLevel: 0, renderPass: :cutout },
+    { id: 255, key: "slate_megalith", name: "Slate Megalith", tile: [6, 3], hardness: 3.5, tool: :pickaxe, dropId: 255, passable: false, gravity: false, waterloggable: false, lightLevel: 0, renderPass: :cutout },
+])

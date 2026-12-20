@@ -1,0 +1,28 @@
+rbinbt "marshintine:valley_village_hut" {
+  "DataVersion": int = 3954;
+  "seed": long = 8492017L;
+  "size": int_array = I;[7, 6, 7];
+  "ignore_air": byte = 0b;
+  "placement_zone": string = "surface_meadow";
+  "biomes": list = ["marshintine:sleepy_valley", "marshintine:highland_meadows"];
+  "loot_table": string = "marshintine:village_hut_chest";
+  "rarity": int = 11;
+  "poi_markers": list = [
+    { "type": string = "marshintine:rose_kiln"; "offset": int_array = I;[3, 1, 3]; },
+    { "type": string = "marshintine:glassmaker_bed"; "offset": int_array = I;[5, 1, 2]; }
+  ];
+  "palette": list = [
+    { "Name": string = "marshintine:cobblestone"; },
+    { "Name": string = "marshintine:timber_log"; },
+    { "Name": string = "marshintine:timber_planks"; },
+    { "Name": string = "marshintine:clear_glass_pane"; },
+    { "Name": string = "marshintine:golden_thatch"; },
+    { "Name": string = "marshintine:rose_kiln"; },
+    { "Name": string = "marshintine:heather_wool"; },
+    { "Name": string = "marshintine:storage_chest"; },
+    { "Name": string = "marshintine:crafting_table"; },
+    { "Name": string = "marshintine:highland_lantern"; }
+  ];
+  "voxel_count": int = 294;
+  "blocks_rle": int_array = I;[49, 1, 1, 2, 2, 3, 1, 0, 2, 3, 1, 2, 1, 3, 5, 0, 2, 3, 4, 0, 1, 7, 2, 3, 2, 0, 1, 6, 2, 0, 2, 3, 5, 0, 2, 3, 1, 8, 3, 0, 1, 9, 1, 3, 1, 2, 5, 3, 2, 2, 2, 3, 1, 0, 2, 3, 1, 2, 1, 3, 5, 0, 2, 3, 5, 0, 1, 3, 1, 4, 5, 0, 1, 4, 1, 3, 5, 0, 2, 3, 5, 0, 1, 3, 1, 2, 5, 3, 2, 2, 5, 3, 1, 2, 1, 3, 5, 0, 2, 3, 5, 0, 2, 3, 2, 0, 1, 10, 2, 0, 2, 3, 5, 0, 2, 3, 5, 0, 1, 3, 1, 2, 5, 3, 1, 2, 49, 5, 8, 0, 5, 5, 2, 0, 1, 5, 3, 0, 1, 5, 2, 0, 1, 5, 3, 0, 1, 5, 2, 0, 1, 5, 3, 0, 1, 5, 2, 0, 5, 5, 8, 0];
+}

@@ -1,0 +1,21 @@
+rbinbt "marshintine:abandoned_mineshaft_hub" {
+  "DataVersion": int = 3954;
+  "seed": long = 6182904L;
+  "size": int_array = I;[7, 5, 7];
+  "ignore_air": byte = 0b;
+  "placement_zone": string = "underground_cavern";
+  "biomes": list = ["marshintine:*"];
+  "loot_table": string = "marshintine:mineshaft_chest";
+  "rarity": int = 12;
+  "palette": list = [
+    { "Name": string = "marshintine:timber_planks"; },
+    { "Name": string = "marshintine:highland_gravel"; },
+    { "Name": string = "marshintine:timber_post"; },
+    { "Name": string = "marshintine:highland_lantern"; },
+    { "Name": string = "marshintine:storage_chest"; },
+    { "Name": string = "marshintine:deep_cobalt_ore"; },
+    { "Name": string = "marshintine:timber_fence"; }
+  ];
+  "voxel_count": int = 245;
+  "blocks_rle": int_array = I;[1, 2, 4, 1, 1, 2, 5, 1, 1, 2, 5, 1, 1, 2, 5, 1, 1, 2, 5, 1, 1, 2, 4, 1, 2, 2, 4, 1, 1, 2, 5, 1, 1, 2, 2, 1, 8, 0, 1, 3, 3, 0, 1, 3, 5, 0, 1, 6, 2, 0, 1, 7, 2, 0, 1, 5, 2, 0, 1, 7, 2, 0, 1, 6, 5, 0, 1, 3, 3, 0, 1, 3, 16, 0, 1, 3, 3, 0, 1, 3, 23, 0, 1, 3, 3, 0, 1, 3, 16, 0, 1, 3, 1, 0, 1, 4, 1, 0, 1, 3, 23, 0, 1, 3, 1, 0, 1, 4, 1, 0, 1, 3, 16, 0, 5, 1, 2, 0, 1, 1, 3, 0, 1, 1, 2, 0, 1, 1, 3, 0, 1, 1, 2, 0, 1, 1, 3, 0, 1, 1, 2, 0, 5, 1, 8, 0];
+}

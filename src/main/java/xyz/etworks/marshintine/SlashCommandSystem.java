@@ -1,0 +1,139 @@
+package xyz.etworks.marshintine;
+
+import java.util.*;
+import static org.lwjgl.opengl.GL11.*;
+
+public final class SlashCommandSystem {
+    public boolean chatOpen = false;
+    public String input = "";
+    /** Chat lines; written from the network threads too (co-op, LAN, IRC mesh), so it is a thread-safe list (visual polish). */
+    private final List<String> history = new java.util.concurrent.CopyOnWriteArrayList<>();
+    private float toastTimer = 0f;
+
+    public interface CommandHost {
+        void setTime(float t);
+        void setWeather(WeatherSystem.Weather w);
+        void teleport(double x, double y, double z);
+        void giveItem(byte id, int count);
+        void healFull(); void buildStructure(String type); void rbiChunkCmd(String action, int val); void setMaxHealth(int val); String resolvePlaceholders(String raw); String runModernFix(); void spawnInfernal(); String reloadTextures();
+        /** /gamemode (v0.1.6): switches the player between survival and creative. */
+        default String setGameMode(String mode) { return "GAME MODES ARE NOT AVAILABLE HERE"; }
+        /** /give for any item id, including those above 255 (v0.1.6). */
+        default void giveItemId(int id, int count) { giveItem((byte) id, count); }
+        /** /reload: re-run every data/*.rbis, data/RBI_loot_tables/*.rbis and scripts/*.rbis file. */
+        default String reloadScripts() { return "RELOAD IS NOT AVAILABLE HERE"; }
+        /** v0.1.8 co-op and friends: chat to the realm, /host, /join, /leave, /friend, /list, /kick, /ban, /tp name. Null = not handled. */
+        default String social(String raw) { return null; }
+    }
+
+    public void open(boolean slash) {
+        chatOpen = true;
+        input = slash ? "/" : "";
+    }
+
+    public synchronized void addMessage(String msg) {
+        if (msg == null) return;
+        history.add(msg.toUpperCase());
+        while (history.size() > 6) history.remove(0);
+        toastTimer = 6.0f;
+    }
+
+        public boolean isOpen() { return chatOpen; }
+    public void openChat(String prefix) { chatOpen = true; input = (prefix != null) ? prefix : ""; }
+    public void tick(float dt) {
+        if (toastTimer > 0f) toastTimer = Math.max(0f, toastTimer - dt);
+    }
+
+    public void typeChar(int cp) {
+        if (chatOpen && input.length() < 48 && cp >= 32 && cp < 127) input += (char) cp;
+    }
+
+    public void backspace() {
+        if (chatOpen && !input.isEmpty()) input = input.substring(0, input.length() - 1);
+    }
+
+    public void submit(String playerName, CommandHost host) {
+        String raw = input.trim();
+        chatOpen = false;
+        input = "";
+        if (raw.isEmpty()) return;
+        String soc = host.social(raw);   // v0.1.8
+        if (soc != null) { if (!soc.isEmpty()) addMessage(soc); return; }
+        if (!raw.startsWith("/")) { addMessage("<" + playerName + "> " + host.resolvePlaceholders(raw)); return; }
+
+        String[] p = raw.substring(1).split("\\s+");
+        String cmd = p[0].toLowerCase();
+        try {
+            switch (cmd) {
+                case "help" -> addMessage("CMDS: /TIME DAY|NIGHT, /WEATHER CLEAR|RAIN|SNOW, /GIVE ID CNT, /TP X Y Z, /HEAL, /PET, /RELOAD");
+                case "reload" -> addMessage(host.reloadScripts());
+                case "gamemode", "gm" -> addMessage(host.setGameMode(p.length >= 2 ? p[1].toLowerCase() : ""));
+                case "pet", "companion" -> {
+                    if (MarshintineCompanionEngine.COMPANIONS.isEmpty()) {
+                        addMessage("NO COMPANIONS YET. SNEAK + RIGHT-CLICK WITH GOLDEN ROAST (47) OR LOCH TROUT (46).");
+                    } else {
+                        for (MarshintineCompanionEngine.Companion c : MarshintineCompanionEngine.COMPANIONS) {
+                            addMessage(c.name.toUpperCase() + " - " + c.kind.title.toUpperCase() + ", BOND LV." + c.bondLevel + ", " + c.mode.name());
+                        }
+                    }
+                }
+                case "time" -> {
+                    if (p.length >= 2 && ("night".equalsIgnoreCase(p[1]) || "midnight".equalsIgnoreCase(p[1]))) { host.setTime(0.5f); addMessage("TIME SET TO NIGHT"); }
+                    else { host.setTime(0.0f); addMessage("TIME SET TO DAY"); }
+                }
+                case "weather" -> {
+                    if (p.length >= 2 && "rain".equalsIgnoreCase(p[1])) { host.setWeather(WeatherSystem.Weather.RAIN); addMessage("WEATHER: HIGHLAND RAIN"); }
+                    else if (p.length >= 2 && "snow".equalsIgnoreCase(p[1])) { host.setWeather(WeatherSystem.Weather.SNOW); addMessage("WEATHER: ALPINE SNOW"); }
+                    else { host.setWeather(WeatherSystem.Weather.CLEAR); addMessage("WEATHER: CLEAR SKIES"); }
+                }
+                case "give" -> {
+                    int gid = Integer.parseInt(p[1]);
+                    if (gid <= 0 || gid > MarshintineItemRegistry.lastId()) { addMessage("NO ITEM WITH ID " + gid); return; }
+                    int cnt = p.length >= 3 ? Integer.parseInt(p[2]) : 16;
+                    host.giveItemId(gid, cnt);
+                    addMessage("GAVE " + cnt + "X " + BetaMenuSystem.blockFullName(gid));
+                }
+                case "tp" -> {
+                    double x = Double.parseDouble(p[1]), y = Double.parseDouble(p[2]), z = Double.parseDouble(p[3]);
+                    host.teleport(x, y, z);
+                    addMessage(String.format("TELEPORTED TO %.1f, %.1f, %.1f", x, y, z));
+                }
+                case "heal" -> { host.healFull(); addMessage("HEALTH RESTORED TO FULL"); } case "rbifix" -> addMessage(host.runModernFix()); case "infernal" -> { host.spawnInfernal(); addMessage("SUMMONED INFERNAL CHAMPION NEARBY!"); } case "reloadtex" -> addMessage(host.reloadTextures()); case "placeholders" -> addMessage(host.resolvePlaceholders("%player:name% | %world:biome% | %player:pos% | FPS:%server:fps% | MINED:%stats:mined%")); case "build" -> { String t = p.length >= 2 ? p[1].toLowerCase() : "cottage"; host.buildStructure(t); addMessage("BUILT " + t.toUpperCase() + " NEARBY"); }
+                case "rbichunk" -> {
+                    String sub = p.length >= 2 ? p[1].toLowerCase() : "start";
+                    int val = p.length >= 3 ? Integer.parseInt(p[2]) : 8;
+                    host.rbiChunkCmd(sub, val);
+                    addMessage("RBICHUNK " + sub.toUpperCase() + (p.length >= 3 ? " (" + val + " CHUNKS)" : ""));
+                }
+                case "attribute" -> {
+                    int val = p.length >= 2 ? Integer.parseInt(p[1]) : 40;
+                    host.setMaxHealth(Math.max(2, Math.min(1024, val)));
+                    addMessage("MAX HEALTH ATTRIBUTE SET TO " + val);
+                }
+                default -> addMessage("UNKNOWN COMMAND. TYPE /HELP");
+            }
+        } catch (Exception e) { addMessage("INVALID SYNTAX. TYPE /HELP"); }
+    }
+
+    public void render(BetaMenuSystem ui, int w, int h) {
+        if (!chatOpen && toastTimer <= 0f) return;
+        glDisable(GL_TEXTURE_2D);
+        glEnable(GL_BLEND); glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+        int baseY = h - 108;
+        List<String> history = List.copyOf(this.history);   // a stable snapshot while a network thread may be adding lines
+        for (int i = history.size() - 1; i >= 0; i--) {
+            int rowY = baseY - (history.size() - 1 - i) * 20;
+            glColor4f(0.06f, 0.05f, 0.09f, chatOpen ? 0.78f : Math.min(0.65f, toastTimer * 0.3f));
+            glBegin(GL_QUADS); glVertex2f(12, rowY); glVertex2f(540, rowY); glVertex2f(540, rowY + 18); glVertex2f(12, rowY + 18); glEnd();
+            ui.drawText(18, rowY + 4, history.get(i), 1.35f, 0.99f, 0.97f, 0.98f);
+        }
+        if (chatOpen) {
+            int iy = h - 82;
+            glColor4f(0.08f, 0.06f, 0.12f, 0.92f);
+            glBegin(GL_QUADS); glVertex2f(12, iy); glVertex2f(540, iy); glVertex2f(540, iy + 24); glVertex2f(12, iy + 24); glEnd();
+            glColor3f(0.96f, 0.45f, 0.71f); glLineWidth(1.5f);
+            glBegin(GL_LINE_LOOP); glVertex2f(12, iy); glVertex2f(540, iy); glVertex2f(540, iy + 24); glVertex2f(12, iy + 24); glEnd();
+            ui.drawText(18, iy + 6, input + "_", 1.5f, 0.96f, 0.45f, 0.71f);
+        }
+    }
+}

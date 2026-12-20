@@ -1,0 +1,30 @@
+MARSHINTINE - PROPRIETARY SOFTWARE LICENCE
+
+Copyright (c) 2026 RBIndustries (xyz.etworks). All rights reserved.
+
+Marshintine, MarshLauncher, the RBIScript engine (libs/rbis.jar), their source code, data files, scripts,
+structures, textures, sounds, music and documentation (together, "the Software") are the property of RBIndustries
+and are protected by copyright law and international treaties.
+
+The Software is NOT open source. This repository is published so that the game can be built, tested and released;
+publication does not grant any licence beyond the following:
+
+1. You may download the official builds published on this repository's Releases page and install and run them on
+   computers you own or control, for your personal, non-commercial use, under the End User Licence Agreement
+   (EULA.md), which you accept by installing or running the Software.
+2. You may read the source code, and build and run it for your own personal evaluation and for preparing
+   contributions to RBIndustries.
+3. You may write and share mods (.rbicrate files, RBIScript data and scripts) that work with the Software, as
+   described in MODDING_RBIS.md, provided they contain none of the Software's own code, textures, sounds or music.
+
+Without prior written permission from RBIndustries you may NOT: sell, rent, lease, sublicense or otherwise
+distribute the Software or any part of it, in original or modified form; publish modified builds; use the
+Software's code, art, audio or names in another product; or remove or alter any copyright or licence notice.
+
+Third-party components keep their own licences: LWJGL (BSD 3-Clause), FlatLaf (Apache 2.0), and the OpenJDK
+runtime bundled in installers (GPL v2 with the Classpath Exception). See THIRD_PARTY_NOTICES.md.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
+THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NON-INFRINGEMENT. IN NO EVENT SHALL
+RBINDUSTRIES BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY ARISING FROM, OUT OF OR IN CONNECTION WITH THE
+SOFTWARE OR ITS USE.

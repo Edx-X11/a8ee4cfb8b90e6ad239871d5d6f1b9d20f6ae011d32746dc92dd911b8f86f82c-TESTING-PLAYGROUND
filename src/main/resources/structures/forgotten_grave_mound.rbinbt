@@ -1,0 +1,21 @@
+rbinbt "marshintine:forgotten_grave_mound" {
+  "DataVersion": int = 3954;
+  "seed": long = 2049183L;
+  "size": int_array = I;[5, 3, 5];
+  "ignore_air": byte = 1b;
+  "placement_zone": string = "surface_meadow";
+  "biomes": list = ["marshintine:highland_meadows", "marshintine:sleepy_valley", "marshintine:misty_lochs"];
+  "loot_table": string = "marshintine:forgotten_grave_chest";
+  "rarity": int = 16;
+  "palette": list = [
+    { "Name": string = "marshintine:valley_soil"; },
+    { "Name": string = "marshintine:highland_grass"; },
+    { "Name": string = "marshintine:storage_chest"; },
+    { "Name": string = "marshintine:highland_slate"; },
+    { "Name": string = "marshintine:slate_wall"; },
+    { "Name": string = "marshintine:heather_fern"; },
+    { "Name": string = "marshintine:wild_rose"; }
+  ];
+  "voxel_count": int = 75;
+  "blocks_rle": int_array = I;[12, 1, 1, 3, 12, 1, 2, 0, 1, 4, 3, 0, 3, 2, 2, 0, 3, 2, 2, 0, 3, 2, 8, 0, 1, 5, 8, 0, 1, 6, 1, 2, 5, 0, 1, 7, 6, 0];
+}

@@ -1,0 +1,424 @@
+package xyz.etworks.marshintine;
+
+import xyz.etworks.marshintine.MarshintineGameApp.ItemDrop;
+import xyz.etworks.marshintine.MarshintineGameApp.MobEntity;
+
+import static org.lwjgl.glfw.GLFW.*;
+import static org.lwjgl.opengl.GL11.*;
+import static xyz.etworks.marshintine.MarshintineGameApp.*;
+
+/**
+ * Input handling extraction: installs the GLFW keyboard, character, scroll, cursor and mouse-button
+ * callbacks. Menu/chat routing stays here while world state lives on {@link MarshintineGameApp},
+ * world persistence on {@link MarshintineWorldLifecycle}.
+ */
+public final class MarshintineInputHandler {
+
+    private MarshintineInputHandler() {}
+
+    public static void install(long window, MarshintineGameApp app) {
+            glfwSetKeyCallback(window, (win, key, scancode, action, mods) -> {
+                // OPTIONS_KEY_REBIND: while a Controls button waits for a key, the next press is the new binding
+                if (MarshintineSettingsScreen.captureKey(key, action)) return;
+                // v0.1.8: F6 opens the SOCIAL screen (chat mesh, friends, co-op); while open it takes every key
+                if (action != GLFW_RELEASE && app.social.open) { app.social.key(key); return; }
+                if (action == GLFW_PRESS && key == GLFW_KEY_F6 && app.menu.screen == BetaMenuSystem.Screen.IN_GAME && !app.chat.chatOpen) { app.social.toggle(); return; }
+                // v0.1.5: an open book takes every key (typing, Backspace, Enter, page turns; ESC closes and saves)
+                if (app.menu.screen == BetaMenuSystem.Screen.BOOK_UI) { app.menu.book.key(key, action); if (app.menu.book.closeRequested) app.closeBook(); return; }
+                if (app.menu.screen == BetaMenuSystem.Screen.SIGN_UI) { app.signs.key(key, action); if (app.signs.closeRequested) app.closeSignEditor(); return; }
+                if (app.menu.screen == BetaMenuSystem.Screen.CATALOG) { app.menu.catalog.key(key, action, key == GameOptions.Key.INVENTORY.code); if (app.menu.catalog.closeRequested) app.closeCatalog(); return; }   // v0.1.6
+                // CHAT_KEY_ROUTER: Enter sends/runs command, Backspace deletes, ESC closes app.chat cleanly
+                if (app.chat.isOpen()) {
+                    if (action == GLFW_PRESS || action == GLFW_REPEAT) {
+                        if (key == GLFW_KEY_ESCAPE && action == GLFW_PRESS) {
+                            app.chat.chatOpen = false;
+                            return;
+                        }
+                        if (key == GLFW_KEY_BACKSPACE) {
+                            app.chat.backspace();
+                            return;
+                        }
+                        if ((key == GLFW_KEY_ENTER || key == GLFW_KEY_KP_ENTER) && action == GLFW_PRESS) {
+                            app.chat.submit(app.playerName, app.commandHost());
+                            return;
+                        }
+                    }
+                    return;
+                }
+                if (action == GLFW_PRESS || action == GLFW_REPEAT) {
+                    if (key == GLFW_KEY_F5 && action == GLFW_PRESS) app.thirdPerson = !app.thirdPerson;
+                    else if (key == GLFW_KEY_J && action == GLFW_PRESS && app.menu.screen == BetaMenuSystem.Screen.IN_GAME && !app.chat.isOpen()) { RecipeUnlockJournal.journalOpen = !RecipeUnlockJournal.journalOpen; } else if (key == GLFW_KEY_L && action == GLFW_PRESS && app.menu.screen == BetaMenuSystem.Screen.IN_GAME) { BetterStatsTracker.statsOpen = !BetterStatsTracker.statsOpen; app.cursorLocked = !BetterStatsTracker.statsOpen; glfwSetInputMode(win, GLFW_CURSOR, app.cursorLocked ? GLFW_CURSOR_DISABLED : GLFW_CURSOR_NORMAL); } else if (key == GLFW_KEY_F6 && action == GLFW_PRESS) app.weather.cycleWeather(); else if (key == GLFW_KEY_F7 && action == GLFW_PRESS) { app.colorGradeMode = (app.colorGradeMode + 1) % 4; String[] mNames = {"VIBRANT HIGHLANDS", "GOLDEN HOUR", "ROSE NOCTURNE", "CLASSIC BETA"}; app.chat.addMessage("SHADER PRESET: " + mNames[app.colorGradeMode]); } else if (key == GLFW_KEY_F1 && action == GLFW_PRESS) app.hideHud = !app.hideHud; else if (key == GLFW_KEY_F2 && action == GLFW_PRESS) { HighlandWeatherEngine.cycleWeather(); app.chat.addMessage("WEATHER: " + HighlandWeatherEngine.getWeatherName()); int[] sw = new int[1], sh = new int[1]; glfwGetFramebufferSize(win, sw, sh); String saved = ScreenshotCapture.saveFramebuffer(sw[0], sh[0]); if (saved != null) app.chat.addMessage("SAVED SCREENSHOT: " + saved); } else if (key == GameOptions.Key.DEBUG.code && action == GLFW_PRESS) app.menu.showF3 = !app.menu.showF3; else if (key == GLFW_KEY_G && action == GLFW_PRESS && glfwGetKey(win, GameOptions.Key.DEBUG.code) == GLFW_PRESS) app.showChunkBorders = !app.showChunkBorders;
+                    else if (key == GLFW_KEY_BACKSPACE) app.menu.handleBackspace();
+                    else if ((key == GLFW_KEY_T || key == GLFW_KEY_SLASH) && action == GLFW_PRESS && app.menu.screen == BetaMenuSystem.Screen.IN_GAME && !app.chat.isOpen()) { app.chat.openChat(key == GLFW_KEY_SLASH ? "/" : ""); }
+                }
+                if (key == GameOptions.Key.DROP.code && action == GLFW_PRESS && app.menu.screen == BetaMenuSystem.Screen.IN_GAME && !app.chat.isOpen()) {
+                    int dId = app.menu.invIds[app.selectedSlot];
+                    int dCnt = app.menu.invCounts[app.selectedSlot];
+                    if (dId != 0 && dCnt > 0) {
+                        boolean dropAll = (glfwGetKey(win, GLFW_KEY_LEFT_CONTROL) == GLFW_PRESS || glfwGetKey(win, GLFW_KEY_RIGHT_CONTROL) == GLFW_PRESS);
+                        int toDrop = dropAll ? dCnt : 1;
+                        double radY = Math.toRadians(app.yaw);
+                        double ox = app.px + Math.sin(radY) * 1.15, oz = app.pz - Math.cos(radY) * 1.15;
+                        for (int k = 0; k < toDrop; k++) {
+                            ItemDrop dropped = new ItemDrop(dId, ox + (app.worldRng.nextDouble() - 0.5) * 0.25, app.py + 1.1, oz + (app.worldRng.nextDouble() - 0.5) * 0.25);
+                            dropped.tag = app.menu.invTags[app.selectedSlot];   // books keep their pages (v0.1.5)
+                            app.drops.add(dropped);
+                        }
+                        app.menu.invCounts[app.selectedSlot] -= toDrop;
+                        if (app.menu.invCounts[app.selectedSlot] <= 0) { app.menu.invCounts[app.selectedSlot] = 0; app.menu.invIds[app.selectedSlot] = 0; }
+                        SoundEngine.playPop(); app.swingTimer = 1.0f;
+                    }
+                    return;
+                }
+                if (action == GLFW_PRESS && (app.menu.screen == BetaMenuSystem.Screen.INVENTORY || app.menu.screen == BetaMenuSystem.Screen.CRAFTING_TABLE) && !app.menu.jei.searchFocused && app.menu.handleCraftingTweaksKey(key, app.selectedSlot)) return;
+                // INVENTORY_KEY: E opens the backpack in-game and closes any open container screen.
+                if (key == GameOptions.Key.INVENTORY.code && action == GLFW_PRESS && !MarshintineSettingsScreen.open && !ReesesOptionsScreen.open && !MarshintineLoadingScreen.active) {
+                    BetaMenuSystem.Screen sc = app.menu.screen;
+                    if (sc == BetaMenuSystem.Screen.IN_GAME) {
+                        if (app.creative && app.sleepingTimer == 0f) { app.openCatalog(); return; }   // v0.1.6 creative catalog
+                        if (app.sleepingTimer == 0f) {
+                            RecipeUnlockJournal.journalOpen = false; BetterStatsTracker.statsOpen = false;
+                            app.menu.jei.searchFocused = false;
+                            app.menu.screen = BetaMenuSystem.Screen.INVENTORY; app.cursorLocked = false;
+                            glfwSetInputMode(win, GLFW_CURSOR, GLFW_CURSOR_NORMAL); app.firstMouse = true;
+                        }
+                        return;
+                    }
+                    boolean typingSearch = (sc == BetaMenuSystem.Screen.INVENTORY || sc == BetaMenuSystem.Screen.CRAFTING_TABLE) && app.menu.jei.searchFocused;
+                    if (!typingSearch && (sc == BetaMenuSystem.Screen.INVENTORY || sc == BetaMenuSystem.Screen.CRAFTING_TABLE || sc == BetaMenuSystem.Screen.CHEST_UI || sc == BetaMenuSystem.Screen.KILN_UI || sc == BetaMenuSystem.Screen.ENCHANT_UI || sc == BetaMenuSystem.Screen.TINKER_UI)) {
+                        app.menu.returnAllGridItems(); app.menu.screen = BetaMenuSystem.Screen.IN_GAME; app.cursorLocked = true;
+                        glfwSetInputMode(win, GLFW_CURSOR, GLFW_CURSOR_DISABLED); app.firstMouse = true;
+                        return;
+                    }
+                }
+                if (key == GLFW_KEY_ESCAPE && action == GLFW_PRESS) {
+                    if (MarshintineSettingsScreen.open) { MarshintineSettingsScreen.back(); return; } if (ReesesOptionsScreen.open) { ReesesOptionsScreen.open = false; return; }
+                    if (RecipeUnlockJournal.journalOpen) { RecipeUnlockJournal.journalOpen = false; return; }
+                    if (BetterStatsTracker.statsOpen) { BetterStatsTracker.statsOpen = false; app.cursorLocked = true; glfwSetInputMode(win, GLFW_CURSOR, GLFW_CURSOR_DISABLED); app.firstMouse = true; return; }
+                    if (app.menu.screen == BetaMenuSystem.Screen.IN_GAME) { app.worldLifecycle.saveActiveRealm(); app.menu.screen = BetaMenuSystem.Screen.PAUSED; app.cursorLocked = false; glfwSetInputMode(win, GLFW_CURSOR, GLFW_CURSOR_NORMAL); }
+                    else if (app.menu.screen == BetaMenuSystem.Screen.PAUSED || app.menu.screen == BetaMenuSystem.Screen.INVENTORY || app.menu.screen == BetaMenuSystem.Screen.CRAFTING_TABLE || app.menu.screen == BetaMenuSystem.Screen.CHEST_UI || app.menu.screen == BetaMenuSystem.Screen.KILN_UI || app.menu.screen == BetaMenuSystem.Screen.ENCHANT_UI || app.menu.screen == BetaMenuSystem.Screen.TINKER_UI) {
+                        app.menu.returnAllGridItems(); app.menu.screen = BetaMenuSystem.Screen.IN_GAME; app.cursorLocked = true; glfwSetInputMode(win, GLFW_CURSOR, GLFW_CURSOR_DISABLED); app.firstMouse = true;
+                    }
+                } else if (key == GLFW_KEY_R && action == GLFW_PRESS && app.menu.screen == BetaMenuSystem.Screen.IN_GAME) { app.px = app.spawnX; app.py = app.spawnY; app.pz = app.spawnZ; app.vy = 0; }
+                else if (action == GLFW_PRESS && !MarshintineSettingsScreen.open && GameOptions.hotbarSlotFor(key) >= 0) app.selectedSlot = GameOptions.hotbarSlotFor(key);
+            });
+            glfwSetCharCallback(window, (win, codepoint) -> { if (app.social.open) { app.social.typeChar(codepoint); return; } if (app.chat.chatOpen) app.chat.typeChar(codepoint); else if (app.menu.screen == BetaMenuSystem.Screen.BOOK_UI) app.menu.book.typeChar(codepoint); else if (app.menu.screen == BetaMenuSystem.Screen.SIGN_UI) app.signs.typeChar(codepoint); else app.menu.handleCharInput(codepoint); });
+            glfwSetScrollCallback(window, (win, xoff, yoff) -> { if (app.menu.screen != BetaMenuSystem.Screen.IN_GAME) { double[] cx = new double[1], cy = new double[1]; int[] ww = new int[1], wh = new int[1]; glfwGetCursorPos(win, cx, cy); glfwGetWindowSize(win, ww, wh); MarshintineHiDpi.inUi(cx, cy, ww, wh); app.menu.handleScroll(cx[0], cy[0], ww[0], wh[0], yoff); return; } if (app.menu.invIds[app.selectedSlot] == MarshintineVerticality.DEPTH_SLICE_MAP && glfwGetKey(win, GLFW_KEY_LEFT_SHIFT) == GLFW_PRESS) { app.sliceOffset = Math.max(-256, Math.min(256, app.sliceOffset + (yoff > 0 ? 4 : -4))); return; } if (yoff > 0) app.selectedSlot = (app.selectedSlot + 8) % 9; else if (yoff < 0) app.selectedSlot = (app.selectedSlot + 1) % 9; });
+            glfwSetCursorPosCallback(window, (win, xpos, ypos) -> {
+                app.menu.mouseX = MarshintineHiDpi.ux(xpos); app.menu.mouseY = MarshintineHiDpi.ux(ypos);
+                if (!app.cursorLocked && MarshintineSettingsScreen.open) { app.firstMouse = true; if (glfwGetMouseButton(win, GLFW_MOUSE_BUTTON_LEFT) == GLFW_PRESS) { int[] ww = new int[1], wh = new int[1]; glfwGetWindowSize(win, ww, wh); MarshintineSettingsScreen.handleDrag(MarshintineHiDpi.ux(xpos), MarshintineHiDpi.ux(ypos), MarshintineHiDpi.uw(ww[0]), MarshintineHiDpi.uw(wh[0])); } else MarshintineSettingsScreen.releaseDrag(); return; }
+                if (!app.cursorLocked) { app.firstMouse = true; boolean lDown = glfwGetMouseButton(win, GLFW_MOUSE_BUTTON_LEFT) == GLFW_PRESS, rDown = glfwGetMouseButton(win, GLFW_MOUSE_BUTTON_RIGHT) == GLFW_PRESS; if (lDown || rDown) {
+                         int[] ww = new int[1], wh = new int[1]; glfwGetWindowSize(win, ww, wh); app.menu.shiftDown = (glfwGetKey(win, GLFW_KEY_LEFT_SHIFT) == GLFW_PRESS || glfwGetKey(win, GLFW_KEY_RIGHT_SHIFT) == GLFW_PRESS); app.menu.handleDrag(MarshintineHiDpi.ux(xpos), MarshintineHiDpi.ux(ypos), MarshintineHiDpi.uw(ww[0]), MarshintineHiDpi.uw(wh[0]), rDown); } else app.menu.resetDrag(); return; }
+                if (app.firstMouse) { app.lastMouseX = xpos; app.lastMouseY = ypos; app.firstMouse = false; return; }
+                double dx = Math.max(-45.0, Math.min(45.0, xpos - app.lastMouseX));
+                double dy = Math.max(-45.0, Math.min(45.0, ypos - app.lastMouseY));
+                float turn = GameOptions.mouseDegreesPerPixel();
+                app.yaw = (app.yaw + (float) (dx * turn)) % 360f;
+                app.pitch = Math.max(-89f, Math.min(89f, app.pitch + (float) (dy * turn * (GameOptions.invertMouseY ? -1 : 1))));
+                app.lastMouseX = xpos; app.lastMouseY = ypos;
+            });
+            glfwSetMouseButtonCallback(window, (win, button, action, mods) -> {
+                // PAUSED_MENU_ROUTER & Settings click handler
+                if (button == GLFW_MOUSE_BUTTON_LEFT && action == GLFW_RELEASE) MarshintineSettingsScreen.releaseDrag();
+                if (button == GLFW_MOUSE_BUTTON_LEFT && action == GLFW_PRESS) {
+                    int[] wwR = new int[1], whR = new int[1]; glfwGetWindowSize(window, wwR, whR);
+                    double[] mxR = new double[1], myR = new double[1]; glfwGetCursorPos(window, mxR, myR); MarshintineHiDpi.inUi(mxR, myR, wwR, whR);
+                    if (app.social.open) { app.social.click(mxR[0], myR[0], wwR[0], whR[0]); return; }   // v0.1.8
+                    if (MarshintineSettingsScreen.open) {
+                        if (MarshintineSettingsScreen.handleClick(mxR[0], myR[0], wwR[0], whR[0], window)) return;
+                    }
+                    if (app.menu.screen == BetaMenuSystem.Screen.PAUSED) {
+                        int cxP = wwR[0] / 2, cyP = whR[0] / 2;
+                        if (mxR[0] >= cxP - 160 && mxR[0] <= cxP + 160) {
+                            if (myR[0] >= cyP - 64 && myR[0] <= cyP - 30) {
+                                app.menu.screen = BetaMenuSystem.Screen.IN_GAME; app.cursorLocked = true; app.firstMouse = true;
+                                glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED); return;
+                            }
+                            if (myR[0] >= cyP - 22 && myR[0] <= cyP + 12) {
+                                MarshintineSettingsScreen.openMain(); return;
+                            }
+                            if (myR[0] >= cyP + 104 && myR[0] <= cyP + 138) { app.social.openChat(); return; }   // IRC chat from the pause menu
+                            if (myR[0] > cyP + 12 && myR[0] < cyP + 20 || myR[0] > cyP + 54 && myR[0] < cyP + 62 || myR[0] > cyP + 96 && myR[0] < cyP + 104 || myR[0] > cyP - 30 && myR[0] < cyP - 22) return;   // v0.1.17: gaps between buttons do nothing
+                            if (myR[0] >= cyP + 62 && myR[0] <= cyP + 96) {
+                                app.worldLifecycle.saveForQuitToTitle(); app.menu.screen = BetaMenuSystem.Screen.TITLE; app.cursorLocked = false;
+                                glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_NORMAL); return;
+                            }
+                        }
+                    }
+                }
+                BetaMenuSystem.Screen prevScr = app.menu.screen;
+                if (ReesesOptionsScreen.open) { if (button == GLFW_MOUSE_BUTTON_LEFT && action == GLFW_PRESS) { double[] cx = new double[1], cy = new double[1]; int[] ww = new int[1], wh = new int[1]; glfwGetCursorPos(win, cx, cy); glfwGetWindowSize(win, ww, wh); MarshintineHiDpi.inUi(cx, cy, ww, wh); ReesesOptionsScreen.handleClick(cx[0], cy[0], ww[0], wh[0], () -> { for (var ch : app.chunkWorld.chunks.values()) ch.dirty = true; }); } return; } if (app.menu.screen != BetaMenuSystem.Screen.IN_GAME) {
+                    if ((button == GLFW_MOUSE_BUTTON_LEFT || button == GLFW_MOUSE_BUTTON_RIGHT) && action == GLFW_PRESS) {
+                        double[] cx = new double[1], cy = new double[1]; int[] ww = new int[1], wh = new int[1];
+                        glfwGetCursorPos(win, cx, cy); glfwGetWindowSize(win, ww, wh); MarshintineHiDpi.inUi(cx, cy, ww, wh);
+                        app.menu.shiftDown = (glfwGetKey(win, GLFW_KEY_LEFT_SHIFT) == GLFW_PRESS || glfwGetKey(win, GLFW_KEY_RIGHT_SHIFT) == GLFW_PRESS); app.menu.handleClick(cx[0], cy[0], ww[0], wh[0], button == GLFW_MOUSE_BUTTON_RIGHT, new BetaMenuSystem.RealmLauncher() {
+                            @Override public void launchRealm(BetaMenuSystem.RealmEntry realm) { app.worldLifecycle.launchRealm(realm, win); }
+                            @Override public void joinMultiplayer(String ip, String realmName, long seed) { app.worldLifecycle.joinMultiplayer(ip, realmName, seed, win); }
+                            @Override public void openToLan() { try { if (app.net != null) { app.net.startHosting(25575); app.chat.addMessage(app.net.isHosting() ? "LAN HOSTING ACTIVE ON PORT " + app.net.getActivePort() : "COULD NOT OPEN A LAN PORT (25575/25576 IN USE)"); } } catch (Exception e) { app.chat.addMessage("COULD NOT OPEN TO LAN: " + e.getMessage()); } }
+                            @Override public void quitGame() { app.net.stop(); glfwSetWindowShouldClose(win, true); }
+                        }); if (app.menu.screen == BetaMenuSystem.Screen.BOOK_UI && app.menu.book.closeRequested) app.closeBook(); if (app.menu.screen == BetaMenuSystem.Screen.SIGN_UI && app.signs.closeRequested) app.closeSignEditor();
+                        if (prevScr == BetaMenuSystem.Screen.SKIN_WARDROBE && app.menu.screen == BetaMenuSystem.Screen.TITLE) { glDeleteTextures(app.skinTexId); app.skinTexId = app.loadPngTexture(app.menu.skinFile); }
+                    }
+                    return;
+                }
+                if (!app.cursorLocked && action == GLFW_PRESS) { app.cursorLocked = true; glfwSetInputMode(win, GLFW_CURSOR, GLFW_CURSOR_DISABLED); app.firstMouse = true; return; }
+                if (button == GLFW_MOUSE_BUTTON_LEFT && action == GLFW_PRESS) {
+                    app.swingTimer = 1.0f;
+                    if (app.boatLeftClick()) return;   // v0.1.5: hitting a currach
+                    if (app.machines.leftClick()) return;   // v0.1.7: hitting a minecart
+                    MobEntity aimed = app.aimedMob(3.5); int heldHit = app.menu.invIds[app.selectedSlot];
+                    if (aimed != null) {
+                        // Shears (or a bare hand) shear an unsheared Baa as before; anything else is an attack (v0.1.4)
+                        if (aimed.kind == MarshintinePassiveMobs.BAA && !aimed.sheared && !aimed.baby && (heldHit == SHEARS || heldHit == 0)) { MobEntity m = aimed;  m.sheared = true; int wCnt = (app.menu.invIds[app.selectedSlot] == SHEARS ? 2 : 1) + ("SHARPNESS".equals(ToolAttributeSystem.slotEnchantName.get(app.selectedSlot)) ? 1 + (ToolAttributeSystem.slotEnchantLevel.getOrDefault(app.selectedSlot, 1) / 2) : 0) + app.gear.extraWool(); for (int wc = 0; wc < wCnt; wc++) app.drops.add(new ItemDrop(WOOL, m.x, m.y + 0.8, m.z)); BetterStatsTracker.sheepSheared++; SoundEngine.playBlock(WOOL, true); m.vy = 4.2; return; }
+                        app.attackMob(aimed, heldHit); return;
+                    }
+                }
+                            if (button == GLFW_MOUSE_BUTTON_MIDDLE && action == GLFW_PRESS && app.menu.screen == BetaMenuSystem.Screen.IN_GAME && app.targetBlock != null) {
+                    byte pb = app.chunkWorld.getBlock(app.targetBlock[0], app.targetBlock[1], app.targetBlock[2]);
+                    if (pb == BED_HEAD) pb = BED;
+                    if (pb == DOOR_OPEN) pb = DOOR_CLOSED;
+                    if (pb == FENCE_GATE_OPEN) pb = FENCE_GATE;
+                    if (pb != 0 && pb != 6 && pb != 14) {
+                        for (int s = 0; s < 9; s++) if (app.menu.invIds[s] == pb && app.menu.invCounts[s] > 0) { app.selectedSlot = s; SoundEngine.playPop(); return; }
+                        for (int s = 9; s < 36; s++) if (app.menu.invIds[s] == pb && app.menu.invCounts[s] > 0) {
+                            int tmpId = app.menu.invIds[app.selectedSlot]; int tmpCnt = app.menu.invCounts[app.selectedSlot];
+                            app.menu.invIds[app.selectedSlot] = app.menu.invIds[s]; app.menu.invCounts[app.selectedSlot] = app.menu.invCounts[s];
+                            app.menu.invIds[s] = tmpId; app.menu.invCounts[s] = tmpCnt;
+                            SoundEngine.playPop(); return;
+                        }
+                    }
+                }
+                if (button == GLFW_MOUSE_BUTTON_RIGHT && action == GLFW_PRESS) {
+                    int heldItem = app.menu.invIds[app.selectedSlot];
+                    // COMPANIONS: sneak + right-click tames (Golden Roast 47 / Loch Trout 46) or cycles FOLLOW / STAY / FETCH
+                    if (glfwGetKey(win, GLFW_KEY_LEFT_SHIFT) == GLFW_PRESS) {
+                        String petMsg = MarshintineCompanionEngine.tryTameOrCommandCompanion(app.px, app.py, app.pz, app.menu, app.selectedSlot);
+                        if (petMsg != null) { SoundEngine.playPop(); app.chat.addMessage(petMsg); app.swingTimer = 1.0f; return; }
+                    }
+                    if (app.wolfRightClick()) return;   // v0.1.5: tame, sit, feed or dye a wolf's collar
+                    if (app.boatRightClick()) return;   // v0.1.5: place, board or leave a currach
+                    if (app.verticalityRightClick(glfwGetKey(win, GLFW_KEY_LEFT_SHIFT) == GLFW_PRESS)) return;   // v0.1.18 rope, grapple, waystone lifts
+                    if (app.machines.rightClick(win)) return;
+                    if (MarshintineBaa.rightClick(app)) return;   // [[Baa Added Ideas]]: stew pots and lifts
+                    if (app.veil.rightClick()) return;   // v0.1.9: portals, cauldrons, potions, splash vials, master runestones   // v0.1.7: minecarts, rockets, name tags, charges, sensors, machines
+                    if (app.phaseCRightClick(win)) return;   // v0.1.5: throw eggs, read books, pin the map, eat or place cake
+                    // v0.1.5: food fills the hunger bar (values from data/marshintine_items.rbis); berries still plant on a block
+                    if (MarshintineFood.isFood(heldItem) && !(heldItem == 102 && app.targetBlock != null) && app.eatHeld()) return;
+                    // SUBSYSTEMS: fishing and animal husbandry (no target block needed)
+                    if (MarshintineSubsystemOrchestrator.handleRightClickAny(app)) { app.swingTimer = 1.0f; return; }
+            if (app.targetBlock != null) {
+                        byte hitBlock = app.chunkWorld.getBlock(app.targetBlock[0], app.targetBlock[1], app.targetBlock[2]);
+                        // SUBSYSTEMS: waystones, berry foraging and farming
+                        if (MarshintineSubsystemOrchestrator.handleRightClickBlock(app, app.targetBlock[0], app.targetBlock[1], app.targetBlock[2], hitBlock)) { app.swingTimer = 1.0f; return; }
+                        if (heldItem == LOG_TURNER && app.targetBlock != null) {
+                            byte tb = app.chunkWorld.getBlock(app.targetBlock[0], app.targetBlock[1], app.targetBlock[2]);
+                            if (tb == LOG) { app.chunkWorld.setBlock(app.targetBlock[0], app.targetBlock[1], app.targetBlock[2], PLANKS); SoundEngine.playBlock(LOG, false); return; }
+                            if (tb == PLANKS) { app.chunkWorld.setBlock(app.targetBlock[0], app.targetBlock[1], app.targetBlock[2], LOG); SoundEngine.playBlock(LOG, false); return; }
+                        }
+                        if (heldItem == LOOT_BAG && app.menu.invCounts[app.selectedSlot] != 0) {
+                            app.menu.invCounts[app.selectedSlot]--; if (app.menu.invCounts[app.selectedSlot] == 0) app.menu.invIds[app.selectedSlot] = 0;
+                            byte[] lootPool = {ROSE_GOLD, COBALT_INGOT, AMETHYST_GEM, ROSE_CRYSTAL, BOTTLED_CLOUD, 47, ROSE_CHARM};
+                            byte r1 = lootPool[app.worldRng.nextInt(lootPool.length)], r2 = lootPool[app.worldRng.nextInt(lootPool.length)];
+                            app.menu.addItem(r1, 3); app.menu.addItem(r2, 2);
+                            SoundEngine.playPop(); SoundEngine.playHighlandMelody(); app.swingTimer = 1.0f;
+                            app.chat.addMessage("LOOT BAG OPENED: +3 " + BetaMenuSystem.blockFullName(r1) + " & +2 " + BetaMenuSystem.blockFullName(r2));
+                            return;
+                        }
+                        if (heldItem == BUCKET_EMPTY) {
+                            double radY = Math.toRadians(app.yaw), radP = Math.toRadians(app.pitch);
+                            for (double d = 0.5; d <= 4.5; d += 0.35) {
+                                int wx = (int) Math.floor(app.px + Math.sin(radY) * Math.cos(radP) * d);
+                                int wy = (int) Math.floor(app.py + 1.5 - Math.sin(radP) * d);
+                                int wz = (int) Math.floor(app.pz - Math.cos(radY) * Math.cos(radP) * d);
+                                byte scoop = (wy > InfiniteChunkWorld.MIN_Y && wy < InfiniteChunkWorld.MAX_Y) ? app.chunkWorld.getBlock(wx, wy, wz) : AIR;
+                                if (MarshintineWaterlogging.isVariant(scoop)) { // empty a waterlogged block: it turns dry
+                                    int dryB = MarshintineWaterlogging.dryOf(scoop);
+                                    app.chunkWorld.setBlock(wx, wy, wz, dryB); app.net.sendBlock(wx, wy, wz, dryB);
+                                    app.menu.invIds[app.selectedSlot] = BUCKET_WATER;
+                                    SoundEngine.playBlock(WATER, false); app.swingTimer = 1.0f; return;
+                                }
+                                if (scoop != WATER && scoop != AIR && !MarshintineBlockProps.letsFallingBlockThrough(scoop)) break; // the view ray hit something solid
+                                if (scoop == WATER && app.chunkWorld.getFluidLevel(wx, wy, wz) == 0) { // sources only
+                                    app.chunkWorld.setBlock(wx, wy, wz, AIR); app.net.sendBlock(wx, wy, wz, AIR);
+                                    app.menu.invIds[app.selectedSlot] = BUCKET_WATER;
+                                    SoundEngine.playBlock(WATER, false); app.swingTimer = 1.0f; return;
+                                }
+                            }
+                        } else if (heldItem == BUCKET_WATER && MarshintineWaterlogging.isWaterloggable(hitBlock)) {
+                            // Pouring onto a slab, fence, stairs, wall or lantern waterlogs it
+                            int tx = app.targetBlock[0], ty = app.targetBlock[1], tz = app.targetBlock[2];
+                            int wetB = MarshintineWaterlogging.wetOf(hitBlock);
+                            app.chunkWorld.setBlock(tx, ty, tz, wetB); app.net.sendBlock(tx, ty, tz, wetB);
+                            app.menu.invIds[app.selectedSlot] = BUCKET_EMPTY;
+                            SoundEngine.playBlock(WATER, false); app.swingTimer = 1.0f; return;
+                        } else if (heldItem == BUCKET_WATER && app.placeBlock != null) {
+                            // placeBlock is the open cell in front of the targeted face (targetBlock only has x,y,z)
+                            int wx = app.placeBlock[0], wy = app.placeBlock[1], wz = app.placeBlock[2];
+                            byte atPour = app.chunkWorld.getBlock(wx, wy, wz);
+                            if (wy > InfiniteChunkWorld.MIN_Y && wy < InfiniteChunkWorld.MAX_Y && (atPour == AIR || (atPour == WATER && app.chunkWorld.getFluidLevel(wx, wy, wz) != 0))) {
+                                app.chunkWorld.setWater(wx, wy, wz, 0); app.net.sendBlock(wx, wy, wz, WATER);
+                                app.menu.invIds[app.selectedSlot] = BUCKET_EMPTY;
+                                SoundEngine.playBlock(WATER, false); app.swingTimer = 1.0f; return;
+                            }
+                        }
+                        if (heldItem == LOOT_BAG && app.menu.invCounts[app.selectedSlot] != 0) {
+                            app.menu.invCounts[app.selectedSlot]--; if (app.menu.invCounts[app.selectedSlot] == 0) app.menu.invIds[app.selectedSlot] = 0;
+                            byte[] lootPool = {ROSE_GOLD, COBALT_INGOT, AMETHYST_GEM, ROSE_CRYSTAL, BOTTLED_CLOUD, 47, ROSE_CHARM};
+                            byte r1 = lootPool[app.worldRng.nextInt(lootPool.length)], r2 = lootPool[app.worldRng.nextInt(lootPool.length)];
+                            app.menu.addItem(r1, 3); app.menu.addItem(r2, 2);
+                            SoundEngine.playPop(); SoundEngine.playHighlandMelody(); app.swingTimer = 1.0f;
+                            app.chat.addMessage("LOOT BAG OPENED: +3 " + BetaMenuSystem.blockFullName(r1) + " & +2 " + BetaMenuSystem.blockFullName(r2));
+                            return;
+                        }
+                        if (heldItem == BUCKET_EMPTY) {
+                            double radY = Math.toRadians(app.yaw), radP = Math.toRadians(app.pitch);
+                            for (double d = 0.5; d <= 4.5; d += 0.35) {
+                                int wx = (int) Math.floor(app.px + Math.sin(radY) * Math.cos(radP) * d);
+                                int wy = (int) Math.floor(app.py + 1.5 - Math.sin(radP) * d);
+                                int wz = (int) Math.floor(app.pz - Math.cos(radY) * Math.cos(radP) * d);
+                                byte scoop = (wy > InfiniteChunkWorld.MIN_Y && wy < InfiniteChunkWorld.MAX_Y) ? app.chunkWorld.getBlock(wx, wy, wz) : AIR;
+                                if (MarshintineWaterlogging.isVariant(scoop)) { // empty a waterlogged block: it turns dry
+                                    int dryB = MarshintineWaterlogging.dryOf(scoop);
+                                    app.chunkWorld.setBlock(wx, wy, wz, dryB); app.net.sendBlock(wx, wy, wz, dryB);
+                                    app.menu.invIds[app.selectedSlot] = BUCKET_WATER;
+                                    SoundEngine.playBlock(WATER, false); app.swingTimer = 1.0f; return;
+                                }
+                                if (scoop != WATER && scoop != AIR && !MarshintineBlockProps.letsFallingBlockThrough(scoop)) break; // the view ray hit something solid
+                                if (scoop == WATER && app.chunkWorld.getFluidLevel(wx, wy, wz) == 0) { // sources only
+                                    app.chunkWorld.setBlock(wx, wy, wz, AIR); app.net.sendBlock(wx, wy, wz, AIR);
+                                    app.menu.invIds[app.selectedSlot] = BUCKET_WATER;
+                                    SoundEngine.playBlock(WATER, false); app.swingTimer = 1.0f; return;
+                                }
+                            }
+                        } else if (heldItem == BUCKET_WATER && MarshintineWaterlogging.isWaterloggable(hitBlock)) {
+                            // Pouring onto a slab, fence, stairs, wall or lantern waterlogs it
+                            int tx = app.targetBlock[0], ty = app.targetBlock[1], tz = app.targetBlock[2];
+                            int wetB = MarshintineWaterlogging.wetOf(hitBlock);
+                            app.chunkWorld.setBlock(tx, ty, tz, wetB); app.net.sendBlock(tx, ty, tz, wetB);
+                            app.menu.invIds[app.selectedSlot] = BUCKET_EMPTY;
+                            SoundEngine.playBlock(WATER, false); app.swingTimer = 1.0f; return;
+                        } else if (heldItem == BUCKET_WATER && app.placeBlock != null) {
+                            // placeBlock is the open cell in front of the targeted face (targetBlock only has x,y,z)
+                            int wx = app.placeBlock[0], wy = app.placeBlock[1], wz = app.placeBlock[2];
+                            byte atPour = app.chunkWorld.getBlock(wx, wy, wz);
+                            if (wy > InfiniteChunkWorld.MIN_Y && wy < InfiniteChunkWorld.MAX_Y && (atPour == AIR || (atPour == WATER && app.chunkWorld.getFluidLevel(wx, wy, wz) != 0))) {
+                                app.chunkWorld.setWater(wx, wy, wz, 0); app.net.sendBlock(wx, wy, wz, WATER);
+                                app.menu.invIds[app.selectedSlot] = BUCKET_EMPTY;
+                                SoundEngine.playBlock(WATER, false); app.swingTimer = 1.0f; return;
+                            }
+                        }
+                        if (heldItem == LONGBOW) {
+                            int aSlot = -1;
+                            for (int ai = 0; ai != 36; ai++) if (app.menu.invIds[ai] == ARROW && app.menu.invCounts[ai] != 0) { aSlot = ai; break; }
+                            if (aSlot != -1) {
+                                app.menu.invCounts[aSlot]--; if (app.menu.invCounts[aSlot] == 0) app.menu.invIds[aSlot] = 0;
+                                double radY = Math.toRadians(app.yaw), radP = Math.toRadians(app.pitch);
+                                app.arrows.add(new double[]{app.px, app.py + 1.5, app.pz, Math.sin(radY) * Math.cos(radP) * 28.0, -Math.sin(radP) * 28.0, -Math.cos(radY) * Math.cos(radP) * 28.0, 0.0});
+                                SoundEngine.playPop(); app.swingTimer = 1.0f;
+                            } else app.chat.addMessage("OUT OF ROSE ARROWS!");
+                            return;
+                        }
+                        if (heldItem == PICKARANG && !app.pickarangActive) {
+                            double radY = Math.toRadians(app.yaw), radP = Math.toRadians(app.pitch);
+                            app.prX = app.px; app.prY = app.py + 1.45; app.prZ = app.pz;
+                            app.prVx = Math.sin(radY) * Math.cos(radP) * 18.0;
+                            app.prVy = -Math.sin(radP) * 18.0;
+                            app.prVz = -Math.cos(radY) * Math.cos(radP) * 18.0;
+                            app.pickarangActive = true; app.pickarangTime = 0f; app.swingTimer = 1.0f;
+                            SoundEngine.playBlock(PLANKS, false); return;
+                        }
+                        if (heldItem == BOTTLED_CLOUD) {
+                            double radY = Math.toRadians(app.yaw), radP = Math.toRadians(app.pitch);
+                            int cx = (int) Math.floor(app.px + Math.sin(radY) * Math.cos(radP) * 3.2);
+                            int cy = (int) Math.floor(app.py + 1.5 - Math.sin(radP) * 3.2);
+                            int cz = (int) Math.floor(app.pz - Math.cos(radY) * Math.cos(radP) * 3.2);
+                            if (cy > InfiniteChunkWorld.MIN_Y && cy < InfiniteChunkWorld.MAX_Y - 1 && app.chunkWorld.getBlock(cx, cy, cz) == AIR && !app.collidesBoxAt(cx, cy, cz)) {
+                                app.chunkWorld.setBlock(cx, cy, cz, SKY_CLOUD); app.net.sendBlock(cx, cy, cz, SKY_CLOUD);
+                                SoundEngine.playBlock(WOOL, false); app.swingTimer = 1.0f; BetterStatsTracker.blocksPlaced++;
+                                app.menu.invCounts[app.selectedSlot]--; if (app.menu.invCounts[app.selectedSlot] == 0) app.menu.invIds[app.selectedSlot] = 0;
+                            }
+                            return;
+                        }
+                        if (hitBlock == STOOL) {
+                            app.px = app.targetBlock[0] + 0.5; app.py = app.targetBlock[1] + 0.52; app.pz = app.targetBlock[2] + 0.5;
+                            app.vx = 0; app.vy = 0; app.vz = 0; app.onGround = true;
+                            app.chat.addMessage("RESTING ON TIMBER STOOL"); return;
+                        }
+                        if (hitBlock == JUKEBOX) {   // v0.1.12 music discs
+                            MarshintineJukebox.use(app, app.targetBlock[0], app.targetBlock[1], app.targetBlock[2]);
+                            app.swingTimer = 1.0f; return;
+                        }
+                        if (hitBlock == TINY_POTATO) {
+                            SoundEngine.playPop(); app.swingTimer = 1.0f;
+                            app.chat.addMessage("TINY POTATO LOVES YOU <3");
+                            return;
+                        }
+                        if (hitBlock == ROSE_FLOWER && heldItem == SHEARS) { ToolAttributeSystem.damageTool(app.selectedSlot, SHEARS);
+                            app.drops.add(new ItemDrop(ROSE_FLOWER, app.targetBlock[0] + 0.5, app.targetBlock[1] + 0.3, app.targetBlock[2] + 0.5));
+                            SoundEngine.playBlock(GRASS, false); app.swingTimer = 1.0f; return;
+                        }
+                        if (app.decorRightClick(win, hitBlock & 0xFF)) return;   // v0.1.13 frames, racks, armor stands, barrels and crates
+                        if (hitBlock == CAMPFIRE) { app.campfireRightClick(app.targetBlock[0], app.targetBlock[1], app.targetBlock[2]); return; }   // v0.1.5 slow cooking
+                        if (MarshintineSigns.isSign(hitBlock) && !(heldItem == SIGNPOST && glfwGetKey(win, GLFW_KEY_LEFT_SHIFT) == GLFW_PRESS)) {   // v0.1.5: edit the sign's text
+                            int sf = MarshintineSigns.isWallSign(hitBlock) ? (hitBlock & 0xFF) - 221 : 4;
+                            app.openSignEditor(app.targetBlock[0], app.targetBlock[1], app.targetBlock[2], sf); return;
+                        }
+                        if (hitBlock == FENCE_GATE || hitBlock == FENCE_GATE_OPEN) {
+                            app.chunkWorld.setBlock(app.targetBlock[0], app.targetBlock[1], app.targetBlock[2], hitBlock == FENCE_GATE ? FENCE_GATE_OPEN : FENCE_GATE);
+                            SoundEngine.playBlock(PLANKS, false); app.swingTimer = 1.0f; return;
+                        }
+                        if (hitBlock == DOOR_CLOSED || hitBlock == DOOR_OPEN) {
+                            byte next = (hitBlock == DOOR_CLOSED) ? DOOR_OPEN : DOOR_CLOSED;
+                            app.chunkWorld.setBlock(app.targetBlock[0], app.targetBlock[1], app.targetBlock[2], next);
+                            if (app.chunkWorld.getBlock(app.targetBlock[0], app.targetBlock[1] + 1, app.targetBlock[2]) == hitBlock) app.chunkWorld.setBlock(app.targetBlock[0], app.targetBlock[1] + 1, app.targetBlock[2], next);
+                            if (app.chunkWorld.getBlock(app.targetBlock[0], app.targetBlock[1] - 1, app.targetBlock[2]) == hitBlock) app.chunkWorld.setBlock(app.targetBlock[0], app.targetBlock[1] - 1, app.targetBlock[2], next);
+                            SoundEngine.playBlock(PLANKS, false); return;
+                        }
+                        if (app.logicRightClick(hitBlock & 0xFF, app.targetBlock[0], app.targetBlock[1], app.targetBlock[2])) return;   // v0.1.6 buttons, repeaters, trapdoors
+                        if (hitBlock == LEVER_OFF || hitBlock == LEVER_ON) {
+                            byte nextL = (hitBlock == LEVER_OFF) ? LEVER_ON : LEVER_OFF;
+                            app.chunkWorld.setBlock(app.targetBlock[0], app.targetBlock[1], app.targetBlock[2], nextL);
+                            SoundEngine.playBlock(STONE, false);
+                            return;
+                        }
+                        if (hitBlock == CRAFTING_TABLE) { app.menu.screen = BetaMenuSystem.Screen.CRAFTING_TABLE; app.cursorLocked = false; glfwSetInputMode(win, GLFW_CURSOR, GLFW_CURSOR_NORMAL); app.firstMouse = true; return; }
+                        if (hitBlock == CHEST || hitBlock == 27) { app.rollLootForChest(app.targetBlock[0], app.targetBlock[1], app.targetBlock[2]); app.menu.chestTitle = "STORAGE CHEST"; app.menu.activeChestKey = app.targetBlock[0] + "," + app.targetBlock[1] + "," + app.targetBlock[2]; app.menu.screen = BetaMenuSystem.Screen.CHEST_UI; app.cursorLocked = false; glfwSetInputMode(win, GLFW_CURSOR, GLFW_CURSOR_NORMAL); app.firstMouse = true; return; }
+                        if (hitBlock == ROSE_KILN) { app.menu.screen = BetaMenuSystem.Screen.KILN_UI; app.cursorLocked = false; glfwSetInputMode(win, GLFW_CURSOR, GLFW_CURSOR_NORMAL); app.firstMouse = true; return; } if (hitBlock == ENCHANT_TABLE) { app.menu.enchantPower = BookshelfPowerSystem.calculatePower(app.chunkWorld, app.targetBlock[0], app.targetBlock[1], app.targetBlock[2]); app.menu.screen = BetaMenuSystem.Screen.ENCHANT_UI; app.cursorLocked = false; glfwSetInputMode(win, GLFW_CURSOR, GLFW_CURSOR_NORMAL); app.firstMouse = true; return; } if (hitBlock == TINKER_STATION) { app.menu.screen = BetaMenuSystem.Screen.TINKER_UI; app.cursorLocked = false; glfwSetInputMode(win, GLFW_CURSOR, GLFW_CURSOR_NORMAL); app.firstMouse = true; return; }
+                        if (hitBlock == BED || hitBlock == BED_HEAD) {
+                            app.spawnX = app.targetBlock[0] + 0.5; app.spawnY = app.targetBlock[1] + 0.05; app.spawnZ = app.targetBlock[2] + 0.5;
+                            if (!MarshintineDayCycle.canSleep(app.worldTicks)) { app.chat.addMessage("RESPAWN POINT SET - YOU CAN ONLY SLEEP AT NIGHT"); return; }   // visual polish
+                            app.chat.addMessage("RESPAWN POINT SET AT HIGHLAND BED");
+                            app.px = app.spawnX; app.py = app.spawnY; app.pz = app.spawnZ;
+                            app.vx = 0; app.vy = 0; app.vz = 0; app.sleepingTimer = 2.2f; app.bedSleepYaw = app.yaw; app.sleepStartTicks = (float) app.worldTicks; return;
+                        }
+                    }
+                    // Ids 156+ are only placed when the registry says they are blocks (and must fit an unsigned byte)
+                    if (heldItem == SIGNPOST && app.signPlace()) return;
+                    if (app.placeLogic(heldItem)) return;   // v0.1.6 Marshdust parts, doors, trapdoors, lily pads   // v0.1.5: signpost on top, wall sign on a side, then edit
+                    boolean placeable = heldItem < 156 || (heldItem <= 255 && MarshintineItemRegistry.get(heldItem) != null && MarshintineItemRegistry.get(heldItem).block);
+                    if (app.placeBlock != null && heldItem != 0 && placeable && app.menu.invCounts[app.selectedSlot] != 0) {
+                        int bx = app.placeBlock[0], by = app.placeBlock[1], bz = app.placeBlock[2];
+                        if (by > InfiniteChunkWorld.MIN_Y && by < InfiniteChunkWorld.MAX_Y && !app.collidesBoxAt(bx, by, bz)) {
+                            if (heldItem == BED) {
+                                int dir = Math.floorMod((int) Math.round(app.yaw / 90.0), 4);
+                                int hx = bx + (dir == 1 ? 1 : (dir == 3 ? -1 : 0)), hz = bz + (dir == 2 ? 1 : (dir == 0 ? -1 : 0));
+                                if (app.chunkWorld.getBlock(hx, by, hz) != AIR || app.collidesBoxAt(hx, by, hz)) return;
+                                app.chunkWorld.setBlock(bx, by, bz, BED, MarshintineBlockStates.bedMeta(dir)); app.chunkWorld.setBlock(hx, by, hz, BED_HEAD, MarshintineBlockStates.bedMeta(dir));   // visual polish: both halves know the bed's direction
+                            } else if (heldItem == DOOR_CLOSED) {
+                                if (by + 1 >= InfiniteChunkWorld.MAX_Y || app.chunkWorld.getBlock(bx, by + 1, bz) != AIR || app.collidesBoxAt(bx, by + 1, bz)) return;
+                                app.chunkWorld.setBlock(bx, by, bz, DOOR_CLOSED); app.chunkWorld.setBlock(bx, by + 1, bz, DOOR_CLOSED);
+                            } else {
+                                // Placed into a water source, a slab / fence / stairs / wall / lantern becomes its waterlogged variant
+                                int placed = heldItem;
+                                if (MarshintineWaterlogging.isWaterloggable(heldItem) && app.chunkWorld.getBlock(bx, by, bz) == WATER
+                                        && app.chunkWorld.getFluidLevel(bx, by, bz) == 0) placed = MarshintineWaterlogging.wetOf(heldItem);
+                                app.chunkWorld.setBlock(bx, by, bz, placed); app.net.sendBlock(bx, by, bz, placed);
+                            } BetterStatsTracker.blocksPlaced++; app.fireBlockEvent("block_placed", app.chunkWorld.getBlock(bx, by, bz) & 0xFF, bx, by, bz, -1);
+                            SoundEngine.currentEnv = SoundPhysicsEngine.analyze(app.chunkWorld, bx + 0.5, by + 0.5, bz + 0.5, app.px, app.py + 1.5, app.pz); SoundEngine.currentEnv = SoundPhysicsEngine.analyze(app.chunkWorld, bx + 0.5, by + 0.5, bz + 0.5, app.px, app.py + 1.5, app.pz); SoundEngine.playBlock(heldItem, false); app.swingTimer = 1.0f;
+                            if (!app.creative) { app.menu.invCounts[app.selectedSlot]--; if (app.menu.invCounts[app.selectedSlot] == 0) app.menu.invIds[app.selectedSlot] = 0; }
+                        }
+                    }
+                }
+            });
+    }
+}

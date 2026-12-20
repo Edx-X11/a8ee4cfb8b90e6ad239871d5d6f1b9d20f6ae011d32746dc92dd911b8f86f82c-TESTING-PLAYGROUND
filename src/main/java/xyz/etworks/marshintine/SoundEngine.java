@@ -1,0 +1,266 @@
+package xyz.etworks.marshintine;
+
+import javax.sound.sampled.*;
+import java.util.Random;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
+public final class SoundEngine {
+    private static final ExecutorService POOL = Executors.newSingleThreadExecutor(r -> {
+        Thread t = new Thread(r, "marshintine-sound-physics"); t.setDaemon(true); return t;
+    });
+    private static final Random RNG = new Random();
+    public static volatile float masterVolume = 0.85f; public static volatile SoundPhysicsEngine.AcousticEnv currentEnv = new SoundPhysicsEngine.AcousticEnv(0f, 0.08f, 45f);
+
+    public static void playPop() { synth(440.0, 1520.0, 44, 0.24, 0.0, false, false); }
+    /** Soft menu click (master volume only). */
+    public static void playUiClick() { synth(660.0, 880.0, 26, 0.12, 0.0, true, false); }
+
+    /** Short animal call for the Mobs volume: baa (sheep), low moo (coo) or a chime (wisp). */
+    public static void playMobCall(int kind, double distance) { MarshintineSubtitles.add(MarshintineSubtitles.mobCall(kind), 0);   // v0.1.12 subtitles
+        double near = Math.max(0.0, 1.0 - distance / 20.0);
+        if (near <= 0.02 || GameOptions.mobVolume <= 0f) return;
+        double v = 0.20 * near * GameOptions.mobVolume;
+        if (kind == MarshintinePassiveMobs.BAA) synth(420.0, 360.0, 260, v, 0.10, true, true);
+        else if (kind == MarshintinePassiveMobs.COO) synth(150.0, 118.0, 420, v * 1.1, 0.06, true, true);
+        else if (kind == MarshintinePassiveMobs.ELDER_COO) synth(96.0, 70.0, 760, v * 1.5, 0.08, true, true);   // deep, long low
+        else if (kind == MarshintinePassiveMobs.CHICKEN) { synth(820.0, 640.0, 90, v * 0.7, 0.18, true, true); synth(760.0, 600.0, 70, v * 0.5, 0.18, true, true); }   // cluck
+        else if (kind == MarshintinePassiveMobs.DUCK) synth(540.0, 380.0, 170, v * 0.8, 0.30, true, true);   // nasal quack
+        else if (kind == MarshintineWildlife.WOLF) { synth(360.0, 210.0, 90, v * 0.9, 0.45, true, true); synth(330.0, 200.0, 80, v * 0.7, 0.45, true, true); }   // bark
+        else if (kind == MarshintineWildlife.DEER) synth(160.0, 92.0, 650, v * 1.0, 0.40, true, true);   // a stag's bellow
+        else if (kind == MarshintineWildlife.PUFFIN) synth(290.0, 250.0, 260, v * 0.5, 0.10, true, true); // low purring grunt
+        else if (kind == MarshintineWildlife.SEAL) synth(470.0, 310.0, 240, v * 0.8, 0.25, true, true);   // seal bark
+        else if (kind == MarshintineWildlife.JELLYFISH) { }                                                // silent
+        // v0.1.6 hostile creatures
+        else if (kind == MarshintineHostiles.PALESKEER) { synth(1400.0, 2600.0, 420, v * 0.6, 0.55, true, true); synth(700.0, 1300.0, 380, v * 0.4, 0.6, true, true); } // screech
+        else if (kind == MarshintineHostiles.DROVI || kind == MarshintineHostiles.DREEK) synth(120.0, 85.0, 700, v * 0.9, 0.55, true, true);   // low groan
+        else if (kind == MarshintineHostiles.SKELETON || kind == MarshintineHostiles.DRAGGS) { synth(900.0, 600.0, 60, v * 0.6, 0.9, false, true); synth(760.0, 520.0, 60, v * 0.5, 0.9, false, true); } // clatter
+        else if (kind == MarshintineHostiles.BOG_SLIME) synth(180.0, 300.0, 160, v * 0.7, 0.2, true, true);  // squelch
+        else if (kind == MarshintineHostiles.CRAG_SPIDER) synth(2400.0, 1800.0, 260, v * 0.35, 0.95, false, true); // hiss
+        else if (kind == MarshintineHostiles.LOST_MINER || kind == MarshintineHostiles.PALE_MINER) synth(1800.0, 1700.0, 50, v * 0.5, 0.1, true, true); // pick clink
+        else if (kind == MarshintineHostiles.GAUNT_MINER) synth(70.0, 55.0, 900, v * 1.0, 0.7, true, true);   // rumble
+        else synth(1180.0, 1640.0, 160, v * 0.6, 0.0, false, true);
+    }
+
+    /**
+     * One burst of rain hiss for the Weather volume. When the player has no open sky above (caves, houses)
+     * the burst is quieter and low-passed, so storms sound muffled through the roof.
+     */
+    public static void playRainBurst(boolean muffled) { MarshintineSubtitles.add("Rain patters", 0);   // v0.1.12 subtitles
+        if (GameOptions.weatherVolume <= 0f || masterVolume <= 0f) return;
+        final float gain = GameOptions.weatherVolume * masterVolume * (muffled ? 0.45f : 1.0f);
+        POOL.submit(() -> {
+            try {
+                float rate = 22050f; int samples = (int) (rate * 1.25); byte[] buf = new byte[samples];
+                double lp = 0.0, alpha = muffled ? 0.10 : 0.55;
+                for (int i = 0; i != samples; i++) {
+                    double t = (double) i / samples;
+                    double env = Math.min(1.0, t * 6.0) * Math.min(1.0, (1.0 - t) * 6.0);
+                    double n = RNG.nextDouble() * 2.0 - 1.0;
+                    if (RNG.nextInt(900) == 0) n *= 3.0; // the odd heavier drop
+                    lp += alpha * (n - lp);
+                    buf[i] = (byte) Math.max(-127, Math.min(127, lp * env * 0.16 * gain * 127.0));
+                }
+                playBuffer(rate, buf);
+            } catch (Exception ignored) {}
+        });
+    }
+    public static void playStep(byte blockId) { triggerMaterial(blockId, 0.10, 0.85, false); }
+    /** A tamed wolf's whine when it is badly hurt (v0.1.5). */
+    public static void playWolfWhine(double distance) { MarshintineSubtitles.add("Wolf whines", 0);   // v0.1.12 subtitles
+        double near = Math.max(0.0, 1.0 - distance / 20.0);
+        if (near <= 0.02 || GameOptions.mobVolume <= 0f) return;
+        synth(980.0, 720.0, 420, 0.16 * near * GameOptions.mobVolume, 0.05, true, true);
+    }
+    /** Wading or swimming footsteps (v0.1.5): a splash on the Blocks slider. */
+    public static void playSplash() { MarshintineSubtitles.add("Splash", 0);   // v0.1.12 subtitles
+        double vol = 0.12 * GameOptions.blockVolume;
+        if (vol <= 0.0005) return;
+        water(false, vol);
+    }
+
+    /** v0.1.13 Veil Coffer: a low hollow chime rising (opening) or falling (closing), with a breath of mist. */
+    public static void playCoffer(boolean open) { MarshintineSubtitles.add(open ? "Veil Coffer opens" : "Veil Coffer closes", 0);
+        double vol = 0.10 * GameOptions.blockVolume;
+        if (vol <= 0.0005) return;
+        synth(open ? 220.0 : 330.0, open ? 330.0 : 196.0, 520, vol, 0.18, true, true);
+        synth(open ? 660.0 : 990.0, open ? 990.0 : 588.0, 380, vol * 0.45, 0.05, false, true);
+    }
+
+    /** Crystals chiming in a geode (v0.1.14): a bell tone with a glassy overtone, pitch 0.8..1.5. */
+    public static void playChime(double pitch, float strength) { MarshintineSubtitles.add("Crystals chime", 0);
+        double vol = 0.07 * strength * GameOptions.blockVolume;
+        if (vol <= 0.0005) return;
+        double f = 880.0 * pitch;
+        synth(f, f * 0.998, 1100, vol, 0.0, false, true);
+        synth(f * 2.76, f * 2.74, 620, vol * 0.32, 0.0, false, true);
+    }
+
+    /** A swimming stroke (visual polish): a slow, dark swoosh of moving water with a few rising bubbles. */
+    public static void playSwimStroke() { MarshintineSubtitles.add("Swimming", 0);
+        double vol = 0.11 * GameOptions.blockVolume;
+        if (vol <= 0.0005) return;
+        water(true, vol);
+    }
+
+    /**
+     * Water sounds (visual polish), synthesized: heavily low-passed noise under a soft sine-shaped swell (a wash of
+     * water, never a gritty crunch), with two or three little bubble chirps on top. Strokes are longer and darker.
+     */
+    static void water(boolean stroke, double vol) {
+        final double v = vol * masterVolume;
+        final long seed = RNG.nextLong();
+        POOL.submit(() -> {
+            try { playBuffer(22050f, waterSamples(stroke, v, seed)); } catch (Exception ignored) {}
+        });
+    }
+
+    /** The samples of a water sound (8-bit signed, 22,050 Hz), kept separate so the tests can check them. */
+    static byte[] waterSamples(boolean stroke, double v, long seed) {
+        java.util.Random r = new java.util.Random(seed);
+        float rate = 22050f;
+        int n = (int) (rate * (stroke ? 0.42 : 0.24));
+        double[] raw = new double[n];
+        double lp1 = 0, lp2 = 0, a = stroke ? 0.035 : 0.07;
+        for (int i = 0; i < n; i++) {
+            double t = (double) i / n;
+            double env = Math.pow(Math.sin(Math.PI * Math.min(1.0, t * (stroke ? 1.0 : 1.3))), stroke ? 1.6 : 2.2);
+            double sweep = a * (1.0 + 0.8 * Math.sin(Math.PI * t));   // the wash brightens mid-stroke and darkens again
+            lp1 += sweep * ((r.nextDouble() * 2 - 1) - lp1);
+            lp2 += sweep * (lp1 - lp2);
+            raw[i] = lp2 * 9.0 * env;
+        }
+        int bubbles = 2 + r.nextInt(2);
+        for (int b = 0; b < bubbles; b++) {
+            int start = (int) (n * (0.15 + r.nextDouble() * 0.6)), len = (int) (rate * 0.035);
+            double f0 = 380 + r.nextDouble() * 320, ph = 0;
+            for (int i = 0; i < len && start + i < n; i++) {
+                double t = (double) i / len;
+                ph += 2 * Math.PI * f0 * (1.0 + 1.4 * t) / rate;
+                raw[start + i] += Math.sin(ph) * Math.sin(Math.PI * t) * 0.22;
+            }
+        }
+        byte[] buf = new byte[n];
+        for (int i = 0; i < n; i++) buf[i] = (byte) Math.max(-127, Math.min(127, Math.tanh(raw[i] * v * 1.6) * 127.0));
+        return buf;
+    }
+    public static void playBlock(int blockId, boolean breaking) { MarshintineSubtitles.add(breaking ? "Block broken" : "Block placed", 0); triggerMaterial((byte) blockId, breaking ? 0.26 : 0.20, breaking ? 1.0 : 1.18, true); }
+
+    /**
+     * v0.1.7 machine and firework sounds, all synthesized: piston thud, hopper click, dispenser and dropper clicks,
+     * fuse hiss, blasts, firework launch whoosh and crackling bursts, minecart clatter.
+     */
+    public static void playMachine(String kind, double distance) { MarshintineSubtitles.add(kind == null ? "Machine" : Character.toUpperCase(kind.charAt(0)) + kind.substring(1).replace('_', ' '), 0);   // v0.1.12 subtitles
+        double near = Math.max(0.0, 1.0 - distance / (kind.equals("blast") || kind.equals("burst") ? 64.0 : 20.0));
+        double v = near * GameOptions.blockVolume;
+        if (v <= 0.005) return;
+        double j = 0.94 + RNG.nextDouble() * 0.12;
+        switch (kind) {
+            case "piston_out" -> { synth(95.0 * j, 60.0, 120, v * 0.55, 0.35, true, true); synth(240.0 * j, 160.0, 50, v * 0.3, 0.6, false, true); }
+            case "piston_in" -> { synth(80.0 * j, 120.0, 110, v * 0.45, 0.35, true, true); synth(200.0 * j, 260.0, 40, v * 0.25, 0.6, false, true); }
+            case "hopper" -> synth(1900.0 * j, 1500.0, 22, v * 0.18, 0.2, false, false);
+            case "click" -> synth(1300.0 * j, 1100.0, 30, v * 0.25, 0.1, false, true);
+            case "click_fail" -> synth(1000.0 * j, 1050.0, 26, v * 0.2, 0.1, false, true);
+            case "dispense" -> { synth(1250.0 * j, 1000.0, 28, v * 0.25, 0.1, false, true); synth(420.0 * j, 300.0, 90, v * 0.2, 0.9, false, true); }
+            case "fuse" -> synth(3200.0 * j, 2600.0, 900, v * 0.22, 1.0, false, true);
+            case "blast" -> { synth(70.0 * j, 32.0, 1100, v * 1.0, 0.95, false, true); synth(140.0 * j, 50.0, 500, v * 0.6, 0.8, false, true); }
+            case "launch" -> synth(600.0 * j, 2400.0, 700, v * 0.3, 0.9, false, true);
+            case "burst" -> { synth(110.0 * j, 50.0, 600, v * 0.8, 0.9, false, true); for (int i = 0; i < 4; i++) synth(2600.0 + RNG.nextDouble() * 1600.0, 2000.0, 40, v * 0.15, 1.0, false, true); }
+            case "twinkle" -> { for (int i = 0; i < 5; i++) synth(3000.0 + RNG.nextDouble() * 2000.0, 2600.0, 30, v * 0.12, 1.0, false, true); }
+            case "cart" -> synth(140.0 * j, 120.0, 140, v * 0.25, 0.85, false, true);
+            case "cage" -> synth(300.0 * j, 520.0, 260, v * 0.25, 0.5, true, true);
+            default -> synth(400.0 * j, 300.0, 40, v * 0.2, 0.4, false, true);
+        }
+    }
+
+    private static void triggerMaterial(byte id, double vol, double pitchScale, boolean useReverb) {
+        vol *= GameOptions.blockVolume;
+        if (vol <= 0.0005) return;
+        double jitter = 0.92 + RNG.nextDouble() * 0.16;
+        int u = id & 0xFF;
+        if (u == 32 || u == 157) synth(210.0 * pitchScale * jitter, 150.0 * jitter, 80, vol * 0.8, 0.95, false, useReverb);            // snow: soft crunch (v0.1.5)
+        else if (u == 98 || u == 57 || u == 168) synth(300.0 * pitchScale * jitter, 180.0 * jitter, 75, vol, 0.90, false, useReverb);  // gravel, gravisand, clay: grainy crunch
+        else if (u == 156 || u == 26 || u == 194) synth(900.0 * pitchScale * jitter, 700.0 * jitter, 45, vol * 0.7, 0.25, false, useReverb); // ice and glass: a glassy tick
+        else if (id == 1 || id == 2 || id == 5 || id == 9 || id == 23 || id == 30) synth(115.0 * pitchScale * jitter, 68.0 * jitter, 58, vol, 0.65, false, useReverb);
+        else if (id == 4 || id == 10 || id == 11 || id == 14 || id == 29 || id == 31) synth(185.0 * pitchScale * jitter, 125.0 * jitter, 55, vol, 0.15, true, useReverb);
+        else if (id == 7) synth(1320.0 * jitter, 1760.0 * jitter, 90, vol * 0.9, 0.10, false, useReverb);
+        else synth(320.0 * pitchScale * jitter, 130.0 * jitter, 62, vol, 0.55, false, useReverb);
+    }
+
+    public static void playHighlandMelody() {
+        final float music = GameOptions.musicVolume;
+        if (music <= 0f) return;
+        POOL.submit(() -> {
+            try {
+                float rate = 22050f;
+                double[] notes = {293.66, 329.63, 392.00, 440.00, 392.00, 329.63, 293.66, 220.00, 293.66, 440.00, 587.33, 493.88, 440.00, 392.00, 329.63, 293.66};
+                int noteSamples = (int) (rate * 0.22);
+                byte[] buf = new byte[notes.length * noteSamples];
+                for (int n = 0; n < notes.length; n++) {
+                    double freq = notes[n], ph = 0.0;
+                    for (int i = 0; i < noteSamples; i++) {
+                        double t = (double) i / noteSamples;
+                        ph += (2.0 * Math.PI * freq) / rate;
+                        double env = Math.min(1.0, t * 18.0) * Math.pow(1.0 - t, 1.3);
+                        double wave = (Math.sin(ph) * 0.65 + Math.sin(ph * 2.0) * 0.25) * env * 0.24 * masterVolume * music;
+                        buf[n * noteSamples + i] = (byte) Math.max(-127, Math.min(127, wave * 127.0));
+                    }
+                }
+                playBuffer(rate, buf);
+            } catch (Exception ignored) {}
+        });
+    }
+    public static void playCaveAmbience() { MarshintineSubtitles.add("Cave rumbles", 0);   // v0.1.12 subtitles
+        final double gain = masterVolume * GameOptions.blockVolume;
+        if (gain <= 0.0) return;
+        POOL.submit(() -> {
+            try {
+                float rate = 22050f; int samples = (int) (rate * 1.6); byte[] buf = new byte[samples]; double p1 = 0, p2 = 0, p3 = 0;
+                for (int i = 0; i != samples; i++) {
+                    double t = (double) i / samples;
+                    p1 += (2.0 * Math.PI * (73.42 - t * 6.0)) / rate; p2 += (2.0 * Math.PI * (110.50 + Math.sin(t * 5.0) * 1.8)) / rate; p3 += (2.0 * Math.PI * (155.56 - t * 9.0)) / rate;
+                    double env = Math.sin(Math.PI * Math.pow(t, 0.65));
+                    buf[i] = (byte) Math.max(-127, Math.min(127, (Math.sin(p1) * 0.5 + Math.sin(p2) * 0.35 + Math.sin(p3) * 0.25) * env * 0.18 * gain * 127.0));
+                }
+                playBuffer(rate, buf);
+            } catch (Exception ignored) {}
+        });
+    }
+
+    private static void synth(double f0, double f1, int ms, double vol, double noiseMix, boolean triangle, boolean useReverb) {
+        SoundPhysicsEngine.AcousticEnv envState = currentEnv;
+        POOL.submit(() -> {
+            try {
+                float rate = 22050f;
+                int baseSamples = (int) (rate * (ms / 1000.0));
+                int delaySamples = useReverb ? (int) (rate * (envState.reverbDelay / 1000.0)) : 0;
+                int totalSamples = baseSamples + (useReverb && envState.reverbGain > 0.15f ? delaySamples * 2 : 0);
+                double[] raw = new double[totalSamples];
+                double phase = 0.0, lp = 0.0;
+                double alpha = Math.max(0.08, 1.0 - envState.occlusion * 0.88);
+                double atten = vol * masterVolume * (1.0 - envState.occlusion * 0.55);
+
+                for (int i = 0; i != baseSamples; i++) {
+                    double t = (double) i / baseSamples;
+                    phase += (2.0 * Math.PI * (f0 + (f1 - f0) * t)) / rate;
+                    double env = Math.min(1.0, t * 14.0) * Math.pow(1.0 - t, 1.4);
+                    double tone = triangle ? (2.0 * Math.abs(2.0 * ((phase / (2.0 * Math.PI)) % 1.0) - 1.0) - 1.0) : Math.sin(phase);
+                    double sample = (tone * (1.0 - noiseMix) + (RNG.nextDouble() * 2.0 - 1.0) * noiseMix) * env * atten;
+                    lp += alpha * (sample - lp);
+                    raw[i] = lp;
+                }
+                if (useReverb && envState.reverbGain > 0.15f && delaySamples > 0) {
+                    for (int i = delaySamples; i < totalSamples; i++) raw[i] += raw[i - delaySamples] * envState.reverbGain;
+                }
+                byte[] buf = new byte[totalSamples];
+                for (int i = 0; i < totalSamples; i++) buf[i] = (byte) Math.max(-127, Math.min(127, raw[i] * 127.0));
+                playBuffer(rate, buf);
+            } catch (Exception ignored) {}
+        });
+    }
+
+    private static void playBuffer(float rate, byte[] buf) throws Exception {
+        AudioFormat fmt = new AudioFormat(rate, 8, 1, true, false);
+        try (SourceDataLine line = AudioSystem.getSourceDataLine(fmt)) { line.open(fmt); line.start(); line.write(buf, 0, buf.length); line.drain(); }
+    }
+}

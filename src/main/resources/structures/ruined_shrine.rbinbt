@@ -1,0 +1,23 @@
+rbinbt "marshintine:ruined_shrine" {
+  "DataVersion": int = 3954;
+  "seed": long = 1337420L;
+  "size": int_array = I;[5, 5, 5];
+  "ignore_air": byte = 1b;
+  "placement_zone": string = "surface_meadow";
+  "biomes": list = ["marshintine:highland_meadows", "marshintine:sleepy_valley", "marshintine:rosewood_forest"];
+  "loot_table": string = "marshintine:ruined_shrine_chest";
+  "rarity": int = 12;
+  "palette": list = [
+    { "Name": string = "marshintine:highland_slate"; },
+    { "Name": string = "marshintine:smooth_stone"; },
+    { "Name": string = "marshintine:mossy_cobblestone"; },
+    { "Name": string = "marshintine:slate_wall"; },
+    { "Name": string = "marshintine:rose_crystal"; },
+    { "Name": string = "marshintine:highland_lantern"; },
+    { "Name": string = "marshintine:storage_chest"; },
+    { "Name": string = "marshintine:heather_fern"; },
+    { "Name": string = "marshintine:wild_rose"; }
+  ];
+  "voxel_count": int = 125;
+  "blocks_rle": int_array = I;[1, 1, 1, 2, 1, 1, 1, 2, 1, 1, 1, 2, 1, 1, 1, 2, 1, 1, 1, 2, 1, 1, 1, 2, 1, 1, 1, 2, 1, 1, 1, 2, 1, 1, 1, 2, 1, 1, 1, 2, 1, 1, 1, 2, 1, 1, 1, 2, 2, 1, 1, 8, 2, 0, 1, 1, 7, 0, 1, 5, 4, 0, 1, 7, 2, 0, 1, 1, 2, 0, 1, 9, 2, 1, 3, 0, 1, 3, 7, 0, 1, 6, 7, 0, 1, 1, 3, 0, 2, 1, 19, 0, 1, 3, 3, 0, 1, 1, 1, 3, 4, 0, 1, 4, 13, 0, 1, 4, 4, 0, 1, 3];
+}

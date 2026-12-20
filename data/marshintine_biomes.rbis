@@ -1,0 +1,146 @@
+// data/marshintine_biomes.rbis - Marshintine biomes (Alpha v0.1.4)
+//
+// Land biomes come from four fields: temperature, humidity, continentalness (land vs sea) and river noise.
+// Values here tune each biome; anything left out keeps the built-in value. /reload applies to new chunks.
+//
+//   grass       tint multiplied into grass and leaves, [r, g, b] from 0 to 1
+//   tree_rarity one tree per this many grass columns (0 = no trees)
+//   heather     chance a grass column grows heather (0..1); berries the same for berry bushes
+//   snow_above  ground is snow-covered above this Y (leave out for the world snow line)
+//   herds       spawn weights for Highland Baas and Coos
+
+// ---- Original Highlands ----
+game.biome("marshintine:highland_meadows", {
+    display_name: "Highland Meadows",
+    grass: [0.42, 0.78, 0.35], tree_rarity: 140, heather: 0.05, berries: 0.01,
+    herds: { baa: 1.0, coo: 1.0 },
+})
+game.biome("marshintine:rosewood_forest", { grass: [0.32, 0.66, 0.30], tree_rarity: 22, heather: 0.04, berries: 0.01 })
+game.biome("marshintine:autumn_woods", { grass: [0.78, 0.56, 0.24], tree_rarity: 26, heather: 0.03, berries: 0.012 })
+game.biome("marshintine:redwood_forest", { grass: [0.28, 0.58, 0.28], tree_rarity: 34, heather: 0.03, berries: 0.008 })
+game.biome("marshintine:misty_lochs", { grass: [0.38, 0.72, 0.44], tree_rarity: 240, heather: 0.04, herds: { baa: 0.6, coo: 0.8 } })
+game.biome("marshintine:snowy_crags", { grass: [0.52, 0.68, 0.56], tree_rarity: 320, heather: 0.01 })
+
+// ---- New in v0.1.4 ----
+
+// Windswept Crags: cool and dry. Steep stepped cliffs with jutting ledges (overhangs), coal and cobalt pockets in
+// the rock faces, a few hardy pines, and snow from Y 140 upwards.
+game.biome("marshintine:windswept_crags", {
+    display_name: "Windswept Crags",
+    grass: [0.46, 0.62, 0.40], tree_rarity: 110, heather: 0.03, berries: 0.0, snow_above: 140,
+    herds: { baa: 0.6, coo: 0.2 },
+})
+
+// Sleepy Valley: mild and neither wet nor dry. Rolling hills held between Y 66 and 82, dense purple heather,
+// wild roses and berry bushes, and the biggest Baa and Coo herds in the Highlands.
+game.biome("marshintine:sleepy_valley", {
+    display_name: "Sleepy Valley",
+    grass: [0.50, 0.80, 0.34], tree_rarity: 420, heather: 0.30, berries: 0.03,
+    herds: { baa: 3.0, coo: 3.0 },
+})
+
+// Old Growth Woodland: cool and wet. Giant 2x2 conifers and tall pines over fern and heather undergrowth, with
+// Mossy Cobblestone boulders on the forest floor.
+game.biome("marshintine:old_growth_woodland", {
+    display_name: "Old Growth Woodland",
+    grass: [0.26, 0.52, 0.26], tree_rarity: 9, heather: 0.12, berries: 0.015,
+    herds: { baa: 0.3, coo: 0.5 },
+})
+
+// Snowy Tundra: frozen and neither wet nor dry. Open snow plains, patches of sea ice, the odd stunted pine, and
+// the strongest aurora in the sky at night.
+game.biome("marshintine:snowy_tundra", {
+    display_name: "Snowy Tundra",
+    grass: [0.62, 0.74, 0.70], tree_rarity: 700, heather: 0.01, berries: 0.0,
+    herds: { baa: 0.4, coo: 0.2 },
+})
+
+// Snowy Shore: beaches in frozen country, snow and gravel running down into the Frozen and Iceberg seas.
+game.biome("marshintine:snowy_shore", { display_name: "Snowy Shore", grass: [0.60, 0.72, 0.68], tree_rarity: 0 })
+
+// Frozen River: rivers in frozen country. Sea ice at Y 64 over gravel and clay beds.
+game.biome("marshintine:frozen_river", { display_name: "Frozen River", grass: [0.58, 0.72, 0.66], tree_rarity: 0 })
+
+// Valley River: the same winding rivers in milder country, open water over gravel and clay.
+game.biome("marshintine:valley_river", { display_name: "Valley River", grass: [0.40, 0.76, 0.38], tree_rarity: 0 })
+
+// Snowy Woodland: frozen and wet. Dense snowy pines and broadleaf trees with snow-topped crowns, broken by clearings.
+game.biome("marshintine:snowy_woodland", {
+    display_name: "Snowy Woodland",
+    grass: [0.55, 0.70, 0.62], tree_rarity: 8, heather: 0.02,
+    herds: { baa: 0.2, coo: 0.2 },
+})
+
+// Design notes kept from earlier versions (the four-season palette is not generated yet)
+game.register("design_note", "marshintine:rose_highlands_seasons", {
+    temperature: 0.55, downfall: 0.70,
+    seasonal_tint: { spring: "#F9A8D4", summer: "#4ADE80", autumn: "#FB923C", winter: "#E0F2FE" },
+    season_length_days: 7,
+})
+
+// ---- New in v0.1.6: five classic-style land biomes ----
+
+// Peat Bog: mild and damp lowland basins. About half the ground is winding, interlinked channels and pools of dark
+// olive water (1..3 deep, surface at Y 64) with lily pads; between them rise mossy peat hummocks (Y 64..66) with
+// heather and toadstools, clay and peat banks with reeds, and gnarled vine-draped bog trees standing in the shallows.
+game.biome("marshintine:peat_bog", {
+    display_name: "Peat Bog",
+    grass: [0.36, 0.44, 0.20], tree_rarity: 70, heather: 0.10, berries: 0.004,
+    herds: { baa: 0.2, coo: 0.2 },
+})
+
+// Fungal Isle: one survival island in four out at sea. Mycelium, toadstools and giant red and brown mushrooms;
+// no hostile creatures ever spawn here.
+game.biome("marshintine:fungal_isle", { display_name: "Fungal Isle", grass: [0.56, 0.50, 0.62], tree_rarity: 0 })
+
+// Golden Dunes: hot and dry. Rolling sand ridges over a sandstone shelf, scrub bushes, rare oasis pools and
+// half-buried sandstone ruins.
+game.biome("marshintine:golden_dunes", { display_name: "Golden Dunes", grass: [0.76, 0.70, 0.36], tree_rarity: 0 })
+
+// Mossy Tanglewood: hot and wet. Towering 2x2 canopy trees hung with climbing vines, mossy undergrowth, leafy
+// shrubs, wild berries and overgrown ruined shrines.
+game.biome("marshintine:mossy_tanglewood", {
+    display_name: "Mossy Tanglewood",
+    grass: [0.30, 0.72, 0.22], tree_rarity: 5, heather: 0.02, berries: 0.04,
+    herds: { baa: 0.1, coo: 0.2 },
+})
+
+// Glacial Peaks: jagged snow and packed-ice ranges from about Y 150 to 350+, rising out of the tundra.
+game.biome("marshintine:glacial_peaks", { display_name: "Glacial Peaks", grass: [0.60, 0.72, 0.74], tree_rarity: 0 })
+
+// ---- New in v0.1.14 (realms created with v0.1.14 or later) ----
+// Terrain now follows three splines (continentalness, erosion, peaks and valleys); every biome height is blended
+// over a 56-block footprint, so borders between Sleepy Valley, Windswept Crags, Peat Bogs, Golden Dunes, Snowy
+// Tundra and the biomes below never form cliffs.
+
+// Basalt Causeway: temperate coasts of stepped hexagonal basalt columns rising from the waterline, basalt sea
+// stacks offshore, seals hauled out on the rocks.
+game.biome("marshintine:basalt_causeway", {
+    display_name: "Basalt Causeway",
+    grass: [0.40, 0.64, 0.36], tree_rarity: 0, heather: 0.02, berries: 0.0,
+    herds: { baa: 0.2, coo: 0.1 },
+})
+
+// Heather & Gorse Moorland: cool, dry rolling uplands of peaty soil, purple heather and golden gorse, thistles,
+// granite tors on the swells and boulder outcrops.
+game.biome("marshintine:heather_moorland", {
+    display_name: "Heather & Gorse Moorland",
+    grass: [0.56, 0.60, 0.32], tree_rarity: 0, heather: 0.32, berries: 0.01,
+    herds: { baa: 1.6, coo: 0.8 },
+})
+
+// Silver Birch Glade: damp, mild woods of slim white birches with golden crowns, golden leaf litter, bluebells and
+// fallen mossy birch logs. Red Deer and Highland Baas graze the clearings.
+game.biome("marshintine:silver_birch_glade", {
+    display_name: "Silver Birch Glade",
+    grass: [0.74, 0.72, 0.28], tree_rarity: 14, heather: 0.03, berries: 0.02,
+    herds: { baa: 1.4, coo: 0.4 },
+})
+
+// Thermal Sulfur Springs: rare low basins of clay, sulfur and gravel with steaming pools 1..3 deep; the deepest
+// hide magma vents. Vapour drifts up all over.
+game.biome("marshintine:sulfur_springs", { display_name: "Thermal Sulfur Springs", grass: [0.58, 0.60, 0.30], tree_rarity: 0 })
+
+// Deep Kelp Forest: temperate seas whose floor drops to about Y 30..45. Kelp grows up to just under the surface,
+// sea grass between; fish and seals, and sunken barrels from lost boats.
+game.biome("marshintine:deep_kelp_forest", { display_name: "Deep Kelp Forest" })

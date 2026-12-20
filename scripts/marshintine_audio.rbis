@@ -1,0 +1,45 @@
+// scripts/marshintine_audio.rbis - the soundtrack (Alpha v0.1.16)
+//
+// The music director chooses a piece for where the player is (biome, height, time of day, weather, caves, the Misty
+// Veil), plays it once, then leaves 45 to 120 seconds of quiet. Scripts can steer it:
+//   game.music.play(track_id)      start a piece now, cross-fading over anything playing; false for an unknown id
+//   game.music.setMood(mood)       choose by mood until set back to :auto (also game.music.set_mood)
+//                                  moods: :auto :calm :dawn :night :forest :rain :high :cave :deep :veil
+//   game.music.now_playing()       the playing piece's id, or "" in silence
+// and hear about it:
+//   :music_track_start  { track, title, reason, seconds }   reason: "world", "realm" (cross-fade) or "script"
+//
+// Tracks: marshintine:dawn_over_the_loch, heather_and_stone, highland_drift, above_the_cloud_deck,
+// starlight_and_aurora, lanterns_in_the_deep, forges_of_the_ancients, silver_veil.
+
+script HighlandMusic {
+    var heard = 0
+
+    on init {
+        self.register_event(:music_track_start)
+        self.register_event(:mob_killed)
+        self.register_event(:enter_biome)
+    }
+
+    on event(:music_track_start, info) {
+        heard += 1
+        game.store_set("music.last_track", info.track)
+        game.store_set("music.pieces_heard", heard)
+    }
+
+    // When a great beast of the Veil falls, the music turns to the loch at dawn.
+    on event(:mob_killed, info) {
+        if info.mob == "cairn_colossus" or info.mob == "loch_leviathan" {
+            game.music.play("marshintine:dawn_over_the_loch")
+        }
+    }
+
+    // The Fungal Isles are strange places: night music there, whatever the hour.
+    on event(:enter_biome, info) {
+        if info.biome == "marshintine:fungal_isle" {
+            game.music.setMood(:night)
+        } else {
+            game.music.setMood(:auto)
+        }
+    }
+}

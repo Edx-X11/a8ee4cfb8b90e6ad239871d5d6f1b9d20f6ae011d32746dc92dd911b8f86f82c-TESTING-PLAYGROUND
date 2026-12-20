@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# Runs every Marshintine test suite against this checkout (used by CI; works on Linux, macOS and FreeBSD).
+#   tests/run-all.sh            build with Gradle, then run all suites
+#   SUITES="V0118RegionLightingAndVerticalityTest XlaTest" tests/run-all.sh   only some
+# Each suite is a plain Java program that prints PASS/FAIL lines and ends with "ALL ... PASSED".
+set -uo pipefail
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"; cd "$ROOT"
+if [ -x ./gradlew ]; then G=./gradlew; else G=gradle; fi
+"$G" --no-daemon -q stageGame || exit 1
+"$G" --no-daemon -q -p MarshLauncher classes stageLauncher || exit 1
+GLIB="$ROOT/build/package/game/lib"
+# a few suites compile the game themselves and look for the LWJGL jars in libs/
+for j in "$GLIB"/lwjgl*.jar; do [ -f "libs/$(basename "$j")" ] || cp "$j" libs/; done
+CP="$ROOT/build/tests:$GLIB/*:$ROOT/libs/*:$ROOT/MarshLauncher/build/classes/java/main:$ROOT/MarshLauncher/build/package/launcher/*:$ROOT/src/main/resources"
+mkdir -p build/tests
+javac -nowarn -encoding UTF-8 -d build/tests -cp "$CP" tests/*.java 2>&1 | grep -v "^Note:" || true
+ALL="Test5 P15Test FluidTest MobTest XlaTest WorldgenTest RenderTest V013Test V014Test V015Test V015BTest V015CTest V015DTest V016Test V017Test V018Test V019Test V0110Test V0111Test V0112Test BaaTest VisualPolishTest V0113Test V0114TextureAndWorldgenTest V0115AbandonedVillageTest V0116MusicAndAudioTest LauncherOverhaulTest V0117InfiniteIdsAndParticlesTest V0118RegionLightingAndVerticalityTest GateAudit XrayTest"
+FAILED=""
+for t in ${SUITES:-$ALL}; do
+  out="$(java -Djava.awt.headless="${HEADLESS:-false}" -Dmarsh.game="$ROOT" -cp "$CP" "xyz.etworks.marshintine.$t" 2>&1)"; code=$?
+  last="$(echo "$out" | grep -E '^FAIL|PASSED|FAILED|missing even' | tail -3 | tr '\n' ' ')"
+  echo "== $t: ${last:-exit $code}"
+  if [ $code -ne 0 ] || echo "$out" | grep -q '^FAIL'; then FAILED="$FAILED $t"; echo "$out" | grep '^FAIL' | head -20; fi
+done
+if [ -n "$FAILED" ]; then echo "FAILED SUITES:$FAILED"; exit 1; fi
+echo "ALL SUITES PASSED"

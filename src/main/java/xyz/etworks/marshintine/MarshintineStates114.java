@@ -1,0 +1,179 @@
+package xyz.etworks.marshintine;
+
+/**
+ * Alpha v0.1.14 block states and items. Every block id from 0 to 255 is taken, so the new world blocks are states of
+ * existing hosts (like the v0.1.13 architecture in {@link MarshintineDecor}):
+ * <pre>
+ *   host                    state                               new block
+ *   Smooth Stone 25         3 / 4 / 5 / 6                       Basalt / Granite / Calcite / Dark Slate Bricks
+ *                           7 / 8                               Budding Rose Crystal / Budding Corundum
+ *   Timber Log 4            bits 0-1 axis (0 up, 1 x, 2 z),     sideways logs; Silver Birch Log; mossy fallen logs
+ *                           bit 2 birch, bit 3 mossy top
+ *   Wild Rose 9             1 / 2 / 3                           Gorse / Bluebells / Thistle
+ *   Corundum Cluster 48     bits 0-1 kind (0 corundum, 1 rose,  Rose Crystal and Marshdust clusters, and the
+ *                           2 marshdust), bits 2-3 stage (0 full small, medium and large buds that budding blocks
+ *                           cluster, 1..3 small..large bud),    grow; bit 4 hangs the crystal from a ceiling
+ *                           bit 4 hanging
+ *   Lily Pad 230            mount kind 3                        Golden Leaf Litter
+ * </pre>
+ * New items 349..364 are listed in IDS.md.
+ */
+public final class MarshintineStates114 {
+    private MarshintineStates114() {}
+
+    // ---- items -------------------------------------------------------------------------------------------
+    public static final int BASALT = 349, GRANITE = 350, CALCITE = 351, DARK_SLATE_BRICKS = 352, BUDDING_ROSE = 353,
+            BUDDING_CORUNDUM = 354, ROSE_CLUSTER = 355, MARSHDUST_CLUSTER = 356, GORSE = 357, BLUEBELLS = 358, THISTLE = 359,
+            LEAF_LITTER = 360, BIRCH_LOG = 361, DWARVEN_MATTOCK = 362, DWARVEN_WAR_AXE = 363, TREASURY_KEY = 364;
+    public static final int FIRST_ITEM = BASALT, LAST_ITEM = TREASURY_KEY;
+
+    // ---- hosts and states -----------------------------------------------------------------------------------
+    public static final int STONE_HOST = 25, LOG_HOST = 4, FLOWER_HOST = 9, CLUSTER_HOST = 48, LITTER_HOST = 230;
+    public static final int S_BASALT = 3, S_GRANITE = 4, S_CALCITE = 5, S_DARK_BRICKS = 6, S_BUDDING_ROSE = 7, S_BUDDING_CORUNDUM = 8;
+    /** v0.1.18 stone states: obsidian and ash (the Obsidian Ashlands) and the waystone lift. */
+    public static final int S_OBSIDIAN = 9, S_ASH = 10, S_WAYSTONE_LIFT = 11;
+    public static final int LOG_AXIS_Y = 0, LOG_AXIS_X = 1, LOG_AXIS_Z = 2, LOG_BIRCH = 4, LOG_MOSSY = 8;
+    public static final int F_GORSE = 1, F_BLUEBELLS = 2, F_THISTLE = 3;
+    public static final int C_CORUNDUM = 0, C_ROSE = 1, C_MARSHDUST = 2, C_HANGING = 16;
+    public static final int LITTER_KIND = 3;
+
+    public static int clusterMeta(int kind, int stage, boolean hanging) { return (kind & 3) | ((stage & 3) << 2) | (hanging ? C_HANGING : 0); }
+    public static int clusterKind(int meta) { return meta & 3; }
+    public static int clusterStage(int meta) { return (meta >> 2) & 3; }
+    public static boolean clusterHanging(int meta) { return (meta & C_HANGING) != 0; }
+    public static int litterMeta() { return MarshintineDecor.mountMeta(LITTER_KIND, 4); }
+    public static boolean isLitter(int id, int meta) { return (id & 0xFF) == LITTER_HOST && ((meta >> 5) & 7) == LITTER_KIND; }
+    public static boolean isBudding(int id, int meta) { return (id & 0xFF) == STONE_HOST && (meta == S_BUDDING_ROSE || meta == S_BUDDING_CORUNDUM); }
+    public static int logAxis(int meta) { return meta & 3; }
+
+    /** True for v0.1.14 stone-host states that draw their own faces. */
+    public static boolean isStoneState(int meta) { return meta >= S_BASALT && meta <= S_BUDDING_CORUNDUM; }
+
+    /**
+     * Face tile for a v0.1.14 cube state seen from direction dir (0 up, 1 down, 2 +z, 3 -z, 4 +x, 5 -x), or null when
+     * the host's own art applies.
+     */
+    public static int[] cubeTile(int id, int meta, int dir) {
+        int b = id & 0xFF;
+        if (b == STONE_HOST) {
+            return switch (meta) {
+                case S_BASALT -> MarshintineAtlasExt2.tile(dir <= 1 ? MarshintineAtlasExt2.T_BASALT_TOP : MarshintineAtlasExt2.T_BASALT_SIDE);
+                case S_GRANITE -> MarshintineAtlasExt2.tile(MarshintineAtlasExt2.T_GRANITE);
+                case S_CALCITE -> MarshintineAtlasExt2.tile(MarshintineAtlasExt2.T_CALCITE);
+                case S_DARK_BRICKS -> MarshintineAtlasExt2.tile(MarshintineAtlasExt2.T_DARK_BRICKS);
+                case S_BUDDING_ROSE -> MarshintineAtlasExt2.tile(MarshintineAtlasExt2.T_BUDDING_ROSE);
+                case S_BUDDING_CORUNDUM -> MarshintineAtlasExt2.tile(MarshintineAtlasExt2.T_BUDDING_CORUNDUM);
+                case S_OBSIDIAN -> MarshintineAtlasExt3.tile(MarshintineAtlasExt3.T_OBSIDIAN);
+                case S_ASH -> MarshintineAtlasExt3.tile(MarshintineAtlasExt3.T_ASH);
+                case S_WAYSTONE_LIFT -> MarshintineAtlasExt3.tile(dir <= 1 ? MarshintineAtlasExt3.T_LIFT_TOP : MarshintineAtlasExt3.T_LIFT_SIDE);
+                default -> null;
+            };
+        }
+        if (b == LOG_HOST && meta != 0) {
+            int axis = logAxis(meta);
+            boolean birch = (meta & LOG_BIRCH) != 0, mossy = (meta & LOG_MOSSY) != 0;
+            boolean end = (axis == LOG_AXIS_Y && dir <= 1) || (axis == LOG_AXIS_X && dir >= 4) || (axis == LOG_AXIS_Z && (dir == 2 || dir == 3));
+            if (end) return birch ? MarshintineAtlasExt2.tile(MarshintineAtlasExt2.T_BIRCH_TOP) : MarshintineAtlasMap.builtinTile(4, 0);
+            if (mossy && dir == 0) return MarshintineAtlasExt2.tile(MarshintineAtlasExt2.T_LOG_MOSSY);
+            // bark grain runs along the log: sideways logs use the turned bark tile where the grain crosses the face's u axis
+            boolean turned = (axis == LOG_AXIS_X) || (axis == LOG_AXIS_Z && dir >= 4);
+            if (birch) return MarshintineAtlasExt2.tile(turned ? MarshintineAtlasExt2.T_BIRCH_BARK_H : MarshintineAtlasExt2.T_BIRCH_BARK);
+            return turned ? MarshintineAtlasExt2.tile(MarshintineAtlasExt2.T_LOG_BARK_H) : MarshintineAtlasMap.builtinTile(4, 1);
+        }
+        return null;
+    }
+
+    /** Sprite tile for a flower or crystal state, or null. */
+    public static int[] spriteTile(int id, int meta) {
+        int b = id & 0xFF;
+        if (b == FLOWER_HOST) return switch (meta) {
+            case F_GORSE -> MarshintineAtlasExt2.tile(MarshintineAtlasExt2.T_GORSE);
+            case F_BLUEBELLS -> MarshintineAtlasExt2.tile(MarshintineAtlasExt2.T_BLUEBELLS);
+            case F_THISTLE -> MarshintineAtlasExt2.tile(MarshintineAtlasExt2.T_THISTLE);
+            default -> null;
+        };
+        if (b == CLUSTER_HOST && meta != 0) {
+            int kind = clusterKind(meta), stage = clusterStage(meta);
+            int base = kind == C_ROSE ? MarshintineAtlasExt2.T_ROSE_CLUSTER : kind == C_MARSHDUST ? MarshintineAtlasExt2.T_MARSH_CLUSTER : MarshintineAtlasExt2.T_COR_CLUSTER;
+            // tiles per kind: full cluster, then small, medium and large buds
+            return MarshintineAtlasExt2.tile(base + stage);
+        }
+        return null;
+    }
+
+    /** Height of a crystal sprite (blocks) by growth stage. */
+    public static float clusterHeight(int meta) {
+        return switch (clusterStage(meta)) { case 1 -> 0.32f; case 2 -> 0.52f; case 3 -> 0.72f; default -> 0.9f; };
+    }
+
+    // ---- placing and breaking -------------------------------------------------------------------------------
+    /** Item dropped by a v0.1.14 state (0 nothing), or -1 when the state is not one of these. */
+    public static int dropFor(int id, int meta) {
+        int b = MarshintineWaterlogging.dryOf(id & 0xFF);
+        if (b == STONE_HOST) return switch (meta) {
+            case S_BASALT -> BASALT; case S_GRANITE -> GRANITE; case S_CALCITE -> CALCITE; case S_DARK_BRICKS -> DARK_SLATE_BRICKS;
+            case S_OBSIDIAN -> MarshintineVerticality.OBSIDIAN; case S_ASH -> MarshintineVerticality.HIGHLAND_ASH;   // v0.1.18
+            case S_WAYSTONE_LIFT -> MarshintineVerticality.WAYSTONE_LIFT;
+            case S_BUDDING_ROSE, S_BUDDING_CORUNDUM -> 0;   // budding crystal crumbles when mined; only its shards can be gathered
+            default -> -1;
+        };
+        if (b == LOG_HOST && meta != 0) return (meta & LOG_BIRCH) != 0 ? BIRCH_LOG : LOG_HOST;
+        if (b == FLOWER_HOST) return switch (meta) { case F_GORSE -> GORSE; case F_BLUEBELLS -> BLUEBELLS; case F_THISTLE -> THISTLE; default -> -1; };
+        if (b == CLUSTER_HOST && meta != 0) {
+            if (clusterStage(meta) != 0) return 0;   // buds break to nothing: let them grow
+            int kind = clusterKind(meta);
+            return kind == C_ROSE ? ROSE_CLUSTER : kind == C_MARSHDUST ? MARSHDUST_CLUSTER : CLUSTER_HOST;
+        }
+        if (isLitter(b, meta)) return LEAF_LITTER;
+        return -1;
+    }
+
+    /**
+     * State a v0.1.14 item places (Integer.MIN_VALUE when not ours). Logs lie along the axis of the face clicked;
+     * crystals hang when placed against a ceiling.
+     */
+    public static int placeState(int host, int itemMeta, int dx, int dy, int dz) {
+        switch (host) {
+            case LOG_HOST: { int axis = dy != 0 ? LOG_AXIS_Y : dx != 0 ? LOG_AXIS_X : LOG_AXIS_Z; return (itemMeta & ~3) | axis; }
+            case FLOWER_HOST: return itemMeta == 0 ? Integer.MIN_VALUE : itemMeta;
+            case CLUSTER_HOST: return itemMeta == 0 ? Integer.MIN_VALUE : (itemMeta & ~C_HANGING) | (dy > 0 ? C_HANGING : 0);
+            case STONE_HOST: return itemMeta >= S_BASALT && itemMeta <= S_BUDDING_CORUNDUM ? itemMeta : Integer.MIN_VALUE;
+            default: return Integer.MIN_VALUE;
+        }
+    }
+
+    /** Whether a placed plant, crystal or leaf litter has the support it needs (solid below, or above for hanging crystals). */
+    public static boolean canStay(int host, int meta, boolean solidBelow, boolean solidAbove) {
+        if (host == FLOWER_HOST && meta != 0) return solidBelow;
+        if (host == CLUSTER_HOST && meta != 0) return clusterHanging(meta) ? solidAbove : solidBelow;
+        if (isLitter(host, meta)) return solidBelow;
+        return true;
+    }
+
+    /** Turns a heavy slate door with a Treasury Key: both halves open (or shut) together. Returns true when now open. */
+    public static boolean turnKey(InfiniteChunkWorld w, int x, int y, int z) {
+        int door = MarshintineNewBlocks.SLATE_DOOR;
+        if ((w.getBlockIfLoaded(x, y, z) & 0xFF) != door) return false;
+        int m = w.getMeta(x, y, z) ^ MarshintineBlockStates.DOOR_OPEN;
+        w.setMeta(x, y, z, m);
+        int oy = (m & MarshintineBlockStates.DOOR_TOP) != 0 ? y - 1 : y + 1;
+        if ((w.getBlockIfLoaded(x, oy, z) & 0xFF) == door) w.setMeta(x, oy, z, w.getMeta(x, oy, z) ^ MarshintineBlockStates.DOOR_OPEN);
+        return (m & MarshintineBlockStates.DOOR_OPEN) != 0;
+    }
+
+    // ---- recipes ---------------------------------------------------------------------------------------------
+    /** v0.1.14 shaped recipes over the trimmed pattern p (h rows, w columns); null when none matches. */
+    public static int[] recipe(int[] p, int h, int w) {
+        final int INGOT = 85, CORUNDUM = 48, STICK = 12;
+        if (h == 2 && w == 2 && BetaMenuSystem.eq(p, BASALT, BASALT, BASALT, BASALT)) return new int[]{DARK_SLATE_BRICKS, 4};
+        if (h == 1 && w == 1 && p[0] == BIRCH_LOG) return new int[]{10, 4};                 // birch logs saw into timber planks
+        if (h == 1 && w == 1 && p[0] == ROSE_CLUSTER) return new int[]{186, 3};             // rose crystal shards
+        if (h == 1 && w == 1 && p[0] == MARSHDUST_CLUSTER) return new int[]{237, 4};        // marshdust
+        if (h == 1 && w == 1 && p[0] == GORSE) return new int[]{218, 1};                    // gorse flowers give sulfur-yellow dye
+        if (h == 1 && w == 1 && p[0] == BLUEBELLS) return new int[]{283, 1};                // sea cyan dye
+        if (h == 1 && w == 1 && p[0] == THISTLE) return new int[]{216, 1};                  // heather purple dye
+        if (h == 3 && w == 3 && BetaMenuSystem.eq(p, CORUNDUM, INGOT, CORUNDUM, 0, STICK, 0, 0, STICK, 0)) return new int[]{DWARVEN_MATTOCK, 1};
+        if (h == 3 && w == 2 && BetaMenuSystem.eq(p, CORUNDUM, INGOT, CORUNDUM, STICK, 0, STICK)) return new int[]{DWARVEN_WAR_AXE, 1};
+        return null;
+    }
+}

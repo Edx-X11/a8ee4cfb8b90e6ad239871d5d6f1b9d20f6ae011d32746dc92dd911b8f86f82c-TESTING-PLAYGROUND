@@ -1,0 +1,171 @@
+// data/marshintine_structures.rbis - where structures spawn (Alpha v0.1.5)
+//
+// Spawn rules, biome filters, palettes and loot bindings for every structure world generation places.
+// /reload applies them to chunks generated afterwards.
+//
+//   enabled     false stops the structure from generating
+//   rarity      one attempt in this many chunks; chance is a 0..1 chance instead, where noted
+//   zone        :surface_meadow, :surface_ridge, :underwater_loch or :underground_cavern
+//   biomes      list of biome ids, or ["*"] for anywhere
+//   loot_table  chest loot table in data/RBI_loot_tables/chests.rbis
+
+// ---- Built-in generators ----
+
+game.structure("marshintine:ruined_sea_temple", {
+    enabled: true, chance: 0.04, zone: :underwater_loch,
+    biomes: ["marshintine:temperate_sea", "marshintine:deep_temperate_sea", "marshintine:tropical_sea", "marshintine:coral_sea"],
+    palette: ["marshintine:mossy_cobblestone", "marshintine:cobblestone", "marshintine:highland_slate", "marshintine:highland_lantern"],
+    loot_table: "marshintine:sea_temple_chest",
+})
+
+game.structure("marshintine:survival_island", {
+    enabled: true, chance: 0.07,                          // per 192 x 192 open-sea cell
+    palette: ["marshintine:highland_grass", "marshintine:valley_soil", "marshintine:gravisand", "marshintine:coal_ore"],
+})
+
+game.structure("marshintine:sea_platform", {
+    enabled: true, rarity: 28, zone: :underwater_loch,    // angler pier on shallow water next to land
+    palette: ["marshintine:timber_planks", "marshintine:timber_fence", "marshintine:waterlogged_timber_fence", "marshintine:highland_lantern"],
+    loot_table: "marshintine:village_hut_chest",
+})
+
+// Sky islands: one per cell_chunks x cell_chunks chunk cell, jittered so neighbours are about 16..24 chunks apart.
+// Each is a 16..28 block heather plateau crowned by trees or the solitary_monolith, with Rose Crystal veins and
+// hanging Corundum clusters underneath.
+game.structure("marshintine:sky_island", {
+    enabled: true, cell_chunks: 20, archipelago_cell_chunks: 9, zone: :sky,
+    palette: ["marshintine:highland_grass", "marshintine:valley_soil", "marshintine:highland_slate", "marshintine:rose_crystal",
+              "marshintine:corundum_cluster", "marshintine:sky_cloud", "marshintine:heather_fern"],
+    crown: "marshintine:solitary_monolith",
+    loot_table: "marshintine:sky_island_chest",
+})
+
+// v0.1.14: Abandoned Dwarven Cities, one in every 32 x 32 chunk cell, floor between Y -85 and -35 (always under at
+// least 30 blocks of rock). Grand Forge Hall, two-level residential galleries, flooded aqueduct and the Treasury
+// Vault behind a heavy slate door (the keeper's chest in the upper west gallery holds the Treasury Key).
+game.structure("marshintine:dwarven_city", {
+    enabled: true, cell_chunks: 32, zone: :underground_cavern, biomes: ["*"],
+    palette: ["marshintine:dark_slate_bricks", "marshintine:chiseled_runic_slate", "marshintine:fluted_stone_pillar",
+              "marshintine:dark_slate_roof", "marshintine:iron_grate", "marshintine:highland_lantern", "marshintine:marsh_lamp",
+              "marshintine:rose_kiln", "marshintine:rose_enchanting_table", "marshintine:heavy_slate_door"],
+    loot_table: "marshintine:dwarven_forge_chest",
+})
+
+// v0.1.14: Crystal and Corundum Geodes, one in two 64-block cells, Y -85 to 25, 10..18 blocks across: basalt shell,
+// calcite rind, rose crystal lining with budding crystal, clusters inside. One in four keeps a prospector's chest.
+game.structure("marshintine:crystal_geode", {
+    enabled: true, cell_blocks: 64, zone: :underground_cavern, biomes: ["*"],
+    palette: ["marshintine:basalt", "marshintine:calcite", "marshintine:rose_crystal", "marshintine:budding_rose_crystal",
+              "marshintine:budding_corundum", "marshintine:rose_crystal_cluster", "marshintine:corundum_cluster", "marshintine:marshdust_cluster"],
+    loot_table: "marshintine:geode_chamber_chest",
+})
+
+// v0.1.15: abandoned Highland villages, one per 22 x 22 chunk cell where the centre is one of the biomes below on level,
+// dry ground (realms made with v0.1.15 or later). Empty and overgrown: a square with a cold campfire and a well, gravel
+// lanes, 4..12 ruined cottages, pens, barley plots, a dock where a lane meets water, and one cellar with a guard.
+game.structure("marshintine:abandoned_village", {
+    enabled: true, cell_chunks: 22, zone: :surface_meadow,
+    biomes: ["marshintine:sleepy_valley", "marshintine:heather_moorland", "marshintine:silver_birch_glade", "marshintine:snowy_woodland"],
+    palette: ["marshintine:timber_planks", "marshintine:cobblestone", "marshintine:timber_log", "marshintine:silver_birch_log",
+              "marshintine:dark_slate_roof", "marshintine:mossy_slate_roof", "marshintine:barley_thatch_roof", "marshintine:timber_fence",
+              "marshintine:highland_lantern", "marshintine:highland_campfire", "marshintine:highland_gravel"],
+    loot_table: "marshintine:abandoned_village_chest",
+})
+
+game.structure("marshintine:dungeon", {
+    enabled: true, attempts: 8, zone: :underground_cavern, biomes: ["*"],
+    palette: ["marshintine:mossy_cobblestone", "marshintine:cobblestone", "marshintine:storage_chest"],
+    loot_table: "marshintine:dungeon_chest",
+})
+
+game.structure("marshintine:mossy_boulder", {
+    enabled: true, zone: :surface_meadow, biomes: ["marshintine:old_growth_woodland"],
+    palette: ["marshintine:mossy_cobblestone", "marshintine:cobblestone", "marshintine:lush_cave_moss"],
+})
+
+// ---- .rbinbt structures (structures/*.rbinbt); these override the values inside the files ----
+
+game.structure("marshintine:ruined_shrine", {
+    rarity: 12, zone: :surface_meadow,
+    biomes: ["marshintine:highland_meadows", "marshintine:sleepy_valley", "marshintine:rosewood_forest", "marshintine:mossy_tanglewood"],
+    loot_table: "marshintine:ruined_shrine_chest",
+})
+// Surface ruins (v0.1.5): the watchtower base, grave mound, monolith and village hut share one grid of 14 x 14
+// chunk cells. Each cell picks one candidate chunk (at most 3 chunks from its corner, so candidates are at least
+// 10 chunks apart) and one of the four ruins; cell_chance is how many cells try at all. Their own rarity is no longer
+// used; zone and biomes still decide whether the candidate spot fits.
+game.structure("marshintine:surface_ruins", {
+    enabled: true, cell_chunks: 14, cell_chance: 0.8,
+})
+game.structure("marshintine:valley_village_hut", {
+    rarity: 11, zone: :surface_meadow,
+    biomes: ["marshintine:sleepy_valley", "marshintine:highland_meadows"],
+    loot_table: "marshintine:village_hut_chest",
+    poi: ["marshintine:rose_kiln", "marshintine:glassmaker_bed"],
+})
+game.structure("marshintine:forgotten_grave_mound", {
+    rarity: 16, zone: :surface_meadow,
+    biomes: ["marshintine:highland_meadows", "marshintine:sleepy_valley", "marshintine:misty_lochs"],
+    loot_table: "marshintine:forgotten_grave_chest",
+})
+game.structure("marshintine:solitary_monolith", {
+    rarity: 9, zone: :surface_ridge,
+    biomes: ["marshintine:windswept_crags", "marshintine:snowy_crags", "marshintine:highland_meadows", "marshintine:snowy_tundra"],
+    loot_table: "marshintine:monolith_cache",
+})
+game.structure("marshintine:crumbling_watchtower_base", {
+    rarity: 13, zone: :surface_ridge,
+    biomes: ["marshintine:windswept_crags", "marshintine:snowy_crags", "marshintine:highland_meadows"],
+    loot_table: "marshintine:watchtower_chest",
+})
+game.structure("marshintine:sunken_loch_ruin", {
+    rarity: 10, zone: :underwater_loch,
+    biomes: ["marshintine:temperate_sea", "marshintine:coral_sea", "marshintine:misty_lochs", "marshintine:valley_river", "marshintine:frozen_river"],
+    loot_table: "marshintine:sunken_loch_chest",
+})
+game.structure("marshintine:mossy_cobble_dungeon", {
+    rarity: 14, zone: :underground_cavern, biomes: ["*"],
+    loot_table: "marshintine:dungeon_chest",
+})
+game.structure("marshintine:abandoned_mineshaft_hub", {
+    rarity: 12, zone: :underground_cavern, biomes: ["*"],
+    loot_table: "marshintine:mineshaft_chest",
+})
+
+// ---- v0.1.6 Golden Dunes features (built in, no .rbinbt file) ----
+// Oasis: a clay-bottomed pool ringed with grass and reeds, in about 1 dune chunk in 32.
+game.structure("marshintine:dune_oasis", { enabled: true })
+// Buried ruin: a half-sunk sandstone room with one chest, in about 1 dune chunk in 64.
+game.structure("marshintine:dune_ruin", { enabled: true, loot_table: "marshintine:desert_ruin_chest" })
+
+// ---- v0.1.7: underground structures ----
+//
+//   Slate Room Dungeons: one attempt in `rarity` chunks, Y -85..30, a Monster Cage of mob_0 / mob_1 / mob_2.
+//   Roguelike complexes: one per 24 x 24 chunks; floors (5 heights, top first), themes and cage mobs per floor.
+//   complex_room_*: room modules a complex floor picks from by weight. floors lists which floors (1..5) may use
+//   the room; cage puts a Monster Cage of the floor's mob in the middle; pillars, water, ores, cobwebs, lanterns
+//   and chests dress it; loot_table "" uses the floor's own table (marshintine:complex_floor_N).
+
+game.structure("marshintine:slate_room_dungeon", {
+    enabled: true, rarity: 6, mob_0: "drovi", mob_1: "skeleton_swordsman", mob_2: "bog_slime",
+    loot_table: "marshintine:slate_dungeon_chest",
+})
+
+game.structure("marshintine:roguelike_complex", {
+    enabled: true,
+    floors: [35, 10, -20, -55, -85],
+    themes: ["mossy_cellar", "slate_crypts", "flooded_cisterns", "spider_warrens", "ember_vaults"],
+    mobs: ["drovi", "skeleton_swordsman", "bog_slime", "crag_spider", "pale_miner"],
+})
+
+game.structure("marshintine:complex_room_hall",      { enabled: true, floors: [1, 2, 3, 4, 5], weight: 6, pillars: true, lanterns: 0, chests: 0, loot_table: "" })
+game.structure("marshintine:complex_room_cage",      { enabled: true, floors: [1, 2, 3, 4, 5], weight: 4, cage: true, chests: 1, loot_table: "" })
+game.structure("marshintine:complex_room_store",     { enabled: true, floors: [1, 2, 3, 4, 5], weight: 2, chests: 2, lanterns: 1, loot_table: "" })
+game.structure("marshintine:complex_room_crypt",     { enabled: true, floors: [2, 5], weight: 3, pillars: true, cage: true, chests: 1, loot_table: "" })
+game.structure("marshintine:complex_room_cistern",   { enabled: true, floors: [3], weight: 4, water: true, pillars: true, loot_table: "" })
+game.structure("marshintine:complex_room_webs",      { enabled: true, floors: [4], weight: 4, cobwebs: 14, cage: true, loot_table: "" })
+game.structure("marshintine:complex_room_ore_vault", { enabled: true, floors: [4, 5], weight: 2, ores: true, chests: 1, lanterns: 1, loot_table: "" })
+game.structure("marshintine:complex_room_empty",     { enabled: true, floors: [1, 2, 3, 4, 5], weight: 5, loot_table: "" })
+
+game.structure("marshintine:mineshaft", { enabled: true, chance: 0.55 })   // one try per 8 x 8 chunk region
+game.structure("marshintine:speleothems", { enabled: true, attempts: 28 }) // stalactite / stalagmite tries per chunk

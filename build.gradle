@@ -1,0 +1,73 @@
+plugins {
+    id 'application'
+    id 'java'
+}
+
+group = 'xyz.etworks'
+version = '0.1.18'
+
+repositories {
+    mavenCentral()
+}
+
+def lwjglVersion = '3.3.6'
+// v0.1.10: LWJGL natives for every desktop OS. By default only this machine's natives are pulled in (fast builds);
+// `-PlwjglTargets=all` (used by packaging/) bundles Windows, macOS (Intel + Apple silicon) and Linux (x64 + arm64),
+// or name them: `-PlwjglTargets=natives-linux,natives-macos-arm64`.
+def osName = System.getProperty('os.name').toLowerCase()
+def osArch = System.getProperty('os.arch').toLowerCase()
+def arm = osArch.contains('aarch64') || osArch.contains('arm64')
+def hostNatives = osName.contains('win') ? (arm ? 'natives-windows-arm64' : 'natives-windows')
+        : (osName.contains('mac') ? (arm ? 'natives-macos-arm64' : 'natives-macos')
+        : (osName.contains('freebsd') ? 'natives-freebsd' : (arm ? 'natives-linux-arm64' : 'natives-linux')))
+def allNatives = ['natives-windows', 'natives-windows-arm64', 'natives-macos', 'natives-macos-arm64', 'natives-linux', 'natives-linux-arm64', 'natives-freebsd']
+def wanted = (project.findProperty('lwjglTargets') ?: '').toString().trim()
+def lwjglNativeList = wanted == 'all' ? allNatives : (wanted ? wanted.split(',').collect { it.trim() } : [hostNatives])
+
+dependencies {
+    implementation platform("org.lwjgl:lwjgl-bom:$lwjglVersion")
+    implementation 'org.lwjgl:lwjgl'
+    implementation 'org.lwjgl:lwjgl-glfw'
+    implementation 'org.lwjgl:lwjgl-opengl'
+    lwjglNativeList.each { n ->
+        runtimeOnly "org.lwjgl:lwjgl::$n"
+        runtimeOnly "org.lwjgl:lwjgl-glfw::$n"
+        runtimeOnly "org.lwjgl:lwjgl-opengl::$n"
+    }
+    // RBIScript engine (RBIndustries, xyz.etworks.rbiscript) that runs data/*.rbis and scripts/*.rbis (v0.1.4)
+    implementation files('libs/rbis.jar')
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+
+application {
+    mainClass = 'xyz.etworks.marshintine.MarshintineSafeLauncher'
+    // GLFW must own the first thread on macOS
+    if (osName.contains('mac')) applicationDefaultJvmArgs = ['-XstartOnFirstThread']
+}
+
+tasks.named('run') {
+    workingDir = projectDir   // data/, scripts/ and mods/ are read from the program folder
+    def ga = (project.findProperty('gameArgs') ?: '').toString().trim()
+    if (ga) args ga.split(/\s+/)
+}
+
+jar {
+    manifest { attributes('Main-Class': 'xyz.etworks.marshintine.MarshintineSafeLauncher', 'Implementation-Version': project.version) }
+}
+
+// v0.1.11: the game half of a packaged build (packaging/ puts it in <app>/game, next to MarshLauncher).
+// Combine with -PlwjglTargets=... to choose which OS natives go in lib/.
+tasks.register('stageGame', Sync) {
+    dependsOn tasks.named('jar')
+    into layout.buildDirectory.dir('package/game')
+    from(tasks.named('jar')) { into 'lib'; rename { 'marshintine.jar' } }
+    from(configurations.runtimeClasspath) { into 'lib' }
+    ['data', 'scripts', 'structures', 'mods', 'textures', 'skins'].each { d -> if (file(d).exists()) from(d) { into d } }
+    from(['CHANGELOG.md', 'marshintine.conf', 'project.rbiproj.rbinbt'].findAll { file(it).exists() })
+    doLast { file("${destinationDir}/version.txt").text = project.version.toString() + System.lineSeparator() }
+}

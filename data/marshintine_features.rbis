@@ -1,0 +1,48 @@
+// data/marshintine_features.rbis - surface trees, wild roses and underground crystal veins (Alpha v0.1.4)
+// Per-biome tree and ground-cover density lives in marshintine_biomes.rbis; these describe the feature shapes.
+game.feature("marshintine:highland_tree", {
+    placement: :surface_grass,
+    chance_per_chunk: 0.65,
+    trunk_block: "marshintine:timber_log",
+    leaf_block: "marshintine:valley_leaves",
+    min_height: 4,
+    max_height: 6,
+    canopy_radius: 2,
+})
+
+game.feature("marshintine:old_growth_conifer", {
+    placement: :surface_grass,
+    biomes: ["marshintine:old_growth_woodland"],
+    trunk_block: "marshintine:timber_log",
+    leaf_block: "marshintine:valley_leaves",
+    trunk_width: 2,
+    min_height: 12,
+    max_height: 17,
+})
+
+game.feature("marshintine:snowy_pine", {
+    placement: :surface_snow,
+    biomes: ["marshintine:snowy_woodland", "marshintine:snowy_tundra"],
+    trunk_block: "marshintine:timber_log",
+    leaf_block: "marshintine:valley_leaves",
+    snow_cap: "marshintine:highland_snow",
+    min_height: 4,
+    max_height: 9,
+})
+
+game.feature("marshintine:wild_rose_patch", {
+    placement: :surface_grass,
+    chance_per_chunk: 0.45,
+    block: "marshintine:wild_rose",
+    cluster_size: 4,
+})
+
+game.feature("marshintine:cavern_rose_crystal_vein", {
+    placement: :cave_wall_and_ceiling,
+    min_y: 10,
+    max_y: 48,
+    veins_per_chunk: 6,
+    vein_size: 5,
+    block: "marshintine:rose_crystal",
+    replaces: "marshintine:highland_slate",
+})

@@ -1,0 +1,1014 @@
+package xyz.etworks.marshintine;
+
+import java.nio.charset.StandardCharsets;
+import java.nio.file.*;
+import java.util.*;
+import static org.lwjgl.opengl.GL11.*;
+
+public final class BetaMenuSystem {
+    public enum Screen { TITLE, SELECT_REALM, CREATE_REALM, IN_GAME, PAUSED, INVENTORY, CRAFTING_TABLE, CHEST_UI, KILN_UI, SKIN_WARDROBE, MULTIPLAYER, ENCHANT_UI, TINKER_UI, BOOK_UI, SIGN_UI, CATALOG } public final int[] tinkerSlots = new int[3]; public final int[] tinkerCounts = new int[3]; public final int[] enchantSlots = new int[3]; public final int[] enchantCounts = new int[3]; public int enchantSeed = 101, enchantPower = 0; public final int[] backpackIds = new int[18]; public final int[] backpackCounts = new int[18]; public String directIpInput = "127.0.0.1"; public LanMultiplayer net;
+    public final int[] invIds = new int[36];
+    public final int[] invCounts = new int[36];
+    public final int[] craftGrid = new int[4];
+    public final int[] craftCounts = new int[4];
+    public final int[] tableGrid = new int[9];
+    public final int[] tableCounts = new int[9];
+    public final Map<String, int[]> chestIds = new HashMap<>();
+    public final Map<String, int[]> chestCounts = new HashMap<>();
+    public String activeChestKey = "0,0,0";
+    /** Title of the open 27-slot container (chest, barrel, crate, hopper or cart; v0.1.13). */
+    public String chestTitle = "STORAGE CHEST";
+    /** v0.1.13: keys of the containers near the player (for Quick-Stack), and a hook told when a container's contents change. */
+    public java.util.function.Supplier<List<String>> nearbyContainers;
+    public java.util.function.Consumer<String> containerChanged;
+
+    void drawSmallButton(int x, int y, int w, int h, String label, double mx, double my) {
+        boolean over = hit(mx, my, x, y, w, h);
+        glDisable(GL_TEXTURE_2D);
+        glColor3f(over ? 0.30f : 0.20f, over ? 0.18f : 0.13f, over ? 0.34f : 0.24f); fillRect(x, y, w, h);
+        strokeRect(x, y, w, h, 0.96f, 0.45f, 0.71f);
+        drawCentered(x + w / 2, y + (h - 9) / 2, label, 1.4f, 0.99f, 0.97f, 0.98f);
+    }
+    /** Kiln slots (v0.1.5): input A, fuel, output, input B (see MarshintineKiln). */
+    public final int[] kilnSlots = new int[MarshintineKiln.SLOTS];
+    public final int[] kilnCounts = new int[MarshintineKiln.SLOTS];
+    public final MarshintineKiln.State kilnState = new MarshintineKiln.State();
+    /**
+     * Stack tags (v0.1.5): a Book & Quill or Signed Journal carries its bookId (positive = a book file of this world,
+     * negative = one of the pre-written explorer journals). Tags follow their item through clicks, shift-clicks,
+     * drags, chests, the backpack, the cursor and dropped items; tagged items never stack.
+     */
+    public final int[] invTags = new int[36], backpackTags = new int[18];
+    public int cursorTag = 0;
+    public final Map<String, int[]> chestTags = new HashMap<>();
+    public static boolean tagged(int id) { return id == 206 || id == 207 || id == MarshintineFireworks.STAR || id == MarshintineFireworks.ROCKET; }
+    /** The open book (v0.1.5) and who signs it; bookAction gets 1 = embed map, 2 = signed. */
+    public final MarshintineBookScreen book = new MarshintineBookScreen();
+    public String playerName = "A Highlander";
+    /** The sign being edited (v0.1.5). */
+    public MarshintineSigns signs;
+    /** v0.1.6: armour slots (helmet, chestplate, leggings, boots), the creative catalog and the selected hotbar slot. */
+    public final int[] armorIds = new int[4];
+    public final MarshintineCatalogScreen catalog = new MarshintineCatalogScreen();
+    public int hotbarSelected = 0;
+    public java.util.function.IntConsumer bookAction = a -> { };
+    /** The tag array that belongs to an id array (inventory, backpack or a chest), or null. */
+    public int[] tagsOf(int[] ids) {
+        if (ids == invIds) return invTags;
+        if (ids == backpackIds) return backpackTags;
+        if (ids == craftGrid) return craftGridTags;
+        if (ids == tableGrid) return tableGridTags;
+        for (Map.Entry<String, int[]> e : chestIds.entrySet()) if (e.getValue() == ids) return chestTags.computeIfAbsent(e.getKey(), k -> new int[27]);
+        return null;
+    }
+    static int tagAt(int[] tags, int i) { return tags == null || i < 0 || i >= tags.length ? 0 : tags[i]; }
+    static void setTag(int[] tags, int i, int v) { if (tags != null && i >= 0 && i < tags.length) tags[i] = v; }
+    public float kilnFuelTime = 0f, kilnCookTime = 0f;
+    public int cursorId = 0;
+    public int cursorCount = 0;
+    public int terrainTexId = 0, itemsTexId = 0;
+    public double mouseX = 0, mouseY = 0; public boolean shiftDown = false; public final JeiItemBrowser jei = new JeiItemBrowser(); private int lastDragSlot = -1; private long lastClickMs = 0L; private int lastClickId = 0;
+    private String hoverTip = null;
+    public Path skinsDir, skinFile; public final List<Path> skinList = new ArrayList<>(); public int selectedSkinIdx = 0;
+    public java.awt.image.BufferedImage skinImg;
+    public boolean slimArms = false;
+    public int activeColor = 0xFFF472B6;
+
+    public static final class RealmEntry {
+        public final String name, seedText;
+        public final long numericSeed;
+        public boolean favorite;
+        /** Cached check: saved by an older version that this one cannot open (null = not checked yet). */
+        public Boolean legacy = null;
+        public boolean isLegacy() {
+            if (legacy == null) legacy = MarshintineRegionStorage.isLegacyRealm(name, numericSeed);
+            return legacy;
+        }
+        public RealmEntry(String name, String seedText, long numericSeed, boolean favorite) {
+            this.name = name; this.seedText = seedText; this.numericSeed = numericSeed; this.favorite = favorite;
+        }
+    }
+
+    public Screen screen = Screen.TITLE;
+    public boolean showF3 = false;
+    public final List<RealmEntry> realms = new ArrayList<>();
+    public int selectedRealmIdx = 0, activeInputField = 0;
+    /** One-line notice shown on the realm list (e.g. why an old world cannot be opened); null = none. */
+    public String realmNotice = null;
+    public String newRealmName = "Old Valley", newRealmSeed = "";
+    private final Path saveIndexPath;
+
+    static { MarshintineRealmStorage.ensureRealmsFolder(); }
+    public BetaMenuSystem(Path gameRoot) {
+        this.saveIndexPath = MarshintinePlatformPaths.dataFor(gameRoot).resolve("save").resolve("realms_index.txt");
+        this.skinsDir = gameRoot.resolve("skins"); refreshSkinList();
+        loadSkinSheet();
+        loadRealms();
+    }
+
+    public void refreshSkinList() {
+        skinList.clear();
+        try { Files.createDirectories(skinsDir); try (var s = Files.list(skinsDir)) { s.filter(p -> p.toString().toLowerCase().endsWith(".png")).sorted().forEach(skinList::add); } } catch (Exception ignored) {}
+        if (skinList.isEmpty()) skinList.add(skinsDir.resolve("default_skin.png"));
+        selectedSkinIdx = Math.max(0, Math.min(selectedSkinIdx, skinList.size() - 1));
+        skinFile = skinList.get(selectedSkinIdx); loadSkinSheet();
+    }
+    public void cycleSkin(int d) { if (!skinList.isEmpty()) { selectedSkinIdx = Math.floorMod(selectedSkinIdx + d, skinList.size()); skinFile = skinList.get(selectedSkinIdx); loadSkinSheet(); } }
+    public void saveSkinCopy() {
+        try { Files.createDirectories(skinsDir); Path c = skinsDir.resolve("custom_skin_" + (System.currentTimeMillis() % 100000) + ".png"); javax.imageio.ImageIO.write(skinImg, "PNG", c.toFile()); refreshSkinList(); selectedSkinIdx = Math.max(0, skinList.indexOf(c)); skinFile = skinList.get(selectedSkinIdx); } catch (Exception ignored) {}
+    }
+    public void importSkinPng() {
+        try { java.awt.FileDialog fd = new java.awt.FileDialog((java.awt.Frame) null, "Import Skin PNG", java.awt.FileDialog.LOAD); fd.setFile("*.png"); fd.setVisible(true); if (fd.getFile() != null) { Path d = skinsDir.resolve(fd.getFile()); Files.copy(Paths.get(fd.getDirectory(), fd.getFile()), d, StandardCopyOption.REPLACE_EXISTING); refreshSkinList(); selectedSkinIdx = Math.max(0, skinList.indexOf(d)); skinFile = skinList.get(selectedSkinIdx); loadSkinSheet(); } } catch (Exception ignored) {}
+    }
+    public void loadSkinSheet() {
+        try { if (Files.exists(skinFile)) skinImg = javax.imageio.ImageIO.read(skinFile.toFile()); } catch (Exception ignored) {}
+        if (skinImg == null) skinImg = new java.awt.image.BufferedImage(64, 64, java.awt.image.BufferedImage.TYPE_INT_ARGB);
+    }
+    public void saveSkinSheet() {
+        try { Files.createDirectories(skinFile.getParent()); javax.imageio.ImageIO.write(skinImg, "PNG", skinFile.toFile()); } catch (Exception ignored) {}
+    }
+
+    public boolean addItem(int id, int count) { return addItem(id, count, 0); }
+
+    /** Adds items to the inventory; a tagged item (book) goes alone into an empty slot with its tag. */
+    public boolean addItem(int id, int count, int tag) { if (id != 0 && count > 0) RecipeUnlockJournal.onItemObtained(id);
+        if (id == 0 || count == 0) return false;
+        if (tagged(id)) {
+            for (int i = 0; i != 36; i++) if (invIds[i] == 0) { invIds[i] = id; invCounts[i] = 1; invTags[i] = tag; return true; }
+            return false;
+        }
+        for (int i = 0; i != 36; i++) {
+            if (invIds[i] == id && invCounts[i] != 64) {
+                int add = Math.min(64 - invCounts[i], count);
+                invCounts[i] += add; count -= add;
+                if (count == 0) return true;
+            }
+        }
+        for (int i = 0; i != 36; i++) {
+            if (invIds[i] == 0) { invIds[i] = id; invCounts[i] = Math.min(64, count); return true; }
+        }
+        return false;
+    }
+
+    public void tickKiln(float dt) {
+        MarshintineKiln.tick(kilnState, kilnSlots, kilnCounts, dt);
+        kilnCookTime = MarshintineKiln.progress(kilnState) * 3.0f; kilnFuelTime = kilnState.burnLeft;
+    }
+    public int[] getCraftResult() {
+        int[] fw = MarshintineFireworks.craft(craftGrid, craftGridTags);   // v0.1.7 shapeless firework recipes
+        return fw != null ? fw : matchBetaRecipe(new int[]{craftGrid[0], craftGrid[1], 0, craftGrid[2], craftGrid[3], 0, 0, 0, 0});
+    }
+    public int[] getTableResult() {
+        int[] fw = MarshintineFireworks.craft(tableGrid, tableGridTags);
+        return fw != null ? fw : matchBetaRecipe(tableGrid);
+    }
+
+    /** Armour patterns for every set: cobalt ingot (iron), rose gold, rose crystal, wool, leather and corundum (v0.1.6). */
+    static int[] armourRecipe(int[] p, int h, int w) {
+        if (w != 3) return null;
+        int m = 0;
+        for (int v : p) if (v != 0) { if (m == 0) m = v; else if (v != m) return null; }
+        int base = switch (m) { case 85 -> 122; case 87 -> 126; case 7 -> 130; case 30 -> 134; case 184 -> 258; case 48 -> 262; default -> 0; };
+        if (base == 0) return null;
+        String shape = new StringBuilder().append(h).append(':').append(java.util.Arrays.stream(p).mapToObj(v -> v == 0 ? "." : "#").reduce("", String::concat)).toString();
+        return switch (shape) {
+            case "2:####.#" -> new int[]{base, 1};          // helmet
+            case "3:#.#######" -> new int[]{base + 1, 1};   // chestplate
+            case "3:####.##.#" -> new int[]{base + 2, 1};   // leggings
+            case "2:#.##.#" -> new int[]{base + 3, 1};      // boots
+            default -> null;
+        };
+    }
+
+    /** v0.1.7 shaped recipes over the trimmed pattern p (h rows, w columns); null when none matches. */
+    static int[] machineRecipe(int[] p, int h, int w) {
+        final int I = 85, G = 87, S = 12, M = 237, C = 171, P = 10;
+        if (h == 3 && w == 3) {
+            if (eq(p, I, 0, I, I, S, I, I, 0, I)) return new int[]{246, 16};
+            if (eq(p, G, 0, G, G, S, G, G, M, G)) return new int[]{288, 6};
+            if (eq(p, I, 0, I, I, 241, I, I, M, I)) return new int[]{289, 6};
+            if (eq(p, P, P, P, C, I, C, C, M, C)) return new int[]{248, 1};
+            if (eq(p, I, 0, I, I, 14, I, 0, I, 0)) return new int[]{250, 1};
+            if (eq(p, C, C, C, C, 74, C, C, M, C)) return new int[]{251, 1};
+            if (eq(p, C, C, C, C, 0, C, C, M, C)) return new int[]{291, 1};
+            if (eq(p, 194, 194, 194, 65, 65, 65, 0, 48, 0)) return new int[]{252, 1};
+            if (eq(p, 3, 273, 3, 3, M, 3, 3, 3, 3)) return new int[]{292, 1};
+            if (eq(p, 196, 57, 196, 57, 196, 57, 196, 57, 196)) return new int[]{253, 1};
+            // v0.1.9: standing stones and the cauldron
+            if (eq(p, 3, 195, 3, 195, 3, 195, 3, 195, 3)) return new int[]{255, 4};
+            if (eq(p, 3, 3, 3, 3, 197, 3, 3, 3, 3)) return new int[]{294, 1};
+            if (eq(p, I, 0, I, I, 0, I, I, I, I)) return new int[]{295, 1};
+            // [[Baa Added Ideas]] (v0.1.12)
+            if (eq(p, 3, 3, 3, 3, 255, 3, 3, M, 3)) return new int[]{317, 2};
+            if (eq(p, 0, P, 0, 0, S, 0, 3, M, 3)) return new int[]{323, 1};
+        }
+        if (h == 2 && w == 3 && eq(p, I, S, I, I, I, I)) return new int[]{318, 1};   // Highland Stew Pot
+        if (h == 2 && w == 3 && eq(p, I, 0, I, I, I, I)) return new int[]{286, 1};
+        if (h == 2 && w == 1 && p[0] == 14 && p[1] == 286) return new int[]{287, 1};
+        if (h == 2 && w == 1 && p[0] == 277 && p[1] == 248) return new int[]{290, 1};
+        if (h == 2 && w == 3 && eq(p, 194, 0, 194, 0, 194, 0)) return new int[]{300, 3};   // glass vials (v0.1.9)
+        if (p.length == 2 && (MarshintineAlchemy.isPotion(p[0]) && p[1] == 196 || MarshintineAlchemy.isPotion(p[1]) && p[0] == 196))
+            return new int[]{(MarshintineAlchemy.isPotion(p[0]) ? p[0] : p[1]) + 6, 1};   // splash vial
+        if (h == 1 && w == 1 && p[0] == 9) return new int[]{282, 2};
+        if (h == 1 && w == 1 && p[0] == 275) return new int[]{283, 2};
+        return null;
+    }
+
+    static boolean eq(int[] p, int... want) { return java.util.Arrays.equals(p, want); }
+
+    /** Tags of the 2x2 and 3x3 crafting grids, so tagged items (firework stars) keep theirs while crafting (v0.1.7). */
+    public final int[] craftGridTags = new int[4], tableGridTags = new int[9];
+
+    private static int[] matchBetaRecipe(int[] g) {
+        int minR = 3, maxR = -1, minC = 3, maxC = -1, count = 0;
+        for (int r = 0; r != 3; r++) for (int c = 0; c != 3; c++) if (g[r * 3 + c] != 0) { minR = Math.min(minR, r); maxR = Math.max(maxR, r); minC = Math.min(minC, c); maxC = Math.max(maxC, c); count++; }
+        if (count == 0) return new int[]{0, 0};
+        int h = maxR - minR + 1, w = maxC - minC + 1;
+        int[] p = new int[h * w];
+        for (int r = 0; r != h; r++) for (int c = 0; c != w; c++) p[r * w + c] = g[(minR + r) * 3 + (minC + c)];
+        if (h == 1 && w == 1 && p[0] == 4) return new int[]{10, 4};
+        if (h == 2 && w == 1) { if (p[0] == 10 && p[1] == 10) return new int[]{12, 4}; if ((p[0] == 7 || p[0] == 27) && p[1] == 12) return new int[]{13, 4}; }
+        if (h == 2 && w == 2 && p[0] == 10 && p[1] == 10 && p[2] == 10 && p[3] == 10) return new int[]{11, 1};
+        if (h == 2 && w == 2 && p[0] == 12 && p[1] == 12 && p[2] == 12 && p[3] == 12) return new int[]{30, 1};
+        if (h == 3 && w == 1 && p[0] == 3 && p[1] == 3 && p[2] == 12) return new int[]{20, 1};
+        if (h == 3 && w == 1 && p[0] == 3 && p[1] == 12 && p[2] == 12) return new int[]{19, 1};
+        if (h == 3 && w == 3) {
+            if (p[0]==0 && p[1]==12 && p[2]==30 && p[3]==12 && p[4]==0 && p[5]==30 && p[6]==0 && p[7]==12 && p[8]==30) return new int[]{74, 1};
+            if (p[0]==0 && p[1]==7 && p[2]==0 && p[3]==0 && p[4]==12 && p[5]==0 && p[6]==0 && p[7]==30 && p[8]==0) return new int[]{75, 8};
+            if (p[0]==10 && p[1]==10 && p[2]==10 && p[3]==10 && p[4]==10 && p[5]==10 && p[6]==0 && p[7]==12 && p[8]==0) return new int[]{73, 3};
+            if (p[0]==0 && p[1]==12 && p[2]==0 && p[3]==12 && p[4]==7 && p[5]==12 && p[6]==4 && p[7]==4 && p[8]==4) return new int[]{72, 1};
+            if (p[0]==12 && p[1]==0 && p[2]==12 && p[3]==12 && p[4]==12 && p[5]==12 && p[6]==12 && p[7]==0 && p[8]==12) return new int[]{70, 3};
+            if (p[0]==10 && p[1]==0 && p[2]==0 && p[3]==10 && p[4]==10 && p[5]==0 && p[6]==10 && p[7]==10 && p[8]==10) return new int[]{53, 4};
+            if (p[0]==0 && p[1]==7 && p[2]==0 && p[3]==3 && p[4]==3 && p[5]==3 && p[6]==25 && p[7]==25 && p[8]==25) return new int[]{38, 1}; if (p[0]==10 && p[1]==10 && p[2]==10 && p[3]==12 && p[4]==12 && p[5]==12 && p[6]==10 && p[7]==10 && p[8]==10) return new int[]{40, 1}; if (p[0]==30 && p[1]==10 && p[2]==30 && p[3]==30 && p[4]==14 && p[5]==30 && p[6]==30 && p[7]==30 && p[8]==30) return new int[]{41, 1}; if (p[0]==10 && p[1]==10 && p[2]==10 && p[3]==10 && p[4]==7 && p[5]==10 && p[6]==10 && p[7]==10 && p[8]==10) return new int[]{60, 1}; if (p[0]==25 && p[1]==25 && p[2]==25 && p[3]==25 && p[4]==13 && p[5]==25 && p[6]==25 && p[7]==25 && p[8]==25) return new int[]{82, 1}; if (p[0]==3 && p[1]==0 && p[2]==3 && p[3]==0 && p[4]==3 && p[5]==0 && p[6]==3 && p[7]==0 && p[8]==3) return new int[]{44, 4};
+            if (p[0]==0 && p[1]==7 && p[2]==0 && p[3]==3 && p[4]==3 && p[5]==3 && p[6]==25 && p[7]==25 && p[8]==25) return new int[]{38, 1}; if (p[0]==10 && p[1]==10 && p[2]==10 && p[3]==12 && p[4]==12 && p[5]==12 && p[6]==10 && p[7]==10 && p[8]==10) return new int[]{40, 1}; if (p[0]==30 && p[1]==10 && p[2]==30 && p[3]==30 && p[4]==14 && p[5]==30 && p[6]==30 && p[7]==30 && p[8]==30) return new int[]{41, 1}; if (p[0]==10 && p[1]==10 && p[2]==10 && p[3]==10 && p[4]==7 && p[5]==10 && p[6]==10 && p[7]==10 && p[8]==10) return new int[]{60, 1}; if (p[0]==25 && p[1]==25 && p[2]==25 && p[3]==25 && p[4]==13 && p[5]==25 && p[6]==25 && p[7]==25 && p[8]==25) return new int[]{82, 1}; if (p[0]==3 && p[1]==0 && p[2]==3 && p[3]==0 && p[4]==3 && p[5]==0 && p[6]==3 && p[7]==0 && p[8]==3) return new int[]{44, 4};
+            if (p[0]==10 && p[1]==10 && p[2]==10 && p[3]==10 && p[4]==0 && p[5]==10 && p[6]==10 && p[7]==10 && p[8]==10) return new int[]{14, 1};
+            if (p[0]==3 && p[1]==3 && p[2]==3 && p[3]==3 && p[4]==0 && p[5]==3 && p[6]==3 && p[7]==3 && p[8]==3) return new int[]{8, 1};
+            if (p[0]==10 && p[1]==10 && p[2]==10 && p[3]==0 && p[4]==12 && p[5]==0 && p[6]==0 && p[7]==12 && p[8]==0) return new int[]{15, 1};
+            if (p[0]==3 && p[1]==3 && p[2]==3 && p[3]==0 && p[4]==12 && p[5]==0 && p[6]==0 && p[7]==12 && p[8]==0) return new int[]{16, 1};
+            if (p[0]==7 && p[1]==7 && p[2]==7 && p[3]==0 && p[4]==12 && p[5]==0 && p[6]==0 && p[7]==12 && p[8]==0) return new int[]{17, 1};
+            if (p[0]==12 && p[1]==0 && p[2]==12 && p[3]==12 && p[4]==12 && p[5]==12 && p[6]==12 && p[7]==0 && p[8]==12) return new int[]{21, 2};
+        }
+        if (h == 3 && w == 2 && p[0]==3 && p[1]==3 && p[2]==3 && p[3]==12 && p[4]==0 && p[5]==12) return new int[]{18, 1};
+        if (h == 2 && w == 1 && p[0] == 155 && p[1] == 150) return new int[]{187, 1};   // highland porridge: wheat over a bowl (v0.1.5)
+        if (h == 2 && w == 3 && p[0] == 10 && p[1] == 0 && p[2] == 10 && p[3] == 10 && p[4] == 10 && p[5] == 10) return new int[]{202, 1}; // wooden currach
+        if (h == 3 && w == 1 && p[0] == 99 && p[1] == 99 && p[2] == 99) return new int[]{203, 1}; // reed snorkel
+        if (h == 2 && w == 2 && p[0] == 143 && p[1] == 143 && p[2] == 143 && p[3] == 143) return new int[]{205, 1}; // parchment map (v0.1.5)
+        if (h == 2 && w == 2 && p[0] == 57 && p[1] == 57 && p[2] == 57 && p[3] == 57) return new int[]{229, 1};   // sandstone (v0.1.6)
+        // Armour (v0.1.6): the classic helmet / chestplate / leggings / boots patterns, one set per material
+        int[] armour = armourRecipe(p, h, w);
+        if (armour != null) return armour;
+        // v0.1.7 rails, carts, machines, sensors, charges and dyes
+        int[] v17 = machineRecipe(p, h, w);
+        if (v17 != null) return v17;
+        int[] v113 = MarshintineDecor.recipe(p, h, w);   // v0.1.13 architecture, display and storage
+        if (v113 != null) return v113;
+        int[] v114 = MarshintineStates114.recipe(p, h, w);   // v0.1.14 basalt bricks, birch, crystals, flowers, Dwarven tools
+        if (v114 != null) return v114;
+        int[] v118 = MarshintineVerticality.recipe(p, h, w);   // v0.1.18 rope, grappling hook, waystone lift, depth-slice map
+        if (v118 != null) return v118;
+        // Broadswords (v0.1.6): two of the material over material-stick-material
+        if (h == 3 && w == 3 && p[0] == 0 && p[2] == 0 && p[3] == 0 && p[5] == 0 && p[7] == 12 && p[1] == p[4] && p[4] == p[6] && p[6] == p[8]) {
+            int sw = switch (p[1]) { case 10 -> 266; case 3 -> 267; case 85 -> 268; case 48 -> 269; default -> 0; };
+            if (sw != 0) return new int[]{sw, 1};
+        }
+        if (h == 3 && w == 3 && p[2] == 85 && p[4] == 12 && p[6] == 12 && p[0] == 0 && p[1] == 0 && p[3] == 0 && p[5] == 0 && p[7] == 0 && p[8] == 0) return new int[]{270, 1}; // sea harpoon
+        if (h == 3 && w == 3 && p[0] == 10 && p[1] == 85 && p[2] == 10 && p[3] == 10 && p[4] == 10 && p[5] == 10 && p[6] == 0 && p[7] == 10 && p[8] == 0) return new int[]{271, 1}; // wooden shield
+        if (h == 3 && w == 3 && p[0] == 85 && p[1] == 10 && p[2] == 85 && p[3] == 85 && p[4] == 85 && p[5] == 85 && p[6] == 0 && p[7] == 85 && p[8] == 0) return new int[]{272, 1}; // iron shield
+        // Hostile-creature drops (v0.1.6)
+        if (h == 3 && w == 3) { boolean all = true; for (int v : p) all &= v == 276; if (all) return new int[]{85, 1}; }            // 9 iron scraps -> cobalt ingot
+        if (h == 1 && w == 1 && p[0] == 278) return new int[]{140, 2};                                                         // spider silk -> 2 string
+        if (h == 2 && w == 2 && p[0] == 279 && p[1] == 279 && p[2] == 279 && p[3] == 279) return new int[]{94, 1};              // moss clumps -> lush cave moss
+        if (h == 2 && w == 1 && p[0] == 258 && p[1] == 82) return new int[]{281, 1};                                           // miner's lantern helm
+        // Marshdust parts (v0.1.6)
+        if (h == 2 && w == 1 && p[0] == 237 && p[1] == 12) return new int[]{238, 1};                       // marshdust torch
+        if (h == 2 && w == 3 && p[0] == 238 && p[1] == 237 && p[2] == 238 && p[3] == 3 && p[4] == 3 && p[5] == 3) return new int[]{239, 1}; // repeater
+        if (h == 1 && w == 1 && p[0] == 3) return new int[]{240, 1};                                        // slate button
+        if (h == 1 && w == 1 && p[0] == 10) return new int[]{256, 1};                                       // wooden button
+        if (h == 1 && w == 2 && p[0] == 3 && p[1] == 3) return new int[]{241, 1};                           // slate pressure plate
+        if (h == 1 && w == 2 && p[0] == 10 && p[1] == 10) return new int[]{257, 1};                         // wooden pressure plate
+        if (h == 3 && w == 2 && p[0] == 3 && p[1] == 3 && p[2] == 3 && p[3] == 3 && p[4] == 3 && p[5] == 3) return new int[]{242, 1}; // heavy slate door
+        if (h == 3 && w == 3 && p[0] == 0 && p[1] == 237 && p[2] == 0 && p[3] == 237 && p[4] == 82 && p[5] == 237 && p[6] == 0 && p[7] == 237 && p[8] == 0) return new int[]{244, 1}; // marsh lamp
+        if (h == 1 && w == 1 && p[0] == 100) return new int[]{216, 2};   // heather dye (v0.1.5)
+        if (h == 1 && w == 1 && p[0] == 102) return new int[]{217, 2};   // berry dye
+        if (h == 1 && w == 1 && (p[0] == 196 || p[0] == 164)) return new int[]{218, 2};   // sulfur dye (sulfur crystal or yellow coral)
+        if (h == 1 && w == 2 && ((p[0] == 144 && p[1] == 142) || (p[0] == 142 && p[1] == 144))) return new int[]{206, 1}; // book & quill
+        if (h == 3 && w == 3 && p[0] == 153 && p[1] == 153 && p[2] == 153 && (p[3] == 145 || p[3] == 102) && p[4] == 154 && (p[5] == 145 || p[5] == 102)
+                && p[6] == 155 && p[7] == 155 && p[8] == 155) return new int[]{146, 1}; // cake: milk / sugar or berries, egg / wheat
+        if (h == 1 && w == 3 && p[0] == 155 && p[1] == 155 && p[2] == 155) return new int[]{147, 1}; // barley bread
+        if (h == 2 && w == 3 && p[0] == 10 && p[1] == 0 && p[2] == 10 && p[3] == 0 && p[4] == 10 && p[5] == 0) return new int[]{150, 4}; // bowls
+        if (h == 1 && w == 3 && p[0] == 10 && p[1] == 10 && p[2] == 10) return new int[]{65, 6};   // timber slabs
+        if (h == 1 && w == 3 && p[0] == 171 && p[1] == 171 && p[2] == 171) return new int[]{179, 6}; // cobblestone slabs
+        if (h == 2 && w == 3 && count == 6 && p[0]==12 && p[1]==12 && p[2]==12 && p[3]==12 && p[4]==12 && p[5]==12) return new int[]{22, 2};
+        if (h == 2 && w == 3 && p[0]==30 && p[1]==30 && p[2]==30 && p[3]==10 && p[4]==10 && p[5]==10) return new int[]{29, 1};
+        return new int[]{0, 0};
+    }
+
+    public void loadRealms() {
+        realms.clear();
+        try { if (Files.exists(saveIndexPath)) for (String l : Files.readAllLines(saveIndexPath, StandardCharsets.UTF_8)) { String[] p = l.split("\\|", -1); if (p.length == 4) realms.add(new RealmEntry(p[0], p[1], Long.parseLong(p[2]), "1".equals(p[3]))); } } catch (Exception ignored) {}
+        if (realms.isEmpty()) { realms.add(new RealmEntry("Marshintine Valley", "Wolferus God Of Time", RbiContentLoader.resolveSeed("Wolferus God Of Time"), true)); saveRealms(); }
+        sortRealms();
+    }
+    public void saveRealms() {
+        try { Files.createDirectories(saveIndexPath.getParent()); List<String> lines = new ArrayList<>(); for (RealmEntry r : realms) lines.add(r.name.replace("|","") + "|" + r.seedText.replace("|","") + "|" + r.numericSeed + "|" + (r.favorite ? "1" : "0")); Files.write(saveIndexPath, lines, StandardCharsets.UTF_8); } catch (Exception ignored) {}
+    }
+    public void sortRealms() { realms.sort((a, b) -> Boolean.compare(b.favorite, a.favorite)); }
+    public void handleCharInput(int cp) { if (screen == Screen.CATALOG) { catalog.typeChar(cp); return; } if ((screen == Screen.INVENTORY || screen == Screen.CRAFTING_TABLE) && jei.searchFocused && cp >= 32 && cp < 127 && jei.searchQuery.length() < 18) { jei.searchQuery += (char) cp; return; } if ((screen == Screen.INVENTORY || screen == Screen.CRAFTING_TABLE) && jei.searchFocused && cp >= 32 && cp < 127 && jei.searchQuery.length() < 18) { jei.searchQuery += (char) cp; return; } if (screen == Screen.MULTIPLAYER && directIpInput.length() != 24) directIpInput += (char) cp; else if (screen == Screen.CREATE_REALM && (char) cp != '|') { if (activeInputField == 0 && newRealmName.length() != 28) newRealmName += (char) cp; else if (activeInputField == 1 && newRealmSeed.length() != 36) newRealmSeed += (char) cp; } }
+    public void handleBackspace() { if ((screen == Screen.INVENTORY || screen == Screen.CRAFTING_TABLE) && jei.searchFocused && !jei.searchQuery.isEmpty()) { jei.searchQuery = jei.searchQuery.substring(0, jei.searchQuery.length() - 1); return; } if ((screen == Screen.INVENTORY || screen == Screen.CRAFTING_TABLE) && jei.searchFocused && !jei.searchQuery.isEmpty()) { jei.searchQuery = jei.searchQuery.substring(0, jei.searchQuery.length() - 1); return; } if (screen == Screen.MULTIPLAYER && !directIpInput.isEmpty()) directIpInput = directIpInput.substring(0, directIpInput.length() - 1); else if (screen == Screen.CREATE_REALM) { if (activeInputField == 0 && !newRealmName.isEmpty()) newRealmName = newRealmName.substring(0, newRealmName.length() - 1); else if (activeInputField == 1 && !newRealmSeed.isEmpty()) newRealmSeed = newRealmSeed.substring(0, newRealmSeed.length() - 1); } }
+    /** The title and pause menus' IRC CHAT button (the game points it at the social screen's chat tab). */
+    public Runnable openChat;
+    /** v0.1.17: the title panorama is drawn behind this frame, so the title only darkens it a little. */
+    public boolean panoramaBehind;
+    /** v0.1.17: title splash lines (one is picked each time the game starts). */
+    static final String[] SPLASHES = {"NOW WITH BAGPIPES!", "MIND THE MIDGES!", "HAAR TODAY, GONE TOMORROW!", "100% HEATHER!", "BRING A FLASK!",
+            "THE LOCH HAS A SECRET!", "COOS INCLUDED!", "SIX THOUSAND PARTICLES!", "STONE CIRCLES ARE OLDER THAN YOU!", "TATTIES AND NEEPS!",
+            "SAY IT WITH A RUNE!", "NAE BOTHER!", "ALSO TRY BAA!", "INFINITE IDS!", "WRAP UP WARM!", "THE GLEN REMEMBERS!"};
+    static final String SPLASH = SPLASHES[(int) Math.floorMod(System.nanoTime() ^ 0x5DEECE66DL, (long) SPLASHES.length)];
+    static String splash() { return SPLASH; }
+    public interface RealmLauncher { void launchRealm(RealmEntry realm); void joinMultiplayer(String ip, String realmName, long seed); void openToLan(); void quitGame(); }
+
+    public boolean handleClick(double mx, double my, int w, int h, boolean rightClick, RealmLauncher cb) {
+        if (screen == Screen.IN_GAME) return false;
+        int cx = w / 2;
+        if (screen == Screen.TITLE) {
+            if (hit(mx, my, cx - 160, h / 2 - 20, 320, 36)) { screen = Screen.SELECT_REALM; return true; }
+            if (hit(mx, my, cx - 160, h / 2 + 28, 320, 36)) { screen = Screen.SKIN_WARDROBE; return true; }
+            if (hit(mx, my, cx - 160, h / 2 + 76, 320, 36)) { MarshintineSettingsScreen.openMain(); return true; }
+            if (hit(mx, my, cx - 160, h / 2 + 124, 320, 36)) { cb.quitGame(); return true; }
+            if (hit(mx, my, cx - 160, h / 2 + 172, 320, 36)) { if (openChat != null) openChat.run(); return true; }
+        } else if (screen == Screen.SKIN_WARDROBE) {
+            int gridX = cx - 40, gridY = 86, cell = 5;
+            if (hit(mx, my, gridX, gridY, 64 * cell, 64 * cell) && skinImg != null) { int px = (int) ((mx - gridX) / cell), py = (int) ((my - gridY) / cell); if (px >= 0 && px != 64 && py >= 0 && py != 64) { skinImg.setRGB(px, py, activeColor); saveSkinSheet(); } return true; }
+            int[] pal = { 0xFFF472B6, 0xFFB91C1C, 0xFFE2E8F0, 0xFF334155, 0xFF1E1B2E, 0x00000000 };
+            for (int i = 0; i != pal.length; i++) if (hit(mx, my, cx - 40 + i * 44, 420, 36, 28)) { activeColor = pal[i]; return true; }
+            if (hit(mx, my, cx - 260, 336, 86, 30)) { cycleSkin(-1); return true; }
+            if (hit(mx, my, cx - 166, 336, 86, 30)) { cycleSkin(1); return true; }
+            if (hit(mx, my, cx - 260, 372, 180, 30)) { slimArms = !slimArms; return true; }
+            if (hit(mx, my, cx - 260, 408, 180, 30)) { importSkinPng(); return true; }
+            if (hit(mx, my, cx - 260, 444, 180, 30)) { saveSkinCopy(); return true; }
+            if (hit(mx, my, cx - 160, h - 54, 320, 34)) { saveSkinSheet(); screen = Screen.TITLE; return true; }
+        } else if (screen == Screen.SELECT_REALM) {
+            int listTop = 90, rowH = 44;
+            for (int i = 0; i != Math.min(6, realms.size()); i++) {
+                int ry = listTop + i * (rowH + 6);
+                if (hit(mx, my, cx + 175, ry + 6, 32, 32)) { realms.get(i).favorite = !realms.get(i).favorite; sortRealms(); saveRealms(); return true; }
+                if (hit(mx, my, cx - 210, ry, 420, rowH)) { selectedRealmIdx = i; return true; }
+            }
+            int by = h - 96;
+            if (hit(mx, my, cx - 210, by, 204, 34) && !realms.isEmpty()) { cb.launchRealm(realms.get(selectedRealmIdx)); return true; }
+            if (hit(mx, my, cx + 6, by, 204, 34)) { newRealmName = "New Realm"; newRealmSeed = ""; activeInputField = 0; MarshintineGameApp.newRealmCreative = false; screen = Screen.CREATE_REALM; return true; }
+            if (hit(mx, my, cx - 210, by + 42, 132, 34) && realms.size() != 1 && !realms.get(selectedRealmIdx).favorite) { realms.remove(selectedRealmIdx); selectedRealmIdx = Math.max(0, selectedRealmIdx - 1); saveRealms(); return true; }
+            if (hit(mx, my, cx - 66, by + 42, 276, 34)) { screen = Screen.TITLE; return true; }
+        } else if (screen == Screen.CREATE_REALM) {
+            if (hit(mx, my, cx - 180, 145, 360, 34)) { activeInputField = 0; return true; }
+            if (hit(mx, my, cx - 180, 225, 360, 34)) { activeInputField = 1; return true; }
+            if (hit(mx, my, cx - 180, 300, 360, 34)) { MarshintineGameApp.newRealmCreative = !MarshintineGameApp.newRealmCreative; return true; }
+            if (hit(mx, my, cx - 180, h - 110, 360, 36)) { String name = newRealmName.isBlank() ? "Unnamed Realm" : newRealmName.trim(); RealmEntry created = new RealmEntry(name, newRealmSeed.trim(), RbiContentLoader.resolveSeed(newRealmSeed), false); realms.add(0, created); sortRealms(); selectedRealmIdx = realms.indexOf(created); saveRealms(); cb.launchRealm(created); return true; }
+            if (hit(mx, my, cx - 180, h - 64, 360, 36)) { screen = Screen.SELECT_REALM; return true; }
+        } else if (screen == Screen.INVENTORY || screen == Screen.CRAFTING_TABLE || screen == Screen.CHEST_UI || screen == Screen.KILN_UI) {
+            int px0 = cx - 190, py0 = h / 2 - 145;
+            if ((screen == Screen.INVENTORY || screen == Screen.CHEST_UI) && cursorId == 0) {   // v0.1.13 Sort and Quick-Stack
+                if (hit(mx, my, px0 + 236, py0 + 7, 66, 20)) {
+                    if (screen == Screen.CHEST_UI) { int[] cIds = chestIds.computeIfAbsent(activeChestKey, k -> new int[27]), cCnts = chestCounts.computeIfAbsent(activeChestKey, k -> new int[27]);
+                        MarshintineStorage.sort(cIds, cCnts, chestTags.computeIfAbsent(activeChestKey, k -> new int[27]), 0, 27); if (containerChanged != null) containerChanged.accept(activeChestKey); }
+                    else MarshintineStorage.sort(invIds, invCounts, invTags, 9, 36);
+                    SoundEngine.playPop(); return true;
+                }
+                if (hit(mx, my, px0 + 306, py0 + 7, 66, 20)) {
+                    List<String> keys = new ArrayList<>(nearbyContainers != null ? nearbyContainers.get() : List.of());
+                    if (screen == Screen.CHEST_UI && !keys.contains(activeChestKey)) keys.add(0, activeChestKey);
+                    List<int[][]> cs = new ArrayList<>();
+                    for (String k : keys) cs.add(new int[][]{chestIds.computeIfAbsent(k, q -> new int[27]), chestCounts.computeIfAbsent(k, q -> new int[27])});
+                    int moved = MarshintineStorage.quickStack(invIds, invCounts, invTags, 9, 36, cs);
+                    if (moved > 0 && containerChanged != null) for (String k : keys) containerChanged.accept(k);
+                    SoundEngine.playPop(); return true;
+                }
+            }
+            if (screen == Screen.INVENTORY) for (int a = 0; a < 4; a++) if (hit(mx, my, px0 + 16 + a * 40, py0 + 36, 36, 36)) {   // v0.1.6 armour slots
+                if (cursorId == 0 || MarshintineCombatGear.slotOf(cursorId) == a) { int o = armorIds[a]; armorIds[a] = cursorId; cursorId = o; cursorCount = o == 0 ? 0 : 1; cursorTag = 0; SoundEngine.playPop(); }
+                return true;
+            }
+            if ((screen == Screen.INVENTORY || screen == Screen.CRAFTING_TABLE) && jei.handleClick(mx, my, w, h, rightClick, this)) return true; if (screen == Screen.INVENTORY) {
+            if (hasBackpack()) {
+                for (int i = 0; i != 18; i++) if (hit(mx, my, px0 + 14 + (i % 9) * 40, py0 + 332 + (i / 9) * 40, 36, 36)) {
+                    if (shiftDown) quickMove(backpackIds, backpackCounts, i, invIds, invCounts, 0, 36);
+                    else swapSlot(backpackIds, backpackCounts, rightClick, i);
+                    return true;
+                }
+            }
+                for (int r = 0; r != 2; r++) for (int c = 0; c != 2; c++) if (hit(mx, my, px0 + 180 + c * 42, py0 + 36 + r * 42, 38, 38)) { swapSlot(craftGrid, craftCounts, rightClick, r * 2 + c); return true; }
+                if (hit(mx, my, px0 + 296, py0 + 57, 40, 40)) { takeOutput(getCraftResult(), craftGrid, craftCounts, 4); return true; }
+            } else if (screen == Screen.CRAFTING_TABLE) {
+                for (int r = 0; r != 3; r++) for (int c = 0; c != 3; c++) if (hit(mx, my, px0 + 135 + c * 40, py0 + 22 + r * 40, 36, 36)) { swapSlot(tableGrid, tableCounts, rightClick, r * 3 + c); return true; }
+                if (hit(mx, my, px0 + 296, py0 + 60, 40, 40)) { takeOutput(getTableResult(), tableGrid, tableCounts, 9); return true; }
+            } else if (screen == Screen.CHEST_UI) {
+                int[] cIds = chestIds.computeIfAbsent(activeChestKey, k -> new int[27]); int[] cCnts = chestCounts.computeIfAbsent(activeChestKey, k -> new int[27]);
+                for (int i = 0; i != 27; i++) if (hit(mx, my, px0 + 14 + (i % 9) * 40, py0 + 22 + (i / 9) * 40, 36, 36)) { swapSlot(cIds, cCnts, rightClick, i); return true; }
+            } else {
+                if (shiftDown) {   // v0.1.13: shift-click takes a kiln slot (or its output) straight back to the inventory
+                    int[][] kz = {{KILN_AX, KILN_AY, 36, MarshintineKiln.IN_A}, {KILN_BX, KILN_AY, 36, MarshintineKiln.IN_B}, {KILN_FX, KILN_FY, 36, MarshintineKiln.FUEL}, {KILN_OX, KILN_OY, 40, 2}};
+                    for (int[] q : kz) if (hit(mx, my, px0 + q[0], py0 + q[1], q[2], q[2]) && kilnCounts[q[3]] != 0) { quickMove(kilnSlots, kilnCounts, q[3], invIds, invCounts, 0, 36); SoundEngine.playPop(); return true; }
+                }
+                if (hit(mx, my, px0 + KILN_AX, py0 + KILN_AY, 36, 36)) { swapSlot(kilnSlots, kilnCounts, rightClick, MarshintineKiln.IN_A); return true; }
+                if (hit(mx, my, px0 + KILN_BX, py0 + KILN_AY, 36, 36)) { swapSlot(kilnSlots, kilnCounts, rightClick, MarshintineKiln.IN_B); return true; }
+                if (hit(mx, my, px0 + KILN_FX, py0 + KILN_FY, 36, 36)) { swapSlot(kilnSlots, kilnCounts, rightClick, MarshintineKiln.FUEL); return true; }
+                if (hit(mx, my, px0 + KILN_OX, py0 + KILN_OY, 40, 40) && kilnCounts[2] != 0 && (cursorId == 0 || (cursorId == kilnSlots[2] && cursorCount + kilnCounts[2] <= 64))) { cursorId = kilnSlots[2]; cursorCount += kilnCounts[2]; kilnSlots[2] = 0; kilnCounts[2] = 0; return true; }
+            }
+for (int i = 0; i != 27; i++) if (hit(mx, my, px0 + 14 + (i % 9) * 40, py0 + 148 + (i / 9) * 40, 36, 36)) { swapSlot(invIds, invCounts, rightClick, 9 + i); return true; }
+for (int i = 0; i != 9; i++) if (hit(mx, my, px0 + 14 + i * 40, py0 + 276, 36, 36)) { if (ToolAttributeSystem.slotEnchantName.containsKey(500) && cursorId == enchantSlots[0]) { ToolAttributeSystem.slotEnchantName.put(i, ToolAttributeSystem.slotEnchantName.remove(500)); ToolAttributeSystem.slotEnchantLevel.put(i, ToolAttributeSystem.slotEnchantLevel.remove(500)); } swapSlot(invIds, invCounts, rightClick, i); return true; }
+} else if (screen == Screen.ENCHANT_UI) {
+    return clickRuneAltar(mx, my, w, h, rightClick);
+} else if (screen == Screen.SIGN_UI) {
+    if (signs != null) signs.click(mx, my, w, h);
+    return true;
+} else if (screen == Screen.CATALOG) {
+    catalog.click(this, mx, my, w, h, shiftDown, hotbarSelected);
+    return true;
+} else if (screen == Screen.BOOK_UI) {
+    boolean hasMap = false; for (int i = 0; i < 36; i++) if (invIds[i] == 205 && invCounts[i] > 0) hasMap = true;
+    int act = book.click(mx, my, w, h, hasMap, playerName);
+    if (act != 0) bookAction.accept(act);
+    return true;
+} else if (screen == Screen.PAUSED) {
+// v0.1.17 bug sweep: the pause menu's buttons are handled by MarshintineInputHandler against the drawn rectangles; the
+// old rectangles here no longer matched (a click between OPTIONS and OPEN TO LAN quit to the title without the full save).
+if (hit(mx, my, cx - 160, h / 2 + 20, 320, 34) && cb != null) { cb.openToLan(); return true; }
+}
+return true;
+}
+    private void takeOutput(int[] res, int[] grid, int[] counts, int sz) {
+        boolean tagRes = res.length > 2;   // v0.1.7 fireworks carry a tag and never merge with the cursor
+        if (res[0] != 0 && (cursorId == 0 || (!tagRes && cursorId == res[0] && cursorCount + res[1] <= 64))) {
+            cursorId = res[0]; cursorCount += res[1];
+            if (tagRes) cursorTag = res[2];
+            int[] gt = tagsOf(grid); if (gt != null) for (int i = 0; i != sz; i++) if (counts[i] == 1) gt[i] = 0;
+            int buckets = 0; for (int i = 0; i != sz; i++) if (grid[i] == 153 && counts[i] != 0) buckets++;
+            if (res[0] == 146 && buckets > 0) addItem(76, buckets);   // the cake gives its milk buckets back empty (v0.1.5)
+            for (int i = 0; i != sz; i++) if (counts[i] != 0) { counts[i]--; if (counts[i] == 0) grid[i] = 0; }
+        }
+    }
+    private void quickMove(int[] srcIds, int[] srcCounts, int idx, int[] dstIds, int[] dstCounts, int dstStart, int dstEnd) {
+        int id = srcIds[idx]; int cnt = srcCounts[idx];
+        if (id == 0 || cnt == 0) return;
+        if (tagged(id)) {
+            int[] st = tagsOf(srcIds), dt = tagsOf(dstIds);
+            for (int i = dstStart; i != dstEnd; i++) if (dstIds[i] == 0) { dstIds[i] = id; dstCounts[i] = cnt; setTag(dt, i, tagAt(st, idx)); srcIds[idx] = 0; srcCounts[idx] = 0; setTag(st, idx, 0); return; }
+            return;
+        }
+        for (int i = dstStart; i != dstEnd; i++) {
+            if (dstIds[i] == id && dstCounts[i] != 64) {
+                int add = Math.min(64 - dstCounts[i], cnt);
+                dstCounts[i] += add; cnt -= add;
+                if (cnt == 0) { srcIds[idx] = 0; srcCounts[idx] = 0; return; }
+            }
+        }
+        for (int i = dstStart; i != dstEnd; i++) {
+            if (dstIds[i] == 0) { dstIds[i] = id; dstCounts[i] = cnt; srcIds[idx] = 0; srcCounts[idx] = 0; return; }
+        }
+        srcCounts[idx] = cnt;
+    }
+
+    public boolean handleScroll(double mx, double my, int w, int h, double yoff) {
+        if (screen == Screen.CATALOG) { catalog.scroll(yoff); return true; }
+        if (screen != Screen.INVENTORY && screen != Screen.CRAFTING_TABLE && screen != Screen.CHEST_UI && screen != Screen.KILN_UI) return false; if ((screen == Screen.INVENTORY || screen == Screen.CRAFTING_TABLE) && mx > w - 216) { jei.scroll.addScroll((float) (-yoff * 38.0)); return true; } if ((screen == Screen.INVENTORY || screen == Screen.CRAFTING_TABLE) && mx > w - 216) { jei.scroll.addScroll((float) (-yoff * 38.0)); return true; }
+        int cx = w / 2, px0 = cx - 190, py0 = h / 2 - 145;
+        for (int i = 0; i != 27; i++) if (hit(mx, my, px0 + 14 + (i % 9) * 40, py0 + 148 + (i / 9) * 40, 36, 36)) { scrollSlot(invIds, invCounts, 9 + i, yoff > 0); return true; }
+        for (int i = 0; i != 9; i++) if (hit(mx, my, px0 + 14 + i * 40, py0 + 276, 36, 36)) { scrollSlot(invIds, invCounts, i, yoff > 0); return true; }
+        if (screen == Screen.CHEST_UI) {
+            int[] cIds = chestIds.computeIfAbsent(activeChestKey, k -> new int[27]); int[] cCnts = chestCounts.computeIfAbsent(activeChestKey, k -> new int[27]);
+            for (int i = 0; i != 27; i++) if (hit(mx, my, px0 + 14 + (i % 9) * 40, py0 + 22 + (i / 9) * 40, 36, 36)) { scrollSlot(cIds, cCnts, i, yoff > 0); return true; }
+        }
+        return true;
+    }
+
+    public void resetDrag() { lastDragSlot = -1; }
+
+    public void handleDrag(double mx, double my, int w, int h, boolean rightButton) {
+        if (screen != Screen.INVENTORY && screen != Screen.CRAFTING_TABLE && screen != Screen.CHEST_UI) return;
+        int cx = w / 2, px0 = cx - 190, py0 = h / 2 - 145;
+        if (screen == Screen.INVENTORY) {
+            
+            for (int r = 0; r != 2; r++) for (int c = 0; c != 2; c++) if (hit(mx, my, px0 + 180 + c * 42, py0 + 36 + r * 42, 38, 38)) { dragSlot(craftGrid, craftCounts, 100 + r * 2 + c, r * 2 + c, rightButton); return; }
+        } else if (screen == Screen.CRAFTING_TABLE) {
+            for (int r = 0; r != 3; r++) for (int c = 0; c != 3; c++) if (hit(mx, my, px0 + 135 + c * 40, py0 + 22 + r * 40, 36, 36)) { dragSlot(tableGrid, tableCounts, 200 + r * 3 + c, r * 3 + c, rightButton); return; }
+        } else {
+            int[] cIds = chestIds.computeIfAbsent(activeChestKey, k -> new int[27]); int[] cCnts = chestCounts.computeIfAbsent(activeChestKey, k -> new int[27]);
+            for (int i = 0; i != 27; i++) if (hit(mx, my, px0 + 14 + (i % 9) * 40, py0 + 22 + (i / 9) * 40, 36, 36)) { dragSlot(cIds, cCnts, 300 + i, i, rightButton); return; }
+        }
+        for (int i = 0; i != 27; i++) if (hit(mx, my, px0 + 14 + (i % 9) * 40, py0 + 148 + (i / 9) * 40, 36, 36)) { dragSlot(invIds, invCounts, 9 + i, 9 + i, rightButton); return; }
+        for (int i = 0; i != 9; i++) if (hit(mx, my, px0 + 14 + i * 40, py0 + 276, 36, 36)) { dragSlot(invIds, invCounts, i, i, rightButton); return; }
+    }
+
+    private void dragSlot(int[] ids, int[] counts, int uid, int idx, boolean rightButton) {
+        if (uid == lastDragSlot) return;
+        lastDragSlot = uid;
+        if (rightButton && cursorId != 0 && cursorCount != 0 && !tagged(cursorId) && (ids[idx] == 0 || (ids[idx] == cursorId && counts[idx] != 64))) {
+            ids[idx] = cursorId; counts[idx]++; cursorCount--; if (cursorCount == 0) cursorId = 0;
+        } else if (!rightButton && shiftDown && ids[idx] != 0) {
+            swapSlot(ids, counts, false, idx);
+        }
+    }
+    private void scrollSlot(int[] ids, int[] counts, int idx, boolean pullOne) {
+        if (tagged(cursorId) || tagged(ids[idx])) return;
+        if (pullOne && ids[idx] != 0 && counts[idx] != 0 && (cursorId == 0 || (cursorId == ids[idx] && cursorCount != 64))) {
+            cursorId = ids[idx]; cursorCount++; counts[idx]--; if (counts[idx] == 0) ids[idx] = 0;
+        } else if (!pullOne && cursorId != 0 && cursorCount != 0 && (ids[idx] == 0 || (ids[idx] == cursorId && counts[idx] != 64))) {
+            ids[idx] = cursorId; counts[idx]++; cursorCount--; if (cursorCount == 0) cursorId = 0;
+        }
+    }
+    private void gatherMatching(int[] ids, int[] counts, int targetId) {
+        if (targetId == 0 || cursorCount >= 64 || tagged(targetId)) return;
+        for (int i = 0; i != ids.length; i++) {
+            if (ids[i] == targetId && counts[i] != 0) {
+                int take = Math.min(64 - cursorCount, counts[i]);
+                cursorCount += take; counts[i] -= take;
+                if (counts[i] == 0) ids[i] = 0;
+                if (cursorCount == 64) return;
+            }
+        }
+    }
+    public static boolean hasItemGlint(int id, int slotIdx) {
+        return ToolAttributeSystem.slotEnchantName.containsKey(slotIdx)
+            || id == 87 || id == 89 || id == 90 || id == 91 || id == 92 || id == 93;
+    }
+    public void craftAllGrid(int[] ids, int[] counts) {
+        int safety = 0;
+        while (safety++ < 64) {
+            int[] craftGridIds = new int[9]; int[] craftGridCounts = new int[9]; int[] res = new int[]{0, 0};
+            if (res == null || res[0] == 0) break;
+            if (!addItem(res[0], res[1])) break;
+            for (int i = 0; i < ids.length; i++) if (counts[i] > 0) { counts[i]--; if (counts[i] == 0) ids[i] = 0; }
+        }
+    }
+    public boolean handleCraftingTweaksKey(int key, int selectedHotbarSlot) {
+        if (screen == Screen.INVENTORY) {
+            if (key == org.lwjgl.glfw.GLFW.GLFW_KEY_R) { CraftingTweaksEngine.rotateGrid(craftGrid, craftCounts, 2); SoundEngine.playPop(); return true; }
+            if (key == org.lwjgl.glfw.GLFW.GLFW_KEY_B) { CraftingTweaksEngine.balanceGrid(tableGrid, tableCounts); SoundEngine.playPop(); return true; }
+            if (key == org.lwjgl.glfw.GLFW.GLFW_KEY_C) { returnAllGridItems(); SoundEngine.playPop(); return true; }
+            if (key == org.lwjgl.glfw.GLFW.GLFW_KEY_K && CraftingTweaksEngine.compressHeldStack(this, selectedHotbarSlot)) { SoundEngine.playPop(); return true; }
+        } else if (screen == Screen.CRAFTING_TABLE) {
+            if (key == org.lwjgl.glfw.GLFW.GLFW_KEY_R) { CraftingTweaksEngine.rotateGrid(tableGrid, tableCounts, 3); SoundEngine.playPop(); return true; }
+            if (key == org.lwjgl.glfw.GLFW.GLFW_KEY_B) { CraftingTweaksEngine.balanceGrid(tableGrid, tableCounts); SoundEngine.playPop(); return true; }
+            if (key == org.lwjgl.glfw.GLFW.GLFW_KEY_C) { returnAllGridItems(); SoundEngine.playPop(); return true; }
+        }
+        return false;
+    }
+    public void returnAllGridItems() {
+        // Hand back whatever is still sitting in the 2x2 inventory grid and the 3x3 table grid.
+        for (int i = 0; i < craftGrid.length; i++) if (craftGrid[i] != 0 && craftCounts[i] > 0) { addItem(craftGrid[i], craftCounts[i]); craftGrid[i] = 0; craftCounts[i] = 0; }
+        for (int i = 0; i < tableGrid.length; i++) if (tableGrid[i] != 0 && tableCounts[i] > 0) { addItem(tableGrid[i], tableCounts[i]); tableGrid[i] = 0; tableCounts[i] = 0; }
+        for (int i = 0; i < enchantSlots.length; i++) if (enchantSlots[i] != 0 && enchantCounts[i] > 0) { addItem(enchantSlots[i], enchantCounts[i]); enchantSlots[i] = 0; enchantCounts[i] = 0; }
+        for (int i = 0; i < tinkerSlots.length; i++) if (tinkerSlots[i] != 0 && tinkerCounts[i] > 0) { addItem(tinkerSlots[i], tinkerCounts[i]); tinkerSlots[i] = 0; tinkerSlots[i] = 0; tinkerCounts[i] = 0; }
+        if (cursorId != 0 && cursorCount > 0) { addItem(cursorId, cursorCount, cursorTag); cursorId = 0; cursorCount = 0; cursorTag = 0; }
+    }
+    /** Clean slate for a world without a player.dat: empty inventory, backpack, grids, cursor and chests, then the starter kit. */
+    public void resetForNewRealm() {
+        clearAllItems();
+        invIds[0] = 3; invCounts[0] = 16; invIds[1] = 10; invCounts[1] = 16; invIds[2] = 13; invCounts[2] = 8;
+        invIds[3] = 15; invCounts[3] = 1; invIds[4] = 16; invCounts[4] = 1; invIds[5] = 24; invCounts[5] = 4;
+    }
+    /** Empties every item container (used when a world is unloaded so nothing leaks into the next world). */
+    public void clearAllItems() { java.util.Arrays.fill(armorIds, 0);
+        java.util.Arrays.fill(invIds, 0); java.util.Arrays.fill(invCounts, 0);
+        java.util.Arrays.fill(backpackIds, 0); java.util.Arrays.fill(backpackCounts, 0);
+        java.util.Arrays.fill(invTags, 0); java.util.Arrays.fill(backpackTags, 0); chestTags.clear(); cursorTag = 0;
+        java.util.Arrays.fill(craftGrid, 0); java.util.Arrays.fill(craftCounts, 0);
+        java.util.Arrays.fill(tableGrid, 0); java.util.Arrays.fill(tableCounts, 0);
+        java.util.Arrays.fill(kilnSlots, 0); java.util.Arrays.fill(kilnCounts, 0);
+        java.util.Arrays.fill(enchantSlots, 0); java.util.Arrays.fill(enchantCounts, 0);
+        java.util.Arrays.fill(tinkerSlots, 0); java.util.Arrays.fill(tinkerCounts, 0);
+        chestIds.clear(); chestCounts.clear();
+        cursorId = 0; cursorCount = 0;
+    }
+    public boolean hasBackpack() {
+        for (int i = 0; i != 36; i++) if (invIds[i] == 41 && invCounts[i] != 0) return true;
+        return false;
+    }
+    public boolean tryShiftMoveInv(int idx) {
+        if (!shiftDown || invIds[idx] == 0 || invCounts[idx] <= 0) return false;
+        int id = invIds[idx]; int cnt = invCounts[idx];
+        int start = (idx < 9) ? 9 : 0, end = (idx < 9) ? 36 : 9;
+        if (tagged(id)) {
+            for (int s2 = start; s2 < end; s2++) if (invIds[s2] == 0) { invIds[s2] = id; invCounts[s2] = cnt; invTags[s2] = invTags[idx]; invIds[idx] = 0; invCounts[idx] = 0; invTags[idx] = 0; return true; }
+            return true;
+        }
+        for (int s = start; s < end; s++) {
+            if (invIds[s] == id && invCounts[s] < 64) {
+                int add = Math.min(64 - invCounts[s], cnt);
+                invCounts[s] += add; cnt -= add;
+                if (cnt == 0) { invIds[idx] = 0; invCounts[idx] = 0; return true; }
+            }
+        }
+        for (int s = start; s < end; s++) {
+            if (invIds[s] == 0) {
+                invIds[s] = id; invCounts[s] = cnt;
+                invIds[idx] = 0; invCounts[idx] = 0; return true;
+            }
+        }
+        invCounts[idx] = cnt;
+        return true;
+    }
+    private void swapSlot(int[] ids, int[] counts, boolean rightClick, int idx) { if (ids == invIds && tryShiftMoveInv(idx)) return;
+        if (shiftDown && ids == invIds) {
+            if (screen == Screen.CHEST_UI) { int[] cIds = chestIds.computeIfAbsent(activeChestKey, k -> new int[27]); int[] cCnts = chestCounts.computeIfAbsent(activeChestKey, k -> new int[27]); quickMove(invIds, invCounts, idx, cIds, cCnts, 0, 27); return; }
+            if (screen == Screen.KILN_UI) {   // fuel to the fuel slot, anything else to the first free input
+                int sid = invIds[idx];
+                if (MarshintineKiln.fuelSeconds(sid) > 0f && (kilnSlots[1] == 0 || kilnSlots[1] == sid) && (kilnSlots[0] != sid && kilnSlots[3] != sid)) quickMove(invIds, invCounts, idx, kilnSlots, kilnCounts, 1, 2);
+                else if (kilnSlots[0] == 0 || kilnSlots[0] == sid) quickMove(invIds, invCounts, idx, kilnSlots, kilnCounts, 0, 1);
+                else quickMove(invIds, invCounts, idx, kilnSlots, kilnCounts, 3, 4);
+                return;
+            }
+            if (idx < 9) quickMove(invIds, invCounts, idx, invIds, invCounts, 9, 36); else quickMove(invIds, invCounts, idx, invIds, invCounts, 0, 9);
+            return;
+        }
+        if (shiftDown && screen == Screen.CHEST_UI) { quickMove(ids, counts, idx, invIds, invCounts, 0, 36); return; }
+        if (!rightClick && cursorId != 0 && ids[idx] == 0 && !tagged(cursorId)) {
+            long now = System.currentTimeMillis();
+            if (now - lastClickMs < 320L && lastClickId == cursorId) { gatherMatching(invIds, invCounts, cursorId); lastClickMs = 0L; return; }
+        }
+        if (rightClick && cursorId == 0 && ids[idx] != 0 && counts[idx] > 1) {
+            int half = (counts[idx] + 1) / 2;
+            cursorId = ids[idx]; cursorCount = half; counts[idx] -= half;
+            return;
+        }
+        if (!rightClick && cursorId == 0 && ids[idx] != 0) { lastClickMs = System.currentTimeMillis(); lastClickId = ids[idx]; }
+        int[] tg = tagsOf(ids);
+        if (rightClick && !tagged(cursorId) && !tagged(ids[idx])) {
+            if (cursorId == 0 && ids[idx] != 0 && counts[idx] != 0) { int half = (counts[idx] + 1) / 2; cursorId = ids[idx]; cursorCount = half; counts[idx] -= half; if (counts[idx] == 0) ids[idx] = 0; }
+            else if (cursorId != 0 && (ids[idx] == 0 || (ids[idx] == cursorId && counts[idx] != 64))) { ids[idx] = cursorId; counts[idx]++; cursorCount--; if (cursorCount == 0) cursorId = 0; }
+            return;
+        }
+        if (cursorId == 0) { cursorId = ids[idx]; cursorCount = counts[idx]; cursorTag = tagAt(tg, idx); ids[idx] = 0; counts[idx] = 0; setTag(tg, idx, 0); }
+        else if (ids[idx] == 0) { ids[idx] = cursorId; counts[idx] = cursorCount; setTag(tg, idx, cursorTag); cursorId = 0; cursorCount = 0; cursorTag = 0; }
+        else if (ids[idx] == cursorId && !tagged(cursorId)) { int m = Math.min(64 - counts[idx], cursorCount); counts[idx] += m; cursorCount -= m; if (cursorCount == 0) cursorId = 0; }
+        else { int tid = ids[idx]; int tc = counts[idx]; int tt = tagAt(tg, idx); ids[idx] = cursorId; counts[idx] = cursorCount; setTag(tg, idx, cursorTag); cursorId = tid; cursorCount = tc; cursorTag = tt; }
+    }
+    private static boolean hit(double mx, double my, int x, int y, int w, int h) {
+        return mx >= x && mx <= x + w && my >= y && my <= y + h;
+    }
+
+    public void draw2DSkinPreview(int ox, int oy, int scale) {
+        if (skinImg == null) return;
+        drawSkinRegion(ox + 4 * scale, oy, 8, 8, 8, 8, scale);
+        drawSkinRegion(ox + 4 * scale, oy, 40, 8, 8, 8, scale);
+        drawSkinRegion(ox + 4 * scale, oy + 8 * scale, 20, 20, 8, 12, scale);
+        int aw = slimArms ? 3 : 4;
+        drawSkinRegion(ox + (4 - aw) * scale, oy + 8 * scale, 44, 20, aw, 12, scale);
+        drawSkinRegion(ox + 12 * scale, oy + 8 * scale, 36, 52, aw, 12, scale);
+        drawSkinRegion(ox + 4 * scale, oy + 20 * scale, 4, 20, 4, 12, scale);
+        drawSkinRegion(ox + 8 * scale, oy + 20 * scale, 20, 52, 4, 12, scale);
+    }
+
+    private void drawSkinRegion(int dx, int dy, int sx, int sy, int sw, int sh, int scale) {
+        for (int y = 0; y != sh; y++) for (int x = 0; x != sw; x++) {
+            if (sx + x >= skinImg.getWidth() || sy + y >= skinImg.getHeight()) continue;
+            int argb = skinImg.getRGB(sx + x, sy + y);
+            int a = (argb >>> 24) & 0xFF;
+            if (a != 0) {
+                glColor4f(((argb >>> 16) & 0xFF) / 255f, ((argb >>> 8) & 0xFF) / 255f, (argb & 0xFF) / 255f, a / 255f);
+                fillRect(dx + x * scale, dy + y * scale, scale, scale);
+            }
+        }
+    }
+
+    public void renderOverlay(int w, int h, int fps, double px, double py, double pz, float yaw, long seed, String realmName) {
+        hoverTip = null;
+        glDisable(GL_DEPTH_TEST); glDisable(GL_FOG); glDisable(GL_TEXTURE_2D);
+        glMatrixMode(GL_PROJECTION); glLoadIdentity(); glOrtho(0, w, h, 0, -1, 1);
+        glMatrixMode(GL_MODELVIEW); glLoadIdentity();
+
+        if (screen == Screen.IN_GAME) {
+            if (false && showF3) {
+                long maxMb = Runtime.getRuntime().maxMemory() / (1024 * 1024), usedMb = (Runtime.getRuntime().totalMemory() - Runtime.getRuntime().freeMemory()) / (1024 * 1024);
+                drawText(10, 10, "MARSHINTINE " + MarshintineVersion.UPPER + " (" + fps + " FPS)", 2.0f, 0.99f, 0.97f, 0.98f);
+                drawText(10, 32, String.format("XYZ: %.2f / %.2f / %.2f  YAW: %.1f", px, py, pz, yaw), 1.8f, 0.96f, 0.45f, 0.71f);
+                drawText(10, 52, "REALM: " + realmName.toUpperCase() + "  SEED: " + seed, 1.8f, 0.72f, 0.65f, 0.77f);
+                drawText(w - 290, 10, "MEM: " + usedMb + "MB / " + maxMb + "MB", 1.8f, 0.99f, 0.97f, 0.98f);
+            }
+            return;
+        }
+
+        glColor4f(0.09f, 0.07f, 0.11f, (screen == Screen.TITLE && panoramaBehind) ? 0.22f : (screen == Screen.PAUSED || screen == Screen.INVENTORY || screen == Screen.CRAFTING_TABLE || screen == Screen.CHEST_UI || screen == Screen.KILN_UI) ? 0.78f : 1.0f);
+        glEnable(GL_BLEND); glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+        fillRect(0, 0, w, h);
+
+        int cx = w / 2;
+        if (screen == Screen.TITLE) {
+            drawCentered(cx, h / 2 - 120, "MARSHINTINE", 4.5f, 0.96f, 0.45f, 0.71f);
+            drawCentered(cx, h / 2 - 72, "OLD VALLEY " + MarshintineVersion.UPPER, 2.0f, 0.72f, 0.65f, 0.77f);
+            // v0.1.17: a splash line under the title, pulsing gently (original Highland phrases)
+            float pulse = 1f + 0.06f * (float) Math.sin(System.nanoTime() / 1.6e8);
+            glPushMatrix(); glTranslatef(cx + 190, h / 2 - 96, 0); glRotatef(-14f, 0, 0, 1); glScalef(pulse, pulse, 1f);
+            String sp = splash(); int sw = (int) (sp.length() * 6 * 1.5f);
+            drawText(-sw / 2, -5, sp, 1.5f, 1f, 0.92f, 0.25f);
+            glPopMatrix();
+            drawText(8, h - 18, "MARSHINTINE " + MarshintineVersion.UPPER + "  (" + MarshintineItemRegistry.all().size() + " ITEMS)", 1.1f, 0.85f, 0.8f, 0.9f);
+            drawButton(cx - 160, h / 2 - 20, 320, 36, "SINGLEPLAYER", true);
+            drawButton(cx - 160, h / 2 + 28, 320, 36, "SKIN WARDROBE", true);
+            drawButton(cx - 160, h / 2 + 76, 320, 36, "OPTIONS...", true);
+            drawButton(cx - 160, h / 2 + 124, 320, 36, "QUIT GAME", true);
+            drawButton(cx - 160, h / 2 + 172, 320, 36, "IRC CHAT (P2P)", true);
+        } else if (screen == Screen.SKIN_WARDROBE) {
+            drawCentered(cx, 34, "SKIN WARDROBE & PIXEL EDITOR", 2.4f, 0.99f, 0.97f, 0.98f);
+            String fname = skinFile != null ? skinFile.getFileName().toString().toUpperCase() : "DEFAULT_SKIN.PNG";
+            drawCentered(cx - 170, 62, fname + " (" + (selectedSkinIdx + 1) + "/" + Math.max(1, skinList.size()) + ")", 1.4f, 0.96f, 0.45f, 0.71f);
+            glColor3f(0.14f, 0.11f, 0.17f); fillRect(cx - 260, 82, 180, 246); strokeRect(cx - 260, 82, 180, 246, 0.96f, 0.45f, 0.71f);
+            draw2DSkinPreview(cx - 234, 94, 7);
+            drawButton(cx - 260, 336, 86, 30, "PREV", true);
+            drawButton(cx - 166, 336, 86, 30, "NEXT", true);
+            drawButton(cx - 260, 372, 180, 30, slimArms ? "ARMS: SLIM 3PX" : "ARMS: CLASSIC 4PX", true);
+            drawButton(cx - 260, 408, 180, 30, "IMPORT PNG", true);
+            drawButton(cx - 260, 444, 180, 30, "SAVE COPY", true);
+            int gridX = cx - 40, gridY = 86, cell = 5;
+            glColor3f(0.07f, 0.06f, 0.09f); fillRect(gridX - 2, gridY - 2, 64 * cell + 4, 64 * cell + 4);
+            strokeRect(gridX - 2, gridY - 2, 64 * cell + 4, 64 * cell + 4, 0.96f, 0.45f, 0.71f);
+            if (skinImg != null) drawSkinRegion(gridX, gridY, 0, 0, 64, 64, cell);
+            int[] pal = { 0xFFF472B6, 0xFFB91C1C, 0xFFE2E8F0, 0xFF334155, 0xFF1E1B2E, 0x00000000 };
+            for (int i = 0; i != pal.length; i++) {
+                int c = pal[i]; glColor3f(((c >>> 16) & 0xFF) / 255f, ((c >>> 8) & 0xFF) / 255f, (c & 0xFF) / 255f);
+                fillRect(cx - 40 + i * 44, 420, 36, 28);
+                strokeRect(cx - 40 + i * 44, 420, 36, 28, activeColor == c ? 0.96f : 0.35f, activeColor == c ? 0.45f : 0.25f, activeColor == c ? 0.71f : 0.42f);
+            }
+            drawButton(cx - 160, h - 54, 320, 34, "SAVE & DONE", true);
+        }        else if (screen == Screen.SELECT_REALM) {
+            drawCentered(cx, 38, "SELECT REALM (CLICK STAR TO FAVORITE)", 2.4f, 0.99f, 0.97f, 0.98f);
+            for (int i = 0; i != Math.min(6, realms.size()); i++) {
+                RealmEntry r = realms.get(i); int ry = 90 + i * 50; boolean sel = (i == selectedRealmIdx);
+                glColor3f(sel ? 0.22f : 0.14f, sel ? 0.16f : 0.11f, sel ? 0.27f : 0.17f); fillRect(cx - 210, ry, 420, 44);
+                strokeRect(cx - 210, ry, 420, 44, sel ? 0.96f : 0.35f, sel ? 0.45f : 0.25f, sel ? 0.71f : 0.42f);
+                drawText(cx - 198, ry + 8, r.name.toUpperCase(), 2.0f, 0.99f, 0.97f, 0.98f);
+                if (r.isLegacy()) drawText(cx - 198, ry + 26, "LEGACY WORLD (PRE-V0.1.2) - CANNOT OPEN", 1.5f, 0.95f, 0.48f, 0.42f);
+                else drawText(cx - 198, ry + 26, "SEED: " + r.numericSeed, 1.5f, 0.72f, 0.65f, 0.77f);
+                drawText(cx + 182, ry + 11, r.favorite ? "*" : "-", 2.6f, r.favorite ? 0.96f : 0.45f, r.favorite ? 0.45f : 0.38f, r.favorite ? 0.71f : 0.50f);
+            }
+            int by = h - 96;
+            if (realmNotice != null) drawCentered(cx, by - 24, realmNotice, 1.6f, 0.98f, 0.55f, 0.48f);
+            drawButton(cx - 210, by, 204, 34, "PLAY SELECTED REALM", !realms.isEmpty() && !realms.get(Math.min(selectedRealmIdx, realms.size() - 1)).isLegacy()); drawButton(cx + 6, by, 204, 34, "CREATE NEW REALM", true);
+            drawButton(cx - 210, by + 42, 132, 34, "DELETE", realms.size() != 1 && !realms.get(selectedRealmIdx).favorite); drawButton(cx - 66, by + 42, 276, 34, "CANCEL", true);
+        } else if (screen == Screen.CREATE_REALM) {
+            drawCentered(cx, 50, "CREATE NEW REALM", 2.6f, 0.99f, 0.97f, 0.98f);
+            drawText(cx - 180, 124, "REALM NAME", 1.7f, 0.72f, 0.65f, 0.77f); drawInputBox(cx - 180, 145, 360, 34, newRealmName, activeInputField == 0);
+            drawText(cx - 180, 204, "SEED FOR THE REALM GENERATOR", 1.7f, 0.72f, 0.65f, 0.77f); drawInputBox(cx - 180, 225, 360, 34, newRealmSeed, activeInputField == 1);
+            drawText(cx - 180, 268, "LEAVE BLANK FOR A RANDOM REALM", 1.5f, 0.96f, 0.45f, 0.71f);
+            drawButton(cx - 180, 300, 360, 34, "GAME MODE: " + (MarshintineGameApp.newRealmCreative ? "CREATIVE" : "SURVIVAL"), true);   // v0.1.6
+            drawButton(cx - 180, h - 110, 360, 36, "CREATE NEW REALM", true); drawButton(cx - 180, h - 64, 360, 36, "CANCEL", true);
+        } else if (screen == Screen.INVENTORY || screen == Screen.CRAFTING_TABLE || screen == Screen.CHEST_UI || screen == Screen.KILN_UI) {
+            int px0 = cx - 190, py0 = h / 2 - 145;
+            glColor3f(0.15f, 0.12f, 0.18f); fillRect(px0, py0, 380, 326); strokeRect(px0, py0, 380, 326, 0.96f, 0.45f, 0.71f);
+            if (screen == Screen.INVENTORY || screen == Screen.CHEST_UI) {   // v0.1.13 storage quality of life
+                drawSmallButton(px0 + 236, py0 + 7, 66, 20, "SORT", mouseX, mouseY); drawSmallButton(px0 + 306, py0 + 7, 66, 20, "STACK", mouseX, mouseY);
+                if (hit(mouseX, mouseY, px0 + 236, py0 + 7, 66, 20)) hoverTip = screen == Screen.CHEST_UI ? "SORT THIS CONTAINER" : "SORT YOUR INVENTORY";
+                if (hit(mouseX, mouseY, px0 + 306, py0 + 7, 66, 20)) hoverTip = "QUICK-STACK INTO NEARBY CHESTS, BARRELS AND CRATES";
+            }
+            drawText(px0 + 16, py0 + 10, screen == Screen.CHEST_UI ? chestTitle : (screen == Screen.KILN_UI ? "ROSE KILN" : "CRAFTING"), 1.8f, 0.99f, 0.97f, 0.98f);
+            if (screen == Screen.INVENTORY) {
+            
+                for (int a = 0; a < 4; a++) drawInvSlot(px0 + 16 + a * 40, py0 + 36, 36, armorIds[a], armorIds[a] == 0 ? 0 : 1);   // v0.1.6 armour
+                drawText(px0 + 16, py0 + 78, "ARMOUR " + (int) MarshintineCombatGear.points(armorIds), 1.2f, 0.72f, 0.65f, 0.77f);
+                for (int r = 0; r != 2; r++) for (int c = 0; c != 2; c++) drawInvSlot(px0 + 180 + c * 42, py0 + 36 + r * 42, 38, craftGrid[r * 2 + c], craftCounts[r * 2 + c]);
+                int[] res = getCraftResult(); drawInvSlot(px0 + 296, py0 + 57, 40, res[0], res[1]);
+            } else if (screen == Screen.CRAFTING_TABLE) {
+                for (int r = 0; r != 3; r++) for (int c = 0; c != 3; c++) drawInvSlot(px0 + 135 + c * 40, py0 + 22 + r * 40, 36, tableGrid[r * 3 + c], tableCounts[r * 3 + c]);
+                int[] res = getTableResult(); drawInvSlot(px0 + 296, py0 + 60, 40, res[0], res[1]);
+            } else if (screen == Screen.CHEST_UI) {
+                int[] cIds = chestIds.computeIfAbsent(activeChestKey, k -> new int[27]); int[] cCnts = chestCounts.computeIfAbsent(activeChestKey, k -> new int[27]);
+                for (int i = 0; i != 27; i++) drawInvSlot(px0 + 14 + (i % 9) * 40, py0 + 22 + (i / 9) * 40, 36, cIds[i], cCnts[i]);
+            } else {
+                drawKiln(px0, py0);
+            }
+            for (int i = 0; i != 27; i++) drawInvSlot(px0 + 14 + (i % 9) * 40, py0 + 148 + (i / 9) * 40, 36, invIds[9 + i], invCounts[9 + i]);
+            for (int i = 0; i != 9; i++) drawInvSlot(px0 + 14 + i * 40, py0 + 276, 36, invIds[i], invCounts[i]);
+            if (screen == Screen.INVENTORY || screen == Screen.CRAFTING_TABLE) { jei.render(this, w, h, mouseX, mouseY, 0.016f);
+        if (screen == Screen.INVENTORY && hasBackpack()) {
+            glDisable(GL_TEXTURE_2D); glColor3f(0.14f, 0.10f, 0.17f); fillRect(px0, py0 + 324, 380, 92); strokeRect(px0, py0 + 324, 380, 92, 0.96f, 0.45f, 0.71f);
+            for (int i = 0; i != 18; i++) drawInvSlot(px0 + 14 + (i % 9) * 40, py0 + 332 + (i / 9) * 40, 36, backpackIds[i], backpackCounts[i]);
+        } jei.render(this, w, h, mouseX, mouseY, 0.016f);
+            int bx = px0 - 208, by = py0;
+            glDisable(GL_TEXTURE_2D); glColor3f(0.13f, 0.10f, 0.16f); fillRect(bx, by, 198, 326); strokeRect(bx, by, 198, 326, 0.96f, 0.45f, 0.71f);
+            drawText(bx + 10, by + 10, "RECIPE GUIDE", 1.6f, 0.96f, 0.45f, 0.71f);
+            String[] guides = {
+                "1 LOG -> 4 PLANKS",
+                "2 PLANKS -> 4 STICKS",
+                "4 PLANKS -> WORKBENCH",
+                "CRYSTAL+STICK -> TORCH",
+                "8 PLANKS -> CHEST",
+                "8 SLATE -> ROSE KILN",
+                "3 WOOL+3 PLANK -> BED",
+                "6 PLANKS -> TIMBER DOOR",
+                "STICK+SLATE -> LEVER",
+                "1 CRYSTAL -> 4 ROSE DUST",
+                "CRYSTAL+SLATE -> ENCHANT"
+            };
+            for (int g = 0; g != guides.length; g++) {
+                drawText(bx + 10, by + 34 + g * 25, guides[g], 1.25f, 0.99f, 0.97f, 0.98f);
+            }
+        }
+        if (cursorId != 0) drawIsometricBlock((int) mouseX - 12, (int) mouseY - 12, 24, cursorId);
+            else if (hoverTip != null) { int tw = hoverTip.length() * 10 + 16, tx = (int) mouseX + 12, ty = (int) mouseY - 10; glDisable(GL_TEXTURE_2D); glColor3f(0.10f, 0.08f, 0.13f); fillRect(tx, ty, tw, 24); strokeRect(tx, ty, tw, 24, 0.96f, 0.45f, 0.71f); drawText(tx + 8, ty + 6, hoverTip, 1.5f, 0.99f, 0.97f, 0.98f); }
+        } else if (screen == Screen.ENCHANT_UI) {
+            drawRuneAltar(w, h);
+        } else if (screen == Screen.BOOK_UI) {
+            book.render(this, w, h, 0.016f);
+        } else if (screen == Screen.SIGN_UI) {
+            if (signs != null) signs.render(this, w, h);
+        } else if (screen == Screen.CATALOG) {
+            catalog.render(this, w, h, mouseX, mouseY);
+        } else if (screen == Screen.TINKER_UI) {
+            int px0 = cx - 190, py0 = h / 2 - 145;
+            glColor3f(0.15f, 0.12f, 0.18f); fillRect(px0, py0, 380, 326); strokeRect(px0, py0, 380, 326, 0.96f, 0.45f, 0.71f);
+            drawText(px0 + 16, py0 + 10, "TINKER STATION - MODULAR FORGE", 1.7f, 0.96f, 0.45f, 0.71f);
+            drawText(px0 + 36, py0 + 34, "HEAD   BIND  HANDLE", 1.25f, 0.72f, 0.65f, 0.77f);
+            for (int ts = 0; ts != 3; ts++) drawInvSlot(px0 + 36 + ts * 52, py0 + 52, 36, tinkerSlots[ts], tinkerCounts[ts]);
+            int forged = TinkerForgeSystem.resolveForgedTool(tinkerSlots[0], tinkerSlots[1], tinkerSlots[2]);
+            drawInvSlot(px0 + 258, py0 + 52, 44, forged, forged != 0 ? 1 : 0);
+            String trait = forged != 0 ? TinkerForgeSystem.getPartTrait(tinkerSlots[0], tinkerSlots[1], tinkerSlots[2]) : "COBALT/AMETHYST + PLANKS + STICK";
+            drawText(px0 + 20, py0 + 108, trait, 1.25f, 0.52f, 0.92f, 0.72f);
+            for (int i = 0; i != 27; i++) drawInvSlot(px0 + 14 + (i % 9) * 40, py0 + 148 + (i / 9) * 40, 36, invIds[9 + i], invCounts[9 + i]);
+            for (int i = 0; i != 9; i++) drawInvSlot(px0 + 14 + i * 40, py0 + 276, 36, invIds[i], invCounts[i]);
+            if (cursorId != 0) drawIsometricBlock((int) mouseX - 12, (int) mouseY - 12, 24, cursorId);
+            else if (hoverTip != null) { int tw = hoverTip.length() * 9 + 16, tx = (int) mouseX + 12, ty = (int) mouseY - 10; glDisable(GL_TEXTURE_2D); glColor3f(0.10f, 0.08f, 0.13f); fillRect(tx, ty, tw, 24); strokeRect(tx, ty, tw, 24, 0.96f, 0.45f, 0.71f); drawText(tx + 8, ty + 6, hoverTip, 1.4f, 0.99f, 0.97f, 0.98f); }
+        } else if (screen == Screen.PAUSED) { drawCentered(cx, h / 2 - 110, "GAME MENU", 2.8f, 0.99f, 0.97f, 0.98f); drawButton(cx - 160, h / 2 - 64, 320, 34, "BACK TO GAME", true); drawButton(cx - 160, h / 2 - 22, 320, 34, "OPTIONS...", true); drawButton(cx - 160, h / 2 + 20, 320, 34, (net != null && net.isHosting()) ? "LAN ACTIVE (PORT 25575)" : "OPEN TO LAN", true); drawButton(cx - 160, h / 2 + 62, 320, 34, "SAVE AND QUIT TO TITLE", true); drawButton(cx - 160, h / 2 + 104, 320, 34, "IRC CHAT (P2P)", true); }
+    }
+    // ---- Rose Kiln screen (v0.1.5): two inputs, fuel with a burning flame, progress arrow, output ----
+    static final int KILN_AX = 104, KILN_BX = 146, KILN_AY = 26, KILN_FX = 125, KILN_FY = 98, KILN_OX = 262, KILN_OY = 56;
+
+    private void drawKiln(int px0, int py0) {
+        drawInvSlot(px0 + KILN_AX, py0 + KILN_AY, 36, kilnSlots[MarshintineKiln.IN_A], kilnCounts[MarshintineKiln.IN_A]);
+        drawInvSlot(px0 + KILN_BX, py0 + KILN_AY, 36, kilnSlots[MarshintineKiln.IN_B], kilnCounts[MarshintineKiln.IN_B]);
+        drawInvSlot(px0 + KILN_FX, py0 + KILN_FY, 36, kilnSlots[MarshintineKiln.FUEL], kilnCounts[MarshintineKiln.FUEL]);
+        drawInvSlot(px0 + KILN_OX, py0 + KILN_OY, 40, kilnSlots[MarshintineKiln.OUT], kilnCounts[MarshintineKiln.OUT]);
+        glDisable(GL_TEXTURE_2D);
+        // flame: a stack of rows that shrinks from the top as the fuel burns
+        float fl = MarshintineKiln.flame(kilnState);
+        int fx = px0 + KILN_FX + 8, fy = py0 + 68, fh = 24;
+        glColor3f(0.20f, 0.14f, 0.22f); fillRect(fx, fy, 20, fh);
+        int lit = Math.round(fh * fl);
+        for (int r = 0; r < lit; r++) {
+            float t = r / (float) fh;
+            glColor3f(1.0f, 0.42f + 0.45f * t, 0.30f + 0.35f * t);
+            int inset = (int) (t * 7);
+            fillRect(fx + inset, fy + fh - 1 - r, 20 - inset * 2, 1);
+        }
+        // arrow: shaft and head fill left to right with progress
+        int ax = px0 + 196, ay = py0 + 68, aw = 50;
+        glColor3f(0.20f, 0.14f, 0.22f); fillRect(ax, ay, aw - 12, 12); fillRect(ax + aw - 12, ay - 6, 12, 24);
+        float pr = MarshintineKiln.progress(kilnState);
+        int fill = Math.round(aw * pr);
+        glColor3f(0.96f, 0.45f, 0.71f);
+        fillRect(ax, ay, Math.min(fill, aw - 12), 12);
+        if (fill > aw - 12) { int head = fill - (aw - 12); for (int c = 0; c < head; c++) { int half = 12 - c; fillRect(ax + aw - 12 + c, ay + 6 - half, 1, half * 2); } }
+        MarshintineKiln.Recipe r = kilnState.current;
+        String note = r != null ? "-> " + blockFullName(r.out) + (r.outCount > 1 ? " X" + r.outCount : "")
+                : (kilnSlots[0] != 0 || kilnSlots[3] != 0) ? "NO KILN RECIPE" : "INPUTS  /  FUEL BELOW";
+        drawText(px0 + 16, py0 + 132, note, 1.2f, 0.96f, 0.72f, 0.84f);
+    }
+
+    // ---- Runestone altar (v0.1.5) at the Enchanting Table: dark purple and pink ----
+    /** Rune outputs and their costs: {output id, rose crystal shards, glow dust}; each also takes one base. */
+    public static final int[][] RUNES = {{198, 2, 1}, {199, 3, 0}, {200, 1, 2}, {201, 2, 2}};
+    static final String[] RUNE_NAMES = {"LOCH LUNG", "CRAG CLIMBER", "SHEPHERD'S CHARM", "FEATHER FALL"};
+    static final String[] RUNE_TIPS = {"SWIM FASTER, BREATHE LONGER", "MINE STONE FASTER", "BONUS WOOL, TWIN YOUNG", "SOFTER LANDINGS"};
+
+    /** True when the altar slots hold a base (paper or blank runestone) and enough shards and dust for rune r. */
+    public boolean canEngrave(int r) {
+        boolean base = (enchantSlots[0] == 143 || enchantSlots[0] == 197) && enchantCounts[0] > 0;
+        int shards = enchantSlots[1] == 186 ? enchantCounts[1] : 0;
+        int dust = enchantSlots[2] == 185 ? enchantCounts[2] : 0;
+        return base && shards >= RUNES[r][1] && dust >= RUNES[r][2];
+    }
+
+    /** Engraves rune r: uses the base, shards and dust and puts the runestone on the cursor (or in the inventory). */
+    public boolean engrave(int r) {
+        if (!canEngrave(r)) return false;
+        int out = RUNES[r][0];
+        if (cursorId != 0 && !addItem(out, 1)) return false;
+        enchantCounts[0]--; if (enchantCounts[0] == 0) enchantSlots[0] = 0;
+        if (RUNES[r][1] > 0) { enchantCounts[1] -= RUNES[r][1]; if (enchantCounts[1] == 0) enchantSlots[1] = 0; }
+        if (RUNES[r][2] > 0) { enchantCounts[2] -= RUNES[r][2]; if (enchantCounts[2] == 0) enchantSlots[2] = 0; }
+        if (cursorId == 0) { cursorId = out; cursorCount = 1; }
+        SoundEngine.playPop();
+        return true;
+    }
+
+    static final int ALTAR_SX = 22, ALTAR_SY = 34;
+
+    private void drawRuneAltar(int w, int h) {
+        int cx = w / 2, px0 = cx - 190, py0 = h / 2 - 145;
+        glDisable(GL_TEXTURE_2D);
+        glColor3f(0.10f, 0.05f, 0.14f); fillRect(px0, py0, 380, 326); strokeRect(px0, py0, 380, 326, 0.96f, 0.45f, 0.71f);
+        glColor3f(0.16f, 0.07f, 0.21f); fillRect(px0 + 8, py0 + 26, 364, 112); strokeRect(px0 + 8, py0 + 26, 364, 112, 0.55f, 0.24f, 0.52f);
+        drawText(px0 + 16, py0 + 8, "RUNESTONE ALTAR", 1.7f, 0.98f, 0.55f, 0.78f);
+        String[] lbl = {"BASE", "SHARDS", "DUST"};
+        for (int i = 0; i < 3; i++) {
+            drawText(px0 + ALTAR_SX, py0 + ALTAR_SY + i * 34 + 10, lbl[i], 1.0f, 0.78f, 0.52f, 0.80f);
+            drawInvSlot(px0 + ALTAR_SX + 50, py0 + ALTAR_SY + i * 34, 30, enchantSlots[i], enchantCounts[i]);
+        }
+        for (int r = 0; r < 4; r++) {
+            boolean ok = canEngrave(r);
+            int bx = px0 + 128, by = py0 + 32 + r * 26;
+            glDisable(GL_TEXTURE_2D);
+            glColor3f(ok ? 0.34f : 0.14f, ok ? 0.12f : 0.08f, ok ? 0.36f : 0.17f); fillRect(bx, by, 236, 22);
+            strokeRect(bx, by, 236, 22, ok ? 0.98f : 0.36f, ok ? 0.52f : 0.22f, ok ? 0.78f : 0.40f);
+            drawText(bx + 6, by + 5, RUNE_NAMES[r] + "  " + RUNES[r][1] + "S " + RUNES[r][2] + "D", 1.15f, ok ? 0.99f : 0.50f, ok ? 0.86f : 0.42f, ok ? 0.95f : 0.55f);
+            if (hit(mouseX, mouseY, bx, by, 236, 22)) hoverTip = RUNE_TIPS[r];
+        }
+        for (int i = 0; i != 27; i++) drawInvSlot(px0 + 14 + (i % 9) * 40, py0 + 148 + (i / 9) * 40, 36, invIds[9 + i], invCounts[9 + i]);
+        for (int i = 0; i != 9; i++) drawInvSlot(px0 + 14 + i * 40, py0 + 276, 36, invIds[i], invCounts[i]);
+        if (cursorId != 0) drawIsometricBlock((int) mouseX - 12, (int) mouseY - 12, 24, cursorId);
+        else if (hoverTip != null) { int tw = hoverTip.length() * 9 + 16, tx = (int) mouseX + 12, ty = (int) mouseY - 10; glDisable(GL_TEXTURE_2D); glColor3f(0.10f, 0.05f, 0.14f); fillRect(tx, ty, tw, 22); strokeRect(tx, ty, tw, 22, 0.96f, 0.45f, 0.71f); drawText(tx + 8, ty + 5, hoverTip, 1.2f, 0.99f, 0.90f, 0.96f); }
+    }
+
+    /** Altar clicks: its three slots, the rune buttons, then the inventory. */
+    private boolean clickRuneAltar(double mx, double my, int w, int h, boolean rightClick) {
+        int cx = w / 2, px0 = cx - 190, py0 = h / 2 - 145;
+        for (int i = 0; i < 3; i++) if (hit(mx, my, px0 + ALTAR_SX + 50, py0 + ALTAR_SY + i * 34, 30, 30)) { swapSlot(enchantSlots, enchantCounts, rightClick, i); return true; }
+        for (int r = 0; r < 4; r++) if (hit(mx, my, px0 + 128, py0 + 32 + r * 26, 236, 22)) { engrave(r); return true; }
+        for (int i = 0; i != 27; i++) if (hit(mx, my, px0 + 14 + (i % 9) * 40, py0 + 148 + (i / 9) * 40, 36, 36)) { swapSlot(invIds, invCounts, rightClick, 9 + i); return true; }
+        for (int i = 0; i != 9; i++) if (hit(mx, my, px0 + 14 + i * 40, py0 + 276, 36, 36)) { swapSlot(invIds, invCounts, rightClick, i); return true; }
+        return true;
+    }
+
+    public void drawInvSlot(int x, int y, int sz, int id, int count) {
+        glDisable(GL_TEXTURE_2D);
+        boolean hovered = hit(mouseX, mouseY, x, y, sz, sz);
+        glColor3f(hovered ? 0.16f : 0.08f, hovered ? 0.12f : 0.06f, hovered ? 0.20f : 0.10f); fillRect(x, y, sz, sz);
+        strokeRect(x, y, sz, sz, hovered ? 0.96f : 0.32f, hovered ? 0.45f : 0.24f, hovered ? 0.71f : 0.39f);
+        if (id != 0 && count != 0) {
+            drawIsometricBlock(x + 6, y + 5, sz - 12, id);
+            if (count != 1) { glDisable(GL_TEXTURE_2D); String num = String.valueOf(count); drawText(x + sz - (num.length() * 9) - 3, y + sz - 12, num, 1.4f, 0.99f, 0.97f, 0.98f); }
+            if (hasItemGlint(id, x * 31 + y) || hasItemGlint(id, -1)) {
+                float pulse = 0.14f + 0.10f * (float) Math.sin(System.currentTimeMillis() * 0.006 + x * 0.2);
+                glDisable(GL_TEXTURE_2D); glEnable(GL_BLEND); glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+                glColor4f(0.96f, 0.45f, 0.71f, pulse);
+                fillRect(x + 3, y + 3, sz - 6, sz - 6);
+            }
+            if (ToolAttributeSystem.isToolOrWeapon(id)) {
+                int maxD = ToolAttributeSystem.getMaxDurability(id), curD = ToolAttributeSystem.getDurability(x * 31 + y, id);
+                float pct = Math.max(0f, Math.min(1f, (float) curD / Math.max(1, maxD)));
+                glDisable(GL_TEXTURE_2D); glColor3f(0.1f, 0.1f, 0.1f); fillRect(x + 4, y + sz - 6, sz - 8, 3);
+                glColor3f(1f - pct, pct, 0.25f); fillRect(x + 4, y + sz - 6, (int) ((sz - 8) * pct), 3);
+                if (hovered) { int sIdx = (y > 400) ? ((x - ((1280 - 396) / 2 + 14)) / 40) : -1; String ench = ToolAttributeSystem.slotEnchantName.containsKey(sIdx) ? " [" + ToolAttributeSystem.slotEnchantName.get(sIdx) + " " + ToolAttributeSystem.slotEnchantLevel.get(sIdx) + "]" : ""; hoverTip = blockFullName(id) + " (" + curD + "/" + maxD + ")" + ench; }
+            } else if (hovered) hoverTip = blockFullName(id);
+        }
+    }
+
+    public void drawIsometricBlock(int x, int y, int sz, int id) {
+        int bid = id >= MarshintineAtlasMap.FIRST_EXTRA ? id : id & 0xFF;
+        if (bid == 0) return;
+        if (MarshintineItemRegistry.isDynamic(bid)) { MarshintineIconPages.drawFlat(bid, x, y, sz, 0); glDisable(GL_TEXTURE_2D); return; }   // v0.1.17 icon pages
+        if (MarshintineAtlasMap.isFlatItem(bid)) {
+            if (itemsTexId == 0) return;
+            glEnable(GL_TEXTURE_2D); glBindTexture(GL_TEXTURE_2D, itemsTexId);
+            int[] uv = MarshintineAtlasMap.itemSlot(bid);
+            float u0 = uv[0] / 16f, v0 = MarshintineAtlasMap.tv(uv[1]), u1 = u0 + 1f / 16f, v1 = v0 + MarshintineAtlasMap.ROW_V;   // v0.1.13: 16 x 32 sheet
+            glColor3f(1f, 1f, 1f); glBegin(GL_QUADS);
+            glTexCoord2f(u0, v0); glVertex2f(x, y); glTexCoord2f(u1, v0); glVertex2f(x + sz, y); glTexCoord2f(u1, v1); glVertex2f(x + sz, y + sz); glTexCoord2f(u0, v1); glVertex2f(x, y + sz);
+            glEnd(); glDisable(GL_TEXTURE_2D); return;
+        }
+        if (terrainTexId == 0) return;
+        glEnable(GL_TEXTURE_2D); glBindTexture(GL_TEXTURE_2D, terrainTexId);
+        int[] uvTop = MarshintineAtlasMap.terrainTile(bid, 0), uvSide = MarshintineAtlasMap.terrainTile(bid, 1);
+        float[] shape = MarshintineAtlasMap.iconShape(bid);   // v0.1.14 texture audit: slabs, walls and troughs show their own shapes
+        float cx = x + sz * 0.5f, cy = y + sz * 0.5f, rx = sz * 0.44f * shape[1], ry = sz * 0.24f * shape[1], h = sz * 0.46f * shape[0];
+        float u0 = uvTop[0] / 16f, v0 = MarshintineAtlasMap.tv(uvTop[1]), u1 = u0 + 1f / 16f, v1 = v0 + MarshintineAtlasMap.ROW_V;
+        float tr = bid == 1 ? 0.42f : (bid == 5 ? 0.36f : 1f), tg = bid == 1 ? 0.78f : (bid == 5 ? 0.72f : 1f), tb = bid == 1 ? 0.35f : (bid == 5 ? 0.31f : 1f);
+        glBegin(GL_QUADS);
+        glColor3f(tr, tg, tb); glTexCoord2f(u0, v0); glVertex2f(cx, cy - h); glTexCoord2f(u1, v0); glVertex2f(cx + rx, cy - h + ry); glTexCoord2f(u1, v1); glVertex2f(cx, cy - h + ry * 2); glTexCoord2f(u0, v1); glVertex2f(cx - rx, cy - h + ry);
+        float su0 = uvSide[0] / 16f, sv0 = MarshintineAtlasMap.tv(uvSide[1]), su1 = su0 + 1f / 16f, sv1 = sv0 + MarshintineAtlasMap.ROW_V;
+        float sr = (bid == 5 ? 0.36f : 1f), sg = (bid == 5 ? 0.72f : 1f), sb = (bid == 5 ? 0.31f : 1f);
+        glColor3f(sr * 0.82f, sg * 0.82f, sb * 0.82f); glTexCoord2f(su0, sv0); glVertex2f(cx - rx, cy - h + ry); glTexCoord2f(su1, sv0); glVertex2f(cx, cy - h + ry * 2); glTexCoord2f(su1, sv1); glVertex2f(cx, cy + ry * 2); glTexCoord2f(su0, sv1); glVertex2f(cx - rx, cy + ry);
+        glColor3f(sr * 0.62f, sg * 0.62f, sb * 0.62f); glTexCoord2f(su0, sv0); glVertex2f(cx, cy - h + ry * 2); glTexCoord2f(su1, sv0); glVertex2f(cx + rx, cy - h + ry); glTexCoord2f(su1, sv1); glVertex2f(cx + rx, cy + ry); glTexCoord2f(su0, sv1); glVertex2f(cx, cy + ry * 2);
+        glEnd(); glDisable(GL_TEXTURE_2D);
+    }
+
+    public static String blockFullName(int id) {
+        return switch (id) {
+            case 1 -> "HIGHLAND GRASS"; case 2 -> "VALLEY SOIL"; case 3 -> "HIGHLAND SLATE"; case 4 -> "TIMBER LOG"; case 5 -> "VALLEY LEAVES";
+            case 7 -> "ROSE CRYSTAL"; case 8 -> "ROSE KILN"; case 9 -> "WILD ROSE"; case 10 -> "TIMBER PLANKS"; case 11 -> "CRAFTING TABLE";
+            case 12 -> "STICK"; case 13 -> "ROSE TORCH"; case 14 -> "STORAGE CHEST"; case 15 -> "WOODEN PICKAXE"; case 16 -> "STONE PICKAXE";
+            case 17 -> "ROSE CRYSTAL PICKAXE"; case 18 -> "STONE AXE"; case 19 -> "STONE SHOVEL"; case 20 -> "STONE SWORD"; case 21 -> "WOODEN LADDER";
+            case 22 -> "TIMBER FENCE"; case 23 -> "VALLEY SAPLING"; case 24 -> "HIGHLAND APPLE"; case 25 -> "SMOOTH STONE"; case 26 -> "CLEAR GLASS";
+            case 27 -> "CHARCOAL"; case 28 -> "BAKED APPLE"; case 29 -> "HIGHLAND BED"; case 30 -> "HEATHER WOOL"; case 32 -> "HIGHLAND SNOW"; case 33 -> "TIMBER DOOR"; case 34 -> "HIGHLAND LEVER"; case 35 -> "ROSE DUST"; case 38 -> "ROSE ENCHANTING TABLE"; case 39 -> "HIGHLAND MAGMA"; case 40 -> "OAK BOOKSHELF"; case 42 -> "BOG QUICKSAND"; case 41 -> "HIGHLAND BACKPACK"; case 43 -> "LOG TURNER"; case 44 -> "IRON GRATE"; case 45 -> "TIMBER POST"; case 46 -> "LOCH TROUT"; case 47 -> "HIGHLAND ROAST"; case 48 -> "CORUNDUM CLUSTER"; case 49 -> "CRYSTAL LAMP"; case 50 -> "BOTTLED CLOUD"; case 51 -> "SKY CLOUD"; case 52 -> "TIMBER VERTICAL SLAB"; case 53 -> "TIMBER STAIRS"; case 54 -> "TINY POTATO"; case 55 -> "IRON ROD BREAKER"; case 56 -> "ROSE PICKARANG"; case 57 -> "GRAVISAND"; case 58 -> "STONE BRICK LAMP"; case 59 -> "HOLLOW TIMBER LOG"; case 60 -> "HIGHLAND JUKEBOX"; case 61 -> "TIMBER STOOL"; case 62 -> "PAPER LANTERN"; case 63 -> "GOLDEN THATCH"; case 64 -> "FEEDING TROUGH"; case 65 -> "TIMBER SLAB"; case 66 -> "SLATE WALL"; case 67 -> "TIMBER FENCE"; case 68 -> "TIMBER FENCE GATE"; case 69 -> "CLEAR GLASS PANE"; case 70 -> "TIMBER LADDER"; case 72 -> "HIGHLAND CAMPFIRE"; case 73 -> "TIMBER SIGNPOST"; case 74 -> "HIGHLAND LONGBOW"; case 75 -> "ROSE ARROWS"; case 76 -> "HIGHLAND BUCKET"; case 77 -> "LOCH WATER BUCKET"; case 78 -> "WAYFINDER COMPASS"; case 79 -> "HIGHLAND SHEARS"; case 80 -> "ROSE QUARTZ CLOCK"; case 81 -> "ROSE SPYGLASS"; case 82 -> "HIGHLAND LANTERN"; case 83 -> "DEEP COBALT ORE"; case 84 -> "DEEP AMETHYST ORE"; case 85 -> "COBALT INGOT"; case 86 -> "HIGHLAND AMETHYST"; case 87 -> "ROSE GOLD INGOT"; case 88 -> "TINKER STATION"; case 89 -> "COBALT VEIN HAMMER"; case 90 -> "AMETHYST EXCAVATOR"; case 91 -> "ROSE GOLD CLEAVER"; case 92 -> "INFERNAL LOOT BAG"; case 93 -> "ROSE GOLD CHARM"; case 94 -> "LUSH CAVE MOSS"; case 95 -> "GLOWING CAVE LICHEN"; case 96 -> "SULFUR STONE"; case 97 -> "CHERRY BLOSSOM LEAVES"; case 98 -> "HIGHLAND GRAVEL"; case 99 -> "LOCH SUGAR REEDS"; case 100 -> "HEATHER FERN"; case 101 -> "HIGHLAND BERRY BUSH"; case 102 -> "SWEET ROSEBERRIES"; case 6 -> "LOCH WATER"; case 31 -> "HIGHLAND BED HEAD"; case 36 -> "TIMBER DOOR"; case 37 -> "HIGHLAND LEVER"; case 71 -> "TIMBER FENCE GATE"; default -> { MarshintineItemRegistry.ItemDef d = MarshintineItemRegistry.get(id < 0 ? id & 0xFF : id); /* items above 255 keep their own name */ yield d != null ? d.displayName : "BLOCK"; }
+        };
+    }
+
+    public void drawButton(int x, int y, int w, int h, String label, boolean enabled) { glColor3f(enabled ? 0.18f : 0.11f, enabled ? 0.14f : 0.09f, enabled ? 0.22f : 0.13f); fillRect(x, y, w, h); strokeRect(x, y, w, h, enabled ? 0.96f : 0.25f, enabled ? 0.45f : 0.20f, enabled ? 0.71f : 0.30f); drawCentered(x + w / 2, y + (h - 12) / 2, label, 1.8f, enabled ? 0.99f : 0.45f, enabled ? 0.97f : 0.40f, enabled ? 0.98f : 0.50f); }
+    private void drawInputBox(int x, int y, int w, int h, String val, boolean focused) { glColor3f(0.06f, 0.05f, 0.08f); fillRect(x, y, w, h); strokeRect(x, y, w, h, focused ? 0.96f : 0.35f, focused ? 0.45f : 0.25f, focused ? 0.71f : 0.42f); drawText(x + 10, y + 10, val + (focused ? "_" : ""), 1.8f, 0.99f, 0.97f, 0.98f); }
+    static void fillRect(int x, int y, int w, int h) { glBegin(GL_QUADS); glVertex2f(x, y); glVertex2f(x + w, y); glVertex2f(x + w, y + h); glVertex2f(x, y + h); glEnd(); }
+    static void strokeRect(int x, int y, int w, int h, float r, float g, float b) { glColor3f(r, g, b); glLineWidth(2.0f); glBegin(GL_LINE_LOOP); glVertex2f(x, y); glVertex2f(x + w, y); glVertex2f(x + w, y + h); glVertex2f(x, y + h); glEnd(); }
+    public void drawCentered(int cx, int y, String text, float s, float r, float g, float b) { drawText(cx - (int) (text.length() * 6 * s) / 2, y, text, s, r, g, b); }
+    public void drawText(int x, int y, String text, float s, float r, float g, float b) { drawText(x, y, text, s, r, g, b, 1f); }
+    /** Vector text (v0.1.17: always drawn untextured, so a texture left bound by the caller can't hide it; alpha for fades). */
+    public void drawText(int x, int y, String text, float s, float r, float g, float b, float a) {
+        boolean tex = glIsEnabled(GL_TEXTURE_2D);
+        if (tex) glDisable(GL_TEXTURE_2D);
+        glColor4f(r, g, b, a); glLineWidth(Math.max(1.5f, s)); glBegin(GL_LINES); for (int i = 0; i != text.length(); i++) drawGlyph(x + i * 6 * s, y, text.charAt(i), s); glEnd();
+        if (tex) glEnable(GL_TEXTURE_2D);
+    }
+    private static void drawGlyph(float x, float y, char c, float s) {
+        String segs = switch (Character.toUpperCase(c)) {
+            case 'A' -> "0601 0110 1030 3041 4146 0343";   /* v0.1.17 follow-up: full-height capital A */ case 'B' -> "0006 0030 3041 4133 0333 3344 4436 3606"; case 'C' -> "4130 3010 1001 0105 0516 1636 3645"; case 'D' -> "0006 0030 3041 4145 4536 3606"; case 'E' -> "4000 0006 0646 0333"; case 'F' -> "4000 0006 0333"; case 'G' -> "4130 3010 1001 0105 0516 1646 4643 4323"; case 'H' -> "0006 4046 0343"; case 'I' -> "1030 2026 1636"; case 'J' -> "4045 4536 3616 1605"; case 'K' -> "0006 4003 0346"; case 'L' -> "0006 0646"; case 'M' -> "0600 0023 2340 4046"; case 'N' -> "0600 0046 4640"; case 'O', '0' -> "1030 3041 4145 4536 3616 1605 0501 0110"; case 'P' -> "0600 0030 3041 4133 3303"; case 'Q' -> "1030 3041 4144 4436 3616 1605 0501 0110 2446"; case 'R' -> "0600 0030 3041 4133 3303 2346"; case 'S' -> "4130 3010 1001 0113 1333 3344 4436 3616 1605"; case 'T' -> "0040 2026"; case 'U' -> "0005 0516 1636 3645 4540"; case 'V' -> "0026 2640"; case 'W' -> "0006 0624 2446 4640"; case 'X' -> "0046 4006"; case 'Y' -> "0023 4023 2326"; case 'Z' -> "0040 4006 0646"; case '1' -> "1120 2026 1636"; case '2' -> "0110 1030 3041 4106 0646"; case '3' -> "0110 1030 3041 4133 2333 3344 4436 3616 1605"; case '4' -> "3630 3004 0444"; case '5' -> "4000 0003 0333 3344 4436 3616 1605"; case '6' -> "3010 1001 0105 0516 1636 3645 4533 3303"; case '7' -> "0040 4016"; case '8' -> "1030 3041 4133 3313 1301 0110 1304 0416 1636 3644 4433"; case '9' -> "4313 1302 0210 1030 3041 4145 4536 3616"; case ':' -> "2122 2425"; case '.' -> "2526"; case '-' -> "1333"; case '_' -> "0646"; case '/' -> "0640"; case '(' -> "3021 2125 2536"; case ')' -> "1021 2125 2516"; case '*' -> "2125 0244 4204"; case '%' -> "0640 0011 3546"; case '+' -> "2125 0343"; case '&' -> "4410 1030 3021 2104 0415 1536 3646"; case '>' -> "0023 2306"; case '<' -> "4023 2346"; case ',' -> "2537"; case '\'' -> "2022"; default -> "";
+        };
+        for (String seg : segs.split(" ")) if (seg.length() == 4) { glVertex2f(x + (seg.charAt(0) - '0') * s, y + (seg.charAt(1) - '0') * s); glVertex2f(x + (seg.charAt(2) - '0') * s, y + (seg.charAt(3) - '0') * s); }
+    }
+}

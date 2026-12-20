@@ -1,0 +1,110 @@
+// scripts/marshintine_events.rbis - Highland block and world events (Alpha v0.1.5)
+//
+// Native RBIScript `script` blocks: each registers the game events it wants in `on init` and handles them in
+// `on event(:name, info)`. The game sends:
+//   :block_broken  { id, key, x, y, z, tool, tool_key, biome }
+//   :block_placed  { id, key, x, y, z, biome, state, item_key }   (v0.1.13: state, and item_key for the
+//                  architecture blocks that are states of older blocks, e.g. "dark_slate_roof", "stone_battlement")
+//   :crop_tick     { id, key, x, y, z, stage, ripe }      (a crop grew one stage)
+//   :enter_biome   { biome, name, previous, x, y, z }
+//   :mob_killed    { mob, x, y, z }   :fish_caught { item, count, biome }   :quest_completed { quest, title }
+//   :food_eaten    { item, key, hunger, saturation }   (v0.1.5: after the hunger bar was filled)
+// Scripts are sandboxed: they reach the game only through `game` (see MODDING_RBIS.md).
+
+script HighlandBlocks {
+    var logs = 0
+
+    on init {
+        self.register_event(:block_broken)
+        self.register_event(:block_placed)
+    }
+
+    on event(:block_broken, info) {
+        if info.key == "timber_log" {
+            logs += 1
+            game.quest_progress("marshintine:woodcutter", 1)
+        }
+        if info.key == "rose_crystal" and info.y < 0 {
+            game.quest_progress("marshintine:deep_crystals", 1)
+        }
+        if info.key == "highland_berry_bush" {
+            game.quest_progress("marshintine:berry_picker", 1)
+        }
+        // v0.1.14: crystal clusters (corundum, rose crystal and marshdust are all states of the corundum cluster)
+        if info.key == "corundum_cluster" and info.y < 25 {
+            game.quest_progress("marshintine:geode_prospector", 1)
+        }
+        // Cutting peat in the Misty Lochs sometimes turns up a bog-preserved find
+        if info.key == "valley_soil" and info.biome == "marshintine:misty_lochs" and game.random() < 0.02 {
+            game.drop("marshintine:paper", 1, info.x + 0.5, info.y + 0.5, info.z + 0.5)
+            game.chat("SOMETHING WAS PRESERVED IN THE PEAT")
+        }
+    }
+
+    on event(:block_placed, info) {
+        if info.key == "rose_kiln" {
+            game.quest_progress("marshintine:kiln_builder", 1)
+        }
+        // v0.1.13 Highland architecture quests (roofs are states of timber stairs, battlements of the slate megalith)
+        if info.key == "timber_stairs" or info.key == "slate_megalith" {
+            if info.item_key == "dark_slate_roof" or info.item_key == "mossy_slate_roof" or info.item_key == "barley_thatch_roof" {
+                game.quest_progress("marshintine:roofer", 1)
+            }
+            if info.item_key == "stone_battlement" {
+                game.quest_progress("marshintine:castellan", 1)
+            }
+        }
+        // v0.1.14: Dark Slate Bricks are a state of smooth stone
+        if info.key == "smooth_stone" and info.item_key == "dark_slate_bricks" {
+            game.quest_progress("marshintine:dwarven_mason", 1)
+        }
+        // Lighting a shrine: a Rose Crystal set on top of a slate or mossy cobblestone pillar
+        if info.key == "rose_crystal" {
+            let below = game.get_block(info.x, info.y - 1, info.z)
+            if below == game.id("highland_slate") or below == game.id("mossy_cobblestone") {
+                game.quest_progress("marshintine:shrine_awakener", 1)
+                game.sound("chime")
+            }
+        }
+    }
+}
+
+script HighlandFarming {
+    on init {
+        self.register_event(:crop_tick)
+    }
+
+    on event(:crop_tick, info) {
+        if info.ripe {
+            game.quest_progress("marshintine:first_harvest", 1)
+        }
+    }
+}
+
+script HighlandWanderer {
+    on init {
+        self.register_event(:enter_biome)
+    }
+
+    on event(:enter_biome, info) {
+        let key = "seen." + info.biome
+        if not game.store_get(key, false) {
+            game.store_set(key, true)
+            game.chat("DISCOVERED: {info.name}")
+            game.quest_progress("marshintine:highland_wanderer", 1)
+        }
+    }
+}
+
+// v0.1.5: cooked Highland meals count toward the Hearty Highlander quest
+script HighlandMeals {
+    on init {
+        self.register_event(:food_eaten)
+    }
+
+    on event(:food_eaten, info) {
+        if info.key == "roast_mutton" or info.key == "roast_beef" or info.key == "roast_poultry" or info.key == "cooked_trout" or info.key == "highland_porridge" or info.key == "bread" {
+            game.quest_progress("marshintine:hearty_highlander", 1)
+        }
+    }
+}

@@ -1,0 +1,365 @@
+package xyz.etworks.marshintine;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.io.InputStreamReader;
+import java.io.OutputStreamWriter;
+import java.io.Reader;
+import java.io.Writer;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.nio.file.StandardCopyOption;
+import java.util.Properties;
+
+import static org.lwjgl.glfw.GLFW.*;
+
+/**
+ * Player options, kept in a UTF-8 {@code options.properties} file next to the game.
+ *
+ * Every value has a default and is range-checked on load, so a missing, empty or hand-broken file
+ * never stops the game: bad keys simply fall back. {@link #save()} is called from every Options
+ * screen's Done button and writes atomically (temp file, then move).
+ */
+public final class GameOptions {
+    private GameOptions() {}
+
+    public static Path file = Paths.get("options.properties");
+
+    // ---- General -------------------------------------------------------------------------------
+    public static int fov = 75;                     // 60..110 degrees (vertical)
+
+    // ---- Video ---------------------------------------------------------------------------------
+    public static int renderDistance = 6;           // chunk radius 2..12
+    public static boolean clouds = true;            // 3D / Off
+    public static boolean smoothLighting = true;
+    public static boolean vsync = true;
+    public static int maxFps = 0;                   // 30, 60, 120 or 0 = unlimited
+    public static float brightness = 0.5f;          // 0 = moody .. 1 = bright
+    public static int particles = 0;                // 0 = all, 1 = decreased, 2 = minimal
+    // RBIFlickers toggles
+    public static boolean betterGrass = true, betterSnow = true, smartLeaves = true, emissiveOres = true,
+            connectedTextures = true, lagometer = false, fpsHud = true;
+
+    // ---- Audio (0..1) --------------------------------------------------------------------------
+    public static float masterVolume = 0.85f, musicVolume = 0.7f, blockVolume = 1.0f, mobVolume = 1.0f, weatherVolume = 0.8f;
+
+    // ---- Controls ------------------------------------------------------------------------------
+    public static float mouseSensitivity = 0.5f;    // slider 0..1; 0.5 is the classic feel
+    public static boolean invertMouseY = false;
+    public static boolean autoJump = false;
+
+    // ---- Display (v0.1.10) ----------------------------------------------------------------------
+    /** Menu and HUD size: 1.0 is one UI unit per screen point; HiDPI screens are handled on top (MarshintineHiDpi). */
+    public static float uiScale = 1.0f;
+
+    // ---- Effects and accessibility (v0.1.12) ----------------------------------------------------
+    public static boolean fancyWater = true, bloom = true, seaHaar = true, viewBobbing = true, itemSway = true;
+    public static boolean subtitles = false, gamepad = true;
+    // ---- v0.1.17: menu, HUD and subtitle options ------------------------------------------------
+    /** The moving Highland panorama behind the title screen, and how fast it turns (0.25..2). */
+    public static boolean menuPanorama = true;
+    public static float panoramaSpeed = 1f;
+    /** Torch sparks, kiln embers, altar runes and crystal glints (the Particles setting still thins them). */
+    public static boolean ambientParticles = true;
+    /** v0.1.18: the void fog that closes in below Y -1900. */
+    public static boolean voidFog = true;
+    /** v0.1.18: ambient occlusion 0 OFF, 1 CLASSIC, 2 ENHANCED (smoothLighting stays as "AO on" for older code), and
+     *  lighting quality 0 LOW (single warm block light), 1 MEDIUM (RGB block light), 2 HIGH (RGB + sun-side shading). */
+    public static int aoMode = 1, lightingQuality = 2;
+    /** X / Y / Z and the facing in the corner of the screen. */
+    public static boolean showCoordinates = false;
+    /** Subtitle text size (0.8..1.6) and background opacity (0..1). */
+    public static float subtitleScale = 1f, subtitleBackground = 0.6f;
+    /** [[Baa Added Ideas]]: area titles when you travel, and weather snow drifts / frost. */
+    public static boolean wayfarerTitles = true, snowDrifts = true;
+    /** 0 off, 1 deuteranopia, 2 protanopia, 3 tritanopia: a colour filter plus shape markers (MarshintineAccessibility). */
+    public static int colorblind = 0;
+    public static final String[] COLORBLIND_NAMES = {"OFF", "DEUTERANOPIA", "PROTANOPIA", "TRITANOPIA"};
+    /** Right-stick look speed, slider 0..1 (0.5 is about 220 degrees a second at full tilt). */
+    public static float gamepadLook = 0.5f;
+    /** The UI scale steps the options screen cycles through. */
+    public static final float[] UI_SCALES = {0.75f, 1.0f, 1.25f, 1.5f, 2.0f};
+
+    // ---- Gameplay (v0.1.5) ----------------------------------------------------------------------
+    /** 0 peaceful, 1 easy, 2 normal, 3 hard: how far starvation goes (see MarshintineHunger). */
+    public static int difficulty = 2;
+    public static final String[] DIFFICULTY_NAMES = {"PEACEFUL", "EASY", "NORMAL", "HARD"};
+
+    /** Rebindable actions, in the order the Controls screen lists them. */
+    public enum Key {
+        FORWARD("Walk Forward", GLFW_KEY_W), LEFT("Strafe Left", GLFW_KEY_A), BACK("Walk Backward", GLFW_KEY_S),
+        RIGHT("Strafe Right", GLFW_KEY_D), JUMP("Jump", GLFW_KEY_SPACE), SNEAK("Sneak", GLFW_KEY_LEFT_SHIFT),
+        SPRINT("Sprint", GLFW_KEY_LEFT_CONTROL), INVENTORY("Inventory", GLFW_KEY_E), DROP("Drop Item", GLFW_KEY_Q),
+        HOTBAR_1("Hotbar 1", GLFW_KEY_1), HOTBAR_2("Hotbar 2", GLFW_KEY_2), HOTBAR_3("Hotbar 3", GLFW_KEY_3),
+        HOTBAR_4("Hotbar 4", GLFW_KEY_4), HOTBAR_5("Hotbar 5", GLFW_KEY_5), HOTBAR_6("Hotbar 6", GLFW_KEY_6),
+        HOTBAR_7("Hotbar 7", GLFW_KEY_7), HOTBAR_8("Hotbar 8", GLFW_KEY_8), HOTBAR_9("Hotbar 9", GLFW_KEY_9),
+        DEBUG("Debug Screen", GLFW_KEY_F3);
+
+        public final String label;
+        public final int defaultCode;
+        public int code;
+        Key(String label, int def) { this.label = label; this.defaultCode = def; this.code = def; }
+        public String propertyName() { return "key." + name().toLowerCase(); }
+    }
+
+    // ---------------------------------------------------------------------------------------------
+
+    public static void resetKeys() { for (Key k : Key.values()) k.code = k.defaultCode; }
+
+    /** Restores every option to its default (keys included). */
+    public static void resetAll() {
+        fov = 75; renderDistance = 6; clouds = true; smoothLighting = true; vsync = true; maxFps = 0; brightness = 0.5f;
+        particles = 0; betterGrass = true; betterSnow = true; smartLeaves = true; emissiveOres = true; connectedTextures = true;
+        lagometer = false; fpsHud = true;
+        masterVolume = 0.85f; musicVolume = 0.7f; blockVolume = 1.0f; mobVolume = 1.0f; weatherVolume = 0.8f;
+        mouseSensitivity = 0.5f; invertMouseY = false; autoJump = false; uiScale = 1.0f;
+        fancyWater = true; bloom = true; seaHaar = true; viewBobbing = true; itemSway = true; subtitles = false; gamepad = true; menuPanorama = true; panoramaSpeed = 1f; ambientParticles = true; voidFog = true; aoMode = 1; lightingQuality = 2; showCoordinates = false; subtitleScale = 1f; subtitleBackground = 0.6f; colorblind = 0; gamepadLook = 0.5f; wayfarerTitles = true; snowDrifts = true; difficulty = 2;
+        resetKeys();
+    }
+
+    /** Reads {@link #file} if present (missing or bad keys keep their defaults), then {@link #apply()}. */
+    public static void load() {
+        resetAll();
+        if (Files.isRegularFile(file)) {
+            Properties p = new Properties();
+            try (InputStream in = Files.newInputStream(file); Reader r = new InputStreamReader(in, StandardCharsets.UTF_8)) {
+                p.load(r);
+            } catch (IOException | IllegalArgumentException e) {
+                System.err.println("[OPTIONS] could not read " + file + " (" + e.getMessage() + "), using defaults");
+                p = new Properties();
+            }
+            fov = intIn(p, "fov", fov, 60, 110);
+            renderDistance = intIn(p, "renderDistance", renderDistance, 2, 12);
+            clouds = bool(p, "clouds", clouds);
+            smoothLighting = bool(p, "smoothLighting", smoothLighting);
+            vsync = bool(p, "vsync", vsync);
+            int fps = intIn(p, "maxFps", maxFps, 0, 1000);
+            maxFps = (fps == 30 || fps == 60 || fps == 120) ? fps : 0;
+            brightness = floatIn(p, "brightness", brightness, 0f, 1f);
+            particles = intIn(p, "particles", particles, 0, 2);
+            betterGrass = bool(p, "rbiflickers.betterGrass", betterGrass);
+            betterSnow = bool(p, "rbiflickers.betterSnow", betterSnow);
+            smartLeaves = bool(p, "rbiflickers.smartLeaves", smartLeaves);
+            emissiveOres = bool(p, "rbiflickers.emissiveOres", emissiveOres);
+            connectedTextures = bool(p, "rbiflickers.connectedTextures", connectedTextures);
+            lagometer = bool(p, "rbiflickers.lagometer", lagometer);
+            fpsHud = bool(p, "rbiflickers.fpsHud", fpsHud);
+            masterVolume = floatIn(p, "volume.master", masterVolume, 0f, 1f);
+            musicVolume = floatIn(p, "volume.music", musicVolume, 0f, 1f);
+            blockVolume = floatIn(p, "volume.blocks", blockVolume, 0f, 1f);
+            mobVolume = floatIn(p, "volume.mobs", mobVolume, 0f, 1f);
+            weatherVolume = floatIn(p, "volume.weather", weatherVolume, 0f, 1f);
+            mouseSensitivity = floatIn(p, "mouseSensitivity", mouseSensitivity, 0f, 1f);
+            uiScale = floatIn(p, "uiScale", uiScale, 0.5f, 3f);
+            fancyWater = bool(p, "fx.fancyWater", fancyWater);
+            bloom = bool(p, "fx.bloom", bloom);
+            seaHaar = bool(p, "fx.seaHaar", seaHaar);
+            viewBobbing = bool(p, "fx.viewBobbing", viewBobbing);
+            itemSway = bool(p, "fx.itemSway", itemSway);
+            subtitles = bool(p, "access.subtitles", subtitles);
+            subtitleScale = floatIn(p, "access.subtitleScale", subtitleScale, 0.8f, 1.6f);
+            subtitleBackground = floatIn(p, "access.subtitleBackground", subtitleBackground, 0f, 1f);
+            menuPanorama = bool(p, "menu.panorama", menuPanorama);
+            panoramaSpeed = floatIn(p, "menu.panoramaSpeed", panoramaSpeed, 0.25f, 2f);
+            ambientParticles = bool(p, "fx.ambientParticles", ambientParticles);
+            voidFog = bool(p, "fx.voidFog", voidFog);
+            aoMode = (int) floatIn(p, "video.aoMode", smoothLighting ? aoMode : 0, 0f, 2f);
+            lightingQuality = (int) floatIn(p, "video.lightingQuality", lightingQuality, 0f, 2f);
+            showCoordinates = bool(p, "hud.coordinates", showCoordinates);
+            colorblind = intIn(p, "access.colorblind", colorblind, 0, 3);
+            gamepad = bool(p, "gamepad.enabled", gamepad);
+            gamepadLook = floatIn(p, "gamepad.look", gamepadLook, 0f, 1f);
+            wayfarerTitles = bool(p, "baa.wayfarerTitles", wayfarerTitles);
+            snowDrifts = bool(p, "baa.snowDrifts", snowDrifts);
+            invertMouseY = bool(p, "invertMouseY", invertMouseY);
+            autoJump = bool(p, "autoJump", autoJump);
+            difficulty = intIn(p, "difficulty", difficulty, 0, 3);
+            for (Key k : Key.values()) k.code = intIn(p, k.propertyName(), k.defaultCode, GLFW_KEY_SPACE, GLFW_KEY_LAST);
+        }
+        apply();
+    }
+
+    /** Writes every option to {@link #file} (atomically) and returns true on success. */
+    public static boolean save() {
+        Properties p = new Properties();
+        p.setProperty("fov", Integer.toString(fov));
+        p.setProperty("renderDistance", Integer.toString(renderDistance));
+        p.setProperty("clouds", Boolean.toString(clouds));
+        p.setProperty("smoothLighting", Boolean.toString(smoothLighting));
+        p.setProperty("vsync", Boolean.toString(vsync));
+        p.setProperty("maxFps", Integer.toString(maxFps));
+        p.setProperty("brightness", fmt(brightness));
+        p.setProperty("particles", Integer.toString(particles));
+        p.setProperty("rbiflickers.betterGrass", Boolean.toString(betterGrass));
+        p.setProperty("rbiflickers.betterSnow", Boolean.toString(betterSnow));
+        p.setProperty("rbiflickers.smartLeaves", Boolean.toString(smartLeaves));
+        p.setProperty("rbiflickers.emissiveOres", Boolean.toString(emissiveOres));
+        p.setProperty("rbiflickers.connectedTextures", Boolean.toString(connectedTextures));
+        p.setProperty("rbiflickers.lagometer", Boolean.toString(lagometer));
+        p.setProperty("rbiflickers.fpsHud", Boolean.toString(fpsHud));
+        p.setProperty("volume.master", fmt(masterVolume));
+        p.setProperty("volume.music", fmt(musicVolume));
+        p.setProperty("volume.blocks", fmt(blockVolume));
+        p.setProperty("volume.mobs", fmt(mobVolume));
+        p.setProperty("volume.weather", fmt(weatherVolume));
+        p.setProperty("mouseSensitivity", fmt(mouseSensitivity));
+        p.setProperty("uiScale", fmt(uiScale));
+        p.setProperty("fx.fancyWater", Boolean.toString(fancyWater));
+        p.setProperty("fx.bloom", Boolean.toString(bloom));
+        p.setProperty("fx.seaHaar", Boolean.toString(seaHaar));
+        p.setProperty("fx.viewBobbing", Boolean.toString(viewBobbing));
+        p.setProperty("fx.itemSway", Boolean.toString(itemSway));
+        p.setProperty("access.subtitles", Boolean.toString(subtitles));
+        p.setProperty("access.subtitleScale", fmt(subtitleScale));
+        p.setProperty("access.subtitleBackground", fmt(subtitleBackground));
+        p.setProperty("menu.panorama", Boolean.toString(menuPanorama));
+        p.setProperty("menu.panoramaSpeed", fmt(panoramaSpeed));
+        p.setProperty("fx.ambientParticles", Boolean.toString(ambientParticles));
+        p.setProperty("fx.voidFog", Boolean.toString(voidFog));
+        p.setProperty("video.aoMode", Integer.toString(aoMode));
+        p.setProperty("video.lightingQuality", Integer.toString(lightingQuality));
+        p.setProperty("hud.coordinates", Boolean.toString(showCoordinates));
+        p.setProperty("access.colorblind", Integer.toString(colorblind));
+        p.setProperty("gamepad.enabled", Boolean.toString(gamepad));
+        p.setProperty("gamepad.look", fmt(gamepadLook));
+        p.setProperty("baa.wayfarerTitles", Boolean.toString(wayfarerTitles));
+        p.setProperty("baa.snowDrifts", Boolean.toString(snowDrifts));
+        p.setProperty("invertMouseY", Boolean.toString(invertMouseY));
+        p.setProperty("autoJump", Boolean.toString(autoJump));
+        p.setProperty("difficulty", Integer.toString(difficulty));
+        for (Key k : Key.values()) p.setProperty(k.propertyName(), Integer.toString(k.code));
+        try {
+            Path abs = file.toAbsolutePath();
+            if (abs.getParent() != null) Files.createDirectories(abs.getParent());
+            Path tmp = abs.resolveSibling(abs.getFileName() + ".tmp");
+            // Plain key=value lines in a stable, sorted order (every value is a number, boolean or key code)
+            StringBuilder sb = new StringBuilder("# Marshintine options (UTF-8). Delete this file to restore the defaults.\n");
+            for (String k : new java.util.TreeSet<>(p.stringPropertyNames())) sb.append(k).append('=').append(p.getProperty(k)).append('\n');
+            try (OutputStream out = Files.newOutputStream(tmp); Writer w = new OutputStreamWriter(out, StandardCharsets.UTF_8)) {
+                w.write(sb.toString());
+            }
+            try { Files.move(tmp, abs, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE); }
+            catch (IOException atomicUnsupported) { Files.move(tmp, abs, StandardCopyOption.REPLACE_EXISTING); }
+            return true;
+        } catch (IOException e) {
+            System.err.println("[OPTIONS] could not save " + file + ": " + e.getMessage());
+            return false;
+        }
+    }
+
+    /** Pushes the options into the engine switches that read them (no GL or GLFW calls). */
+    public static void apply() {
+        MarshintineLuantiPolishEngine.baseFov = fov;
+        MarshintineLuantiPolishEngine.currentFov = fov;
+        SodiumRendererOpt.renderDistance = renderDistance;
+        SodiumRendererOpt.showFpsHud = fpsHud;
+        MarshintineSettingsScreen.renderClouds = clouds;
+        MarshintineSettingsScreen.smoothLighting = smoothLighting;
+        MarshintineSettingsScreen.fpsCap = maxFps;
+        MarshintineSettingsScreen.autoJump = autoJump;
+        MarshintineSettingsScreen.gammaBrightness = brightness;
+        MarshintineSettingsScreen.mouseSensitivity = mouseSensitivity;
+        smoothLighting = aoMode > 0;   // v0.1.18
+        OptifineVisualEngine.smoothLighting = smoothLighting;
+        MarshintineMeshBuilder.aoEnhanced = aoMode == 2;
+        MarshintineTerrainRenderer.rgbLight = lightingQuality >= 1 ? 1f : 0f;
+        MarshintineTerrainRenderer.sunShade = lightingQuality >= 2 ? 1f : 0f;
+        OptifineVisualEngine.betterGrass = betterGrass;
+        OptifineVisualEngine.betterSnow = betterSnow;
+        OptifineVisualEngine.smartLeaves = smartLeaves;
+        OptifineVisualEngine.emissiveTextures = emissiveOres;
+        ContinuityCtm.enabled = connectedTextures;
+        OptifineLagometer.enabled = lagometer;
+        MarshintineEngineSuite.vsyncEnabled = vsync;
+        SoundEngine.masterVolume = masterVolume;
+    }
+
+    /** Applies VSync to the window (needs the GL context; call on the main thread). */
+    public static void applyVsync(long window) {
+        if (window != 0L) glfwSwapInterval(vsync ? 1 : 0);
+    }
+
+    // ---- Derived values used by the game -------------------------------------------------------
+
+    /** Degrees of camera turn per pixel of mouse movement (0.5 on the slider = the classic 0.12). */
+    public static float mouseDegreesPerPixel() {
+        return (float) (0.12 * Math.pow(2.0, (mouseSensitivity - 0.5) * 3.0));
+    }
+
+    /** Number of rain/snow streaks drawn for the particle setting. */
+    public static int weatherParticleCount(int max) {
+        return switch (particles) { case 1 -> max / 2; case 2 -> max / 6; default -> max; };
+    }
+
+    public static boolean isDown(long window, Key k) {
+        int c = k.code;
+        if (c >= GLFW_MOUSE_BUTTON_1 && c <= GLFW_MOUSE_BUTTON_LAST && c < GLFW_KEY_SPACE) return false;
+        return glfwGetKey(window, c) == GLFW_PRESS || MarshintineGamepad.keyDown(k);   // v0.1.12 gamepads
+    }
+
+    /** Hotbar slot (0..8) bound to a key code, or -1. */
+    public static int hotbarSlotFor(int keyCode) {
+        Key[] bar = {Key.HOTBAR_1, Key.HOTBAR_2, Key.HOTBAR_3, Key.HOTBAR_4, Key.HOTBAR_5, Key.HOTBAR_6, Key.HOTBAR_7, Key.HOTBAR_8, Key.HOTBAR_9};
+        for (int i = 0; i < bar.length; i++) if (bar[i].code == keyCode) return i;
+        return -1;
+    }
+
+    public static String percent(float v) { return Math.round(v * 100f) + "%"; }
+
+    /** Short display name for a GLFW key code (the menu font is upper-case only). */
+    public static String keyName(int code) {
+        if (code >= GLFW_KEY_A && code <= GLFW_KEY_Z) return String.valueOf((char) ('A' + code - GLFW_KEY_A));
+        if (code >= GLFW_KEY_0 && code <= GLFW_KEY_9) return String.valueOf((char) ('0' + code - GLFW_KEY_0));
+        if (code >= GLFW_KEY_F1 && code <= GLFW_KEY_F25) return "F" + (code - GLFW_KEY_F1 + 1);
+        if (code >= GLFW_KEY_KP_0 && code <= GLFW_KEY_KP_9) return "NUM " + (code - GLFW_KEY_KP_0);
+        return switch (code) {
+            case GLFW_KEY_SPACE -> "SPACE";
+            case GLFW_KEY_LEFT_SHIFT -> "L SHIFT"; case GLFW_KEY_RIGHT_SHIFT -> "R SHIFT";
+            case GLFW_KEY_LEFT_CONTROL -> "L CTRL"; case GLFW_KEY_RIGHT_CONTROL -> "R CTRL";
+            case GLFW_KEY_LEFT_ALT -> "L ALT"; case GLFW_KEY_RIGHT_ALT -> "R ALT";
+            case GLFW_KEY_TAB -> "TAB"; case GLFW_KEY_CAPS_LOCK -> "CAPS";
+            case GLFW_KEY_ENTER -> "ENTER"; case GLFW_KEY_BACKSPACE -> "BACKSPACE";
+            case GLFW_KEY_UP -> "UP"; case GLFW_KEY_DOWN -> "DOWN"; case GLFW_KEY_LEFT -> "LEFT"; case GLFW_KEY_RIGHT -> "RIGHT";
+            case GLFW_KEY_INSERT -> "INSERT"; case GLFW_KEY_DELETE -> "DELETE"; case GLFW_KEY_HOME -> "HOME"; case GLFW_KEY_END -> "END";
+            case GLFW_KEY_PAGE_UP -> "PG UP"; case GLFW_KEY_PAGE_DOWN -> "PG DOWN";
+            case GLFW_KEY_GRAVE_ACCENT -> "GRAVE"; case GLFW_KEY_MINUS -> "-"; case GLFW_KEY_EQUAL -> "EQUALS";
+            case GLFW_KEY_LEFT_BRACKET -> "L BRACKET"; case GLFW_KEY_RIGHT_BRACKET -> "R BRACKET";
+            case GLFW_KEY_SEMICOLON -> "SEMICOLON"; case GLFW_KEY_APOSTROPHE -> "QUOTE"; case GLFW_KEY_COMMA -> "COMMA";
+            case GLFW_KEY_PERIOD -> "."; case GLFW_KEY_SLASH -> "/"; case GLFW_KEY_BACKSLASH -> "BACKSLASH";
+            default -> "KEY " + code;
+        };
+    }
+
+    // ---- Parsing helpers -------------------------------------------------------------------------
+
+    private static String fmt(float v) { return String.format(java.util.Locale.ROOT, "%.3f", v); }
+
+    private static int intIn(Properties p, String k, int def, int lo, int hi) {
+        String s = p.getProperty(k);
+        if (s == null) return def;
+        try { int v = Integer.parseInt(s.trim()); return (v < lo || v > hi) ? def : v; }
+        catch (NumberFormatException e) { return def; }
+    }
+
+    private static float floatIn(Properties p, String k, float def, float lo, float hi) {
+        String s = p.getProperty(k);
+        if (s == null) return def;
+        try {
+            float v = Float.parseFloat(s.trim());
+            if (Float.isNaN(v) || Float.isInfinite(v)) return def;
+            return Math.max(lo, Math.min(hi, v));
+        } catch (NumberFormatException e) { return def; }
+    }
+
+    private static boolean bool(Properties p, String k, boolean def) {
+        String s = p.getProperty(k);
+        if (s == null) return def;
+        s = s.trim().toLowerCase();
+        if (s.equals("true") || s.equals("on") || s.equals("1") || s.equals("yes")) return true;
+        if (s.equals("false") || s.equals("off") || s.equals("0") || s.equals("no")) return false;
+        return def;
+    }
+}

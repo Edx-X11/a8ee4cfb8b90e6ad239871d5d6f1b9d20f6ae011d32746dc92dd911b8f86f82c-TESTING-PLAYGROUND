@@ -1,0 +1,729 @@
+package xyz.etworks.marshintine;
+
+import java.util.*;
+
+/**
+ * Authoritative block/item registry for Marshintine.
+ *
+ * <p>Existing ids 1..102 are frozen: they keep their original names, meanings and saved ids.
+ * New ids start at 103 and never reuse a legacy id. All inventory slots are int[] so ids are no
+ * longer limited to the signed byte range (legacy saves stored bytes and are migrated on load).</p>
+ */
+public final class MarshintineItemRegistry {
+    private MarshintineItemRegistry() {}
+
+    public enum Category {
+        BLOCKS, BUILDING_MATERIALS, NATURAL_RESOURCES, TOOLS, WEAPONS, ARMOR, FOOD, FARMING,
+        FISHING, REDSTONE, TRANSPORT, DECORATION, MACHINERY, MISCELLANEOUS
+    }
+
+    public static final int MAX_ID = 255;
+    /** Highest item id above 255 (v0.1.6 items that are never blocks; 255 = none yet). Ids 245..255 stay free for blocks. */
+    public static final int LAST_EXTRA = 376;   // v0.1.13: 324..348 architecture, display and storage; v0.1.14: 349..364; v0.1.16: 365..370 discs; v0.1.18: 371..376
+    /** Highest registered id of all. */
+    public static int lastId() { return LAST_EXTRA > 255 ? LAST_EXTRA : MAX_ID; }
+
+    // ---- frozen legacy ids (do not renumber; saved worlds depend on them) ----
+    public static final int AIR = 0;
+    public static final int HIGHLAND_GRASS = 1, VALLEY_SOIL = 2, HIGHLAND_SLATE = 3, TIMBER_LOG = 4, VALLEY_LEAVES = 5;
+    public static final int LOCH_WATER = 6, ROSE_CRYSTAL = 7, ROSE_KILN = 8, WILD_ROSE = 9, TIMBER_PLANKS = 10;
+    public static final int CRAFTING_TABLE = 11, STICK = 12, ROSE_TORCH = 13, STORAGE_CHEST = 14;
+    public static final int WOODEN_PICKAXE = 15, STONE_PICKAXE = 16, ROSE_CRYSTAL_PICKAXE = 17;
+    public static final int STONE_AXE = 18, STONE_SHOVEL = 19, STONE_SWORD = 20, WOODEN_LADDER = 21;
+    public static final int TIMBER_FENCE = 22, VALLEY_SAPLING = 23, HIGHLAND_APPLE = 24, SMOOTH_STONE = 25;
+    public static final int CLEAR_GLASS = 26, CHARCOAL = 27, BAKED_APPLE = 28, HIGHLAND_BED = 29, HEATHER_WOOL = 30;
+    public static final int HIGHLAND_BED_HEAD = 31, HIGHLAND_SNOW = 32, TIMBER_DOOR = 33, HIGHLAND_LEVER = 34;
+    public static final int ROSE_DUST = 35, TIMBER_DOOR_OPEN = 36, HIGHLAND_LEVER_ON = 37, ROSE_ENCHANTING_TABLE = 38;
+    public static final int HIGHLAND_MAGMA = 39, OAK_BOOKSHELF = 40, HIGHLAND_BACKPACK = 41, BOG_QUICKSAND = 42;
+    public static final int LOG_TURNER = 43, IRON_GRATE = 44, TIMBER_POST = 45, LOCH_TROUT = 46, HIGHLAND_ROAST = 47;
+    public static final int CORUNDUM_CLUSTER = 48, CRYSTAL_LAMP = 49, BOTTLED_CLOUD = 50, SKY_CLOUD = 51;
+    public static final int TIMBER_VERTICAL_SLAB = 52, TIMBER_STAIRS = 53, TINY_POTATO = 54, IRON_ROD_BREAKER = 55;
+    public static final int ROSE_PICKARANG = 56, GRAVISAND = 57, STONE_BRICK_LAMP = 58, HOLLOW_TIMBER_LOG = 59;
+    public static final int HIGHLAND_JUKEBOX = 60, TIMBER_STOOL = 61, PAPER_LANTERN = 62, GOLDEN_THATCH = 63;
+    public static final int FEEDING_TROUGH = 64, TIMBER_SLAB = 65, SLATE_WALL = 66, TIMBER_FENCE_VARIANT = 67;
+    public static final int TIMBER_FENCE_GATE = 68, CLEAR_GLASS_PANE = 69, TIMBER_LADDER = 70, TIMBER_FENCE_GATE_OPEN = 71;
+    public static final int HIGHLAND_CAMPFIRE = 72, TIMBER_SIGNPOST = 73, HIGHLAND_LONGBOW = 74, ROSE_ARROWS = 75;
+    public static final int HIGHLAND_BUCKET = 76, LOCH_WATER_BUCKET = 77, WAYFINDER_COMPASS = 78, HIGHLAND_SHEARS = 79;
+    public static final int ROSE_QUARTZ_CLOCK = 80, ROSE_SPYGLASS = 81, HIGHLAND_LANTERN = 82;
+    public static final int DEEP_COBALT_ORE = 83, DEEP_AMETHYST_ORE = 84, COBALT_INGOT = 85, HIGHLAND_AMETHYST = 86;
+    public static final int ROSE_GOLD_INGOT = 87, TINKER_STATION = 88, COBALT_VEIN_HAMMER = 89, AMETHYST_EXCAVATOR = 90;
+    public static final int ROSE_GOLD_CLEAVER = 91, INFERNAL_LOOT_BAG = 92, ROSE_GOLD_CHARM = 93, LUSH_CAVE_MOSS = 94;
+    public static final int GLOWING_CAVE_LICHEN = 95, SULFUR_STONE = 96, CHERRY_BLOSSOM_LEAVES = 97, HIGHLAND_GRAVEL = 98;
+    public static final int LOCH_SUGAR_REEDS = 99, HEATHER_FERN = 100, HIGHLAND_BERRY_BUSH = 101, SWEET_ROSEBERRIES = 102;
+
+    // ---- new ids (103+) ----
+    public static final int WOODEN_AXE = 103, WOODEN_SHOVEL = 104, WOODEN_SWORD = 105, WOODEN_HOE = 106;
+    public static final int STONE_HOE = 107;
+    public static final int IRON_PICKAXE = 108, IRON_AXE = 109, IRON_SHOVEL = 110, IRON_SWORD = 111, IRON_HOE = 112;
+    public static final int GOLD_PICKAXE = 113, GOLD_AXE = 114, GOLD_SHOVEL = 115, GOLD_SWORD = 116, GOLD_HOE = 117;
+    public static final int ROSE_CRYSTAL_AXE = 118, ROSE_CRYSTAL_SHOVEL = 119, ROSE_CRYSTAL_SWORD = 120, ROSE_CRYSTAL_HOE = 121;
+    public static final int IRON_HELMET = 122, IRON_CHESTPLATE = 123, IRON_LEGGINGS = 124, IRON_BOOTS = 125;
+    public static final int GOLD_HELMET = 126, GOLD_CHESTPLATE = 127, GOLD_LEGGINGS = 128, GOLD_BOOTS = 129;
+    public static final int ROSE_CRYSTAL_HELMET = 130, ROSE_CRYSTAL_CHESTPLATE = 131, ROSE_CRYSTAL_LEGGINGS = 132, ROSE_CRYSTAL_BOOTS = 133;
+    public static final int WOOL_HELMET = 134, WOOL_CHESTPLATE = 135, WOOL_LEGGINGS = 136, WOOL_BOOTS = 137;
+    public static final int FLINT_AND_STEEL = 138, FISHING_ROD = 139, STRING = 140, FLINT = 141, FEATHER = 142;
+    public static final int PAPER = 143, BOOK = 144, SUGAR = 145, CAKE = 146, BREAD = 147, BERRY_PIE = 148;
+    public static final int BERRY_STEW = 149, BOWL = 150, TRAPDOOR = 151, PAINTING = 152, MILK_BUCKET = 153, EGG = 154, WHEAT = 155;
+    // v0.1.2 blocks (append-only, ids 156+). Block ids are stored as unsigned bytes: 0..255.
+    public static final int ICE = 156, PACKED_ICE = 157, BARLEY_SPROUT = 158, BARLEY_YOUNG = 159, BARLEY_GROWING = 160, BARLEY_RIPE = 161;
+    public static final int CORAL_PINK = 162, CORAL_BLUE = 163, CORAL_YELLOW = 164, CORAL_FAN = 165, SEA_GRASS = 166, KELP = 167;
+    public static final int CLAY = 168, COAL_ORE = 169, BEDROCK = 170, COBBLESTONE = 171, MOSSY_COBBLESTONE = 172;
+    // v0.1.3 blocks (append-only): waterlogged variants of partial blocks, and the cobblestone slab
+    public static final int RAW_MUTTON = 182, RAW_BEEF = 183, LEATHER = 184, GLOW_DUST = 185, ROSE_CRYSTAL_SHARD = 186;
+    // v0.1.5 foods (append-only)
+    public static final int HIGHLAND_PORRIDGE = 187, ROAST_MUTTON = 188, ROAST_BEEF = 189, RAW_POULTRY = 190, ROAST_POULTRY = 191,
+            COOKED_TROUT = 192, FRIED_EGG = 193;
+    // v0.1.5 Phase B (append-only): kiln products, runestones, boat and diving gear
+    public static final int ROSE_GLASS = 194, HIGHLAND_BRICKS = 195, SULFUR_CRYSTAL = 196, BLANK_RUNESTONE = 197,
+            RUNE_LOCH_LUNG = 198, RUNE_CRAG_CLIMBER = 199, RUNE_SHEPHERDS_CHARM = 200, RUNE_FEATHER_FALL = 201,
+            WOODEN_CURRACH = 202, REED_SNORKEL = 203, DIVING_HELM = 204;
+    // v0.1.5 Phase C (append-only): map, books, cake block (208 = 7 slices left ... 214 = 1 slice left)
+    public static final int PARCHMENT_MAP = 205, BOOK_AND_QUILL = 206, SIGNED_JOURNAL = 207, CAKE_BLOCK = 208, CAKE_BLOCK_LAST = 214;
+    // v0.1.5 Phase D (append-only): bones, dyes, venison, wall signs (221 N, 222 S, 223 W, 224 E wall)
+    public static final int BONE = 215, HEATHER_DYE = 216, BERRY_DYE = 217, SULFUR_DYE = 218, RAW_VENISON = 219, ROAST_VENISON = 220,
+            WALL_SIGN_N = 221, WALL_SIGN_E = 224;
+    public static final int WL_TIMBER_SLAB = 173, WL_TIMBER_FENCE = 174, WL_LANTERN = 175, WL_TIMBER_STAIRS = 176,
+            WL_VERTICAL_SLAB = 177, WL_FENCE_GATE = 178, COBBLESTONE_SLAB = 179, WL_COBBLESTONE_SLAB = 180, WL_SLATE_WALL = 181;
+
+    public static final class ItemDef {
+        public final int id;
+        public final String key, displayName, toolClass, containerBehavior, miningRequirement, acquisitionSource, creativeCategory;
+        public final Category category;
+        public final int maxStack, durability, toolTier, fuelTicks, atlasTx, atlasTy, placeableBlockId;
+        public final float miningEfficiency, attackDamage, armorProtection, foodRestore;
+        public final boolean block, survivalObtainable;
+        public final int blockDropId, blockDropMin, blockDropMax;
+        /** State a placed block starts in (v0.1.6). */
+        public final int placeMeta;
+
+        private ItemDef(Builder b) {
+            id = b.id; key = b.key; displayName = b.name; category = b.category;
+            maxStack = b.maxStack; durability = b.durability; toolClass = b.toolClass; toolTier = b.toolTier;
+            miningEfficiency = b.miningEfficiency; attackDamage = b.attackDamage; armorProtection = b.armorProtection;
+            foodRestore = b.foodRestore; fuelTicks = b.fuelTicks;
+            int[] slot = MarshintineAtlasMap.itemSlot(id);
+            atlasTx = slot[0]; atlasTy = slot[1];
+            placeableBlockId = b.placeableBlockId; containerBehavior = b.containerBehavior; placeMeta = b.placeMeta;
+            miningRequirement = b.miningRequirement; blockDropId = b.blockDropId;
+            blockDropMin = b.blockDropMin; blockDropMax = b.blockDropMax; block = b.block;
+            acquisitionSource = b.acquisitionSource; creativeCategory = b.creativeCategory;
+            survivalObtainable = b.survivalObtainable;
+        }
+
+        public boolean isTool() { return toolClass != null && !toolClass.isEmpty() && !"NONE".equals(toolClass); }
+        public boolean isArmor() { return armorProtection > 0f; }
+        public boolean isEdible() { return foodRestore > 0f; }
+        public boolean fuel() { return fuelTicks > 0; }
+        public String tooltip() {
+            StringBuilder sb = new StringBuilder(displayName);
+            if (isTool() || durability > 0) sb.append(" [").append(Math.max(0, durability)).append(" dur]");
+            if (isArmor()) sb.append(" [+").append((int) armorProtection).append(" armor]");
+            if (isEdible()) sb.append(" [+").append((int) foodRestore).append(" food]");
+            return sb.toString();
+        }
+        @Override public String toString() { return id + ":" + key + " (" + displayName + ")"; }
+    }
+
+    private static final class Builder {
+        final int id; final String key, name; final Category category;
+        int maxStack = 64, durability = 0, toolTier = 0, fuelTicks = 0, placeableBlockId = 0;
+        float miningEfficiency = 1f, attackDamage = 1f, armorProtection = 0f, foodRestore = 0f;
+        String toolClass = "", containerBehavior = "NONE", miningRequirement = "NONE";
+        String acquisitionSource = "UNOBTAINABLE", creativeCategory = "MISCELLANEOUS";
+        boolean block = false, survivalObtainable = true;
+        int blockDropId = 0, blockDropMin = 1, blockDropMax = 1;
+        Builder(int id, String key, String name, Category category) { this.id = id; this.key = key; this.name = name; this.category = category; }
+        Builder stack(int v) { maxStack = v; return this; }
+        Builder dur(int v) { durability = v; return this; }
+        Builder tool(String cls, int tier, float eff, float attack) { toolClass = cls; toolTier = tier; miningEfficiency = eff; attackDamage = attack; maxStack = 1; return this; }
+        Builder armor(float p) { armorProtection = p; maxStack = 1; toolClass = "ARMOR"; return this; }
+        Builder food(float f) { foodRestore = f; return this; }
+        Builder fuel(int ticks) { fuelTicks = ticks; return this; }
+        Builder place(int blockId) { placeableBlockId = blockId; block = true; return this; }
+        int placeMeta = 0;
+        /** Places its block with this state (v0.1.6 items above 255, e.g. the wooden button). */
+        Builder placeMeta(int m) { placeMeta = m; return this; }
+        Builder container(String c) { containerBehavior = c; return this; }
+        Builder mineReq(String req) { miningRequirement = req; return this; }
+        Builder blockDrop(int dropId, int min, int max) { blockDropId = dropId; blockDropMin = min; blockDropMax = max; return this; }
+        Builder blockDrop(int dropId) { return blockDrop(dropId, 1, 1); }
+        Builder source(String s) { acquisitionSource = s; return this; }
+        Builder creative(String c) { creativeCategory = c; return this; }
+        Builder noSurvival() { survivalObtainable = false; return this; }
+    }
+
+    private static final Map<Integer, ItemDef> BY_ID = new LinkedHashMap<>();
+    private static final Map<String, ItemDef> BY_KEY = new LinkedHashMap<>();
+
+    private static Builder block(int id, String key, String name, Category cat, String source) {
+        return new Builder(id, key, name, cat).place(id).blockDrop(id).source(source).creative(cat == Category.NATURAL_RESOURCES ? "NATURAL BLOCKS" : "BUILDING BLOCKS");
+    }
+    private static Builder item(int id, String key, String name, Category cat, String source, String creative) {
+        return new Builder(id, key, name, cat).source(source).creative(creative);
+    }
+    private static void add(Builder b) {
+        ItemDef d = new ItemDef(b);
+        if (d.id <= 0 || d.id > MarshintineAtlasMap.EXT_MAX) throw new IllegalStateException("Invalid id " + d.id);
+        if (d.id > 255 && d.block && d.placeableBlockId > 255) throw new IllegalStateException("Items above 255 can only place blocks 1..255: " + d.id);
+        if (BY_ID.containsKey(d.id)) throw new IllegalStateException("Duplicate item id " + d.id);
+        if (BY_KEY.containsKey(d.key)) throw new IllegalStateException("Duplicate item key " + d.key);
+        if (d.atlasTx < 0 || d.atlasTx > 15 || d.atlasTy < 0 || d.atlasTy > MarshintineAtlasMap.ROWS - 1) throw new IllegalStateException("Bad atlas slot for " + d.id);
+        BY_ID.put(d.id, d); BY_KEY.put(d.key, d);
+    }
+
+    static {
+        // ---------------- legacy blocks 1..102 (ids and meanings frozen) ----------------
+        add(block(1, "highland_grass", "HIGHLAND GRASS", Category.BLOCKS, "Natural worldgen (Highland Meadows / Old Valley)").fuel(100));
+        add(block(2, "valley_soil", "VALLEY SOIL", Category.BLOCKS, "Natural worldgen; tilled by Highland Slate shovel").fuel(100));
+        add(block(3, "highland_slate", "HIGHLAND SLATE", Category.BLOCKS, "Mine Highland Slate outcrops; drops itself (cobblestone-equivalent)").mineReq("PICKAXE"));
+        add(block(4, "timber_log", "TIMBER LOG", Category.NATURAL_RESOURCES, "Chop Valley Trees; drops itself").fuel(300).mineReq("AXE"));
+        add(block(5, "valley_leaves", "VALLEY LEAVES", Category.NATURAL_RESOURCES, "Valley Trees; sapling/apple/stick drops").fuel(100));
+        add(block(6, "loch_water", "LOCH WATER", Category.NATURAL_RESOURCES, "Lochs and rivers (collect with Highland Bucket)").blockDrop(0, 0, 0).noSurvival());
+        add(block(7, "rose_crystal", "ROSE CRYSTAL", Category.NATURAL_RESOURCES, "Mine Rose Crystal clusters (fortune applies)").mineReq("PICKAXE_T2").fuel(1600));
+        add(block(8, "rose_kiln", "ROSE KILN", Category.MACHINERY, "Craft: 8 Highland Slate ring (classic furnace layout)").container("FURNACE").creative("MACHINERY"));
+        add(block(9, "wild_rose", "WILD ROSE", Category.NATURAL_RESOURCES, "Highland Meadows flora; shears or harvest"));
+        add(block(10, "timber_planks", "TIMBER PLANKS", Category.BUILDING_MATERIALS, "Craft from 1 Timber Log").fuel(300));
+        add(block(11, "crafting_table", "CRAFTING TABLE", Category.MACHINERY, "Craft: 4 Timber Planks (2x2)").container("CRAFTING_TABLE").creative("MACHINERY"));
+        add(item(12, "stick", "STICK", Category.BUILDING_MATERIALS, "Craft: 2 Timber Planks stacked -> 4 sticks", "MATERIALS").fuel(100));
+        add(block(13, "rose_torch", "ROSE TORCH", Category.DECORATION, "Craft: Rose Crystal over Stick").creative("DECORATION"));
+        add(block(14, "storage_chest", "STORAGE CHEST", Category.MACHINERY, "Craft: 8 Timber Planks ring").container("CHEST").creative("MACHINERY"));
+        add(new Builder(21, "wooden_ladder", "WOODEN LADDER", Category.DECORATION).place(21).blockDrop(21).source("Craft: 7 sticks (classic ladder)").creative("DECORATION"));
+        add(block(22, "timber_fence", "TIMBER FENCE", Category.DECORATION, "Craft: 4 planks + 2 sticks -> 3 fences").fuel(300));
+        add(new Builder(23, "valley_sapling", "VALLEY SAPLING", Category.NATURAL_RESOURCES).place(23).blockDrop(23).fuel(100).source("Valley Leaves drop / tree growth"));
+        add(new Builder(24, "highland_apple", "HIGHLAND APPLE", Category.FOOD).food(4).source("Valley Leaves / Highland Orchard").creative("FOOD"));
+        add(block(25, "smooth_stone", "SMOOTH STONE", Category.BUILDING_MATERIALS, "Smelt Highland Slate in Rose Kiln").mineReq("PICKAXE"));
+        add(block(26, "clear_glass", "CLEAR GLASS", Category.BUILDING_MATERIALS, "Smelt Valley Soil in Rose Kiln"));
+        add(item(27, "charcoal", "CHARCOAL", Category.NATURAL_RESOURCES, "Smelt Timber Log in Rose Kiln", "MATERIALS").fuel(1600));
+        add(item(28, "baked_apple", "BAKED APPLE", Category.FOOD, "Smelt Highland Apple in Rose Kiln", "FOOD").food(6));
+        add(new Builder(29, "highland_bed", "HIGHLAND BED", Category.DECORATION).place(29).blockDrop(29).stack(1).source("Craft: 3 Heather Wool over 3 Timber Planks").creative("DECORATION"));
+        add(block(30, "heather_wool", "HEATHER WOOL", Category.BUILDING_MATERIALS, "Shear Highland Baa; also craftable from sticks").fuel(100));
+        add(new Builder(31, "highland_bed_head", "HIGHLAND BED HEAD", Category.DECORATION).place(31).blockDrop(29).noSurvival().source("Technical upper bed half; drops Highland Bed"));
+        add(block(32, "highland_snow", "HIGHLAND SNOW", Category.NATURAL_RESOURCES, "Highland snowfall / mountain tops"));
+        add(new Builder(33, "timber_door", "TIMBER DOOR", Category.DECORATION).place(33).blockDrop(33).stack(16).source("Craft: 6 planks (2x3) -> 3 doors").creative("DECORATION"));
+        add(new Builder(34, "highland_lever", "HIGHLAND LEVER", Category.REDSTONE).place(34).blockDrop(34).source("Craft: Stick over Highland Slate").creative("REDSTONE"));
+        add(item(35, "rose_dust", "ROSE DUST", Category.REDSTONE, "Craft: 1 Rose Crystal -> 4 Rose Dust (redstone-equivalent)", "REDSTONE"));
+        add(new Builder(36, "timber_door_open", "TIMBER DOOR (OPEN)", Category.DECORATION).place(36).blockDrop(33).noSurvival().source("Technical open door state; drops Timber Door"));
+        add(new Builder(37, "highland_lever_on", "HIGHLAND LEVER (ON)", Category.REDSTONE).place(37).blockDrop(34).noSurvival().source("Technical powered lever state; drops Highland Lever"));
+        add(new Builder(38, "rose_enchanting_table", "ROSE ENCHANTING TABLE", Category.MACHINERY).place(38).blockDrop(38).source("Craft: Rose Crystal + Highland Slate + Smooth Stone").container("ENCHANT").creative("MACHINERY"));
+        add(block(39, "highland_magma", "HIGHLAND MAGMA", Category.NATURAL_RESOURCES, "Deep Highland magma pockets (Rose Kiln heat source)"));
+        add(new Builder(40, "oak_bookshelf", "OAK BOOKSHELF", Category.DECORATION).place(40).blockDrop(40).fuel(300).source("Craft: planks + 3 books").creative("DECORATION"));
+        add(item(41, "highland_backpack", "HIGHLAND BACKPACK", Category.TRANSPORT, "Craft: wool/chest/planks", "TOOLS").container("BACKPACK").stack(1));
+        add(block(42, "bog_quicksand", "BOG QUICKSAND", Category.NATURAL_RESOURCES, "Bog worldgen"));
+        add(item(43, "log_turner", "LOG TURNER", Category.TOOLS, "Craft: stick + Highland Slate", "TOOLS").stack(1));
+        add(block(44, "iron_grate", "IRON GRATE", Category.DECORATION, "Legacy craft: 3 Highland Slate columns -> 4 grates"));
+        add(block(45, "timber_post", "TIMBER POST", Category.DECORATION, "Craft: 2 planks vertical").fuel(300));
+        add(item(46, "loch_trout", "LOCH TROUT", Category.FISHING, "Fish in Loch Water with Stick / Fishing Rod", "FOOD").food(3));
+        add(item(47, "highland_roast", "HIGHLAND ROAST", Category.FOOD, "Cook trout/berries/apple at Campfire or Rose Kiln; grain dishes", "FOOD").food(8));
+        add(block(48, "corundum_cluster", "CORUNDUM CLUSTER", Category.NATURAL_RESOURCES, "Crystal cave worldgen"));
+        add(block(49, "crystal_lamp", "CRYSTAL LAMP", Category.DECORATION, "Legacy craft: wool ring + chest -> lamp"));
+        add(item(50, "bottled_cloud", "BOTTLED CLOUD", Category.DECORATION, "Infernal Loot Bag / shrine loot", "TOOLS").stack(16));
+        add(block(51, "sky_cloud", "SKY CLOUD", Category.BUILDING_MATERIALS, "Release Bottled Cloud"));
+        add(block(52, "timber_vertical_slab", "TIMBER VERTICAL SLAB", Category.DECORATION, "Craft: 3 planks vertical -> 6 vertical slabs").fuel(300));
+        add(block(53, "timber_stairs", "TIMBER STAIRS", Category.DECORATION, "Craft: 6 planks stair pattern -> 4 stairs").fuel(300));
+        add(block(54, "tiny_potato", "TINY POTATO", Category.NATURAL_RESOURCES, "Highland meadows forage/worldgen"));
+        add(block(55, "iron_rod_breaker", "IRON ROD BREAKER", Category.REDSTONE, "Craft: 3 planks + 3 sticks? legacy technical block; found in ruins"));
+        add(item(56, "rose_pickarang", "ROSE PICKARANG", Category.TOOLS, "Craft: Rose Crystal boomerang pick", "TOOLS").dur(320).stack(1));
+        add(block(57, "gravisand", "GRAVISAND", Category.NATURAL_RESOURCES, "Loch shores; falls when unsupported"));
+        add(block(58, "stone_brick_lamp", "STONE BRICK LAMP", Category.DECORATION, "Craft: 8 smooth stone + rose crystal"));
+        add(block(59, "hollow_timber_log", "HOLLOW TIMBER LOG", Category.NATURAL_RESOURCES, "Old Valley hollow trees").fuel(300));
+        add(block(60, "highland_jukebox", "HIGHLAND JUKEBOX", Category.DECORATION, "Legacy craft: planks + Rose Crystal"));
+        add(block(61, "timber_stool", "TIMBER STOOL", Category.DECORATION, "Craft: planks + sticks").fuel(300));
+        add(block(62, "paper_lantern", "PAPER LANTERN", Category.DECORATION, "Craft: paper + Rose Torch"));
+        add(block(63, "golden_thatch", "GOLDEN THATCH", Category.BUILDING_MATERIALS, "Highland grain fields / thatching (craft from Wheat)").fuel(300));
+        add(block(64, "feeding_trough", "FEEDING TROUGH", Category.MACHINERY, "Craft: planks + sticks").fuel(300));
+        add(block(65, "timber_slab", "TIMBER SLAB", Category.DECORATION, "Craft: 3 planks horizontal -> 6 slabs").fuel(300));
+        add(block(66, "slate_wall", "SLATE WALL", Category.DECORATION, "Craft: 6 Highland Slate -> 6 slate walls"));
+        add(block(67, "timber_fence_variant", "TIMBER FENCE", Category.DECORATION, "Fence placement variant / crafted from Timber Fence").fuel(300));
+        add(new Builder(68, "timber_fence_gate", "TIMBER FENCE GATE", Category.DECORATION).place(68).blockDrop(68).fuel(300).source("Craft: 4 sticks + 2 planks -> fence gate"));
+        add(block(69, "clear_glass_pane", "CLEAR GLASS PANE", Category.DECORATION, "Craft: 6 Clear Glass -> 16 panes"));
+        add(new Builder(70, "timber_ladder", "TIMBER LADDER", Category.DECORATION).place(70).blockDrop(70).fuel(300).source("Craft: 4 sticks -> Timber Ladder"));
+        add(new Builder(71, "timber_fence_gate_open", "TIMBER FENCE GATE (OPEN)", Category.DECORATION).place(71).blockDrop(68).noSurvival().source("Technical open gate state; drops Timber Fence Gate"));
+        add(block(72, "highland_campfire", "HIGHLAND CAMPFIRE", Category.MACHINERY, "Craft: sticks + Rose Crystal + logs").fuel(300));
+        add(new Builder(73, "timber_signpost", "TIMBER SIGNPOST", Category.DECORATION).place(73).blockDrop(73).stack(16).fuel(300).source("Craft: 6 planks + stick -> 3 signs").creative("DECORATION"));
+        add(item(74, "highland_longbow", "HIGHLAND LONGBOW", Category.WEAPONS, "Craft: sticks + string/wool", "COMBAT").dur(384).tool("BOW", 0, 1f, 1f));
+        add(item(75, "rose_arrows", "ROSE ARROWS", Category.WEAPONS, "Craft: Rose Crystal + Stick (+ wool/feather)", "COMBAT"));
+        add(item(76, "highland_bucket", "HIGHLAND BUCKET", Category.TOOLS, "Craft: 3 Cobalt Ingots (V)", "TOOLS").stack(16));
+        add(item(77, "loch_water_bucket", "LOCH WATER BUCKET", Category.TOOLS, "Fill Highland Bucket at Loch Water", "TOOLS").stack(16));
+        add(item(78, "wayfinder_compass", "WAYFINDER COMPASS", Category.TOOLS, "Craft: 4 Cobalt Ingots + Rose Dust cross", "TOOLS").stack(1));
+        add(item(79, "highland_shears", "HIGHLAND SHEARS", Category.TOOLS, "Craft: 2 Cobalt Ingots diagonal", "TOOLS").dur(238).stack(1));
+        add(item(80, "rose_quartz_clock", "ROSE QUARTZ CLOCK", Category.TOOLS, "Craft: 4 Rose Gold Ingots + Rose Dust cross", "TOOLS").stack(1));
+        add(item(81, "rose_spyglass", "ROSE SPYGLASS", Category.TOOLS, "Craft: 2 Rose Crystal + 2 Cobalt Ingots", "TOOLS").stack(1));
+        add(new Builder(82, "highland_lantern", "HIGHLAND LANTERN", Category.DECORATION).place(82).blockDrop(82).source("Legacy craft: smooth stone ring + Rose Torch").creative("DECORATION"));
+        add(block(83, "deep_cobalt_ore", "DEEP COBALT ORE", Category.NATURAL_RESOURCES, "Deep caves; mine and smelt into Cobalt Ingot").mineReq("PICKAXE_T1"));
+        add(block(84, "deep_amethyst_ore", "DEEP AMETHYST ORE", Category.NATURAL_RESOURCES, "Deep caves; drops Highland Amethyst").blockDrop(86, 1, 1).mineReq("PICKAXE_T1"));
+        add(item(85, "cobalt_ingot", "COBALT INGOT", Category.BUILDING_MATERIALS, "Smelt Deep Cobalt Ore (iron-tier smithing metal)", "MATERIALS"));
+        add(item(86, "highland_amethyst", "HIGHLAND AMETHYST", Category.NATURAL_RESOURCES, "Mine Deep Amethyst Ore / smelt", "MATERIALS"));
+        add(item(87, "rose_gold_ingot", "ROSE GOLD INGOT", Category.BUILDING_MATERIALS, "Smelt Rose Crystal in Rose Kiln (gold-tier smithing metal)", "MATERIALS"));
+        add(new Builder(88, "tinker_station", "TINKER STATION", Category.MACHINERY).place(88).blockDrop(88).source("Craft: Cobalt/Planks/Sticks").container("TINKER").creative("MACHINERY"));
+        add(item(89, "cobalt_vein_hammer", "COBALT VEIN HAMMER", Category.TOOLS, "Tinker Station: Cobalt/Rose Crystal head + binding + handle", "TOOLS").dur(850).stack(1));
+        add(item(90, "amethyst_excavator", "AMETHYST EXCAVATOR", Category.TOOLS, "Tinker Station: Amethyst head + binding + handle", "TOOLS").dur(850).stack(1));
+        add(item(91, "rose_gold_cleaver", "ROSE GOLD CLEAVER", Category.WEAPONS, "Tinker Station: Rose Gold head + binding + handle", "COMBAT").dur(850).stack(1));
+        add(item(92, "infernal_loot_bag", "INFERNAL LOOT BAG", Category.MISCELLANEOUS, "Boss / shrine chest loot", "MISCELLANEOUS").stack(16));
+        add(item(93, "rose_gold_charm", "ROSE GOLD CHARM", Category.MISCELLANEOUS, "Infernal Loot Bag / geode loot", "MISCELLANEOUS").stack(1));
+        add(block(94, "lush_cave_moss", "LUSH CAVE MOSS", Category.NATURAL_RESOURCES, "Lush caves; smelts to Highland Grass").fuel(100));
+        add(block(95, "glowing_cave_lichen", "GLOWING CAVE LICHEN", Category.NATURAL_RESOURCES, "Cave ceilings"));
+        add(block(96, "sulfur_stone", "SULFUR STONE", Category.NATURAL_RESOURCES, "Volcanic / bog vents; fertilizer and fuel"));
+        add(block(97, "cherry_blossom_leaves", "CHERRY BLOSSOM LEAVES", Category.NATURAL_RESOURCES, "Cherry groves; boat building").fuel(100));
+        add(block(98, "highland_gravel", "HIGHLAND GRAVEL", Category.NATURAL_RESOURCES, "Riverbeds; drops gravel and chance of flint; smelts to Slate Wall"));
+        add(block(99, "loch_sugar_reeds", "LOCH SUGAR REEDS", Category.FARMING, "Loch shorelines; harvest for sugar, paper and reeds").fuel(100));
+        add(block(100, "heather_fern", "HEATHER FERN", Category.FARMING, "Highland meadows and crop plots"));
+        add(block(101, "highland_berry_bush", "HIGHLAND BERRY BUSH", Category.FARMING, "Ripe berry bushes; harvest Sweet Roseberries"));
+        add(item(102, "sweet_roseberries", "SWEET ROSEBERRIES", Category.FOOD, "Berry bushes / Roseberry farming", "FOOD").food(2));
+
+        // ---------------- classic tools (wood / stone / cobalt=iron / rose gold=gold / rose crystal) ----------------
+        add(item(15, "wooden_pickaxe", "WOODEN PICKAXE", Category.TOOLS, "Craft: 3 planks + 2 sticks", "TOOLS").dur(60).tool("PICKAXE", 1, 2.0f, 2f));
+        add(item(16, "stone_pickaxe", "STONE PICKAXE", Category.TOOLS, "Craft: 3 Highland Slate + 2 sticks", "TOOLS").dur(156).tool("PICKAXE", 2, 4.0f, 3f));
+        add(item(17, "rose_crystal_pickaxe", "ROSE CRYSTAL PICKAXE", Category.TOOLS, "Craft: 3 Rose Crystal + 2 sticks", "TOOLS").dur(512).tool("PICKAXE", 4, 8.0f, 4f));
+        add(item(18, "stone_axe", "STONE AXE", Category.TOOLS, "Craft: 3 Highland Slate + 2 sticks", "TOOLS").dur(156).tool("AXE", 2, 4.0f, 4f));
+        add(item(19, "stone_shovel", "STONE SHOVEL", Category.TOOLS, "Craft: 1 Highland Slate + 2 sticks", "TOOLS").dur(156).tool("SHOVEL", 2, 4.0f, 2f));
+        add(item(20, "stone_sword", "STONE SWORD", Category.WEAPONS, "Craft: 2 Highland Slate + 1 stick", "COMBAT").dur(156).tool("SWORD", 2, 1.5f, 5f));
+        add(item(103, "wooden_axe", "WOODEN AXE", Category.TOOLS, "Craft: 3 planks + 2 sticks", "TOOLS").dur(60).tool("AXE", 1, 2.0f, 3f));
+        add(item(104, "wooden_shovel", "WOODEN SHOVEL", Category.TOOLS, "Craft: 1 plank + 2 sticks", "TOOLS").dur(60).tool("SHOVEL", 1, 2.0f, 1.5f));
+        add(item(105, "wooden_sword", "WOODEN SWORD", Category.WEAPONS, "Craft: 2 planks + 1 stick", "COMBAT").dur(60).tool("SWORD", 1, 1.5f, 4f));
+        add(item(106, "wooden_hoe", "WOODEN HOE", Category.TOOLS, "Craft: 2 planks + 2 sticks", "TOOLS").dur(60).tool("HOE", 1, 2.0f, 1f));
+        add(item(107, "stone_hoe", "STONE HOE", Category.TOOLS, "Craft: 2 Highland Slate + 2 sticks", "TOOLS").dur(156).tool("HOE", 2, 4.0f, 1f));
+        add(item(108, "iron_pickaxe", "IRON PICKAXE", Category.TOOLS, "Craft: 3 Cobalt Ingots (iron-tier) + 2 sticks", "TOOLS").dur(251).tool("PICKAXE", 3, 6.0f, 3f));
+        add(item(109, "iron_axe", "IRON AXE", Category.TOOLS, "Craft: 3 Cobalt Ingots + 2 sticks", "TOOLS").dur(251).tool("AXE", 3, 6.0f, 5f));
+        add(item(110, "iron_shovel", "IRON SHOVEL", Category.TOOLS, "Craft: 1 Cobalt Ingot + 2 sticks", "TOOLS").dur(251).tool("SHOVEL", 3, 6.0f, 2.5f));
+        add(item(111, "iron_sword", "IRON SWORD", Category.WEAPONS, "Craft: 2 Cobalt Ingots + 1 stick", "COMBAT").dur(251).tool("SWORD", 3, 1.5f, 6f));
+        add(item(112, "iron_hoe", "IRON HOE", Category.TOOLS, "Craft: 2 Cobalt Ingots + 2 sticks", "TOOLS").dur(251).tool("HOE", 3, 6.0f, 1f));
+        add(item(113, "gold_pickaxe", "GOLD PICKAXE", Category.TOOLS, "Craft: 3 Rose Gold Ingots (gold-tier) + 2 sticks", "TOOLS").dur(33).tool("PICKAXE", 3, 12.0f, 2f));
+        add(item(114, "gold_axe", "GOLD AXE", Category.TOOLS, "Craft: 3 Rose Gold Ingots + 2 sticks", "TOOLS").dur(33).tool("AXE", 3, 12.0f, 3f));
+        add(item(115, "gold_shovel", "GOLD SHOVEL", Category.TOOLS, "Craft: 1 Rose Gold Ingot + 2 sticks", "TOOLS").dur(33).tool("SHOVEL", 3, 12.0f, 1.5f));
+        add(item(116, "gold_sword", "GOLD SWORD", Category.WEAPONS, "Craft: 2 Rose Gold Ingots + 1 stick", "COMBAT").dur(33).tool("SWORD", 3, 1.5f, 4f));
+        add(item(117, "gold_hoe", "GOLD HOE", Category.TOOLS, "Craft: 2 Rose Gold Ingots + 2 sticks", "TOOLS").dur(33).tool("HOE", 3, 12.0f, 1f));
+        add(item(118, "rose_crystal_axe", "ROSE CRYSTAL AXE", Category.TOOLS, "Craft: 3 Rose Crystal + 2 sticks", "TOOLS").dur(512).tool("AXE", 4, 8.0f, 6f));
+        add(item(119, "rose_crystal_shovel", "ROSE CRYSTAL SHOVEL", Category.TOOLS, "Craft: 1 Rose Crystal + 2 sticks", "TOOLS").dur(512).tool("SHOVEL", 4, 8.0f, 3f));
+        add(item(120, "rose_crystal_sword", "ROSE CRYSTAL SWORD", Category.WEAPONS, "Craft: 2 Rose Crystal + 1 stick", "COMBAT").dur(512).tool("SWORD", 4, 1.5f, 7f));
+        add(item(121, "rose_crystal_hoe", "ROSE CRYSTAL HOE", Category.TOOLS, "Craft: 2 Rose Crystal + 2 sticks", "TOOLS").dur(512).tool("HOE", 4, 8.0f, 1f));
+
+        // ---------------- armor ----------------
+        armorSet(122, "iron", "IRON", 85, 2f, 6f, 5f, 2f);
+        armorSet(126, "gold", "GOLD", 87, 2f, 5f, 3f, 1f);
+        armorSet(130, "rose_crystal", "ROSE CRYSTAL", 7, 3f, 8f, 6f, 3f);
+        armorSet(134, "wool", "HIGHLAND WOOL", 30, 1f, 3f, 2f, 1f);
+
+        // ---------------- utility, ingredients and food ----------------
+        add(item(138, "flint_and_steel", "FLINT AND STEEL", Category.TOOLS, "Craft: Cobalt Ingot + Flint (shapeless)", "TOOLS").dur(64).stack(1));
+        add(item(139, "fishing_rod", "FISHING ROD", Category.FISHING, "Craft: 3 sticks diagonal + 2 string", "TOOLS").dur(64).stack(1).tool("ROD", 0, 1f, 1f));
+        add(item(140, "string", "STRING", Category.BUILDING_MATERIALS, "Craft from Heather Wool / Highland Baa", "MATERIALS"));
+        add(item(141, "flint", "FLINT", Category.NATURAL_RESOURCES, "Chance drop from Highland Gravel", "MATERIALS"));
+        add(item(142, "feather", "FEATHER", Category.NATURAL_RESOURCES, "Highland chickens / nesting", "MATERIALS"));
+        add(item(143, "paper", "PAPER", Category.BUILDING_MATERIALS, "Craft: 3 Loch Sugar Reeds -> 3 paper", "MATERIALS"));
+        add(item(144, "book", "BOOK", Category.BUILDING_MATERIALS, "Craft: 3 Paper vertical (no leather)", "MATERIALS"));
+        add(item(145, "sugar", "SUGAR", Category.FOOD, "Craft from Loch Sugar Reeds", "FOOD").food(1));
+        add(item(146, "cake", "CAKE", Category.FOOD, "Craft: 3 Milk Buckets / Sugar or Berries, Egg, Sugar or Berries / 3 Wheat; place it and eat a slice at a time", "FOOD"));
+        add(item(147, "bread", "BARLEY BREAD", Category.FOOD, "Craft: 3 Wheat horizontal", "FOOD").food(5));
+        add(item(148, "berry_pie", "HIGHLAND BERRY PIE", Category.FOOD, "Craft: 3 Sweet Roseberries + Sugar + Wheat", "FOOD").food(7));
+        add(item(149, "berry_stew", "ROSEBERRY STEW", Category.FOOD, "Craft: Bowl + 2 Sweet Roseberries + Milk Bucket", "FOOD").food(8));
+        add(item(150, "bowl", "BOWL", Category.DECORATION, "Craft: 3 planks in a V -> 4 bowls", "MATERIALS"));
+        add(item(151, "trapdoor", "TRAPDOOR", Category.DECORATION, "Craft: 6 planks (3x2) -> 2 trapdoors", "DECORATION").stack(64).place(243));
+        add(item(152, "painting", "PAINTING", Category.DECORATION, "Craft: 8 sticks + 1 Heather Wool", "DECORATION").stack(16));
+        add(item(153, "milk_bucket", "MILK BUCKET", Category.FOOD, "Milk a Highland Coo using a Highland Bucket; crafting remainder returns the bucket", "FOOD").stack(16).container("BUCKET"));
+        add(item(154, "egg", "EGG", Category.FARMING, "Highland chickens lay eggs", "FOOD").stack(16));
+        add(item(155, "wheat", "HIGHLAND WHEAT", Category.FARMING, "Harvest mature grain crops (Barley/Oats/Rye/Quinoa)", "FARMING"));
+
+        // ---------------- v0.1.2 blocks 156..172 (oceans, crops, underground) ----------------
+        add(block(156, "ice", "SEA ICE", Category.NATURAL_RESOURCES, "Frozen seas and iceberg shells; see-through"));
+        add(block(157, "packed_ice", "PACKED ICE", Category.NATURAL_RESOURCES, "Iceberg cores"));
+        add(block(158, "barley_sprout", "BARLEY SPROUT", Category.FARMING, "Barley crop, stage 1").blockDrop(100).noSurvival());
+        add(block(159, "barley_young", "YOUNG BARLEY", Category.FARMING, "Barley crop, stage 2").blockDrop(100).noSurvival());
+        add(block(160, "barley_growing", "GROWING BARLEY", Category.FARMING, "Barley crop, stage 3").blockDrop(100).noSurvival());
+        add(block(161, "barley_ripe", "RIPE BARLEY", Category.FARMING, "Ripe barley crop and wild barley patches; harvest for Highland Wheat").blockDrop(155, 1, 2));
+        add(block(162, "coral_pink", "PINK CORAL", Category.NATURAL_RESOURCES, "Coral Sea reefs"));
+        add(block(163, "coral_blue", "BLUE CORAL", Category.NATURAL_RESOURCES, "Coral Sea reefs"));
+        add(block(164, "coral_yellow", "YELLOW CORAL", Category.NATURAL_RESOURCES, "Coral Sea reefs"));
+        add(block(165, "coral_fan", "CORAL FAN", Category.DECORATION, "Coral Sea reef tops; grows underwater"));
+        add(block(166, "sea_grass", "SEA GRASS", Category.NATURAL_RESOURCES, "Temperate and tropical sea floors").blockDrop(0, 0, 0));
+        add(block(167, "kelp", "KELP", Category.NATURAL_RESOURCES, "Kelp columns in temperate and tropical seas").fuel(100));
+        add(block(168, "clay", "SEA CLAY", Category.NATURAL_RESOURCES, "Patches on temperate sea floors and lake beds").mineReq("SHOVEL"));
+        add(block(169, "coal_ore", "COAL ORE", Category.NATURAL_RESOURCES, "Common ore; drops Charcoal").blockDrop(27, 1, 2).mineReq("PICKAXE"));
+        add(block(170, "bedrock", "HIGHLAND BEDROCK", Category.BLOCKS, "World floor at Y -2300; unbreakable").blockDrop(0, 0, 0).noSurvival().mineReq("UNBREAKABLE"));
+        add(block(171, "cobblestone", "COBBLESTONE", Category.BLOCKS, "Dungeons and sea temple ruins").mineReq("PICKAXE"));
+        add(block(172, "mossy_cobblestone", "MOSSY COBBLESTONE", Category.BLOCKS, "Dungeons and sea temple ruins").mineReq("PICKAXE"));
+
+        // ---------------- v0.1.3 blocks 173..181 (waterlogging) ----------------
+        // Waterlogged variants are world states: placed by putting the dry block in water (or using a water
+        // bucket on it), they drop the dry block and leave a water source when broken.
+        add(block(173, "waterlogged_timber_slab", "WATERLOGGED TIMBER SLAB", Category.DECORATION, "Timber Slab standing in water").blockDrop(65).noSurvival());
+        add(block(174, "waterlogged_timber_fence", "WATERLOGGED TIMBER FENCE", Category.DECORATION, "Timber Fence standing in water").blockDrop(67).noSurvival());
+        add(block(175, "waterlogged_highland_lantern", "WATERLOGGED HIGHLAND LANTERN", Category.DECORATION, "Highland Lantern under water; still glows").blockDrop(82).noSurvival());
+        add(block(176, "waterlogged_timber_stairs", "WATERLOGGED TIMBER STAIRS", Category.DECORATION, "Timber Stairs standing in water").blockDrop(53).noSurvival());
+        add(block(177, "waterlogged_timber_vertical_slab", "WATERLOGGED VERTICAL SLAB", Category.DECORATION, "Timber Vertical Slab standing in water").blockDrop(52).noSurvival());
+        add(block(178, "waterlogged_fence_gate", "WATERLOGGED FENCE GATE", Category.DECORATION, "Timber Fence Gate standing in water").blockDrop(68).noSurvival());
+        add(block(179, "cobblestone_slab", "COBBLESTONE SLAB", Category.BLOCKS, "Craft: 3 Cobblestone in a row -> 6 slabs").mineReq("PICKAXE"));
+        add(block(180, "waterlogged_cobblestone_slab", "WATERLOGGED COBBLESTONE SLAB", Category.BLOCKS, "Cobblestone Slab standing in water").blockDrop(179).noSurvival().mineReq("PICKAXE"));
+        add(block(181, "waterlogged_slate_wall", "WATERLOGGED SLATE WALL", Category.BLOCKS, "Slate Wall standing in water").blockDrop(66).noSurvival());
+
+        // ---------------- v0.1.4 items 182..186 (mob loot; icons painted in memory, see MarshintineTextureFixups) ----------------
+        add(item(182, "raw_mutton", "RAW MUTTON", Category.FOOD, "Highland Baas (mobs loot table); roast in the Rose Kiln into Roast Mutton", "FOOD").food(2));
+        add(item(183, "raw_beef", "RAW BEEF", Category.FOOD, "Highland Coos (mobs loot table); roast in the Rose Kiln into Roast Beef", "FOOD").food(3));
+        add(item(184, "leather", "COO LEATHER", Category.NATURAL_RESOURCES, "Highland Coos (mobs loot table)", "MATERIALS"));
+        add(item(185, "glow_dust", "GLOW DUST", Category.NATURAL_RESOURCES, "Wisps (mobs loot table)", "MATERIALS"));
+        add(item(186, "rose_crystal_shard", "ROSE CRYSTAL SHARD", Category.NATURAL_RESOURCES, "Wisps and sky island chests", "MATERIALS"));
+
+        // ---------------- v0.1.5 foods 187..193 (icons drawn in memory, see MarshintineItemIcons) ----------------
+        add(item(187, "highland_porridge", "HIGHLAND PORRIDGE", Category.FOOD, "Craft: Wheat over a Bowl", "FOOD").food(6).stack(16));
+        add(item(188, "roast_mutton", "ROAST MUTTON", Category.FOOD, "Roast Raw Mutton in the Rose Kiln", "FOOD").food(6));
+        add(item(189, "roast_beef", "ROAST BEEF", Category.FOOD, "Roast Raw Beef in the Rose Kiln", "FOOD").food(8));
+        add(item(190, "raw_poultry", "RAW POULTRY", Category.FOOD, "Chickens and Highland Ducks", "FOOD").food(2));
+        add(item(191, "roast_poultry", "ROAST POULTRY", Category.FOOD, "Roast Raw Poultry in the Rose Kiln", "FOOD").food(6));
+        add(item(192, "cooked_trout", "COOKED TROUT", Category.FOOD, "Cook Loch Trout in the Rose Kiln", "FOOD").food(5));
+        add(item(193, "fried_egg", "FRIED EGG", Category.FOOD, "Cook an Egg in the Rose Kiln", "FOOD").food(4));
+        // ---------------- v0.1.5 Phase B 194..204 ----------------
+        add(block(194, "rose_glass", "ROSE GLASS", Category.BUILDING_MATERIALS, "Smelt Gravisand in the Rose Kiln"));
+        add(block(195, "highland_bricks", "HIGHLAND BRICKS", Category.BUILDING_MATERIALS, "Fire Sea Clay in the Rose Kiln").mineReq("PICKAXE"));
+        add(item(196, "sulfur_crystal", "SULFUR CRYSTAL", Category.NATURAL_RESOURCES, "Smelt Sulfur Stone in the Rose Kiln; kiln fuel", "MATERIALS").fuel(1200));
+        add(item(197, "blank_runestone", "BLANK RUNESTONE", Category.NATURAL_RESOURCES, "Smelt a Corundum Cluster in the Rose Kiln", "MATERIALS").stack(16));
+        add(item(198, "rune_loch_lung", "RUNESTONE: LOCH LUNG", Category.TOOLS, "Engrave at the Enchanting Table: faster swimming, longer breath", "TOOLS").stack(1));
+        add(item(199, "rune_crag_climber", "RUNESTONE: CRAG CLIMBER", Category.TOOLS, "Engrave at the Enchanting Table: faster stone mining", "TOOLS").stack(1));
+        add(item(200, "rune_shepherds_charm", "RUNESTONE: SHEPHERD'S CHARM", Category.TOOLS, "Engrave at the Enchanting Table: bonus wool, twin lambs and calves", "TOOLS").stack(1));
+        add(item(201, "rune_feather_fall", "RUNESTONE: FEATHER FALL", Category.TOOLS, "Engrave at the Enchanting Table: softer landings", "TOOLS").stack(1));
+        add(item(202, "wooden_currach", "WOODEN CURRACH", Category.TRANSPORT, "Craft: 5 Timber Planks in a U", "TRANSPORT").stack(1));
+        add(item(203, "reed_snorkel", "REED SNORKEL", Category.TOOLS, "Craft: 3 Loch Sugar Reeds in a column", "TOOLS").stack(1));
+        add(item(204, "rose_glass_diving_helm", "ROSE-GLASS DIVING HELM", Category.TOOLS, "Rose Kiln: 3 Rose Glass + 2 Corundum Clusters", "TOOLS").stack(1));
+        // ---------------- v0.1.5 Phase C 205..214 ----------------
+        add(item(205, "parchment_map", "PARCHMENT MAP", Category.TOOLS, "Craft: 4 Paper in a square; charts the land while you carry it", "TOOLS").stack(1));
+        add(item(206, "book_and_quill", "BOOK & QUILL", Category.TOOLS, "Craft: Book + Feather; right-click to write", "TOOLS").stack(1));
+        add(item(207, "signed_journal", "SIGNED JOURNAL", Category.TOOLS, "Sign a Book & Quill; explorers left some in chests", "TOOLS").stack(1));
+        String[] slices = {"", "_6", "_5", "_4", "_3", "_2", "_1"};
+        for (int i = 0; i < 7; i++) add(block(208 + i, "cake_block" + slices[i], "CAKE", Category.FOOD, "Placed Cake (" + (7 - i) + " of 7 slices left)").blockDrop(0).noSurvival());
+        // ---------------- v0.1.5 Phase D 215..224 ----------------
+        add(item(215, "bone", "BONE", Category.NATURAL_RESOURCES, "Fishing, grave and shrine chests, wisps in the deep; tames wolves", "MATERIALS"));
+        add(item(216, "heather_dye", "HEATHER DYE", Category.DECORATION, "Craft: Heather Fern -> 2", "MATERIALS"));
+        add(item(217, "berry_dye", "BERRY DYE", Category.DECORATION, "Craft: Sweet Roseberries -> 2", "MATERIALS"));
+        add(item(218, "sulfur_dye", "SULFUR DYE", Category.DECORATION, "Craft: Sulfur Crystal or Yellow Coral -> 2", "MATERIALS"));
+        add(item(219, "raw_venison", "RAW VENISON", Category.FOOD, "Red Deer; roast in the Rose Kiln or on a campfire", "FOOD").food(3));
+        add(item(220, "roast_venison", "ROAST VENISON", Category.FOOD, "Roast Raw Venison", "FOOD").food(8));
+        String[] faces = {"n", "s", "w", "e"};
+        for (int i = 0; i < 4; i++) add(block(221 + i, "timber_wall_sign_" + faces[i], "TIMBER WALL SIGN", Category.DECORATION, "Place a Timber Signpost against a wall").blockDrop(73).noSurvival());
+        // v0.1.6 Phase A: blocks of the five new biomes
+        add(block(225, "mycelium", "MYCELIUM", Category.NATURAL_RESOURCES, "Fungal Isles; drops Valley Soil").blockDrop(2).mineReq("SHOVEL"));
+        add(block(226, "red_mushroom_cap", "RED MUSHROOM CAP", Category.NATURAL_RESOURCES, "Giant red mushrooms on Fungal Isles").blockDrop(234, 0, 2).mineReq("AXE"));
+        add(block(227, "brown_mushroom_cap", "BROWN MUSHROOM CAP", Category.NATURAL_RESOURCES, "Giant brown mushrooms on Fungal Isles").blockDrop(235, 0, 2).mineReq("AXE"));
+        add(block(228, "mushroom_stem", "MUSHROOM STEM", Category.NATURAL_RESOURCES, "Giant mushrooms on Fungal Isles").mineReq("AXE"));
+        add(block(229, "sandstone", "SANDSTONE", Category.BUILDING_MATERIALS, "Golden Dunes bedrock under the sand; craft: 4 Sand").mineReq("PICKAXE"));
+        add(block(230, "lily_pad", "LILY PAD", Category.DECORATION, "Peat Bog pools; place on still water").creative("DECORATION"));
+        add(block(231, "climbing_vines", "CLIMBING VINES", Category.DECORATION, "Bog trees and Mossy Tanglewood; climbable; shears").blockDrop(231).creative("DECORATION"));
+        add(block(232, "peat", "PEAT", Category.NATURAL_RESOURCES, "Peat Bogs; burns slowly as fuel").fuel(1200).mineReq("SHOVEL"));
+        add(block(233, "scrub_bush", "SCRUB BUSH", Category.DECORATION, "Golden Dunes; drops sticks").blockDrop(12, 0, 2).creative("DECORATION"));
+        add(block(234, "red_toadstool", "RED TOADSTOOL", Category.FARMING, "Fungal Isles and dark woods").creative("DECORATION"));
+        add(block(235, "brown_toadstool", "BROWN TOADSTOOL", Category.FARMING, "Fungal Isles and dark woods; glows faintly").creative("DECORATION"));
+        // v0.1.6 Phase B: Marshdust logic (the wire block is also the Marshdust item)
+        add(block(236, "marshdust_ore", "MARSHDUST ORE", Category.NATURAL_RESOURCES, "Deep underground (Y -80..15) and beneath Peat Bogs").blockDrop(237, 4, 5).mineReq("PICKAXE"));
+        add(block(237, "marshdust", "MARSHDUST", Category.REDSTONE, "Marshdust Ore, Lost and Pale Miners; place as signal wire").creative("REDSTONE"));
+        add(block(238, "marshdust_torch", "MARSHDUST TORCH", Category.REDSTONE, "Craft: Marshdust over Stick").creative("REDSTONE"));
+        add(block(239, "marshdust_repeater", "MARSHDUST REPEATER", Category.REDSTONE, "Craft: 2 Marshdust Torches, Marshdust, 3 Slate").creative("REDSTONE"));
+        add(block(240, "slate_button", "BUTTON", Category.REDSTONE, "Craft: 1 Slate (or 1 Planks for a wooden button)").creative("REDSTONE"));
+        add(block(241, "pressure_plate", "STONE PRESSURE PLATE", Category.REDSTONE, "Craft: 2 Slate side by side (or 2 Planks)").creative("REDSTONE"));
+        add(block(242, "heavy_slate_door", "HEAVY SLATE DOOR", Category.REDSTONE, "Craft: 6 Slate (2x3); opens only by Marshdust signal").mineReq("PICKAXE").creative("REDSTONE"));
+        add(block(243, "trapdoor_block", "TRAPDOOR", Category.DECORATION, "Placed from the Trapdoor item").blockDrop(151).noSurvival());
+        add(block(244, "marsh_lamp", "MARSH LAMP", Category.REDSTONE, "Craft: 4 Marshdust around a Highland Lantern; lights when powered").creative("REDSTONE"));
+
+        // v0.1.6 items above 255 (their icons borrow unused atlas cells, see MarshintineAtlasMap.SPARE)
+        add(item(256, "wooden_button", "WOODEN BUTTON", Category.REDSTONE, "Craft: 1 Timber Planks; stays down a little longer", "REDSTONE").place(240).placeMeta(MarshintineBlockStates.BTN_WOOD));
+        add(item(257, "wooden_pressure_plate", "WOODEN PRESSURE PLATE", Category.REDSTONE, "Craft: 2 Timber Planks side by side; items press it too", "REDSTONE").place(241).placeMeta(MarshintineBlockStates.PLATE_WOOD));
+
+        // v0.1.6 Phase C: leather and corundum-trimmed armour, broadswords, the sea harpoon and shields
+        armorSet(258, "leather", "LEATHER", 184, 1f, 3f, 2f, 1f);
+        armorSet(262, "corundum_trimmed", "CORUNDUM-TRIMMED", 48, 3f, 8f, 6f, 3f);
+        add(item(266, "wooden_broadsword", "WOODEN BROADSWORD", Category.WEAPONS, "Craft: 2 Planks over Planks-Stick-Planks", "COMBAT").dur(80).tool("SWORD", 1, 1.5f, 5f));
+        add(item(267, "slate_broadsword", "SLATE BROADSWORD", Category.WEAPONS, "Craft: 2 Slate over Slate-Stick-Slate", "COMBAT").dur(190).tool("SWORD", 2, 1.5f, 6f));
+        add(item(268, "iron_broadsword", "IRON BROADSWORD", Category.WEAPONS, "Craft: 2 Cobalt Ingots over Ingot-Stick-Ingot", "COMBAT").dur(300).tool("SWORD", 3, 1.5f, 7f));
+        add(item(269, "corundum_broadsword", "CORUNDUM BROADSWORD", Category.WEAPONS, "Craft: 2 Corundum over Corundum-Stick-Corundum", "COMBAT").dur(1200).tool("SWORD", 4, 1.5f, 9f));
+        add(item(270, "sea_harpoon", "SEA HARPOON", Category.WEAPONS, "Dreeks; craft: Cobalt Ingot tip on a diagonal of 2 Sticks. Right-click to throw", "COMBAT").dur(250).tool("SWORD", 3, 1.2f, 7f));
+        add(item(271, "wooden_shield", "WOODEN SHIELD", Category.WEAPONS, "Craft: Planks around a Cobalt Ingot (T shape). Hold right-click to block", "COMBAT").dur(120).stack(1));
+        add(item(272, "iron_shield", "IRON SHIELD", Category.WEAPONS, "Craft: Cobalt Ingots around Planks (T shape). Hold right-click to block", "COMBAT").dur(340).stack(1));
+
+        // v0.1.6 Phase D: what the hostile creatures leave behind
+        add(item(273, "skeer_shard", "SKEER SHARD", Category.NATURAL_RESOURCES, "PaleSkeers; a shard of cold violet mist", "MATERIALS"));
+        add(item(274, "cured_flesh", "CURED FLESH", Category.FOOD, "Drovi; tough, salty and filling enough", "FOOD").food(4));
+        add(item(275, "sea_shard", "SEA SHARD", Category.NATURAL_RESOURCES, "Dreeks; polished sea glass", "MATERIALS"));
+        add(item(276, "iron_scraps", "IRON SCRAPS", Category.NATURAL_RESOURCES, "Skeleton Swordsmen and Lost Miners; 9 make a Cobalt Ingot", "MATERIALS"));
+        add(item(277, "slime_globule", "SLIME GLOBULE", Category.NATURAL_RESOURCES, "Small Bog Slimes; sticky", "MATERIALS"));
+        add(item(278, "spider_silk", "SPIDER SILK", Category.NATURAL_RESOURCES, "Crag Spiders; 1 makes 2 String", "MATERIALS"));
+        add(item(279, "moss_clump", "MOSS CLUMP", Category.NATURAL_RESOURCES, "Draggs; 4 make Lush Cave Moss", "MATERIALS"));
+        add(item(280, "venom_arrow", "VENOM ARROW", Category.WEAPONS, "Draggs; an arrow that poisons what it hits", "COMBAT"));
+        add(item(281, "miners_lantern_helm", "MINER'S LANTERN HELM", Category.ARMOR, "Pale Miners; craft: Leather Helmet over a Highland Lantern. Lights the way", "COMBAT").armor(2f));
+
+        // v0.1.7 blocks (245..254): dungeons, rails and machines
+        add(block(245, "monster_cage", "MONSTER CAGE", Category.REDSTONE, "Dungeons only; raises creatures in the dark. Torches keep it quiet").blockDrop(0, 0, 0).noSurvival().mineReq("PICKAXE").creative("REDSTONE"));
+        add(block(246, "rail", "RAIL", Category.REDSTONE, "Craft: 6 Cobalt Ingots around a Stick -> 16. Curves and slopes by itself").mineReq("PICKAXE").creative("REDSTONE"));
+        add(block(247, "cobweb", "COBWEB", Category.DECORATION, "Mineshafts and spider dens; slows whatever walks into it. Drops string").blockDrop(140).creative("DECORATION"));
+        add(block(248, "piston", "PISTON", Category.REDSTONE, "Craft: 3 Planks, Cobblestone-Ingot-Cobblestone, Cobblestone-Marshdust-Cobblestone. Pushes up to 12 blocks").creative("REDSTONE"));
+        add(block(249, "piston_head", "PISTON HEAD", Category.REDSTONE, "The arm of an extended piston").blockDrop(0, 0, 0).noSurvival());
+        add(block(250, "hopper", "HOPPER", Category.REDSTONE, "Craft: 5 Cobalt Ingots around a Chest (V). Moves items between containers; a signal locks it").mineReq("PICKAXE").creative("REDSTONE"));
+        add(block(251, "dispenser", "DISPENSER", Category.REDSTONE, "Craft: 7 Cobblestone, a Bow and Marshdust. Shoots arrows, rockets and charges on a signal").mineReq("PICKAXE").creative("REDSTONE"));
+        add(block(252, "daylight_sensor", "DAYLIGHT SENSOR", Category.REDSTONE, "Craft: 3 Rose Glass over 3 Timber Slabs over Corundum. Right-click for night mode").creative("REDSTONE"));
+        add(block(253, "sulfur_blasting_charge", "SULFUR BLASTING CHARGE", Category.REDSTONE, "Craft: Sulfur Crystals and Sand in a checker. Light with Flint and Steel or a signal; 4 s fuse").creative("REDSTONE"));
+        add(block(254, "slate_speleothem", "SLATE STALACTITE", Category.DECORATION, "Caves below Y 30; hangs from ceilings and grows from floors").mineReq("PICKAXE").creative("DECORATION"));
+
+        // v0.1.7 items
+        add(item(282, "rose_pink_dye", "ROSE PINK DYE", Category.DECORATION, "Craft: Wild Rose -> 2", "MATERIALS"));
+        add(item(283, "sea_cyan_dye", "SEA CYAN DYE", Category.DECORATION, "Craft: Sea Shard -> 2", "MATERIALS"));
+        add(item(284, "firework_star", "FIREWORK STAR", Category.TOOLS, "Craft: Sulfur Crystal + dyes (+ Glow Dust twinkle, Feather large, Rose Crystal Shard star)", "TOOLS").stack(1));
+        add(item(285, "firework_rocket", "FIREWORK ROCKET", Category.TOOLS, "Craft: Paper + 1-3 Sulfur Crystals (+ a Firework Star) -> 3. Right-click the ground to launch", "TOOLS"));
+        add(item(286, "minecart", "MINECART", Category.TOOLS, "Craft: 5 Cobalt Ingots in a U. Place on rails, right-click to ride", "TOOLS").stack(1));
+        add(item(287, "chest_minecart", "MINECART WITH CHEST", Category.TOOLS, "Craft: Chest over a Minecart; right-click to open", "TOOLS").stack(1));
+        add(item(288, "powered_rail", "POWERED RAIL", Category.REDSTONE, "Craft: 6 Rose Gold around a Stick over Marshdust -> 6. Pushes carts while powered, brakes when not", "REDSTONE").place(246).placeMeta(MarshintineBlockStates.RAIL_POWERED));
+        add(item(289, "detector_rail", "DETECTOR RAIL", Category.REDSTONE, "Craft: 6 Cobalt Ingots around a Pressure Plate over Marshdust -> 6. Signals 15 under a cart", "REDSTONE").place(246).placeMeta(MarshintineBlockStates.RAIL_DETECTOR));
+        add(item(290, "sticky_piston", "STICKY PISTON", Category.REDSTONE, "Craft: Slime Globule over a Piston. Pulls the block back", "REDSTONE").place(248).placeMeta(MarshintineBlockStates.PISTON_STICKY));
+        add(item(291, "dropper", "DROPPER", Category.REDSTONE, "Craft: 7 Cobblestone around Marshdust (no bow). Drops one item per signal", "REDSTONE").place(251).placeMeta(MarshintineBlockStates.DISP_DROPPER));
+        add(item(292, "player_sensor", "PLAYER SENSOR", Category.REDSTONE, "Craft: Slate, Marshdust and a Skeer Shard. Signals 1-15 as a player comes within 6 blocks", "REDSTONE").place(252).placeMeta(MarshintineBlockStates.SENSOR_PLAYER));
+        // v0.1.9: standing stones, the Misty Veil's bosses and alchemy (block 255 is the last block id; its state picks the kind)
+        add(block(255, "slate_megalith", "SLATE MEGALITH", Category.BUILDING_MATERIALS, "Craft: Slate and Highland Bricks in a checker -> 4. Frames standing-stone portals").mineReq("PICKAXE").creative("BUILDING"));
+        add(item(294, "runestone_block", "RUNESTONE BLOCK", Category.BUILDING_MATERIALS, "Craft: a Blank Runestone in the middle of 8 Slate. Frames portals; lit with a Skeer Shard", "BUILDING").place(255).placeMeta(MarshintineBlockStates.STONE_RUNESTONE));
+        add(item(295, "alchemy_cauldron", "ALCHEMY CAULDRON", Category.TOOLS, "Craft: 7 Cobalt Ingots in a U. Fill with water, heat it, add an ingredient, bottle it", "TOOLS").place(255).placeMeta(MarshintineBlockStates.STONE_CAULDRON));
+        add(item(296, "master_runestone_cairn", "MASTER RUNESTONE OF THE CAIRN", Category.TOOLS, "The Cairn Colossus. Right-click: the Cairn's Ward, a fifth less damage for good", "TOOLS").stack(1));
+        add(item(297, "master_runestone_loch", "MASTER RUNESTONE OF THE LOCH", Category.TOOLS, "The Abyssal Loch Leviathan. Right-click: you never run out of air again", "TOOLS").stack(1));
+        add(item(298, "jellyfish_biolume", "JELLYFISH BIOLUME", Category.NATURAL_RESOURCES, "Jellyfish; a glowing drop. Brews Water Breathing", "MATERIALS"));
+        add(item(299, "venom_gland", "VENOM GLAND", Category.NATURAL_RESOURCES, "Crag Spiders and Draggs. Brews Poison Resistance", "MATERIALS"));
+        add(item(300, "glass_vial", "GLASS VIAL", Category.TOOLS, "Craft: 3 Rose Glass in a V -> 3. Bottles a potion from an Alchemy Cauldron", "TOOLS").stack(16));
+        add(item(301, "potion_night_vision", "POTION OF NIGHT VISION", Category.FOOD, "Alchemy Cauldron: hot water + Glow Dust, then a Glass Vial. Right-click to drink", "FOOD").stack(1));
+        add(item(302, "potion_water_breathing", "POTION OF WATER BREATHING", Category.FOOD, "Alchemy Cauldron: hot water + Jellyfish Biolume, then a Glass Vial. Right-click to drink", "FOOD").stack(1));
+        add(item(303, "potion_swiftness", "POTION OF SWIFTNESS", Category.FOOD, "Alchemy Cauldron: hot water + Sugar, then a Glass Vial. Right-click to drink", "FOOD").stack(1));
+        add(item(304, "potion_healing", "POTION OF HEALING", Category.FOOD, "Alchemy Cauldron: hot water + Sweet Roseberries, then a Glass Vial. Right-click to drink", "FOOD").stack(1));
+        add(item(305, "potion_poison_resistance", "POTION OF POISON RESISTANCE", Category.FOOD, "Alchemy Cauldron: hot water + a Venom Gland, then a Glass Vial. Right-click to drink", "FOOD").stack(1));
+        add(item(306, "potion_frost_walker", "POTION OF FROST WALKER", Category.FOOD, "Alchemy Cauldron: hot water + a Skeer Shard, then a Glass Vial. Right-click to drink", "FOOD").stack(1));
+        add(item(307, "splash_night_vision", "SPLASH VIAL OF NIGHT VISION", Category.WEAPONS, "Craft: the potion + a Sulfur Crystal. Right-click to throw; splashes everything within 4 blocks", "COMBAT").stack(8));
+        add(item(308, "splash_water_breathing", "SPLASH VIAL OF WATER BREATHING", Category.WEAPONS, "Craft: the potion + a Sulfur Crystal. Right-click to throw; splashes everything within 4 blocks", "COMBAT").stack(8));
+        add(item(309, "splash_swiftness", "SPLASH VIAL OF SWIFTNESS", Category.WEAPONS, "Craft: the potion + a Sulfur Crystal. Right-click to throw; splashes everything within 4 blocks", "COMBAT").stack(8));
+        add(item(310, "splash_healing", "SPLASH VIAL OF HEALING", Category.WEAPONS, "Craft: the potion + a Sulfur Crystal. Right-click to throw; splashes everything within 4 blocks", "COMBAT").stack(8));
+        add(item(311, "splash_poison_resistance", "SPLASH VIAL OF POISON RESISTANCE", Category.WEAPONS, "Craft: the potion + a Sulfur Crystal. Right-click to throw; splashes everything within 4 blocks", "COMBAT").stack(8));
+        add(item(312, "splash_frost_walker", "SPLASH VIAL OF FROST WALKER", Category.WEAPONS, "Craft: the potion + a Sulfur Crystal. Right-click to throw; splashes everything within 4 blocks", "COMBAT").stack(8));
+        // v0.1.12: music discs for the Highland Jukebox (block 60); composed and synthesised by the game (MarshintineMusic)
+        add(item(313, "music_disc_heather_brae", "MUSIC DISC: HEATHER ON THE BRAE", Category.MISCELLANEOUS, "Dungeon and complex chests. A clarsach and whistle air. Right-click a Highland Jukebox", "MISC").stack(1));
+        add(item(314, "music_disc_haar_loch", "MUSIC DISC: HAAR OVER LOCH BRANNOCH", Category.MISCELLANEOUS, "Spider galleries and the deep complex. A slow tune for a misty night. Right-click a Highland Jukebox", "MISC").stack(1));
+        add(item(315, "music_disc_clachan_reel", "MUSIC DISC: THE CLACHAN REEL", Category.MISCELLANEOUS, "Mineshaft carts and the complex. A fiddle reel over a drone. Right-click a Highland Jukebox", "MISC").stack(1));
+        add(item(316, "music_disc_standing_stones", "MUSIC DISC: SONG OF THE STANDING STONES", Category.MISCELLANEOUS, "Dungeons and the deepest complex floor. Bells and drones. Right-click a Highland Jukebox", "MISC").stack(1));
+        // [[Baa Added Ideas]] (v0.1.12): original features inspired by the player's favourite mods (see MarshintineBaa)
+        add(item(317, "cairn_lift", "CAIRN LIFT", Category.TRANSPORT, "Craft: a Slate Megalith in 7 Slate over Marshdust -> 2. Stand on one and jump to rise to the next, sneak to sink", "TRANSPORT").place(255).placeMeta(MarshintineBlockStates.STONE_LIFT));
+        add(item(318, "highland_stew_pot", "HIGHLAND STEW POT", Category.TOOLS, "Craft: Cobalt Ingots in a bowl with a Stick handle. Over a campfire: hold an ingredient and right-click to cook", "TOOLS").place(255).placeMeta(MarshintineBlockStates.STONE_POT));
+        add(item(319, "cullen_skink", "CULLEN SKINK", Category.FOOD, "Stew Pot: Loch Trout, Tiny Potato and Milk. A smoky fish soup", "FOOD").food(10).stack(16));
+        add(item(320, "stovies", "STOVIES", Category.FOOD, "Stew Pot: Raw Beef, Tiny Potato and a Brown Toadstool", "FOOD").food(9).stack(16));
+        add(item(321, "scotch_broth", "SCOTCH BROTH", Category.FOOD, "Stew Pot: Raw Mutton, Barley and a Tiny Potato", "FOOD").food(9).stack(16));
+        add(item(322, "cranachan", "CRANACHAN", Category.FOOD, "Stew Pot: Sweet Roseberries, Milk and Barley. Sweet and creamy", "FOOD").food(8).stack(16));
+        add(item(323, "wind_vane", "WIND VANE", Category.REDSTONE, "Craft: a Plank vane on a Stick over Slate and Marshdust. Marshdust power from the wind: higher, wetter, stronger", "REDSTONE").place(252).placeMeta(MarshintineBlockStates.SENSOR_WIND));
+        add(item(293, "name_tag", "NAME TAG", Category.TOOLS, "Dungeon chests; right-click a creature to give it a Highland name (it won't wander off)", "TOOLS"));
+
+        // v0.1.13 (append-only): Highland architecture, display blocks and storage (see MarshintineDecor)
+        add(item(324, "dark_slate_roof", "DARK SLATE ROOF", Category.BUILDING_MATERIALS, "Craft: 3 Slate in a roof shape -> 4. A 45 degree pitched roof tile that joins into hips, valleys and ridges", "BUILDING").place(MarshintineDecor.ROOF_HOST).placeMeta(MarshintineDecor.roofMeta(MarshintineDecor.MAT_DARK, 0)));
+        add(item(325, "mossy_slate_roof", "MOSSY SLATE ROOF", Category.BUILDING_MATERIALS, "Craft: Lush Cave Moss over 2 Slate in a roof shape -> 4. Weathered pitched roof tiles", "BUILDING").place(MarshintineDecor.ROOF_HOST).placeMeta(MarshintineDecor.roofMeta(MarshintineDecor.MAT_MOSSY, 0)));
+        add(item(326, "barley_thatch_roof", "GOLDEN BARLEY THATCH ROOF", Category.BUILDING_MATERIALS, "Craft: 3 Thatch in a roof shape -> 4. Golden pitched roofs for crofts and cottages", "BUILDING").place(MarshintineDecor.ROOF_HOST).placeMeta(MarshintineDecor.roofMeta(MarshintineDecor.MAT_THATCH, 0)));
+        add(item(327, "chiseled_runic_slate", "CHISELED RUNIC SLATE", Category.BUILDING_MATERIALS, "Craft: 4 Smooth Stone -> 4. Dressed slate carved with a glowing rune", "BUILDING").place(MarshintineDecor.STONE_HOST).placeMeta(MarshintineDecor.STONE_RUNIC));
+        add(item(328, "fluted_stone_pillar", "FLUTED STONE PILLAR", Category.BUILDING_MATERIALS, "Craft: 3 Smooth Stone in a column -> 3. Stack them: a base, fluted shaft and capital form by themselves", "BUILDING").place(MarshintineDecor.STONE_HOST).placeMeta(MarshintineDecor.STONE_PILLAR));
+        add(item(329, "stone_battlement", "STONE BATTLEMENT", Category.BUILDING_MATERIALS, "Craft: 5 Slate (a row of 3 under 2 corners) -> 6. Crenellations for castle walls and towers", "BUILDING").place(MarshintineDecor.SHAPE_HOST).placeMeta(MarshintineDecor.SHAPE_BATTLEMENT));
+        add(item(330, "wrought_iron_chandelier", "WROUGHT-IRON CHANDELIER", Category.DECORATION, "Craft: 2 Cobalt Ingots with 2 Torches or 2 Lanterns. Hangs from a ceiling and lights the hall", "DECORATION").place(MarshintineDecor.LAMP_HOST).placeMeta(MarshintineDecor.lampMeta(MarshintineDecor.LAMP_CHANDELIER, 0)));
+        add(item(331, "wall_sconce", "WALL SCONCE", Category.DECORATION, "Craft: a Torch or Lantern over a Cobalt Ingot. A candle bracket for walls", "DECORATION").place(MarshintineDecor.LAMP_HOST).placeMeta(MarshintineDecor.lampMeta(MarshintineDecor.LAMP_SCONCE, 0)));
+        add(item(332, "stained_rose_glass_heather_purple", "HEATHER PURPLE STAINED ROSE GLASS", Category.DECORATION, "Craft: 8 Rose Glass round Heather Dye -> 8. Leaded glass that tints the sunlight falling through it", "DECORATION").place(MarshintineDecor.GLASS_HOST).placeMeta(1));
+        add(item(333, "stained_rose_glass_berry_red", "BERRY RED STAINED ROSE GLASS", Category.DECORATION, "Craft: 8 Rose Glass round Berry Dye -> 8. Leaded glass that tints the sunlight falling through it", "DECORATION").place(MarshintineDecor.GLASS_HOST).placeMeta(2));
+        add(item(334, "stained_rose_glass_sulfur_yellow", "SULFUR YELLOW STAINED ROSE GLASS", Category.DECORATION, "Craft: 8 Rose Glass round Sulfur Dye -> 8. Leaded glass that tints the sunlight falling through it", "DECORATION").place(MarshintineDecor.GLASS_HOST).placeMeta(3));
+        add(item(335, "stained_rose_glass_sea_cyan", "SEA CYAN STAINED ROSE GLASS", Category.DECORATION, "Craft: 8 Rose Glass round Sea Cyan Dye -> 8. Leaded glass that tints the sunlight falling through it", "DECORATION").place(MarshintineDecor.GLASS_HOST).placeMeta(4));
+        add(item(336, "stained_rose_glass_peat_amber", "PEAT AMBER STAINED ROSE GLASS", Category.DECORATION, "Craft: 8 Rose Glass round Peat Amber Dye -> 8. Leaded glass that tints the sunlight falling through it", "DECORATION").place(MarshintineDecor.GLASS_HOST).placeMeta(5));
+        add(item(337, "stained_glass_pane_heather_purple", "HEATHER PURPLE STAINED GLASS PANE", Category.DECORATION, "Craft: 6 Heather Purple Stained Rose Glass -> 16. Panes join each other, walls and blocks", "DECORATION").place(MarshintineDecor.PANE_HOST).placeMeta(1));
+        add(item(338, "stained_glass_pane_berry_red", "BERRY RED STAINED GLASS PANE", Category.DECORATION, "Craft: 6 Berry Red Stained Rose Glass -> 16. Panes join each other, walls and blocks", "DECORATION").place(MarshintineDecor.PANE_HOST).placeMeta(2));
+        add(item(339, "stained_glass_pane_sulfur_yellow", "SULFUR YELLOW STAINED GLASS PANE", Category.DECORATION, "Craft: 6 Sulfur Yellow Stained Rose Glass -> 16. Panes join each other, walls and blocks", "DECORATION").place(MarshintineDecor.PANE_HOST).placeMeta(3));
+        add(item(340, "stained_glass_pane_sea_cyan", "SEA CYAN STAINED GLASS PANE", Category.DECORATION, "Craft: 6 Sea Cyan Stained Rose Glass -> 16. Panes join each other, walls and blocks", "DECORATION").place(MarshintineDecor.PANE_HOST).placeMeta(4));
+        add(item(341, "stained_glass_pane_peat_amber", "PEAT AMBER STAINED GLASS PANE", Category.DECORATION, "Craft: 6 Peat Amber Stained Rose Glass -> 16. Panes join each other, walls and blocks", "DECORATION").place(MarshintineDecor.PANE_HOST).placeMeta(5));
+        add(item(342, "item_frame", "ITEM FRAME", Category.DECORATION, "Craft: 8 Sticks round Coo Leather. Hang on a wall, floor or ceiling; right-click to show an item, again to turn it. Maps side by side form a mural", "DECORATION").place(MarshintineDecor.MOUNT_HOST).placeMeta(MarshintineDecor.mountMeta(MarshintineDecor.MOUNT_FRAME, 0)));
+        add(item(343, "armor_stand", "ARMOR STAND", Category.DECORATION, "Craft: 7 Sticks over a Smooth Stone base. Right-click with armour to dress it, empty-handed to take it back; sneak-right-click to pose", "DECORATION").place(MarshintineDecor.SHAPE_HOST).placeMeta(MarshintineDecor.SHAPE_STAND_FOOT));
+        add(item(344, "weapon_rack", "WEAPON RACK", Category.DECORATION, "Craft: 2 Sticks over 3 Planks. Hangs on a wall and holds 2 Broadswords, Sea Harpoons or Pickaxes", "DECORATION").place(MarshintineDecor.MOUNT_HOST).placeMeta(MarshintineDecor.mountMeta(MarshintineDecor.MOUNT_RACK, 0)));
+        add(item(345, "wooden_barrel", "WOODEN BARREL", Category.DECORATION, "Craft: Planks round with a Timber Slab top and bottom. 27 slots; opens even with a block on top", "DECORATION").place(MarshintineDecor.WOOD_HOST).placeMeta(MarshintineDecor.WOOD_BARREL));
+        add(item(346, "large_crate", "LARGE CRATE", Category.DECORATION, "Craft: 5 Planks and 4 Sticks in a cross. 27 slots of rough-built storage", "DECORATION").place(MarshintineDecor.WOOD_HOST).placeMeta(MarshintineDecor.WOOD_CRATE));
+        add(item(347, "peat_amber_dye", "PEAT AMBER DYE", Category.DECORATION, "Craft: Peat -> 2", "MATERIALS"));
+        // v0.1.14 (append-only): new biomes, Dwarven Cities and crystal geodes (see MarshintineStates114)
+        add(item(349, "basalt", "BASALT", Category.BUILDING_MATERIALS, "Basalt Causeway columns and sea stacks; geode shells", "BUILDING").place(MarshintineStates114.STONE_HOST).placeMeta(MarshintineStates114.S_BASALT));
+        add(item(350, "granite", "GRANITE", Category.BUILDING_MATERIALS, "Granite tors on the Heather and Gorse Moorland", "BUILDING").place(MarshintineStates114.STONE_HOST).placeMeta(MarshintineStates114.S_GRANITE));
+        add(item(351, "calcite", "CALCITE", Category.BUILDING_MATERIALS, "The pale rind inside Crystal and Corundum Geodes", "BUILDING").place(MarshintineStates114.STONE_HOST).placeMeta(MarshintineStates114.S_CALCITE));
+        add(item(352, "dark_slate_bricks", "DARK SLATE BRICKS", Category.BUILDING_MATERIALS, "Craft: 4 Basalt -> 4. The walls of the Abandoned Dwarven Cities", "BUILDING").place(MarshintineStates114.STONE_HOST).placeMeta(MarshintineStates114.S_DARK_BRICKS));
+        add(item(353, "budding_rose_crystal", "BUDDING ROSE CRYSTAL", Category.NATURAL_RESOURCES, "Lines geodes. Grows rose crystal buds on its top and underside; crumbles if mined", "NATURAL").place(MarshintineStates114.STONE_HOST).placeMeta(MarshintineStates114.S_BUDDING_ROSE).noSurvival().source("Geodes only: crumbles when mined, so it can only be placed in Creative"));
+        add(item(354, "budding_corundum", "BUDDING CORUNDUM", Category.NATURAL_RESOURCES, "Lines geodes. Grows corundum buds on its top and underside; crumbles if mined", "NATURAL").place(MarshintineStates114.STONE_HOST).placeMeta(MarshintineStates114.S_BUDDING_CORUNDUM).noSurvival().source("Geodes only: crumbles when mined, so it can only be placed in Creative"));
+        add(item(355, "rose_crystal_cluster", "ROSE CRYSTAL CLUSTER", Category.NATURAL_RESOURCES, "Fully grown on Budding Rose Crystal. Chimes when touched. Craft: -> 3 Rose Crystal Shards", "NATURAL").place(MarshintineStates114.CLUSTER_HOST).placeMeta(MarshintineStates114.clusterMeta(MarshintineStates114.C_ROSE, 0, false)));
+        add(item(356, "marshdust_cluster", "MARSHDUST CLUSTER", Category.NATURAL_RESOURCES, "Grows in geodes. Craft: -> 4 Marshdust", "NATURAL").place(MarshintineStates114.CLUSTER_HOST).placeMeta(MarshintineStates114.clusterMeta(MarshintineStates114.C_MARSHDUST, 0, false)));
+        add(item(357, "gorse", "GORSE", Category.DECORATION, "Golden flowering scrub of the moorland. Craft: -> Sulfur Dye", "DECORATION").place(MarshintineStates114.FLOWER_HOST).placeMeta(MarshintineStates114.F_GORSE));
+        add(item(358, "bluebells", "BLUEBELLS", Category.DECORATION, "Woodland and glade flowers. Craft: -> Sea Cyan Dye", "DECORATION").place(MarshintineStates114.FLOWER_HOST).placeMeta(MarshintineStates114.F_BLUEBELLS));
+        add(item(359, "thistle", "THISTLE", Category.DECORATION, "The prickly purple flower of the Highlands. Craft: -> Heather Dye", "DECORATION").place(MarshintineStates114.FLOWER_HOST).placeMeta(MarshintineStates114.F_THISTLE));
+        add(item(360, "golden_leaf_litter", "GOLDEN LEAF LITTER", Category.DECORATION, "Fallen birch leaves carpeting the Silver Birch Glade", "DECORATION").place(MarshintineStates114.LITTER_HOST).placeMeta(MarshintineStates114.litterMeta()));
+        add(item(361, "silver_birch_log", "SILVER BIRCH LOG", Category.BUILDING_MATERIALS, "Silver Birch Glade trees. Lies along the face you place it on. Craft: -> 4 Timber Planks", "BUILDING").place(MarshintineStates114.LOG_HOST).placeMeta(MarshintineStates114.LOG_BIRCH));
+        add(item(362, "dwarven_mattock", "DWARVEN MATTOCK", Category.TOOLS, "Dwarven City treasure. Craft: Corundum, Cobalt Ingot, Corundum over 2 Sticks. Digs stone like rose crystal, and lasts far longer", "TOOLS").dur(1400).tool("PICKAXE", 4, 8.5f, 5f));
+        add(item(363, "dwarven_war_axe", "DWARVEN WAR AXE", Category.WEAPONS, "Dwarven City treasure. Craft: Corundum and a Cobalt Ingot over Corundum and a Stick, over a Stick", "COMBAT").dur(1300).tool("AXE", 4, 8.0f, 10f));
+        add(item(364, "treasury_key", "TREASURY KEY", Category.TOOLS, "Found in Dwarven Cities. Right-click a heavy slate door to turn its lock", "TOOLS").stack(1));
+        // v0.1.16 (append-only): six piano music discs for the Highland Jukebox (MarshintineSoundtrack.DISCS)
+        add(item(365, "music_disc_dwarven_echoes", "MUSIC DISC: DWARVEN ECHOES", Category.MISCELLANEOUS, "Dwarven City treasuries. Slow piano octaves under the mountain. Right-click a Highland Jukebox", "MISC").stack(1));
+        add(item(366, "music_disc_peat_and_rain", "MUSIC DISC: PEAT & RAIN", Category.MISCELLANEOUS, "Sunken barrels in the kelp forests. A Dorian piano with celesta rain. Right-click a Highland Jukebox", "MISC").stack(1));
+        add(item(367, "music_disc_currach_waltz", "MUSIC DISC: CURRACH WALTZ", Category.MISCELLANEOUS, "Sea temple chests. A lilting Mixolydian waltz for the oars. Right-click a Highland Jukebox", "MISC").stack(1));
+        add(item(368, "music_disc_glassmakers_lullaby", "MUSIC DISC: GLASSMAKER'S LULLABY", Category.MISCELLANEOUS, "Geode chests. A gentle waltz of celesta and felt piano. Right-click a Highland Jukebox", "MISC").stack(1));
+        add(item(369, "music_disc_baa_in_the_heather", "MUSIC DISC: BAA IN THE HEATHER", Category.MISCELLANEOUS, "Abandoned village cellars. A bouncing tune for the herds. Right-click a Highland Jukebox", "MISC").stack(1));
+        add(item(370, "music_disc_northern_lights", "MUSIC DISC: NORTHERN LIGHTS", Category.MISCELLANEOUS, "Sky island chests. A Lydian drift of pad and celesta. Right-click a Highland Jukebox", "MISC").stack(1));
+        // v0.1.18 (append-only): getting up and down the taller world, and the Obsidian Ashlands (MarshintineVerticality)
+        add(item(371, "rope_coil", "ROPE COIL", Category.TOOLS, "Craft: 3 Heather Wool in a column (makes 2). Right-click the side of a ledge to hang 24 blocks of climbable rope; right-click the rope with an empty hand to coil it back", "TOOLS").stack(16));
+        add(item(372, "grappling_hook", "GRAPPLING HOOK", Category.TOOLS, "Craft: Iron Rod over a Cobalt Ingot over a Rope Coil. Right-click to cast up to 32 blocks and be hauled to the rock you hit", "TOOLS").dur(240).stack(1));
+        add(item(373, "waystone_lift", "WAYSTONE LIFT", Category.DECORATION, "Craft: 2 Rose Crystal over 2 Highland Slate (makes 2). Stand on one and right-click it to ride to the next lift stone straight above; sneak to go down", "DECORATION").place(MarshintineStates114.STONE_HOST).placeMeta(MarshintineStates114.S_WAYSTONE_LIFT));
+        add(item(374, "depth_slice_map", "DEPTH-SLICE MAP", Category.TOOLS, "Craft: a Parchment Map beside a Highland Amethyst. Hold it to see the single layer of rock you stand in, 64 blocks across; sneak and scroll to look higher or lower", "TOOLS").stack(1));
+        add(item(375, "obsidian", "OBSIDIAN", Category.BUILDING_MATERIALS, "Obsidian Ashlands and the Ember Abyss: volcanic glass", "BUILDING").place(MarshintineStates114.STONE_HOST).placeMeta(MarshintineStates114.S_OBSIDIAN));
+        add(item(376, "highland_ash", "HIGHLAND ASH", Category.BUILDING_MATERIALS, "The grey ash plains of the Obsidian Ashlands", "BUILDING").place(MarshintineStates114.STONE_HOST).placeMeta(MarshintineStates114.S_ASH));
+        add(item(348, "veil_coffer", "VEIL COFFER", Category.DECORATION, "Craft: 8 Smooth Stone round a Skeer Shard. Every Veil Coffer opens the same store: your own 27 slots, wherever you are", "DECORATION").place(MarshintineDecor.SHAPE_HOST).placeMeta(MarshintineDecor.SHAPE_COFFER));
+
+        if (BY_ID.size() != MAX_ID + Math.max(0, LAST_EXTRA - 255)) throw new IllegalStateException("Registry id coverage mismatch: " + BY_ID.size() + " expected " + MAX_ID);
+    }
+
+    private static void armorSet(int base, String key, String label, int material, float helmet, float chest, float legs, float boots) {
+        String[] names = {"helmet", "chestplate", "leggings", "boots"};
+        String[] display = {"HELMET", "CHESTPLATE", "LEGGINGS", "BOOTS"};
+        float[] prot = {helmet, chest, legs, boots};
+        for (int i = 0; i < 4; i++) {
+            add(item(base + i, key + "_" + names[i], label + " " + display[i], Category.ARMOR,
+                    "Craft: " + label.toLowerCase(Locale.ROOT) + " armor pattern (material id " + material + ")", "COMBAT").armor(prot[i]));
+        }
+    }
+
+    // helper on Builder used above
+    private static final class BuilderMaxStackHook { }
+
+    // ---------------- v0.1.17: dynamic ids (unbounded) ----------------
+
+    /** First dynamic item id: items that mods and data files add by name get ids from here up, with no upper limit. */
+    public static final int DYNAMIC_FIRST = 1024;
+    /** Names given a dynamic id this session (kept across /reload so an id never changes while the game runs). */
+    private static final Map<String, Integer> DYNAMIC_IDS = new LinkedHashMap<>();
+    private static int nextDynamic = DYNAMIC_FIRST;
+
+    public static boolean isDynamic(int id) { return id >= DYNAMIC_FIRST; }
+
+    /** A namespaced name ("modid:thing"); a bare name is in the marshintine namespace. */
+    public static String namespaced(String key) {
+        if (key == null) return "";
+        String k = key.trim().toLowerCase(Locale.ROOT);
+        return k.indexOf(':') >= 0 ? k : "marshintine:" + k;
+    }
+
+    /** The namespaced name of any item id (static ones are marshintine:key), or null. */
+    public static String nameOf(int id) { ItemDef d = BY_ID.get(id); return d == null ? null : namespaced(d.key); }
+
+    /** The id of a namespaced name ("marshintine:highland_bed", "mymod:thing"), or 0. */
+    public static int idOf(String name) {
+        String n = namespaced(name);
+        if (n.startsWith("marshintine:")) { ItemDef d = BY_KEY.get(n.substring(12)); if (d != null) return d.id; }
+        ItemDef d = BY_KEY.get(n);
+        return d == null ? 0 : d.id;
+    }
+
+    /** Keeps an id for a name before anything registers it (a world's palette asks for its old ids first). Returns the id the name will get. */
+    public static synchronized int reserveDynamic(String name, int wanted) {
+        String n = namespaced(name);
+        Integer have = DYNAMIC_IDS.get(n);
+        if (have != null) return have;
+        int id = wanted >= DYNAMIC_FIRST && !DYNAMIC_IDS.containsValue(wanted) && !BY_ID.containsKey(wanted) ? wanted : nextFree();
+        DYNAMIC_IDS.put(n, id);
+        if (id >= nextDynamic) nextDynamic = id + 1;
+        return id;
+    }
+
+    private static int nextFree() { while (DYNAMIC_IDS.containsValue(nextDynamic) || BY_ID.containsKey(nextDynamic)) nextDynamic++; return nextDynamic++; }
+
+    /**
+     * Adds an item by namespaced name (mods and data files) and returns its id: the same name always gets the same id
+     * in a session, and ids never run out. A name that is already a built-in item returns that item's id.
+     */
+    public static synchronized int registerDynamic(String name, String displayName, int maxStack, float food, int fuelTicks, String creative) {
+        String n = namespaced(name);
+        int existing = idOf(n);
+        if (existing > 0 && !isDynamic(existing)) return existing;
+        int id = reserveDynamic(n, -1);
+        ItemDef old = BY_ID.remove(id); if (old != null) BY_KEY.remove(old.key);
+        Builder b = new Builder(id, n, displayName == null || displayName.isBlank() ? n.toUpperCase(Locale.ROOT) : displayName.toUpperCase(Locale.ROOT), Category.MISCELLANEOUS)
+                .source("MOD").creative(creative == null || creative.isBlank() ? "MODS" : creative.toUpperCase(Locale.ROOT));
+        b.maxStack = Math.max(1, Math.min(64, maxStack <= 0 ? 64 : maxStack));
+        if (food > 0) b.food(food);
+        if (fuelTicks > 0) b.fuel(fuelTicks);
+        ItemDef d = new ItemDef(b);
+        BY_ID.put(id, d); BY_KEY.put(n, d);
+        return id;
+    }
+
+    /** Drops every dynamic item definition (before /reload registers them again); their ids stay reserved. */
+    public static synchronized void clearDynamic() {
+        BY_ID.values().removeIf(d -> { if (isDynamic(d.id)) { BY_KEY.remove(d.key); return true; } return false; });
+    }
+
+    /** Dynamic names and ids reserved this session (name -> id). */
+    public static synchronized Map<String, Integer> dynamicIds() { return new LinkedHashMap<>(DYNAMIC_IDS); }
+
+    /** Tests only: forget every dynamic id. */
+    static synchronized void resetDynamicForTests() { clearDynamic(); DYNAMIC_IDS.clear(); nextDynamic = DYNAMIC_FIRST; }
+
+    public static ItemDef get(int id) { return BY_ID.get(id); }
+    public static ItemDef byKey(String key) { return BY_KEY.get(key); }
+    public static boolean exists(int id) { return BY_ID.containsKey(id); }
+    public static Collection<ItemDef> all() { return Collections.unmodifiableCollection(BY_ID.values()); }
+    public static List<ItemDef> creativeItems() { return new ArrayList<>(BY_ID.values()); }
+    public static List<ItemDef> survivalItems() {
+        List<ItemDef> out = new ArrayList<>();
+        for (ItemDef d : BY_ID.values()) if (d.survivalObtainable) out.add(d);
+        return out;
+    }
+    public static int maxStack(int id) { ItemDef d = BY_ID.get(id); return d == null ? 0 : d.maxStack; }
+    public static String displayName(int id) { ItemDef d = BY_ID.get(id); return d == null ? (id == 0 ? "EMPTY" : "UNKNOWN ITEM " + id) : d.displayName; }
+    public static int fuelTicks(int id) { ItemDef d = BY_ID.get(id); return d == null ? 0 : d.fuelTicks; }
+    public static boolean isPlaceable(int id) { ItemDef d = BY_ID.get(id); return d != null && d.placeableBlockId > 0 && d.placeableBlockId <= 127; }
+    public static int placeableBlockId(int id) { ItemDef d = BY_ID.get(id); return d == null ? 0 : d.placeableBlockId; }
+    public static boolean isTool(int id) { ItemDef d = BY_ID.get(id); return d != null && d.isTool(); }
+    public static int durability(int id) { ItemDef d = BY_ID.get(id); return d == null ? 0 : d.durability; }
+    public static int toolTier(int id) { ItemDef d = BY_ID.get(id); return d == null ? 0 : d.toolTier; }
+    public static String toolClass(int id) { ItemDef d = BY_ID.get(id); return d == null ? "" : d.toolClass; }
+    public static float foodRestore(int id) { ItemDef d = BY_ID.get(id); return d == null ? 0f : d.foodRestore; }
+    public static float armorProtection(int id) { ItemDef d = BY_ID.get(id); return d == null ? 0f : d.armorProtection; }
+    public static int containerRemainder(int id) { return id == 153 ? 76 : 0; } // milk bucket -> empty bucket
+
+    /** Block drop descriptor for the block id (special forms map to their base item). */
+    public static final class Drop { public final int id, min, max; public Drop(int id, int min, int max) { this.id = id; this.min = min; this.max = max; } }
+    public static Drop blockDrop(int blockId) {
+        ItemDef d = BY_ID.get(blockId);
+        if (d == null || !d.block || d.blockDropId == 0) return null;
+        return new Drop(d.blockDropId, d.blockDropMin, d.blockDropMax);
+    }
+
+    /** Mining speed multiplier matching the original hand-tuned Marshintine feel, extended to new tiers. */
+    public static float miningMultiplier(int toolId, int blockId) {
+        ItemDef t = BY_ID.get(toolId);
+        if (t == null || !t.isTool() || "BOW".equals(t.toolClass) || "ROD".equals(t.toolClass)) return 1f;
+        String cls = t.toolClass;
+        boolean pickTarget = blockId == 3 || blockId == 7 || blockId == 8 || blockId == 25 || blockId == 58 || blockId == 83 || blockId == 84 || blockId == 66 || blockId == 39;
+        boolean axeTarget = blockId == 4 || blockId == 10 || blockId == 11 || blockId == 14 || blockId == 59 || blockId == 22 || blockId == 40 || blockId == 45 || blockId == 60 || blockId == 61 || blockId == 64 || blockId == 65 || blockId == 67 || blockId == 68 || blockId == 70 || blockId == 72 || blockId == 73;
+        boolean shovelTarget = blockId == 1 || blockId == 2 || blockId == 42 || blockId == 57 || blockId == 98 || blockId == 32;
+        if ("PICKAXE".equals(cls) && pickTarget) return 1.2f + t.miningEfficiency * 0.42f;
+        if ("AXE".equals(cls) && axeTarget) return 1.1f + t.miningEfficiency * 0.55f;
+        if ("SHOVEL".equals(cls) && shovelTarget) return 1.2f + t.miningEfficiency * 0.65f;
+        if ("HOE".equals(cls) && (blockId == 5 || blockId == 97 || blockId == 94 || blockId == 30)) return 1.2f + t.miningEfficiency * 0.5f;
+        if ("SWORD".equals(cls) && (blockId == 5 || blockId == 97 || blockId == 94 || blockId == 30)) return 1.5f;
+        return 1f;
+    }
+
+    /** Meets the block's declared harvest requirement (used by drop/tests; hand-breaking remains possible but slow). */
+    public static boolean canHarvest(int toolId, int blockId) {
+        ItemDef b = BY_ID.get(blockId);
+        if (b == null || b.miningRequirement == null || "NONE".equals(b.miningRequirement)) return true;
+        ItemDef t = BY_ID.get(toolId);
+        if (t == null || !t.isTool()) return false;
+        if (b.miningRequirement.startsWith("PICKAXE")) {
+            if (!"PICKAXE".equals(t.toolClass)) return false;
+            if (b.miningRequirement.endsWith("T2")) return t.toolTier >= 2;
+            if (b.miningRequirement.endsWith("T3")) return t.toolTier >= 3;
+            return t.toolTier >= 1;
+        }
+        if ("AXE".equals(b.miningRequirement)) return "AXE".equals(t.toolClass);
+        return true;
+    }
+
+    /** Sanitises a stack slot: validates id and clamps count to the registry max stack. Returns true if changed. */
+    public static boolean sanitizeSlot(int[] ids, int[] counts, int slot) {
+        int id = ids[slot], c = counts[slot];
+        int max = maxStack(id);
+        if (id == 0 || max <= 0 || c <= 0) {
+            boolean changed = id != 0 || c != 0;
+            ids[slot] = 0; counts[slot] = 0; return changed;
+        }
+        if (c > max) { counts[slot] = max; return true; }
+        return false;
+    }
+}

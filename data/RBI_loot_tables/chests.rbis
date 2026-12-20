@@ -1,0 +1,341 @@
+// data/RBI_loot_tables/chests.rbis - chest loot (Alpha v0.1.5)
+//
+// game.loot_table(id, rolls: [min, max], entries: [...]) - every roll picks one weighted entry; an entry with
+// `chance` (0..1) is rolled once on its own instead. Items are registry keys; count is [min, max].
+// A signed_journal in a chest becomes one of the pre-written explorer journals (MarshintineBooks), one per slot.
+// Structures name their table in data/marshintine_structures.rbis. /reload applies to chests not opened yet.
+
+game.loot_table("marshintine:ruined_shrine_chest", rolls: [4, 7], entries: [
+    { item: "marshintine:bone",           chance: 0.40, count: [1, 3] },   // v0.1.5
+    { item: "marshintine:rose_gold_ingot",   weight: 24, count: [1, 4] },
+    { item: "marshintine:highland_amethyst", weight: 28, count: [2, 6] },
+    { item: "marshintine:cobalt_ingot",      weight: 20, count: [1, 3] },
+    { item: "marshintine:rose_gold_charm",   weight: 8,  count: [1, 1] },
+    { item: "marshintine:infernal_loot_bag", weight: 6,  count: [1, 1] },
+    { item: "marshintine:highland_roast",    weight: 22, count: [1, 3] },
+    { item: "marshintine:highland_lantern",  weight: 18, count: [1, 2] },
+    { item: "marshintine:sweet_roseberries", weight: 25, count: [3, 8] },
+    { item: "marshintine:rose_torch",        weight: 30, count: [4, 12] },
+    { item: "marshintine:chiseled_runic_slate", weight: 10, count: [2, 6] },   // v0.1.13
+    { item: "marshintine:wall_sconce",       weight: 6,  count: [1, 2] },     // v0.1.13
+])
+
+game.loot_table("marshintine:sea_temple_chest", rolls: [4, 7], entries: [
+    { item: "marshintine:music_disc_currach_waltz", weight: 4, count: [1, 1] },   // v0.1.16
+    { item: "marshintine:stained_rose_glass_sea_cyan", weight: 8, count: [2, 6] },   // v0.1.13
+    { item: "marshintine:signed_journal", chance: 0.15, count: [1, 1] },   // explorer journal (v0.1.5), some with treasure maps
+    { item: "marshintine:loch_trout",        weight: 30, count: [2, 5] },
+    { item: "marshintine:fishing_rod",       weight: 10, count: [1, 1] },
+    { item: "marshintine:paper",             weight: 22, count: [2, 6] },
+    { item: "marshintine:highland_amethyst", weight: 18, count: [1, 4] },
+    { item: "marshintine:rose_gold_ingot",   weight: 14, count: [1, 3] },
+    { item: "marshintine:coral_fan",         weight: 20, count: [1, 3] },
+    { item: "marshintine:kelp",              weight: 24, count: [3, 9] },
+    { item: "marshintine:wayfinder_compass", weight: 6,  count: [1, 1] },
+    { item: "marshintine:rose_gold_charm",   weight: 4,  count: [1, 1] },
+])
+
+game.loot_table("marshintine:geode_chamber_chest", rolls: [4, 7], entries: [
+    { item: "marshintine:music_disc_glassmakers_lullaby", weight: 5, count: [1, 1] },   // v0.1.16
+    { item: "marshintine:rose_crystal",       weight: 30, count: [2, 5] },
+    { item: "marshintine:highland_amethyst",  weight: 30, count: [3, 8] },
+    { item: "marshintine:rose_gold_ingot",    weight: 18, count: [1, 3] },
+    { item: "marshintine:crystal_lamp",       weight: 15, count: [1, 2] },
+    { item: "marshintine:amethyst_excavator", weight: 6,  count: [1, 1] },
+    { item: "marshintine:rose_crystal_cluster", weight: 10, count: [1, 3] },   // v0.1.14
+    { item: "marshintine:marshdust_cluster",    weight: 8,  count: [1, 2] },   // v0.1.14
+])
+
+game.loot_table("marshintine:dungeon_chest", rolls: [3, 6], entries: [
+    { item: "marshintine:string",            weight: 26, count: [1, 4] },
+    { item: "marshintine:bread",             weight: 22, count: [1, 3] },
+    { item: "marshintine:cobalt_ingot",      weight: 20, count: [1, 4] },
+    { item: "marshintine:rose_gold_ingot",   weight: 12, count: [1, 3] },
+    { item: "marshintine:highland_bucket",   weight: 10, count: [1, 1] },
+    { item: "marshintine:charcoal",          weight: 24, count: [2, 6] },
+    { item: "marshintine:book",              weight: 8,  count: [1, 2] },
+    { item: "marshintine:rose_gold_charm",   weight: 3,  count: [1, 1] },
+    { item: "marshintine:glow_dust",         chance: 0.35, count: [1, 3] },
+])
+
+game.loot_table("marshintine:mineshaft_chest", rolls: [3, 6], entries: [
+    { item: "marshintine:signed_journal", chance: 0.12, count: [1, 1] },   // explorer journal (v0.1.5), some with treasure maps
+    { item: "marshintine:charcoal",          weight: 28, count: [3, 8] },
+    { item: "marshintine:cobalt_ingot",      weight: 22, count: [1, 5] },
+    { item: "marshintine:rose_torch",        weight: 24, count: [4, 16] },
+    { item: "marshintine:bread",             weight: 16, count: [1, 3] },
+    { item: "marshintine:iron_pickaxe",      weight: 4,  count: [1, 1] },
+    { item: "marshintine:highland_amethyst", weight: 10, count: [1, 3] },
+])
+
+game.loot_table("marshintine:village_hut_chest", rolls: [3, 5], entries: [
+    { item: "marshintine:signed_journal", chance: 0.25, count: [1, 1] },   // explorer journal (v0.1.5), some with treasure maps
+    { item: "marshintine:bread",             weight: 26, count: [1, 4] },
+    { item: "marshintine:highland_apple",    weight: 22, count: [1, 4] },
+    { item: "marshintine:wheat",             weight: 22, count: [2, 6] },
+    { item: "marshintine:heather_wool",      weight: 16, count: [1, 3] },
+    { item: "marshintine:clear_glass",       weight: 14, count: [2, 6] },
+    { item: "marshintine:paper",             weight: 10, count: [1, 4] },
+    { item: "marshintine:heather_fern",      weight: 12, count: [2, 5] },
+])
+
+game.loot_table("marshintine:sunken_loch_chest", rolls: [3, 6], entries: [
+    { item: "marshintine:signed_journal", chance: 0.25, count: [1, 1] },   // explorer journal (v0.1.5), some with treasure maps
+    { item: "marshintine:loch_trout",        weight: 28, count: [1, 4] },
+    { item: "marshintine:kelp",              weight: 24, count: [3, 8] },
+    { item: "marshintine:paper",             weight: 18, count: [1, 4] },
+    { item: "marshintine:highland_amethyst", weight: 14, count: [1, 3] },
+    { item: "marshintine:wayfinder_compass", weight: 5,  count: [1, 1] },
+    { item: "marshintine:rose_crystal",      weight: 10, count: [1, 2] },
+])
+
+game.loot_table("marshintine:forgotten_grave_chest", rolls: [2, 4], entries: [
+    { item: "marshintine:bone",           chance: 0.60, count: [1, 4] },   // v0.1.5
+    { item: "marshintine:signed_journal", chance: 0.20, count: [1, 1] },   // explorer journal (v0.1.5), some with treasure maps
+    { item: "marshintine:book",              weight: 20, count: [1, 1] },
+    { item: "marshintine:rose_gold_charm",   weight: 6,  count: [1, 1] },
+    { item: "marshintine:wild_rose",         weight: 24, count: [1, 3] },
+    { item: "marshintine:rose_dust",         weight: 20, count: [2, 6] },
+    { item: "marshintine:rose_gold_ingot",   weight: 12, count: [1, 2] },
+])
+
+game.loot_table("marshintine:monolith_cache", rolls: [2, 3], entries: [
+    { item: "marshintine:rose_crystal",       weight: 30, count: [1, 3] },
+    { item: "marshintine:rose_crystal_shard", weight: 30, count: [2, 5] },
+    { item: "marshintine:highland_amethyst",  weight: 20, count: [1, 2] },
+    { item: "marshintine:wayfinder_compass",  weight: 6,  count: [1, 1] },
+])
+
+game.loot_table("marshintine:watchtower_chest", rolls: [3, 5], entries: [
+    { item: "marshintine:signed_journal", chance: 0.30, count: [1, 1] },   // explorer journal (v0.1.5), some with treasure maps
+    { item: "marshintine:rose_arrows",       weight: 28, count: [4, 12] },
+    { item: "marshintine:highland_longbow",  weight: 6,  count: [1, 1] },
+    { item: "marshintine:rose_spyglass",     weight: 6,  count: [1, 1] },
+    { item: "marshintine:bread",             weight: 20, count: [1, 3] },
+    { item: "marshintine:cobalt_ingot",      weight: 16, count: [1, 3] },
+    { item: "marshintine:rose_torch",        weight: 20, count: [4, 10] },
+])
+
+game.loot_table("marshintine:sky_island_chest", rolls: [4, 6], entries: [
+    { item: "marshintine:music_disc_northern_lights", weight: 4, count: [1, 1] },   // v0.1.16
+    { item: "marshintine:signed_journal", chance: 0.20, count: [1, 1] },   // explorer journal (v0.1.5), some with treasure maps
+    { item: "marshintine:bottled_cloud",      weight: 20, count: [1, 2] },
+    { item: "marshintine:rose_crystal_shard", weight: 28, count: [2, 6] },
+    { item: "marshintine:corundum_cluster",   weight: 18, count: [1, 3] },
+    { item: "marshintine:rose_gold_ingot",    weight: 14, count: [1, 3] },
+    { item: "marshintine:feather",            weight: 18, count: [2, 6] },
+    { item: "marshintine:rose_gold_charm",    weight: 5,  count: [1, 1] },
+    { item: "marshintine:glow_dust",          chance: 0.5, count: [1, 4] },
+])
+
+// Golden Dunes buried ruins (v0.1.6)
+game.loot_table("marshintine:desert_ruin_chest", rolls: [3, 6], entries: [
+    { item: "marshintine:bone",             weight: 20, count: [1, 4] },
+    { item: "marshintine:sulfur_crystal",   weight: 16, count: [1, 3] },
+    { item: "marshintine:rose_gold_ingot",  weight: 12, count: [1, 3] },
+    { item: "marshintine:sandstone",        weight: 14, count: [2, 6] },
+    { item: "marshintine:paper",            weight: 10, count: [1, 3] },
+    { item: "marshintine:blank_runestone",  weight: 4,  count: [1, 1] },
+    { item: "marshintine:signed_journal",   chance: 0.15, count: [1, 1] },
+])
+
+// ---- v0.1.7: dungeons, complexes and mineshafts ----
+
+game.loot_table("marshintine:slate_dungeon_chest", rolls: [3, 7], entries: [
+    { item: "marshintine:bone",             weight: 22, count: [1, 5] },
+    { item: "marshintine:marshdust",        weight: 18, count: [2, 8] },
+    { item: "marshintine:cobalt_ingot",     weight: 10, count: [1, 3] },
+    { item: "marshintine:blank_runestone",  weight: 8,  count: [1, 2] },
+    { item: "marshintine:name_tag",         weight: 6,  count: [1, 1] },
+    { item: "marshintine:sulfur_crystal",   weight: 8,  count: [1, 4] },
+    { item: "marshintine:bread",            weight: 8,  count: [1, 2] },
+    { item: "marshintine:signed_journal",   chance: 0.25, count: [1, 1] },
+    { item: "marshintine:music_disc_heather_brae", chance: 0.12, count: [1, 1] },   // v0.1.12
+    { item: "marshintine:music_disc_standing_stones", chance: 0.08, count: [1, 1] },   // v0.1.12
+])
+
+game.loot_table("marshintine:complex_floor_1", rolls: [3, 6], entries: [
+    { item: "marshintine:bread",            weight: 18, count: [1, 3] },
+    { item: "marshintine:bone",             weight: 16, count: [1, 4] },
+    { item: "marshintine:marshdust",        weight: 14, count: [2, 6] },
+    { item: "marshintine:rose_torch",       weight: 12, count: [2, 6] },
+    { item: "marshintine:cobalt_ingot",     weight: 8,  count: [1, 3] },
+    { item: "marshintine:name_tag",         weight: 4,  count: [1, 1] },
+    { item: "marshintine:signed_journal",   chance: 0.2, count: [1, 1] },
+    { item: "marshintine:music_disc_heather_brae", chance: 0.15, count: [1, 1] },   // v0.1.12
+])
+
+game.loot_table("marshintine:complex_floor_2", rolls: [3, 6], entries: [
+    { item: "marshintine:bone",             weight: 20, count: [2, 6] },
+    { item: "marshintine:iron_scraps",      weight: 14, count: [2, 6] },
+    { item: "marshintine:blank_runestone",  weight: 10, count: [1, 2] },
+    { item: "marshintine:marshdust",        weight: 12, count: [3, 8] },
+    { item: "marshintine:slate_broadsword", weight: 3,  count: [1, 1] },
+    { item: "marshintine:name_tag",         weight: 4,  count: [1, 1] },
+    { item: "marshintine:signed_journal",   chance: 0.25, count: [1, 1] },
+    { item: "marshintine:music_disc_haar_loch", chance: 0.15, count: [1, 1] },   // v0.1.12
+])
+
+game.loot_table("marshintine:complex_floor_3", rolls: [3, 7], entries: [
+    { item: "marshintine:slime_globule",    weight: 16, count: [1, 4] },
+    { item: "marshintine:sea_shard",        weight: 12, count: [1, 3] },
+    { item: "marshintine:cobalt_ingot",     weight: 12, count: [2, 5] },
+    { item: "marshintine:rail",             weight: 10, count: [4, 12] },
+    { item: "marshintine:rose_gold_ingot",  weight: 8,  count: [1, 3] },
+    { item: "marshintine:blank_runestone",  weight: 6,  count: [1, 2] },
+    { item: "marshintine:music_disc_clachan_reel", chance: 0.15, count: [1, 1] },   // v0.1.12
+])
+
+game.loot_table("marshintine:complex_floor_4", rolls: [4, 7], entries: [
+    { item: "marshintine:spider_silk",      weight: 18, count: [2, 6] },
+    { item: "marshintine:string",           weight: 14, count: [2, 6] },
+    { item: "marshintine:venom_arrow",      weight: 10, count: [4, 10] },
+    { item: "marshintine:corundum_cluster", weight: 8,  count: [1, 2] },
+    { item: "marshintine:rose_gold_ingot",  weight: 10, count: [2, 4] },
+    { item: "marshintine:sulfur_blasting_charge", weight: 6, count: [1, 3] },
+    { item: "marshintine:signed_journal",   chance: 0.3, count: [1, 1] },
+    { item: "marshintine:music_disc_standing_stones", chance: 0.15, count: [1, 1] },   // v0.1.12
+])
+
+game.loot_table("marshintine:complex_floor_5", rolls: [4, 8], entries: [
+    { item: "marshintine:corundum_cluster", weight: 14, count: [1, 3] },
+    { item: "marshintine:skeer_shard",      weight: 12, count: [1, 3] },
+    { item: "marshintine:rose_crystal",     weight: 10, count: [1, 3] },
+    { item: "marshintine:blank_runestone",  weight: 10, count: [1, 3] },
+    { item: "marshintine:corundum_broadsword", weight: 2, count: [1, 1] },
+    { item: "marshintine:miners_lantern_helm", weight: 3, count: [1, 1] },
+    { item: "marshintine:firework_rocket",  weight: 6,  count: [2, 6] },
+    { item: "marshintine:signed_journal",   chance: 0.4, count: [1, 1] },
+    { item: "marshintine:music_disc_clachan_reel", chance: 0.12, count: [1, 1] },   // v0.1.12
+    { item: "marshintine:music_disc_haar_loch", chance: 0.12, count: [1, 1] },   // v0.1.12
+])
+
+game.loot_table("marshintine:spider_gallery_chest", rolls: [3, 6], entries: [
+    { item: "marshintine:spider_silk",      weight: 22, count: [2, 6] },
+    { item: "marshintine:string",           weight: 18, count: [2, 6] },
+    { item: "marshintine:bone",             weight: 12, count: [1, 4] },
+    { item: "marshintine:venom_arrow",      weight: 8,  count: [2, 6] },
+    { item: "marshintine:name_tag",         weight: 4,  count: [1, 1] },
+    { item: "marshintine:music_disc_haar_loch", chance: 0.12, count: [1, 1] },   // v0.1.12
+])
+
+game.loot_table("marshintine:ore_heading_chest", rolls: [3, 6], entries: [
+    { item: "marshintine:cobalt_ingot",     weight: 18, count: [2, 5] },
+    { item: "marshintine:marshdust",        weight: 16, count: [3, 9] },
+    { item: "marshintine:iron_scraps",      weight: 14, count: [2, 6] },
+    { item: "marshintine:rail",             weight: 12, count: [4, 10] },
+    { item: "marshintine:sulfur_blasting_charge", weight: 8, count: [1, 3] },
+    { item: "marshintine:iron_pickaxe",     weight: 3,  count: [1, 1] },
+])
+
+game.loot_table("marshintine:mineshaft_cart_chest", rolls: [3, 6], entries: [
+    { item: "marshintine:rail",             weight: 18, count: [4, 10] },
+    { item: "marshintine:cobalt_ingot",     weight: 14, count: [1, 4] },
+    { item: "marshintine:marshdust",        weight: 12, count: [2, 6] },
+    { item: "marshintine:bread",            weight: 12, count: [1, 3] },
+    { item: "marshintine:rose_torch",       weight: 10, count: [2, 8] },
+    { item: "marshintine:powered_rail",     weight: 6,  count: [1, 4] },
+    { item: "marshintine:name_tag",         weight: 2,  count: [1, 1] },
+    { item: "marshintine:music_disc_clachan_reel", chance: 0.1, count: [1, 1] },   // v0.1.12
+])
+
+// ---- v0.1.14: Abandoned Dwarven Cities, Crystal Geodes and the Deep Kelp Forests ----
+// Dwarven City chests: any signed_journal they hold is one of the Dwarven journals, with a map to the city's treasury.
+
+game.loot_table("marshintine:dwarven_forge_chest", rolls: [4, 7], entries: [
+    { item: "marshintine:signed_journal",       chance: 0.30, count: [1, 1] },
+    { item: "marshintine:corundum_cluster",     weight: 22, count: [1, 4] },
+    { item: "marshintine:cobalt_ingot",         weight: 26, count: [2, 6] },
+    { item: "marshintine:rose_gold_ingot",      weight: 16, count: [1, 4] },
+    { item: "marshintine:blank_runestone",      weight: 14, count: [1, 3] },
+    { item: "marshintine:coal_ore",             weight: 18, count: [3, 9] },
+    { item: "marshintine:marshdust",            weight: 18, count: [4, 12] },
+    { item: "marshintine:dark_slate_bricks",    weight: 12, count: [4, 12] },
+    { item: "marshintine:dwarven_mattock",      weight: 3,  count: [1, 1] },
+])
+
+game.loot_table("marshintine:dwarven_gallery_chest", rolls: [3, 6], entries: [
+    { item: "marshintine:signed_journal",       chance: 0.35, count: [1, 1] },
+    { item: "marshintine:treasury_key",         chance: 0.20, count: [1, 1] },
+    { item: "marshintine:bread",                weight: 20, count: [1, 3] },
+    { item: "marshintine:highland_lantern",     weight: 14, count: [1, 2] },
+    { item: "marshintine:string",               weight: 16, count: [1, 4] },
+    { item: "marshintine:cobalt_ingot",         weight: 16, count: [1, 3] },
+    { item: "marshintine:rose_crystal_shard",   weight: 14, count: [1, 4] },
+    { item: "marshintine:chiseled_runic_slate", weight: 10, count: [2, 6] },
+    { item: "marshintine:wall_sconce",          weight: 6,  count: [1, 2] },
+])
+
+// The keeper's chest always holds the key to the vault.
+game.loot_table("marshintine:dwarven_keeper_chest", rolls: [2, 4], entries: [
+    { item: "marshintine:treasury_key",         chance: 1.0,  count: [1, 1] },
+    { item: "marshintine:signed_journal",       chance: 0.60, count: [1, 1] },
+    { item: "marshintine:cobalt_ingot",         weight: 20, count: [1, 3] },
+    { item: "marshintine:rose_gold_ingot",      weight: 14, count: [1, 2] },
+    { item: "marshintine:highland_lantern",     weight: 10, count: [1, 1] },
+])
+
+game.loot_table("marshintine:dwarven_treasury_chest", rolls: [5, 8], entries: [
+    { item: "marshintine:music_disc_dwarven_echoes", weight: 5, count: [1, 1] },   // v0.1.16
+    { item: "marshintine:signed_journal",          chance: 0.40, count: [1, 1] },
+    { item: "marshintine:master_runestone_cairn",  weight: 8,  count: [1, 1] },
+    { item: "marshintine:master_runestone_loch",   weight: 8,  count: [1, 1] },
+    { item: "marshintine:corundum_cluster",        weight: 24, count: [2, 6] },
+    { item: "marshintine:music_disc_heather_brae", weight: 4,  count: [1, 1] },
+    { item: "marshintine:music_disc_haar_loch",    weight: 4,  count: [1, 1] },
+    { item: "marshintine:music_disc_clachan_reel", weight: 4,  count: [1, 1] },
+    { item: "marshintine:music_disc_standing_stones", weight: 4, count: [1, 1] },
+    { item: "marshintine:dwarven_mattock",         weight: 6,  count: [1, 1] },
+    { item: "marshintine:dwarven_war_axe",         weight: 6,  count: [1, 1] },
+    { item: "marshintine:corundum_broadsword",     weight: 5,  count: [1, 1] },
+    { item: "marshintine:corundum_trimmed_helmet", weight: 4,  count: [1, 1] },
+    { item: "marshintine:corundum_trimmed_chestplate", weight: 3, count: [1, 1] },
+    { item: "marshintine:corundum_trimmed_leggings", weight: 3, count: [1, 1] },
+    { item: "marshintine:corundum_trimmed_boots",  weight: 4,  count: [1, 1] },
+    { item: "marshintine:rose_gold_ingot",         weight: 20, count: [3, 8] },
+])
+
+game.loot_table("marshintine:sunken_barrel", rolls: [3, 5], entries: [
+    { item: "marshintine:music_disc_peat_and_rain", weight: 4, count: [1, 1] },   // v0.1.16
+    { item: "marshintine:loch_trout",        weight: 24, count: [2, 5] },
+    { item: "marshintine:kelp",              weight: 20, count: [2, 8] },
+    { item: "marshintine:paper",             weight: 14, count: [1, 4] },
+    { item: "marshintine:rose_gold_ingot",   weight: 10, count: [1, 3] },
+    { item: "marshintine:sea_shard",         weight: 12, count: [1, 3] },
+    { item: "marshintine:fishing_rod",       weight: 6,  count: [1, 1] },
+    { item: "marshintine:reed_snorkel",      weight: 4,  count: [1, 1] },
+    { item: "marshintine:signed_journal",    chance: 0.10, count: [1, 1] },
+])
+
+// ---- v0.1.15: abandoned Highland villages (nobody lives in them) ----
+
+game.loot_table("marshintine:abandoned_village_chest", rolls: [2, 5], entries: [
+    { item: "marshintine:signed_journal",    chance: 0.20, count: [1, 1] },   // explorer journal, some with treasure maps
+    { item: "marshintine:bread",             weight: 18, count: [1, 3] },
+    { item: "marshintine:wheat",             weight: 22, count: [2, 6] },
+    { item: "marshintine:barley_sprout",     weight: 14, count: [2, 6] },
+    { item: "marshintine:heather_wool",      weight: 16, count: [1, 4] },
+    { item: "marshintine:string",            weight: 14, count: [1, 4] },
+    { item: "marshintine:highland_lantern",  weight: 10, count: [1, 1] },
+    { item: "marshintine:stone_hoe",         weight: 8,  count: [1, 1] },
+    { item: "marshintine:highland_shears",   weight: 6,  count: [1, 1] },
+    { item: "marshintine:bowl",              weight: 12, count: [1, 3] },
+    { item: "marshintine:paper",             weight: 10, count: [1, 4] },
+    { item: "marshintine:bone",              weight: 10, count: [1, 3] },
+    { item: "marshintine:parchment_map",     weight: 3,  count: [1, 1] },
+])
+
+// The cellar under one cottage in each village: something moved in beside it.
+game.loot_table("marshintine:village_cellar_chest", rolls: [4, 7], entries: [
+    { item: "marshintine:music_disc_baa_in_the_heather", weight: 4, count: [1, 1] },   // v0.1.16
+    { item: "marshintine:signed_journal",    chance: 0.40, count: [1, 1] },
+    { item: "marshintine:rose_gold_ingot",   weight: 16, count: [1, 4] },
+    { item: "marshintine:cobalt_ingot",      weight: 18, count: [1, 4] },
+    { item: "marshintine:highland_amethyst", weight: 14, count: [1, 4] },
+    { item: "marshintine:rose_gold_charm",   weight: 6,  count: [1, 1] },
+    { item: "marshintine:iron_broadsword",   weight: 5,  count: [1, 1] },
+    { item: "marshintine:name_tag",          weight: 6,  count: [1, 1] },
+    { item: "marshintine:blank_runestone",   weight: 8,  count: [1, 2] },
+    { item: "marshintine:music_disc_clachan_reel", weight: 3, count: [1, 1] },
+    { item: "marshintine:highland_roast",    weight: 16, count: [1, 3] },
+])

@@ -1,0 +1,20 @@
+rbinbt "marshintine:crumbling_watchtower_base" {
+  "DataVersion": int = 3954;
+  "seed": long = 3391847L;
+  "size": int_array = I;[5, 8, 5];
+  "ignore_air": byte = 0b;
+  "placement_zone": string = "surface_ridge";
+  "biomes": list = ["marshintine:windswept_crags", "marshintine:snowy_crags", "marshintine:highland_meadows"];
+  "loot_table": string = "marshintine:watchtower_chest";
+  "rarity": int = 13;
+  "palette": list = [
+    { "Name": string = "marshintine:cobblestone"; },
+    { "Name": string = "marshintine:mossy_cobblestone"; },
+    { "Name": string = "marshintine:wooden_ladder"; },
+    { "Name": string = "marshintine:timber_planks"; },
+    { "Name": string = "marshintine:storage_chest"; },
+    { "Name": string = "marshintine:highland_lantern"; }
+  ];
+  "voxel_count": int = 200;
+  "blocks_rle": int_array = I;[27, 1, 1, 0, 1, 2, 1, 1, 1, 2, 3, 0, 1, 2, 1, 1, 3, 0, 2, 1, 1, 0, 1, 3, 1, 0, 4, 1, 1, 2, 3, 1, 1, 0, 3, 1, 3, 0, 1, 1, 1, 2, 3, 0, 1, 2, 1, 1, 1, 0, 1, 3, 1, 0, 3, 1, 1, 2, 3, 1, 1, 2, 4, 1, 3, 0, 2, 1, 3, 0, 1, 1, 1, 2, 1, 0, 1, 3, 1, 0, 1, 2, 1, 1, 1, 2, 3, 1, 1, 2, 3, 1, 1, 2, 1, 1, 3, 0, 2, 1, 3, 0, 2, 1, 1, 0, 1, 3, 1, 0, 1, 1, 1, 2, 3, 1, 1, 2, 1, 1, 1, 0, 1, 1, 1, 2, 2, 0, 3, 4, 1, 2, 1, 1, 3, 4, 2, 1, 1, 4, 1, 3, 1, 4, 2, 0, 2, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 2, 1, 0, 2, 1, 1, 5, 1, 0, 1, 6, 1, 1, 1, 2, 8, 0, 3, 1, 1, 0, 3, 1, 1, 2, 3, 0, 1, 1, 19, 0];
+}

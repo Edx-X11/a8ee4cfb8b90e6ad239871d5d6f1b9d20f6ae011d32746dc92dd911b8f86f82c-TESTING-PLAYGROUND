@@ -1,0 +1,709 @@
+# Marshintine id table (canonical)
+
+This is the id table the game and saved worlds use. It is generated from `MarshintineItemRegistry`.
+Ids are append-only: never renumber or reuse one. Every block id (0..255) is now taken; new blocks use states of existing ids. Items continue at 324 (ids 324..328 use the last spare icon cells; 329..584 the in-memory extension rows, v0.1.13), so the last usable item id is now 584.
+RBIScript files refer to these entries by key (`marshintine:<key>`).
+
+Since Alpha v0.1.2 every inventory, chest, crafting grid and loot table stores ids as `int`, so any id works in
+an inventory. Blocks in the world are stored one byte per block, read as unsigned, so block ids go up to 255.
+
+## Added in Alpha v0.1.18: the deep, and getting up and down
+
+| Id | Key | Name | Notes |
+|---|---|---|---|
+| 371 | rope_coil | Rope Coil | hangs up to 24 rope cells: Timber Ladder (70) with state 8; coil back with an empty hand |
+| 372 | grappling_hook | Grappling Hook | casts up to 32 blocks and hauls the player to the hit |
+| 373 | waystone_lift | Waystone Lift | places Smooth Stone (25) state 11; rides to the next lift stone up (sneak: down) |
+| 374 | depth_slice_map | Depth-Slice Map | shows the single layer at the player's Y, 64 blocks across |
+| 375 | obsidian | Obsidian | places Smooth Stone (25) state 9 |
+| 376 | highland_ash | Highland Ash | places Smooth Stone (25) state 10 |
+
+- Smooth Stone (25) gains states 9 obsidian, 10 ash and 11 waystone lift (extension tiles 55..58).
+- Highland Magma (39) now gives light level 10, in the new magma colour of the RGB block light.
+- Biome ordinals 34..39 are new (Alpine Cloud-Peaks, Crimson & Gold Autumn Highlands, Petrified Sea-Arch Coast,
+  Luminous Moss Grotto, Obsidian Ashlands, Skyward Archipelago); they appear only in realms of generator version 118.
+- Regions are saved as `.rbiregionxlav` with a block palette per section whose entries are ints, ready for dynamic
+  block ids; blocks in the world are still one byte each in this version.
+
+## Alpha v0.1.17: dynamic ids (no new built-in ids)
+
+- Every item has a namespaced name: built-in items are `marshintine:<key>` (`marshintine:highland_bed` is 29).
+- **Dynamic ids**: items a mod or data file adds by name (`game.item({ key: "mymod:thing", name: "Thing", max_stack: 16,
+  food: 3, fuel: 200, color: 0x8E5C8A })`, no `id`) get ids from **1024** up, with no upper limit (ids are plain ints).
+  The same name keeps its id for the whole session, /reload included. Ids 377..1023 stay free for new built-in items (371..376 were taken by v0.1.18).
+- **Per-realm palette**: `realms/<name>_<seed>/id_palette.dat` (RBIPAL01, CRC32, written atomically) records which name
+  each id meant. Opening a realm renumbers items whose ids moved (inventories, backpack, armour, chests, the Veil
+  Coffer, item frames, racks, armour stands, campfires and items on the ground). An item whose mod is gone becomes
+  `missing:<name>` (shown as MISSING) with its old id when free, and turns back into the real item when the mod returns.
+- **Icons**: built-in icons stay in the items atlas; dynamic items get cells on icon pages (16 x 16 cells of 32 px,
+  one page per 256 ids, added as needed): the mod's own picture, or a generated gem in the item's colour.
+- **Blocks** still use ids 0..255 with states in this version; dynamic block ids come with v0.1.18's palette regions.
+
+## Added in Alpha v0.1.16: piano music discs
+
+| Id | Key | Name | Notes |
+|---|---|---|---|
+| 365 | music_disc_dwarven_echoes | Music Disc: Dwarven Echoes | found in Dwarven City treasuries; jukebox state 5 |
+| 366 | music_disc_peat_and_rain | Music Disc: Peat & Rain | found in sunken barrels (Deep Kelp Forest); jukebox state 6 |
+| 367 | music_disc_currach_waltz | Music Disc: Currach Waltz | found in sea temple chests; jukebox state 7 |
+| 368 | music_disc_glassmakers_lullaby | Music Disc: Glassmaker's Lullaby | found in geode chests; jukebox state 8 |
+| 369 | music_disc_baa_in_the_heather | Music Disc: Baa in the Heather | found in village cellar chests; jukebox state 9 |
+| 370 | music_disc_northern_lights | Music Disc: Northern Lights | found in sky island chests; jukebox state 10 |
+
+The Highland Jukebox (block 60) keeps its disc in its state: 1..4 the v0.1.12 discs (313..316), 5..10 these (365..370).
+
+## Alpha v0.1.15: abandoned villages (no new ids)
+
+Abandoned villages are built entirely from existing blocks and states (planks, cobblestone, timber and silver birch
+logs, dark/mossy slate and barley thatch roofs, gravel, fences, lanterns, campfires, signposts, barley, cobwebs, moss,
+ferns, chests, barrels and monster cages). Item ids stay at 364; terrain generation version 115 (world.dat GENV) marks
+realms that get them.
+
+## Added in Alpha v0.1.14: new biomes, Dwarven Cities, crystal geodes
+
+| Id | Key | Name | Notes |
+|---|---|---|---|
+| 349 | basalt | Basalt | places 25 state 3; Basalt Causeway columns, sea stacks, geode shells |
+| 350 | granite | Granite | places 25 state 4; moorland tors |
+| 351 | calcite | Calcite | places 25 state 5; geode rind |
+| 352 | dark_slate_bricks | Dark Slate Bricks | places 25 state 6; 4 Basalt -> 4; Dwarven City walls |
+| 353 | budding_rose_crystal | Budding Rose Crystal | places 25 state 7; grows rose crystal buds; crumbles when mined (Creative only) |
+| 354 | budding_corundum | Budding Corundum | places 25 state 8; grows corundum buds; crumbles when mined (Creative only) |
+| 355 | rose_crystal_cluster | Rose Crystal Cluster | places 48 kind 1; -> 3 Rose Crystal Shards |
+| 356 | marshdust_cluster | Marshdust Cluster | places 48 kind 2; -> 4 Marshdust |
+| 357 | gorse | Gorse | places 9 state 1; -> Sulfur Dye |
+| 358 | bluebells | Bluebells | places 9 state 2; -> Sea Cyan Dye |
+| 359 | thistle | Thistle | places 9 state 3; -> Heather Dye |
+| 360 | golden_leaf_litter | Golden Leaf Litter | places 230 kind 3 (floor) |
+| 361 | silver_birch_log | Silver Birch Log | places 4 bit 2 (+ axis); -> 4 Timber Planks |
+| 362 | dwarven_mattock | Dwarven Mattock | pickaxe tier 4, 1400 uses |
+| 363 | dwarven_war_axe | Dwarven War Axe | axe tier 4, 10 damage, 1300 uses |
+| 364 | treasury_key | Treasury Key | right-click a heavy slate door to open or shut it |
+
+Block states added: 25 smooth stone 3 basalt, 4 granite, 5 calcite, 6 dark slate bricks, 7 budding rose crystal,
+8 budding corundum; 4 timber log bits 0..1 axis (0 up, 1 x, 2 z), bit 2 silver birch, bit 3 mossy top (every log now lies
+along the face it is placed on); 9 wild rose 1 gorse, 2 bluebells, 3 thistle; 48 corundum cluster bits 0..1 kind
+(0 corundum, 1 rose crystal, 2 marshdust), bits 2..3 stage (0 full, 1..3 small..large bud), bit 4 hanging; 230 lily pad
+kind 3 golden leaf litter. Biomes added (ordinals 32..36, realms made with v0.1.14 or later): Basalt Causeway,
+Heather & Gorse Moorland, Silver Birch Glade, Thermal Sulfur Springs, Deep Kelp Forest.
+
+## Added in Alpha v0.1.13: Highland architecture, display blocks and storage
+
+| Id | Key | Name | Notes |
+|---|---|---|---|
+| 324 | dark_slate_roof | Dark Slate Roof | places 53 (timber stairs) roof state, material 0 |
+| 325 | mossy_slate_roof | Mossy Slate Roof | places 53 roof state, material 1 |
+| 326 | barley_thatch_roof | Golden Barley Thatch Roof | places 53 roof state, material 2 |
+| 327 | chiseled_runic_slate | Chiseled Runic Slate | places 25 state 1 |
+| 328 | fluted_stone_pillar | Fluted Stone Pillar | places 25 state 2 |
+| 329 | stone_battlement | Stone Battlement | places 255 state 5; first item in the extension icon rows |
+| 330 | wrought_iron_chandelier | Wrought-Iron Chandelier | places 82 (lantern) kind 1 |
+| 331 | wall_sconce | Wall Sconce | places 82 kind 2 + wall |
+| 332 | stained_rose_glass_heather_purple | Heather Purple Stained Rose Glass | places 194 state 1 |
+| 333 | stained_rose_glass_berry_red | Berry Red Stained Rose Glass | places 194 state 2 |
+| 334 | stained_rose_glass_sulfur_yellow | Sulfur Yellow Stained Rose Glass | places 194 state 3 |
+| 335 | stained_rose_glass_sea_cyan | Sea Cyan Stained Rose Glass | places 194 state 4 |
+| 336 | stained_rose_glass_peat_amber | Peat Amber Stained Rose Glass | places 194 state 5 |
+| 337 | stained_glass_pane_heather_purple | Heather Purple Stained Glass Pane | places 69 state 1 |
+| 338 | stained_glass_pane_berry_red | Berry Red Stained Glass Pane | places 69 state 2 |
+| 339 | stained_glass_pane_sulfur_yellow | Sulfur Yellow Stained Glass Pane | places 69 state 3 |
+| 340 | stained_glass_pane_sea_cyan | Sea Cyan Stained Glass Pane | places 69 state 4 |
+| 341 | stained_glass_pane_peat_amber | Peat Amber Stained Glass Pane | places 69 state 5 |
+| 342 | item_frame | Item Frame | places 230 (lily pad) kind 1 + side; contents in world.dat DISP |
+| 343 | armor_stand | Armor Stand | places 255 states 6 (foot) and 7 (top); equipment in DISP |
+| 344 | weapon_rack | Weapon Rack | places 230 kind 2 + wall; 2 items in DISP |
+| 345 | wooden_barrel | Wooden Barrel | places 10 (planks) state 1; 27 slots |
+| 346 | large_crate | Large Crate | places 10 state 2; 27 slots |
+| 347 | peat_amber_dye | Peat Amber Dye | from Peat |
+| 348 | veil_coffer | Veil Coffer | places 255 state 8; opens the player's own 27-slot store (player.dat VCOF) |
+
+Block states added: 53 timber stairs flag 128 = roof (bits 4..5 material, 0..1 facing); 25 smooth stone 1 runic, 2 pillar;
+10 planks 1 barrel, 2 crate; 194 rose glass 1..5 stained; 69 glass pane 1..5 stained (all panes now join neighbours);
+82 lantern kinds 1 chandelier, 2 sconce; 230 lily pad kind bits 5..7 (1 frame, 2 rack; bits 0..2 side: 0..3 walls N/E/S/W,
+4 floor, 5 ceiling); 255 slate megalith 5 battlement, 6 armor stand foot, 7 armor stand top, 8 Veil Coffer.
+Items above 328 take their icon cells in the in-memory extension rows 16..31 of the items sheet (up to item 584).
+
+## Added in Alpha v0.1.12: [[Baa Added Ideas]]
+
+| Id | Key | Name | Notes |
+|---|---|---|---|
+| 317 | cairn_lift | Cairn Lift | places 255 state 3 |
+| 318 | highland_stew_pot | Highland Stew Pot | places 255 state 4 |
+| 319 | cullen_skink | Cullen Skink | food 10 |
+| 320 | stovies | Stovies | food 9 |
+| 321 | scotch_broth | Scotch Broth | food 9 |
+| 322 | cranachan | Cranachan | food 8 |
+| 323 | wind_vane | Wind Vane | places 252 (sensor) kind 3 |
+
+Block 255 states: 0 megalith, 1 runestone block, 2 alchemy cauldron, 3 Cairn Lift, 4 Highland Stew Pot.
+Block 252 (sensor) kinds: 0 daylight, 1 night, 2 player, 3 wind. Blocks 32 (snow) and 156 (sea ice) state 1 = made by
+the weather (thaws again). Item ids 324..348 are taken by v0.1.13 (see above).
+
+## Added in Alpha v0.1.12
+
+| Id | Key | Name | Notes |
+|---|---|---|---|
+| 313 | music_disc_heather_brae | Music Disc: Heather on the Brae | stack 1; Highland Jukebox (block 60) state 1 |
+| 314 | music_disc_haar_loch | Music Disc: Haar over Loch Brannoch | stack 1; jukebox state 2 |
+| 315 | music_disc_clachan_reel | Music Disc: The Clachan Reel | stack 1; jukebox state 3 |
+| 316 | music_disc_standing_stones | Music Disc: Song of the Standing Stones | stack 1; jukebox state 4 |
+
+Block 60 (highland_jukebox) now keeps the disc it holds in its state byte (0 empty, 1..4 = discs 313..316).
+
+## Added in Alpha v0.1.9
+
+| Id | Key | Name | Notes |
+|---|---|---|---|
+| 255 | slate_megalith | Slate Megalith | block; state 0 megalith, 1 runestone block, 2 alchemy cauldron |
+| 294 | runestone_block | Runestone Block | places 255 state 1 |
+| 295 | alchemy_cauldron | Alchemy Cauldron | places 255 state 2 |
+| 296 | master_runestone_cairn | Master Runestone of the Cairn | |
+| 297 | master_runestone_loch | Master Runestone of the Loch | |
+| 298 | jellyfish_biolume | Jellyfish Biolume | |
+| 299 | venom_gland | Venom Gland | |
+| 300 | glass_vial | Glass Vial | |
+| 301..306 | potion_* | Potions | night vision, water breathing, swiftness, healing, poison resistance, frost walker |
+| 307..312 | splash_* | Splash Vials | same order |
+
+Creature kinds 21 (cairn_colossus) and 22 (loch_leviathan).
+
+## Added in Alpha v0.1.7
+
+Blocks (state byte layouts in `MarshintineBlockStates`):
+
+| Id | Key | Name | Notes |
+|---|---|---|---|
+| 245 | monster_cage | Monster Cage | dungeons only; state = creature kind it raises; drops nothing |
+| 246 | rail | Rail | state: shape 0..9, kind (plain / powered / detector), active bit |
+| 247 | cobweb | Cobweb | slows; drops String |
+| 248 | piston | Piston | state: facing (6-way), extended, sticky |
+| 249 | piston_head | Piston Head | the arm; no item |
+| 250 | hopper | Hopper | state: output side, locked |
+| 251 | dispenser | Dispenser | state: facing, triggered, dropper bit (the Dropper is this block) |
+| 252 | daylight_sensor | Daylight Sensor | state: level 0..15, kind (daylight / night / player); a 6/16 slate-framed crystal slab |
+| 253 | sulfur_blasting_charge | Sulfur Blasting Charge | 4 s fuse |
+| 254 | slate_speleothem | Slate Stalactite | state: hanging bit, size |
+
+Id 255 is the last free block id.
+
+Items (above 255, icons in borrowed atlas cells):
+
+| Id | Key | Name | Places |
+|---|---|---|---|
+| 282 | rose_pink_dye | Rose Pink Dye | |
+| 283 | sea_cyan_dye | Sea Cyan Dye | |
+| 284 | firework_star | Firework Star | tagged (colours, twinkle, large, star shape) |
+| 285 | firework_rocket | Firework Rocket | tagged (flight 1..3 and the star) |
+| 286 | minecart | Minecart | |
+| 287 | chest_minecart | Minecart with Chest | |
+| 288 | powered_rail | Powered Rail | 246, powered kind |
+| 289 | detector_rail | Detector Rail | 246, detector kind |
+| 290 | sticky_piston | Sticky Piston | 248, sticky |
+| 291 | dropper | Dropper | 251, dropper bit |
+| 292 | player_sensor | Player Sensor | 252, player kind |
+| 293 | name_tag | Name Tag | |
+
+## Added in Alpha v0.1.6
+
+| Id | Item | Kind | Notes |
+|---|---|---|---|
+| 225 | Mycelium | Block | Fungal Isles; drops Valley Soil |
+| 226 / 227 | Red / Brown Mushroom Cap | Block | Giant mushrooms; drop toadstools |
+| 228 | Mushroom Stem | Block | Giant mushrooms |
+| 229 | Sandstone | Block | Golden Dunes; craft 4 Sand |
+| 230 | Lily Pad | Block | Peat Bog pools; state: rotation; state flag 16 = weather snow layer (bits 2..3: 1..4 layers of 2/16) |
+| 231 | Climbing Vines | Block | Climbable; state: faces it clings to |
+| 232 | Peat | Block | Peat Bogs; fuel |
+| 233 | Scrub Bush | Block | Golden Dunes; drops sticks |
+| 234 / 235 | Red / Brown Toadstool | Block | Fungal Isles, bogs |
+| 236 | Marshdust Ore | Block | Phase B |
+| 237 | Marshdust | Block + item | Signal wire; state: power 0..15 |
+| 238 | Marshdust Torch | Block | State: mount, burned out |
+| 239 | Marshdust Repeater | Block | State: facing, delay, powered |
+| 240 | Button | Block | State: mount, pressed, wooden |
+| 241 | Stone Pressure Plate | Block | State: pressed, wooden |
+| 242 | Heavy Slate Door | Block | State: half, open, facing |
+| 243 | Trapdoor (block) | Block | Placed from item 151; state: hinge, open, top |
+| 244 | Marsh Lamp | Block | State: lit |
+
+| 256 | Wooden Button | Item | Places block 240 with the wooden state |
+| 257 | Wooden Pressure Plate | Item | Places block 241 with the wooden state |
+| 258..261 | Leather Helmet / Chestplate / Leggings / Boots | Armour | 1 / 3 / 2 / 1 points |
+| 262..265 | Corundum-Trimmed Helmet / Chestplate / Leggings / Boots | Armour | 3 / 8 / 6 / 3 points |
+| 266..269 | Wooden / Slate / Iron / Corundum Broadsword | Weapon | 5 / 6 / 7 / 9 damage |
+| 270 | Sea Harpoon | Weapon | Melee 7, thrown 8 |
+| 271 / 272 | Wooden / Iron Shield | Weapon | Hold right-click to block |
+| 273 | Skeer Shard | Item | PaleSkeers |
+| 274 | Cured Flesh | Food (4) | Drovi |
+| 275 | Sea Shard | Item | Dreeks |
+| 276 | Iron Scraps | Item | Skeleton Swordsmen, Lost Miners; 9 make a Cobalt Ingot |
+| 277 | Slime Globule | Item | Small Bog Slimes |
+| 278 | Spider Silk | Item | Crag Spiders; 1 makes 2 String |
+| 279 | Moss Clump | Item | Draggs; 4 make Lush Cave Moss |
+| 280 | Venom Arrow | Item | Draggs |
+| 281 | Miner's Lantern Helm | Armour (2) | Pale Miners; lights the way |
+
+Mob kinds 11..20 (v0.1.6): PaleSkeer, Drovi, Dreek, Skeleton Swordsman, Bog Slime, Crag Spider, Draggs, Lost Miner,
+Pale Miner, Gaunt Miner (`marshintine:<name>`, loot tables `marshintine:mobs/<name>`).
+
+Items may use ids above 255 since v0.1.6 (blocks may not). Their icons borrow item-atlas cells of cube blocks; see
+`MarshintineAtlasMap.SPARE`. Block ids 245..255 are kept free for blocks.
+
+Since v0.1.6 a block can also carry a state byte (see `MarshintineBlockStates`); region files are format v3.
+Biomes 24..28 (ordinals) are Peat Bog, Fungal Isle, Golden Dunes, Mossy Tanglewood and Glacial Peaks.
+
+## Added in Alpha v0.1.5 (Phase D)
+
+| Id | Item | Kind | Notes |
+|---|---|---|---|
+| 215 | Bone | Item | Fishing, grave and shrine chests, wisps; tames wolves |
+| 216 | Heather Dye | Item | Craft: 1 Heather Bloom -> 2; purple wolf collar |
+| 217 | Berry Dye | Item | Craft: 1 Wild Berries -> 2; red wolf collar |
+| 218 | Sulfur Dye | Item | Craft: 1 Sulfur Crystal or Yellow Coral -> 2; yellow wolf collar |
+| 219 | Raw Venison | Item (food 3 / 0.3) | Red deer |
+| 220 | Roast Venison | Item (food 8 / 0.8) | Campfire or Rose Kiln |
+| 221..224 | Timber Wall Sign (N, S, W, E) | Block | Placed from the Timber Signpost (73) on a block's side; drops 73 |
+
+Mob kinds 6..10 are the Highland Wolf, Red Deer, Puffin, Grey Seal and Glow Jellyfish (`marshintine:wolf`,
+`marshintine:red_deer`, `marshintine:puffin`, `marshintine:seal`, `marshintine:jellyfish`).
+
+## Added in Alpha v0.1.5 (Phase C)
+
+| Id | Item | Kind | Notes |
+|---|---|---|---|
+| 205 | Parchment Map | Item | Craft: 4 Paper in a square; charts the land while carried |
+| 206 | Book & Quill | Item | Craft: Book + Feather; stack tag = book id |
+| 207 | Signed Journal | Item | A signed Book & Quill; explorer journals in chests use negative tags |
+| 208..214 | Cake (7..1 slices left) | Block | Placed from the Cake item (146), one id per slice count; drops nothing |
+
+Item 146 (Cake) is now placed instead of eaten from the hand. Mob kinds 4 and 5 are the Chicken and the Highland
+Duck (`marshintine:chicken`, `marshintine:duck`).
+
+## Added in Alpha v0.1.5 (Phase B)
+
+| Id | Item | Kind | Source | Notes |
+|---|---|---|---|---|
+| 194 | Rose Glass | Block | Rose Kiln: Gravisand | See-through, tile (10,14) painted in memory |
+| 195 | Highland Bricks | Block | Rose Kiln: Sea Clay | Tile (11,13) painted in memory |
+| 196 | Sulfur Crystal | Item | Rose Kiln: Sulfur Stone (x2) | Kiln fuel, 18 s |
+| 197 | Blank Runestone | Item | Rose Kiln: Corundum Cluster | Altar base |
+| 198 | Runestone: Loch Lung | Item | Altar: base + 2 shards + 1 dust | Faster swimming, longer breath |
+| 199 | Runestone: Crag Climber | Item | Altar: base + 3 shards | Faster pickaxe mining |
+| 200 | Runestone: Shepherd's Charm | Item | Altar: base + 1 shard + 2 dust | Bonus wool, twins |
+| 201 | Runestone: Feather Fall | Item | Altar: base + 2 shards + 2 dust | Softer landings |
+| 202 | Wooden Currach | Item | Craft: 5 planks in a U | Boat |
+| 203 | Reed Snorkel | Item | Craft: 3 Loch Sugar Reeds in a column | Breathe near the surface |
+| 204 | Rose-Glass Diving Helm | Item | Rose Kiln: 3 Rose Glass + 2 Corundum | Air lasts 3x as long |
+
+Mob kind 3 is the Ultra Elder Coo (`marshintine:ultra_elder_coo`, loot table `marshintine:mobs/ultra_elder_coo`).
+
+## Added in Alpha v0.1.5 (Phase A)
+
+Cooked foods for the hunger system. Hunger points and saturation come from `data/marshintine_items.rbis`
+(`food:` and `saturation:`). Their icons, and those of every item whose atlas cell only held the filler (tools,
+armour, bread, bowl, wheat and the rest), are drawn in memory by `MarshintineItemIcons` while the cell still holds
+the filler, so painting real icons into `items_atlas.png` replaces them automatically.
+
+| Id | Item | Source | Food / saturation |
+|---|---|---|---|
+| 187 | Highland Porridge | Craft: Wheat over a Bowl | 6 / 0.6 |
+| 188 | Roast Mutton | Rose Kiln: Raw Mutton (182) | 6 / 0.8 |
+| 189 | Roast Beef | Rose Kiln: Raw Beef (183) | 8 / 0.8 |
+| 190 | Raw Poultry | Chickens and Highland Ducks (Phase C) | 2 / 0.3 |
+| 191 | Roast Poultry | Rose Kiln: Raw Poultry (190) | 6 / 0.6 |
+| 192 | Cooked Trout | Rose Kiln: Loch Trout (46) | 5 / 0.6 |
+| 193 | Fried Egg | Rose Kiln: Egg (154) | 4 / 0.5 |
+
+Changed: 147 is now shown as Barley Bread (key `bread` unchanged). Raw Mutton and Raw Beef now roast to Roast
+Mutton and Roast Beef instead of Highland Roast (47). Wooden Ladder (21) is passable and non-opaque; ladders use
+the wooden rung tile (9,14) and Sea Ice (156) the frost tile (9,13), both painted in memory into empty cells.
+
+## Added in Alpha v0.1.4
+
+Items dropped by mobs (`data/RBI_loot_tables/mobs.rbis`). Their icons are painted in memory into their item
+atlas cells (6..10, row 11) while those cells hold only the atlas filler; drawing real icons there in
+`items_atlas.png` replaces them automatically.
+
+| Id | Item | Source | Notes |
+|---|---|---|---|
+| 182 | Raw Mutton | Highland Baa | Food 2; roasts to Roast Mutton (188) in the Rose Kiln since v0.1.5 |
+| 183 | Raw Beef | Highland Coo | Food 3; roasts to Roast Beef (189) since v0.1.5 |
+| 184 | Coo Leather | Highland Coo | Material |
+| 185 | Glow Dust | Wisp, dungeon and sky chests | Glows as a dropped item |
+| 186 | Rose Crystal Shard | Wisp, rose crystal ore, sky islands, frozen-water fishing | Glows as a dropped item |
+
+## Added in Alpha v0.1.3
+
+Waterlogged blocks are separate block ids, so the world still stores one byte per block. A waterlogged block
+is its dry block standing in a water source: it draws the dry block's shape plus the water around it, counts as
+a water source for flowing water, and turns back into its dry block (scooped with an empty bucket) or into a
+water source (broken, dropping the dry item).
+
+| Id | Block | Dry block | Atlas tile | Notes |
+|---|---|---|---|---|
+| 173 | Waterlogged Timber Slab | 65 | 4,0 | Pier landing steps at sea level |
+| 174 | Waterlogged Timber Fence | 67 | 4,0 | Pier pilings under water |
+| 175 | Waterlogged Highland Lantern | 82 | 14,10 | Still glows under water |
+| 176 | Waterlogged Timber Stairs | 53 | 4,0 | |
+| 177 | Waterlogged Vertical Slab | 52 | 4,0 | |
+| 178 | Waterlogged Fence Gate | 68 | 4,0 | |
+| 179 | Cobblestone Slab | - | 0,1 | New dry block. Craft 3 Cobblestone in a row for 6 |
+| 180 | Waterlogged Cobblestone Slab | 179 | 0,1 | |
+| 181 | Waterlogged Slate Wall | 66 | 1,0 | |
+
+How to get one: place a slab, fence, gate, stairs, wall or lantern into a water source, or pour a Loch Water
+Bucket (77) onto one. Waterlogged ids are not in the creative list.
+
+Also changed in v0.1.3: placed **Heather (100)** draws the purple flower (terrain tile 10,13, copied at load time
+from its item icon) instead of the green fern (14,1). Timber Slab (65) can now be crafted (3 planks in a row
+for 6).
+
+## Added in Alpha v0.1.2
+
+| Id | Block | Atlas tile | Notes |
+|---|---|---|---|
+| 156 | Sea Ice | 8,1 | Frozen sea surface, iceberg shells. See-through: drawn in the translucent pass; solid blocks next to it always show |
+| 157 | Packed Ice | 2,11 | Iceberg cores (opaque) |
+| 158 | Barley Sprout | 9,5 | Barley crop stage 1 (was Heather Fern 100) |
+| 159 | Young Barley | 11,5 | Barley crop stage 2 |
+| 160 | Growing Barley | 13,5 | Barley crop stage 3 |
+| 161 | Ripe Barley | 15,5 | Ripe crop (was Glowing Cave Lichen 95) and wild barley; drops Highland Wheat (155) |
+| 162-164 | Pink / Blue / Yellow Coral | 14,8 / 1,11 / 2,10 | Coral Sea reefs and deep reef walls |
+| 165 | Coral Fan | 4,14 | Underwater sprite on reef tops |
+| 166 | Sea Grass | 10,12 | Underwater sprite on temperate and tropical sea floors |
+| 167 | Kelp | 11,12 | Underwater sprite columns |
+| 168 | Sea Clay | 1,14 | Temperate seabed patches, lake beds |
+| 169 | Coal Ore | 2,2 | Common ore; drops Charcoal (27) |
+| 170 | Highland Bedrock | 1,1 | World floor at Y -100; cannot be broken |
+| 171 | Cobblestone | 0,1 | Dungeons and sea temple ruins |
+| 172 | Mossy Cobblestone | 4,6 | Dungeons and sea temple ruins |
+
+Coral fans, sea grass and kelp are *waterlogged*: water around them draws as if they were water, and the
+player swims through them.
+
+## Ids that older documents describe differently
+
+| Id | In game | Older docs said |
+|---|---|---|
+| 8 | Rose Kiln | (39) |
+| 14 | Storage Chest | (27) |
+| 27 | Charcoal (item) | Storage Chest |
+| 38 | Enchanting Table | (48 in the runestone engine) |
+| 39 | Highland Magma | Rose Kiln |
+| 40 | Oak Bookshelf | Paper / Tea Mug (Paper is item 143) |
+| 42 | Bog Quicksand | Magma |
+| 45 | Timber Post | Ice (Sea Ice is 156 since v0.1.2) |
+| 65 | Timber Slab | Timber Fence (fence is 22 / 67) |
+
+## Full table
+
+| Id | Key | Name | Category | Placeable block |
+|---|---|---|---|---|
+| 1 | highland_grass | Highland Grass | Blocks | yes |
+| 2 | valley_soil | Valley Soil | Blocks | yes |
+| 3 | highland_slate | Highland Slate | Blocks | yes |
+| 4 | timber_log | Timber Log | Natural Resources | yes |
+| 5 | valley_leaves | Valley Leaves | Natural Resources | yes |
+| 6 | loch_water | Loch Water | Natural Resources | yes |
+| 7 | rose_crystal | Rose Crystal | Natural Resources | yes |
+| 8 | rose_kiln | Rose Kiln | Machinery | yes |
+| 9 | wild_rose | Wild Rose | Natural Resources | yes |
+| 10 | timber_planks | Timber Planks | Building Materials | yes |
+| 11 | crafting_table | Crafting Table | Machinery | yes |
+| 12 | stick | Stick | Building Materials |  |
+| 13 | rose_torch | Rose Torch | Decoration | yes |
+| 14 | storage_chest | Storage Chest | Machinery | yes |
+| 15 | wooden_pickaxe | Wooden Pickaxe | Tools |  |
+| 16 | stone_pickaxe | Stone Pickaxe | Tools |  |
+| 17 | rose_crystal_pickaxe | Rose Crystal Pickaxe | Tools |  |
+| 18 | stone_axe | Stone Axe | Tools |  |
+| 19 | stone_shovel | Stone Shovel | Tools |  |
+| 20 | stone_sword | Stone Sword | Weapons |  |
+| 21 | wooden_ladder | Wooden Ladder | Decoration |  |
+| 22 | timber_fence | Timber Fence | Decoration | yes |
+| 23 | valley_sapling | Valley Sapling | Natural Resources |  |
+| 24 | highland_apple | Highland Apple | Food |  |
+| 25 | smooth_stone | Smooth Stone | Building Materials | yes |
+| 26 | clear_glass | Clear Glass | Building Materials | yes |
+| 27 | charcoal | Charcoal | Natural Resources |  |
+| 28 | baked_apple | Baked Apple | Food |  |
+| 29 | highland_bed | Highland Bed | Decoration | state: flag 4 + direction 0..3 (foot to head), on both halves |
+| 30 | heather_wool | Heather Wool | Building Materials | yes |
+| 31 | highland_bed_head | Highland Bed Head | Decoration |  |
+| 32 | highland_snow | Highland Snow | Natural Resources | yes |
+| 33 | timber_door | Timber Door | Decoration |  |
+| 34 | highland_lever | Highland Lever | Redstone |  |
+| 35 | rose_dust | Rose Dust | Redstone |  |
+| 36 | timber_door_open | Timber Door (Open) | Decoration |  |
+| 37 | highland_lever_on | Highland Lever (On) | Redstone |  |
+| 38 | rose_enchanting_table | Rose Enchanting Table | Machinery |  |
+| 39 | highland_magma | Highland Magma | Natural Resources | yes |
+| 40 | oak_bookshelf | Oak Bookshelf | Decoration |  |
+| 41 | highland_backpack | Highland Backpack | Transport |  |
+| 42 | bog_quicksand | Bog Quicksand | Natural Resources | yes |
+| 43 | log_turner | Log Turner | Tools |  |
+| 44 | iron_grate | Iron Grate | Decoration | yes |
+| 45 | timber_post | Timber Post | Decoration | yes |
+| 46 | loch_trout | Loch Trout | Fishing |  |
+| 47 | highland_roast | Highland Roast | Food |  |
+| 48 | corundum_cluster | Corundum Cluster | Natural Resources | yes |
+| 49 | crystal_lamp | Crystal Lamp | Decoration | yes |
+| 50 | bottled_cloud | Bottled Cloud | Decoration |  |
+| 51 | sky_cloud | Sky Cloud | Building Materials | yes |
+| 52 | timber_vertical_slab | Timber Vertical Slab | Decoration | yes |
+| 53 | timber_stairs | Timber Stairs | Decoration | yes |
+| 54 | tiny_potato | Tiny Potato | Natural Resources | yes |
+| 55 | iron_rod_breaker | Iron Rod Breaker | Redstone | yes |
+| 56 | rose_pickarang | Rose Pickarang | Tools |  |
+| 57 | gravisand | Gravisand | Natural Resources | yes |
+| 58 | stone_brick_lamp | Stone Brick Lamp | Decoration | yes |
+| 59 | hollow_timber_log | Hollow Timber Log | Natural Resources | yes |
+| 60 | highland_jukebox | Highland Jukebox | Decoration | yes |
+| 61 | timber_stool | Timber Stool | Decoration | yes |
+| 62 | paper_lantern | Paper Lantern | Decoration | yes |
+| 63 | golden_thatch | Golden Thatch | Building Materials | yes |
+| 64 | feeding_trough | Feeding Trough | Machinery | yes |
+| 65 | timber_slab | Timber Slab | Decoration | yes |
+| 66 | slate_wall | Slate Wall | Decoration | yes |
+| 67 | timber_fence_variant | Timber Fence | Decoration | yes |
+| 68 | timber_fence_gate | Timber Fence Gate | Decoration |  |
+| 69 | clear_glass_pane | Clear Glass Pane | Decoration | yes |
+| 70 | timber_ladder | Timber Ladder | Decoration |  |
+| 71 | timber_fence_gate_open | Timber Fence Gate (Open) | Decoration |  |
+| 72 | highland_campfire | Highland Campfire | Machinery | yes |
+| 73 | timber_signpost | Timber Signpost | Decoration |  |
+| 74 | highland_longbow | Highland Longbow | Weapons |  |
+| 75 | rose_arrows | Rose Arrows | Weapons |  |
+| 76 | highland_bucket | Highland Bucket | Tools |  |
+| 77 | loch_water_bucket | Loch Water Bucket | Tools |  |
+| 78 | wayfinder_compass | Wayfinder Compass | Tools |  |
+| 79 | highland_shears | Highland Shears | Tools |  |
+| 80 | rose_quartz_clock | Rose Quartz Clock | Tools |  |
+| 81 | rose_spyglass | Rose Spyglass | Tools |  |
+| 82 | highland_lantern | Highland Lantern | Decoration |  |
+| 83 | deep_cobalt_ore | Deep Cobalt Ore | Natural Resources | yes |
+| 84 | deep_amethyst_ore | Deep Amethyst Ore | Natural Resources | yes |
+| 85 | cobalt_ingot | Cobalt Ingot | Building Materials |  |
+| 86 | highland_amethyst | Highland Amethyst | Natural Resources |  |
+| 87 | rose_gold_ingot | Rose Gold Ingot | Building Materials |  |
+| 88 | tinker_station | Tinker Station | Machinery |  |
+| 89 | cobalt_vein_hammer | Cobalt Vein Hammer | Tools |  |
+| 90 | amethyst_excavator | Amethyst Excavator | Tools |  |
+| 91 | rose_gold_cleaver | Rose Gold Cleaver | Weapons |  |
+| 92 | infernal_loot_bag | Infernal Loot Bag | Miscellaneous |  |
+| 93 | rose_gold_charm | Rose Gold Charm | Miscellaneous |  |
+| 94 | lush_cave_moss | Lush Cave Moss | Natural Resources | yes |
+| 95 | glowing_cave_lichen | Glowing Cave Lichen | Natural Resources | yes |
+| 96 | sulfur_stone | Sulfur Stone | Natural Resources | yes |
+| 97 | cherry_blossom_leaves | Cherry Blossom Leaves | Natural Resources | yes |
+| 98 | highland_gravel | Highland Gravel | Natural Resources | yes |
+| 99 | loch_sugar_reeds | Loch Sugar Reeds | Farming | yes |
+| 100 | heather_fern | Heather Fern | Farming | yes |
+| 101 | highland_berry_bush | Highland Berry Bush | Farming | yes |
+| 102 | sweet_roseberries | Sweet Roseberries | Food |  |
+| 103 | wooden_axe | Wooden Axe | Tools |  |
+| 104 | wooden_shovel | Wooden Shovel | Tools |  |
+| 105 | wooden_sword | Wooden Sword | Weapons |  |
+| 106 | wooden_hoe | Wooden Hoe | Tools |  |
+| 107 | stone_hoe | Stone Hoe | Tools |  |
+| 108 | iron_pickaxe | Iron Pickaxe | Tools |  |
+| 109 | iron_axe | Iron Axe | Tools |  |
+| 110 | iron_shovel | Iron Shovel | Tools |  |
+| 111 | iron_sword | Iron Sword | Weapons |  |
+| 112 | iron_hoe | Iron Hoe | Tools |  |
+| 113 | gold_pickaxe | Gold Pickaxe | Tools |  |
+| 114 | gold_axe | Gold Axe | Tools |  |
+| 115 | gold_shovel | Gold Shovel | Tools |  |
+| 116 | gold_sword | Gold Sword | Weapons |  |
+| 117 | gold_hoe | Gold Hoe | Tools |  |
+| 118 | rose_crystal_axe | Rose Crystal Axe | Tools |  |
+| 119 | rose_crystal_shovel | Rose Crystal Shovel | Tools |  |
+| 120 | rose_crystal_sword | Rose Crystal Sword | Weapons |  |
+| 121 | rose_crystal_hoe | Rose Crystal Hoe | Tools |  |
+| 122 | iron_helmet | Iron Helmet | Armor |  |
+| 123 | iron_chestplate | Iron Chestplate | Armor |  |
+| 124 | iron_leggings | Iron Leggings | Armor |  |
+| 125 | iron_boots | Iron Boots | Armor |  |
+| 126 | gold_helmet | Gold Helmet | Armor |  |
+| 127 | gold_chestplate | Gold Chestplate | Armor |  |
+| 128 | gold_leggings | Gold Leggings | Armor |  |
+| 129 | gold_boots | Gold Boots | Armor |  |
+| 130 | rose_crystal_helmet | Rose Crystal Helmet | Armor |  |
+| 131 | rose_crystal_chestplate | Rose Crystal Chestplate | Armor |  |
+| 132 | rose_crystal_leggings | Rose Crystal Leggings | Armor |  |
+| 133 | rose_crystal_boots | Rose Crystal Boots | Armor |  |
+| 134 | wool_helmet | Highland Wool Helmet | Armor |  |
+| 135 | wool_chestplate | Highland Wool Chestplate | Armor |  |
+| 136 | wool_leggings | Highland Wool Leggings | Armor |  |
+| 137 | wool_boots | Highland Wool Boots | Armor |  |
+| 138 | flint_and_steel | Flint And Steel | Tools |  |
+| 139 | fishing_rod | Fishing Rod | Fishing |  |
+| 140 | string | String | Building Materials |  |
+| 141 | flint | Flint | Natural Resources |  |
+| 142 | feather | Feather | Natural Resources |  |
+| 143 | paper | Paper | Building Materials |  |
+| 144 | book | Book | Building Materials |  |
+| 145 | sugar | Sugar | Food |  |
+| 146 | cake | Cake | Food |  |
+| 147 | bread | Barley Bread | Food |  |
+| 148 | berry_pie | Highland Berry Pie | Food |  |
+| 149 | berry_stew | Roseberry Stew | Food |  |
+| 150 | bowl | Bowl | Decoration |  |
+| 151 | trapdoor | Trapdoor | Decoration |  |
+| 152 | painting | Painting | Decoration |  |
+| 153 | milk_bucket | Milk Bucket | Food |  |
+| 154 | egg | Egg | Farming |  |
+| 155 | wheat | Highland Wheat | Farming |  |
+| 156 | ice | Sea Ice | Natural Resources | yes |
+| 157 | packed_ice | Packed Ice | Natural Resources | yes |
+| 158 | barley_sprout | Barley Sprout | Farming | yes |
+| 159 | barley_young | Young Barley | Farming | yes |
+| 160 | barley_growing | Growing Barley | Farming | yes |
+| 161 | barley_ripe | Ripe Barley | Farming | yes |
+| 162 | coral_pink | Pink Coral | Natural Resources | yes |
+| 163 | coral_blue | Blue Coral | Natural Resources | yes |
+| 164 | coral_yellow | Yellow Coral | Natural Resources | yes |
+| 165 | coral_fan | Coral Fan | Decoration | yes |
+| 166 | sea_grass | Sea Grass | Natural Resources | yes |
+| 167 | kelp | Kelp | Natural Resources | yes |
+| 168 | clay | Sea Clay | Natural Resources | yes |
+| 169 | coal_ore | Coal Ore | Natural Resources | yes |
+| 170 | bedrock | Highland Bedrock | Blocks | yes |
+| 171 | cobblestone | Cobblestone | Blocks | yes |
+| 172 | mossy_cobblestone | Mossy Cobblestone | Blocks | yes |
+| 173 | waterlogged_timber_slab | Waterlogged Timber Slab | Decoration | yes |
+| 174 | waterlogged_timber_fence | Waterlogged Timber Fence | Decoration | yes |
+| 175 | waterlogged_highland_lantern | Waterlogged Highland Lantern | Decoration | yes |
+| 176 | waterlogged_timber_stairs | Waterlogged Timber Stairs | Decoration | yes |
+| 177 | waterlogged_timber_vertical_slab | Waterlogged Vertical Slab | Decoration | yes |
+| 178 | waterlogged_fence_gate | Waterlogged Fence Gate | Decoration | yes |
+| 179 | cobblestone_slab | Cobblestone Slab | Blocks | yes |
+| 180 | waterlogged_cobblestone_slab | Waterlogged Cobblestone Slab | Blocks | yes |
+| 181 | waterlogged_slate_wall | Waterlogged Slate Wall | Blocks | yes |
+| 182 | raw_mutton | Raw Mutton | Food |  |
+| 183 | raw_beef | Raw Beef | Food |  |
+| 184 | leather | Coo Leather | Natural Resources |  |
+| 185 | glow_dust | Glow Dust | Natural Resources |  |
+| 186 | rose_crystal_shard | Rose Crystal Shard | Natural Resources |  |
+| 187 | highland_porridge | Highland Porridge | Food |  |
+| 188 | roast_mutton | Roast Mutton | Food |  |
+| 189 | roast_beef | Roast Beef | Food |  |
+| 190 | raw_poultry | Raw Poultry | Food |  |
+| 191 | roast_poultry | Roast Poultry | Food |  |
+| 192 | cooked_trout | Cooked Trout | Food |  |
+| 193 | fried_egg | Fried Egg | Food |  |
+| 194 | rose_glass | Rose Glass | Building Materials | yes |
+| 195 | highland_bricks | Highland Bricks | Building Materials | yes |
+| 196 | sulfur_crystal | Sulfur Crystal | Natural Resources |  |
+| 197 | blank_runestone | Blank Runestone | Natural Resources |  |
+| 198 | rune_loch_lung | Runestone: Loch Lung | Tools |  |
+| 199 | rune_crag_climber | Runestone: Crag Climber | Tools |  |
+| 200 | rune_shepherds_charm | Runestone: Shepherd's Charm | Tools |  |
+| 201 | rune_feather_fall | Runestone: Feather Fall | Tools |  |
+| 202 | wooden_currach | Wooden Currach | Transport |  |
+| 203 | reed_snorkel | Reed Snorkel | Tools |  |
+| 204 | rose_glass_diving_helm | Rose-Glass Diving Helm | Tools |  |
+| 205 | parchment_map | Parchment Map | Tools |  |
+| 206 | book_and_quill | Book & Quill | Tools |  |
+| 207 | signed_journal | Signed Journal | Tools |  |
+| 208 | cake_block | Cake | Food | yes |
+| 209 | cake_block_6 | Cake | Food | yes |
+| 210 | cake_block_5 | Cake | Food | yes |
+| 211 | cake_block_4 | Cake | Food | yes |
+| 212 | cake_block_3 | Cake | Food | yes |
+| 213 | cake_block_2 | Cake | Food | yes |
+| 214 | cake_block_1 | Cake | Food | yes |
+| 215 | bone | Bone | Natural Resources |  |
+| 216 | heather_dye | Heather Dye | Decoration |  |
+| 217 | berry_dye | Berry Dye | Decoration |  |
+| 218 | sulfur_dye | Sulfur Dye | Decoration |  |
+| 219 | raw_venison | Raw Venison | Food |  |
+| 220 | roast_venison | Roast Venison | Food |  |
+| 221 | timber_wall_sign_n | Timber Wall Sign | Decoration | yes |
+| 222 | timber_wall_sign_s | Timber Wall Sign | Decoration | yes |
+| 223 | timber_wall_sign_w | Timber Wall Sign | Decoration | yes |
+| 224 | timber_wall_sign_e | Timber Wall Sign | Decoration | yes |
+| 225 | mycelium | Mycelium | Natural Resources | yes |
+| 226 | red_mushroom_cap | Red Mushroom Cap | Natural Resources | yes |
+| 227 | brown_mushroom_cap | Brown Mushroom Cap | Natural Resources | yes |
+| 228 | mushroom_stem | Mushroom Stem | Natural Resources | yes |
+| 229 | sandstone | Sandstone | Building Materials | yes |
+| 230 | lily_pad | Lily Pad | Decoration | yes |
+| 231 | climbing_vines | Climbing Vines | Decoration | yes |
+| 232 | peat | Peat | Natural Resources | yes |
+| 233 | scrub_bush | Scrub Bush | Decoration | yes |
+| 234 | red_toadstool | Red Toadstool | Farming | yes |
+| 235 | brown_toadstool | Brown Toadstool | Farming | yes |
+| 236 | marshdust_ore | Marshdust Ore | Natural Resources | yes |
+| 237 | marshdust | Marshdust | Redstone | yes |
+| 238 | marshdust_torch | Marshdust Torch | Redstone | yes |
+| 239 | marshdust_repeater | Marshdust Repeater | Redstone | yes |
+| 240 | slate_button | Button | Redstone | yes |
+| 241 | pressure_plate | Stone Pressure Plate | Redstone | yes |
+| 242 | heavy_slate_door | Heavy Slate Door | Redstone | yes |
+| 243 | trapdoor_block | Trapdoor | Decoration | yes |
+| 244 | marsh_lamp | Marsh Lamp | Redstone | yes |
+| 245 | monster_cage | Monster Cage | Redstone | no |
+| 246 | rail | Rail | Redstone | yes |
+| 247 | cobweb | Cobweb | Decoration | yes |
+| 248 | piston | Piston | Redstone | yes |
+| 249 | piston_head | Piston Head | Redstone | no |
+| 250 | hopper | Hopper | Redstone | yes |
+| 251 | dispenser | Dispenser | Redstone | yes |
+| 252 | daylight_sensor | Daylight Sensor | Redstone | yes |
+| 253 | sulfur_blasting_charge | Sulfur Blasting Charge | Redstone | yes |
+| 254 | slate_speleothem | Slate Stalactite | Decoration | yes |
+| 255 | slate_megalith | Slate Megalith | Building Materials | yes |
+| 324 | dark_slate_roof | Dark Slate Roof | Decoration | yes |
+| 325 | mossy_slate_roof | Mossy Slate Roof | Decoration | yes |
+| 326 | barley_thatch_roof | Golden Barley Thatch Roof | Decoration | yes |
+| 327 | chiseled_runic_slate | Chiseled Runic Slate | Decoration | yes |
+| 328 | fluted_stone_pillar | Fluted Stone Pillar | Decoration | yes |
+| 329 | stone_battlement | Stone Battlement | Decoration | yes |
+| 330 | wrought_iron_chandelier | Wrought-Iron Chandelier | Decoration | yes |
+| 331 | wall_sconce | Wall Sconce | Decoration | yes |
+| 332 | stained_rose_glass_heather_purple | Heather Purple Stained Rose Glass | Decoration | yes |
+| 333 | stained_rose_glass_berry_red | Berry Red Stained Rose Glass | Decoration | yes |
+| 334 | stained_rose_glass_sulfur_yellow | Sulfur Yellow Stained Rose Glass | Decoration | yes |
+| 335 | stained_rose_glass_sea_cyan | Sea Cyan Stained Rose Glass | Decoration | yes |
+| 336 | stained_rose_glass_peat_amber | Peat Amber Stained Rose Glass | Decoration | yes |
+| 337 | stained_glass_pane_heather_purple | Heather Purple Stained Glass Pane | Decoration | yes |
+| 338 | stained_glass_pane_berry_red | Berry Red Stained Glass Pane | Decoration | yes |
+| 339 | stained_glass_pane_sulfur_yellow | Sulfur Yellow Stained Glass Pane | Decoration | yes |
+| 340 | stained_glass_pane_sea_cyan | Sea Cyan Stained Glass Pane | Decoration | yes |
+| 341 | stained_glass_pane_peat_amber | Peat Amber Stained Glass Pane | Decoration | yes |
+| 342 | item_frame | Item Frame | Decoration | yes |
+| 343 | armor_stand | Armor Stand | Decoration | yes |
+| 344 | weapon_rack | Weapon Rack | Decoration | yes |
+| 345 | wooden_barrel | Wooden Barrel | Decoration | yes |
+| 346 | large_crate | Large Crate | Decoration | yes |
+| 347 | peat_amber_dye | Peat Amber Dye | Decoration | no |
+| 348 | veil_coffer | Veil Coffer | Decoration | yes |
+| 349 | basalt | Basalt | Building Materials | yes |
+| 350 | granite | Granite | Building Materials | yes |
+| 351 | calcite | Calcite | Building Materials | yes |
+| 352 | dark_slate_bricks | Dark Slate Bricks | Building Materials | yes |
+| 353 | budding_rose_crystal | Budding Rose Crystal | Natural Resources | no |
+| 354 | budding_corundum | Budding Corundum | Natural Resources | no |
+| 355 | rose_crystal_cluster | Rose Crystal Cluster | Natural Resources | yes |
+| 356 | marshdust_cluster | Marshdust Cluster | Natural Resources | yes |
+| 357 | gorse | Gorse | Decoration | yes |
+| 358 | bluebells | Bluebells | Decoration | yes |
+| 359 | thistle | Thistle | Decoration | yes |
+| 360 | golden_leaf_litter | Golden Leaf Litter | Decoration | yes |
+| 361 | silver_birch_log | Silver Birch Log | Building Materials | yes |
+| 362 | dwarven_mattock | Dwarven Mattock | Tools | yes |
+| 363 | dwarven_war_axe | Dwarven War Axe | Weapons | yes |
+| 364 | treasury_key | Treasury Key | Tools | yes |
+| 365 | music_disc_dwarven_echoes | Music Disc: Dwarven Echoes | Miscellaneous | yes |
+| 366 | music_disc_peat_and_rain | Music Disc: Peat & Rain | Miscellaneous | yes |
+| 367 | music_disc_currach_waltz | Music Disc: Currach Waltz | Miscellaneous | yes |
+| 368 | music_disc_glassmakers_lullaby | Music Disc: Glassmaker's Lullaby | Miscellaneous | yes |
+| 369 | music_disc_baa_in_the_heather | Music Disc: Baa in the Heather | Miscellaneous | yes |
+| 370 | music_disc_northern_lights | Music Disc: Northern Lights | Miscellaneous | yes |
+| 371 | rope_coil | Rope Coil | Tools | yes |
+| 372 | grappling_hook | Grappling Hook | Tools | yes |
+| 373 | waystone_lift | Waystone Lift | Decoration | yes |
+| 374 | depth_slice_map | Depth-Slice Map | Tools | yes |
+| 375 | obsidian | Obsidian | Building Materials | yes |
+| 376 | highland_ash | Highland Ash | Building Materials | yes |

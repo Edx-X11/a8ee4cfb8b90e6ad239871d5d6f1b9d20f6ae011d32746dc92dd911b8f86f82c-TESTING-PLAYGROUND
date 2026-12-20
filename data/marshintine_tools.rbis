@@ -1,0 +1,14 @@
+// data/marshintine_tools.rbis - tool tiers and mining rules (Alpha v0.1.4)
+// Block hardness and the tool that speeds each block up are in marshintine_blocks.rbis (hardness, tool).
+game.tool_tier("marshintine:timber", { harvest_level: 1, speed_multiplier: 2.0, durability: 59 })
+game.tool_tier("marshintine:slate", { harvest_level: 2, speed_multiplier: 4.0, durability: 131 })
+game.tool_tier("marshintine:rose_quartz", { harvest_level: 3, speed_multiplier: 6.5, durability: 320 })
+
+game.harvest("marshintine:mining_rules", {
+    rules: [
+        { block: "marshintine:highland_slate", tool: :pickaxe, min_tier: 1, drop: "marshintine:highland_slate" },
+        { block: "marshintine:rose_crystal",   tool: :pickaxe, min_tier: 2, drop: "marshintine:rose_crystal", min: 1, max: 3 },
+        { block: "marshintine:timber_log",     tool: :axe,     min_tier: 0, drop: "marshintine:timber_log" },
+        { block: "marshintine:highland_grass", tool: :shovel,  min_tier: 0, drop: "marshintine:highland_grass" },
+    ],
+})
