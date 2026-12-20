@@ -1,11 +1,15 @@
 # Builds Marshintine for every platform and publishes the installers as a GitHub release.
-#   push a tag v*          -> release "Marshintine Alpha <tag>" with that version's CHANGELOG section
+#   a new version on main  -> when build.gradle's version has no release yet, release "v<version>" is created
+#                             (tag included) with that version's CHANGELOG section
+#   push a tag v*          -> the same, for that tag
 #   every day / by hand    -> the "nightly" pre-release is rebuilt from main
 name: Build and release
 
 on:
   push:
     tags: ["v*"]
+    branches: [main]
+    paths: ["build.gradle", "CHANGELOG.md", "src/**", "MarshLauncher/**", "data/**", "scripts/**", "packaging/**"]
   schedule:
     - cron: "17 3 * * *"
   workflow_dispatch:
@@ -164,6 +168,8 @@ jobs:
           } >> notes.md
           if [ "${GITHUB_REF_TYPE}" = "tag" ]; then
             gh release create "$GITHUB_REF_NAME" dist/* --title "Marshintine Alpha $GITHUB_REF_NAME" --notes-file notes.md --verify-tag
+          elif ! gh release view "v$V" >/dev/null 2>&1; then
+            gh release create "v$V" dist/* --title "Marshintine Alpha v$V" --notes-file notes.md --target "$GITHUB_SHA"
           else
             gh release delete nightly --yes --cleanup-tag 2>/dev/null || true
             { echo "Automated build of \`main\` at $(git rev-parse --short HEAD), $(date -u +%Y-%m-%d). May be unstable."; echo; cat notes.md; } > nightly.md
