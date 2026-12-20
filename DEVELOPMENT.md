@@ -98,7 +98,8 @@ Test `V0125VoidNetAndDerelictsTest`. Also: classic-style crash reports with quip
 - The Void Storage Network: an original item network (a Void Core, storage cells, cables, terminals for searching
   and crafting, import and export buses) powered by Hollow materials.
 
-### v0.1.26 - Highland airships
+### v0.1.26 - Highland airships (DONE)
+Test `V0126AirshipsTest`. "The Hollow Awakens" is complete.
 - Build and fly airships in the Highlands: a passenger airship and a cargo ship with a hold, assembled from parts
   made at the Airship Wright's Bench; helm, envelope, engines and propellers; saved with the realm.
 

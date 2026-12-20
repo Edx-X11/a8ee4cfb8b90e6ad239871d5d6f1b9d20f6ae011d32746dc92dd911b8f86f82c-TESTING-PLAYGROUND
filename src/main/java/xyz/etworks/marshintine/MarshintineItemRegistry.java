@@ -19,7 +19,7 @@ public final class MarshintineItemRegistry {
 
     public static final int MAX_ID = 255;
     /** Highest item id above 255 (v0.1.6 items that are never blocks; 255 = none yet). Ids 245..255 stay free for blocks. */
-    public static final int LAST_EXTRA = 433;   // v0.1.21: 383..389 corundum tools and two broadswords; v0.1.22: 390..396 Old Keeps and the Hollow; v0.1.23: 397..403 the Hollow's biomes; v0.1.24: 404..422 ruins, ores and voidsilver gear; v0.1.25: 423..431 the Void Storage Network, 432..433 airship blueprint and bench
+    public static final int LAST_EXTRA = 435;   // v0.1.21: 383..389 corundum tools and two broadswords; v0.1.22: 390..396 Old Keeps and the Hollow; v0.1.23: 397..403 the Hollow's biomes; v0.1.24: 404..422 ruins, ores and voidsilver gear; v0.1.25: 423..431 the Void Storage Network, 432..433 airship blueprint and bench; v0.1.26: 434..435 airships
     static final int LAST_EXTRA_V119 = 382;   // v0.1.13: 324..348 architecture, display and storage; v0.1.14: 349..364; v0.1.16: 365..370 discs; v0.1.18: 371..376; v0.1.19: 377..382
     /** Highest registered id of all. */
     public static int lastId() { return LAST_EXTRA > 255 ? LAST_EXTRA : MAX_ID; }
@@ -621,6 +621,9 @@ public final class MarshintineItemRegistry {
         add(item(431, "void_cell_64k", "VOID CELL (64K)", Category.REDSTONE, "Stores 65,536 items. Craft: 4 Void Cells (8K) and a Void Eye", "REDSTONE").stack(16));
         add(item(432, "airship_blueprint", "AIRSHIP BLUEPRINT", Category.MISCELLANEOUS, "Found in the holds of derelict Hollow airships. Used at an Airship Wright's Bench", "MATERIALS").stack(16));
         add(item(433, "wright_bench", "AIRSHIP WRIGHT'S BENCH", Category.DECORATION, "A shipwright's workbench, found on derelict Hollow airships", "DECORATION").place(MarshintineStates114.STONE_HOST).placeMeta(MarshintineAirships.S_BENCH));
+        // v0.1.26 (append-only): The Hollow Awakens, Highland airships (MarshintineAirships)
+        add(item(434, "highland_airship", "HIGHLAND AIRSHIP", Category.TRANSPORT, "Built at an Airship Wright's Bench with a blueprint. Right-click open sky to launch it; right-click it to take the helm", "TRANSPORT").stack(1));
+        add(item(435, "highland_cargo_ship", "HIGHLAND CARGO SHIP", Category.TRANSPORT, "Built at the bench (sneak + use) with 2 blueprints. Slower, with a 27-slot hold (sneak + use on deck)", "TRANSPORT").stack(1));
         add(item(382, "wisp_mote", "WISP MOTE", Category.MISCELLANEOUS, "A mote of light shed by a Sky Wisp", "MATERIALS").stack(64));
         add(item(348, "veil_coffer", "VEIL COFFER", Category.DECORATION, "Craft: 8 Smooth Stone round a Skeer Shard. Every Veil Coffer opens the same store: your own 27 slots, wherever you are", "DECORATION").place(MarshintineDecor.SHAPE_HOST).placeMeta(MarshintineDecor.SHAPE_COFFER));
 

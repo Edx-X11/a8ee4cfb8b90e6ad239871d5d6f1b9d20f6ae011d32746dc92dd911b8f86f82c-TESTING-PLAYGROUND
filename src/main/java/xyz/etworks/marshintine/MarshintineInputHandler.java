@@ -170,6 +170,7 @@ public final class MarshintineInputHandler {
                 if (!app.cursorLocked && action == GLFW_PRESS) { app.cursorLocked = true; glfwSetInputMode(win, GLFW_CURSOR, GLFW_CURSOR_DISABLED); app.firstMouse = true; return; }
                 if (button == GLFW_MOUSE_BUTTON_LEFT && action == GLFW_PRESS) {
                     app.swingTimer = 1.0f;
+                    if (app.airshipLeftClick()) return;   // v0.1.26 airships
                     if (app.boatLeftClick()) return;   // v0.1.5: hitting a currach
                     if (app.machines.leftClick()) return;   // v0.1.7: hitting a minecart
                     MobEntity aimed = app.aimedMob(3.5); int heldHit = app.menu.invIds[app.selectedSlot];
@@ -202,6 +203,7 @@ public final class MarshintineInputHandler {
                         if (petMsg != null) { SoundEngine.playPop(); app.chat.addMessage(petMsg); app.swingTimer = 1.0f; return; }
                     }
                     if (app.wolfRightClick()) return;   // v0.1.5: tame, sit, feed or dye a wolf's collar
+                    if (app.airshipRightClick()) return;   // v0.1.26 airships: helm, hold, launch
                     if (app.boatRightClick()) return;   // v0.1.5: place, board or leave a currach
                     if (app.verticalityRightClick(glfwGetKey(win, GLFW_KEY_LEFT_SHIFT) == GLFW_PRESS)) return;   // v0.1.18 rope, grapple, waystone lifts
                     if (app.machines.rightClick(win)) return;

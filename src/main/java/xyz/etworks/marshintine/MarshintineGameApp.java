@@ -282,6 +282,7 @@ public final class MarshintineGameApp {
     static final int ELDER_COO_RARITY = 40;
     /** v0.1.5 Wooden Currachs in the world, and the one being ridden (or null). */
     final MarshintineCurrach currachs = new MarshintineCurrach(); MarshintineCurrach.Boat riding = null;
+    final java.util.List<MarshintineAirships.Ship> airships = new java.util.ArrayList<>(); MarshintineAirships.Ship piloting; int nextShipId = 1;   // v0.1.26
     /** v0.1.5 hydrothermal vents near the player: {x, topY, z, columnHeight}; rescanned twice a second. */
     final java.util.List<int[]> nearVents = new java.util.ArrayList<>(); float ventScanTimer = 0f;
     /** v0.1.5 Phase C: the charted map of this world, thrown eggs {x, y, z, vx, vy, vz, age}, the map HUD texture. */
@@ -599,6 +600,7 @@ public final class MarshintineGameApp {
             if (playerAir == 0) { drownDamageTimer += dt; if (drownDamageTimer >= 1.0f) { drownDamageTimer -= 1.0f; SoundEngine.playBlock(WATER, true); hurtPlayer(2, "DROWNED IN A HIGHLAND LOCH"); } } else drownDamageTimer = 0f; }
         else { airTimer = 0f; drownDamageTimer = 0f; playerAir = 20; }
         tickBoats(dt, fwd, bck, lft, rgt, snk);
+        tickAirships(dt, fwd, bck, lft, rgt, snk, jmp, GameOptions.isDown(window, GameOptions.Key.SPRINT));   // v0.1.26
         tickPhaseC(dt);
         spawnJellyfish(dt); spawnShoreLife(dt);
         tickHostiles(dt);   // v0.1.6 hostile creatures
@@ -614,9 +616,9 @@ public final class MarshintineGameApp {
         MarshintineWindAudio.update(py);   // high-altitude wind (Weather slider)
         ventScanTimer -= dt; if (ventScanTimer <= 0f) { ventScanTimer = 0.5f; scanVents(); }
         for (int[] v : nearVents) if (Math.abs(px - (v[0] + 0.5)) < 0.7 && Math.abs(pz - (v[2] + 0.5)) < 0.7 && py >= v[1] && py < v[1] + v[3]) { vy = Math.min(vy + 14.0 * dt, 3.5); }   // vent updraft
-        if (riding != null) { onGround = true; vx = vy = vz = 0; peakFallY = py; wasAirborne = false; }
+        if (riding != null || piloting != null) { onGround = true; vx = vy = vz = 0; peakFallY = py; wasAirborne = false; }
         double mf = (fwd ? 1 : 0) - (bck ? 1 : 0), ms = (rgt ? 1 : 0) - (lft ? 1 : 0), len = Math.hypot(mf, ms);
-        if (riding != null) { mf = 0; ms = 0; len = 0; }
+        if (riding != null || piloting != null) { mf = 0; ms = 0; len = 0; }
         if (len != 0) { BetterStatsTracker.distanceWalked += 4.317 * dt; walkBobPhase += dt * (spr ? 13.5f : 9.5f);
             mf /= len; ms /= len; walkBobTime += dt * (spr ? 12.0 : 9.0); stepTimer += dt;
             if (inWater && riding == null && stepTimer >= (onGround ? 0.42f : 0.62f)) { stepTimer = 0f; if (onGround) SoundEngine.playSplash(); else SoundEngine.playSwimStroke(); MarshintineParticles.WORLD.splash(px, Math.floor(py) + 0.9, pz, onGround ? 6 : 3); }   // v0.1.5 splashes, visual polish swim strokes
@@ -667,7 +669,7 @@ public final class MarshintineGameApp {
         // Breaching the surface: swimming into a shore or boat edge with Space hops up onto it
         if (riding == null && swimming && jmp) for (MarshintineCurrach.Boat b : currachs.boats) if (Math.hypot(b.x - px, b.z - pz) < 1.3 && Math.abs(b.y - py) < 1.2) { riding = b; break; }   // climb into a currach from the water
         if (riding == null && swimming && jmp && (hitX || hitZ) && !wet(headBlk) && !collidesBox(px + vx * 0.12, py + 1.05, pz + vz * 0.12)) vy = MarshintineSurvival.BREACH_HOP_VY;
-        double ny = py + vy * dt; if (riding != null) { /* seated: the boat carries the player */ } else if (!collidesBox(px, ny, pz)) { py = ny; onGround = false; } else { if (vy < 0) onGround = true; vy = 0; }
+        double ny = py + vy * dt; if (riding != null || piloting != null) { /* seated: the boat carries the player */ } else if (!collidesBox(px, ny, pz)) { py = ny; onGround = false; } else { if (vy < 0) onGround = true; vy = 0; }
 
         int heldForMobs = menu.invIds[selectedSlot] & 0xFFFF;
         MarshintinePassiveMobs.worldMobs = mobs;
@@ -874,6 +876,7 @@ public final class MarshintineGameApp {
         glDisable(GL_TEXTURE_2D);
         MarshintinePassiveMobs.render(mobs, chunkWorld, px, pz, day);
         renderBoats();
+        renderAirships();   // v0.1.26
         machines.render(SodiumRendererOpt.renderDistance * 16 + 8);   // v0.1.7 carts, charges, cages, sparks
         social.renderWorld();                                          // v0.1.8 co-op avatars
         veil.render();                                                 // v0.1.9 veils, brews, splashes, boulders
@@ -1054,7 +1057,7 @@ public final class MarshintineGameApp {
     /** Eye height above the feet: smoothed sneak offset + eased view bob, or pillow height while asleep. */
     /** How far a seated player sits below standing height (visual polish). */
     static final double SEAT_DROP = 0.48;
-    boolean seated() { return riding != null || machines.ridingCart != null; }
+    boolean seated() { return riding != null || piloting != null || machines.ridingCart != null; }
 
     double eyeHeight() {
         if (sleepingTimer != 0f) return 0.62;
@@ -2297,6 +2300,119 @@ public final class MarshintineGameApp {
         glVertex2f(ax + fx * 6, ay + fz * 6); glVertex2f(ax - fx * 3 + sx2 * 3, ay - fz * 3 + sz2 * 3); glVertex2f(ax - fx * 3 - sx2 * 3, ay - fz * 3 - sz2 * 3);
         glEnd();
         menu.drawText(x0, y0 + size + 16, "X " + cx + "  Z " + cz + "   SNEAK+USE: PIN", 1.1f, 0.98f, 0.92f, 0.80f);
+    }
+
+    // ---- v0.1.26: airships ------------------------------------------------------------------------------------------
+    final MarshintineAirships.Solid shipSolid = (x, y, z) -> { if (y < InfiniteChunkWorld.MIN_Y || y >= InfiniteChunkWorld.MAX_Y) return false; int b = chunkWorld.getBlockIfLoaded(x, y, z) & 0xFF; return b != 0 && b != WATER && MarshintineBlockProps.hasCollision(b); };
+
+    /** Ticks every nearby airship; the piloted one takes W / S (throttle), A / D (turn), Jump (climb) and Sprint (descend); Sneak leaves the helm. */
+    void tickAirships(float dt, boolean fwd, boolean bck, boolean lft, boolean rgt, boolean snk, boolean up, boolean down) {
+        if (piloting != null && (snk || !airships.contains(piloting))) { leaveAirship(); }
+        for (MarshintineAirships.Ship s : airships) {
+            if (Math.hypot(s.x - px, s.z - pz) > 160 || !chunkWorld.isAreaLoaded((int) Math.floor(s.x), (int) Math.floor(s.z), 1)) continue;
+            boolean mine = s == piloting;
+            MarshintineAirships.tick(s, shipSolid, mine ? (fwd ? 1 : 0) - (bck ? 1 : 0) : 0, mine ? (rgt ? 1 : 0) - (lft ? 1 : 0) : 0, mine ? (up ? 1 : 0) - (down ? 1 : 0) : 0, dt);
+            s.light = MarshintineEntityLight.sample(chunkWorld, s.x, s.y + 1, s.z, px, py, pz, menu.invIds[selectedSlot], (float) worldTime);
+        }
+        if (piloting != null) { double[] h = MarshintineAirships.helm(piloting); px = h[0]; py = h[1]; pz = h[2]; vx = vy = vz = 0; peakFallY = py; }
+    }
+
+    void leaveAirship() {
+        MarshintineAirships.Ship s = piloting; piloting = null;
+        if (s == null) return;
+        double[] h = MarshintineAirships.helm(s); px = h[0]; py = h[1] + 0.1; pz = h[2];
+        for (int k = 0; k < 6 && collidesBox(px, py, pz); k++) py += 0.5;
+        peakFallY = py;
+    }
+
+    /** The airship the player is looking at within reach, or null. */
+    MarshintineAirships.Ship aimedAirship(double reach) {
+        double[] d = lookDir(); double ey = py + eyeHeight();
+        for (double t = 0; t <= reach; t += 0.25) {
+            double x = px + d[0] * t, y = ey + d[1] * t, z = pz + d[2] * t;
+            for (MarshintineAirships.Ship s : airships) {
+                double r = Math.toRadians(s.yaw), fx = Math.sin(r), fz = -Math.cos(r), dx = x - s.x, dz = z - s.z;
+                double along = dx * fx + dz * fz, across = -dx * fz + dz * fx;
+                if (Math.abs(along) <= s.halfLen() + 0.6 && Math.abs(across) <= s.halfBeam() + 0.3 && y >= s.y - 1 && y <= s.y + 6.5) return s;
+            }
+        }
+        return null;
+    }
+
+    /** Right click: leave the helm, take the helm, open a cargo hold (sneaking), or launch an airship kit. */
+    boolean airshipRightClick() {
+        if (piloting != null) { leaveAirship(); return true; }
+        MarshintineAirships.Ship s = aimedAirship(6.0);
+        boolean sneak = GameOptions.isDown(windowHandle, GameOptions.Key.SNEAK);
+        if (s != null && s.kind == 1 && sneak) {
+            menu.chestTitle = "CARGO HOLD"; menu.activeChestKey = s.holdKey(); menu.screen = BetaMenuSystem.Screen.CHEST_UI;
+            cursorLocked = false; org.lwjgl.glfw.GLFW.glfwSetInputMode(windowHandle, org.lwjgl.glfw.GLFW.GLFW_CURSOR, org.lwjgl.glfw.GLFW.GLFW_CURSOR_NORMAL); firstMouse = true;
+            return true;
+        }
+        if (s != null) {
+            piloting = s; riding = null;
+            chat.addMessage(s.kind == 0 ? "AT THE HELM OF THE HIGHLAND AIRSHIP - W/S THROTTLE, A/D TURN, JUMP CLIMBS, SPRINT DESCENDS, SNEAK LEAVES" : "AT THE HELM OF THE CARGO SHIP - W/S THROTTLE, A/D TURN, JUMP CLIMBS, SPRINT DESCENDS, SNEAK LEAVES (SNEAK+USE ON DECK: THE HOLD)");
+            return true;
+        }
+        int held = menu.invIds[selectedSlot] & 0xFFFF;
+        if ((held == MarshintineAirships.PASSENGER_KIT || held == MarshintineAirships.CARGO_KIT) && menu.invCounts[selectedSlot] > 0) {
+            double r = Math.toRadians(yaw);
+            MarshintineAirships.Ship n = new MarshintineAirships.Ship(px + Math.sin(r) * 7, py + 2, pz - Math.cos(r) * 7, yaw, held == MarshintineAirships.CARGO_KIT ? 1 : 0, nextShipId++);
+            if (MarshintineAirships.blocked(n, shipSolid, n.x, n.y, n.z)) { chat.addMessage("NOT ENOUGH OPEN SKY HERE TO LAUNCH AN AIRSHIP"); return true; }
+            airships.add(n);
+            menu.invCounts[selectedSlot]--; if (menu.invCounts[selectedSlot] == 0) menu.invIds[selectedSlot] = 0;
+            SoundEngine.playBlock(PLANKS, false); chat.addMessage("THE AIRSHIP IS AFLOAT - RIGHT-CLICK IT TO TAKE THE HELM");
+            return true;
+        }
+        return false;
+    }
+
+    /** Left click on an airship: five hits pack it back into its kit (a cargo hold's goods spill out). */
+    boolean airshipLeftClick() {
+        MarshintineAirships.Ship s = aimedAirship(5.0);
+        if (s == null || s == piloting) return false;
+        s.hits++; s.hurt = 0.3f; SoundEngine.playBlock(PLANKS, true);
+        if (s.hits >= 5) {
+            airships.remove(s);
+            drops.add(new ItemDrop(s.kind == 1 ? MarshintineAirships.CARGO_KIT : MarshintineAirships.PASSENGER_KIT, s.x, s.y + 0.5, s.z));
+            int[] ids = menu.chestIds.remove(s.holdKey()), cnt = menu.chestCounts.remove(s.holdKey());
+            if (ids != null && cnt != null) for (int i = 0; i < ids.length; i++) for (int k = 0; k < Math.min(64, cnt[i]); k++) if (ids[i] != 0) drops.add(new ItemDrop(ids[i], s.x, s.y + 0.5, s.z));
+        }
+        return true;
+    }
+
+    /** The Airship Wright's Bench: holding a blueprint, build the best ship the inventory pays for. */
+    void airshipBench() {
+        int[] ids = menu.invIds, cnt = menu.invCounts;
+        boolean cargo = MarshintineAirships.canBuild(ids, cnt, MarshintineAirships.CARGO_COST) && GameOptions.isDown(windowHandle, GameOptions.Key.SNEAK);
+        int[][] cost = cargo ? MarshintineAirships.CARGO_COST : MarshintineAirships.PASSENGER_COST;
+        if (!MarshintineAirships.canBuild(ids, cnt, cost)) {
+            chat.addMessage("AIRSHIP: " + MarshintineAirships.costText(MarshintineAirships.PASSENGER_COST));
+            chat.addMessage("CARGO SHIP (SNEAK+USE): " + MarshintineAirships.costText(MarshintineAirships.CARGO_COST));
+            return;
+        }
+        MarshintineAirships.pay(ids, cnt, cost);
+        menu.addItem(cargo ? MarshintineAirships.CARGO_KIT : MarshintineAirships.PASSENGER_KIT, 1);
+        SoundEngine.playMachine("twinkle", 0);
+        chat.addMessage(cargo ? "THE WRIGHT'S BENCH TURNS OUT A HIGHLAND CARGO SHIP" : "THE WRIGHT'S BENCH TURNS OUT A HIGHLAND AIRSHIP");
+    }
+
+    void renderAirships() {
+        if (airships.isEmpty()) return;
+        glPushAttrib(GL_ENABLE_BIT | GL_CURRENT_BIT | GL_TEXTURE_BIT);
+        for (MarshintineAirships.Ship s : airships) {
+            if (Math.hypot(s.x - px, s.z - pz) > SodiumRendererOpt.renderDistance * 16 + 16) continue;
+            float light = Math.min(1.2f, s.light * (s.hurt > 0 ? 1.3f : 1f));
+            glPushMatrix(); glTranslated(s.x, s.y + Math.sin(s.bob * 0.9) * 0.08, s.z); glRotatef(-s.yaw, 0, 1, 0);
+            for (float[] p : MarshintineAirships.model(s.kind)) {
+                glPushMatrix(); glTranslatef(p[0], p[1], p[2]); glScalef(p[3] - p[0], p[4] - p[1], p[5] - p[2]);
+                drawLitCube((int) p[6], light, s.x, s.z);
+                glPopMatrix();
+            }
+            glPopMatrix();
+        }
+        glPopAttrib();
+        glColor4f(1f, 1f, 1f, 1f);
     }
 
     /** Ticks every nearby currach; the ridden one takes W / S / A / D and carries the player, Sneak leaves it. */

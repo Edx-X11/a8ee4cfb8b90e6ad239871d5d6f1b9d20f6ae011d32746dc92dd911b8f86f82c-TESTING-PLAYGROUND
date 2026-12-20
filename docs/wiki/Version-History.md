@@ -2,6 +2,7 @@
 
 | Version | Headline |
 |---|---|
+| 0.1.26 | The Hollow Awakens 4: Highland airships and cargo ships, built at the Wright's Bench and flown anywhere |
 | 0.1.25 | The Hollow Awakens 3: the Void Storage Network, derelict airships, classic crash reports |
 | 0.1.24 | The Hollow Awakens 2: ruins, giant skeletons, voidsilver and gloamite, voidsilver tools and armour, hush veins, ember vents |
 | 0.1.23 | The Hollow Awakens 1: five Hollow biomes, giant mushrooms, haze, crackle and hum, six Hollow pieces, two creatures |

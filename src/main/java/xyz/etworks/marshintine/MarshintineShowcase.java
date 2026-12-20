@@ -24,7 +24,7 @@ public final class MarshintineShowcase {
 
     record Shot(String name, double x, double z, String height, float yaw, float pitch, float time, String weather, boolean hud) { }
     static final List<Shot> SHOTS = new ArrayList<>();
-    static long seed = 1L; static int dimension; static Path out = Paths.get("showcase"); static double settle = 20;
+    static long seed = 1L; static int dimension; static final List<double[]> SHIPS = new ArrayList<>(); static Path out = Paths.get("showcase"); static double settle = 20;
     static int index = -1, frames; static double shotStart; static boolean started;
 
     static void load() {
@@ -37,6 +37,7 @@ public final class MarshintineShowcase {
                     case "seed" -> seed = Long.parseLong(p[1]);
                     case "out" -> out = Paths.get(p[1]);
                     case "settle" -> settle = Double.parseDouble(p[1]);
+                    case "ship" -> SHIPS.add(new double[]{Double.parseDouble(p[1]), Double.parseDouble(p[2]), Double.parseDouble(p[3]), Double.parseDouble(p[4]), Double.parseDouble(p[5])});   // v0.1.26: kind x y z yaw
                     case "dimension" -> dimension = Integer.parseInt(p[1]);   // v0.1.22: 1 the Misty Veil, 2 the Hollow
                     case "distance" -> SodiumRendererOpt.renderDistance = Integer.parseInt(p[1]);
                     case "shot" -> SHOTS.add(new Shot(p[1], Double.parseDouble(p[2]), Double.parseDouble(p[3]), p[4], Float.parseFloat(p[5]), Float.parseFloat(p[6]),
@@ -56,6 +57,7 @@ public final class MarshintineShowcase {
             g.worldLifecycle.initRealm(g.worldLifecycle.projectFor(seed));
             g.menu.screen = BetaMenuSystem.Screen.IN_GAME;
             if (dimension != 0) g.veil.switchDimension(dimension);
+            for (double[] s : SHIPS) g.airships.add(new MarshintineAirships.Ship(s[1], s[2], s[3], (float) s[4], (int) s[0], g.nextShipId++));
             g.creative = true; g.flying = true;
             next(g, window);
         }

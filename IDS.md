@@ -31,6 +31,15 @@ an inventory. Blocks in the world are stored one byte per block, read as unsigne
 
 Creature kinds 23 (Storm Sentinel) and 24 (Sky Wisp) are the citadel guardians (21 and 22 are the v0.1.9 bosses).
 
+## Added in Alpha v0.1.26: The Hollow Awakens (Highland airships)
+
+| Id | Key | Name | Notes |
+|---|---|---|---|
+| 434 | highland_airship | Highland Airship | a ship kit; launched as an airship entity (top speed 16) |
+| 435 | highland_cargo_ship | Highland Cargo Ship | a ship kit; slower (10), 27-slot hold saved as chest key `airship:<id>` |
+
+- Ships are saved per realm in `airships.dat` (ASHP, version 1).
+
 ## Added in Alpha v0.1.25: The Hollow Awakens (the Void Storage Network and derelict airships)
 
 | Id | Key | Name | Notes |
@@ -131,7 +140,7 @@ Creature kinds 23 (Storm Sentinel) and 24 (Sky Wisp) are the citadel guardians (
 - Every item has a namespaced name: built-in items are `marshintine:<key>` (`marshintine:highland_bed` is 29).
 - **Dynamic ids**: items a mod or data file adds by name (`game.item({ key: "mymod:thing", name: "Thing", max_stack: 16,
   food: 3, fuel: 200, color: 0x8E5C8A })`, no `id`) get ids from **1024** up, with no upper limit (ids are plain ints).
-  The same name keeps its id for the whole session, /reload included. Ids 434..1023 stay free for new built-in items (371..376 were taken by v0.1.18, 377..382 by v0.1.19, 383..389 by v0.1.21, 390..396 by v0.1.22, 397..403 by v0.1.23, 404..422 by v0.1.24, 423..433 by v0.1.25).
+  The same name keeps its id for the whole session, /reload included. Ids 436..1023 stay free for new built-in items (371..376 were taken by v0.1.18, 377..382 by v0.1.19, 383..389 by v0.1.21, 390..396 by v0.1.22, 397..403 by v0.1.23, 404..422 by v0.1.24, 423..433 by v0.1.25, 434..435 by v0.1.26).
 - **Per-realm palette**: `realms/<name>_<seed>/id_palette.dat` (RBIPAL01, CRC32, written atomically) records which name
   each id meant. Opening a realm renumbers items whose ids moved (inventories, backpack, armour, chests, the Veil
   Coffer, item frames, racks, armour stands, campfires and items on the ground). An item whose mod is gone becomes

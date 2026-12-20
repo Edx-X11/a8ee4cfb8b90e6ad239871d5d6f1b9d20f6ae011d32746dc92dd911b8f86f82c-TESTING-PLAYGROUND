@@ -1,5 +1,10 @@
 # Development status (newest first)
 
+## 2026-12-20 (late night, 4)
+- v0.1.26 DONE: Highland airships (MarshintineAirships.Ship, flight physics with block collision, helm, cargo hold as
+  chest key airship:<id>, bench building with costs, airships.dat). "The Hollow Awakens" (v0.1.23..v0.1.26) is complete.
+  Test V0126AirshipsTest. Next: v0.1.27..v0.1.32 polish, v0.1.33..v0.1.35 headless server, then the Hollow Cathedral.
+
 ## 2026-12-20 (late night, 3)
 - v0.1.25 DONE: MarshintineVoidNet (core, cables, drives with 1k/8k/64k cells, terminal screen VOID_TERMINAL, import and
   export buses, voidnet.dat), MarshintineAirships derelicts (wrecks with loot, Airship Wright's Bench, blueprints),

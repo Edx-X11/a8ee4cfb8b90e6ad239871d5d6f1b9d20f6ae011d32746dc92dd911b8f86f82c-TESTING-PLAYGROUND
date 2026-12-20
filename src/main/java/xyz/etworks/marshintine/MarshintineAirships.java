@@ -3,13 +3,14 @@ package xyz.etworks.marshintine;
 /**
  * "The Hollow Awakens": airships. v0.1.25 adds the derelicts, broken Hollow airships drifting high between the isles
  * with a ruined gas envelope, a deck, a hold chest and, on some, the Airship Wright's Bench and its blueprints.
- * (v0.1.26 makes airships you can build and fly.) Original design; deterministic from the realm seed.
+ * v0.1.26 makes airships you build at the bench and fly anywhere: the nimble Highland Airship (a passenger ship) and
+ * the slower Highland Cargo Ship with a 27-slot hold. Original design; deterministic generation from the realm seed.
  */
 public final class MarshintineAirships {
     private MarshintineAirships() {}
 
-    public static final int AIRSHIP_BLUEPRINT = 432, WRIGHT_BENCH = 433;
-    public static final int FIRST_ITEM = AIRSHIP_BLUEPRINT, LAST_ITEM = WRIGHT_BENCH;
+    public static final int AIRSHIP_BLUEPRINT = 432, WRIGHT_BENCH = 433, PASSENGER_KIT = 434, CARGO_KIT = 435;
+    public static final int FIRST_ITEM = AIRSHIP_BLUEPRINT, LAST_ITEM = CARGO_KIT;
     public static final int STONE_HOST = MarshintineStates114.STONE_HOST;
     /** Stone-host state after v0.1.25's network parts (29..34). */
     public static final int S_BENCH = 35;
@@ -86,6 +87,122 @@ public final class MarshintineAirships {
 
     static int[] world(Derelict d, int a, int b) { return d.alongX() ? new int[]{d.x() + a, d.z() + b} : new int[]{d.x() + b, d.z() + a}; }
 
+    // ---- v0.1.26: building and flying ---------------------------------------------------------------------------------
+    /** What the bench takes for each ship: {item, count} pairs (blueprints first). */
+    public static final int[][] PASSENGER_COST = {{AIRSHIP_BLUEPRINT, 1}, {30, 16}, {10, 24}, {MarshintineHollowRuins.VOIDSILVER_INGOT, 4}, {MarshintineHollowRuins.GLOAMITE_SHARD, 4}};
+    public static final int[][] CARGO_COST = {{AIRSHIP_BLUEPRINT, 2}, {30, 32}, {10, 48}, {MarshintineHollowRuins.VOIDSILVER_INGOT, 8}, {MarshintineHollowRuins.GLOAMITE_SHARD, 8}, {14, 2}};
+
+    /** A ship: where it is, its heading, its speed and its kind (0 passenger, 1 cargo); id names its hold. */
+    public static final class Ship {
+        public double x, y, z, vx, vy, vz; public float yaw; public final int kind; public final int id; public int hits; public float hurt, light = 1f, bob;
+        public Ship(double x, double y, double z, float yaw, int kind, int id) { this.x = x; this.y = y; this.z = z; this.yaw = yaw; this.kind = kind; this.id = id; }
+        public double halfLen() { return kind == 0 ? 3.5 : 5.5; }
+        public double halfBeam() { return kind == 0 ? 1.5 : 2.2; }
+        public double maxSpeed() { return kind == 0 ? 16 : 10; }
+        public double accel() { return kind == 0 ? 6 : 3.5; }
+        public double climb() { return kind == 0 ? 5 : 3; }
+        public String holdKey() { return "airship:" + id; }
+    }
+
+    public interface Solid { boolean at(int x, int y, int z); }
+
+    /** Would the ship's hull or envelope overlap something solid at (x, y, z)? */
+    public static boolean blocked(Ship s, Solid w, double x, double y, double z) {
+        double r = Math.toRadians(s.yaw), fx = Math.sin(r), fz = -Math.cos(r), sx = -fz, sz = fx;
+        for (double a = -s.halfLen(); a <= s.halfLen() + 1e-6; a += s.halfLen() / 2)
+            for (double b = -s.halfBeam(); b <= s.halfBeam() + 1e-6; b += s.halfBeam())
+                for (double h : new double[]{-0.4, 0.8, 3.2, 4.8}) {
+                    double px = x + fx * a + sx * b, pz = z + fz * a + sz * b;
+                    if (w.at((int) Math.floor(px), (int) Math.floor(y + h), (int) Math.floor(pz))) return true;
+                }
+        return false;
+    }
+
+    /** Flies one step: throttle (-1..1), turn (-1..1), lift (-1..1); an unpiloted ship hangs where it is and slows to a stop. */
+    public static void tick(Ship s, Solid w, double throttle, double turn, double lift, double dt) {
+        s.yaw += (float) (turn * (s.kind == 0 ? 70 : 40) * dt);
+        double r = Math.toRadians(s.yaw), fx = Math.sin(r), fz = -Math.cos(r);
+        s.vx += fx * throttle * s.accel() * dt; s.vz += fz * throttle * s.accel() * dt;
+        s.vy += (lift * s.climb() - s.vy) * Math.min(1, 3 * dt);
+        double drag = throttle == 0 ? 0.9 : 0.25;
+        s.vx -= s.vx * drag * dt; s.vz -= s.vz * drag * dt;
+        double sp = Math.hypot(s.vx, s.vz); if (sp > s.maxSpeed()) { s.vx *= s.maxSpeed() / sp; s.vz *= s.maxSpeed() / sp; }
+        double nx = s.x + s.vx * dt, ny = s.y + s.vy * dt, nz = s.z + s.vz * dt;
+        if (!blocked(s, w, nx, s.y, s.z)) s.x = nx; else s.vx = 0;
+        if (!blocked(s, w, s.x, s.y, nz)) s.z = nz; else s.vz = 0;
+        ny = Math.max(InfiniteChunkWorld.MIN_Y + 10, Math.min(InfiniteChunkWorld.MAX_Y - 10, ny));
+        if (!blocked(s, w, s.x, ny, s.z)) s.y = ny; else s.vy = 0;
+        s.bob += (float) dt; s.hurt = Math.max(0, s.hurt - (float) dt);
+    }
+
+    /** Where the pilot stands: on the deck, at the helm toward the stern. */
+    public static double[] helm(Ship s) {
+        double r = Math.toRadians(s.yaw), back = s.halfLen() - 1.2;
+        return new double[]{s.x - Math.sin(r) * back, s.y + 0.55, s.z + Math.cos(r) * back};
+    }
+
+    /** True when the bench can build that ship from what the inventory holds. */
+    public static boolean canBuild(int[] ids, int[] counts, int[][] cost) {
+        for (int[] c : cost) { int have = 0; for (int i = 0; i < ids.length; i++) if (ids[i] == c[0]) have += counts[i]; if (have < c[1]) return false; }
+        return true;
+    }
+    /** Takes the cost from the inventory (call canBuild first). */
+    public static void pay(int[] ids, int[] counts, int[][] cost) {
+        for (int[] c : cost) { int left = c[1]; for (int i = 0; i < ids.length && left > 0; i++) if (ids[i] == c[0]) { int t = Math.min(left, counts[i]); counts[i] -= t; left -= t; if (counts[i] == 0) ids[i] = 0; } }
+    }
+    public static String costText(int[][] cost) {
+        StringBuilder b = new StringBuilder();
+        for (int[] c : cost) { var d = MarshintineItemRegistry.get(c[0]); if (b.length() > 0) b.append(", "); b.append(c[1]).append(" ").append(d == null ? "?" : d.displayName); }
+        return b.toString();
+    }
+
+    // ---- saving ---------------------------------------------------------------------------------------------------
+    public static java.nio.file.Path file(java.nio.file.Path realmFolder) { return realmFolder.resolve("airships.dat"); }
+    public static void save(java.nio.file.Path f, java.util.List<Ship> ships) throws java.io.IOException {
+        java.nio.file.Files.createDirectories(f.getParent());
+        try (java.io.DataOutputStream o = new java.io.DataOutputStream(new java.io.BufferedOutputStream(java.nio.file.Files.newOutputStream(f)))) {
+            o.writeInt(0x41534850); o.writeInt(1); o.writeInt(ships.size());
+            for (Ship s : ships) { o.writeDouble(s.x); o.writeDouble(s.y); o.writeDouble(s.z); o.writeFloat(s.yaw); o.writeInt(s.kind); o.writeInt(s.id); }
+        }
+    }
+    public static java.util.List<Ship> load(java.nio.file.Path f) {
+        java.util.List<Ship> out = new java.util.ArrayList<>();
+        if (f == null || !java.nio.file.Files.isRegularFile(f)) return out;
+        try (java.io.DataInputStream in = new java.io.DataInputStream(new java.io.BufferedInputStream(java.nio.file.Files.newInputStream(f)))) {
+            if (in.readInt() != 0x41534850) return out;
+            in.readInt(); int n = in.readInt();
+            for (int i = 0; i < n && i < 4096; i++) {
+                double x = in.readDouble(), y = in.readDouble(), z = in.readDouble(); float yaw = in.readFloat(); int kind = in.readInt(), id = in.readInt();
+                if (Double.isFinite(x) && Double.isFinite(y) && Double.isFinite(z) && (kind == 0 || kind == 1)) out.add(new Ship(x, y, z, yaw, kind, id));
+            }
+        } catch (java.io.IOException | RuntimeException e) { System.out.println("[AIRSHIPS] unreadable: " + e); }
+        return out;
+    }
+
+    /** The boxes that draw a ship, in ship space (x across, y up, z along; the bow is at -z): {x0, y0, z0, x1, y1, z1, block id}. */
+    public static float[][] model(int kind) {
+        float L = kind == 0 ? 3.5f : 5.5f, B = kind == 0 ? 1.5f : 2.2f;
+        java.util.List<float[]> m = new java.util.ArrayList<>();
+        m.add(new float[]{-B, -0.6f, -L + 0.6f, B, 0.0f, L, 10});            // hull
+        m.add(new float[]{-B + 0.5f, -0.9f, -L + 1.4f, B - 0.5f, -0.6f, L - 0.6f, 10});   // keel
+        m.add(new float[]{-0.5f, -0.5f, -L - 0.4f, 0.5f, 0.1f, -L + 0.6f, 10});   // bow
+        m.add(new float[]{-B, 0.0f, -L + 0.6f, -B + 0.15f, 0.5f, L, 4});       // port rail
+        m.add(new float[]{B - 0.15f, 0.0f, -L + 0.6f, B, 0.5f, L, 4});         // starboard rail
+        m.add(new float[]{-B, 0.0f, L - 0.15f, B, 0.5f, L, 4});                // stern rail
+        m.add(new float[]{-0.15f, 0.0f, L - 1.6f, 0.15f, 1.1f, L - 1.3f, 4});  // helm post
+        m.add(new float[]{-0.5f, 1.0f, L - 1.55f, 0.5f, 1.15f, L - 1.4f, 55}); // wheel
+        for (float a : new float[]{-L * 0.6f, 0, L * 0.6f}) m.add(new float[]{-0.08f, 0.0f, a - 0.08f, 0.08f, 3.0f, a + 0.08f, 55});   // rigging posts
+        float ex = L * 1.05f, er = kind == 0 ? 1.7f : 2.4f;
+        for (int i = 0; i < 7; i++) {   // the envelope: stacked slices that round off at the ends
+            float z0 = -ex + i * (2 * ex / 7), z1 = z0 + 2 * ex / 7, mid = (z0 + z1) / 2, k = (float) Math.sqrt(Math.max(0.15, 1 - Math.pow(mid / ex, 2)));
+            m.add(new float[]{-er * k, 3.0f + er * (1 - k), z0, er * k, 3.0f + er * (1 + k), z1, 30});
+        }
+        m.add(new float[]{-0.1f, 3.0f + er, -ex * 0.9f, 0.1f, 3.0f + er * 2 + 0.2f, -ex * 0.5f, 30});   // fin
+        if (kind == 1) m.add(new float[]{-B + 0.3f, 0.0f, -L + 1.6f, B - 0.3f, 0.9f, -L + 3.4f, 14});   // the cargo hold's hatch crates
+        m.add(new float[]{-0.3f, 0.0f, -L * 0.2f, 0.3f, 0.6f, -L * 0.2f + 0.6f, 49});   // engine lamp
+        return m.toArray(new float[0][]);
+    }
+
     // ---- art --------------------------------------------------------------------------------------------------------
     static void paintTerrain(int[] sheet, int w, int cell) {
         for (int i = FIRST_TILE; i <= LAST_TILE; i++) { int[] t = MarshintineAtlasExt.tile(i); MarshintineAtlasExt.paint(sheet, w, t[0] * cell, t[1] * cell, cell, terrain16(i)); }
@@ -110,6 +227,19 @@ public final class MarshintineAirships {
     public static int[] icon16(int id) {
         int[] t = new int[256];
         if (id == WRIGHT_BENCH) { MarshintineAtlasExt.cube(t, terrain16(T_BENCH_TOP), terrain16(T_BENCH_SIDE)); return t; }
+        if (id == PASSENGER_KIT || id == CARGO_KIT) {   // a little airship: envelope over a hull
+            boolean cargo = id == CARGO_KIT;
+            for (int y = 0; y < 16; y++) for (int x = 0; x < 16; x++) {
+                double e = Math.pow((x - 7.5) / 6.8, 2) + Math.pow((y - 5) / 3.6, 2);
+                int c = 0;
+                if (e < 1) c = e > 0.75 ? 0xFF6E6A78 : (y < 4 ? 0xFFC8C4D0 : 0xFF9E98AA);
+                if (y >= 10 && y <= 12 && x >= (cargo ? 2 : 4) && x <= (cargo ? 13 : 11)) c = y == 10 ? 0xFF9A7A4A : 0xFF6A4A2A;
+                if ((x == 5 || x == 10) && (y == 8 || y == 9)) c = 0xFF3A3A3A;
+                if (cargo && y == 11 && x >= 6 && x <= 9) c = 0xFFD8B050;
+                t[y * 16 + x] = c;
+            }
+            return t;
+        }
         if (id == AIRSHIP_BLUEPRINT) {   // a rolled blueprint with an airship sketched on it
             for (int y = 2; y <= 13; y++) for (int x = 2; x <= 13; x++) {
                 int c = 0xFF2A5AA8;

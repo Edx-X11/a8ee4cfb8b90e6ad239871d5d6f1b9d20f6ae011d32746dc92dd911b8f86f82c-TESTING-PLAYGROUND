@@ -18,6 +18,22 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.26: The Hollow Awakens, part 4 (Highland airships)
+
+- **Build airships** at an Airship Wright's Bench (found on derelict Hollow airships). Right-click the bench:
+  - **Highland Airship**: 1 Airship Blueprint, 16 Heather Wool, 24 Timber Planks, 4 Voidsilver Ingots, 4 Gloamite.
+  - **Highland Cargo Ship** (sneak + use): 2 Blueprints, 32 Wool, 48 Planks, 8 Voidsilver, 8 Gloamite, 2 Chests.
+  - Without the materials the bench lists what each ship needs.
+- **Launch** a ship by using its kit toward open sky; it floats where it is put.
+- **Fly it**: right-click the ship to take the helm. W/S throttle, A/D turn, Jump climbs, Sprint descends, Sneak
+  leaves the helm. The airship tops out at 16 blocks a second and turns quickly; the cargo ship is longer and
+  slower (10 blocks a second) but carries a **27-slot hold** (sneak + use on its deck). Ships stop against cliffs and
+  the ground instead of passing through, hang in the air when left, and fly anywhere: the Highlands, the deep or
+  the Hollow.
+- **Pack it up**: five hits turn a ship back into its kit (a cargo hold's goods spill out).
+- Ships save with the realm (`airships.dat`).
+- Showcase tool: `ship <kind> <x> <y> <z> <yaw>` puts ships in a scripted screenshot.
+
 ## Alpha v0.1.25: The Hollow Awakens, part 3 (the Void Storage Network and derelict airships)
 
 ### The Void Storage Network

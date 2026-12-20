@@ -59,3 +59,5 @@ Taken with the showcase tool (software rendering, 1280 x 720) from v0.1.20 code.
 ![A giant skeleton in the Bone Barrens](../screenshots/hollow-skeleton.jpg)
 
 ![A derelict Hollow airship](../screenshots/hollow-derelict.jpg)
+
+![Highland airships over the woods](../screenshots/highland-airships.jpg)

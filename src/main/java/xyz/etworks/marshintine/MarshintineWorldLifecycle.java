@@ -31,6 +31,8 @@ public final class MarshintineWorldLifecycle {
         resetSessionState();
         if (app.activeRealmName != null) app.openCompendium(MarshintineRealmStorage.getRealmFolder(app.activeRealmName, app.activeRealmSeed));   // v0.1.20
         MarshintineVoidNet.state = app.activeRealmName == null ? new MarshintineVoidNet.State() : MarshintineVoidNet.load(MarshintineVoidNet.file(MarshintineRealmStorage.getRealmFolder(app.activeRealmName, app.activeRealmSeed)));   // v0.1.25
+        app.airships.clear(); app.piloting = null;
+        if (app.activeRealmName != null) { app.airships.addAll(MarshintineAirships.load(MarshintineAirships.file(MarshintineRealmStorage.getRealmFolder(app.activeRealmName, app.activeRealmSeed)))); for (MarshintineAirships.Ship sh : app.airships) app.nextShipId = Math.max(app.nextShipId, sh.id + 1); }   // v0.1.26
         if (!loadActiveRealm()) {
             app.menu.resetForNewRealm();
             chunkWorld.settings().preset = MarshintineGameApp.newRealmPreset; MarshintinePresets.applyTo(chunkWorld.settings()); MarshintineTerrainGen.active = chunkWorld.settings();   // v0.1.20 world type
@@ -75,6 +77,7 @@ public final class MarshintineWorldLifecycle {
         final java.nio.file.Path dir = MarshintineRealmStorage.getRealmFolder(app.activeRealmName, app.activeRealmSeed);
         MarshintineCompendium.current.save(MarshintineCompendium.file(dir, MarshintineSession.current.uuid()));   // v0.1.20
         try { MarshintineVoidNet.save(MarshintineVoidNet.file(dir), MarshintineVoidNet.state); } catch (java.io.IOException e) { System.out.println("[VOIDNET] save failed: " + e); }   // v0.1.25
+        try { MarshintineAirships.save(MarshintineAirships.file(dir), app.airships); } catch (java.io.IOException e) { System.out.println("[AIRSHIPS] save failed: " + e); }   // v0.1.26
         final MarshintinePlayerData.Player p = new MarshintinePlayerData.Player();
         p.x = app.px; p.y = app.py; p.z = app.pz; p.yaw = app.yaw; p.pitch = app.pitch;
         System.arraycopy(app.menu.armorIds, 0, p.armor, 0, 4); p.gameMode = app.creative ? 1 : 0;   // v0.1.6
@@ -210,7 +213,7 @@ public final class MarshintineWorldLifecycle {
     public void resetSessionState() {
         if (app.menu != null) app.menu.clearAllItems();
         app.mobs.clear(); app.harpoons.clear(); app.flying = false; app.creative = false;
-        app.currachs.boats.clear(); app.riding = null; app.signs.texts.clear(); app.campfires.clear();
+        app.currachs.boats.clear(); app.riding = null; app.airships.clear(); app.piloting = null;   /* v0.1.26 */ app.signs.texts.clear(); app.campfires.clear();
         app.machines.reset(app.activeRealmSeed);   // v0.1.7 carts, rockets, cages
         app.veil.reset(); app.chunkWorld.dimension = 0; MarshintineRegionStorage.dimension = null;   // v0.1.9
         app.mapData.open(null, 0L); MarshintineBooks.open(null); app.thrownEggs.clear(); MarshintinePassiveMobs.pendingDrops.clear();
