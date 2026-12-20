@@ -197,7 +197,7 @@ public class V0119StratosphereAndWeatherTest {
         String[] keys = {"highland_glider", "wind_skiff", "lightning_rod", "storm_core", "citadel_brick", "wisp_mote"};
         boolean ok = true, icons = true;
         for (int i = 0; i < 6; i++) { var d = MarshintineItemRegistry.get(377 + i); ok &= d != null && d.key.equals(keys[i]); icons &= MarshintineAtlasExt2.icon16(377 + i) != null; }
-        check(ok && MarshintineItemRegistry.LAST_EXTRA == 382, "items 377..382 registered");
+        check(ok && MarshintineItemRegistry.LAST_EXTRA >= 382, "items 377..382 registered");
         check(icons, "each has an icon");
         check(MarshintineStates114.dropFor(25, MarshintineStratosphere.S_LIGHTNING_ROD) == 379 && MarshintineStates114.dropFor(25, MarshintineStratosphere.S_CITADEL_BRICK) == 381, "rods and citadel brick drop themselves");
         check(MarshintineStates114.cubeTile(25, MarshintineStratosphere.S_LIGHTNING_ROD, 0) != null && MarshintineStates114.cubeTile(25, MarshintineStratosphere.S_CITADEL_BRICK, 3) != null, "and have their own faces");

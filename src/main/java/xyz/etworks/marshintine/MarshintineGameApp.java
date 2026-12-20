@@ -718,13 +718,14 @@ public final class MarshintineGameApp {
             byte tid = chunkWorld.getBlock(targetBlock[0], targetBlock[1], targetBlock[2]); int tool = menu.invIds[selectedSlot];
             // Hardness and the right tool come from data/marshintine_blocks.rbis (v0.1.4); hardness -1 cannot be broken
             float mult = MarshintineBlockData.breakRate(tid & 0xFF) * MarshintineBlockData.toolMultiplier(tid & 0xFF, tool);
+            if (!MarshintineTools121.canHarvest(tool, tid & 0xFF, chunkWorld.getMeta(targetBlock[0], targetBlock[1], targetBlock[2]))) mult *= 0.3f;   // v0.1.21: the wrong tool is slow
             breakProgress += dt * 2.2f * mult * ToolAttributeSystem.getMiningBonus(selectedSlot) * gear.miningMultiplier(MarshintineBlockData.tool(tid & 0xFF));
             if (creative && MarshintineBlockData.hardness(tid & 0xFF) >= 0) breakProgress = 1.0f;   // v0.1.6: instant breaking
             if (breakProgress >= 1.0f && isOre(tid & 0xFF)) { MarshintineHostiles.oreX = targetBlock[0]; MarshintineHostiles.oreY = targetBlock[1]; MarshintineHostiles.oreZ = targetBlock[2]; MarshintineHostiles.oreTime = MarshintineHostiles.now; }
             if (breakProgress >= 1.0f) { hungerState.addExhaustion(MarshintineHunger.EX_MINE); lastBrokenMeta = chunkWorld.getMeta(targetBlock[0], targetBlock[1], targetBlock[2]);
                 if (MarshintineWaterlogging.isWaterlogged(tid)) { chunkWorld.setWater(targetBlock[0], targetBlock[1], targetBlock[2], 0); net.sendBlock(targetBlock[0], targetBlock[1], targetBlock[2], WATER); } else { chunkWorld.setBlock(targetBlock[0], targetBlock[1], targetBlock[2], AIR); net.sendBlock(targetBlock[0], targetBlock[1], targetBlock[2], AIR); } // waterlogged blocks leave their water behind
                 if (tid == BED || tid == BED_HEAD) { int[] pt = bedPartner(targetBlock[0], targetBlock[1], targetBlock[2], tid == BED_HEAD, lastBrokenMeta); if (pt != null) chunkWorld.setBlock(pt[0], pt[1], pt[2], AIR); /* visual polish: only this bed's other half */ drops.add(new ItemDrop(BED, targetBlock[0]+0.5, targetBlock[1]+0.4, targetBlock[2]+0.5)); } else if (tid == LEAVES) spawnLeafDrop(targetBlock[0], targetBlock[1], targetBlock[2]);
-                else if (tid == LEAVES && tool == SHEARS) { drops.add(new ItemDrop(LEAVES, targetBlock[0] + 0.5, targetBlock[1] + 0.4, targetBlock[2] + 0.5)); } else { int fortune = (tid == ROSE_CRYSTAL || tid == AMETHYST_ORE) ? ToolAttributeSystem.getFortuneBonus(selectedSlot) : 1; spawnBlockDrops(tid & 0xFF, targetBlock[0], targetBlock[1], targetBlock[2], fortune); } fireBlockEvent("block_broken", tid & 0xFF, targetBlock[0], targetBlock[1], targetBlock[2], tool); BetterStatsTracker.blocksMined++; if (tid == ROSE_CRYSTAL || tid == AMETHYST_ORE) BetterStatsTracker.crystalsHarvested++; if (ToolAttributeSystem.damageTool(selectedSlot, tool)) {
+                else if (tid == LEAVES && tool == SHEARS) { drops.add(new ItemDrop(LEAVES, targetBlock[0] + 0.5, targetBlock[1] + 0.4, targetBlock[2] + 0.5)); } else { int fortune = (tid == ROSE_CRYSTAL || tid == AMETHYST_ORE) ? ToolAttributeSystem.getFortuneBonus(selectedSlot) : 1; breakingTool = tool; spawnBlockDrops(tid & 0xFF, targetBlock[0], targetBlock[1], targetBlock[2], fortune); } fireBlockEvent("block_broken", tid & 0xFF, targetBlock[0], targetBlock[1], targetBlock[2], tool); BetterStatsTracker.blocksMined++; if (tid == ROSE_CRYSTAL || tid == AMETHYST_ORE) BetterStatsTracker.crystalsHarvested++; if (ToolAttributeSystem.damageTool(selectedSlot, tool)) {
                 menu.invCounts[selectedSlot] = 0; menu.invIds[selectedSlot] = 0;
                 for (int rSlot = 9; rSlot != 36; rSlot++) {
                     if (menu.invIds[rSlot] == tool && menu.invCounts[rSlot] != 0) {
@@ -1741,8 +1742,12 @@ public final class MarshintineGameApp {
         for (int dy = -1; dy <= 1; dy += 2) if ((chunkWorld.getBlockIfLoaded(x, y + dy, z) & 0xFF) == MarshintineNewBlocks.SLATE_DOOR) chunkWorld.setBlock(x, y + dy, z, AIR);
     }
 
+    /** The tool that broke the block being dropped (-1 = not a player's hand, e.g. explosions). */
+    int breakingTool = -1;
     void spawnBlockDrops(int id, int x, int y, int z, int fortune) {
         if (creative) { if (MarshintineSigns.isSign(id)) signs.remove(x, y, z); return; }   // Creative breaking drops nothing
+        if (breakingTool >= 0 && !MarshintineTools121.canHarvest(breakingTool, id, lastBrokenMeta)) { breakingTool = -1; return; }   // v0.1.21 harvest tiers
+        breakingTool = -1;
         if (MarshintineSigns.isSign(id)) signs.remove(x, y, z);   // v0.1.5: a broken sign forgets its text
         // wooden buttons and plates come back as their own items (v0.1.6)
         if ((id & 0xFF) == MarshintineNewBlocks.BUTTON && (lastBrokenMeta & MarshintineBlockStates.BTN_WOOD) != 0) { drops.add(new ItemDrop(256, x + 0.5, y + 0.4, z + 0.5)); return; }
@@ -1827,14 +1832,21 @@ public final class MarshintineGameApp {
         java.util.List<int[]> out = new java.util.ArrayList<>();
         campfires.tick(dt, p -> (chunkWorld.getBlockIfLoaded(p[0], p[1], p[2]) & 0xFF) == 72 || !chunkWorld.isAreaLoaded(p[0], p[2], 0), out);
         for (int[] o : out) { drops.add(new ItemDrop(o[3], o[0] + 0.5, o[1] + 0.7, o[2] + 0.5)); SoundEngine.playPop(); }
-        java.util.Arrays.fill(MarshintineTerrainRenderer.FIRES, 0f);
         double t = org.lwjgl.glfw.GLFW.glfwGetTime();
-        for (int i = 0; i < nearFires.size() && i < 8; i++) {   // flickering firelight for the terrain shader
-            int[] f = nearFires.get(i);
+        java.util.List<MarshintineDynamicLights.Light> lights = new java.util.ArrayList<>();
+        for (int[] f : nearFires) {   // flickering firelight for the terrain shader
             float flick = 0.78f + 0.12f * (float) Math.sin(t * 9.3 + f[0] * 1.7) + 0.07f * (float) Math.sin(t * 23.1 + f[2] * 2.9) + 0.03f * (float) Math.sin(t * 41.0);
-            MarshintineTerrainRenderer.FIRES[i * 4] = f[0] + 0.5f; MarshintineTerrainRenderer.FIRES[i * 4 + 1] = f[1] + 0.6f;
-            MarshintineTerrainRenderer.FIRES[i * 4 + 2] = f[2] + 0.5f; MarshintineTerrainRenderer.FIRES[i * 4 + 3] = flick;
+            lights.add(new MarshintineDynamicLights.Light(f[0] + 0.5, f[1] + 0.6, f[2] + 0.5, 9, flick));
         }
+        for (ItemDrop d : drops) {   // v0.1.21: a dropped torch, lantern or lamp lights the ground around it
+            int[] il = MarshintineDynamicLights.itemLight(d.blockId);
+            if (il != null) lights.add(new MarshintineDynamicLights.Light(d.x, d.y + 0.3, d.z, il[0], il[1] / 100f));
+        }
+        for (MobEntity m : mobs) {   // v0.1.21: glowing creatures
+            if (m.kind == MarshintineStratosphere.WISP) lights.add(new MarshintineDynamicLights.Light(m.x, m.y + 0.6, m.z, 6, 0.6f));
+            else if (m.kind == MarshintineHostiles.LOST_MINER) lights.add(new MarshintineDynamicLights.Light(m.x, m.y + 1.0, m.z, 5, 0.5f));
+        }
+        MarshintineDynamicLights.pick(lights, px, py, pz, MarshintineTerrainRenderer.FIRES);
         boolean night = Math.cos(worldTime * Math.PI * 2.0) < -0.2;
         boolean warm = false;
         for (int[] f : nearFires) if (Math.hypot(f[0] + 0.5 - px, f[2] + 0.5 - pz) <= MarshintineCampfires.WARM_RADIUS && Math.abs(f[1] - py) < 4) warm = true;

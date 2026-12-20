@@ -19,7 +19,8 @@ public final class MarshintineItemRegistry {
 
     public static final int MAX_ID = 255;
     /** Highest item id above 255 (v0.1.6 items that are never blocks; 255 = none yet). Ids 245..255 stay free for blocks. */
-    public static final int LAST_EXTRA = 382;   // v0.1.13: 324..348 architecture, display and storage; v0.1.14: 349..364; v0.1.16: 365..370 discs; v0.1.18: 371..376; v0.1.19: 377..382
+    public static final int LAST_EXTRA = 389;   // v0.1.21: 383..389 corundum tools and two broadswords
+    static final int LAST_EXTRA_V119 = 382;   // v0.1.13: 324..348 architecture, display and storage; v0.1.14: 349..364; v0.1.16: 365..370 discs; v0.1.18: 371..376; v0.1.19: 377..382
     /** Highest registered id of all. */
     public static int lastId() { return LAST_EXTRA > 255 ? LAST_EXTRA : MAX_ID; }
 
@@ -568,6 +569,13 @@ public final class MarshintineItemRegistry {
         add(item(379, "lightning_rod", "LIGHTNING ROD", Category.REDSTONE, "Craft: 2 Iron Rods over a Cobalt Ingot. Lightning within 32 blocks strikes it instead, and it gives a full-strength Marshdust pulse", "REDSTONE").place(MarshintineStates114.STONE_HOST).placeMeta(MarshintineStratosphere.S_LIGHTNING_ROD));
         add(item(380, "storm_core", "STORM CORE", Category.MISCELLANEOUS, "Dropped by Storm Sentinels in the Sky Citadels. Binds Citadel Brick", "MATERIALS").stack(16));
         add(item(381, "citadel_brick", "CITADEL BRICK", Category.BUILDING_MATERIALS, "The pale cloud-stone of the Sky Citadels. Craft: 3 Highland Slate and a Storm Core (makes 4)", "BUILDING").place(MarshintineStates114.STONE_HOST).placeMeta(MarshintineStratosphere.S_CITADEL_BRICK));
+        add(item(383, "corundum_pickaxe", "CORUNDUM PICKAXE", Category.TOOLS, "Upgrade: a Rose Crystal Pickaxe, 2 Corundum and a Cobalt Ingot. Harvests anything", "TOOLS").dur(1800).tool("PICKAXE", 5, 10.0f, 5f));
+        add(item(384, "corundum_axe", "CORUNDUM AXE", Category.TOOLS, "Upgrade: a Rose Crystal Axe, 2 Corundum and a Cobalt Ingot", "TOOLS").dur(1800).tool("AXE", 5, 10.0f, 8f));
+        add(item(385, "corundum_shovel", "CORUNDUM SHOVEL", Category.TOOLS, "Upgrade: a Rose Crystal Shovel, 2 Corundum and a Cobalt Ingot", "TOOLS").dur(1800).tool("SHOVEL", 5, 10.0f, 4f));
+        add(item(386, "corundum_hoe", "CORUNDUM HOE", Category.TOOLS, "Upgrade: a Rose Crystal Hoe, 2 Corundum and a Cobalt Ingot", "TOOLS").dur(1800).tool("HOE", 5, 10.0f, 1f));
+        add(item(387, "corundum_sword", "CORUNDUM SWORD", Category.WEAPONS, "Upgrade: a Rose Crystal Sword, 2 Corundum and a Cobalt Ingot", "COMBAT").dur(1800).tool("SWORD", 5, 1.5f, 8f));
+        add(item(388, "rose_gold_broadsword", "ROSE GOLD BROADSWORD", Category.WEAPONS, "Craft: 2 Rose Gold Ingots over Ingot-Stick-Ingot. Quick to swing, quick to wear", "COMBAT").dur(70).tool("SWORD", 3, 1.5f, 6f));
+        add(item(389, "rose_crystal_broadsword", "ROSE CRYSTAL BROADSWORD", Category.WEAPONS, "Craft: 2 Rose Crystal over Crystal-Stick-Crystal", "COMBAT").dur(620).tool("SWORD", 4, 1.5f, 8f));
         add(item(382, "wisp_mote", "WISP MOTE", Category.MISCELLANEOUS, "A mote of light shed by a Sky Wisp", "MATERIALS").stack(64));
         add(item(348, "veil_coffer", "VEIL COFFER", Category.DECORATION, "Craft: 8 Smooth Stone round a Skeer Shard. Every Veil Coffer opens the same store: your own 27 slots, wherever you are", "DECORATION").place(MarshintineDecor.SHAPE_HOST).placeMeta(MarshintineDecor.SHAPE_COFFER));
 

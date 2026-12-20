@@ -19,7 +19,10 @@
   co-op protocol 2 (PING/PONG/ROSTER/WHISPER, whitelist, pardon, 30 s timeouts, /rejoin), IRC bridge
   (MarshintineIrcBridge), glider wear. Test V0120CompendiumAndPresetsTest. Full run: 34 suites pass.
   Audit fix: stopHosting sent an unreadable KICKED message.
-- Next: v0.1.21 then v0.1.22 (DEVELOPMENT.md). Not yet audited in depth: RBIScript host, UI screens.
+- v0.1.21 DONE: Corundum tier + broadswords (MarshintineTools121, items 383..389), harvest tiers enforced
+  (drops + 30% speed), dynamic lights (MarshintineDynamicLights; radius packed in uFires w), light flicker option,
+  /tp and /give hardening. Test V0121ToolsAndLightTest. Full run passes (35 suites).
+- Next: v0.1.22 (DEVELOPMENT.md). Not yet audited in depth: RBIScript host, UI screens.
 
 ## 2026-12-20
 - v0.1.18 released through GitHub Actions: the deep strata (Y -2300..2043), `.rbiregionxlav`, RGB light, AO and

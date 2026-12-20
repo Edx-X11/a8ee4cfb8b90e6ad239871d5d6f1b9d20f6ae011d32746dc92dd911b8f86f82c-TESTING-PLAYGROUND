@@ -55,7 +55,7 @@ See CHANGELOG.md. Test: `V0119StratosphereAndWeatherTest`.
 ### v0.1.20 - final Alpha (DONE)
 See CHANGELOG.md and DEVLOG_v0_1_20.md. Test: `V0120CompendiumAndPresetsTest`.
 
-### v0.1.21 - fixes, full tool sets and light
+### v0.1.21 - fixes, full tool sets and light (DONE)
 Keep the look and feel: original Highland names and pixel art painted in memory (never overwrite the atlases).
 - Bug-fix sweep from the audits (STATUS.md) and anything CI or players report.
 - Full tool sets with a classic progression: Wood -> Slate -> Iron -> Cobalt -> Corundum, each with pickaxe, axe,

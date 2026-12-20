@@ -68,6 +68,8 @@ public final class GameOptions {
     public static boolean voidFog = true;
     /** v0.1.19: seasons turn every 7 days (off: an endless summer). */
     public static boolean seasons = true;
+    /** v0.1.21: torch and lamp light breathes a little. */
+    public static boolean lightFlicker = true;
     /** v0.1.18: ambient occlusion 0 OFF, 1 CLASSIC, 2 ENHANCED (smoothLighting stays as "AO on" for older code), and
      *  lighting quality 0 LOW (single warm block light), 1 MEDIUM (RGB block light), 2 HIGH (RGB + sun-side shading). */
     public static int aoMode = 1, lightingQuality = 2;
@@ -118,7 +120,7 @@ public final class GameOptions {
         lagometer = false; fpsHud = true;
         masterVolume = 0.85f; musicVolume = 0.7f; blockVolume = 1.0f; mobVolume = 1.0f; weatherVolume = 0.8f;
         mouseSensitivity = 0.5f; invertMouseY = false; autoJump = false; uiScale = 1.0f;
-        fancyWater = true; bloom = true; seaHaar = true; viewBobbing = true; itemSway = true; subtitles = false; gamepad = true; menuPanorama = true; panoramaSpeed = 1f; ambientParticles = true; voidFog = true; seasons = true; aoMode = 1; lightingQuality = 2; showCoordinates = false; subtitleScale = 1f; subtitleBackground = 0.6f; colorblind = 0; gamepadLook = 0.5f; wayfarerTitles = true; snowDrifts = true; difficulty = 2;
+        fancyWater = true; bloom = true; seaHaar = true; viewBobbing = true; itemSway = true; subtitles = false; gamepad = true; menuPanorama = true; panoramaSpeed = 1f; ambientParticles = true; voidFog = true; seasons = true; lightFlicker = true; aoMode = 1; lightingQuality = 2; showCoordinates = false; subtitleScale = 1f; subtitleBackground = 0.6f; colorblind = 0; gamepadLook = 0.5f; wayfarerTitles = true; snowDrifts = true; difficulty = 2;
         resetKeys();
     }
 
@@ -169,6 +171,7 @@ public final class GameOptions {
             ambientParticles = bool(p, "fx.ambientParticles", ambientParticles);
             voidFog = bool(p, "fx.voidFog", voidFog);
             seasons = bool(p, "game.seasons", seasons);
+            lightFlicker = bool(p, "fx.lightFlicker", lightFlicker);
             aoMode = (int) floatIn(p, "video.aoMode", smoothLighting ? aoMode : 0, 0f, 2f);
             lightingQuality = (int) floatIn(p, "video.lightingQuality", lightingQuality, 0f, 2f);
             showCoordinates = bool(p, "hud.coordinates", showCoordinates);
@@ -223,6 +226,7 @@ public final class GameOptions {
         p.setProperty("fx.ambientParticles", Boolean.toString(ambientParticles));
         p.setProperty("fx.voidFog", Boolean.toString(voidFog));
         p.setProperty("game.seasons", Boolean.toString(seasons));
+        p.setProperty("fx.lightFlicker", Boolean.toString(lightFlicker));
         p.setProperty("video.aoMode", Integer.toString(aoMode));
         p.setProperty("video.lightingQuality", Integer.toString(lightingQuality));
         p.setProperty("hud.coordinates", Boolean.toString(showCoordinates));

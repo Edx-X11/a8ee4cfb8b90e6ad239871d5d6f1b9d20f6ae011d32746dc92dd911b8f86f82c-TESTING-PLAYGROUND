@@ -18,6 +18,29 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.21: the full tool ladder, moving light and fixes
+
+### Tools
+- **The Corundum tier**: pickaxe, axe, shovel, hoe and sword (items 383..387), the strongest and longest-lived
+  tools. Make one by putting a rose crystal tool, 2 Corundum and a Cobalt Ingot anywhere in the crafting grid.
+- **Rose Gold and Rose Crystal Broadswords** (388, 389), so every material has a broadsword.
+- Every material now has the full set: Wood, Slate, Iron, Rose Gold, Rose Crystal, Corundum.
+
+### Harvest tiers
+- Blocks drop only for a pickaxe good enough for them, and break slowly (30%) with the wrong tool:
+  slate, cobblestone, coal and building stone need a wooden pickaxe; deep cobalt, deep amethyst and Marshdust ore
+  need slate; rose crystal and corundum need iron; obsidian needs rose crystal. Rose gold is quick but harvests only
+  like wood. Dirt, sand, logs and plants still come away by hand.
+
+### Light
+- **Moving light**: the eight nearest lights reach the terrain each frame, now including dropped torches, lanterns
+  and lamps, Sky Wisps and the Lost Miners' belt lanterns as well as campfires, each with its own reach.
+- **Light flicker**: torch and lamp light breathes very slightly (Options > LIGHT FLICKER).
+
+### Fixes
+- `/tp` refused nothing: NaN or a place millions of blocks away could break the world view; it now stays inside
+  the world. `/give` can no longer make negative or endless stacks, and takes item names (`/give corundum_pickaxe`).
+
 ## Alpha v0.1.20: the Highland Compendium, world types and real multiplayer (the last Alpha)
 
 ### Highland Compendium (key L)

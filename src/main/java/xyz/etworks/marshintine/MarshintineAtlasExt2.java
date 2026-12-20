@@ -228,6 +228,7 @@ public final class MarshintineAtlasExt2 {
             return c;
         }
         if (id >= MarshintineStratosphere.FIRST_ITEM && id <= MarshintineStratosphere.LAST_ITEM) return MarshintineAtlasExt3.icon16(id);   // v0.1.19
+        if (id >= MarshintineTools121.FIRST_ITEM && id <= MarshintineTools121.LAST_ITEM) return MarshintineTools121.icon16(id);   // v0.1.21
         if (id >= MarshintineVerticality.FIRST_ITEM && id <= MarshintineVerticality.LAST_ITEM) {   // v0.1.18
             if (id == MarshintineVerticality.OBSIDIAN || id == MarshintineVerticality.HIGHLAND_ASH || id == MarshintineVerticality.WAYSTONE_LIFT) {
                 int[] c = new int[256];

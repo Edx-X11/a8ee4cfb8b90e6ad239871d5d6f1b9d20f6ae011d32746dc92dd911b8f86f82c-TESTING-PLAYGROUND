@@ -22,7 +22,7 @@ public final class MarshintineTerrainRenderer {
     private int terrainProgram = 0, terrainTexUniform = -1, terrainColorUniform = -1,
             terrainFogColorUniform = -1, terrainFogRangeUniform = -1, terrainFogEnabledUniform = -1,
             uDaylight = -1, uMinAmbient = -1, uBrightness = -1, uPlayerPos = -1, uHeld = -1, uHeldRadius = -1, uFires = -1,
-            uRgbLight = -1, uHeldColor = -1, uSunShade = -1, uSunDir = -1;
+            uRgbLight = -1, uHeldColor = -1, uSunShade = -1, uSunDir = -1, uTimeMain = -1, uFlicker = -1;
     /** v0.1.5 campfire lights: up to 8 x {x, y, z, flicker strength} (strength 0 = unused). Set by the game each frame. */
     public static final float[] FIRES = new float[32];
 
@@ -167,6 +167,8 @@ public final class MarshintineTerrainRenderer {
                 uniform vec3 uHeldColor;
                 uniform float uSunShade;
                 uniform vec3 uSunDir;
+                uniform float uTime;
+                uniform float uFlicker;
                 void main() {
                     vec2 uv = (vTile + fract(vLocal)) / vec2(16.0, 32.0);   // v0.1.13: 16 x 32 tile sheet (rows 16..31 are the in-memory extension)
                     vec4 tex = texture2D(uTex, uv);
@@ -180,12 +182,17 @@ public final class MarshintineTerrainRenderer {
                         float f = clamp(1.0 - d / uHeldRadius, 0.0, 1.0);
                         held = f * f * (3.0 - 2.0 * f) * uHeld;
                     }
-                    for (int i = 0; i < 8; i++) {   // campfires: warm flickering light (v0.1.5)
+                    for (int i = 0; i < 8; i++) {   // moving lights: campfires, dropped torches, wisps (v0.1.5, v0.1.21)
                         if (uFires[i].w > 0.0) {
+                            float fr = max(1.0, floor(uFires[i].w)), fs = fract(uFires[i].w);
                             float fd = distance(vWorld, uFires[i].xyz);
-                            float ff = clamp(1.0 - fd / 9.0, 0.0, 1.0);
-                            held = max(held, ff * ff * (3.0 - 2.0 * ff) * uFires[i].w);
+                            float ff = clamp(1.0 - fd / fr, 0.0, 1.0);
+                            held = max(held, ff * ff * (3.0 - 2.0 * ff) * fs);
                         }
+                    }
+                    if (uFlicker > 0.0 && blk > sky) {   // v0.1.21: torch and lamp light breathes a little
+                        float fl = 1.0 + uFlicker * (0.035 * sin(uTime * 7.3 + dot(floor(vWorld), vec3(1.7, 2.3, 1.1))) + 0.02 * sin(uTime * 17.0 + vWorld.x));
+                        blkRgb *= fl; blk *= fl;
                     }
                     float light = max(max(sky, blk), held);
                     light = max(light, uMinAmbient);
@@ -242,6 +249,7 @@ public final class MarshintineTerrainRenderer {
         uFires = GL20.glGetUniformLocation(prog, "uFires");
         uRgbLight = GL20.glGetUniformLocation(prog, "uRgbLight"); uHeldColor = GL20.glGetUniformLocation(prog, "uHeldColor");
         uSunShade = GL20.glGetUniformLocation(prog, "uSunShade"); uSunDir = GL20.glGetUniformLocation(prog, "uSunDir");
+        uTimeMain = GL20.glGetUniformLocation(prog, "uTime"); uFlicker = GL20.glGetUniformLocation(prog, "uFlicker");   // v0.1.21
         System.out.println("[RENDER] Terrain VBO shader initialized (id=" + terrainProgram + ")");
         initWater(vs);
     }
@@ -331,6 +339,8 @@ public final class MarshintineTerrainRenderer {
         if (uHeldColor >= 0) GL20.glUniform3f(uHeldColor, heldR, heldG, heldB);
         if (uSunShade >= 0) GL20.glUniform1f(uSunShade, sunShade);
         if (uSunDir >= 0) GL20.glUniform3f(uSunDir, sunX, sunY, sunZ);
+        if (uTimeMain >= 0) GL20.glUniform1f(uTimeMain, (float) (System.nanoTime() % 3_600_000_000_000L / 1e9));
+        if (uFlicker >= 0) GL20.glUniform1f(uFlicker, GameOptions.lightFlicker ? 1f : 0f);
         if (SodiumRendererOpt.fogEnabled) {
             float fogEnd = SodiumRendererOpt.renderDistance * 15.5f * fogScale;
             GL20.glUniform2f(terrainFogRangeUniform, fogEnd * 0.42f, fogEnd);

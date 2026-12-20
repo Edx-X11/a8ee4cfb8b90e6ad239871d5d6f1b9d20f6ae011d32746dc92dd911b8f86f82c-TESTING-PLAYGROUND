@@ -149,3 +149,22 @@ game.recipe("marshintine:citadel_brick", {
     inputs: [{ item: "marshintine:highland_slate", count: 3 }, { item: "marshintine:storm_core", count: 1 }],
     output: { item: "marshintine:citadel_brick", count: 4 },
 })
+
+// v0.1.21: the Corundum tier (an upgrade of the rose crystal tool) and two broadswords (shaped in MarshintineTools121.recipe)
+game.recipe("marshintine:corundum_pickaxe", {
+    station: :crafting,
+    inputs: [{ item: "marshintine:rose_crystal_pickaxe", count: 1 }, { item: "marshintine:corundum_cluster", count: 2 }, { item: "marshintine:cobalt_ingot", count: 1 }],
+    output: { item: "marshintine:corundum_pickaxe", count: 1 },
+})
+
+game.recipe("marshintine:rose_crystal_broadsword", {
+    station: :crafting,
+    inputs: [{ item: "marshintine:rose_crystal", count: 4 }, { item: "marshintine:stick", count: 1 }],
+    output: { item: "marshintine:rose_crystal_broadsword", count: 1 },
+})
+
+game.recipe("marshintine:rose_gold_broadsword", {
+    station: :crafting,
+    inputs: [{ item: "marshintine:rose_gold_ingot", count: 4 }, { item: "marshintine:stick", count: 1 }],
+    output: { item: "marshintine:rose_gold_broadsword", count: 1 },
+})

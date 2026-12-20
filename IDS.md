@@ -31,6 +31,18 @@ an inventory. Blocks in the world are stored one byte per block, read as unsigne
 
 Creature kinds 23 (Storm Sentinel) and 24 (Sky Wisp) are the citadel guardians (21 and 22 are the v0.1.9 bosses).
 
+## Added in Alpha v0.1.21: the Corundum tier
+
+| Id | Key | Name | Notes |
+|---|---|---|---|
+| 383 | corundum_pickaxe | Corundum Pickaxe | tier 5; upgrade of the rose crystal pickaxe |
+| 384 | corundum_axe | Corundum Axe | tier 5 |
+| 385 | corundum_shovel | Corundum Shovel | tier 5 |
+| 386 | corundum_hoe | Corundum Hoe | tier 5 |
+| 387 | corundum_sword | Corundum Sword | tier 5 |
+| 388 | rose_gold_broadsword | Rose Gold Broadsword | |
+| 389 | rose_crystal_broadsword | Rose Crystal Broadsword | |
+
 - Smooth Stone (25) gains states 9 obsidian, 10 ash and 11 waystone lift (extension tiles 55..58).
 - Highland Magma (39) now gives light level 10, in the new magma colour of the RGB block light.
 - Biome ordinals 34..39 are new (Alpine Cloud-Peaks, Crimson & Gold Autumn Highlands, Petrified Sea-Arch Coast,
@@ -43,7 +55,7 @@ Creature kinds 23 (Storm Sentinel) and 24 (Sky Wisp) are the citadel guardians (
 - Every item has a namespaced name: built-in items are `marshintine:<key>` (`marshintine:highland_bed` is 29).
 - **Dynamic ids**: items a mod or data file adds by name (`game.item({ key: "mymod:thing", name: "Thing", max_stack: 16,
   food: 3, fuel: 200, color: 0x8E5C8A })`, no `id`) get ids from **1024** up, with no upper limit (ids are plain ints).
-  The same name keeps its id for the whole session, /reload included. Ids 383..1023 stay free for new built-in items (371..376 were taken by v0.1.18, 377..382 by v0.1.19).
+  The same name keeps its id for the whole session, /reload included. Ids 390..1023 stay free for new built-in items (371..376 were taken by v0.1.18, 377..382 by v0.1.19, 383..389 by v0.1.21).
 - **Per-realm palette**: `realms/<name>_<seed>/id_palette.dat` (RBIPAL01, CRC32, written atomically) records which name
   each id meant. Opening a realm renumbers items whose ids moved (inventories, backpack, armour, chests, the Veil
   Coffer, item frames, racks, armour stands, campfires and items on the ground). An item whose mod is gone becomes

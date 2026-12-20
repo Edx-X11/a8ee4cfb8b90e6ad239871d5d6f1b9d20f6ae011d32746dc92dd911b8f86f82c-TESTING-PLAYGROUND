@@ -87,14 +87,16 @@ public final class SlashCommandSystem {
                     else { host.setWeather(WeatherSystem.Weather.CLEAR); addMessage("WEATHER: CLEAR SKIES"); }
                 }
                 case "give" -> {
-                    int gid = Integer.parseInt(p[1]);
-                    if (gid <= 0 || gid > MarshintineItemRegistry.lastId()) { addMessage("NO ITEM WITH ID " + gid); return; }
-                    int cnt = p.length >= 3 ? Integer.parseInt(p[2]) : 16;
+                    int gid = giveId(p[1]);   // v0.1.21: a number or a name ("corundum_pickaxe", "marshintine:rope_coil")
+                    if (gid <= 0 || gid > MarshintineItemRegistry.lastId() || MarshintineItemRegistry.get(gid) == null) { addMessage("NO ITEM CALLED " + p[1].toUpperCase()); return; }
+                    int cnt = Math.max(1, Math.min(64 * 36, p.length >= 3 ? Integer.parseInt(p[2]) : 16));   // v0.1.21: no negative or endless stacks
                     host.giveItemId(gid, cnt);
                     addMessage("GAVE " + cnt + "X " + BetaMenuSystem.blockFullName(gid));
                 }
                 case "tp" -> {
                     double x = Double.parseDouble(p[1]), y = Double.parseDouble(p[2]), z = Double.parseDouble(p[3]);
+                    if (!Double.isFinite(x) || !Double.isFinite(y) || !Double.isFinite(z) || Math.abs(x) > 30_000_000 || Math.abs(z) > 30_000_000) { addMessage("THAT PLACE IS OUT OF THE WORLD"); return; }   // v0.1.21
+                    y = Math.max(InfiniteChunkWorld.MIN_Y + 2, Math.min(InfiniteChunkWorld.MAX_Y - 2, y));
                     host.teleport(x, y, z);
                     addMessage(String.format("TELEPORTED TO %.1f, %.1f, %.1f", x, y, z));
                 }
@@ -135,5 +137,13 @@ public final class SlashCommandSystem {
             glBegin(GL_LINE_LOOP); glVertex2f(12, iy); glVertex2f(540, iy); glVertex2f(540, iy + 24); glVertex2f(12, iy + 24); glEnd();
             ui.drawText(18, iy + 6, input + "_", 1.5f, 0.96f, 0.45f, 0.71f);
         }
+    }
+
+    /** v0.1.21: /give takes an id or an item name. */
+    static int giveId(String a) {
+        try { return Integer.parseInt(a); } catch (NumberFormatException ignored) { }
+        String k = a.toLowerCase(java.util.Locale.ROOT).replace("marshintine:", "");
+        for (MarshintineItemRegistry.ItemDef d : MarshintineItemRegistry.all()) if (d.key.equals(k)) return d.id;
+        return -1;
     }
 }
