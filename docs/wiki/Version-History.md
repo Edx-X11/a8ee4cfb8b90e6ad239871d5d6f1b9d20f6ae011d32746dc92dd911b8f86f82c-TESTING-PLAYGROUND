@@ -2,6 +2,7 @@
 
 | Version | Headline |
 |---|---|
+| 0.1.25 | The Hollow Awakens 3: the Void Storage Network, derelict airships, classic crash reports |
 | 0.1.24 | The Hollow Awakens 2: ruins, giant skeletons, voidsilver and gloamite, voidsilver tools and armour, hush veins, ember vents |
 | 0.1.23 | The Hollow Awakens 1: five Hollow biomes, giant mushrooms, haze, crackle and hum, six Hollow pieces, two creatures |
 | 0.1.22 | Old Keeps, the Void Gate, the Hollow and its Warden, Wayfinder |

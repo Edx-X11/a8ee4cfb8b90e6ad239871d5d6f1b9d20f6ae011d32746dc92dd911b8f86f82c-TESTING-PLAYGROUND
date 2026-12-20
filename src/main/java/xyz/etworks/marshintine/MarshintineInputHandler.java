@@ -26,6 +26,7 @@ public final class MarshintineInputHandler {
                 // v0.1.5: an open book takes every key (typing, Backspace, Enter, page turns; ESC closes and saves)
                 if (app.menu.screen == BetaMenuSystem.Screen.BOOK_UI) { app.menu.book.key(key, action); if (app.menu.book.closeRequested) app.closeBook(); return; }
                 if (app.menu.screen == BetaMenuSystem.Screen.SIGN_UI) { app.signs.key(key, action); if (app.signs.closeRequested) app.closeSignEditor(); return; }
+                if (app.menu.screen == BetaMenuSystem.Screen.VOID_TERMINAL) { MarshintineVoidNet.key(key, action); if (MarshintineVoidNet.closeRequested) app.closeVoidTerminal(); return; }   // v0.1.25
                 if (app.menu.screen == BetaMenuSystem.Screen.CATALOG) { app.menu.catalog.key(key, action, key == GameOptions.Key.INVENTORY.code); if (app.menu.catalog.closeRequested) app.closeCatalog(); return; }   // v0.1.6
                 // CHAT_KEY_ROUTER: Enter sends/runs command, Backspace deletes, ESC closes app.chat cleanly
                 if (app.chat.isOpen()) {

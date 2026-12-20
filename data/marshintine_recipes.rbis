@@ -286,3 +286,57 @@ game.recipe("marshintine:bone_block", {
     inputs: [{ item: "marshintine:bone", count: 4 }],
     output: { item: "marshintine:bone_block", count: 1 },
 })
+
+game.recipe("marshintine:void_core", {
+    station: :crafting,
+    inputs: [{ item: "marshintine:void_eye", count: 1 }, { item: "marshintine:voidsilver_ingot", count: 4 }, { item: "marshintine:gloamite_shard", count: 4 }],
+    output: { item: "marshintine:void_core", count: 1 },
+})
+
+game.recipe("marshintine:void_cable", {
+    station: :crafting,
+    inputs: [{ item: "marshintine:voidsilver_ingot", count: 1 }, { item: "marshintine:gloamite_shard", count: 2 }],
+    output: { item: "marshintine:void_cable", count: 8 },
+})
+
+game.recipe("marshintine:void_drive", {
+    station: :crafting,
+    inputs: [{ item: "marshintine:hollow_brick", count: 7 }, { item: "marshintine:storage_chest", count: 1 }, { item: "marshintine:voidsilver_ingot", count: 1 }],
+    output: { item: "marshintine:void_drive", count: 1 },
+})
+
+game.recipe("marshintine:void_terminal", {
+    station: :crafting,
+    inputs: [{ item: "marshintine:clear_glass", count: 1 }, { item: "marshintine:gloamite_shard", count: 1 }, { item: "marshintine:voidsilver_ingot", count: 1 }],
+    output: { item: "marshintine:void_terminal", count: 1 },
+})
+
+game.recipe("marshintine:import_bus", {
+    station: :crafting,
+    inputs: [{ item: "marshintine:storage_chest", count: 1 }, { item: "marshintine:gloamite_shard", count: 1 }, { item: "marshintine:voidsilver_ingot", count: 1 }],
+    output: { item: "marshintine:import_bus", count: 1 },
+})
+
+game.recipe("marshintine:export_bus", {
+    station: :crafting,
+    inputs: [{ item: "marshintine:storage_chest", count: 1 }, { item: "marshintine:highland_amethyst", count: 1 }, { item: "marshintine:voidsilver_ingot", count: 1 }],
+    output: { item: "marshintine:export_bus", count: 1 },
+})
+
+game.recipe("marshintine:void_cell_1k", {
+    station: :crafting,
+    inputs: [{ item: "marshintine:gloamite_shard", count: 4 }, { item: "marshintine:voidsilver_ingot", count: 1 }],
+    output: { item: "marshintine:void_cell_1k", count: 1 },
+})
+
+game.recipe("marshintine:void_cell_8k", {
+    station: :crafting,
+    inputs: [{ item: "marshintine:void_cell_1k", count: 4 }, { item: "marshintine:voidsilver_ingot", count: 1 }],
+    output: { item: "marshintine:void_cell_8k", count: 1 },
+})
+
+game.recipe("marshintine:void_cell_64k", {
+    station: :crafting,
+    inputs: [{ item: "marshintine:void_cell_8k", count: 4 }, { item: "marshintine:void_eye", count: 1 }],
+    output: { item: "marshintine:void_cell_64k", count: 1 },
+})

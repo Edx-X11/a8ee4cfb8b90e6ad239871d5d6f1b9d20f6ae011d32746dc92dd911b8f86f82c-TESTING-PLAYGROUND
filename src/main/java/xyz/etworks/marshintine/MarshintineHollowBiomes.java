@@ -147,6 +147,7 @@ public final class MarshintineHollowBiomes {
         for (int gx = Math.floorDiv(c.cx * 16 - 6, 7); gx <= Math.floorDiv(c.cx * 16 + 21, 7); gx++)
             for (int gz = Math.floorDiv(c.cz * 16 - 6, 7); gz <= Math.floorDiv(c.cz * 16 + 21, 7); gz++) mushroom(c, seed, gx, gz);
         MarshintineHollowRuins.decorate(c, seed);   // v0.1.24: ores, veins, vents, giant skeletons and ruins
+        MarshintineAirships.decorate(c, seed);   // v0.1.25: derelict airships high between the isles
         // the home island's pillars, lamps and gate (as in v0.1.22)
         for (int i = 0; i < 6; i++) {
             double a = i * Math.PI / 3 + 0.3;

@@ -39,6 +39,8 @@ public final class MarshintineAtlasExt {
         MarshintineOldKeeps.paintTerrain(out, w, cell);   // v0.1.22
         MarshintineHollowBiomes.paintTerrain(out, w, cell);   // v0.1.23
         MarshintineHollowRuins.paintTerrain(out, w, cell);   // v0.1.24
+        MarshintineVoidNet.paintTerrain(out, w, cell);   // v0.1.25
+        MarshintineAirships.paintTerrain(out, w, cell);
         return out;
     }
 

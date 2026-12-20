@@ -1,5 +1,11 @@
 # Development status (newest first)
 
+## 2026-12-20 (late night, 3)
+- v0.1.25 DONE: MarshintineVoidNet (core, cables, drives with 1k/8k/64k cells, terminal screen VOID_TERMINAL, import and
+  export buses, voidnet.dat), MarshintineAirships derelicts (wrecks with loot, Airship Wright's Bench, blueprints),
+  classic crash reports (MarshintineLogManager.crashText/quip). Items 423..433, states 29..35.
+  Test V0125VoidNetAndDerelictsTest. Roadmap through v0.1.35 and the Hollow Cathedral added to DEVELOPMENT.md.
+
 ## 2026-12-20 (late night, 2)
 - v0.1.24 DONE: MarshintineHollowRuins (ruins on Basalt Spires isles, giant skeletons in the Bone Barrens, voidsilver and
   gloamite ores, hush veins, ember vents), voidsilver tools (tier 6) and armour, items 404..422, states 22..28.

@@ -18,6 +18,32 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.25: The Hollow Awakens, part 3 (the Void Storage Network and derelict airships)
+
+### The Void Storage Network
+An item network built from Hollow materials (our own design):
+- **Void Core**: powers a network. **Void Cables** join its parts (any face touching any face).
+- **Void Drives** hold up to four **Void Cells** each: 1K (1,024 items), 8K (8,192) or 64K (65,536). Right-click a
+  drive with a cell to install it; right-click with an empty hand to see how full it is.
+- **Void Terminal**: everything on the network in one searchable grid. Click to take a stack, right-click to take
+  one; click your own items below to store them.
+- **Import Bus**: pulls everything from a chest beside it into the network (64 items a second).
+- **Export Bus**: right-click it holding an item to choose; it sends that item into a chest beside it.
+- A drive that still holds items can't be broken, so nothing is ever lost. Network contents save with the realm
+  (`voidnet.dat`).
+
+### Derelict airships
+- Broken Hollow airships drift high between the isles (Y 112..141): a plank hull with holes, three masts and
+  rigging, a long torn envelope of grey wool, a lantern, a hold chest with their own loot (Airship Blueprints,
+  voidsilver, gloamite, wool, planks, now and then a glider) and, on most, an **Airship Wright's Bench**.
+  Blueprints and the bench are used to build airships in v0.1.26.
+
+### Crash reports
+- When the game crashes it now writes a crash report in the classic style to `crash-reports/` beside the logs:
+  a quip at the top ("Overloaded with Baa. Try again.", "How did you get here?", "The Coo ate the stack trace.",
+  and 17 more), the time, a plain description, the stack trace and the system details (version, realm, OS, Java,
+  memory, CPUs, mods).
+
 ## Alpha v0.1.24: The Hollow Awakens, part 2 of 4 (ruins, bones, ores and gear)
 
 ### Ruins and remains

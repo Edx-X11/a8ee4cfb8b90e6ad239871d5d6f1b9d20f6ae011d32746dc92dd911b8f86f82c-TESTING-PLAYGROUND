@@ -19,7 +19,7 @@ public final class MarshintineItemRegistry {
 
     public static final int MAX_ID = 255;
     /** Highest item id above 255 (v0.1.6 items that are never blocks; 255 = none yet). Ids 245..255 stay free for blocks. */
-    public static final int LAST_EXTRA = 422;   // v0.1.21: 383..389 corundum tools and two broadswords; v0.1.22: 390..396 Old Keeps and the Hollow; v0.1.23: 397..403 the Hollow's biomes; v0.1.24: 404..422 ruins, ores and voidsilver gear
+    public static final int LAST_EXTRA = 433;   // v0.1.21: 383..389 corundum tools and two broadswords; v0.1.22: 390..396 Old Keeps and the Hollow; v0.1.23: 397..403 the Hollow's biomes; v0.1.24: 404..422 ruins, ores and voidsilver gear; v0.1.25: 423..431 the Void Storage Network, 432..433 airship blueprint and bench
     static final int LAST_EXTRA_V119 = 382;   // v0.1.13: 324..348 architecture, display and storage; v0.1.14: 349..364; v0.1.16: 365..370 discs; v0.1.18: 371..376; v0.1.19: 377..382
     /** Highest registered id of all. */
     public static int lastId() { return LAST_EXTRA > 255 ? LAST_EXTRA : MAX_ID; }
@@ -609,6 +609,18 @@ public final class MarshintineItemRegistry {
         add(item(417, "voidsilver_hoe", "VOIDSILVER HOE", Category.TOOLS, "Craft: 2 Voidsilver Ingots + 2 sticks", "TOOLS").dur(2600).tool("HOE", 6, 12.0f, 1f));
         add(item(418, "voidsilver_sword", "VOIDSILVER SWORD", Category.WEAPONS, "Craft: 2 Voidsilver Ingots + 1 stick", "COMBAT").dur(2600).tool("SWORD", 6, 1.5f, 9f));
         armorSet(419, "voidsilver", "VOIDSILVER", 412, 4f, 9f, 7f, 4f);   // v0.1.24 voidsilver armour (material: Voidsilver Ingot)
+        // v0.1.25 (append-only): The Hollow Awakens, the Void Storage Network (MarshintineVoidNet)
+        add(item(423, "void_core", "VOID CORE", Category.REDSTONE, "Powers a Void Storage Network. Craft: a Void Eye ringed by Voidsilver and Gloamite", "REDSTONE").place(MarshintineStates114.STONE_HOST).placeMeta(MarshintineVoidNet.S_CORE));
+        add(item(424, "void_cable", "VOID CABLE", Category.REDSTONE, "Joins the parts of a Void Storage Network. Craft: a Voidsilver Ingot and 2 Gloamite (makes 8)", "REDSTONE").place(MarshintineStates114.STONE_HOST).placeMeta(MarshintineVoidNet.S_CABLE));
+        add(item(425, "void_drive", "VOID DRIVE", Category.REDSTONE, "Holds up to 4 Void Cells. Right-click with a cell to install it. Craft: Hollow Brick round a chest, Voidsilver below", "REDSTONE").place(MarshintineStates114.STONE_HOST).placeMeta(MarshintineVoidNet.S_DRIVE));
+        add(item(426, "void_terminal", "VOID TERMINAL", Category.REDSTONE, "Search, take and store everything on its network. Craft: glass, Gloamite and Voidsilver", "REDSTONE").place(MarshintineStates114.STONE_HOST).placeMeta(MarshintineVoidNet.S_TERMINAL));
+        add(item(427, "import_bus", "IMPORT BUS", Category.REDSTONE, "Pulls everything from a chest beside it into the network. Craft: a chest, Gloamite and Voidsilver", "REDSTONE").place(MarshintineStates114.STONE_HOST).placeMeta(MarshintineVoidNet.S_IMPORT));
+        add(item(428, "export_bus", "EXPORT BUS", Category.REDSTONE, "Sends one chosen item into a chest beside it (right-click it holding that item). Craft: a chest, an Amethyst and Voidsilver", "REDSTONE").place(MarshintineStates114.STONE_HOST).placeMeta(MarshintineVoidNet.S_EXPORT));
+        add(item(429, "void_cell_1k", "VOID CELL (1K)", Category.REDSTONE, "Stores 1,024 items in a Void Drive. Craft: 4 Gloamite and a Voidsilver Ingot", "REDSTONE").stack(16));
+        add(item(430, "void_cell_8k", "VOID CELL (8K)", Category.REDSTONE, "Stores 8,192 items. Craft: 4 Void Cells (1K) and a Voidsilver Ingot", "REDSTONE").stack(16));
+        add(item(431, "void_cell_64k", "VOID CELL (64K)", Category.REDSTONE, "Stores 65,536 items. Craft: 4 Void Cells (8K) and a Void Eye", "REDSTONE").stack(16));
+        add(item(432, "airship_blueprint", "AIRSHIP BLUEPRINT", Category.MISCELLANEOUS, "Found in the holds of derelict Hollow airships. Used at an Airship Wright's Bench", "MATERIALS").stack(16));
+        add(item(433, "wright_bench", "AIRSHIP WRIGHT'S BENCH", Category.DECORATION, "A shipwright's workbench, found on derelict Hollow airships", "DECORATION").place(MarshintineStates114.STONE_HOST).placeMeta(MarshintineAirships.S_BENCH));
         add(item(382, "wisp_mote", "WISP MOTE", Category.MISCELLANEOUS, "A mote of light shed by a Sky Wisp", "MATERIALS").stack(64));
         add(item(348, "veil_coffer", "VEIL COFFER", Category.DECORATION, "Craft: 8 Smooth Stone round a Skeer Shard. Every Veil Coffer opens the same store: your own 27 slots, wherever you are", "DECORATION").place(MarshintineDecor.SHAPE_HOST).placeMeta(MarshintineDecor.SHAPE_COFFER));
 

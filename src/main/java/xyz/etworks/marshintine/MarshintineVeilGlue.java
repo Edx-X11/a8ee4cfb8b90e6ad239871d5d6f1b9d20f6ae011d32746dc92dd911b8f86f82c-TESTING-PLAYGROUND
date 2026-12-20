@@ -49,6 +49,7 @@ final class MarshintineVeilGlue {
         int held = app.menu.invIds[app.selectedSlot] & 0xFFFF;
         int[] t = app.targetBlock;
         int tid = t == null ? 0 : blocks.id(t[0], t[1], t[2]);
+        if (t != null && MarshintineVoidNet.rightClick(app, blocks, t[0], t[1], t[2], held)) return true;   // v0.1.25 the Void Storage Network
         if (t != null && (held == MarshintineOldKeeps.VOID_EYE || held == 0) && MarshintineOldKeeps.isFrame(tid, blocks.meta(t[0], t[1], t[2]))) {   // v0.1.22 Void Gate
             boolean eyed = MarshintineOldKeeps.isEyed(tid, blocks.meta(t[0], t[1], t[2]));
             if (!eyed && held == 0) return false;

@@ -307,7 +307,10 @@ public final class MarshintineGameApp {
 
     public static void main(String[] args) { if (MarshintineDedicatedServer.wanted(args)) { MarshintineDedicatedServer.main(args); return; } MarshintineDataRoot.apply(args); MarshintineLogManager.init(); MarshintineRealmStorage.ensureRealmsFolder(); MarshintineLuantiPolishEngine.loadConfig(); GameOptions.load(); System.out.println("[BOOT] Launching MarshintineGameApp..."); new MarshintineGameApp().run(args); System.out.println("[BOOT] run() finished."); }
 
-    private void run(String[] args) { System.out.println("[STEP 0] Inside run()"); System.out.flush();
+    /** v0.1.25: the running game, for crash reports. */
+    static volatile MarshintineGameApp current;
+
+    private void run(String[] args) { current = this; System.out.println("[STEP 0] Inside run()"); System.out.flush();
         for (int i = 0; i != args.length; i++) {
             if ("--user".equals(args[i]) && i + 1 != args.length) playerName = args[++i];
             if ("--seed".equals(args[i]) && i + 1 != args.length) seedArg = args[++i];
@@ -604,6 +607,7 @@ public final class MarshintineGameApp {
         machines.tick(dt, fwd, bck, snk);   // v0.1.7 minecarts, fireworks, monster cages, cobwebs
         social.tick(dt);                    // v0.1.8 co-op and chat mesh
         veil.tick(dt);                      // v0.1.9 portals, bosses, potions
+        MarshintineVoidNet.tick(this, veil.blocks, dt);   // v0.1.25 import and export buses
         tickHarpoons(dt);
         menu.hotbarSelected = selectedSlot;
         combatRightClick(cursorLocked && menu.screen == BetaMenuSystem.Screen.IN_GAME && (org.lwjgl.glfw.GLFW.glfwGetMouseButton(windowHandle, org.lwjgl.glfw.GLFW.GLFW_MOUSE_BUTTON_RIGHT) == org.lwjgl.glfw.GLFW.GLFW_PRESS || MarshintineGamepad.mouseHeld(org.lwjgl.glfw.GLFW.GLFW_MOUSE_BUTTON_RIGHT)));
@@ -719,6 +723,7 @@ public final class MarshintineGameApp {
             // Hardness and the right tool come from data/marshintine_blocks.rbis (v0.1.4); hardness -1 cannot be broken
             float mult = MarshintineBlockData.breakRate(tid & 0xFF) * MarshintineBlockData.toolMultiplier(tid & 0xFF, tool);
             if (!MarshintineTools121.canHarvest(tool, tid & 0xFF, chunkWorld.getMeta(targetBlock[0], targetBlock[1], targetBlock[2]))) mult *= 0.3f;   // v0.1.21: the wrong tool is slow
+            if (MarshintineVoidNet.protectedDrive(veil.blocks, targetBlock[0], targetBlock[1], targetBlock[2])) { mult = 0f; if (breakProgress == 0f) chat.addMessage("EMPTY THE VOID DRIVE FIRST (TAKE ITS ITEMS OUT AT A TERMINAL)"); breakProgress = 0.001f; }   // v0.1.25
             breakProgress += dt * 2.2f * mult * ToolAttributeSystem.getMiningBonus(selectedSlot) * gear.miningMultiplier(MarshintineBlockData.tool(tid & 0xFF));
             if (creative && MarshintineBlockData.hardness(tid & 0xFF) >= 0) breakProgress = 1.0f;   // v0.1.6: instant breaking
             if (breakProgress >= 1.0f && isOre(tid & 0xFF)) { MarshintineHostiles.oreX = targetBlock[0]; MarshintineHostiles.oreY = targetBlock[1]; MarshintineHostiles.oreZ = targetBlock[2]; MarshintineHostiles.oreTime = MarshintineHostiles.now; }
@@ -1558,6 +1563,17 @@ public final class MarshintineGameApp {
         org.lwjgl.glfw.GLFW.glfwSetInputMode(windowHandle, org.lwjgl.glfw.GLFW.GLFW_CURSOR, org.lwjgl.glfw.GLFW.GLFW_CURSOR_NORMAL); firstMouse = true;
     }
 
+    /** v0.1.25: the Void Terminal's screen. */
+    void openVoidTerminal() {
+        MarshintineVoidNet.open();
+        menu.screen = BetaMenuSystem.Screen.VOID_TERMINAL; cursorLocked = false;
+        org.lwjgl.glfw.GLFW.glfwSetInputMode(windowHandle, org.lwjgl.glfw.GLFW.GLFW_CURSOR, org.lwjgl.glfw.GLFW.GLFW_CURSOR_NORMAL); firstMouse = true;
+    }
+    void closeVoidTerminal() {
+        menu.screen = BetaMenuSystem.Screen.IN_GAME; cursorLocked = true;
+        org.lwjgl.glfw.GLFW.glfwSetInputMode(windowHandle, org.lwjgl.glfw.GLFW.GLFW_CURSOR, org.lwjgl.glfw.GLFW.GLFW_CURSOR_DISABLED); firstMouse = true;
+    }
+
     void closeCatalog() {
         menu.cursorId = 0; menu.cursorCount = 0; menu.cursorTag = 0;
         menu.screen = BetaMenuSystem.Screen.IN_GAME; cursorLocked = true;
@@ -1800,6 +1816,7 @@ public final class MarshintineGameApp {
 
     /** Sends a block event (block_broken / block_placed) to the RBIScript behaviour scripts. */
     void fireBlockEvent(String event, int id, int x, int y, int z, int tool) {
+        MarshintineVoidNet.blockEvent(this, veil.blocks, event, x, y, z);   // v0.1.25 buses and drives
         if (!MarshintineScripting.available()) return;
         java.util.Map<String, Object> ev = new java.util.LinkedHashMap<>();
         ev.put("id", id); ev.put("key", String.valueOf(MarshintineBlockData.key(id)));

@@ -232,6 +232,8 @@ public final class MarshintineAtlasExt2 {
         if (id >= MarshintineOldKeeps.FIRST_ITEM && id <= MarshintineOldKeeps.LAST_ITEM) return MarshintineOldKeeps.icon16(id);   // v0.1.22
         if (id >= MarshintineHollowBiomes.FIRST_ITEM && id <= MarshintineHollowBiomes.LAST_ITEM) return MarshintineHollowBiomes.icon16(id);   // v0.1.23
         if (id >= MarshintineHollowRuins.FIRST_ITEM && id <= MarshintineHollowRuins.LAST_ITEM) return MarshintineHollowRuins.icon16(id);   // v0.1.24
+        if (id >= MarshintineVoidNet.FIRST_ITEM && id <= MarshintineVoidNet.LAST_ITEM) return MarshintineVoidNet.icon16(id);   // v0.1.25
+        if (id >= MarshintineAirships.FIRST_ITEM && id <= MarshintineAirships.LAST_ITEM) return MarshintineAirships.icon16(id);
         if (id >= MarshintineVerticality.FIRST_ITEM && id <= MarshintineVerticality.LAST_ITEM) {   // v0.1.18
             if (id == MarshintineVerticality.OBSIDIAN || id == MarshintineVerticality.HIGHLAND_ASH || id == MarshintineVerticality.WAYSTONE_LIFT) {
                 int[] c = new int[256];

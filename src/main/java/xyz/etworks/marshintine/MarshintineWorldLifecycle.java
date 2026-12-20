@@ -30,6 +30,7 @@ public final class MarshintineWorldLifecycle {
         chunkWorld.init(proj);
         resetSessionState();
         if (app.activeRealmName != null) app.openCompendium(MarshintineRealmStorage.getRealmFolder(app.activeRealmName, app.activeRealmSeed));   // v0.1.20
+        MarshintineVoidNet.state = app.activeRealmName == null ? new MarshintineVoidNet.State() : MarshintineVoidNet.load(MarshintineVoidNet.file(MarshintineRealmStorage.getRealmFolder(app.activeRealmName, app.activeRealmSeed)));   // v0.1.25
         if (!loadActiveRealm()) {
             app.menu.resetForNewRealm();
             chunkWorld.settings().preset = MarshintineGameApp.newRealmPreset; MarshintinePresets.applyTo(chunkWorld.settings()); MarshintineTerrainGen.active = chunkWorld.settings();   // v0.1.20 world type
@@ -73,6 +74,7 @@ public final class MarshintineWorldLifecycle {
         if (app.menu == null || app.activeRealmName == null) return;
         final java.nio.file.Path dir = MarshintineRealmStorage.getRealmFolder(app.activeRealmName, app.activeRealmSeed);
         MarshintineCompendium.current.save(MarshintineCompendium.file(dir, MarshintineSession.current.uuid()));   // v0.1.20
+        try { MarshintineVoidNet.save(MarshintineVoidNet.file(dir), MarshintineVoidNet.state); } catch (java.io.IOException e) { System.out.println("[VOIDNET] save failed: " + e); }   // v0.1.25
         final MarshintinePlayerData.Player p = new MarshintinePlayerData.Player();
         p.x = app.px; p.y = app.py; p.z = app.pz; p.yaw = app.yaw; p.pitch = app.pitch;
         System.arraycopy(app.menu.armorIds, 0, p.armor, 0, 4); p.gameMode = app.creative ? 1 : 0;   // v0.1.6

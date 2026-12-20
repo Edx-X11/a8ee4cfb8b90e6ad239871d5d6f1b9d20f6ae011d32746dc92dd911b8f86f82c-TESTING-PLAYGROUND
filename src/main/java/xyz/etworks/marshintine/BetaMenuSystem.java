@@ -6,7 +6,7 @@ import java.util.*;
 import static org.lwjgl.opengl.GL11.*;
 
 public final class BetaMenuSystem {
-    public enum Screen { TITLE, SELECT_REALM, CREATE_REALM, IN_GAME, PAUSED, INVENTORY, CRAFTING_TABLE, CHEST_UI, KILN_UI, SKIN_WARDROBE, MULTIPLAYER, ENCHANT_UI, TINKER_UI, BOOK_UI, SIGN_UI, CATALOG, MODS } public final int[] tinkerSlots = new int[3]; public final int[] tinkerCounts = new int[3]; public final int[] enchantSlots = new int[3]; public final int[] enchantCounts = new int[3]; public int enchantSeed = 101, enchantPower = 0; public final int[] backpackIds = new int[18]; public final int[] backpackCounts = new int[18]; public String directIpInput = "127.0.0.1"; public LanMultiplayer net;
+    public enum Screen { TITLE, SELECT_REALM, CREATE_REALM, IN_GAME, PAUSED, INVENTORY, CRAFTING_TABLE, CHEST_UI, KILN_UI, SKIN_WARDROBE, MULTIPLAYER, ENCHANT_UI, TINKER_UI, BOOK_UI, SIGN_UI, CATALOG, MODS, VOID_TERMINAL } public final int[] tinkerSlots = new int[3]; public final int[] tinkerCounts = new int[3]; public final int[] enchantSlots = new int[3]; public final int[] enchantCounts = new int[3]; public int enchantSeed = 101, enchantPower = 0; public final int[] backpackIds = new int[18]; public final int[] backpackCounts = new int[18]; public String directIpInput = "127.0.0.1"; public LanMultiplayer net;
     public final int[] invIds = new int[36];
     public final int[] invCounts = new int[36];
     public final int[] craftGrid = new int[4];
@@ -276,6 +276,8 @@ public final class BetaMenuSystem {
         if (v123 != null) return v123;
         int[] v124 = MarshintineHollowRuins.recipe(p, h, w);   // v0.1.24 voidsilver tools and armour, hollow brick, bone block
         if (v124 != null) return v124;
+        int[] v125 = MarshintineVoidNet.recipe(p, h, w);   // v0.1.25 the Void Storage Network
+        if (v125 != null) return v125;
         // Broadswords (v0.1.6): two of the material over material-stick-material
         if (h == 3 && w == 3 && p[0] == 0 && p[2] == 0 && p[3] == 0 && p[5] == 0 && p[7] == 12 && p[1] == p[4] && p[4] == p[6] && p[6] == p[8]) {
             int sw = switch (p[1]) { case 10 -> 266; case 3 -> 267; case 85 -> 268; case 48 -> 269; default -> 0; };
@@ -323,7 +325,7 @@ public final class BetaMenuSystem {
         try { Files.createDirectories(saveIndexPath.getParent()); List<String> lines = new ArrayList<>(); for (RealmEntry r : realms) lines.add(r.name.replace("|","") + "|" + r.seedText.replace("|","") + "|" + r.numericSeed + "|" + (r.favorite ? "1" : "0")); Files.write(saveIndexPath, lines, StandardCharsets.UTF_8); } catch (Exception ignored) {}
     }
     public void sortRealms() { realms.sort((a, b) -> Boolean.compare(b.favorite, a.favorite)); }
-    public void handleCharInput(int cp) { if (screen == Screen.CATALOG) { catalog.typeChar(cp); return; } if ((screen == Screen.INVENTORY || screen == Screen.CRAFTING_TABLE) && jei.searchFocused && cp >= 32 && cp < 127 && jei.searchQuery.length() < 18) { jei.searchQuery += (char) cp; return; } if ((screen == Screen.INVENTORY || screen == Screen.CRAFTING_TABLE) && jei.searchFocused && cp >= 32 && cp < 127 && jei.searchQuery.length() < 18) { jei.searchQuery += (char) cp; return; } if (screen == Screen.MULTIPLAYER && directIpInput.length() < 64 && cp > 32 && cp < 127) directIpInput += (char) cp; else if (screen == Screen.CREATE_REALM && (char) cp != '|') { if (activeInputField == 0 && newRealmName.length() != 28) newRealmName += (char) cp; else if (activeInputField == 1 && newRealmSeed.length() != 36) newRealmSeed += (char) cp; } }
+    public void handleCharInput(int cp) { if (screen == Screen.VOID_TERMINAL) { MarshintineVoidNet.typeChar(cp); return; } if (screen == Screen.CATALOG) { catalog.typeChar(cp); return; } if ((screen == Screen.INVENTORY || screen == Screen.CRAFTING_TABLE) && jei.searchFocused && cp >= 32 && cp < 127 && jei.searchQuery.length() < 18) { jei.searchQuery += (char) cp; return; } if ((screen == Screen.INVENTORY || screen == Screen.CRAFTING_TABLE) && jei.searchFocused && cp >= 32 && cp < 127 && jei.searchQuery.length() < 18) { jei.searchQuery += (char) cp; return; } if (screen == Screen.MULTIPLAYER && directIpInput.length() < 64 && cp > 32 && cp < 127) directIpInput += (char) cp; else if (screen == Screen.CREATE_REALM && (char) cp != '|') { if (activeInputField == 0 && newRealmName.length() != 28) newRealmName += (char) cp; else if (activeInputField == 1 && newRealmSeed.length() != 36) newRealmSeed += (char) cp; } }
     public void handleBackspace() { if ((screen == Screen.INVENTORY || screen == Screen.CRAFTING_TABLE) && jei.searchFocused && !jei.searchQuery.isEmpty()) { jei.searchQuery = jei.searchQuery.substring(0, jei.searchQuery.length() - 1); return; } if ((screen == Screen.INVENTORY || screen == Screen.CRAFTING_TABLE) && jei.searchFocused && !jei.searchQuery.isEmpty()) { jei.searchQuery = jei.searchQuery.substring(0, jei.searchQuery.length() - 1); return; } if (screen == Screen.MULTIPLAYER && !directIpInput.isEmpty()) directIpInput = directIpInput.substring(0, directIpInput.length() - 1); else if (screen == Screen.CREATE_REALM) { if (activeInputField == 0 && !newRealmName.isEmpty()) newRealmName = newRealmName.substring(0, newRealmName.length() - 1); else if (activeInputField == 1 && !newRealmSeed.isEmpty()) newRealmSeed = newRealmSeed.substring(0, newRealmSeed.length() - 1); } }
     /** The title and pause menus' IRC CHAT button (the game points it at the social screen's chat tab). */
     public Runnable openChat;
@@ -441,6 +443,9 @@ for (int i = 0; i != 9; i++) if (hit(mx, my, px0 + 14 + i * 40, py0 + 276, 36, 3
 } else if (screen == Screen.CATALOG) {
     catalog.click(this, mx, my, w, h, shiftDown, hotbarSelected);
     return true;
+} else if (screen == Screen.VOID_TERMINAL) {   // v0.1.25
+    MarshintineVoidNet.click(this, mx, my, w, h, rightClick);
+    return true;
 } else if (screen == Screen.BOOK_UI) {
     boolean hasMap = false; for (int i = 0; i < 36; i++) if (invIds[i] == 205 && invCounts[i] > 0) hasMap = true;
     int act = book.click(mx, my, w, h, hasMap, playerName);
@@ -487,6 +492,7 @@ return true;
 
     public boolean handleScroll(double mx, double my, int w, int h, double yoff) {
         if (screen == Screen.CATALOG) { catalog.scroll(yoff); return true; }
+        if (screen == Screen.VOID_TERMINAL) { MarshintineVoidNet.scrollBy(yoff); return true; }   // v0.1.25
         if (screen != Screen.INVENTORY && screen != Screen.CRAFTING_TABLE && screen != Screen.CHEST_UI && screen != Screen.KILN_UI) return false; if ((screen == Screen.INVENTORY || screen == Screen.CRAFTING_TABLE) && mx > w - 216) { jei.scroll.addScroll((float) (-yoff * 38.0)); return true; } if ((screen == Screen.INVENTORY || screen == Screen.CRAFTING_TABLE) && mx > w - 216) { jei.scroll.addScroll((float) (-yoff * 38.0)); return true; }
         int cx = w / 2, px0 = cx - 190, py0 = h / 2 - 145;
         for (int i = 0; i != 27; i++) if (hit(mx, my, px0 + 14 + (i % 9) * 40, py0 + 148 + (i / 9) * 40, 36, 36)) { scrollSlot(invIds, invCounts, 9 + i, yoff > 0); return true; }
@@ -837,6 +843,8 @@ return true;
             if (signs != null) signs.render(this, w, h);
         } else if (screen == Screen.CATALOG) {
             catalog.render(this, w, h, mouseX, mouseY);
+        } else if (screen == Screen.VOID_TERMINAL) {   // v0.1.25
+            MarshintineVoidNet.render(this, w, h);
         } else if (screen == Screen.TINKER_UI) {
             int px0 = cx - 190, py0 = h / 2 - 145;
             glColor3f(0.15f, 0.12f, 0.18f); fillRect(px0, py0, 380, 326); strokeRect(px0, py0, 380, 326, 0.96f, 0.45f, 0.71f);

@@ -294,4 +294,16 @@ game.register_items([
     { id: 420, key: "voidsilver_chestplate", name: "VOIDSILVER CHESTPLATE", icon: [11, 21], stack: 1, category: :armor },
     { id: 421, key: "voidsilver_leggings", name: "VOIDSILVER LEGGINGS", icon: [12, 21], stack: 1, category: :armor },
     { id: 422, key: "voidsilver_boots", name: "VOIDSILVER BOOTS", icon: [13, 21], stack: 1, category: :armor },
+    // v0.1.25 The Hollow Awakens: the Void Storage Network
+    { id: 423, key: "void_core", name: "VOID CORE", icon: [14, 21], stack: 64, category: :redstone },
+    { id: 424, key: "void_cable", name: "VOID CABLE", icon: [15, 21], stack: 64, category: :redstone },
+    { id: 425, key: "void_drive", name: "VOID DRIVE", icon: [0, 22], stack: 64, category: :redstone },
+    { id: 426, key: "void_terminal", name: "VOID TERMINAL", icon: [1, 22], stack: 64, category: :redstone },
+    { id: 427, key: "import_bus", name: "IMPORT BUS", icon: [2, 22], stack: 64, category: :redstone },
+    { id: 428, key: "export_bus", name: "EXPORT BUS", icon: [3, 22], stack: 64, category: :redstone },
+    { id: 429, key: "void_cell_1k", name: "VOID CELL (1K)", icon: [4, 22], stack: 16, category: :redstone },
+    { id: 430, key: "void_cell_8k", name: "VOID CELL (8K)", icon: [5, 22], stack: 16, category: :redstone },
+    { id: 431, key: "void_cell_64k", name: "VOID CELL (64K)", icon: [6, 22], stack: 16, category: :redstone },
+    { id: 432, key: "airship_blueprint", name: "AIRSHIP BLUEPRINT", icon: [7, 22], stack: 16, category: :miscellaneous },
+    { id: 433, key: "wright_bench", name: "AIRSHIP WRIGHT'S BENCH", icon: [8, 22], stack: 64, category: :decoration },
 ])

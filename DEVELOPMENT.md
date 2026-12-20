@@ -91,7 +91,8 @@ Test `V0124HollowRuinsAndGearTest`.
 - Sound-sensitive veins (sensor blocks that hum and wake nearby creatures when you run or mine), hot vents in the
   Spires. Audit: UI screens, IRC mesh crypto paths.
 
-### v0.1.25 - the sky shipyards and the Void Storage Network
+### v0.1.25 - the sky shipyards and the Void Storage Network (DONE)
+Test `V0125VoidNetAndDerelictsTest`. Also: classic-style crash reports with quips.
 - Derelict Hollow airships drifting between isles, with loot and lore; Hollow shipwright yards with the Airship
   Wright's Bench (a workstation, not an NPC) and blueprints.
 - The Void Storage Network: an original item network (a Void Core, storage cells, cables, terminals for searching
@@ -100,6 +101,28 @@ Test `V0124HollowRuinsAndGearTest`.
 ### v0.1.26 - Highland airships
 - Build and fly airships in the Highlands: a passenger airship and a cargo ship with a hold, assembled from parts
   made at the Airship Wright's Bench; helm, envelope, engines and propellers; saved with the realm.
+
+### v0.1.27 to v0.1.32 - polish to a high standard
+Ideas and inspiration from classic and modern block games (their wikis), Terraria and well-loved mods (an alchemy
+and adventure mod, a sky dimension, a giant-creature mod); everything we make is our own.
+- Options upgrade and settings tweaks; full control rebinding including mouse and touchpad buttons (break, place,
+  pick block), touchpad-friendly options (tap to place, two-finger break, sensitivity, acceleration off).
+- Audio management: fix the scratchy sound on macOS (buffer sizes, one shared mixer line instead of a line per
+  sound, sample-rate matching, no 8-bit output), with a test that renders and checks for clipping.
+- More Hollow biomes (e.g. a crystal shelf, a fungal bog, a silent ash-rain field, a hanging root forest) and more
+  overworld cave biomes and types (flooded caverns, crystal geode halls, root caves, magma tubes, echoing chasms).
+- Bug fixes and audits across the board, each with a check.
+
+### v0.1.33 to v0.1.35 - headless server
+- A `headlessmarshintine` project in the repository: the dedicated server packaged on its own, a
+  `marshintine_server.properties` file (port, max players, whitelist, MOTD, view distance, realm, seed, world type)
+  read through RBIScript-friendly keys, start scripts for Windows, macOS and Linux, and a Docker image and compose
+  file. Every option and command tested.
+
+### Later (after everything above) - the Hollow Cathedral
+- A very rare (about one per 5,000 chunks) ruined cathedral in the Hollow, very detailed: a vaulted nave with
+  flying buttresses, twin spired towers, a rose window of stained glass, pointed arches, a crypt, side chapels
+  and a broken roof open to the haze. Our own design, inspired by great Gothic cathedrals.
 
 ### Still to audit
 - UI screens (text fields, scrolling lists, resize) and the IRC mesh crypto paths.
