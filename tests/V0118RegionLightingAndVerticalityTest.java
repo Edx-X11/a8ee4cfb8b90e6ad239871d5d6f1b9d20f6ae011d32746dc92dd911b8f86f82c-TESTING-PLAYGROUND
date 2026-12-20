@@ -148,6 +148,12 @@ public class V0118RegionLightingAndVerticalityTest {
         check(!w.chunks.get(InfiniteChunkWorld.key(3, 3)).deepGen.get(ps) && w.chunks.get(InfiniteChunkWorld.key(3, 3)).sections[ps] == null, "released sections free their memory");
         byte[][] save = MarshintineRegionStorage.copyChunkBlocks(home);
         check(save[ps] != null && (save[ps - 1] == null || home.deepEdited.get(ps - 1)), "saves keep changed deep sections and skip untouched ones (they regenerate exactly)");
+        InfiniteChunkWorld sw = new InfiniteChunkWorld();
+        sw.init(new RbiContentLoader.LoadedProject(0, 0, 0, 0, 0, 0, 0, List.of(), 64, 1.0, true, SEED));
+        sw.setBlock(40, -500, 40, (byte) 58);   // e.g. a dedicated server applying a player's edit where nothing streamed
+        InfiniteChunkWorld.Chunk sc = sw.chunks.get(InfiniteChunkWorld.key(2, 2));
+        int rock = 0; for (int x = 0; x < 16; x++) for (int z = 0; z < 16; z++) if (sc.get(x, -498, z) != 0) rock++;   // same section as -500 (sections start at -500)
+        check(sc.get(8, -500, 8) == 58 && rock > 128 && sc.deepEdited.get(InfiniteChunkWorld.sectionOf(-500)), "an edit deep down lands in real rock (the section is generated first), and is kept as edited");
         String app = "";
         try { app = src("MarshintineGameApp.java"); } catch (IOException e) { }
         check(app.contains("MarshintineDeepStrata.stream(chunkWorld") && app.contains("MarshintineDeepStrata.release(chunkWorld"), "the game streams and releases the deep every frame");

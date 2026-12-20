@@ -223,6 +223,7 @@ public final class InfiniteChunkWorld {
         if (cl != null) cl.changed(wx, wy, wz, id & 0xFF, 0);
         int cx = Math.floorDiv(wx, CHUNK_W), cz = Math.floorDiv(wz, CHUNK_D);
         Chunk c = getOrCreateChunk(cx, cz);
+        ensureDeep(c, wy);
         int lx = Math.floorMod(wx, CHUNK_W), lz = Math.floorMod(wz, CHUNK_D);
         c.set(lx, wy, lz, id);
         c.setMeta(lx, wy, lz, 0);   // a new block starts in its default state
@@ -237,6 +238,15 @@ public final class InfiniteChunkWorld {
     }
 
     public void setBlock(int wx, int wy, int wz, int id) { setBlock(wx, wy, wz, (byte) id); }
+
+    /**
+     * v0.1.18 audit: any write into the deep strata first generates that section, so an edit made where nothing was
+     * streamed yet (a dedicated server, a co-op host, a script, a falling block) lands in real rock instead of
+     * creating a section that is air apart from the one block (which clients would then keep as "edited" holes).
+     */
+    void ensureDeep(Chunk c, int wy) {
+        if (wy < BASE_MIN_Y && dimension != MarshintineMistyVeil.VEIL) MarshintineDeepStrata.ensure(c, seed(), sectionOf(wy));
+    }
 
     /** Places a block with a state (v0.1.6). */
     public void setBlock(int wx, int wy, int wz, int id, int meta) {
@@ -257,6 +267,7 @@ public final class InfiniteChunkWorld {
         int cx = Math.floorDiv(wx, CHUNK_W), cz = Math.floorDiv(wz, CHUNK_D);
         Chunk c = chunks.get(key(cx, cz));
         if (c == null) return;
+        ensureDeep(c, wy);
         int lx = Math.floorMod(wx, CHUNK_W), lz = Math.floorMod(wz, CHUNK_D);
         if (c.meta(lx, wy, lz) == (meta & 0xFF)) return;
         c.setMeta(lx, wy, lz, meta);

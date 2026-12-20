@@ -45,6 +45,12 @@
     in, 64 blocks across; sneak and scroll to look higher or lower.
   - **Obsidian** and **Highland Ash** blocks from the Ashlands.
 - The FPS box was drawn twice (one darker box over another); it is drawn once now.
+- **Audit fixes** (after release): an edit deep underground made before that layer had streamed in (on a dedicated
+  server, a co-op host, by a script or a falling block) used to create a section of air holding just that one block,
+  which clients then kept as a hole; the deep section is now generated first. FreeBSD is recognised as its own system
+  (LWJGL ships FreeBSD natives), so MarshLauncher picks the right libraries there.
+- **Downloads**: every release is now built by GitHub Actions for Windows, macOS (Apple silicon and Intel), Linux
+  (x86_64 and aarch64) and FreeBSD; MarshLauncher's new **Releases** tab lists them.
 
 - **Crafting book**: in Survival, shift-clicking an item in the book shows its recipe instead of handing you 16 of
   it. Only Creative can take items from the book.
