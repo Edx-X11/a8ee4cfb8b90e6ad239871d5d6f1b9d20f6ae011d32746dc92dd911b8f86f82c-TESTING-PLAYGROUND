@@ -20,7 +20,15 @@ for t in ${SUITES:-$ALL}; do
   out="$(java -Djava.awt.headless="${HEADLESS:-false}" -Dmarsh.game="$ROOT" -cp "$CP" "xyz.etworks.marshintine.$t" 2>&1)"; code=$?
   last="$(echo "$out" | grep -E '^FAIL|PASSED|FAILED|missing even' | tail -3 | tr '\n' ' ')"
   echo "== $t: ${last:-exit $code}"
-  if [ $code -ne 0 ] || echo "$out" | grep -q '^FAIL'; then FAILED="$FAILED $t"; echo "$out" | grep '^FAIL' | head -20; fi
+  if [ $code -ne 0 ] || echo "$out" | grep -q '^FAIL'; then
+    FAILED="$FAILED $t"
+    echo "$out" | grep '^FAIL' | head -20
+    [ $code -ne 0 ] && ! echo "$out" | grep -q '^FAIL' && echo "$out" | tail -15
+    if [ -n "${GITHUB_ACTIONS:-}" ]; then   # show the reason as an annotation on the run page
+      msg="$( (echo "$out" | grep '^FAIL' | head -8; [ $code -ne 0 ] && echo "$out" | grep -E 'Exception|Error' | head -4) | tr '\n' '|' | sed 's/%/%25/g' | cut -c1-900)"
+      echo "::error title=$t failed::${msg:-exit code $code}"
+    fi
+  fi
 done
 if [ -n "$FAILED" ]; then echo "FAILED SUITES:$FAILED"; exit 1; fi
 echo "ALL SUITES PASSED"
