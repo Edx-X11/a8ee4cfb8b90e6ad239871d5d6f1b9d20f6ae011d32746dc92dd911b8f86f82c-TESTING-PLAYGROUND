@@ -117,6 +117,7 @@ public class LauncherOverhaulTest {
         Files.setLastModifiedTime(src.resolve("B.java"), FileTime.fromMillis(System.currentTimeMillis() + 60_000));
         check(GameStarter.needsCompile(g), "editing a source file triggers a recompile");
         Files.writeString(src.resolve("B.java"), "package demo; class B { static String name() { return 1; } }");
+        Files.setLastModifiedTime(src.resolve("B.java"), FileTime.fromMillis(System.currentTimeMillis() + 120_000));   // newer than the stamp even on a fast machine
         String bad = GameStarter.ensureCompiled(g, s -> { });
         check(bad != null && bad.contains("did not compile"), "a compile error is reported, not launched");
     }
