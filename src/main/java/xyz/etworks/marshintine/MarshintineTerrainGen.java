@@ -403,6 +403,11 @@ public final class MarshintineTerrainGen {
         landmarks(c, seed, s, col, project, rng);
         RbiNbtStructureEngine.tryPlaceRbiNbtStructures(c, seed, worldType);
         if (s.useSkyIslands) MarshintineSkyIslandsGen.generateSkyIslands(c, seed, worldType);
+        if (MarshintineStratosphere.on(s)) MarshintineStratosphere.buildCitadel(seed, c.cx, c.cz, (x, y, z, id, meta) -> {   // v0.1.19 Sky Citadels
+            int lx = x - c.cx * 16, lz = z - c.cz * 16;
+            c.set(lx, y, lz, id);
+            if (meta != 0) c.setMeta(lx, y, lz, meta);
+        });
 
         anchorSeaPlants(c);
         c.trimEmptySections();

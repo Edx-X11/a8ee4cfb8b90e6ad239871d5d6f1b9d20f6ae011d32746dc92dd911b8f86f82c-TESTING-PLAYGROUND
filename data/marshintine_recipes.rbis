@@ -124,3 +124,28 @@ game.recipe("marshintine:depth_slice_map", {
     inputs: [{ item: "marshintine:parchment_map", count: 1 }, { item: "marshintine:highland_amethyst", count: 1 }],
     output: { item: "marshintine:depth_slice_map", count: 1 },
 })
+
+// v0.1.19: the stratosphere and its storms (the shaped versions live in MarshintineStratosphere.recipe)
+game.recipe("marshintine:highland_glider", {
+    station: :crafting,
+    inputs: [{ item: "marshintine:heather_wool", count: 3 }, { item: "marshintine:iron_rod_breaker", count: 2 }],
+    output: { item: "marshintine:highland_glider", count: 1 },
+})
+
+game.recipe("marshintine:wind_skiff", {
+    station: :crafting,
+    inputs: [{ item: "marshintine:heather_wool", count: 1 }, { item: "marshintine:iron_rod_breaker", count: 1 }, { item: "marshintine:timber_planks", count: 3 }],
+    output: { item: "marshintine:wind_skiff", count: 1 },
+})
+
+game.recipe("marshintine:lightning_rod", {
+    station: :crafting,
+    inputs: [{ item: "marshintine:iron_rod_breaker", count: 2 }, { item: "marshintine:cobalt_ingot", count: 1 }],
+    output: { item: "marshintine:lightning_rod", count: 1 },
+})
+
+game.recipe("marshintine:citadel_brick", {
+    station: :crafting,
+    inputs: [{ item: "marshintine:highland_slate", count: 3 }, { item: "marshintine:storm_core", count: 1 }],
+    output: { item: "marshintine:citadel_brick", count: 4 },
+})

@@ -4,7 +4,7 @@
 dwarven cities under the mountains, a world that now runs from a bedrock floor at Y -2300 up to the sky at 2043,
 coloured light, a piano soundtrack and a launcher with P2P chat. Written in Java 21 with LWJGL 3.
 
-*Alpha v0.1.18. Proprietary software, see [LICENSE](LICENSE) and the [EULA](EULA.md).*
+*Alpha v0.1.19. Proprietary software, see [LICENSE](LICENSE) and the [EULA](EULA.md).*
 
 ## Download and install
 

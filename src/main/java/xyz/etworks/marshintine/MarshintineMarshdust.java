@@ -54,10 +54,11 @@ public final class MarshintineMarshdust {
                 || b == DOOR_CLOSED || b == DOOR_OPEN || b == GATE || b == GATE_OPEN || MarshintineMechanisms.isMachine(b);
     }
 
-    public static long pack(int x, int y, int z) { return ((long) (x & 0x3FFFFFF) << 38) | ((long) (z & 0x3FFFFFF) << 12) | ((y + 2048) & 0xFFF); }
-    static int ux(long k) { return (int) (k >> 38) << 6 >> 6; }
-    static int uz(long k) { return (int) ((k >> 12) & 0x3FFFFFF) << 6 >> 6; }
-    static int uy(long k) { return (int) (k & 0xFFF) - 2048; }
+    /** Position key: x 25 bits, z 26 bits, y 13 bits (-4096..4095; the realm is 4352 blocks tall since v0.1.18). */
+    public static long pack(int x, int y, int z) { return ((long) (x & 0x1FFFFFF) << 39) | ((long) (z & 0x3FFFFFF) << 13) | ((y + 4096) & 0x1FFF); }
+    static int ux(long k) { return (int) (k >> 39); }
+    static int uz(long k) { return (int) ((k >> 13) & 0x3FFFFFF) << 6 >> 6; }
+    static int uy(long k) { return (int) (k & 0x1FFF) - 4096; }
 
     int id(int x, int y, int z) { return w.getBlockIfLoaded(x, y, z) & 0xFF; }
     int meta(int x, int y, int z) { return w.getMeta(x, y, z); }
@@ -110,6 +111,7 @@ public final class MarshintineMarshdust {
         if (b == PRESSURE_PLATE) return (meta(x, y, z) & MarshintineBlockStates.PLATE_PRESSED) != 0;
         if (b == MARSHDUST_TORCH) { m = meta(x, y, z); return (m & MarshintineBlockStates.TORCH_OFF) == 0; }
         if (b == SENSOR || b == RAIL) return mech.sourceLevel(x, y, z) > 0;   // v0.1.7
+        if (b == MarshintineStratosphere.STONE_HOST && MarshintineStratosphere.rodCharged(x, y, z)) return true;   // v0.1.19 struck lightning rod
         return false;
     }
 
@@ -181,6 +183,7 @@ public final class MarshintineMarshdust {
 
     void tickOnce() {
         tick++;
+        MarshintineStratosphere.tickRods();   // v0.1.19 a struck rod's pulse fades
         toggled.clear();
         indexChunks();
         popUnsupported();

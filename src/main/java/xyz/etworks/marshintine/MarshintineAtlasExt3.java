@@ -10,7 +10,9 @@ public final class MarshintineAtlasExt3 {
     private MarshintineAtlasExt3() {}
 
     public static final int T_OBSIDIAN = 55, T_ASH = 56, T_LIFT_SIDE = 57, T_LIFT_TOP = 58;
-    public static final int FIRST_TILE = 55, LAST_TILE = 58;
+    /** v0.1.19: the lightning rod block and citadel brick. */
+    public static final int T_ROD_SIDE = 59, T_ROD_TOP = 60, T_CITADEL = 61;
+    public static final int FIRST_TILE = 55, LAST_TILE = 61;
 
     public static int[] tile(int index) { return MarshintineAtlasExt.tile(index); }
 
@@ -58,12 +60,38 @@ public final class MarshintineAtlasExt3 {
                     t[y * 16 + x] = c;
                 }
             }
+            case T_ROD_SIDE -> {   // a slate plinth with a cobalt conductor strap running up its face
+                for (int y = 0; y < 16; y++) for (int x = 0; x < 16; x++) {
+                    int c = (x == 0 || x == 15) ? 0xFF3A3842 : shade(0xFF5E5C66, 0.9f + grain(x, y, 5) / 140f);
+                    if (x >= 6 && x <= 9) c = x == 6 ? 0xFF2A4A78 : x == 9 ? 0xFF1E3458 : 0xFF4C7EC0;
+                    if ((x >= 5 && x <= 10) && (y == 3 || y == 12)) c = 0xFF8C9098;   // iron bands
+                    t[y * 16 + x] = c;
+                }
+                px(t, 7, 1, 0xFFB8D4FF); px(t, 8, 6, 0xFFB8D4FF); px(t, 7, 10, 0xFFB8D4FF);
+            }
+            case T_ROD_TOP -> {   // the strike plate: a cobalt cross on dressed slate
+                for (int y = 0; y < 16; y++) for (int x = 0; x < 16; x++) {
+                    int c = shade(0xFF5E5C66, 0.9f + grain(x, y, 6) / 140f);
+                    if ((x >= 6 && x <= 9) || (y >= 6 && y <= 9)) c = 0xFF3C66A4;
+                    if (x >= 7 && x <= 8 && y >= 7 && y <= 8) c = 0xFFD8E8FF;
+                    t[y * 16 + x] = c;
+                }
+            }
+            case T_CITADEL -> {   // pale cloud-stone ashlar with blue-grey mortar and weathered corners
+                for (int y = 0; y < 16; y++) for (int x = 0; x < 16; x++) {
+                    int row = y / 4, off = (row & 1) * 4;
+                    boolean mortar = (y % 4 == 3) || ((x + off) % 8 == 7);
+                    int c = mortar ? 0xFF7C8494 : shade(0xFFD6D8DE, 0.9f + grain(x, y, 7) / 150f);
+                    if (!mortar && grain(x, y, 8) > 29) c = 0xFFA8ACB6;   // weathering
+                    t[y * 16 + x] = c;
+                }
+            }
             default -> { }
         }
         return t;
     }
 
-    /** Icons of items 371..376, or null. */
+    /** Icons of items 371..376 and v0.1.19's 377..382, or null. */
     static int[] icon16(int id) {
         int[] t = new int[256];
         switch (id) {
@@ -90,6 +118,35 @@ public final class MarshintineAtlasExt3 {
             }
             case MarshintineVerticality.OBSIDIAN -> { int[] s = terrain16(T_OBSIDIAN); for (int i = 0; i < 256; i++) t[i] = s[i]; }
             case MarshintineVerticality.HIGHLAND_ASH -> { int[] s = terrain16(T_ASH); for (int i = 0; i < 256; i++) t[i] = s[i]; }
+            case MarshintineStratosphere.HIGHLAND_GLIDER -> {   // a swept heather-wool wing on a rod spar
+                for (int x = 1; x < 15; x++) {
+                    int sag = Math.abs(x - 7) / 3;
+                    for (int y = 4 + sag; y < 8 + sag - Math.abs(x - 7) / 4; y++) t[y * 16 + x] = ((x + y) & 3) == 0 ? 0xFF8A4E8E : 0xFFA866AC;
+                    px(t, x, 4 + sag - 1, 0xFF8C9098);
+                }
+                for (int y = 7; y < 14; y++) px(t, 7, y, 0xFF6A6E76);
+                for (int x = 5; x < 10; x++) px(t, x, 13, 0xFF6A6E76);
+            }
+            case MarshintineStratosphere.WIND_SKIFF -> {   // a little hull with a mast and a full sail
+                for (int x = 2; x < 14; x++) for (int y = 11; y < 14 - (x < 4 || x > 11 ? 1 : 0); y++) t[y * 16 + x] = y == 11 ? 0xFFC8A46A : 0xFF8E6A3E;
+                for (int y = 1; y < 11; y++) px(t, 7, y, 0xFF6A4A2A);
+                for (int y = 2; y < 10; y++) for (int x = 8; x < 8 + (y - 1) * 5 / 8 + 1; x++) px(t, x, y, ((y + x) % 4 == 0) ? 0xFFE8DCC4 : 0xFFF6F0E2);
+            }
+            case MarshintineStratosphere.STORM_CORE -> {   // a dark orb with a lightning fork inside
+                for (int y = 0; y < 16; y++) for (int x = 0; x < 16; x++) {
+                    double d = Math.hypot(x - 7.5, y - 7.5);
+                    if (d < 6.5) t[y * 16 + x] = d < 5.5 ? 0xFF283652 : 0xFF46608E;
+                }
+                int[][] bolt = {{8, 3}, {7, 4}, {7, 5}, {6, 6}, {8, 7}, {9, 7}, {8, 8}, {7, 9}, {7, 10}, {6, 11}};
+                for (int[] p : bolt) px(t, p[0], p[1], 0xFFFFF0A0);
+                px(t, 5, 4, 0xFFB8D4FF);
+            }
+            case MarshintineStratosphere.WISP_MOTE -> {   // a soft blue-white glow
+                for (int y = 0; y < 16; y++) for (int x = 0; x < 16; x++) {
+                    double d = Math.hypot(x - 7.5, y - 7.5);
+                    if (d < 2) t[y * 16 + x] = 0xFFF4FAFF; else if (d < 3.5) t[y * 16 + x] = 0xFFB4D8FF; else if (d < 5) t[y * 16 + x] = 0x9970A8F0;
+                }
+            }
             default -> { return null; }
         }
         return t;

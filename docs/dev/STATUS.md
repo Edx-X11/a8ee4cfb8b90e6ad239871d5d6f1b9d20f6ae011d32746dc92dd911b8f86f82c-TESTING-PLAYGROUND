@@ -1,5 +1,18 @@
 # Development status (newest first)
 
+## 2026-12-20 (afternoon)
+- v0.1.19 first part done (`MarshintineStratosphere`, test `V0119StratosphereAndWeatherTest`): thin air, cirrus
+  model, Sky Citadels in worldgen (genVersion 119), Highland Glider (wired), thunderstorms + lightning flash +
+  thunder, Lightning Rods driving Marshdust, seasons (snow line, Options switch), items 377..382, states 12/13.
+- Audit fix: Marshdust/alchemy keys had 12-bit Y (collided below -2048); now 13-bit.
+- Still to do for v0.1.19:
+  1. Storm Sentinel (21) and Sky Wisp (22) in `MarshintineHostiles` (FIRST/LAST range, models, AI, spawning via
+     `MarshintineStratosphere.guardianAt`, drops 380/382).
+  2. Wind Skiff vehicle entity (reuse `MarshintineCurrach` boat code; `skiffVelocity` + `wind`, 2 seats).
+  3. Render the cirrus layer at Y 1100 (`HorizonSkyRenderer` / clouds) and apply `foliageTint(season)` in the mesh
+     builder's grass/leaf colour.
+  4. Lightning bolt visual (a jagged quad strip) in addition to the screen flash.
+
 ## 2026-12-20
 - v0.1.18 released through GitHub Actions: the deep strata (Y -2300..2043), `.rbiregionxlav`, RGB light, AO and
   lighting-quality options, six biomes, rope / grappling hook / waystone lift / updrafts / depth-slice map.

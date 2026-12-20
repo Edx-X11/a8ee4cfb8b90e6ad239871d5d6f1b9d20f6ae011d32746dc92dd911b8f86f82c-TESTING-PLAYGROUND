@@ -73,6 +73,10 @@ public final class SoundEngine {
         synth(980.0, 720.0, 420, 0.16 * near * GameOptions.mobVolume, 0.05, true, true);
     }
     /** Wading or swimming footsteps (v0.1.5): a splash on the Blocks slider. */
+    public static void playThunder(double distance) { MarshintineSubtitles.add(distance < 40 ? "Thunder cracks" : "Thunder rumbles", 0);   // v0.1.19 thunderstorms
+        if (GameOptions.weatherVolume <= 0f || masterVolume <= 0f) return;
+        synth(distance < 40 ? 160.0 : 70.0, 34.0, distance < 40 ? 700 : 1300, Math.max(0.06, 0.55 - distance / 260.0) * GameOptions.weatherVolume, 0.85, false, true);
+    }
     public static void playSplash() { MarshintineSubtitles.add("Splash", 0);   // v0.1.12 subtitles
         double vol = 0.12 * GameOptions.blockVolume;
         if (vol <= 0.0005) return;

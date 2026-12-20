@@ -66,6 +66,8 @@ public final class MarshintineStates114 {
                 case S_OBSIDIAN -> MarshintineAtlasExt3.tile(MarshintineAtlasExt3.T_OBSIDIAN);
                 case S_ASH -> MarshintineAtlasExt3.tile(MarshintineAtlasExt3.T_ASH);
                 case S_WAYSTONE_LIFT -> MarshintineAtlasExt3.tile(dir <= 1 ? MarshintineAtlasExt3.T_LIFT_TOP : MarshintineAtlasExt3.T_LIFT_SIDE);
+                case MarshintineStratosphere.S_LIGHTNING_ROD -> MarshintineAtlasExt3.tile(dir <= 1 ? MarshintineAtlasExt3.T_ROD_TOP : MarshintineAtlasExt3.T_ROD_SIDE);   // v0.1.19
+                case MarshintineStratosphere.S_CITADEL_BRICK -> MarshintineAtlasExt3.tile(MarshintineAtlasExt3.T_CITADEL);
                 default -> null;
             };
         }
@@ -114,6 +116,7 @@ public final class MarshintineStates114 {
             case S_BASALT -> BASALT; case S_GRANITE -> GRANITE; case S_CALCITE -> CALCITE; case S_DARK_BRICKS -> DARK_SLATE_BRICKS;
             case S_OBSIDIAN -> MarshintineVerticality.OBSIDIAN; case S_ASH -> MarshintineVerticality.HIGHLAND_ASH;   // v0.1.18
             case S_WAYSTONE_LIFT -> MarshintineVerticality.WAYSTONE_LIFT;
+            case MarshintineStratosphere.S_LIGHTNING_ROD -> MarshintineStratosphere.LIGHTNING_ROD; case MarshintineStratosphere.S_CITADEL_BRICK -> MarshintineStratosphere.CITADEL_BRICK;   // v0.1.19
             case S_BUDDING_ROSE, S_BUDDING_CORUNDUM -> 0;   // budding crystal crumbles when mined; only its shards can be gathered
             default -> -1;
         };

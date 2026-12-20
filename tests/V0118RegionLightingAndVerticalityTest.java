@@ -246,7 +246,7 @@ public class V0118RegionLightingAndVerticalityTest {
         check(titles, "each has its own line of local colour");
         MarshintineWorldgenSettings s = new MarshintineWorldgenSettings(); s.genVersion = MarshintineWorld114.GEN_VERSION;
         MarshintineWorldgenSettings old = new MarshintineWorldgenSettings(); old.genVersion = 115;
-        check(MarshintineWorld114.GEN_VERSION == 118 && MarshintineBiomes118.on(s) && !MarshintineBiomes118.on(old), "new realms use generator 118; older realms never grow the new biomes (no seams)");
+        check(MarshintineWorld114.GEN_VERSION >= 118 && MarshintineBiomes118.on(s) && !MarshintineBiomes118.on(old), "new realms use generator 118 or later; older realms never grow the new biomes (no seams)");
         MarshintineWorldgenSettings before = MarshintineTerrainGen.active;
         try {
             MarshintineTerrainGen.active = s;
@@ -301,7 +301,7 @@ public class V0118RegionLightingAndVerticalityTest {
         check(icons, "each has an icon");
         check(Arrays.equals(MarshintineVerticality.recipe(new int[]{30, 30, 30}, 3, 1), new int[]{371, 2}) && MarshintineVerticality.recipe(new int[]{55, 85, 371}, 3, 1)[0] == 372
                 && MarshintineVerticality.recipe(new int[]{7, 7, 3, 3}, 2, 2)[0] == 373 && MarshintineVerticality.recipe(new int[]{205, 86}, 1, 2)[0] == 374, "recipes: rope, hook, lift, depth-slice map");
-        check(MarshintineVersion.NUMBER.equals("0.1.18"), "version 0.1.18");
+        check(MarshintineVersion.NUMBER.compareTo("0.1.18") >= 0, "version 0.1.18 or later");
     }
 
     static void releases() throws IOException {

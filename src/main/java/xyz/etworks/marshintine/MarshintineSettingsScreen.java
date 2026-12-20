@@ -171,6 +171,8 @@ public class MarshintineSettingsScreen {
                 y += ROW;
                 out.add(button(left, y, BW, "SHOW COORDINATES: " + onOff(GameOptions.showCoordinates), () -> { GameOptions.showCoordinates = !GameOptions.showCoordinates; GameOptions.apply(); }));
                 out.add(button(right, y, BW, "VOID FOG: " + onOff(GameOptions.voidFog), () -> { GameOptions.voidFog = !GameOptions.voidFog; GameOptions.apply(); }));   // v0.1.18
+                y += ROW;
+                out.add(button(left, y, BW, "SEASONS: " + onOff(GameOptions.seasons), () -> { GameOptions.seasons = !GameOptions.seasons; GameOptions.apply(); }));   // v0.1.19
                 y += ROW + 24;
                 out.add(button(cx - BW / 2, y, BW, "DONE", MarshintineSettingsScreen::done));
             }

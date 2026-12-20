@@ -23,6 +23,25 @@ public final class MarshintineGameApp {
     // State fields below are package-private so the extracted renderer/input/lifecycle collaborators can share them.
     int deepReleaseTick = 0; double grappleVx = 0, grappleVz = 0; float grappleTime = 0f; int sliceOffset = 0; int[] slicePixels = null; int sliceY = Integer.MIN_VALUE, sliceAge = 0;   // v0.1.18
     /** v0.1.18 block lookup over loaded chunks only (rope, grapple, lifts, updrafts, the depth-slice map). */
+    // ---- v0.1.19 seasons and thunderstorms ----------------------------------------------------------------------
+    MarshintineStratosphere.Storms storms;
+    MarshintineStratosphere.Season season() { return MarshintineStratosphere.season((long) Math.floor(worldTicks / MarshintineDayCycle.TICKS_PER_DAY), GameOptions.seasons); }
+    void tickStorms(float dt) {
+        if (storms == null) storms = new MarshintineStratosphere.Storms(chunkWorld.seed());
+        int[] at = storms.tick(dt, weather.current == WeatherSystem.Weather.RAIN, season(), px, pz);
+        if (at == null) return;
+        int[] hit = MarshintineStratosphere.strikeTarget(vertBlocks, (x, z) -> {
+            for (int y = (int) Math.min(InfiniteChunkWorld.MAX_Y - 1, py + 96); y > py - 96; y--) if (chunkWorld.getBlockIfLoaded(x, y, z) != 0) return y;
+            return (int) py - 96;
+        }, at[0], at[1]);
+        double dist = Math.hypot(hit[0] + 0.5 - px, hit[2] + 0.5 - pz);
+        SoundEngine.playThunder(dist);
+        lightningFlash = 1f;
+        if (hit[3] == 1) MarshintineStratosphere.strikeRod(hit[0], hit[1], hit[2]);   // the rod takes it: a 15-strength Marshdust pulse
+        else if (dist < 3.0 && Math.abs(hit[1] + 1 - py) < 3.0 && !creative) hurtPlayer(5, "STRUCK BY LIGHTNING");
+    }
+    float lightningFlash;
+
     final MarshintineVerticality.Blocks vertBlocks = new MarshintineVerticality.Blocks() {
         public int at(int x, int y, int z) { return y < InfiniteChunkWorld.MIN_Y || y >= InfiniteChunkWorld.MAX_Y ? 0 : chunkWorld.getBlockIfLoaded(x, y, z) & 0xFF; }
         public int meta(int x, int y, int z) { return y < InfiniteChunkWorld.MIN_Y || y >= InfiniteChunkWorld.MAX_Y ? 0 : chunkWorld.getMeta(x, y, z); }
@@ -444,7 +463,7 @@ public final class MarshintineGameApp {
         if (swingTimer != 0f) swingTimer = Math.max(0f, swingTimer - dt * 3.5f); if (sleepingTimer != 0f) { sleepingTimer = Math.max(0f, sleepingTimer - dt); worldTicks = MarshintineDayCycle.sleepTicks(sleepStartTicks, 1f - sleepingTimer / 2.2f); worldTime = MarshintineDayCycle.sunPhase(worldTicks); if (sleepingTimer == 0f) weather.current = WeatherSystem.Weather.CLEAR; return; }   // visual polish: an eased fade to sunrise
         while (!net.pendingBlocks.isEmpty()) { int[] b = net.pendingBlocks.poll(); if (b != null) chunkWorld.setBlock(b[0], b[1], b[2], (byte) b[3]); }
         if (net.isConnected()) { netSyncTimer += dt; if (netSyncTimer >= 0.05f) { netSyncTimer = 0f; net.sendMove(playerName, px, py, pz, yaw, pitch, menu.invIds[selectedSlot]); } }
-        menu.tickKiln(dt); worldTicks = MarshintineDayCycle.advance(worldTicks, dt); worldTime = MarshintineDayCycle.sunPhase(worldTicks); tickScripting(dt); weather.tick(dt, currentBiome, py); soundEnvTimer += dt; if (soundEnvTimer >= 0.25f) { soundEnvTimer = 0f; SoundEngine.currentEnv = SoundPhysicsEngine.analyze(chunkWorld, px, py + 1.5, pz, px, py + 1.5, pz); }
+        menu.tickKiln(dt); worldTicks = MarshintineDayCycle.advance(worldTicks, dt); worldTime = MarshintineDayCycle.sunPhase(worldTicks); tickScripting(dt); weather.tick(dt, currentBiome, py - MarshintineStratosphere.snowLineShift(season())); tickStorms(dt); soundEnvTimer += dt; if (soundEnvTimer >= 0.25f) { soundEnvTimer = 0f; SoundEngine.currentEnv = SoundPhysicsEngine.analyze(chunkWorld, px, py + 1.5, pz, px, py + 1.5, pz); }
         leafDecayTimer += dt; // (held torches light the world in the terrain shader now; no re-meshing while one is held)
         skyExposure += (sampleSkyExposure() - skyExposure) * Math.min(1f, dt * 1.6f);
         weather.tickAudio(dt, skyExposure < 0.2f);
@@ -526,7 +545,7 @@ public final class MarshintineGameApp {
             vy = jmp ? 8.0 : (snk ? -8.0 : 0.0);
             if (snk && onGround) flying = false;   // land
         } else {
-            if (jmp && onGround) { vy = 8.4; onGround = false; hungerState.addExhaustion(spr ? MarshintineHunger.EX_SPRINT_JUMP : MarshintineHunger.EX_JUMP); }
+            if (jmp && onGround) { vy = MarshintineStratosphere.jumpVy(8.4, py); onGround = false; hungerState.addExhaustion(spr ? MarshintineHunger.EX_SPRINT_JUMP : MarshintineHunger.EX_JUMP); }
             vy -= 28.0 * dt;
         }
         if (spr && len != 0 && !swimming) hungerState.addExhaustion(MarshintineHunger.EX_SPRINT_BLOCK * (float) spd * dt);
@@ -540,6 +559,15 @@ public final class MarshintineGameApp {
         if (riding == null && !onLadder && !snk) {   // v0.1.18 thermal updrafts over open magma
             double ud = MarshintineVerticality.updraft(vertBlocks, px, py, pz);
             if (ud > 0) { vy = MarshintineVerticality.liftVy(vy, ud, dt); peakFallY = py; onGround = false; }
+        }
+        if (riding == null && !flying && !swimming && !onLadder && menu.invIds[selectedSlot] == MarshintineStratosphere.HIGHLAND_GLIDER) {   // v0.1.19 Highland Glider
+            double[] gv = {vx, vy, vz}; double wx = vx, wz = vz;
+            if (MarshintineStratosphere.glide(gv, yaw, MarshintineVerticality.updraft(vertBlocks, px, py, pz), dt, onGround)) {
+                vx = gv[0]; vy = gv[1]; vz = gv[2]; peakFallY = py;   // no fall damage while gliding
+                double gx = px + (gv[0] - wx) * dt, gz = pz + (gv[2] - wz) * dt;   // walking already moved us by the input velocity; add the rest
+                if (!collidesBox(gx, py, pz)) px = gx;
+                if (!collidesBox(px, py, gz)) pz = gz;
+            }
         }
         // Breaching the surface: swimming into a shore or boat edge with Space hops up onto it
         if (riding == null && swimming && jmp) for (MarshintineCurrach.Boat b : currachs.boats) if (Math.hypot(b.x - px, b.z - pz) < 1.3 && Math.abs(b.y - py) < 1.2) { riding = b; break; }   // climb into a currach from the water
@@ -984,6 +1012,13 @@ public final class MarshintineGameApp {
             glDisable(GL_TEXTURE_2D); glColor3f(0.96f, 0.45f, 0.71f); glLineWidth(2.0f);
             int rcx = w / 2, rcy = h / 2 + 16;
             glBegin(GL_LINES); glVertex2f(rcx - 6, rcy - 3); glVertex2f(rcx, rcy + 4); glVertex2f(rcx, rcy + 4); glVertex2f(rcx + 6, rcy - 3); glEnd();
+        }
+        if (lightningFlash > 0.01f) {   // v0.1.19 the sky lights up when lightning strikes
+            glDisable(GL_TEXTURE_2D); glEnable(GL_BLEND); glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+            glColor4f(0.86f, 0.9f, 1f, 0.42f * lightningFlash);
+            glBegin(GL_QUADS); glVertex2f(0, 0); glVertex2f(w, 0); glVertex2f(w, h); glVertex2f(0, h); glEnd();
+            glEnable(GL_TEXTURE_2D);
+            lightningFlash = Math.max(0f, lightningFlash - 0.08f);
         }
         if (wet(chunkWorld.getBlockIfLoaded((int) Math.floor(px), (int) Math.floor(py + 1.5), (int) Math.floor(pz)))) {   // v0.1.17 follow-up: one soft depth-aware wash plus a vignette
             float[] uw = MarshintineAtmosphere.underwaterWash(py + 1.5, gear.underwaterTint());

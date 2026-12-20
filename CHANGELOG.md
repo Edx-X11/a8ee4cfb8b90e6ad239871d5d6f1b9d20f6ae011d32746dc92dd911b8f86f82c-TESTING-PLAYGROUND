@@ -18,6 +18,41 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.19: the stratosphere and its storms
+
+### Up high
+- **Thin air**: from Y 900 up, jumps are 1.25 times as strong.
+- **Cirrus layer** at Y 1100: long, patchy streaks of high cloud that drift with the wind (`MarshintineStratosphere.cirrus`).
+- **Sky Citadels**: one ruined citadel in every 36 x 36 chunks, floating between Y 1200 and 1950 on an upturned cone
+  of rock: a pale Citadel Brick platform, a broken curtain wall, four towers and a keep of 3 to 5 floors with
+  windows, a lantern under every floor, a ladder shaft and a lightning rod on the roof. Only realms made with v0.1.19
+  or later get them (generation version 119), so existing realms never change.
+- Storm Sentinels and Sky Wisps are defined (spawn rules, stats and drops in `MarshintineStratosphere.guardianAt`);
+  hooking them into the hostile-mob engine is the next step and is tracked in docs/dev/STATUS.md.
+
+### Getting about
+- **Highland Glider** (3 Heather Wool over 2 Iron Rods): hold it while falling to glide. The fall is capped at
+  2.4 blocks a second, there is no fall damage, you are carried the way you look and magma-vent updrafts lift you.
+- **Wind Skiff** (Heather Wool over an Iron Rod over 3 Timber Planks): the item, its two seats and its sailing model
+  (fastest running before the wind, slow beating into it) are in; the vehicle entity follows in the next update.
+
+### Weather
+- **Thunderstorms**: rain can turn into a storm (most often in summer, rarely in winter). Lightning strikes every
+  4 to 18 seconds within 100 blocks, with a flash and rolling or cracking thunder (with subtitles). Standing right
+  under a strike hurts.
+- **Lightning Rod** (2 Iron Rods over a Cobalt Ingot): a strike within 32 blocks jumps to the rod, which becomes a
+  full-strength (15) Marshdust source for 8 ticks.
+- **Seasons**: spring, summer, autumn and winter, 7 days each. Winter brings the snow line down 120 blocks, summer
+  lifts it. Options > SEASONS turns them off (an endless summer).
+
+### Fixes
+- Marshdust and alchemy position keys had 12 bits of height, so circuits below Y -2048 (and pairs 4096 blocks apart)
+  shared a key in the taller v0.1.18 world. Keys now carry 13 bits of height (`MarshintineMarshdust.pack`).
+
+### Ids
+- Items 377 Highland Glider, 378 Wind Skiff, 379 Lightning Rod, 380 Storm Core, 381 Citadel Brick, 382 Wisp Mote.
+  Smooth Stone (25) states 12 (lightning rod) and 13 (citadel brick). Hostile kinds 21 and 22 reserved.
+
 ## Alpha v0.1.18: the deep, coloured light, six biomes and a new region format
 
 - **Coloured (RGB) block light**: every light has a colour. Rose torches, campfires and kilns are warm; magma burns

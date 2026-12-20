@@ -18,6 +18,19 @@ an inventory. Blocks in the world are stored one byte per block, read as unsigne
 | 375 | obsidian | Obsidian | places Smooth Stone (25) state 9 |
 | 376 | highland_ash | Highland Ash | places Smooth Stone (25) state 10 |
 
+## Added in Alpha v0.1.19: the stratosphere and its storms
+
+| Id | Key | Name | Notes |
+|---|---|---|---|
+| 377 | highland_glider | Highland Glider | hold while falling: fall capped at 2.4 blocks/s, carried forward, lifted by updrafts |
+| 378 | wind_skiff | Wind Skiff | two-seat sail craft, fastest running before the wind |
+| 379 | lightning_rod | Lightning Rod | places Smooth Stone (25) state 12; catches strikes within 32 blocks, 15-strength Marshdust pulse |
+| 380 | storm_core | Storm Core | Storm Sentinel drop |
+| 381 | citadel_brick | Citadel Brick | places Smooth Stone (25) state 13 |
+| 382 | wisp_mote | Wisp Mote | Sky Wisp drop |
+
+Hostile kinds 21 (Storm Sentinel) and 22 (Sky Wisp) are reserved for the citadel guardians.
+
 - Smooth Stone (25) gains states 9 obsidian, 10 ash and 11 waystone lift (extension tiles 55..58).
 - Highland Magma (39) now gives light level 10, in the new magma colour of the RGB block light.
 - Biome ordinals 34..39 are new (Alpine Cloud-Peaks, Crimson & Gold Autumn Highlands, Petrified Sea-Arch Coast,
@@ -30,7 +43,7 @@ an inventory. Blocks in the world are stored one byte per block, read as unsigne
 - Every item has a namespaced name: built-in items are `marshintine:<key>` (`marshintine:highland_bed` is 29).
 - **Dynamic ids**: items a mod or data file adds by name (`game.item({ key: "mymod:thing", name: "Thing", max_stack: 16,
   food: 3, fuel: 200, color: 0x8E5C8A })`, no `id`) get ids from **1024** up, with no upper limit (ids are plain ints).
-  The same name keeps its id for the whole session, /reload included. Ids 377..1023 stay free for new built-in items (371..376 were taken by v0.1.18).
+  The same name keeps its id for the whole session, /reload included. Ids 383..1023 stay free for new built-in items (371..376 were taken by v0.1.18, 377..382 by v0.1.19).
 - **Per-realm palette**: `realms/<name>_<seed>/id_palette.dat` (RBIPAL01, CRC32, written atomically) records which name
   each id meant. Opening a realm renumbers items whose ids moved (inventories, backpack, armour, chests, the Veil
   Coffer, item frames, racks, armour stands, campfires and items on the ground). An item whose mod is gone becomes
@@ -707,3 +720,9 @@ player swims through them.
 | 374 | depth_slice_map | Depth-Slice Map | Tools | yes |
 | 375 | obsidian | Obsidian | Building Materials | yes |
 | 376 | highland_ash | Highland Ash | Building Materials | yes |
+| 377 | highland_glider | Highland Glider | Tools | yes |
+| 378 | wind_skiff | Wind Skiff | Transport | yes |
+| 379 | lightning_rod | Lightning Rod | Redstone | yes |
+| 380 | storm_core | Storm Core | Miscellaneous | no |
+| 381 | citadel_brick | Citadel Brick | Building Materials | yes |
+| 382 | wisp_mote | Wisp Mote | Miscellaneous | no |

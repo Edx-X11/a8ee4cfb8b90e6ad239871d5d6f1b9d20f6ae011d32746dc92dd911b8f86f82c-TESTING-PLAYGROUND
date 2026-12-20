@@ -221,6 +221,13 @@ public final class MarshintineAtlasExt2 {
     /** Icon of a v0.1.14 item (349..364) or a v0.1.16 disc (365..370), or null. */
     static int[] icon16(int id) {
         if (id >= 365 && id <= 370) return disc(DISC_LABELS[id - 365]);
+        if (id == MarshintineStratosphere.LIGHTNING_ROD || id == MarshintineStratosphere.CITADEL_BRICK) {   // v0.1.19 blocks
+            int[] c = new int[256];
+            boolean rod = id == MarshintineStratosphere.LIGHTNING_ROD;
+            cube(c, MarshintineAtlasExt3.terrain16(rod ? MarshintineAtlasExt3.T_ROD_TOP : MarshintineAtlasExt3.T_CITADEL), MarshintineAtlasExt3.terrain16(rod ? MarshintineAtlasExt3.T_ROD_SIDE : MarshintineAtlasExt3.T_CITADEL));
+            return c;
+        }
+        if (id >= MarshintineStratosphere.FIRST_ITEM && id <= MarshintineStratosphere.LAST_ITEM) return MarshintineAtlasExt3.icon16(id);   // v0.1.19
         if (id >= MarshintineVerticality.FIRST_ITEM && id <= MarshintineVerticality.LAST_ITEM) {   // v0.1.18
             if (id == MarshintineVerticality.OBSIDIAN || id == MarshintineVerticality.HIGHLAND_ASH || id == MarshintineVerticality.WAYSTONE_LIFT) {
                 int[] c = new int[256];

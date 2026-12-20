@@ -19,7 +19,7 @@ public final class MarshintineItemRegistry {
 
     public static final int MAX_ID = 255;
     /** Highest item id above 255 (v0.1.6 items that are never blocks; 255 = none yet). Ids 245..255 stay free for blocks. */
-    public static final int LAST_EXTRA = 376;   // v0.1.13: 324..348 architecture, display and storage; v0.1.14: 349..364; v0.1.16: 365..370 discs; v0.1.18: 371..376
+    public static final int LAST_EXTRA = 382;   // v0.1.13: 324..348 architecture, display and storage; v0.1.14: 349..364; v0.1.16: 365..370 discs; v0.1.18: 371..376; v0.1.19: 377..382
     /** Highest registered id of all. */
     public static int lastId() { return LAST_EXTRA > 255 ? LAST_EXTRA : MAX_ID; }
 
@@ -562,6 +562,13 @@ public final class MarshintineItemRegistry {
         add(item(374, "depth_slice_map", "DEPTH-SLICE MAP", Category.TOOLS, "Craft: a Parchment Map beside a Highland Amethyst. Hold it to see the single layer of rock you stand in, 64 blocks across; sneak and scroll to look higher or lower", "TOOLS").stack(1));
         add(item(375, "obsidian", "OBSIDIAN", Category.BUILDING_MATERIALS, "Obsidian Ashlands and the Ember Abyss: volcanic glass", "BUILDING").place(MarshintineStates114.STONE_HOST).placeMeta(MarshintineStates114.S_OBSIDIAN));
         add(item(376, "highland_ash", "HIGHLAND ASH", Category.BUILDING_MATERIALS, "The grey ash plains of the Obsidian Ashlands", "BUILDING").place(MarshintineStates114.STONE_HOST).placeMeta(MarshintineStates114.S_ASH));
+        // v0.1.19 (append-only): the stratosphere and its storms (MarshintineStratosphere)
+        add(item(377, "highland_glider", "HIGHLAND GLIDER", Category.TOOLS, "Craft: 3 Heather Wool over 2 Iron Rods (at the ends). Hold it while falling to glide: no fall damage, and magma-vent updrafts carry you up", "TOOLS").dur(400).stack(1));
+        add(item(378, "wind_skiff", "WIND SKIFF", Category.TRANSPORT, "Craft: Heather Wool over an Iron Rod over 3 Timber Planks. A two-seat sail craft that runs fastest before the wind (launching it arrives in the next update)", "TRANSPORT").stack(1));
+        add(item(379, "lightning_rod", "LIGHTNING ROD", Category.REDSTONE, "Craft: 2 Iron Rods over a Cobalt Ingot. Lightning within 32 blocks strikes it instead, and it gives a full-strength Marshdust pulse", "REDSTONE").place(MarshintineStates114.STONE_HOST).placeMeta(MarshintineStratosphere.S_LIGHTNING_ROD));
+        add(item(380, "storm_core", "STORM CORE", Category.MISCELLANEOUS, "Dropped by Storm Sentinels in the Sky Citadels. Binds Citadel Brick", "MATERIALS").stack(16));
+        add(item(381, "citadel_brick", "CITADEL BRICK", Category.BUILDING_MATERIALS, "The pale cloud-stone of the Sky Citadels. Craft: 3 Highland Slate and a Storm Core (makes 4)", "BUILDING").place(MarshintineStates114.STONE_HOST).placeMeta(MarshintineStratosphere.S_CITADEL_BRICK));
+        add(item(382, "wisp_mote", "WISP MOTE", Category.MISCELLANEOUS, "A mote of light shed by a Sky Wisp", "MATERIALS").stack(64));
         add(item(348, "veil_coffer", "VEIL COFFER", Category.DECORATION, "Craft: 8 Smooth Stone round a Skeer Shard. Every Veil Coffer opens the same store: your own 27 slots, wherever you are", "DECORATION").place(MarshintineDecor.SHAPE_HOST).placeMeta(MarshintineDecor.SHAPE_COFFER));
 
         if (BY_ID.size() != MAX_ID + Math.max(0, LAST_EXTRA - 255)) throw new IllegalStateException("Registry id coverage mismatch: " + BY_ID.size() + " expected " + MAX_ID);
