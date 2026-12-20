@@ -367,3 +367,16 @@ game.loot_table("marshintine:old_keep_cells", rolls: [2, 4], entries: [
     { item: "marshintine:cobalt_ingot",      weight: 10, count: [1, 2] },
     { item: "marshintine:wisp_mote",         weight: 8,  count: [1, 2] },
 ])
+
+// ---- v0.1.24: the Hollow's ruins ----
+game.loot_table("marshintine:hollow_ruin_chest", rolls: [4, 7], entries: [
+    { item: "marshintine:hollow_blade",      chance: 0.04, count: [1, 1] },
+    { item: "marshintine:signed_journal",    chance: 0.30, count: [1, 1] },
+    { item: "marshintine:void_eye",          chance: 0.25, count: [1, 2] },
+    { item: "marshintine:raw_voidsilver",    weight: 22, count: [1, 4] },
+    { item: "marshintine:voidsilver_ingot",  weight: 10, count: [1, 2] },
+    { item: "marshintine:gloamite_shard",    weight: 18, count: [2, 6] },
+    { item: "marshintine:mould_spores",      weight: 20, count: [2, 8] },
+    { item: "marshintine:bone",              weight: 20, count: [2, 6] },
+    { item: "marshintine:hollow_brick",      weight: 12, count: [4, 12] },
+])

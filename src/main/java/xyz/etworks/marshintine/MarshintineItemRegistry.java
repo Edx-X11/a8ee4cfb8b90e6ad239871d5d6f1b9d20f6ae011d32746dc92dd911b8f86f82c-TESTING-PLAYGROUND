@@ -19,7 +19,7 @@ public final class MarshintineItemRegistry {
 
     public static final int MAX_ID = 255;
     /** Highest item id above 255 (v0.1.6 items that are never blocks; 255 = none yet). Ids 245..255 stay free for blocks. */
-    public static final int LAST_EXTRA = 403;   // v0.1.21: 383..389 corundum tools and two broadswords; v0.1.22: 390..396 Old Keeps and the Hollow; v0.1.23: 397..403 the Hollow's biomes
+    public static final int LAST_EXTRA = 422;   // v0.1.21: 383..389 corundum tools and two broadswords; v0.1.22: 390..396 Old Keeps and the Hollow; v0.1.23: 397..403 the Hollow's biomes; v0.1.24: 404..422 ruins, ores and voidsilver gear
     static final int LAST_EXTRA_V119 = 382;   // v0.1.13: 324..348 architecture, display and storage; v0.1.14: 349..364; v0.1.16: 365..370 discs; v0.1.18: 371..376; v0.1.19: 377..382
     /** Highest registered id of all. */
     public static int lastId() { return LAST_EXTRA > 255 ? LAST_EXTRA : MAX_ID; }
@@ -592,6 +592,23 @@ public final class MarshintineItemRegistry {
         add(item(401, "hollow_shroom", "HOLLOW SHROOM", Category.DECORATION, "A little violet mushroom of the Mouldfen", "DECORATION").place(MarshintineStates114.FLOWER_HOST).placeMeta(MarshintineHollowBiomes.F_SHROOM));
         add(item(402, "spore_tuft", "SPORE TUFT", Category.DECORATION, "Thin stalks topped with spores", "DECORATION").place(MarshintineStates114.FLOWER_HOST).placeMeta(MarshintineHollowBiomes.F_SPORE_TUFT));
         add(item(403, "mould_spores", "MOULD SPORES", Category.MISCELLANEOUS, "Shed by Mould Crawlers and Spore Drifters. Spreads Hollow Mould onto Highland Slate", "MATERIALS").stack(64));
+        // v0.1.24 (append-only): The Hollow Awakens, ruins, bones, ores and gear (MarshintineHollowRuins)
+        add(item(404, "bone_block", "BONE BLOCK", Category.BUILDING_MATERIALS, "Giant remains in the Bone Barrens. 4 Bones make one; it breaks back into 4", "BUILDING").place(MarshintineStates114.STONE_HOST).placeMeta(MarshintineHollowRuins.S_BONE));
+        add(item(405, "hollow_brick", "HOLLOW BRICK", Category.BUILDING_MATERIALS, "The ruins' dark brick. Craft: 4 Hollowstone (makes 4)", "BUILDING").place(MarshintineStates114.STONE_HOST).placeMeta(MarshintineHollowRuins.S_BRICK));
+        add(item(406, "cracked_hollow_brick", "CRACKED HOLLOW BRICK", Category.BUILDING_MATERIALS, "Hollow Brick split by age and mould", "BUILDING").place(MarshintineStates114.STONE_HOST).placeMeta(MarshintineHollowRuins.S_CRACKED));
+        add(item(407, "voidsilver_ore", "VOIDSILVER ORE", Category.NATURAL_RESOURCES, "Deep inside the Hollow's isles. Needs a Corundum Pickaxe; drops Raw Voidsilver", "BUILDING").place(MarshintineStates114.STONE_HOST).placeMeta(MarshintineHollowRuins.S_VOIDSILVER));
+        add(item(408, "gloamite_ore", "GLOAMITE ORE", Category.NATURAL_RESOURCES, "Violet crystal on the undersides of the Hollow's isles. Glows. Needs a Corundum Pickaxe", "BUILDING").place(MarshintineStates114.STONE_HOST).placeMeta(MarshintineHollowRuins.S_GLOAMITE));
+        add(item(409, "hush_vein", "HUSH VEIN", Category.REDSTONE, "Pale veins in the mould that hum when something runs or digs near them, and wake the crawlers", "REDSTONE").place(MarshintineStates114.STONE_HOST).placeMeta(MarshintineHollowRuins.S_HUSH));
+        add(item(410, "ember_vent", "EMBER VENT", Category.DECORATION, "A hot mouth in the Basalt Spires. Burns what stands on it", "DECORATION").place(MarshintineStates114.STONE_HOST).placeMeta(MarshintineHollowRuins.S_VENT));
+        add(item(411, "raw_voidsilver", "RAW VOIDSILVER", Category.NATURAL_RESOURCES, "Smelt in a Rose Kiln into a Voidsilver Ingot", "MATERIALS").stack(64));
+        add(item(412, "voidsilver_ingot", "VOIDSILVER INGOT", Category.NATURAL_RESOURCES, "Makes the Voidsilver tools and armour, the strongest in the Old Valley", "MATERIALS").stack(64));
+        add(item(413, "gloamite_shard", "GLOAMITE SHARD", Category.NATURAL_RESOURCES, "A violet shard that holds a faint light", "MATERIALS").stack(64));
+        add(item(414, "voidsilver_pickaxe", "VOIDSILVER PICKAXE", Category.TOOLS, "Craft: 3 Voidsilver Ingots + 2 sticks. Tier 6", "TOOLS").dur(2600).tool("PICKAXE", 6, 12.0f, 6f));
+        add(item(415, "voidsilver_axe", "VOIDSILVER AXE", Category.TOOLS, "Craft: 3 Voidsilver Ingots + 2 sticks", "TOOLS").dur(2600).tool("AXE", 6, 12.0f, 9f));
+        add(item(416, "voidsilver_shovel", "VOIDSILVER SHOVEL", Category.TOOLS, "Craft: 1 Voidsilver Ingot + 2 sticks", "TOOLS").dur(2600).tool("SHOVEL", 6, 12.0f, 5f));
+        add(item(417, "voidsilver_hoe", "VOIDSILVER HOE", Category.TOOLS, "Craft: 2 Voidsilver Ingots + 2 sticks", "TOOLS").dur(2600).tool("HOE", 6, 12.0f, 1f));
+        add(item(418, "voidsilver_sword", "VOIDSILVER SWORD", Category.WEAPONS, "Craft: 2 Voidsilver Ingots + 1 stick", "COMBAT").dur(2600).tool("SWORD", 6, 1.5f, 9f));
+        armorSet(419, "voidsilver", "VOIDSILVER", 412, 4f, 9f, 7f, 4f);   // v0.1.24 voidsilver armour (material: Voidsilver Ingot)
         add(item(382, "wisp_mote", "WISP MOTE", Category.MISCELLANEOUS, "A mote of light shed by a Sky Wisp", "MATERIALS").stack(64));
         add(item(348, "veil_coffer", "VEIL COFFER", Category.DECORATION, "Craft: 8 Smooth Stone round a Skeer Shard. Every Veil Coffer opens the same store: your own 27 slots, wherever you are", "DECORATION").place(MarshintineDecor.SHAPE_HOST).placeMeta(MarshintineDecor.SHAPE_COFFER));
 

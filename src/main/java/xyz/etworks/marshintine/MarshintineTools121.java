@@ -36,6 +36,8 @@ public final class MarshintineTools121 {
         if (b == MarshintineStates114.STONE_HOST && meta == MarshintineStates114.S_OBSIDIAN) return 4;
         if (b == MarshintineStates114.STONE_HOST && (meta == MarshintineOldKeeps.S_GATE_FRAME || meta == MarshintineOldKeeps.S_GATE_FRAME_EYE)) return 5;   // v0.1.22: only corundum lifts a gate frame
         if (b == MarshintineStates114.STONE_HOST && meta == MarshintineOldKeeps.S_HOLLOWSTONE) return 3;
+        if (b == MarshintineStates114.STONE_HOST && (meta == MarshintineHollowRuins.S_VOIDSILVER || meta == MarshintineHollowRuins.S_GLOAMITE)) return 5;   // v0.1.24: corundum or better
+        if (b == MarshintineStates114.STONE_HOST && (meta == MarshintineHollowRuins.S_BRICK || meta == MarshintineHollowRuins.S_CRACKED)) return 3;
         if (b == 83 || b == 84 || b == 236) return 2;   // deep cobalt, deep amethyst, Marshdust ore
         if (b == 7 || b == 48) return 3;                // rose crystal, corundum
         MarshintineItemRegistry.ItemDef d = MarshintineItemRegistry.get(b);

@@ -1,5 +1,10 @@
 # Development status (newest first)
 
+## 2026-12-20 (late night, 2)
+- v0.1.24 DONE: MarshintineHollowRuins (ruins on Basalt Spires isles, giant skeletons in the Bone Barrens, voidsilver and
+  gloamite ores, hush veins, ember vents), voidsilver tools (tier 6) and armour, items 404..422, states 22..28.
+  Fixes: passive animals, Infernal Champions and weather were running in the Hollow. Test V0124HollowRuinsAndGearTest.
+
 ## 2026-12-20 (late night)
 - "The Hollow Awakens" planned as v0.1.23..v0.1.26 (DEVELOPMENT.md).
 - v0.1.23 DONE: MarshintineHollowBiomes (five biomes, 96-block isle cells out to 700, giant mushrooms, mould, glowing

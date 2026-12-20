@@ -31,6 +31,32 @@ an inventory. Blocks in the world are stored one byte per block, read as unsigne
 
 Creature kinds 23 (Storm Sentinel) and 24 (Sky Wisp) are the citadel guardians (21 and 22 are the v0.1.9 bosses).
 
+## Added in Alpha v0.1.24: The Hollow Awakens (ruins, bones, ores and gear)
+
+| Id | Key | Name | Notes |
+|---|---|---|---|
+| 404 | bone_block | Bone Block | places Smooth Stone (25) state 22; 4 bones make one |
+| 405 | hollow_brick | Hollow Brick | state 23; 4 hollowstone make 4 |
+| 406 | cracked_hollow_brick | Cracked Hollow Brick | state 24 |
+| 407 | voidsilver_ore | Voidsilver Ore | state 25; tier 5; drops 411 |
+| 408 | gloamite_ore | Gloamite Ore | state 26; tier 5; glows; drops 413 |
+| 409 | hush_vein | Hush Vein | state 27; hears running and digging |
+| 410 | ember_vent | Ember Vent | state 28; burns, smokes |
+| 411 | raw_voidsilver | Raw Voidsilver | smelts to 412 |
+| 412 | voidsilver_ingot | Voidsilver Ingot |  |
+| 413 | gloamite_shard | Gloamite Shard |  |
+| 414 | voidsilver_pickaxe | Voidsilver Pickaxe | tier 6 |
+| 415 | voidsilver_axe | Voidsilver Axe | tier 6 |
+| 416 | voidsilver_shovel | Voidsilver Shovel | tier 6 |
+| 417 | voidsilver_hoe | Voidsilver Hoe | tier 6 |
+| 418 | voidsilver_sword | Voidsilver Sword | tier 6, 9 damage |
+| 419 | voidsilver_helmet | Voidsilver Helmet | 4 |
+| 420 | voidsilver_chestplate | Voidsilver Chestplate | 9 |
+| 421 | voidsilver_leggings | Voidsilver Leggings | 7 |
+| 422 | voidsilver_boots | Voidsilver Boots | 4 |
+
+- Terrain extension tiles 74..80. Glowing states are lit as gloamite 48, vents 39, hush veins 236.
+
 ## Added in Alpha v0.1.23: The Hollow Awakens (mould and mist)
 
 | Id | Key | Name | Notes |
@@ -87,7 +113,7 @@ Creature kinds 23 (Storm Sentinel) and 24 (Sky Wisp) are the citadel guardians (
 - Every item has a namespaced name: built-in items are `marshintine:<key>` (`marshintine:highland_bed` is 29).
 - **Dynamic ids**: items a mod or data file adds by name (`game.item({ key: "mymod:thing", name: "Thing", max_stack: 16,
   food: 3, fuel: 200, color: 0x8E5C8A })`, no `id`) get ids from **1024** up, with no upper limit (ids are plain ints).
-  The same name keeps its id for the whole session, /reload included. Ids 404..1023 stay free for new built-in items (371..376 were taken by v0.1.18, 377..382 by v0.1.19, 383..389 by v0.1.21, 390..396 by v0.1.22, 397..403 by v0.1.23).
+  The same name keeps its id for the whole session, /reload included. Ids 423..1023 stay free for new built-in items (371..376 were taken by v0.1.18, 377..382 by v0.1.19, 383..389 by v0.1.21, 390..396 by v0.1.22, 397..403 by v0.1.23, 404..422 by v0.1.24).
 - **Per-realm palette**: `realms/<name>_<seed>/id_palette.dat` (RBIPAL01, CRC32, written atomically) records which name
   each id meant. Opening a realm renumbers items whose ids moved (inventories, backpack, armour, chests, the Veil
   Coffer, item frames, racks, armour stands, campfires and items on the ground). An item whose mod is gone becomes

@@ -53,3 +53,7 @@ Taken with the showcase tool (software rendering, 1280 x 720) from v0.1.20 code.
 ![The Gloomcap Forest](../screenshots/hollow-gloomcap.jpg)
 
 ![The Basalt Spires](../screenshots/hollow-spires.jpg)
+
+![A Hollow ruin among the Basalt Spires](../screenshots/hollow-ruin.jpg)
+
+![A giant skeleton in the Bone Barrens](../screenshots/hollow-skeleton.jpg)

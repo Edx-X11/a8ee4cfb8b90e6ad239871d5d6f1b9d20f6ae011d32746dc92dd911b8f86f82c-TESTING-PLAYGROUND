@@ -23,6 +23,7 @@ final class MarshintineVeilGlue {
     int[] hollowReturn;
     float gateScan, inGate, wardenTimer;
     float crackleTimer = 8f, droneTimer = 20f;   // v0.1.23 the Hollow's ambience
+    float hushScan, hushCooldown, ventHurt;       // v0.1.24 hush veins and ember vents
     final java.util.Set<Integer> hollowBiomesSeen = new java.util.HashSet<>();
     boolean keepFound;
 
@@ -288,6 +289,22 @@ final class MarshintineVeilGlue {
         if (droneTimer <= 0f) { droneTimer = 22f + (float) Math.random() * 30f; SoundEngine.playHollowDrone(); }
         if (app.chunkWorld != null && hollowBiomesSeen.add(MarshintineHollowBiomes.biomeAt(app.chunkWorld.seed(), app.px, app.pz)) && hollowBiomesSeen.size() == 5)
             MarshintineScripting.fire("hollow_all_biomes", new java.util.LinkedHashMap<>());
+        // v0.1.24: ember vents burn what stands on them; hush veins hear running and digging and wake the crawlers
+        ventHurt -= dt;
+        int fx = (int) Math.floor(app.px), fy = (int) Math.floor(app.py - 0.1), fz = (int) Math.floor(app.pz);
+        if (ventHurt <= 0f && blocks.id(fx, fy, fz) == MarshintineStates114.STONE_HOST && blocks.meta(fx, fy, fz) == MarshintineHollowRuins.S_VENT) { ventHurt = 0.8f; app.hurtPlayerBy(2f, "vent", app.px, app.pz); }
+        hushCooldown -= dt; hushScan -= dt;
+        boolean loud = Math.hypot(app.vx, app.vz) > 5.0 || MarshintineHostiles.now - MarshintineHollowRuins.heardAt < 1.5;
+        if (hushScan <= 0f && hushCooldown <= 0f && loud) {
+            hushScan = 0.5f;
+            int[] v = hushVeinNear(fx, fy, fz, 7);
+            if (v != null) {
+                hushCooldown = 15f;
+                SoundEngine.playHushVein();
+                int n = 1 + (int) (Math.random() * 2);
+                for (int i = 0; i < n; i++) app.mobs.add(MarshintineHostiles.create(MarshintineHollowBiomes.CRAWLER, v[0] + 0.5 + (i * 2 - 1), v[1] + 1, v[2] + 0.5, app.worldRng));
+            }
+        }
         if ((defeated & MarshintineOldKeeps.WARDEN_BIT) == 0 && !present(MarshintineOldKeeps.WARDEN) && Math.hypot(app.px, app.pz) < MarshintineOldKeeps.ISLAND_R) {
             wardenTimer += dt;
             if (wardenTimer > 3f) {
@@ -298,6 +315,13 @@ final class MarshintineVeilGlue {
                 wardenTimer = 0;
             }
         } else wardenTimer = 0;
+    }
+
+    /** The nearest Hush Vein within r blocks of (x, y, z), or null. */
+    int[] hushVeinNear(int x, int y, int z, int r) {
+        for (int dy = -3; dy <= 2; dy++) for (int dx = -r; dx <= r; dx++) for (int dz = -r; dz <= r; dz++)
+            if (blocks.id(x + dx, y + dy, z + dz) == MarshintineStates114.STONE_HOST && blocks.meta(x + dx, y + dy, z + dz) == MarshintineHollowRuins.S_HUSH) return new int[]{x + dx, y + dy, z + dz};
+        return null;
     }
 
     void fireworkSalute() { for (int i = 0; i < 3; i++) app.machines.fireworks.launch(0x400 | 0x100 | (1 << i) | 64, app.px + i * 2 - 2, app.py + 1, app.pz, 0, 0, 0); }

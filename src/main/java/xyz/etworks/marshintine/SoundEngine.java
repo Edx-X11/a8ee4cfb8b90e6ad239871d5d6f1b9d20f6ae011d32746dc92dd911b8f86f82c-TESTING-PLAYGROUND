@@ -248,6 +248,14 @@ public final class SoundEngine {
         POOL.submit(() -> { try { playBuffer(22050f, droneBuffer(22050f, 4.0, gain, seed)); } catch (Exception ignored) {} });
     }
 
+    /** v0.1.24: a Hush Vein wakes, a thin rising two-tone hum with a shiver in it. */
+    public static void playHushVein() { MarshintineSubtitles.add("A Hush Vein hums", 0);
+        double vol = 0.12 * GameOptions.blockVolume;
+        if (vol <= 0.0005) return;
+        synth(180.0, 360.0, 1400, vol, 0.08, false, true);
+        synth(271.0, 538.0, 1400, vol * 0.6, 0.0, true, true);
+    }
+
     static byte[] crackleBuffer(float rate, double seconds, double density, double gain, long seed) {
         java.util.Random r = new java.util.Random(seed);
         int n = (int) (rate * seconds); double[] raw = new double[n];

@@ -18,6 +18,32 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.24: The Hollow Awakens, part 2 of 4 (ruins, bones, ores and gear)
+
+### Ruins and remains
+- **Hollow ruins**: every big Basalt Spires isle carries a broken hall of Hollow Brick (ragged walls, window slits,
+  pillars, a doorway) with a tower whose top has fallen, an altar lit by gloamite and a chest of ruin loot.
+- **Giant skeletons**: half-sunk remains lie across the Bone Barrens: a long spine, arching ribs with gaps where
+  bones have fallen, a broken skull with eye sockets, and a tail sinking into the ash.
+
+### Ores and gear
+- **Voidsilver Ore** deep inside every isle and violet, glowing **Gloamite** on their undersides (seen from below,
+  the isles glitter). Both need a Corundum Pickaxe.
+- Raw Voidsilver smelts in the Rose Kiln into **Voidsilver Ingots**: a full **Voidsilver toolset** (tier 6:
+  pickaxe, axe, shovel, hoe, sword) and **Voidsilver armour** (the best protection in the game), all from the
+  classic crafting patterns.
+
+### Living ground
+- **Hush Veins** streak the mould of the Mouldfen and Gloomcap Forest. Run or dig near one and it hums, and Mould
+  Crawlers climb out to see what woke it (once every 15 seconds at most). Sneak and walk to stay quiet.
+- **Ember Vents** glow among the Basalt Spires, breathing smoke and sparks; standing on one burns.
+
+### Blocks, items and fixes
+- Bone Block, Hollow Brick, Cracked Hollow Brick, the ores, Hush Vein and Ember Vent can be placed (404..422).
+- Fixes: Highland animals, Infernal Champions (the "Ultra Elder Coo" boss bar seen on a Hollow isle) and rain no
+  longer appear in the Hollow.
+- Three new Compendium advancements: Silver of the Void, Light from Below, Clad in the Void.
+
 ## Alpha v0.1.23: The Hollow Awakens, part 1 of 4 (mould and mist)
 
 "The Hollow Awakens" runs from v0.1.23 to v0.1.26 and turns the Hollow into a full dimension.

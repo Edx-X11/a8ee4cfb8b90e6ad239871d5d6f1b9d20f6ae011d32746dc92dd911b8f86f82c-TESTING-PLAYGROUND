@@ -76,6 +76,13 @@ public final class MarshintineStates114 {
                 case MarshintineHollowBiomes.S_STEM -> MarshintineAtlasExt.tile(MarshintineHollowBiomes.T_STEM);
                 case MarshintineHollowBiomes.S_GREY_CAP -> MarshintineAtlasExt.tile(MarshintineHollowBiomes.T_GREY_CAP);
                 case MarshintineHollowBiomes.S_GLOOMCAP -> MarshintineAtlasExt.tile(MarshintineHollowBiomes.T_GLOOMCAP);
+                case MarshintineHollowRuins.S_BONE -> MarshintineAtlasExt.tile(MarshintineHollowRuins.T_BONE);   // v0.1.24
+                case MarshintineHollowRuins.S_BRICK -> MarshintineAtlasExt.tile(MarshintineHollowRuins.T_BRICK);
+                case MarshintineHollowRuins.S_CRACKED -> MarshintineAtlasExt.tile(MarshintineHollowRuins.T_CRACKED);
+                case MarshintineHollowRuins.S_VOIDSILVER -> MarshintineAtlasExt.tile(MarshintineHollowRuins.T_VOIDSILVER);
+                case MarshintineHollowRuins.S_GLOAMITE -> MarshintineAtlasExt.tile(MarshintineHollowRuins.T_GLOAMITE);
+                case MarshintineHollowRuins.S_HUSH -> MarshintineAtlasExt.tile(dir == 0 ? MarshintineHollowRuins.T_HUSH : dir == 1 ? MarshintineOldKeeps.T_HOLLOW : MarshintineHollowBiomes.T_MOULD_SIDE);
+                case MarshintineHollowRuins.S_VENT -> dir == 0 ? MarshintineAtlasExt.tile(MarshintineHollowRuins.T_VENT) : MarshintineAtlasExt2.tile(dir == 1 ? MarshintineAtlasExt2.T_BASALT_TOP : MarshintineAtlasExt2.T_BASALT_SIDE);
                 default -> null;
             };
         }
@@ -131,6 +138,10 @@ public final class MarshintineStates114 {
             case MarshintineOldKeeps.S_GATE_FRAME, MarshintineOldKeeps.S_GATE_FRAME_EYE -> MarshintineOldKeeps.VOID_GATE_FRAME;
             case MarshintineHollowBiomes.S_MOULD -> MarshintineHollowBiomes.HOLLOW_MOULD; case MarshintineHollowBiomes.S_STEM -> MarshintineHollowBiomes.FUNGAL_STEM;   // v0.1.23
             case MarshintineHollowBiomes.S_GREY_CAP -> MarshintineHollowBiomes.GREY_CAP; case MarshintineHollowBiomes.S_GLOOMCAP -> MarshintineHollowBiomes.GLOOMCAP;
+            case MarshintineHollowRuins.S_BONE -> MarshintineHollowRuins.BONE_BLOCK; case MarshintineHollowRuins.S_BRICK -> MarshintineHollowRuins.HOLLOW_BRICK;   // v0.1.24
+            case MarshintineHollowRuins.S_CRACKED -> MarshintineHollowRuins.CRACKED_HOLLOW_BRICK; case MarshintineHollowRuins.S_VOIDSILVER -> MarshintineHollowRuins.RAW_VOIDSILVER;
+            case MarshintineHollowRuins.S_GLOAMITE -> MarshintineHollowRuins.GLOAMITE_SHARD; case MarshintineHollowRuins.S_HUSH -> MarshintineHollowRuins.HUSH_VEIN;
+            case MarshintineHollowRuins.S_VENT -> MarshintineHollowRuins.EMBER_VENT;
             case S_BUDDING_ROSE, S_BUDDING_CORUNDUM -> 0;   // budding crystal crumbles when mined; only its shards can be gathered
             default -> -1;
         };

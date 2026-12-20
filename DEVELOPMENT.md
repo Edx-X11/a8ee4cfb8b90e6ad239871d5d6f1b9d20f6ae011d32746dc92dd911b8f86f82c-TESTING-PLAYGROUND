@@ -82,7 +82,8 @@ dimension, a hot underworld and a dark, sound-sensitive deep, but every block, c
 Five Hollow biomes on a 700-block archipelago, giant and glowing mushrooms, mould, haze, drifting spores, the radiative
 crackle and hum, a six-piece Hollow soundtrack, Mould Crawlers and Spore Drifters. Test `V0123HollowAwakensTest`.
 
-### v0.1.24 - ruins, bones, ores and gear
+### v0.1.24 - ruins, bones, ores and gear (DONE)
+Test `V0124HollowRuinsAndGearTest`.
 - Hollow ruins on basalt mountains: broken halls, stairs and towers of hollowstone brick on the Basalt Spires.
 - Giant skeleton remains in the Bone Barrens: ribcages, skulls and spines of bone blocks, some half-buried.
 - Hollow ores (two or three original ores in hollowstone, e.g. a pale void-silver and a glowing gloam crystal) and a

@@ -212,3 +212,77 @@ game.recipe("marshintine:fungal_planks", {
     inputs: [{ item: "marshintine:fungal_stem", count: 1 }],
     output: { item: "marshintine:timber_planks", count: 3 },
 })
+
+// v0.1.24 The Hollow Awakens: voidsilver (smelted in the Rose Kiln; tools and armour shaped in MarshintineHollowRuins.recipe)
+game.recipe("marshintine:smelt_voidsilver", {
+    station: :rose_kiln,
+    craft_time_ticks: 120,
+    inputs: [{ item: "marshintine:raw_voidsilver", count: 1 }],
+    output: { item: "marshintine:voidsilver_ingot", count: 1 },
+})
+
+game.recipe("marshintine:voidsilver_pickaxe", {
+    station: :crafting,
+    inputs: [{ item: "marshintine:voidsilver_ingot", count: 3 }, { item: "marshintine:stick", count: 2 }],
+    output: { item: "marshintine:voidsilver_pickaxe", count: 1 },
+})
+
+game.recipe("marshintine:voidsilver_axe", {
+    station: :crafting,
+    inputs: [{ item: "marshintine:voidsilver_ingot", count: 3 }, { item: "marshintine:stick", count: 2 }],
+    output: { item: "marshintine:voidsilver_axe", count: 1 },
+})
+
+game.recipe("marshintine:voidsilver_shovel", {
+    station: :crafting,
+    inputs: [{ item: "marshintine:voidsilver_ingot", count: 1 }, { item: "marshintine:stick", count: 2 }],
+    output: { item: "marshintine:voidsilver_shovel", count: 1 },
+})
+
+game.recipe("marshintine:voidsilver_hoe", {
+    station: :crafting,
+    inputs: [{ item: "marshintine:voidsilver_ingot", count: 2 }, { item: "marshintine:stick", count: 2 }],
+    output: { item: "marshintine:voidsilver_hoe", count: 1 },
+})
+
+game.recipe("marshintine:voidsilver_sword", {
+    station: :crafting,
+    inputs: [{ item: "marshintine:voidsilver_ingot", count: 2 }, { item: "marshintine:stick", count: 1 }],
+    output: { item: "marshintine:voidsilver_sword", count: 1 },
+})
+
+game.recipe("marshintine:voidsilver_helmet", {
+    station: :crafting,
+    inputs: [{ item: "marshintine:voidsilver_ingot", count: 5 }],
+    output: { item: "marshintine:voidsilver_helmet", count: 1 },
+})
+
+game.recipe("marshintine:voidsilver_chestplate", {
+    station: :crafting,
+    inputs: [{ item: "marshintine:voidsilver_ingot", count: 8 }],
+    output: { item: "marshintine:voidsilver_chestplate", count: 1 },
+})
+
+game.recipe("marshintine:voidsilver_leggings", {
+    station: :crafting,
+    inputs: [{ item: "marshintine:voidsilver_ingot", count: 7 }],
+    output: { item: "marshintine:voidsilver_leggings", count: 1 },
+})
+
+game.recipe("marshintine:voidsilver_boots", {
+    station: :crafting,
+    inputs: [{ item: "marshintine:voidsilver_ingot", count: 4 }],
+    output: { item: "marshintine:voidsilver_boots", count: 1 },
+})
+
+game.recipe("marshintine:hollow_brick", {
+    station: :crafting,
+    inputs: [{ item: "marshintine:hollowstone", count: 4 }],
+    output: { item: "marshintine:hollow_brick", count: 4 },
+})
+
+game.recipe("marshintine:bone_block", {
+    station: :crafting,
+    inputs: [{ item: "marshintine:bone", count: 4 }],
+    output: { item: "marshintine:bone_block", count: 1 },
+})
