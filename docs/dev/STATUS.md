@@ -5,6 +5,10 @@
   model, Sky Citadels in worldgen (genVersion 119), Highland Glider (wired), thunderstorms + lightning flash +
   thunder, Lightning Rods driving Marshdust, seasons (snow line, Options switch), items 377..382, states 12/13.
 - Audit fix: Marshdust/alchemy keys had 12-bit Y (collided below -2048); now 13-bit.
+- Audit pass 2 (networking): LAN discovery thread died for good on one malformed broadcast (now skipped; port and
+  MOTD validated, list capped at 32); legacy LAN peers capped at 64 and their block edits bounded to the world;
+  co-op STATE frames size-checked (negative size threw an unchecked exception); the guest loop now disconnects cleanly
+  on a malformed host message instead of hanging. Still to audit: IRC mesh crypto paths, RBIScript host, UI screens.
 - Still to do for v0.1.19:
   1. Storm Sentinel (21) and Sky Wisp (22) in `MarshintineHostiles` (FIRST/LAST range, models, AI, spawning via
      `MarshintineStratosphere.guardianAt`, drops 380/382).

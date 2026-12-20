@@ -48,6 +48,9 @@
 ### Fixes
 - Marshdust and alchemy position keys had 12 bits of height, so circuits below Y -2048 (and pairs 4096 blocks apart)
   shared a key in the taller v0.1.18 world. Keys now carry 13 bits of height (`MarshintineMarshdust.pack`).
+- Networking audit: one malformed LAN broadcast no longer stops server discovery for the session; LAN peers, the
+  discovered-server list and legacy block edits are bounded; co-op state frames are size-checked; a guest now
+  disconnects cleanly (with a message) on a malformed host message instead of hanging.
 
 ### Ids
 - Items 377 Highland Glider, 378 Wind Skiff, 379 Lightning Rod, 380 Storm Core, 381 Citadel Brick, 382 Wisp Mote.

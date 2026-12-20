@@ -23,6 +23,7 @@ public final class LanMultiplayer {
     }
 
     public final ConcurrentHashMap<String, PeerState> peers = new ConcurrentHashMap<>();
+    static final int MAX_PEERS = 64, MAX_DISCOVERED = 32;
     public final java.util.concurrent.ConcurrentLinkedQueue<int[]> pendingBlocks = new java.util.concurrent.ConcurrentLinkedQueue<>();
     public void startLanScanner() {}
     public boolean joinHost(String hostIp) { return connectTo(hostIp, 25575) || connectTo(hostIp, 25576); }
@@ -140,9 +141,10 @@ public final class LanMultiplayer {
                 int type = in.readUnsignedByte();
                 if (type == 1) {
                     String name = in.readUTF();
+                    double x = in.readDouble(), y = in.readDouble(), z = in.readDouble(); float yaw = in.readFloat(), pitch = in.readFloat();
+                    if (name.length() > 32 || !Double.isFinite(x) || !Double.isFinite(y) || !Double.isFinite(z) || (!peers.containsKey(name) && peers.size() >= MAX_PEERS)) continue;   // audit: bounded, finite
                     PeerState p = peers.computeIfAbsent(name, PeerState::new);
-                    p.x = in.readDouble(); p.y = in.readDouble(); p.z = in.readDouble();
-                    p.yaw = in.readFloat(); p.pitch = in.readFloat();
+                    p.x = x; p.y = y; p.z = z; p.yaw = yaw; p.pitch = pitch;
                 } else if (type == 2) {
                     pendingBlocks.add(new int[]{in.readInt(), in.readInt(), in.readInt(), in.readByte()});
                 }
@@ -158,15 +160,20 @@ public final class LanMultiplayer {
             while (running) {
                 DatagramPacket pkt = new DatagramPacket(buf, buf.length);
                 ds.receive(pkt);
-                String s = new String(pkt.getData(), 0, pkt.getLength(), "UTF-8");
-                if (s.startsWith("MARSHINTINE_LAN|")) {
+                try {   // audit: one malformed broadcast must not stop discovery for the rest of the session
+                    String s = new String(pkt.getData(), 0, pkt.getLength(), "UTF-8");
+                    if (!s.startsWith("MARSHINTINE_LAN|")) continue;
                     String[] parts = s.split("\\|");
-                    int port = Integer.parseInt(parts[1]);
+                    if (parts.length < 2) continue;
+                    int port = Integer.parseInt(parts[1].trim());
+                    if (port < 1 || port > 65535) continue;
                     String motd = parts.length > 2 ? parts[2] : "HIGHLAND LAN";
+                    if (motd.length() > 48) motd = motd.substring(0, 48);
                     String ip = pkt.getAddress().getHostAddress();
                     discoveredServers.removeIf(e -> e.hostIp.equals(ip) && e.port == port);
+                    if (discoveredServers.size() >= MAX_DISCOVERED) discoveredServers.remove(0);
                     discoveredServers.add(new LanServerEntry(motd, ip, port));
-                }
+                } catch (RuntimeException bad) { /* ignore that packet */ }
             }
         } catch (Exception ignored) {}
     }

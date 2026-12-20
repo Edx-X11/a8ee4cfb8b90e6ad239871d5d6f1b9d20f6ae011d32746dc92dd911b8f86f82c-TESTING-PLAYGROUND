@@ -215,7 +215,7 @@ public final class MarshintineCoop {
                 String full = "<" + r.name + "> " + line;
                 game.chat(full); broadcast(CHAT, utf(full), null);
             }
-            case STATE -> { byte[] st = i.readNBytes(i.readInt()); game.saveGuest(r.uuid, st); }
+            case STATE -> { int sl = i.readInt(); if (sl < 0 || sl > d.length) throw new IOException("bad state size"); byte[] st = i.readNBytes(sl); if (st.length == sl) game.saveGuest(r.uuid, st); }   // audit: a negative size threw an unchecked exception
             case LEAVE -> r.conn.close();
             default -> { }
         }
@@ -371,6 +371,9 @@ public final class MarshintineCoop {
                 }
             }
         } catch (IOException e) { c.close(); }
+        catch (RuntimeException e) {   // audit: a malformed message from the host (bad UUID, unknown name) used to end this thread and leave the link hanging
+            lastReject = "bad message from the host"; mainThread.add(() -> game.chat("Disconnected: bad message from the host")); c.close();
+        }
     }
 
     static InfiniteChunkWorld.Chunk readChunk(DataInputStream i) throws IOException {

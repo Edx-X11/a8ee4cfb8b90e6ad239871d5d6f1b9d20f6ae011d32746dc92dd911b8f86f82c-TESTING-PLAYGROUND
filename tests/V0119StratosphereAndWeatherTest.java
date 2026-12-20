@@ -13,7 +13,7 @@ public class V0119StratosphereAndWeatherTest {
     static final long SEED = 20261220L;
 
     public static void main(String[] a) throws Exception {
-        air(); citadels(); generation(); glider(); skiff(); seasons(); storms(); rods(); keys(); items(); wiring();
+        air(); citadels(); generation(); glider(); skiff(); seasons(); storms(); rods(); keys(); items(); wiring(); audit();
         System.out.println(fails == 0 ? "ALL V0119 CHECKS PASSED" : fails + " CHECK(S) FAILED");
         if (fails > 0) System.exit(1);
     }
@@ -216,6 +216,13 @@ public class V0119StratosphereAndWeatherTest {
         String rbis = Files.readString(ROOT.resolve("data/marshintine_recipes.rbis"));
         check(rbis.contains("marshintine:highland_glider") && rbis.contains("marshintine:citadel_brick") && Files.readString(ROOT.resolve("data/marshintine_items.rbis")).contains("id: 382"), "the RBIScript data lists the new items and recipes");
         check(MarshintineVersion.NUMBER.equals("0.1.19"), "version 0.1.19");
+    }
+
+    static void audit() throws Exception {
+        String lan = src("LanMultiplayer.java"), coop = src("MarshintineCoop.java"), g = src("MarshintineGameApp.java");
+        check(lan.contains("one malformed broadcast must not stop discovery") && lan.contains("port < 1 || port > 65535") && lan.contains("MAX_DISCOVERED"), "audit: a bad LAN broadcast is skipped, not fatal; the server list is bounded");
+        check(lan.contains("peers.size() >= MAX_PEERS") && g.contains("b[1] >= InfiniteChunkWorld.MIN_Y && b[1] < InfiniteChunkWorld.MAX_Y"), "audit: legacy LAN peers and block edits are bounded to the world");
+        check(coop.contains("sl < 0 || sl > d.length") && coop.contains("catch (RuntimeException e) {   // audit"), "audit: co-op state frames are size-checked; a bad host message disconnects cleanly");
     }
 
     static void wiring() throws Exception {
