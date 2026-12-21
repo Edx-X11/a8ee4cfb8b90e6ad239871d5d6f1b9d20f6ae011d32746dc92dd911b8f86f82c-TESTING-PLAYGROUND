@@ -1,5 +1,11 @@
 # Development status (newest first)
 
+## 2026-12-21 (early hours, 5)
+- v0.1.32 DONE: save audit. writeAtomic + hasModernRegions + level repair in MarshintineRegionStorage; atomic
+  MarshintineAirships.save and MarshintineFriends.save (launcher copy updated, V018 identical-code check passes);
+  MarshintinePlayerData.sanitize. Test V0132SaveAuditTest. Polish arc v0.1.27..v0.1.32 complete.
+  Next: v0.1.33..35 headlessmarshintine.
+
 ## 2026-12-21 (early hours, 4)
 - v0.1.31 DONE: audit. MarshintineIrcMesh: relayable(), cap(), MAX_PEERS/MAX_ADDRESSES + evictOldestPeer(), STATUS port
   check; BetaMenuSystem.textChar() for realm fields (and the duplicated search clauses removed); SlashCommandSystem

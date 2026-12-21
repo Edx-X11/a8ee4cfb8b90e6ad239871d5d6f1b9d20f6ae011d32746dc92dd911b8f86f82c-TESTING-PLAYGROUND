@@ -160,10 +160,13 @@ public final class MarshintineAirships {
     public static java.nio.file.Path file(java.nio.file.Path realmFolder) { return realmFolder.resolve("airships.dat"); }
     public static void save(java.nio.file.Path f, java.util.List<Ship> ships) throws java.io.IOException {
         java.nio.file.Files.createDirectories(f.getParent());
-        try (java.io.DataOutputStream o = new java.io.DataOutputStream(new java.io.BufferedOutputStream(java.nio.file.Files.newOutputStream(f)))) {
+        java.nio.file.Path tmp = f.resolveSibling(f.getFileName() + ".tmp");   // v0.1.32: written whole, then moved over the old file
+        try (java.io.DataOutputStream o = new java.io.DataOutputStream(new java.io.BufferedOutputStream(java.nio.file.Files.newOutputStream(tmp)))) {
             o.writeInt(0x41534850); o.writeInt(1); o.writeInt(ships.size());
             for (Ship s : ships) { o.writeDouble(s.x); o.writeDouble(s.y); o.writeDouble(s.z); o.writeFloat(s.yaw); o.writeInt(s.kind); o.writeInt(s.id); }
         }
+        try { java.nio.file.Files.move(tmp, f, java.nio.file.StandardCopyOption.REPLACE_EXISTING, java.nio.file.StandardCopyOption.ATOMIC_MOVE); }
+        catch (java.io.IOException atomicUnsupported) { java.nio.file.Files.move(tmp, f, java.nio.file.StandardCopyOption.REPLACE_EXISTING); }
     }
     public static java.util.List<Ship> load(java.nio.file.Path f) {
         java.util.List<Ship> out = new java.util.ArrayList<>();

@@ -123,7 +123,9 @@ and adventure mod, a sky dimension, a giant-creature mod); everything we make is
 - v0.1.31 (DONE, test `V0131AuditTest`): audit of the IRC mesh (relayable peer lists, MAX_PEERS/MAX_ADDRESSES with
   eviction, capped status fields) and text fields (textChar, chat swallows its opening key); getBlockIfLoaded in the
   frame.
-- v0.1.32: audit of saves and loading (corrupt or truncated files), more fixes.
+- v0.1.32 (DONE, test `V0132SaveAuditTest`): atomic writes for level/structure/entity/stats files
+  (`MarshintineRegionStorage.writeAtomic`), airships and friends; damaged level files beside modern regions are
+  repaired; loaded slots and stats are clamped.
 - Bug fixes and audits across the board, each with a check.
 
 ### v0.1.33 to v0.1.35 - headless server
@@ -138,7 +140,7 @@ and adventure mod, a sky dimension, a giant-creature mod); everything we make is
   and a broken roof open to the haze. Our own design, inspired by great Gothic cathedrals.
 
 ### Still to audit
-- Scrolling lists and window resize in every screen; save files under corruption (v0.1.32).
+- Scrolling lists and window resize in every screen.
 
 ### After v0.1.20
 Daily maintenance: audit, bug fixes and small improvements, each covered by a check, released through the workflow.

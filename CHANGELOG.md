@@ -18,6 +18,18 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.32: Audit - saves that survive a crash
+
+An audit of what happens to saves when the game or the computer stops at the worst moment.
+- **A realm could be locked away.** The realm's level file was rewritten in place each save. If the game stopped
+  mid-write, the file was left empty, and the game then called the realm "made before" this version and refused to
+  open it. The level file (and the realm's structure, entity and stats files) is now written whole and moved into
+  place, and a damaged level file next to current-format regions is simply rewritten so the realm opens.
+- **Airships** and the **friends list** are now saved the same safe way (a crash mid-save keeps the old file).
+- A loaded player never has a negative or runaway stack, or impossible health or hunger.
+- Checked: random junk in the Void Network, airship, Compendium and region files is refused without a crash, and a
+  cut-off airship file keeps the ships it could read.
+
 ## Alpha v0.1.31: Audit - chat network and text fields
 
 An audit of the two areas not yet looked at in depth: the peer-to-peer chat mesh's network and crypto paths, and

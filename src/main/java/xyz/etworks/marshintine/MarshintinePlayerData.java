@@ -186,11 +186,19 @@ public final class MarshintinePlayerData {
                 } else break;
             }
             if (!Double.isFinite(p.x) || !Double.isFinite(p.y) || !Double.isFinite(p.z)) return null;
+            sanitize(p.invIds, p.invCounts); sanitize(p.backpackIds, p.backpackCounts); sanitize(p.cofferIds, p.cofferCounts);   // v0.1.32
+            p.health = Math.max(0, Math.min(40, p.health)); p.hunger = Math.max(0, Math.min(20, p.hunger));
             return p;
         } catch (Exception e) {
             System.err.println("[SAVE] player.dat unreadable: " + e.getMessage());
             return null;
         }
+    }
+
+    /** v0.1.32: a slot with no item or a count outside 1..9999 is emptied (never a negative or runaway stack). */
+    static void sanitize(int[] ids, int[] counts) {
+        if (ids == null || counts == null) return;
+        for (int i = 0; i < Math.min(ids.length, counts.length); i++) if (ids[i] == 0 || counts[i] <= 0 || counts[i] > 9999) { ids[i] = 0; counts[i] = 0; }
     }
 
     public static void writeWorld(Path worldDir, World w) throws IOException {

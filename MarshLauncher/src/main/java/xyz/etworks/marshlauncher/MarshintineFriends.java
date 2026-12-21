@@ -120,6 +120,13 @@ public final class MarshintineFriends {
     static final Pattern FRIEND = Pattern.compile("game\\.friend\\(\"([0-9a-f-]{36})\",\\s*\\{([^}]*)\\}\\)");
     static final Pattern BLOCK = Pattern.compile("game\\.blocked\\(\"([0-9a-f-]{36})\",\\s*\\{([^}]*)\\}\\)");
 
+    static void writeAtomic(Path file, String text) throws java.io.IOException {
+        Path tmp = file.resolveSibling(file.getFileName() + ".tmp");
+        Files.writeString(tmp, text, StandardCharsets.UTF_8);
+        try { Files.move(tmp, file, java.nio.file.StandardCopyOption.REPLACE_EXISTING, java.nio.file.StandardCopyOption.ATOMIC_MOVE); }
+        catch (java.io.IOException atomicUnsupported) { Files.move(tmp, file, java.nio.file.StandardCopyOption.REPLACE_EXISTING); }
+    }
+
     public static MarshintineFriends load(Path dir) {
         MarshintineFriends fr = new MarshintineFriends();
         try {
@@ -143,8 +150,8 @@ public final class MarshintineFriends {
 
     public void save(Path dir) throws IOException {
         Files.createDirectories(dir);
-        Files.writeString(dir.resolve("friends.rbis"), toRbis(), StandardCharsets.UTF_8);
-        Files.writeString(dir.resolve("blocked.rbis"), blockedRbis(), StandardCharsets.UTF_8);
+        writeAtomic(dir.resolve("friends.rbis"), toRbis());   // v0.1.32: a crash mid-save keeps the old list whole
+        writeAtomic(dir.resolve("blocked.rbis"), blockedRbis());
     }
 
     // ------------------------------------------------------------------------------------------

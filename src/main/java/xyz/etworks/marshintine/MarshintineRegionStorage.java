@@ -106,7 +106,7 @@ public class MarshintineRegionStorage {
             Path root = initWorldDirectories(realmName, seed);
 
             // 1. level.rbinbt
-            Files.write(root.resolve("level.rbinbt"), Arrays.asList(
+            writeAtomic(root.resolve("level.rbinbt"), Arrays.asList(
                 LEVEL_FORMAT_LINE,
                 "saveFormat=" + SAVE_FORMAT_VERSION,
                 "gameVersion=" + MarshintineVersion.NUMBER,
@@ -118,29 +118,29 @@ public class MarshintineRegionStorage {
                 "generator=HIGHLAND_VALLEY",
                 "renderDistance=" + SodiumRendererOpt.renderDistance,
                 "lastPlayed=" + savedAt
-            ), StandardCharsets.UTF_8);
+            ));
 
             // 2. Player state is written separately to player.dat (MarshintinePlayerData)
 
             // 3. data/world_structures.rbinbt
-            Files.write(root.resolve("data").resolve("world_structures.rbinbt"), Arrays.asList(
+            writeAtomic(root.resolve("data").resolve("world_structures.rbinbt"), Arrays.asList(
                 "format=RBINBT_DATA_V2",
                 "landmarks=mossy_cobble_dungeon,ruined_shrine,solitary_monolith",
                 "pipes=" + pipes
-            ), StandardCharsets.UTF_8);
+            ));
 
             // 4. entities/entities.rbinbt
-            Files.write(root.resolve("entities").resolve("entities.rbinbt"), Arrays.asList(
+            writeAtomic(root.resolve("entities").resolve("entities.rbinbt"), Arrays.asList(
                 "format=RBINBT_ENTITIES_V1",
                 "villagers=" + villagers,
                 "boats=" + boats
-            ), StandardCharsets.UTF_8);
+            ));
 
             // 5. stats/advancements.rbinbt
-            Files.write(root.resolve("stats").resolve("advancements.rbinbt"), Arrays.asList(
+            writeAtomic(root.resolve("stats").resolve("advancements.rbinbt"), Arrays.asList(
                 "format=RBINBT_STATS_V1",
                 "unlockedRecipes=" + recipes
-            ), StandardCharsets.UTF_8);
+            ));
 
             // 6. region/r.<rx>.<rz>.rbiregionxlav (v0.1.18: palettes, absolute-Y sections, CRC32, atomic; see MarshintineRegionXlav)
             if (!chunks.isEmpty()) {
@@ -193,8 +193,8 @@ public class MarshintineRegionStorage {
     public static void ensureLevelFile(String realmName, long seed) {
         try {
             Path level = MarshintineRealmStorage.getRealmFolder(realmName, seed).resolve("level.rbinbt");
-            if (!Files.exists(level)) Files.write(level, Arrays.asList(LEVEL_FORMAT_LINE, "saveFormat=" + SAVE_FORMAT_VERSION,
-                    "gameVersion=" + MarshintineVersion.NUMBER, "realmName=" + realmName, "seed=" + seed), StandardCharsets.UTF_8);
+            if (!Files.exists(level)) writeAtomic(level, Arrays.asList(LEVEL_FORMAT_LINE, "saveFormat=" + SAVE_FORMAT_VERSION,
+                    "gameVersion=" + MarshintineVersion.NUMBER, "realmName=" + realmName, "seed=" + seed));
         } catch (Exception ignored) {}
     }
 
@@ -202,12 +202,39 @@ public class MarshintineRegionStorage {
      * True when a realm folder holds a world saved by an older version (Y 0..127 terrain, byte inventories).
      * Such worlds cannot be opened by this version and are never converted; their files are left untouched.
      */
+    /**
+     * v0.1.32: writes a small text file all at once: a temp file beside it, then a move over the old one. A crash in
+     * the middle leaves the old file whole, never an empty one (an empty level file used to make a realm look legacy).
+     */
+    public static void writeAtomic(Path file, List<String> lines) throws java.io.IOException {
+        if (file.getParent() != null) Files.createDirectories(file.getParent());
+        Path tmp = file.resolveSibling(file.getFileName() + ".tmp");
+        Files.write(tmp, lines, StandardCharsets.UTF_8);
+        try { Files.move(tmp, file, java.nio.file.StandardCopyOption.REPLACE_EXISTING, java.nio.file.StandardCopyOption.ATOMIC_MOVE); }
+        catch (java.io.IOException atomicUnsupported) { Files.move(tmp, file, java.nio.file.StandardCopyOption.REPLACE_EXISTING); }
+    }
+
+    /** True when the realm's region folder holds region files in today's format (v0.1.18 and later). */
+    static boolean hasModernRegions(Path root) {
+        Path reg = root.resolve("region");
+        if (!Files.isDirectory(reg)) return false;
+        try (DirectoryStream<Path> st = Files.newDirectoryStream(reg, "*" + MarshintineRegionXlav.EXT)) { return st.iterator().hasNext(); }
+        catch (Exception e) { return false; }
+    }
+
     public static boolean isLegacyRealm(String realmName, long seed) {
         try {
             Path root = MarshintineRealmStorage.getRealmFolder(realmName, seed);
             Path level = root.resolve("level.rbinbt");
             if (Files.isRegularFile(level)) {
                 for (String line : Files.readAllLines(level, StandardCharsets.UTF_8)) if (line.trim().equals(LEVEL_FORMAT_LINE)) return false;
+                // v0.1.32: a damaged or empty level file next to modern regions is a current realm with a broken label:
+                // repair the label instead of locking the player out of their world
+                if (hasModernRegions(root)) {
+                    System.out.println("[REALMS] level.rbinbt of " + realmName + " was damaged; rewriting it");
+                    writeAtomic(level, Arrays.asList(LEVEL_FORMAT_LINE, "saveFormat=" + SAVE_FORMAT_VERSION, "gameVersion=" + MarshintineVersion.NUMBER, "realmName=" + realmName, "seed=" + seed));
+                    return false;
+                }
                 return true;
             }
             // No level file: legacy only if older save data is present
