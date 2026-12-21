@@ -260,6 +260,41 @@ public final class SoundEngine {
         for (int i = 0; i < n; i++) synth(260 + RNG.nextDouble() * 200, 150, 50 + RNG.nextInt(40), vol * (1 - i * 0.12), 0.7, false, true);
     }
 
+    // ---- v0.1.37: the Hollow Cathedral's bell ---------------------------------------------------------------------------
+    /** Three slow strokes of a great bell (volume 0..1 from its distance; near: the hum and the clapper are heard too). */
+    public static void playCathedralBell(double volume, boolean near) {
+        MarshintineSubtitles.add(near ? "The cathedral bell tolls" : "A distant bell tolls", 0);
+        final double gain = masterVolume * GameOptions.blockVolume * volume * 0.5;
+        if (gain <= 0.0005) return;
+        POOL.submit(() -> { try { playBuffer(22050f, bellFloat(22050f, gain, near)); } catch (Exception ignored) {} });
+    }
+
+    /** A bell: inharmonic partials (hum, prime, tierce, quint, nominal...) each with its own decay; far off, the highs fade. */
+    static float[] bellFloat(float rate, double gain, boolean near) {
+        double[] ratio = {0.5, 1.0, 1.2, 1.5, 2.0, 2.52, 3.0, 4.07}, amp = {0.55, 0.8, 0.5, 0.35, 0.6, 0.25, 0.2, 0.12}, decay = {5.5, 3.6, 2.8, 2.2, 1.8, 1.2, 0.9, 0.6};
+        double f0 = 196, strokeGap = 3.2;
+        int n = (int) (rate * (strokeGap * 3 + 5.5));
+        float[] out = new float[n];
+        for (int k = 0; k < 3; k++) {
+            int start = (int) (k * strokeGap * rate);
+            for (int p = 0; p < ratio.length; p++) {
+                if (!near && ratio[p] > 2.6) continue;   // the air takes the high partials of a far bell
+                double f = f0 * ratio[p], w = 2 * Math.PI * f / rate, a = amp[p] * (near || p > 1 ? 1 : 0.7);
+                for (int i = start; i < n; i++) {
+                    double t = (i - start) / (double) rate;
+                    double env = Math.exp(-t / decay[p]) * Math.min(1, t * 400);
+                    if (env < 0.0005 && t > 0.1) break;   // (not on the first sample, where the attack starts from silence)
+                    out[i] += (float) (Math.sin(w * (i - start) + p) * a * env);
+                }
+            }
+            if (near) for (int i = start; i < Math.min(n, start + (int) (0.02 * rate)); i++) out[i] += (float) ((Math.random() - 0.5) * 0.25 * (1 - (i - start) / (0.02 * rate)));   // the clapper, a short knock under the tone
+        }
+        if (!near) { double y = 0; for (int i = 0; i < n; i++) { y += 0.18 * (out[i] - y); out[i] = (float) y; } }   // distance dulls the sound
+        double peak = 1e-9; for (float v : out) peak = Math.max(peak, Math.abs(v));
+        for (int i = 0; i < n; i++) out[i] = (float) (out[i] / peak * gain);
+        return out;
+    }
+
     // ---- v0.1.23 The Hollow Awakens: the Hollow's own ambience ----------------------------------------------------------
     /** A radiative crackle: sparse, sharp clicks over a thin hiss, now and then in a quick burst (density 0..1). */
     public static void playHollowCrackle(double density) { MarshintineSubtitles.add("The Hollow crackles", 0);

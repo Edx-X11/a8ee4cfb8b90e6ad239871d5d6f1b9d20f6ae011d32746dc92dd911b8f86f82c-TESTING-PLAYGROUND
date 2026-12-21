@@ -23,6 +23,7 @@ final class MarshintineVeilGlue {
     int[] hollowReturn;
     float gateScan, inGate, wardenTimer;
     float crackleTimer = 8f, droneTimer = 20f;   // v0.1.23 the Hollow's ambience
+    float bellTimer = 6f; boolean cathedralFound;   // v0.1.37 the cathedral's bell; its title shown once a visit
     float hushScan, hushCooldown, ventHurt;       // v0.1.24 hush veins and ember vents
     final java.util.Set<Integer> hollowBiomesSeen = new java.util.HashSet<>();
     boolean keepFound;
@@ -290,6 +291,21 @@ final class MarshintineVeilGlue {
         boolean hush = app.chunkWorld != null && MarshintineHollowDepths.hushed(MarshintineHollowBiomes.biomeAt(app.chunkWorld.seed(), app.px, app.pz));   // v0.1.29: the Ashen Hush is nearly silent
         if (crackleTimer <= 0f) { crackleTimer = (hush ? 30f : 6f) + (float) Math.random() * 16f; SoundEngine.playHollowCrackle(Math.random() * (hush ? 0.2 : 1.0)); }
         if (droneTimer <= 0f) { droneTimer = 22f + (float) Math.random() * 30f; SoundEngine.playHollowDrone(); }
+        // v0.1.37: the cathedral's bell carries across the void, louder the nearer you are: follow it
+        if (app.chunkWorld != null) {
+            double cd = MarshintineHollowCathedral.distance(app.chunkWorld.seed(), app.px, app.pz);
+            bellTimer -= dt;
+            if (bellTimer <= 0f) {
+                bellTimer = 40f + (float) Math.random() * 35f;
+                double v = MarshintineHollowCathedral.bellVolume(cd);
+                if (v > 0.02) SoundEngine.playCathedralBell(v, cd < 120);
+            }
+            if (!cathedralFound && MarshintineHollowCathedral.onGrounds(app.chunkWorld.seed(), app.px, app.pz)) {
+                cathedralFound = true;
+                app.chat.addMessage("THE HOLLOW CATHEDRAL");
+                MarshintineScripting.fire("hollow_cathedral_found", new java.util.LinkedHashMap<>());
+            }
+        }
         if (app.chunkWorld != null && hollowBiomesSeen.add(MarshintineHollowBiomes.biomeAt(app.chunkWorld.seed(), app.px, app.pz)) && hollowBiomesSeen.size() == MarshintineHollowBiomes.NAMES.length)   // v0.1.29: all nine
             MarshintineScripting.fire("hollow_all_biomes", new java.util.LinkedHashMap<>());
         // v0.1.24: ember vents burn what stands on them; hush veins hear running and digging and wake the crawlers
@@ -433,7 +449,9 @@ final class MarshintineVeilGlue {
             m.drawText(w / 2 - bossBar.length() * 4, y0 - 14, bossBar, 1.35f, 0.98f, 0.92f, 0.98f);
         }
         if ((app.menu.invIds[app.selectedSlot] & 0xFFFF) == MarshintineOldKeeps.WAYFINDER && app.chunkWorld != null) {   // v0.1.22
-            String s = dimension == MarshintineMistyVeil.OVERWORLD ? MarshintineOldKeeps.wayfinderText(app.chunkWorld.seed(), app.px, app.py, app.pz) : "THE WAYFINDER SPINS IDLY: NO KEEP LIES IN THIS PLACE";
+            String s = dimension == MarshintineMistyVeil.OVERWORLD ? MarshintineOldKeeps.wayfinderText(app.chunkWorld.seed(), app.px, app.py, app.pz)
+                    : dimension == MarshintineOldKeeps.HOLLOW ? MarshintineHollowCathedral.wayfinderText(app.chunkWorld.seed(), app.px, app.py, app.pz)   // v0.1.37: in the Hollow it finds the cathedral
+                    : "THE WAYFINDER SPINS IDLY: NO KEEP LIES IN THIS PLACE";
             m.drawText(w / 2 - s.length() * 4, bossBar != null ? 48 : 30, s, 1.2f, 0.82f, 0.74f, 1f);
         }
         if (inGate > 0.2f) { glDisable(GL_TEXTURE_2D); glEnable(GL_BLEND); glColor4f(0.05f, 0.02f, 0.1f, Math.min(0.9f, inGate / 1.6f)); BetaMenuSystem.fillRect(0, 0, w, h); glDisable(GL_BLEND); glEnable(GL_TEXTURE_2D); }

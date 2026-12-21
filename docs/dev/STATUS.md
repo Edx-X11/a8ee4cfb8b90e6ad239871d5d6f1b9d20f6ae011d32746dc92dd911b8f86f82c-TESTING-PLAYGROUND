@@ -1,5 +1,9 @@
 # Development status (newest first)
 
+## 2026-12-21 (morning, 10)
+- v0.1.37 DONE: cathedral bell, Hollow Wayfinder, Vespers in the Void, discovery event + 2 advancements. Test V0137 (18).
+  Bug caught by the test: bellFloat's partials broke out on sample 0 (attack env 0) and were silent.
+
 ## 2026-12-21 (morning, 9)
 - User asked to work through v0.1.35..45 on the Hollow ("Keep working on the hollow etc"). Reading: v0.1.36 the
   Hollow Cathedral, then cathedral detail, Hollow additions, audits and ideas up to v0.1.45.

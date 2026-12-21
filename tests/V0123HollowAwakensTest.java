@@ -105,9 +105,9 @@ public class V0123HollowAwakensTest {
     }
 
     static void music() {
-        check(MarshintineSoundtrack.HOLLOW.length == 6 && MarshintineSoundtrack.TRACKS.length == 8, "the Hollow has its own six pieces (the Highlands keep their eight)");
+        check(MarshintineSoundtrack.HOLLOW.length >= 6 && MarshintineSoundtrack.TRACKS.length == 8, "the Hollow has its own pieces, six or more (the Highlands keep their eight)");
         Set<String> ids = new HashSet<>(); for (var p : MarshintineSoundtrack.HOLLOW) ids.add(p.id());
-        check(ids.size() == 6 && MarshintineSoundtrack.track("the_warden_waits") != null, "six distinct pieces, playable by id");
+        check(ids.size() == MarshintineSoundtrack.HOLLOW.length && MarshintineSoundtrack.track("the_warden_waits") != null, "distinct pieces, playable by id");
         float[][] pcm = MarshintineSoundtrack.render(MarshintineSoundtrack.HOLLOW[0]);
         double e = 0; for (float v : pcm[0]) e += v * v;
         check(pcm[0].length > MarshintineSoundtrack.RATE * 20 && e > 1, "Mould & Mist renders to real music");

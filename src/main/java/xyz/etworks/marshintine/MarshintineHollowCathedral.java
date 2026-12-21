@@ -616,6 +616,36 @@ public final class MarshintineHollowCathedral {
     /** Roots under the rock (written by {@link #apply} below each column). */
     static int rootLength(long seed, int u, int v) { long h = hash(seed, u, v, 0x401); return h % 9 == 0 ? 3 + (int) ((h >>> 8) % 12) : 0; }
 
+    // ---- v0.1.37: finding it -----------------------------------------------------------------------------------------------------
+    /** How far the bell carries. */
+    public static final double BELL_REACH = 420;
+
+    /** Volume (0..1) of the cathedral bell heard at a distance d: nothing past BELL_REACH, full beside it. */
+    public static double bellVolume(double d) { return d >= BELL_REACH ? 0 : Math.pow(1 - d / BELL_REACH, 1.6); }
+
+    /** Distance from (x, z) to the cathedral's crossing, or infinity when this realm has none. */
+    public static double distance(long seed, double x, double z) {
+        if (!active()) return Double.POSITIVE_INFINITY;
+        Site s = site(seed);
+        return Math.hypot(wx(s, 26, 0) + 0.5 - x, wz(s, 26, 0) + 0.5 - z);
+    }
+
+    /** Whether (x, z) is on the cathedral's grounds (for its music and its discovery). */
+    public static boolean onGrounds(long seed, double x, double z) { return distance(seed, x, z) < 75; }
+
+    /** What a Wayfinder says in the Hollow: the way to the cathedral. */
+    public static String wayfinderText(long seed, double x, double y, double z) {
+        double d = distance(seed, x, z);
+        if (Double.isInfinite(d)) return "THE WAYFINDER SPINS IDLY: NO KEEP LIES IN THIS PLACE";
+        Site s = site(seed);
+        if (d < 40) return "THE WAYFINDER TREMBLES: YOU STAND IN THE SHADOW OF THE HOLLOW CATHEDRAL";
+        double dx = wx(s, 26, 0) + 0.5 - x, dz = wz(s, 26, 0) + 0.5 - z;
+        String[] dirs = {"NORTH", "NORTH-EAST", "EAST", "SOUTH-EAST", "SOUTH", "SOUTH-WEST", "WEST", "NORTH-WEST"};
+        int i = (int) Math.floorMod(Math.round(Math.toDegrees(Math.atan2(dx, -dz)) / 45.0), 8);
+        int up = (int) Math.round(s.y() - y);
+        return "HOLLOW CATHEDRAL: " + (int) Math.round(d) + " BLOCKS " + dirs[i] + (up > 2 ? ", " + up + " UP" : up < -2 ? ", " + (-up) + " DOWN" : "");
+    }
+
     // ---- recipes ----------------------------------------------------------------------------------------------------------------
     public static int[] recipe(int[] p, int h, int w) {
         int VOIDGLASS = MarshintineHollowDepths.VOIDGLASS;

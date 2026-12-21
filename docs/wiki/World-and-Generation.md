@@ -119,3 +119,9 @@ cracked cathedral stone.
 **Loot.** `CHESTS`: the high altar (55, 0, 3), the axial chapel (71, 0, 1), the south tower's first floor
 (-44, 15, 25) use `marshintine:hollow_cathedral_chest`; the crypt treasury (46, 0, -10) uses
 `marshintine:hollow_cathedral_treasury`.
+
+**Finding it (v0.1.37).** `distance(seed, x, z)` measures to the crossing (infinite when the realm has none);
+`onGrounds` is within 75 blocks. The Hollow tick (`MarshintineVeilGlue.hollowTick`) rings
+`SoundEngine.playCathedralBell(bellVolume(d), d < 120)` every 40..75 s (`bellVolume` = (1 - d/420)^1.6), fires
+`hollow_cathedral_found` once per visit, and the Wayfinder shows `wayfinderText`. The music director's Hollow tag is
+`cathedral` on the grounds, where only "Vespers in the Void" plays.

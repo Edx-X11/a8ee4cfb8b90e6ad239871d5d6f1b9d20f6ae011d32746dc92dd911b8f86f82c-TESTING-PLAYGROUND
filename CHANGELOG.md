@@ -18,6 +18,20 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.37: Finding the Cathedral
+
+- **The bell**: the Hollow Cathedral's bell tolls three slow strokes every minute or so, heard up to 420 blocks
+  away and louder the nearer you are, so you can follow it across the void. Far off it is dulled and loses its
+  bright partials; close by you hear the clapper's knock and the hum. Subtitles: "A distant bell tolls" /
+  "The cathedral bell tolls". (Built from bell-like inharmonic partials, each with its own decay.)
+- **The Wayfinder** now works in the Hollow: it points to the cathedral ("HOLLOW CATHEDRAL: 312 BLOCKS SOUTH-WEST,
+  14 UP") and trembles when you arrive. In the Highlands it still finds the Old Keeps.
+- **Vespers in the Void**: the Hollow's seventh piece, a slow Dorian chorale heard only on the cathedral's grounds.
+- **Discovery**: "THE HOLLOW CATHEDRAL" when you first reach its grounds each visit, and two advancements:
+  Vespers in the Void (find it) and Stained Light (carry an amber window).
+- Tests: V0137CathedralAtmosphereTest (18 checks), which also caught the bell's tone being cut off on its first
+  sample before release.
+
 ## Alpha v0.1.36: The Hollow Cathedral
 
 A vast ruined Gothic cathedral stands on its own rock far out in the Hollow: one per realm, 480 to 580 blocks

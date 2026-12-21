@@ -148,8 +148,10 @@ and adventure mod, a sky dimension, a giant-creature mod); everything we make is
   480..580 out, rot 0..3), `blockAt(seed,u,v,y)` pure function (rock, crypt, stairs, nave/choir `vessel`, `transept`,
   `crossingTower`, `apse`, `westFront`/`tower`, `graveyard`, `ruined`, `rubble`), `apply(c,seed)` per chunk; isles and
   derelicts kept off via `near()`; states 40..47, items 440..447, tiles 96..103; two loot tables.
-- Next: v0.1.37 cathedral atmosphere (its own ambience and music, a Wayfinder that points to it, Compendium entry,
-  a guardian?); later versions: audits from the daily runs (stack limits, item despawn) and more ideas.
+- v0.1.37 (DONE, test `V0137CathedralAtmosphereTest`): bell (`SoundEngine.playCathedralBell/bellFloat`,
+  `bellVolume`, `BELL_REACH` 420), Hollow Wayfinder (`wayfinderText`), `distance`/`onGrounds`, music piece
+  `vespers_in_the_void` (tag `cathedral`, exclusive), discovery event `hollow_cathedral_found`, advancements.
+- Next: v0.1.38 a guardian for the crypt; then audits (stack limits, item despawn) and more Hollow ideas.
 
 ### Later (after everything above) - the Hollow Cathedral
 - A very rare (about one per 5,000 chunks) ruined cathedral in the Hollow, very detailed: a vaulted nave with

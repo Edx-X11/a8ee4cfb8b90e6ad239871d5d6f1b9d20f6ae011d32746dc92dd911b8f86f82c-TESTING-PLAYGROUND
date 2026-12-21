@@ -99,6 +99,7 @@ public final class MarshintineMusicDirector {
             java.util.List<String> pt = java.util.Arrays.asList(p.tags());
             boolean special = pt.contains("veil") || pt.contains("cave") || pt.contains("deep") || pt.contains("hollow");
             if (tags.contains("hollow") && !pt.contains("hollow")) s = -2;   // nothing from the Highlands plays in the Hollow
+            if (pt.contains("cathedral") && !tags.contains("cathedral")) s = -1;   // v0.1.37: Vespers belongs to the cathedral alone
             if (special && s < 10) s = -1;   // the Veil and underground pieces never play in the open air
             if (p.id().equals(avoid)) s -= 5;   // not the same piece twice running, unless nothing else fits
             s += rng.nextDouble() * 0.9;      // a little variety between close scores

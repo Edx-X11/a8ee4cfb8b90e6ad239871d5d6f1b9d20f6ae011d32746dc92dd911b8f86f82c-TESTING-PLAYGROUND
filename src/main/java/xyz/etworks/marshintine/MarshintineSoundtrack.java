@@ -126,6 +126,11 @@ public final class MarshintineSoundtrack {
                 new int[][]{{0, 1, 0, 1}, {0, 1, 6, 1}, {1, 0, 1, 0}, {0, 0, 0, 0}},
                 new double[][]{{0, 6, 7}, {6, 2, 8}},
                 "low", true, true, 0.25f, 0x3A2DL, new String[]{"hollow", "warden"}),
+        // v0.1.37: heard only on the Hollow Cathedral's grounds: a slow chorale of open fifths and suspended chords
+        new Plan("vespers_in_the_void", "Vespers in the Void", DORIAN, 48, 38, 4,
+                new int[][]{{0, 4, 3, 0}, {5, 3, 4, 0}, {0, 6, 3, 4}, {3, 4, 0, 0}},
+                new double[][]{{0, 4, 4}, {4, 2, 5}, {6, 2, 7}, {8, 4, 7}, {12, 2, 5}, {14, 2, 4}},
+                "sparse", true, true, 0.3f, 0xCA7ED1L, new String[]{"hollow", "cathedral"}),
     };
 
     public static Plan track(String id) {

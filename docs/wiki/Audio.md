@@ -53,3 +53,10 @@ see the Version History for the soundtrack releases (v0.1.12, v0.1.16, v0.1.23).
 `V0116MusicAndAudioTest` (limiter, pan, cross-fades, the director) and `V0128AudioTest` (no line per sound, no
 8-bit output, 200 simultaneous sounds without clipping, voices played together, resampler accuracy of more than
 50 dB, pitch kept at 48 kHz, no clicks, rain and wind streams joining and leaving, declick).
+
+
+## The cathedral bell (v0.1.37)
+`SoundEngine.bellFloat(rate, gain, near)`: three strokes 3.2 s apart of eight inharmonic partials (ratios 0.5, 1,
+1.2, 1.5, 2, 2.52, 3, 4.07 of 196 Hz) with decays from 5.5 s down to 0.6 s; near bells add a 20 ms clapper knock;
+far bells drop partials above 2.6x and pass through a one-pole low-pass. Played through the mixer at
+`bellVolume(distance)`.

@@ -1738,6 +1738,7 @@ public final class MarshintineGameApp {
     /** v0.1.23: the Hollow piece that fits where the player is. */
     String hollowMusicTag() {
         for (MobEntity m : mobs) if (m.kind == MarshintineOldKeeps.WARDEN && Math.hypot(m.x - px, m.z - pz) < 48) return "warden";
+        if (MarshintineHollowCathedral.onGrounds(activeRealmSeed, px, pz)) return "cathedral";   // v0.1.37
         return switch (MarshintineHollowBiomes.biomeAt(activeRealmSeed, px, pz)) {
             case MarshintineHollowBiomes.SPOREWOOD -> "sporewood"; case MarshintineHollowBiomes.GLOOMCAP_FOREST -> "gloomcap";
             case MarshintineHollowBiomes.BONE_BARRENS, MarshintineHollowDepths.ASHEN_HUSH -> "barrens"; case MarshintineHollowBiomes.BASALT_SPIRES, MarshintineHollowDepths.CRYSTAL_SHELF -> "spires";
