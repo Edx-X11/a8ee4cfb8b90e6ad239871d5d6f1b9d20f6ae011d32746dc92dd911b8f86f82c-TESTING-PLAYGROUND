@@ -287,7 +287,7 @@ public final class LauncherContent {
 
     /** A world preset: id passed to the game with --preset, and whether this game version has it. */
     public record Preset(String id, String name, String about, boolean available) {
-        @Override public String toString() { return available ? name : name + " (arrives in Alpha v0.1.20)"; }
+        @Override public String toString() { return available ? name : name + " (needs a newer game)"; }
     }
 
     /** The presets; only "default" exists before v0.1.20, the rest are shown but can't be picked yet. */
@@ -298,7 +298,8 @@ public final class LauncherContent {
                 new Preset("superflat", "Superflat", "Flat layers to build on.", v120),
                 new Preset("skyblock", "Skyblock", "One small island in the sky.", v120),
                 new Preset("deep_cavern", "Deep Cavern", "Start deep underground.", v120),
-                new Preset("amplified_crags", "Amplified Crags", "Mountains turned up.", v120));
+                new Preset("amplified_crags", "Amplified Crags", "Mountains turned up.", v120),
+                new Preset("biospheres", "Biospheres", "Glass domes of Highland land over a sea, joined by bridges.", MarshintineUpdater.compareVersions(gameVersion, "0.1.45") >= 0));
     }
 
     /** Arguments for a game launch: the profile's session, then seed and preset. */
