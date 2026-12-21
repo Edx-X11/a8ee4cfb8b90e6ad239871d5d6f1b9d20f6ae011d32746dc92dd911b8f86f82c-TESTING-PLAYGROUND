@@ -18,6 +18,23 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.63: The Kept Gardens
+
+- **The Kept Gardens.** Far below the world, around Y -1000 in the Basalt Deeps, lie great glass biospheres,
+  the same as the ones adrift in the Hollow but bigger. Each one sits on a brick pedestal in its own vast cavern, and
+  holds a living slice of the Highlands: a meadow, a loch, a pinewood or a heather moor, with trees, flowers and sheep
+  and coos grazing.
+- **A sun that is not the sun.** Each garden is lit by a sun of NeroStone at the top of its dome, and its cavern by
+  NeroStone set in the roof, so the days still turn a thousand blocks down. Nothing hostile comes near.
+- **The way in.** A door in the glass opens on to a bridge across the cavern and a stair climbing away into the rock.
+  A gardener's chest stands just inside the door.
+- **The lore.** They were made by the **Keepers of the Glass**, who built *two* sets of gardens: one adrift in the
+  Hollow, one buried under the world, so that if one was lost the other would remember. Their books (*Seeding Plan*,
+  *On NeroStone*, *The Last Keeper*, and endless generated ones) tell how, and why.
+- Walking in shows A KEPT GARDEN, *A sun that is not the sun*. Compendium: *A Garden Kept*.
+- New realms only, so existing worlds have no seams.
+- Tests: V0163KeptGardensTest (18 checks).
+
 ## Alpha v0.1.62: NeroStone
 
 - **NeroStone**, a synthetic sun (Maddie's idea): a block of bottled daylight, white-hot at the heart with gold rays in a

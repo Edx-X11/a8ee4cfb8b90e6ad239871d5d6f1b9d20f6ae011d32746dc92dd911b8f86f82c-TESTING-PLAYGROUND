@@ -49,6 +49,7 @@ public final class MarshintineCompendium {
             new Adv("hollow_wanderer", Tab.DEPTHS, "The Hollow Awakens", "Walk all nine of the Hollow's biomes.", "event:hollow_all_biomes"),
             new Adv("hollow_cathedral", Tab.DEPTHS, "Vespers in the Void", "Find the Hollow Cathedral (a Wayfinder knows the way).", "event:hollow_cathedral_found"),   // v0.1.37
             new Adv("drowned_capital", Tab.DEPTHS, "A City Without Lamps", "Walk through the wall of Ardcraig, the Drowned Capital.", "event:hollow_capital_found"),   // v0.1.51
+            new Adv("kept_garden", Tab.DEPTHS, "A Garden Kept", "Find a biosphere far below the world, lit by a sun of NeroStone.", "event:deep_sphere_found"),   // v0.1.63
             new Adv("shattered_echo", Tab.DEPTHS, "Something Answered", "Find the Shattered Echo, a ruined library far below the world.", "event:shattered_echo_found"),   // v0.1.61
             new Adv("stained_light", Tab.DEPTHS, "Stained Light", "Carry an amber window from the cathedral.", "have:amber_window"),
             // Skies

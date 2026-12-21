@@ -243,6 +243,10 @@ and adventure mod, a sky dimension, a giant-creature mod); everything we make is
 - v0.1.62 (DONE, test `V0162NeroStoneTest`): `MarshintineNeroStone` (item 451, state 53, tile 108, recipe, icon),
   mesher `computeNeroLight` (3x3 beam, half-rate flood, own band) feeding `skyLevel`; showcase `nerodemo`. Next: v0.1.63
   deep biospheres lit by NeroStone, then v0.1.64 their lab with a Void Storage Network installation.
+- v0.1.63 (DONE, test `V0163KeptGardensTest`): `MarshintineDeepSpheres` (GEN_VERSION 138; `of`, `at`, `near`, `fill`
+  via a scratch chunk and `MarshintineHollowSpheres.write`, `title`), lore family `keepers`, 3 journals, loot
+  deep_sphere_chest, advancement kept_garden, no hostiles near gardens. Next: v0.1.64 the Keepers' lab beside each garden
+  with a Void Storage Network installation; the GitHub Pages how-to-play guide.
 - Next: v0.1.40 audits from the daily runs (stack limits per item, item drops despawning); then more Hollow ideas.
 
 ### Later (after everything above) - the Hollow Cathedral

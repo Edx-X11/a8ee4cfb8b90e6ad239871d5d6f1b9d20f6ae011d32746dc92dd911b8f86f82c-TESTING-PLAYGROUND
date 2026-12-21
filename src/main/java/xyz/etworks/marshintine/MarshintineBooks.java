@@ -333,6 +333,19 @@ public final class MarshintineBooks {
                     "Last night the whole choir sang, all of us, as loud as we could, because the Abbess said we must know.",
                     "It answered. Not an echo. An answer. The vault cracked from end to end and the shelves came down like trees.",
                     "I am writing this in the corridor. Behind me it is singing our hymn, in all our voices, and one more."},
+            // v0.1.63: the Keepers of the Glass
+            {"Seeding Plan", "Glasswright Isla Munro", "none",
+                    "Nine gardens set adrift in the Hollow, where the dark is wide. Nine more sunk in the rock, where the dark is close. Each kept from the same seed vault.",
+                    "If the void gardens fail, the deep ones remember. If the deep ones fail, look up. One set must always be living.",
+                    "The spheres are glass on hollowstone, the same in both places, so that whoever finds one knows the other."},
+            {"On NeroStone", "Keeper of the Lamps", "none",
+                    "We cannot carry the sun down a thousand blocks. So we made one: rose gold round a crystal lamp, coaxed until it learned the sky.",
+                    "It keeps the hours. At noon it blazes; at dusk it goes gold; at night it sleeps. The sheep cannot tell the difference.",
+                    "One stone lights a well. A ceiling of them lights a meadow. Set them four apart."},
+            {"The Last Keeper", "No name", "none",
+                    "The others have gone up. The work is done, they said: the gardens will keep themselves now.",
+                    "I stayed for the lambing. Then for the heather. Then because the loch was so still that I could see the false sun in it.",
+                    "If you are reading this, I went up at last. Mind the bridge. Close the door. Count the sheep."},
     };
 
     /** v0.1.39: which family each book belongs to, index-aligned with JOURNALS (chests pick from their own family). */
@@ -344,7 +357,8 @@ public final class MarshintineBooks {
             "deep", "deep",
             "sky",
             "capital", "capital", "capital",
-            "echo", "echo", "echo"};
+            "echo", "echo", "echo",
+            "keepers", "keepers", "keepers"};
 
     /** v0.1.39: the family of books a chest of this loot table holds. */
     public static String familyOf(String lootTable) {
@@ -353,6 +367,7 @@ public final class MarshintineBooks {
         if (t.startsWith("marshintine:hollow_cathedral")) return "cathedral";
         if (t.startsWith("marshintine:hollow_capital")) return "capital";   // v0.1.50
         if (t.startsWith("marshintine:shattered_echo")) return "echo";      // v0.1.61
+        if (t.startsWith("marshintine:deep_sphere")) return "keepers";      // v0.1.63
         if (t.startsWith("marshintine:hollow")) return "hollow";
         if (t.startsWith("marshintine:old_keep")) return "keep";
         if (t.contains("village")) return "village";

@@ -135,6 +135,7 @@ public final class MarshintineDeepStrata {
             }
         }
         meta = MarshintineShatteredEcho.fill(seed, cx, cz, baseY, out, meta);   // v0.1.61 the Shattered Echo
+        meta = MarshintineDeepSpheres.fill(seed, cx, cz, baseY, out, meta);     // v0.1.63 the Kept Gardens
         return meta;
     }
 

@@ -20,7 +20,7 @@ public final class MarshintineLoreGen {
     public static final String[] FAMILIES = {"classic", "dwarven", "cathedral", "hollow", "keep", "village", "deep", "sky"};
 
     /** v0.1.50: a second set of families. Their lore numbers carry bit 29, which no earlier book has, so old books never change. */
-    public static final String[] FAMILIES2 = {"capital", "echo"};   // v0.1.61: the Shattered Echo
+    public static final String[] FAMILIES2 = {"capital", "echo", "keepers"};   // v0.1.61: the Shattered Echo; v0.1.63: the Keepers of the Glass
     static final int EXT = 1 << 29;
 
     static int familyIndex(String f) {
@@ -157,6 +157,17 @@ public final class MarshintineLoreGen {
                         "The Abbess kept the best books by the altar, where the Echo would not reach.",
                         "Do not sing in the nave. It is still listening.",
                         "The corridor from the west door once led all the way up. It does not now."}),
+        // v0.1.63: the Keepers of the Glass, who made the biospheres in the Hollow and the Kept Gardens deep below
+        new Family(new String[]{"the Glass", "the Gardens", "the Keeping", "NeroStone", "the Seed Vault", "the Two Sets", "the Long Dark"},
+                new String[]{"the void garden", "the deep garden", "the glassworks", "the seed vault", "the lamp room", "the bridge", "the potting shed", "the far sphere"},
+                new String[]{"a pane of the first glass", "a pouch of heather seed", "a NeroStone the size of a fist", "the planting rota", "a lamb's bell", "the Keepers' key"},
+                new String[]{"the dark", "the long winter", "the Hollow", "the gardeners who stayed", "the sheep", "the ones who went up"},
+                new String[]{"Glasswright", "Gardener", "Keeper of the Lamps", "Shepherd", "Seed-warden", "Apprentice"},
+                new String[]{"There are two sets of gardens: one adrift in the Hollow, one buried under the world. If one is lost, the other remembers.",
+                        "We could not carry the sun down, so we made one. NeroStone keeps the days turning even here.",
+                        "Every garden was planted from the same seed vault. The heather in the void and the heather in the deep are sisters.",
+                        "The glass is thicker in the deep gardens. The rock is heavier than the dark.",
+                        "The Keepers went up when the work was done. The gardens did not need us any more. The sheep say otherwise."}),
     };
 
     // ---- writing a book ---------------------------------------------------------------------------------------------------

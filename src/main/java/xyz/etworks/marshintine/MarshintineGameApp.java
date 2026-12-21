@@ -474,8 +474,9 @@ public final class MarshintineGameApp {
         if (passiveSpawnTimer >= 4.5f) {
             passiveSpawnTimer = 0f;
             boolean bioWorld = veil.dimension == MarshintineMistyVeil.OVERWORLD && chunkWorld.settings().preset == MarshintinePresets.BIOSPHERES;   // v0.1.45: the Biospheres world type
-            if (RbiScriptDatapackEngine.mobSpawning && ((veil.dimension == MarshintineOldKeeps.HOLLOW && MarshintineHollowSpheres.on(MarshintineTerrainGen.active)) || bioWorld) && mobs.size() < 48) {   // the dome counts its own animals; the Hollow's creatures do not crowd them out   // v0.1.44: Highland animals live in the biospheres
-                MarshintineHollowSpheres.Sphere sph = bioWorld ? MarshintineBiosphereWorld.near(chunkWorld.seed(), px, pz) : MarshintineHollowSpheres.near(chunkWorld.seed(), px, pz);
+            MarshintineHollowSpheres.Sphere keptSph = veil.dimension == MarshintineMistyVeil.OVERWORLD && !bioWorld ? MarshintineDeepSpheres.near(chunkWorld.seed(), px, py, pz) : null;   // v0.1.63: the Kept Gardens deep below
+            if (RbiScriptDatapackEngine.mobSpawning && ((veil.dimension == MarshintineOldKeeps.HOLLOW && MarshintineHollowSpheres.on(MarshintineTerrainGen.active)) || bioWorld || keptSph != null) && mobs.size() < 48) {   // the dome counts its own animals; the Hollow's creatures do not crowd them out   // v0.1.44: Highland animals live in the biospheres
+                MarshintineHollowSpheres.Sphere sph = keptSph != null ? keptSph : bioWorld ? MarshintineBiosphereWorld.near(chunkWorld.seed(), px, pz) : MarshintineHollowSpheres.near(chunkWorld.seed(), px, pz);
                 if (sph != null && mobs.stream().filter(m -> MarshintineHollowSpheres.inside(sph, m.x, m.y, m.z)).count() < MarshintineHollowSpheres.MAX_ANIMALS) {
                     for (int tries = 0, kind = MarshintineHollowSpheres.animal(worldRng), made = 0; tries < 6 && made < 2; tries++) {   // a pair of one kind
                         double[] sp = MarshintineHollowSpheres.spawnPoint(chunkWorld.seed(), sph, worldRng);
@@ -1769,6 +1770,7 @@ public final class MarshintineGameApp {
         int near = 0;
         for (MobEntity m : mobs) if (MarshintineHostiles.isHostile(m.kind) && Math.hypot(m.x - px, m.z - pz) < 64) near++;
         if (near >= HOSTILE_CAP) return;
+        if (veil.dimension == MarshintineMistyVeil.OVERWORLD && MarshintineDeepSpheres.near(activeRealmSeed, px, py, pz) != null) return;   // v0.1.63: the Kept Gardens keep the dark out
         trySpawnHostile(day);
     }
 
