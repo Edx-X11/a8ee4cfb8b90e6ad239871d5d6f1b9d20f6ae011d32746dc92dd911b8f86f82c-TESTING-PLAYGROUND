@@ -29,7 +29,7 @@ public final class MarshintineOreOrbs {
 
     /** The orbs of an isle cell (none, one or two). */
     public static List<Orb> of(long seed, int gx, int gz) {
-        return CACHE.computeIfAbsent(seed + ":" + gx + ":" + gz, k -> plan(seed, gx, gz));
+        return CACHE.computeIfAbsent(seed + ":" + gx + ":" + gz + ":" + MarshintineCapital.on(MarshintineTerrainGen.active), k -> plan(seed, gx, gz));   // v0.1.48: the capital keeps orbs away
     }
 
     static List<Orb> plan(long seed, int gx, int gz) {
@@ -54,7 +54,7 @@ public final class MarshintineOreOrbs {
     /** Nothing else within reach of the orb. */
     static boolean clear(long seed, Orb o, List<Orb> others) {
         if (Math.hypot(o.x(), o.z()) < MarshintineOldKeeps.ISLAND_R + 30) return false;
-        if (MarshintineHollowCathedral.near(seed, o.x(), o.z(), o.r() + 16)) return false;
+        if (MarshintineHollowCathedral.near(seed, o.x(), o.z(), o.r() + 16) || MarshintineCapital.near(seed, o.x(), o.z(), o.r() + 16)) return false;
         for (Orb p : others) if (Math.hypot(p.x() - o.x(), p.z() - o.z()) < p.r() + o.r() + 10) return false;
         int pad = o.r() + 4;
         for (int dx = -pad; dx <= pad; dx += 2) for (int dz = -pad; dz <= pad; dz += 2) {

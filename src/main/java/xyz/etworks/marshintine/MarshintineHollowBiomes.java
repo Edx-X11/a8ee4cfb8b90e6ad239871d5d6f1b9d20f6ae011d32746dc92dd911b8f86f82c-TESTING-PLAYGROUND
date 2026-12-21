@@ -72,7 +72,7 @@ public final class MarshintineHollowBiomes {
             int x = gx * ISLE_CELL + r + 4 + (int) ((h >>> 9) % (ISLE_CELL - 2 * r - 8)), z = gz * ISLE_CELL + r + 4 + (int) ((h >>> 21) % (ISLE_CELL - 2 * r - 8));
             int y = 34 + (int) ((h >>> 33) % 70);
             Isle big = new Isle(x, y, z, r, biome);
-            if ((!home || Math.hypot(x, z) > MarshintineOldKeeps.ISLAND_R + r + 10) && !MarshintineHollowCathedral.near(seed, x, z, r + 10)) out[0] = big;   // v0.1.36: none on the cathedral's grounds
+            if ((!home || Math.hypot(x, z) > MarshintineOldKeeps.ISLAND_R + r + 10) && !MarshintineHollowCathedral.near(seed, x, z, r + 10) && !MarshintineCapital.near(seed, x, z, r + 10)) out[0] = big;   // v0.1.36: none on the cathedral's grounds
         }
         long g = hash(seed, gx, gz, 0x5A11L);
         if ((g & 3) != 0) {
@@ -81,7 +81,7 @@ public final class MarshintineHollowBiomes {
             int y = 30 + (int) ((g >>> 32) % 90);
             Isle small = new Isle(x, y, z, r, biome);
             boolean clear = out[0] == null || Math.hypot(x - out[0].x(), z - out[0].z()) > out[0].r() + r + 6;
-            if (clear && Math.hypot(x, z) > MarshintineOldKeeps.ISLAND_R + r + 10 && !MarshintineHollowCathedral.near(seed, x, z, r + 10)) out[1] = small;
+            if (clear && Math.hypot(x, z) > MarshintineOldKeeps.ISLAND_R + r + 10 && !MarshintineHollowCathedral.near(seed, x, z, r + 10) && !MarshintineCapital.near(seed, x, z, r + 10)) out[1] = small;
         }
         return out;
     }
@@ -157,6 +157,7 @@ public final class MarshintineHollowBiomes {
         MarshintineHollowDepths.decorate(c, seed);   // v0.1.29: crystal spires, dead stems, hanging roots
         MarshintineHollowRuins.decorate(c, seed);   // v0.1.24: ores, veins, vents, giant skeletons and ruins
         MarshintineAirships.decorate(c, seed);   // v0.1.25: derelict airships high between the isles
+        MarshintineCapital.apply(c, seed);   // v0.1.48: the Drowned Capital
         MarshintineHollowSpheres.apply(c, seed);   // v0.1.42: biospheres in the void
         MarshintineHollowBridges.apply(c, seed);
         MarshintineOreOrbs.apply(c, seed);   // v0.1.43: ore orbs hanging in the void   // v0.1.41: rope bridges between the isles

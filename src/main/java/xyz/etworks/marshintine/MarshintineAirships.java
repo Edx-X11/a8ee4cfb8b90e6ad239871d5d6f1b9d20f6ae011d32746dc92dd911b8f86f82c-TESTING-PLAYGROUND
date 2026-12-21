@@ -28,7 +28,7 @@ public final class MarshintineAirships {
         int len = 22 + (int) ((h >>> 4) % 13);
         int x = gx * DERELICT_CELL + 20 + (int) ((h >>> 12) % (DERELICT_CELL - 40 - len)), z = gz * DERELICT_CELL + 20 + (int) ((h >>> 24) % (DERELICT_CELL - 40 - len));
         if (Math.hypot(x, z) < 80 || Math.hypot(x, z) > MarshintineHollowBiomes.ISLE_REACH) return null;   // away from the home island, inside the isles
-        if (MarshintineHollowCathedral.near(seed, x, z, len + 12)) return null;   // v0.1.36: clear of the cathedral's spires
+        if (MarshintineHollowCathedral.near(seed, x, z, len + 12) || MarshintineCapital.near(seed, x, z, len + 12)) return null;   // v0.1.48: and the capital   // v0.1.36: clear of the cathedral's spires
         int y = 112 + (int) ((h >>> 36) % 30);
         return new Derelict(x, y, z, len, ((h >>> 44) & 1) == 0, ((h >>> 45) & 3) != 0);
     }

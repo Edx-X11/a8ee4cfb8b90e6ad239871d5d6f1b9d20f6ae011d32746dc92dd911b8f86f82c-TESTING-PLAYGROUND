@@ -18,6 +18,21 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.48: The Drowned Capital
+
+- **A lost city**: once in every realm, across the Hollow from the cathedral, a whole capital lies ruined on a vast
+  broken plinth of rock about three hundred blocks across, with roots trailing from its underside into the void.
+- **Streets and houses**: a grid of paved streets and wide avenues, some 170 houses of one to four storeys (taller
+  towards the middle), roofless and crumbling more the higher they rise, rubble and bones in the lanes, gloamite
+  glowing up between the setts, and dry fountains in the squares.
+- **The palace**: at the middle, on a stepped platform, a great keep with a pillared hall, four round towers under
+  slate cones and a spire rising above everything.
+- **Walls and rifts**: a city wall with twelve towers and four gates where the avenues leave; three great rifts have
+  split the plinth into plates, and the streets cross them on stone bridges.
+- Isles, biospheres, ore orbs, rope bridges and derelict airships keep clear of it. New realms only.
+- Showcase tool: `city_` shots in the capital's own coordinates.
+- Tests: V0148DrownedCapitalTest (15 checks).
+
 ## Alpha v0.1.47: Optimisation
 
 - **Faster world generation**: ore veins no longer test empty air, the cave field is interpolated once per column

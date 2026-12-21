@@ -2,6 +2,7 @@
 
 | Version | Headline |
 |---|---|
+| 0.1.48 | The Drowned Capital: a whole ruined city on a vast broken plinth across the Hollow from the cathedral |
 | 0.1.47 | Optimisation: faster terrain and chunk meshing, with exactly the same worlds |
 | 0.1.46 | The Great Gate: an upright arch in a lofty gate hall, opened by eyes set into the chamber walls |
 | 0.1.45 | BIOSPHERES world type: glass domes of Highland land over a sea, joined by rope bridges, with ore orbs |

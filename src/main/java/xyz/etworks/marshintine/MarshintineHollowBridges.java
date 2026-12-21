@@ -41,7 +41,7 @@ public final class MarshintineHollowBridges {
 
     /** The bridges that start in a cell (to its east and south neighbours, and to its own islet). */
     public static List<Bridge> ofCell(long seed, int gx, int gz) {
-        return CACHE.computeIfAbsent(seed + ":" + gx + ":" + gz + ":" + MarshintineHollowSpheres.on(MarshintineTerrainGen.active), k -> plan(seed, gx, gz));
+        return CACHE.computeIfAbsent(seed + ":" + gx + ":" + gz + ":" + MarshintineHollowSpheres.on(MarshintineTerrainGen.active) + MarshintineCapital.on(MarshintineTerrainGen.active), k -> plan(seed, gx, gz));
     }
 
     static List<Bridge> plan(long seed, int gx, int gz) {
@@ -80,7 +80,7 @@ public final class MarshintineHollowBridges {
 
     /** The bridges from the home island to the nearest isles (two or three of them). */
     public static List<Bridge> home(long seed) {
-        return CACHE.computeIfAbsent(seed + ":home:" + MarshintineHollowSpheres.on(MarshintineTerrainGen.active), k -> {
+        return CACHE.computeIfAbsent(seed + ":home:" + MarshintineHollowSpheres.on(MarshintineTerrainGen.active) + MarshintineCapital.on(MarshintineTerrainGen.active), k -> {
             List<Bridge> cand = new ArrayList<>();
             for (int gx = -4; gx <= 3; gx++) for (int gz = -4; gz <= 3; gz++) {
                 for (MarshintineHollowBiomes.Isle b : MarshintineHollowBiomes.islesOf(seed, gx, gz)) {   // isles and islets alike
@@ -127,7 +127,7 @@ public final class MarshintineHollowBridges {
         double sag = Math.min(4, span / 12.0);
         if (Math.abs(ya - yb) + sag * 2 > span * maxSlope) return null;   // gentle: a one-block step every three blocks at most
         for (double s = s1 - 3; s <= s2 + 3; s += 4)   // keep clear of the cathedral's rock
-            if (MarshintineHollowCathedral.near(seed, ax + ux * s, az + uz * s, 6)) return null;
+            if (MarshintineHollowCathedral.near(seed, ax + ux * s, az + uz * s, 6) || MarshintineCapital.near(seed, ax + ux * s, az + uz * s, 6)) return null;
         return new Bridge(ax, az, ux, uz, s1, s2, ya, yb, sag, h);
     }
 

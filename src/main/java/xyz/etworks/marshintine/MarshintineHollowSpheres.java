@@ -38,7 +38,7 @@ public final class MarshintineHollowSpheres {
         int y = 44 + (int) ((h >>> 36) % 46);
         MarshintineHollowBiomes.Isle s = isles[1];
         if (s != null && Math.hypot(s.x() - x, s.z() - z) < r + s.r() + 8) return null;
-        if (MarshintineHollowCathedral.near(seed, x, z, r + 12)) return null;
+        if (MarshintineHollowCathedral.near(seed, x, z, r + 12) || MarshintineCapital.near(seed, x, z, r + 12)) return null;
         return new Sphere(x, y, z, r, (int) ((h >>> 44) & 3));
     }
 

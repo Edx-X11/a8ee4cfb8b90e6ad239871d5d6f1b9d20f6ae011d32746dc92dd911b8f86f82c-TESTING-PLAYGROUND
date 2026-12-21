@@ -110,6 +110,15 @@ public final class MarshintineShowcase {
             }
             if (s.pitch() == 999) g.pitch = (float) -Math.toDegrees(Math.atan2(ty, Math.hypot(tx, tz)));
         }
+        if (s.name().startsWith("city_")) {   // v0.1.48: about the Drowned Capital; x, z its own (u, v), "c=N" above its plinth; 999 looks at the palace
+            MarshintineCapital.Site c = MarshintineCapital.site(g.chunkWorld.seed());
+            int u = (int) Math.round(s.x()), v = (int) Math.round(s.z());
+            g.px = MarshintineCapital.wx(c, u, v) + 0.5; g.pz = MarshintineCapital.wz(c, u, v) + 0.5;
+            if (s.height().startsWith("c=")) g.py = c.y() + Double.parseDouble(s.height().substring(2));
+            double tx = MarshintineCapital.wx(c, 0, 0) + 0.5 - g.px, tz = MarshintineCapital.wz(c, 0, 0) + 0.5 - g.pz, ty = c.y() + 22 - g.py;
+            if (s.yaw() == 999) g.yaw = (float) Math.toDegrees(Math.atan2(tx, -tz));
+            if (s.pitch() == 999) g.pitch = (float) -Math.toDegrees(Math.atan2(ty, Math.hypot(tx, tz)));
+        }
         if (s.name().startsWith("keep_")) {   // v0.1.46: inside the nearest Old Keep; x, z from its middle, "c=N" above its floor; 999 looks at the Great Gate; "_open" sets every eye
             MarshintineOldKeeps.Keep k = MarshintineOldKeeps.nearest(g.chunkWorld.seed(), 0, 0);
             if (k != null) {

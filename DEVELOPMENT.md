@@ -188,6 +188,11 @@ and adventure mod, a sky dimension, a giant-creature mod); everything we make is
   generator's own MIN_Y; hoisted dx^2, dx^2+dy^2), `carveCaves` (`lineX`/`tri2` with tri()'s float order, rows trimmed to
   the column top); CaveBiomes `chasmAt` reject (w+1)^2; MeshBuilder `GENERIC` table and `POOL` (ThreadLocal, cap 4M floats,
   `toArray` always copies). md5 of 432 chunks and 81 meshes identical before/after.
+- v0.1.48 (DONE, test `V0148DrownedCapitalTest`): `MarshintineCapital` (GEN_VERSION 128; `site` opposite the cathedral,
+  `near`/REACH 172, `plinth`/`plinthBottom`/`riftDist`, `house` per 16-block cell, `blockAt` pure: surface, houseBlock,
+  fountain, wall, palace; `fallen` noise3 weathering; `apply` per column). Exclusions added to islesOf, HollowSpheres.of,
+  OreOrbs.clear, HollowBridges.make, Airships derelicts (all via `near`, which is false in older realms). Next v0.1.49:
+  loot, lore and the discovery event in the capital.
 - Next: v0.1.40 audits from the daily runs (stack limits per item, item drops despawning); then more Hollow ideas.
 
 ### Later (after everything above) - the Hollow Cathedral
