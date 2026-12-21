@@ -162,6 +162,7 @@ public final class MarshintineHollowBiomes {
         MarshintineHollowBridges.apply(c, seed);   // v0.1.41: rope bridges between the isles
         MarshintineOreOrbs.apply(c, seed);   // v0.1.43: ore orbs hanging in the void
         MarshintineHollowHelix.apply(c, seed);   // v0.1.53: the Void Strands
+        MarshintineHollowThorns.apply(c, seed);   // v0.1.54: the Thorns
         MarshintineHollowCathedral.apply(c, seed);   // v0.1.36: the Hollow Cathedral on its rock
         // the home island's pillars, lamps and gate (as in v0.1.22)
         for (int i = 0; i < 6; i++) {

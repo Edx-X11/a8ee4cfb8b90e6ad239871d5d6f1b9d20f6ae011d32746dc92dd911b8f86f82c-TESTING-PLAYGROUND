@@ -162,6 +162,21 @@ public final class MarshintineShowcase {
                 if (s.pitch() == 999) g.pitch = (float) -Math.toDegrees(Math.atan2(ty, Math.hypot(tx, tz)));
             }
         }
+        if (s.name().startsWith("th")) {   // v0.1.54: "th<n>_" about the n-th nearest Thorn cluster; x, y (c=N), z offsets from its knot; 999 looks at the knot
+            java.util.List<MarshintineHollowThorns.Cluster> all = new java.util.ArrayList<>();
+            long sd = g.chunkWorld.seed();
+            for (int gx = -5; gx <= 5; gx++) for (int gz = -5; gz <= 5; gz++) { MarshintineHollowThorns.Cluster q = MarshintineHollowThorns.of(sd, gx, gz); if (q != null) all.add(q); }
+            all.sort(java.util.Comparator.comparingDouble(q -> Math.hypot(q.x(), q.z())));
+            int n = s.name().length() > 2 && Character.isDigit(s.name().charAt(2)) ? s.name().charAt(2) - '0' : 0;
+            if (n < all.size()) {
+                MarshintineHollowThorns.Cluster q = all.get(n);
+                double dy = s.height().startsWith("c=") ? Double.parseDouble(s.height().substring(2)) : 0;
+                g.px = q.x() + 0.5 + s.x(); g.pz = q.z() + 0.5 + s.z(); g.py = q.y() + dy;
+                double tx = q.x() + 0.5 - g.px, tz = q.z() + 0.5 - g.pz, ty = q.y() - g.py;
+                if (s.yaw() == 999) g.yaw = (float) Math.toDegrees(Math.atan2(tx, -tz));
+                if (s.pitch() == 999) g.pitch = (float) -Math.toDegrees(Math.atan2(ty, Math.hypot(tx, tz)));
+            }
+        }
         if (s.name().startsWith("hx")) {   // v0.1.53: "hx<n>_" about the n-th nearest Void Strand; x, z offsets from its axis at that height, "c=N" is the height itself; 999 looks at the axis, pitch 999 level with it
             java.util.List<MarshintineHollowHelix.Helix> all = new java.util.ArrayList<>();
             long sd = g.chunkWorld.seed();

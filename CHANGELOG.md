@@ -18,6 +18,18 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.54: The Thorns
+
+- **The Thorns**: far out in the Hollow, clusters of huge black spikes burst out every way from a dark knot of rock,
+  like a burr hanging in the void. Six to ten spikes each, thick at the root and tapering to needle points up to a
+  hundred and forty blocks out, some bending a little as they go and some running straight through the isles they
+  meet. Obsidian, its skin cracked with basalt and veined with threads of faintly glowing gloamite.
+- **The heart**: sealed inside each knot is a small chamber, lit by a single crystal lamp, with a chest: void eyes,
+  voidsilver, gloamite, amethyst, rose gold and the odd hollow blade, journal or Voidsilver disc. You will have to
+  dig in.
+- They never come near the gate, Ardcraig, the cathedral or the Void Strands. New realms only.
+- Tests: V0154ThornsTest (14 checks).
+
 ## Alpha v0.1.53: The Void Strands
 
 - **The Void Strands**: here and there in the Hollow (about one every five hundred blocks) a vast double helix

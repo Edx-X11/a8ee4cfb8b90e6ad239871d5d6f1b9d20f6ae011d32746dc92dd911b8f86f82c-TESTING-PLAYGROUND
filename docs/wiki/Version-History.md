@@ -2,6 +2,7 @@
 
 | Version | Headline |
 |---|---|
+| 0.1.54 | The Thorns: clusters of giant black spikes bristling in the void, each with a hidden chamber in its knot |
 | 0.1.53 | The Void Strands: lit double helices through the whole Hollow with falls of water, and the Hollow now spans -900 to 2043 |
 | 0.1.52 | The Hollow's music discs, Ardcraig's and the Regent's own pieces, and more Hollow ambience |
 | 0.1.51 | The Drowned Regent: the boss on the throne of Ardcraig, with its decrees and the Last Decree |

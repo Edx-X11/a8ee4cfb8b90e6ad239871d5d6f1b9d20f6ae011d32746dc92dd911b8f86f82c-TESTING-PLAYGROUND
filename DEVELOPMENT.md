@@ -215,6 +215,9 @@ and adventure mod, a sky dimension, a giant-creature mod); everything we make is
   `fallColumn`, `inFall`, built bottom-up), `S_STRANDLIGHT` 52 / tile 106 (lightAs crystal lamp; AtlasExt, States114
   tile + drop, MeshBuilder glow). `OldKeeps.HOLLOW_FLOOR` -900 / `HOLLOW_CEIL` 2043, VeilGlue drag-back. Showcase
   `hx<n>_`. Next stone-host state 53, next tile 107. Next: v0.1.54 The Thorns.
+- v0.1.54 (DONE, test `V0154ThornsTest`): `MarshintineHollowThorns` (GEN_VERSION 131; `of`, `around`, `nearest`,
+  `radius`, `at` (bend), `nearestOn`, `write` per spike bbox, knot + chamber + chest + lamp, `material`), loot
+  `hollow_thorn_heart`, showcase `th<n>_`. Next: v0.1.55 optimisation (sky light in tall sparse chunks).
 - Next: v0.1.40 audits from the daily runs (stack limits per item, item drops despawning); then more Hollow ideas.
 
 ### Later (after everything above) - the Hollow Cathedral

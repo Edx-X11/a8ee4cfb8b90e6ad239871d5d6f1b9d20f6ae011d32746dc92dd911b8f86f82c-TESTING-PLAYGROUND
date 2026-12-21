@@ -411,6 +411,20 @@ game.loot_table("marshintine:hollow_cathedral_treasury", rolls: [6, 9], entries:
     { item: "marshintine:bone_block",        weight: 10, count: [2, 6] },
 ])
 
+// ---- v0.1.54: the chamber in the heart of a Thorn cluster ----
+game.loot_table("marshintine:hollow_thorn_heart", rolls: [5, 8], entries: [
+    { item: "marshintine:signed_journal",    chance: 0.50, count: [1, 1] },
+    { item: "marshintine:void_eye",          chance: 0.60, count: [1, 3] },
+    { item: "marshintine:hollow_blade",      chance: 0.15, count: [1, 1] },
+    { item: "marshintine:music_disc_voidsilver", chance: 0.10, count: [1, 1] },
+    { item: "marshintine:raw_voidsilver",    weight: 20, count: [2, 6] },
+    { item: "marshintine:voidsilver_ingot",  weight: 14, count: [1, 4] },
+    { item: "marshintine:gloamite_shard",    weight: 18, count: [3, 9] },
+    { item: "marshintine:highland_amethyst", weight: 10, count: [1, 3] },
+    { item: "marshintine:rose_gold_ingot",   weight: 8,  count: [1, 3] },
+    { item: "marshintine:bone",              weight: 12, count: [2, 6] },
+])
+
 // ---- v0.1.50: the Drowned Capital (nobody lives there now) ----
 game.loot_table("marshintine:hollow_capital_house", rolls: [3, 6], entries: [
     { item: "marshintine:signed_journal",    chance: 0.45, count: [1, 1] },   // the city's own books
