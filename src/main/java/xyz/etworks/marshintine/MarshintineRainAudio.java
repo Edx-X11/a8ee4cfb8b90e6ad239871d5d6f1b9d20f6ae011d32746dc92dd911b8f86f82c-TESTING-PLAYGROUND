@@ -1,8 +1,5 @@
 package xyz.etworks.marshintine;
 
-import javax.sound.sampled.AudioFormat;
-import javax.sound.sampled.AudioSystem;
-import javax.sound.sampled.SourceDataLine;
 import java.util.Random;
 
 /**
@@ -10,8 +7,8 @@ import java.util.Random;
  *
  * <p>A 5 second loop is synthesised once: pink noise (Paul Kellet's filter) blended with brown noise (leaky
  * integrated white noise) for the body of the rain, a sprinkle of soft drop ticks, then a one-pole low-pass. The
- * loop's last 0.4 s is equal-power crossfaded into its start, so it repeats without a click or audible seam. A
- * daemon thread streams it as 16-bit audio with a smoothed gain (fade in/out) and a second, smoothed low-pass whose
+ * loop's last 0.4 s is equal-power crossfaded into its start, so it repeats without a click or audible seam. The
+ * shared mixer (v0.1.28) plays it with a smoothed gain (fade in/out) and a second, smoothed low-pass whose
  * cutoff drops when the player is under cover, so rain sounds muffled through a roof or from a cave.</p>
  */
 public final class MarshintineRainAudio {
@@ -21,7 +18,7 @@ public final class MarshintineRainAudio {
     public static final float LOOP_SECONDS = 5.0f, CROSSFADE_SECONDS = 0.4f;
 
     private static volatile boolean raining = false, muffled = false;
-    private static volatile Thread worker;
+    private static volatile Object worker;   // v0.1.28: the live stream, or null
     private static float[] loop;
 
     /** Called by the weather system every frame. */
@@ -77,40 +74,30 @@ public final class MarshintineRainAudio {
 
     private static synchronized void start() {
         if (worker != null) return;
-        Thread t = new Thread(MarshintineRainAudio::run, "marshintine-rain");
-        t.setDaemon(true);
-        worker = t;
-        t.start();
+        RainStream r = new RainStream();
+        worker = r;
+        MarshintineAudioMixer.addStream(r);   // v0.1.28: mixed into the shared output, no line of its own
     }
 
-    private static void run() {
-        float[] l = loop();
-        AudioFormat fmt = new AudioFormat(RATE, 16, 1, true, false);
-        int chunk = 1024;
-        byte[] buf = new byte[chunk * 2];
+    /** The rain loop as a mixer stream: smoothed gain and cover low-pass, ends itself after a stretch of silence. */
+    static final class RainStream implements MarshintineAudioMixer.Stream {
+        final float[] l = loop();
         double gain = 0, lpState = 0, alpha = 0.6;
-        int pos = 0, silentChunks = 0;
-        try (SourceDataLine line = AudioSystem.getSourceDataLine(fmt)) {
-            line.open(fmt, chunk * 8);
-            line.start();
-            while (true) {
-                double target = raining ? GameOptions.weatherVolume * SoundEngine.masterVolume * (muffled ? 0.45 : 1.0) * 0.32 : 0.0;
-                double targetAlpha = muffled ? 0.08 : 0.6;    // muffled: a much lower cutoff
-                for (int i = 0; i < chunk; i++) {
-                    gain += (target - gain) * 0.00012;        // ~0.4 s fades
-                    alpha += (targetAlpha - alpha) * 0.00008;
-                    lpState += alpha * (l[pos] - lpState);
-                    pos = (pos + 1) % l.length;
-                    int s = (int) Math.round(Math.max(-1, Math.min(1, lpState * gain)) * 32767);
-                    buf[2 * i] = (byte) s; buf[2 * i + 1] = (byte) (s >> 8);
-                }
-                line.write(buf, 0, buf.length);
-                if (!raining && gain < 0.0005) { if (++silentChunks > 20) break; } else silentChunks = 0;
+        int pos = 0, silentFrames = 0;
+        @Override public boolean add(float[] outL, float[] outR, int n) {
+            double target = raining ? GameOptions.weatherVolume * SoundEngine.masterVolume * (muffled ? 0.45 : 1.0) * 0.32 : 0.0;
+            double targetAlpha = muffled ? 0.08 : 0.6;    // muffled: a much lower cutoff
+            for (int i = 0; i < n; i++) {
+                gain += (target - gain) * 0.00012;        // ~0.4 s fades
+                alpha += (targetAlpha - alpha) * 0.00008;
+                lpState += alpha * (l[pos] - lpState);
+                pos = (pos + 1) % l.length;
+                float v = (float) (lpState * gain);
+                outL[i] += v; outR[i] += v;
             }
-            line.drain();
-        } catch (Exception ignored) {
-        } finally {
-            synchronized (MarshintineRainAudio.class) { worker = null; }
+            if (!raining && gain < 0.0005) silentFrames += n; else silentFrames = 0;
+            if (silentFrames > RATE / 2) { synchronized (MarshintineRainAudio.class) { if (worker == this) worker = null; } return false; }
+            return true;
         }
     }
 }

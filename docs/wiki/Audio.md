@@ -1,0 +1,55 @@
+# Audio
+
+Everything the game plays is made by the game itself: synthesised sound effects, the composed soundtrack and the
+rain and wind loops. There are no recorded samples. As of v0.1.28 all of it goes through one mixer and one output.
+
+## The mixer (`MarshintineAudioMixer`)
+The mix runs in floating point at `RATE` (22,050 Hz, the rate the soundtrack is rendered at) on one daemon thread
+(`marsh-audio-mixer`, high priority). Each call to `mix(l, r, n)` adds, in order:
+
+| Source | How it is mixed |
+|---|---|
+| Music A, Music B | two `Voice` slots so a piece can cross-fade into the next; gain glides over ~30 ms |
+| Jukebox | a `Voice` placed by direction (equal-power pan) and dulled through walls (one-pole low-pass plus a gain cut) |
+| Sound effects | one-shot mono `Sfx` voices from `playSfx(samples, rate, gain[, pan])`, resampled linearly from their own rate; at most `MAX_SFX` = 40, past that the oldest fade out over ~4 ms |
+| Streams | `Stream.add(l, r, n)` callbacks (rain and wind); a stream that returns false or throws is removed |
+
+Then every sample passes the soft limiter: transparent below 0.8, a tanh knee above, never reaching 1.0.
+`playSfx` and `addStream` never block; new effects wait in a lock-free queue until the next mix step.
+
+## Output
+`run()` opens one `SourceDataLine`, trying 48 kHz, then 44.1 kHz, then 22.05 kHz, always 16-bit stereo. The
+`Upsampler` converts the 22,050 Hz mix to the device rate with Catmull-Rom (cubic Hermite) interpolation, mixing
+256 frames at a time so a new sound starts within about 12 ms. Each output sample gets triangular dither of about
+one 16-bit step before it is rounded.
+
+| Output buffer option | Windows and Linux | macOS |
+|---|---|---|
+| Small | 50 ms | 90 ms |
+| Normal (default) | 90 ms | 140 ms |
+| Large | 250 ms | 250 ms |
+
+Changing the option sets `reopen`; the thread closes the line and opens it again with the new size.
+`outputText()` reports what is in use, such as "48 KHZ 16-BIT STEREO". With no sound device the mixer runs on a
+timer at the mix rate, so music timing and the tests behave the same.
+
+## Sound effects (`SoundEngine`)
+Effects are made on a single worker thread (`synth`, water, crackle, drone, rain bursts, melody, cave ambience) as
+float arrays in -1..1, then `playBuffer` fades the first 2 ms and the last 4 ms (`declick`) and hands them to the
+mixer. Volumes: each effect is scaled by its slider (Blocks and ambient, Mobs, Weather, Music) and the master
+volume. `crackleBuffer`, `droneBuffer` and `waterSamples` still return 8-bit views of the same sounds for the older
+tests; the game never plays those.
+
+## Rain and wind
+`MarshintineRainAudio` and `MarshintineWindAudio` build a seamless loop once (noise shaped and low-passed,
+crossfaded at the seam) and register a `Stream` while there is rain, or wind at altitude. The stream glides its
+gain (and for rain a cover low-pass) towards the target and removes itself after half a second of silence.
+
+## Music
+`MarshintineMusicDirector` picks pieces by mood (day, night, cave, Veil, Hollow) and plays them in the music slots;
+see the Version History for the soundtrack releases (v0.1.12, v0.1.16, v0.1.23).
+
+## Tests
+`V0116MusicAndAudioTest` (limiter, pan, cross-fades, the director) and `V0128AudioTest` (no line per sound, no
+8-bit output, 200 simultaneous sounds without clipping, voices played together, resampler accuracy of more than
+50 dB, pitch kept at 48 kHz, no clicks, rain and wind streams joining and leaving, declick).

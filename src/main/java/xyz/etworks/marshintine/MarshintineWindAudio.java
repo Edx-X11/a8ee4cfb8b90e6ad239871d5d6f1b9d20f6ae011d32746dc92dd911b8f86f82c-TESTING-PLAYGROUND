@@ -1,8 +1,5 @@
 package xyz.etworks.marshintine;
 
-import javax.sound.sampled.AudioFormat;
-import javax.sound.sampled.AudioSystem;
-import javax.sound.sampled.SourceDataLine;
 import java.util.Random;
 
 /**
@@ -18,7 +15,7 @@ public final class MarshintineWindAudio {
     public static final int QUIET_BELOW = 120, FULL_AT = 240;
 
     private static volatile float intensity = 0f;
-    private static volatile Thread worker;
+    private static volatile Object worker;   // v0.1.28: the live stream, or null
     private static float[] loop;
 
     /** 0..1 wind strength for a player at height y. */
@@ -65,37 +62,27 @@ public final class MarshintineWindAudio {
 
     private static synchronized void start() {
         if (worker != null) return;
-        Thread t = new Thread(MarshintineWindAudio::run, "marshintine-wind");
-        t.setDaemon(true);
-        worker = t;
-        t.start();
+        WindStream w = new WindStream();
+        worker = w;
+        MarshintineAudioMixer.addStream(w);   // v0.1.28: mixed into the shared output, no line of its own
     }
 
-    private static void run() {
-        float[] l = loop();
-        AudioFormat fmt = new AudioFormat(RATE, 16, 1, true, false);
-        int chunk = 1024;
-        byte[] buf = new byte[chunk * 2];
+    /** The wind loop as a mixer stream: gain glides to the altitude strength; ends itself once quiet. */
+    static final class WindStream implements MarshintineAudioMixer.Stream {
+        final float[] l = loop();
         double gain = 0;
-        int pos = 0, silent = 0;
-        try (SourceDataLine line = AudioSystem.getSourceDataLine(fmt)) {
-            line.open(fmt, chunk * 8);
-            line.start();
-            while (true) {
-                double target = intensity * GameOptions.weatherVolume * SoundEngine.masterVolume * 0.30;
-                for (int i = 0; i < chunk; i++) {
-                    gain += (target - gain) * 0.00008;
-                    int s = (int) Math.round(Math.max(-1, Math.min(1, l[pos] * gain)) * 32767);
-                    pos = (pos + 1) % l.length;
-                    buf[2 * i] = (byte) s; buf[2 * i + 1] = (byte) (s >> 8);
-                }
-                line.write(buf, 0, buf.length);
-                if (target < 0.0005 && gain < 0.0005) { if (++silent > 20) break; } else silent = 0;
+        int pos = 0, silentFrames = 0;
+        @Override public boolean add(float[] outL, float[] outR, int n) {
+            double target = intensity * GameOptions.weatherVolume * SoundEngine.masterVolume * 0.30;
+            for (int i = 0; i < n; i++) {
+                gain += (target - gain) * 0.00008;
+                float v = (float) (l[pos] * gain);
+                pos = (pos + 1) % l.length;
+                outL[i] += v; outR[i] += v;
             }
-            line.drain();
-        } catch (Exception ignored) {
-        } finally {
-            synchronized (MarshintineWindAudio.class) { worker = null; }
+            if (target < 0.0005 && gain < 0.0005) silentFrames += n; else silentFrames = 0;
+            if (silentFrames > RATE / 2) { synchronized (MarshintineWindAudio.class) { if (worker == this) worker = null; } return false; }
+            return true;
         }
     }
 }

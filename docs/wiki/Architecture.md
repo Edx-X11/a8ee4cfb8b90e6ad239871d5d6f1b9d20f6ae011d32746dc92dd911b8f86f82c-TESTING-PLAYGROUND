@@ -40,5 +40,6 @@ or `getBlockIfLoaded`.
 | Systems | `MarshintineMarshdust` (signals), `MarshintineStratosphere` (v0.1.19), `MarshintineCompendium` (v0.1.20) |
 | Social | `MarshintineCoop`, `MarshintineIrcMesh`, `MarshintineSocialGlue`, `MarshintineMultiplayer`, `MarshintineDedicatedServer` |
 | Saves | `MarshintineRegionXlav`, `MarshintineRegionStorage`, `MarshintinePlayerData`, `MarshintineWorldLifecycle` |
+| Audio | `MarshintineAudioMixer` (the one output, v0.1.28), `SoundEngine`, `MarshintineMusicDirector`, `MarshintineSoundtrack`, `MarshintineRainAudio`, `MarshintineWindAudio` |
 | Input | `MarshintineInputHandler` (GLFW callbacks), `MarshintineControls` (bindings, touchpad helpers, v0.1.27), `MarshintineGamepad`, `GameOptions` |
 | Scripting | `MarshintineScripting`, `MarshintineRbisHost` (bindings for `rbis.jar`) |

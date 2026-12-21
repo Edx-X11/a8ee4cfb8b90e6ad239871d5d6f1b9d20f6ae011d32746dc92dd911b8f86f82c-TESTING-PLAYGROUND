@@ -51,7 +51,7 @@ public final class SoundEngine {
         final float gain = GameOptions.weatherVolume * masterVolume * (muffled ? 0.45f : 1.0f);
         POOL.submit(() -> {
             try {
-                float rate = 22050f; int samples = (int) (rate * 1.25); byte[] buf = new byte[samples];
+                float rate = 22050f; int samples = (int) (rate * 1.25); float[] buf = new float[samples];
                 double lp = 0.0, alpha = muffled ? 0.10 : 0.55;
                 for (int i = 0; i != samples; i++) {
                     double t = (double) i / samples;
@@ -59,7 +59,7 @@ public final class SoundEngine {
                     double n = RNG.nextDouble() * 2.0 - 1.0;
                     if (RNG.nextInt(900) == 0) n *= 3.0; // the odd heavier drop
                     lp += alpha * (n - lp);
-                    buf[i] = (byte) Math.max(-127, Math.min(127, lp * env * 0.16 * gain * 127.0));
+                    buf[i] = (float) (lp * env * 0.16 * gain);
                 }
                 playBuffer(rate, buf);
             } catch (Exception ignored) {}
@@ -115,12 +115,15 @@ public final class SoundEngine {
         final double v = vol * masterVolume;
         final long seed = RNG.nextLong();
         POOL.submit(() -> {
-            try { playBuffer(22050f, waterSamples(stroke, v, seed)); } catch (Exception ignored) {}
+            try { playBuffer(22050f, waterFloat(stroke, v, seed)); } catch (Exception ignored) {}
         });
     }
 
-    /** The samples of a water sound (8-bit signed, 22,050 Hz), kept separate so the tests can check them. */
-    static byte[] waterSamples(boolean stroke, double v, long seed) {
+    /** The samples of a water sound as 8-bit signed bytes (older tests read these); the game plays {@link #waterFloat}. */
+    static byte[] waterSamples(boolean stroke, double v, long seed) { return toBytes(waterFloat(stroke, v, seed)); }
+
+    /** v0.1.28: a water sound as float samples at 22,050 Hz (no 8-bit grain). */
+    static float[] waterFloat(boolean stroke, double v, long seed) {
         java.util.Random r = new java.util.Random(seed);
         float rate = 22050f;
         int n = (int) (rate * (stroke ? 0.42 : 0.24));
@@ -144,8 +147,8 @@ public final class SoundEngine {
                 raw[start + i] += Math.sin(ph) * Math.sin(Math.PI * t) * 0.22;
             }
         }
-        byte[] buf = new byte[n];
-        for (int i = 0; i < n; i++) buf[i] = (byte) Math.max(-127, Math.min(127, Math.tanh(raw[i] * v * 1.6) * 127.0));
+        float[] buf = new float[n];
+        for (int i = 0; i < n; i++) buf[i] = (float) Math.tanh(raw[i] * v * 1.6);
         return buf;
     }
     public static void playBlock(int blockId, boolean breaking) { MarshintineSubtitles.add(breaking ? "Block broken" : "Block placed", 0); triggerMaterial((byte) blockId, breaking ? 0.26 : 0.20, breaking ? 1.0 : 1.18, true); }
@@ -199,7 +202,7 @@ public final class SoundEngine {
                 float rate = 22050f;
                 double[] notes = {293.66, 329.63, 392.00, 440.00, 392.00, 329.63, 293.66, 220.00, 293.66, 440.00, 587.33, 493.88, 440.00, 392.00, 329.63, 293.66};
                 int noteSamples = (int) (rate * 0.22);
-                byte[] buf = new byte[notes.length * noteSamples];
+                float[] buf = new float[notes.length * noteSamples];
                 for (int n = 0; n < notes.length; n++) {
                     double freq = notes[n], ph = 0.0;
                     for (int i = 0; i < noteSamples; i++) {
@@ -207,7 +210,7 @@ public final class SoundEngine {
                         ph += (2.0 * Math.PI * freq) / rate;
                         double env = Math.min(1.0, t * 18.0) * Math.pow(1.0 - t, 1.3);
                         double wave = (Math.sin(ph) * 0.65 + Math.sin(ph * 2.0) * 0.25) * env * 0.24 * masterVolume * music;
-                        buf[n * noteSamples + i] = (byte) Math.max(-127, Math.min(127, wave * 127.0));
+                        buf[n * noteSamples + i] = (float) wave;
                     }
                 }
                 playBuffer(rate, buf);
@@ -219,12 +222,12 @@ public final class SoundEngine {
         if (gain <= 0.0) return;
         POOL.submit(() -> {
             try {
-                float rate = 22050f; int samples = (int) (rate * 1.6); byte[] buf = new byte[samples]; double p1 = 0, p2 = 0, p3 = 0;
+                float rate = 22050f; int samples = (int) (rate * 1.6); float[] buf = new float[samples]; double p1 = 0, p2 = 0, p3 = 0;
                 for (int i = 0; i != samples; i++) {
                     double t = (double) i / samples;
                     p1 += (2.0 * Math.PI * (73.42 - t * 6.0)) / rate; p2 += (2.0 * Math.PI * (110.50 + Math.sin(t * 5.0) * 1.8)) / rate; p3 += (2.0 * Math.PI * (155.56 - t * 9.0)) / rate;
                     double env = Math.sin(Math.PI * Math.pow(t, 0.65));
-                    buf[i] = (byte) Math.max(-127, Math.min(127, (Math.sin(p1) * 0.5 + Math.sin(p2) * 0.35 + Math.sin(p3) * 0.25) * env * 0.18 * gain * 127.0));
+                    buf[i] = (float) ((Math.sin(p1) * 0.5 + Math.sin(p2) * 0.35 + Math.sin(p3) * 0.25) * env * 0.18 * gain);
                 }
                 playBuffer(rate, buf);
             } catch (Exception ignored) {}
@@ -237,7 +240,7 @@ public final class SoundEngine {
         final double gain = masterVolume * GameOptions.blockVolume;
         if (gain <= 0.0) return;
         final long seed = RNG.nextLong();
-        POOL.submit(() -> { try { playBuffer(22050f, crackleBuffer(22050f, 1.4, density, gain, seed)); } catch (Exception ignored) {} });
+        POOL.submit(() -> { try { playBuffer(22050f, crackleFloat(22050f, 1.4, density, gain, seed)); } catch (Exception ignored) {} });
     }
 
     /** The Hollow's hum: a low, slowly beating drone with a faint, wavering whistle and a breath of air. */
@@ -245,7 +248,7 @@ public final class SoundEngine {
         final double gain = masterVolume * GameOptions.blockVolume;
         if (gain <= 0.0) return;
         final long seed = RNG.nextLong();
-        POOL.submit(() -> { try { playBuffer(22050f, droneBuffer(22050f, 4.0, gain, seed)); } catch (Exception ignored) {} });
+        POOL.submit(() -> { try { playBuffer(22050f, droneFloat(22050f, 4.0, gain, seed)); } catch (Exception ignored) {} });
     }
 
     /** v0.1.24: a Hush Vein wakes, a thin rising two-tone hum with a shiver in it. */
@@ -256,7 +259,9 @@ public final class SoundEngine {
         synth(271.0, 538.0, 1400, vol * 0.6, 0.0, true, true);
     }
 
-    static byte[] crackleBuffer(float rate, double seconds, double density, double gain, long seed) {
+    static byte[] crackleBuffer(float rate, double seconds, double density, double gain, long seed) { return toBytes(crackleFloat(rate, seconds, density, gain, seed)); }
+
+    static float[] crackleFloat(float rate, double seconds, double density, double gain, long seed) {
         java.util.Random r = new java.util.Random(seed);
         int n = (int) (rate * seconds); double[] raw = new double[n];
         double perSecond = 6 + density * 40, hiss = 0;
@@ -271,18 +276,20 @@ public final class SoundEngine {
             }
             i += (int) (rate * (-Math.log(1 - r.nextDouble()) / perSecond));
         }
-        byte[] buf = new byte[n];
+        float[] buf = new float[n];
         for (int j = 0; j < n; j++) {
             hiss += 0.25 * ((r.nextDouble() * 2 - 1) - hiss);
             double env = Math.min(1, j / (rate * 0.05)) * Math.min(1, (n - j) / (rate * 0.2));
-            buf[j] = (byte) Math.max(-127, Math.min(127, (raw[j] * 0.32 + hiss * 0.03) * env * gain * 127.0));
+            buf[j] = (float) Math.max(-1, Math.min(1, (raw[j] * 0.32 + hiss * 0.03) * env * gain));
         }
         return buf;
     }
 
-    static byte[] droneBuffer(float rate, double seconds, double gain, long seed) {
+    static byte[] droneBuffer(float rate, double seconds, double gain, long seed) { return toBytes(droneFloat(rate, seconds, gain, seed)); }
+
+    static float[] droneFloat(float rate, double seconds, double gain, long seed) {
         java.util.Random r = new java.util.Random(seed);
-        int n = (int) (rate * seconds); byte[] buf = new byte[n];
+        int n = (int) (rate * seconds); float[] buf = new float[n];
         double base = 48 + r.nextDouble() * 10, p1 = 0, p2 = 0, p3 = 0, p4 = 0, air = 0;
         double whistle = 620 + r.nextDouble() * 260;
         for (int i = 0; i < n; i++) {
@@ -294,7 +301,7 @@ public final class SoundEngine {
             air += 0.04 * ((r.nextDouble() * 2 - 1) - air);
             double env = Math.sin(Math.PI * Math.pow(t, 0.8)), wenv = Math.max(0, Math.sin(Math.PI * (t * 1.6 - 0.3)));
             double v = Math.sin(p1) * 0.45 + Math.sin(p2) * 0.4 + Math.sin(p3) * 0.18 + Math.sin(p4) * 0.05 * wenv + air * 0.5;
-            buf[i] = (byte) Math.max(-127, Math.min(127, v * env * 0.2 * gain * 127.0));
+            buf[i] = (float) Math.max(-1, Math.min(1, v * env * 0.2 * gain));
         }
         return buf;
     }
@@ -324,15 +331,33 @@ public final class SoundEngine {
                 if (useReverb && envState.reverbGain > 0.15f && delaySamples > 0) {
                     for (int i = delaySamples; i < totalSamples; i++) raw[i] += raw[i - delaySamples] * envState.reverbGain;
                 }
-                byte[] buf = new byte[totalSamples];
-                for (int i = 0; i < totalSamples; i++) buf[i] = (byte) Math.max(-127, Math.min(127, raw[i] * 127.0));
+                float[] buf = new float[totalSamples];
+                for (int i = 0; i < totalSamples; i++) buf[i] = (float) Math.max(-1, Math.min(1, raw[i]));
                 playBuffer(rate, buf);
             } catch (Exception ignored) {}
         });
     }
 
-    private static void playBuffer(float rate, byte[] buf) throws Exception {
-        AudioFormat fmt = new AudioFormat(rate, 8, 1, true, false);
-        try (SourceDataLine line = AudioSystem.getSourceDataLine(fmt)) { line.open(fmt); line.start(); line.write(buf, 0, buf.length); line.drain(); }
+    /**
+     * v0.1.28: hands a finished sound to the shared mixer. It used to open an 8-bit line per sound and wait for it to
+     * drain, so sounds queued behind each other and every open and close clicked (worst on macOS).
+     */
+    static void playBuffer(float rate, float[] buf) {
+        MarshintineAudioMixer.playSfx(declick(buf, rate), rate, 1f);
+    }
+
+    /** Short fades at both ends (2 ms in, 4 ms out) so no sound starts or stops on a step. */
+    static float[] declick(float[] buf, float rate) {
+        int in = Math.min(buf.length / 4, (int) (rate * 0.002)), out = Math.min(buf.length / 4, (int) (rate * 0.004));
+        for (int i = 0; i < in; i++) buf[i] *= (float) i / in;
+        for (int i = 0; i < out; i++) buf[buf.length - 1 - i] *= (float) i / out;
+        return buf;
+    }
+
+    /** Float samples to 8-bit signed bytes (kept for the older tests that read 8-bit buffers). */
+    static byte[] toBytes(float[] f) {
+        byte[] b = new byte[f.length];
+        for (int i = 0; i < f.length; i++) b[i] = (byte) Math.max(-127, Math.min(127, Math.round(f[i] * 127.0)));
+        return b;
     }
 }

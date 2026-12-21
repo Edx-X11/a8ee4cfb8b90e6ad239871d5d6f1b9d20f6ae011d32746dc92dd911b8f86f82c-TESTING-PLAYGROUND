@@ -13,6 +13,11 @@ import javax.sound.sampled.SourceDataLine;
  * jukebox voice is placed in stereo by the listener's direction to it and dulled through walls (a one-pole low-pass
  * plus a gain cut). When the computer has no sound device the mixer still runs on a timer, so music timing (and every
  * test) behaves the same.
+ * <p>
+ * v0.1.28: this is now the game's only audio output. Sound effects ({@link #playSfx}) and the rain and wind loops
+ * ({@link Stream}) are mixed here too, instead of each opening (and closing) a line of its own, which crackled and
+ * stuttered on macOS. The mix runs at {@link #RATE} and an output stage resamples it (cubic Hermite) to the rate the
+ * device prefers (48 or 44.1 kHz), adds a little dither and writes 16-bit stereo, with a larger buffer on macOS.
  */
 public final class MarshintineAudioMixer {
     private MarshintineAudioMixer() {}
@@ -33,6 +38,113 @@ public final class MarshintineAudioMixer {
     }
 
     static final Voice[] VOICES = new Voice[SLOTS];
+
+    // ---- v0.1.28: sound effects and streams --------------------------------------------------------------------------
+    /** Most sound effects at once; past this the oldest fades out quickly to make room. */
+    public static final int MAX_SFX = 40;
+    /** A one-shot mono sound effect, resampled from its own rate to the mix rate. */
+    static final class Sfx {
+        final float[] s; final double step; double pos; final float gl, gr; int fade = -1;
+        Sfx(float[] s, double step, float gain, float pan) { this.s = s; this.step = step; float[] pg = panGains(pan); gl = gain * pg[0]; gr = gain * pg[1]; }
+    }
+    static final java.util.concurrent.ConcurrentLinkedQueue<Sfx> INCOMING = new java.util.concurrent.ConcurrentLinkedQueue<>();
+    static final java.util.ArrayList<Sfx> SFX = new java.util.ArrayList<>();
+    /** A continuous source (rain, wind): adds n frames into l and r; returns false once it has finished for good. */
+    public interface Stream { boolean add(float[] l, float[] r, int n); }
+    static final java.util.concurrent.CopyOnWriteArrayList<Stream> STREAMS = new java.util.concurrent.CopyOnWriteArrayList<>();
+
+    /** Tests turn this off so they can drive mix() themselves without the audio thread running too. */
+    static volatile boolean autoStart = true;
+
+    /** Queues a sound effect (samples in -1..1 at {@code rate} Hz, centred). Never blocks. */
+    public static void playSfx(float[] mono, float rate, float gain) { playSfx(mono, rate, gain, 0f); }
+
+    /** Queues a sound effect with a pan (-1 left .. 1 right). Never blocks; starts the output on first use. */
+    public static void playSfx(float[] mono, float rate, float gain, float pan) {
+        if (mono == null || mono.length == 0 || !(gain > 0f)) return;
+        INCOMING.add(new Sfx(mono, rate / (double) RATE, gain, pan));
+        if (autoStart) start();
+    }
+
+    /** Adds a stream (rain, wind) to the mix; it stays until its add() returns false. */
+    public static void addStream(Stream s) { if (s != null && !STREAMS.contains(s)) STREAMS.add(s); if (autoStart) start(); }
+
+    /** Sound effects playing right now (for tests and the debug screen). */
+    public static int sfxCount() { return SFX.size() + INCOMING.size(); }
+
+    private static void mixSfx(float[] outL, float[] outR, int n) {
+        for (Sfx x; (x = INCOMING.poll()) != null; ) SFX.add(x);
+        int over = SFX.size() - MAX_SFX;
+        for (int k = 0; k < SFX.size() && over > 0; k++) if (SFX.get(k).fade < 0) { SFX.get(k).fade = 96; over--; }   // oldest first, ~4 ms fade
+        for (java.util.Iterator<Sfx> it = SFX.iterator(); it.hasNext(); ) {
+            Sfx x = it.next(); float[] a = x.s; boolean end = false;
+            for (int i = 0; i < n; i++) {
+                int j = (int) x.pos;
+                if (j >= a.length) { end = true; break; }
+                float v = x.step == 1.0 ? a[j] : (float) (a[j] + (x.pos - j) * ((j + 1 < a.length ? a[j + 1] : 0f) - a[j]));
+                if (x.fade >= 0) { v *= x.fade / 96f; if (--x.fade < 0) { end = true; break; } }
+                outL[i] += v * x.gl; outR[i] += v * x.gr;
+                x.pos += x.step;
+            }
+            if (end) it.remove();
+        }
+        for (Stream st : STREAMS) {
+            boolean keep;
+            try { keep = st.add(outL, outR, n); } catch (RuntimeException e) { keep = false; }
+            if (!keep) STREAMS.remove(st);
+        }
+    }
+
+    /** Catmull-Rom (cubic Hermite) interpolation between b and c at t in [0, 1). */
+    static float hermite(float a, float b, float c, float d, float t) {
+        float c1 = 0.5f * (c - a), c2 = a - 2.5f * b + 2f * c - 0.5f * d, c3 = 0.5f * (d - a) + 1.5f * (b - c);
+        return ((c3 * t + c2) * t + c1) * t + b;
+    }
+
+    /**
+     * Turns the mix (at RATE) into a stream at the device rate. Holds one block plus four samples of history so
+     * every output sample has its four neighbours; pull() mixes a new step whenever it runs out.
+     */
+    static final class Upsampler {
+        static final int UB = 256;   // mix in small steps so a new sound starts within ~12 ms
+        final double step; double pos = 1.0;
+        final float[] bl = new float[UB + 4], br = new float[UB + 4], tl = new float[UB], tr = new float[UB];
+        Upsampler(int outRate) { step = RATE / (double) outRate; }
+        void pull(float[] outL, float[] outR, int n) {
+            for (int k = 0; k < n; k++) {
+                int i = (int) pos;
+                if (i + 2 >= bl.length) {
+                    System.arraycopy(bl, UB, bl, 0, 4); System.arraycopy(br, UB, br, 0, 4);
+                    mix(tl, tr, UB);
+                    System.arraycopy(tl, 0, bl, 4, UB); System.arraycopy(tr, 0, br, 4, UB);
+                    pos -= UB; i -= UB;
+                }
+                float t = (float) (pos - i);
+                outL[k] = limit(hermite(bl[i - 1], bl[i], bl[i + 1], bl[i + 2], t));
+                outR[k] = limit(hermite(br[i - 1], br[i], br[i + 1], br[i + 2], t));
+                pos += step;
+            }
+        }
+    }
+
+    /** True on macOS (bigger output buffer there). */
+    static boolean mac() { return System.getProperty("os.name", "").toLowerCase(java.util.Locale.ROOT).contains("mac"); }
+    /** Output rate actually in use (0 until the device opens, or with no device). */
+    public static volatile int outputRate;
+    /** Set when the output buffer option changes: the audio thread reopens the device. */
+    public static volatile boolean reopen;
+
+    /** Output buffer in seconds for the Audio option (0 small, 1 normal = per system, 2 large). */
+    public static double bufferSeconds(int setting, boolean mac) {
+        return switch (setting) { case 0 -> mac ? 0.09 : 0.05; case 2 -> 0.25; default -> mac ? 0.14 : 0.09; };
+    }
+
+    /** "48 KHZ 16-BIT STEREO", or "NO SOUND DEVICE", for the Audio page. */
+    public static String outputText() {
+        int r = outputRate;
+        if (r <= 0) return deviceOk ? "STARTING" : (running ? "NO SOUND DEVICE" : "OFF");
+        return (r % 1000 == 0 ? (r / 1000) + "" : String.format(java.util.Locale.ROOT, "%.1f", r / 1000.0)) + " KHZ 16-BIT STEREO";
+    }
     private static volatile boolean running;
     static volatile boolean deviceOk;
 
@@ -78,6 +190,7 @@ public final class MarshintineAudioMixer {
                 } else { outL[i] += sl * v.g; outR[i] += sr * v.g; }
             }
         }
+        mixSfx(outL, outR, n);   // v0.1.28
         for (int i = 0; i < n; i++) { outL[i] = limit(outL[i]); outR[i] = limit(outR[i]); }
     }
 
@@ -86,30 +199,54 @@ public final class MarshintineAudioMixer {
         if (running) return;
         running = true;
         Thread t = new Thread(MarshintineAudioMixer::run, "marsh-audio-mixer");
-        t.setDaemon(true); t.start();
+        t.setDaemon(true); t.setPriority(Thread.MAX_PRIORITY); t.start();   // v0.1.28: keep the output fed
     }
 
     private static void run() {
-        float[] l = new float[BLOCK], r = new float[BLOCK];
-        byte[] buf = new byte[BLOCK * 4];
-        AudioFormat fmt = new AudioFormat(RATE, 16, 2, true, false);
-        SourceDataLine line = null;
-        try { line = AudioSystem.getSourceDataLine(fmt); line.open(fmt, BLOCK * 4 * 4); line.start(); deviceOk = true; }
-        catch (Exception | LinkageError e) { line = null; deviceOk = false; }   // no sound device: keep time silently
-        long next = System.nanoTime();
         while (running) {
-            mix(l, r, BLOCK);
-            if (line != null) {
-                for (int i = 0; i < BLOCK; i++) {
-                    int a = Math.round(l[i] * 32767f), b = Math.round(r[i] * 32767f);
+            reopen = false;
+            // v0.1.28: open the device at the rate it prefers (most Macs and modern PCs run at 48 kHz); fall back down
+            SourceDataLine line = null; int outRate = RATE;
+            for (int rate : new int[]{48000, 44100, RATE}) {
+                try {
+                    AudioFormat fmt = new AudioFormat(rate, 16, 2, true, false);
+                    SourceDataLine l = AudioSystem.getSourceDataLine(fmt);
+                    int frames = (int) (rate * bufferSeconds(GameOptions.audioBuffer, mac()));   // macOS: mac() ? 0.14 : 0.09 by default
+                    l.open(fmt, frames * 4); l.start();
+                    line = l; outRate = rate; break;
+                } catch (Exception | LinkageError e) { line = null; }
+            }
+            deviceOk = line != null; outputRate = deviceOk ? outRate : 0;
+            if (line == null) {   // no sound device: keep time silently, as before
+                float[] l = new float[BLOCK], r = new float[BLOCK];
+                long next = System.nanoTime();
+                while (running && !reopen) {
+                    mix(l, r, BLOCK);
+                    next += BLOCK * 1_000_000_000L / RATE;
+                    long sleep = (next - System.nanoTime()) / 1_000_000L;
+                    if (sleep > 0) try { Thread.sleep(sleep); } catch (InterruptedException e) { return; }
+                }
+                continue;
+            }
+            final int OUT = 512;
+            float[] l = new float[OUT], r = new float[OUT];
+            byte[] buf = new byte[OUT * 4];
+            Upsampler up = new Upsampler(outRate);
+            int seed = 0x2545F491;
+            while (running && !reopen) {
+                up.pull(l, r, OUT);
+                for (int i = 0; i < OUT; i++) {
+                    // triangular dither of about one 16-bit step keeps quiet fades smooth instead of grainy
+                    seed ^= seed << 13; seed ^= seed >>> 17; seed ^= seed << 5; float d1 = (seed & 0xFFFF) / 65536f;
+                    seed ^= seed << 13; seed ^= seed >>> 17; seed ^= seed << 5; float d2 = (seed & 0xFFFF) / 65536f;
+                    float dither = d1 - d2;
+                    int a = Math.max(-32767, Math.min(32767, Math.round(l[i] * 32767f + dither)));
+                    int b = Math.max(-32767, Math.min(32767, Math.round(r[i] * 32767f + dither)));
                     buf[4 * i] = (byte) a; buf[4 * i + 1] = (byte) (a >> 8); buf[4 * i + 2] = (byte) b; buf[4 * i + 3] = (byte) (b >> 8);
                 }
                 line.write(buf, 0, buf.length);
-            } else {
-                next += BLOCK * 1_000_000_000L / RATE;
-                long sleep = (next - System.nanoTime()) / 1_000_000L;
-                if (sleep > 0) try { Thread.sleep(sleep); } catch (InterruptedException e) { return; }
             }
+            try { line.stop(); line.flush(); line.close(); } catch (Exception ignored) { }
         }
     }
 }

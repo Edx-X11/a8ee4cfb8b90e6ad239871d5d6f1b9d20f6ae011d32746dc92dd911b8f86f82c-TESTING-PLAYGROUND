@@ -82,7 +82,7 @@ public class MarshintineAcousticsEngine {
             try {
                 float sampleRate = 22050f;
                 int totalSamples = (int) (sampleRate * (withEcho ? durationSec + 0.28 : durationSec));
-                byte[] pcm = new byte[totalSamples];
+                float[] pcm = new float[totalSamples];   // v0.1.28: float, played by the shared mixer
                 int echoDelaySamples = (int) (sampleRate * 0.16);
 
                 for (int i = 0; i < totalSamples; i++) {
@@ -97,17 +97,10 @@ public class MarshintineAcousticsEngine {
                         double eEnv = Math.exp(-eTime * 6.5) * 0.38;
                         sample += Math.sin(2.0 * Math.PI * freqHz * eTime) * eEnv;
                     }
-                    int val = (int) Math.max(-127, Math.min(127, sample * 42.0 * SoundEngine.masterVolume * GameOptions.blockVolume));
-                    pcm[i] = (byte) val;
+                    pcm[i] = (float) Math.max(-1, Math.min(1, sample * (42.0 / 127.0) * SoundEngine.masterVolume * GameOptions.blockVolume));
                 }
 
-                AudioFormat fmt = new AudioFormat(sampleRate, 8, 1, true, false);
-                try (SourceDataLine line = AudioSystem.getSourceDataLine(fmt)) {
-                    line.open(fmt);
-                    line.start();
-                    line.write(pcm, 0, pcm.length);
-                    line.drain();
-                }
+                SoundEngine.playBuffer(sampleRate, pcm);
             } catch (Exception ignored) {}
         }, "Marshintine-Synth");
         t.setDaemon(true);

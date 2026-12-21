@@ -263,6 +263,9 @@ public class MarshintineSettingsScreen {
                 y += ROW;
                 out.add(slider(left, y, BW, volume("MOBS", () -> GameOptions.mobVolume, v -> GameOptions.mobVolume = v)));
                 out.add(slider(right, y, BW, volume("WEATHER", () -> GameOptions.weatherVolume, v -> GameOptions.weatherVolume = v)));
+                y += ROW;   // v0.1.28: the output and its buffer
+                out.add(button(left, y, BW, "OUTPUT BUFFER: " + GameOptions.AUDIO_BUFFER_NAMES[GameOptions.audioBuffer], () -> { GameOptions.audioBuffer = (GameOptions.audioBuffer + 1) % 3; MarshintineAudioMixer.reopen = true; }));
+                out.add(new Widget(right, y, BW, BH, "OUTPUT: " + MarshintineAudioMixer.outputText(), null, null, false));
                 y += ROW + 24;
                 out.add(button(cx - BW / 2, y, BW, "DONE", MarshintineSettingsScreen::done));
             }
@@ -391,7 +394,7 @@ public class MarshintineSettingsScreen {
         glDisable(GL_TEXTURE_2D);
         glEnable(GL_BLEND);
         glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-        glColor4f(0.08f, 0.06f, 0.11f, 0.985f);   // v0.1.27: the pause menu no longer shows through
+        glColor4f(0.08f, 0.06f, 0.11f, 1f);   // v0.1.27: opaque, so the pause menu never shows through
         rect(0, 0, w, h);
 
         int cx = w / 2;

@@ -110,8 +110,10 @@ and adventure mod, a sky dimension, a giant-creature mod); everything we make is
   (attack, use and pick included), paged Key Binds screen, tap-to-break, Ctrl+Click as Use, toggle sneak and sprint,
   scroll accumulator with speed and invert, raw mouse, touchpad and mouse presets, damage tilt, show hand. Fixes:
   F2 changed the weather, R teleported in survival, stray F6 weather toggle, zoom while typing.
-- Audio management: fix the scratchy sound on macOS (buffer sizes, one shared mixer line instead of a line per
-  sound, sample-rate matching, no 8-bit output), with a test that renders and checks for clipping.
+- v0.1.28 (DONE, test `V0128AudioTest`): audio management. Sound effects, rain, wind and acoustic tones now go
+  through `MarshintineAudioMixer` (one 16-bit stereo line at the device rate, cubic upsampling from the 22,050 Hz
+  mix, TPDF dither, soft limiter, 40-voice cap, declicked edges, a larger buffer on macOS, reopenable with an
+  Output Buffer option). No 8-bit audio is left.
 - More Hollow biomes (e.g. a crystal shelf, a fungal bog, a silent ash-rain field, a hanging root forest) and more
   overworld cave biomes and types (flooded caverns, crystal geode halls, root caves, magma tubes, echoing chasms).
 - Bug fixes and audits across the board, each with a check.

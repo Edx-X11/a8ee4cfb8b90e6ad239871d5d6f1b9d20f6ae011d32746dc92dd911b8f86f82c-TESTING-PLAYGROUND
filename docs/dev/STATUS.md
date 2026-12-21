@@ -1,5 +1,12 @@
 # Development status (newest first)
 
+## 2026-12-21 (early hours)
+- v0.1.28 DONE: audio. MarshintineAudioMixer gains SFX voices (playSfx, MAX_SFX 40), Streams (rain and wind ported
+  from their own threads and lines), an Upsampler (Catmull-Rom) to 48/44.1 kHz, dither, reopen + bufferSeconds +
+  outputText; SoundEngine generators now float (crackleFloat, droneFloat, waterFloat; byte views kept for old tests),
+  playBuffer queues to the mixer with declick(); acoustics tones too. GameOptions.audioBuffer (audio.buffer).
+  Test V0128AudioTest (93 dB resampler, quiet tone 16 dB -> 70 dB). Next: v0.1.29 Hollow biomes and cave biomes.
+
 ## 2026-12-20 (late night, 5)
 - v0.1.27 DONE: MarshintineControls (in-game mouse events become logical attack/use/pick; keys and mouse side buttons
   can carry any action; Ctrl+Click use; toggle break/sneak/sprint; scrollSteps accumulator; raw mouse), 13 new

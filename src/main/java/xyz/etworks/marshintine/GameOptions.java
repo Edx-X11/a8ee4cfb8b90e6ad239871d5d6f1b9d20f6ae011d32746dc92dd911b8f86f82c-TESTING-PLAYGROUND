@@ -45,6 +45,9 @@ public final class GameOptions {
 
     // ---- Audio (0..1) --------------------------------------------------------------------------
     public static float masterVolume = 0.85f, musicVolume = 0.7f, blockVolume = 1.0f, mobVolume = 1.0f, weatherVolume = 0.8f;
+    /** v0.1.28: audio output buffer 0 small (less delay), 1 normal, 2 large (for crackles on a busy machine). */
+    public static int audioBuffer = 1;
+    public static final String[] AUDIO_BUFFER_NAMES = {"SMALL", "NORMAL", "LARGE"};
 
     // ---- Controls ------------------------------------------------------------------------------
     public static float mouseSensitivity = 0.5f;    // slider 0..1; 0.5 is the classic feel
@@ -136,7 +139,7 @@ public final class GameOptions {
         fov = 75; renderDistance = 6; clouds = true; smoothLighting = true; vsync = true; maxFps = 0; brightness = 0.5f;
         particles = 0; betterGrass = true; betterSnow = true; smartLeaves = true; emissiveOres = true; connectedTextures = true;
         lagometer = false; fpsHud = true;
-        masterVolume = 0.85f; musicVolume = 0.7f; blockVolume = 1.0f; mobVolume = 1.0f; weatherVolume = 0.8f;
+        masterVolume = 0.85f; musicVolume = 0.7f; blockVolume = 1.0f; mobVolume = 1.0f; weatherVolume = 0.8f; audioBuffer = 1;
         mouseSensitivity = 0.5f; invertMouseY = false; autoJump = false; uiScale = 1.0f;
         toggleSneak = false; toggleSprint = false; toggleAttack = false; ctrlClickUse = MarshintineControls.isMac(); rawMouse = false;
         scrollSensitivity = 1f; invertScroll = false; damageTilt = true; showHand = true;
@@ -176,6 +179,7 @@ public final class GameOptions {
             blockVolume = floatIn(p, "volume.blocks", blockVolume, 0f, 1f);
             mobVolume = floatIn(p, "volume.mobs", mobVolume, 0f, 1f);
             weatherVolume = floatIn(p, "volume.weather", weatherVolume, 0f, 1f);
+            audioBuffer = intIn(p, "audio.buffer", audioBuffer, 0, 2);
             mouseSensitivity = floatIn(p, "mouseSensitivity", mouseSensitivity, 0f, 1f);
             uiScale = floatIn(p, "uiScale", uiScale, 0.5f, 3f);
             fancyWater = bool(p, "fx.fancyWater", fancyWater);
@@ -243,6 +247,7 @@ public final class GameOptions {
         p.setProperty("volume.blocks", fmt(blockVolume));
         p.setProperty("volume.mobs", fmt(mobVolume));
         p.setProperty("volume.weather", fmt(weatherVolume));
+        p.setProperty("audio.buffer", Integer.toString(audioBuffer));
         p.setProperty("mouseSensitivity", fmt(mouseSensitivity));
         p.setProperty("uiScale", fmt(uiScale));
         p.setProperty("fx.fancyWater", Boolean.toString(fancyWater));

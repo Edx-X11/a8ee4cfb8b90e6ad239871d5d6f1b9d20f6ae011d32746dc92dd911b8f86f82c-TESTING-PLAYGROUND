@@ -18,6 +18,32 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.28: Clean sound (the scratchy macOS audio fix)
+
+### What was wrong
+- Every sound effect was made as **8-bit** audio at 22 kHz. Quiet sounds (footsteps, drips, distant animals) only
+  had a handful of levels to work with, which you hear as grit and hiss.
+- Every sound opened its own audio line, played and closed it. On macOS each open and close could click, and the
+  system had to convert every line's 22 kHz to the speaker's 48 kHz on its own.
+- Sounds were played one at a time on a single thread, so a long sound (the Hollow's hum, thunder) held up
+  everything behind it and sounds arrived late in a burst.
+
+### What changed
+- **One shared output** for everything: music, jukeboxes, sound effects, rain and wind are mixed together in
+  floating point and go out through a single line that stays open.
+- The output runs at the **rate the device prefers** (48 kHz, else 44.1 kHz), in **16-bit stereo**, with a
+  high-quality cubic resampler and a touch of dither so quiet fades stay smooth.
+- Sound effects are made in **floating point** and never pass through 8 bits.
+- Sounds no longer wait for each other: up to 40 play at once, and past that the oldest fade out quickly.
+- Every sound fades in and out over a few milliseconds, so none starts or stops with a click.
+- A soft limiter keeps a loud pile-up (an explosion in a storm) from clipping.
+- A bigger output buffer on macOS, and the audio thread runs at high priority, so the sound never runs dry.
+- **Options > Audio**: an **Output buffer** setting (Small, Normal, Large; Large is for a busy machine that still
+  crackles; it applies at once) and a line showing the output in use, such as "48 KHZ 16-BIT STEREO".
+
+### Also
+- The options screen is now fully opaque.
+
 ## Alpha v0.1.27: Options, mouse and touchpad controls
 
 ### Every action can be rebound, to a key or a mouse button
