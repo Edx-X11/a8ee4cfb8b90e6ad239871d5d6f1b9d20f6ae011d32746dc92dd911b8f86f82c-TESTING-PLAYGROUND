@@ -44,6 +44,7 @@ public final class MarshintineShowcase {
                     case "booktext" -> bookText = l.substring(8).trim().replace("\\n", "\n");   // v0.1.39: a _lore shot shows this page instead
                     case "booktitle" -> bookTitle = l.substring(9).trim();
                     case "distance" -> SodiumRendererOpt.renderDistance = Integer.parseInt(p[1]);
+                    case "brightness" -> { GameOptions.brightness = Float.parseFloat(p[1]); MarshintineSettingsScreen.gammaBrightness = GameOptions.brightness; }   // v0.1.59: the brightness slider, for cave shots
                     case "bloom" -> GameOptions.bloom = !p[1].equals("off");   // v0.1.29: compare a shot with and without bloom
                     case "shot" -> SHOTS.add(new Shot(p[1], Double.parseDouble(p[2]), Double.parseDouble(p[3]), p[4], Float.parseFloat(p[5]), Float.parseFloat(p[6]),
                             Float.parseFloat(p[7]), p[8], p.length > 9 && p[9].equals("hud"), java.util.Arrays.stream(p).filter(t -> t.startsWith("page=")).map(t -> t.substring(5)).findFirst().orElse(null)));   // v0.1.27 page=CONTROLS opens that options page

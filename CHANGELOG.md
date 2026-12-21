@@ -18,6 +18,19 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.59: Three New Cave Biomes
+
+- **Frostvaults.** Under the snowy lands the cold has got into the rock: walls skinned in packed ice, snow drifted
+  over the floors, icicles hanging from the roof. *"The cold got in."*
+- **Mushroom Grottos.** Mycelium floors, red and brown toadstools, and in the bigger caves giant mushrooms with domed
+  red or flat brown caps. Flecks of glowmoss on the roof give a faint light. *"Something grows in the dark."*
+- **The Old Bones.** Dry granite caves floored with gravel, where huge bleached ribs of something long dead rise out
+  of the ground and bones show in the walls and roof. *"Something lay down here."*
+- They only take over plain caves, so Flooded Caverns, Glimmer Halls, Rootdeep and Magma Tubes stay where they were.
+  They dress the new v0.1.58 tunnels and Pillar Halls too.
+- New realms only, so existing worlds have no seams.
+- Tests: V0159CaveBiomesTest (12 checks).
+
 ## Alpha v0.1.58: The Cave Upgrade
 
 - **Winding tunnels.** On top of the old caves, new realms get classic carved tunnels: they wander for a hundred

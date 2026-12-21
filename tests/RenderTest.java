@@ -56,7 +56,8 @@ public class RenderTest {
         w.setBlock(bx - 1, by, bz, (byte) 3);
         MarshintineMeshBuilder.MeshData id = mesh(cx, cz);
         List<float[]> tq = quads(id.translucent, id.translucentVertices);
-        check(id.translucentVertices == 5 * 4, "two ice blocks side by side: 5 merged translucent faces (inner faces and the face against stone culled) (" + id.translucentVertices / 4 + ")");
+        int iceHere = 0; for (float[] q : tq) if (q[1] >= by - 0.01f && q[4] <= by + 1.01f) iceHere++;   // v0.1.59: only the test blocks (the chunk may hold Frostvault icicles far below)
+        check(iceHere == 5, "two ice blocks side by side: 5 merged translucent faces (inner faces and the face against stone culled) (" + iceHere + ")");
         List<float[]> oq = new ArrayList<>(); for (float[] q : quads(id.opaque, id.opaqueVertices)) if (q[1] >= by - 0.01f && q[4] <= by + 1.01f) oq.add(q);
         boolean stoneFacesIce = false; for (float[] q : oq) if (q[0] == bx && q[3] == bx && q[1] == by && q[4] == by + 1) stoneFacesIce = true;
         check(stoneFacesIce, "the stone block keeps its face against the ice (no see-through hole)");

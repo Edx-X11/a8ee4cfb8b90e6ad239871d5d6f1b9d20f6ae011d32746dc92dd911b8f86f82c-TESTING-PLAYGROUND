@@ -203,7 +203,7 @@ public final class MarshintineCaveBiomes {
     public static String[] title(long seed, double x, double y, double z, boolean underground) {
         if (!underground || !on(MarshintineTerrainGen.active)) return null;
         int b = biomeAt(seed, (int) Math.floor(x), (int) Math.floor(y), (int) Math.floor(z));
-        if (b == ORDINARY) return null;
+        if (b == ORDINARY) return MarshintineCaveBiomes159.title(seed, x, y, z);   // v0.1.59
         return new String[]{"cave" + b, NAMES[b], SUBTITLES[b]};
     }
 }

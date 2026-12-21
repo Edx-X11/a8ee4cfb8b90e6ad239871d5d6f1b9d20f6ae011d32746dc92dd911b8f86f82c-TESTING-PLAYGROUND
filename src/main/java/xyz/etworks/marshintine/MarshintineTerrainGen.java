@@ -390,6 +390,7 @@ public final class MarshintineTerrainGen {
         if (s.useDungeons) mossyDungeons(c, seed, s, roof);
         decorateCaves(c, rng);
         if (MarshintineCaveBiomes.on(s)) MarshintineCaveBiomes.apply(c, seed, roof);   // v0.1.30 cave biomes and echoing chasms
+        if (MarshintineCaveBiomes159.on(s)) MarshintineCaveBiomes159.apply(c, seed, roof);   // v0.1.59 Frostvaults, Mushroom Grottos, The Old Bones
         if (MarshintineWorld114.on(s)) MarshintineGeodes.generate(c, seed, worldType, roof);   // v0.1.14 Crystal and Corundum Geodes
         else geode(c, seed, worldType, roof);
         // v0.1.7: branching timbered mineshafts replace the old straight shafts; slate rooms, complexes, speleothems

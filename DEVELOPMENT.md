@@ -230,6 +230,9 @@ and adventure mod, a sky dimension, a giant-creature mod); everything we make is
 - v0.1.58 (DONE, test `V0158CaveUpgradeTest`): `MarshintineCaves158` (GEN_VERSION 134; `carve`, `worm`, `halls`,
   `hallOf`, `pillar`, `Carver`), called in `MarshintineTerrainGen.generate` after `carveCaves`; `mayCarve` is now
   package-private. Next: v0.1.59 new cave biomes.
+- v0.1.59 (DONE, test `V0159CaveBiomesTest`): `MarshintineCaveBiomes159` (GEN_VERSION 135; `regionBiome`, `inBand`,
+  `biomeAt`, `apply`, `title`), called after `MarshintineCaveBiomes.apply`; showcase `brightness`. Next: v0.1.60 real
+  lava plus massive lava and water ravines, then v0.1.61 the Shattered Echo (a ruined library-church below -200).
 - Next: v0.1.40 audits from the daily runs (stack limits per item, item drops despawning); then more Hollow ideas.
 
 ### Later (after everything above) - the Hollow Cathedral
