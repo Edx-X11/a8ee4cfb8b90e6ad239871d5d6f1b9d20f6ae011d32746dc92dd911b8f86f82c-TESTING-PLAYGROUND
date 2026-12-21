@@ -19,9 +19,10 @@ public final class MarshintineMobTuning {
             "storm_sentinel", "sky_wisp",           // v0.1.19 citadel guardians (kinds 23, 24)
             "hollow_warden",                        // v0.1.22 (kind 25)
             "mould_crawler", "spore_drifter",       // v0.1.23 (kinds 26, 27)
-            "vesper_wraith"};                       // v0.1.38 (kind 28)
-    static final double[] DEF_HP = {8, 10, 6, 60, 4, 4, 8, 10, 4, 10, 3, 40, 20, 20, 20, 16, 16, 20, 20, 24, 40, 300, 350, 40, 8, 160, 14, 10, 220},
-            DEF_SPEED = {1, 1, 1, 0.7, 1, 1, 1.1, 1.2, 1, 1, 1, 1, 0.9, 1, 1.05, 1, 1.1, 1, 1, 1, 0.8, 0.6, 1.3, 0.7, 1.6, 0.9, 1.25, 1.1, 0.85};
+            "vesper_wraith",                        // v0.1.38 (kind 28)
+            "drowned_regent"};                      // v0.1.51 (kind 29)
+    static final double[] DEF_HP = {8, 10, 6, 60, 4, 4, 8, 10, 4, 10, 3, 40, 20, 20, 20, 16, 16, 20, 20, 24, 40, 300, 350, 40, 8, 160, 14, 10, 220, 300},
+            DEF_SPEED = {1, 1, 1, 0.7, 1, 1, 1.1, 1.2, 1, 1, 1, 1, 0.9, 1, 1.05, 1, 1.1, 1, 1, 1, 0.8, 0.6, 1.3, 0.7, 1.6, 0.9, 1.25, 1.1, 0.85, 0.8};
     static final double[] maxHp = DEF_HP.clone(), baseSpeed = DEF_SPEED.clone(), speedMult = new double[NAMES.length];
     static { java.util.Arrays.fill(speedMult, 1); }
 

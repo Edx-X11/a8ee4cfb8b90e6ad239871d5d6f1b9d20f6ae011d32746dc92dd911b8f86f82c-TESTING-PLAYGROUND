@@ -1362,6 +1362,7 @@ public final class MarshintineGameApp {
         if (MarshintineBosses.isBoss(m.kind)) veil.bossDefeated(m.kind);   // v0.1.9
         if (m.kind == MarshintineOldKeeps.WARDEN) veil.wardenDefeated();   // v0.1.22
         if (m.kind == MarshintineHollowCathedral.WRAITH) veil.wraithDefeated();   // v0.1.38
+        if (m.kind == MarshintineCapital.REGENT) veil.regentDefeated(m);   // v0.1.51
         if (m.kind == MarshintineHostiles.BOG_SLIME) mobs.addAll(MarshintineHostiles.split(m, worldRng));   // big slimes split (v0.1.6)
         if (m.kind == MarshintineHostiles.DREEK && m.collar == 1 && worldRng.nextInt(4) == 0) drops.add(new ItemDrop(MarshintineCombatGear.SEA_HARPOON, m.x, m.y + 0.5, m.z));
         if (m.kind == MarshintineHostiles.BOG_SLIME && m.collar < 2) { /* only the smallest slimes leave globules */ }

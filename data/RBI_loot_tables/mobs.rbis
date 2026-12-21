@@ -155,6 +155,19 @@ game.loot_table("marshintine:mobs/vesper_wraith", rolls: 0, entries: [
     { item: "marshintine:gloamite_shard",   chance: 1.0, count: [3, 8] },
 ])
 
+// ---- v0.1.51: the Drowned Regent of Ardcraig ----
+game.loot_table("marshintine:mobs/drowned_regent", rolls: 0, entries: [
+    { item: "marshintine:voidsilver_ingot",      chance: 1.0, count: [6, 10] },
+    { item: "marshintine:rose_gold_ingot",       chance: 1.0, count: [4, 8] },
+    { item: "marshintine:void_eye",              chance: 1.0, count: [2, 3] },
+    { item: "marshintine:voidsilver_leggings",   chance: 0.6, count: [1, 1] },
+    { item: "marshintine:voidsilver_boots",      chance: 0.6, count: [1, 1] },
+    { item: "marshintine:voidsilver_sword",      chance: 0.5, count: [1, 1] },
+    { item: "marshintine:rose_gold_charm",       chance: 0.5, count: [1, 1] },
+    { item: "marshintine:highland_amethyst",     chance: 1.0, count: [2, 5] },
+    { item: "marshintine:gloamite_shard",        chance: 1.0, count: [6, 12] },
+])
+
 // ---- v0.1.9: the bosses of the Misty Veil ----
 game.loot_table("marshintine:mobs/cairn_colossus", rolls: 0, entries: [
     { item: "marshintine:master_runestone_cairn", chance: 1.0, count: [1, 1] },

@@ -23,7 +23,8 @@ final class MarshintineVeilGlue {
     int[] hollowReturn;
     float gateScan, inGate, wardenTimer;
     float crackleTimer = 8f, droneTimer = 20f;   // v0.1.23 the Hollow's ambience
-    float bellTimer = 6f, choirTimer = 8f; boolean cathedralFound, capitalFound;   // v0.1.37 the cathedral's bell; its title shown once a visit
+    float bellTimer = 6f, choirTimer = 8f; boolean cathedralFound, capitalFound;
+    float decreeTimer = 6f; boolean lastDecree;   // v0.1.51 the Drowned Regent   // v0.1.37 the cathedral's bell; its title shown once a visit
     float hushScan, hushCooldown, ventHurt;       // v0.1.24 hush veins and ember vents
     final java.util.Set<Integer> hollowBiomesSeen = new java.util.HashSet<>();
     boolean keepFound;
@@ -184,6 +185,9 @@ final class MarshintineVeilGlue {
         for (MarshintineGameApp.MobEntity m : app.mobs) if (m.kind == MarshintineHollowCathedral.WRAITH && Math.hypot(m.x - app.px, m.z - app.pz) < 48) {   // v0.1.38
             bossBar = "THE VESPER WRAITH"; bossFrac = (m.hp < 0 ? 1f : m.hp / (float) MarshintineMobTuning.maxHp(m.kind));
         }
+        for (MarshintineGameApp.MobEntity m : app.mobs) if (m.kind == MarshintineCapital.REGENT && Math.hypot(m.x - app.px, m.z - app.pz) < 48) {   // v0.1.51
+            bossBar = "THE DROWNED REGENT"; bossFrac = (m.hp < 0 ? 1f : m.hp / (float) MarshintineMobTuning.maxHp(m.kind));
+        }
         for (double[] e : MarshintineBosses.EVENTS) bossEvent(e);
         MarshintineBosses.EVENTS.clear();
         for (double[] b : MarshintineBosses.tickBoulders(app.chunkWorld, dt)) {
@@ -220,6 +224,10 @@ final class MarshintineVeilGlue {
 
     boolean present(int kind) { for (MarshintineGameApp.MobEntity m : app.mobs) if (m.kind == kind) return true; return false; }
 
+    /** v0.1.51: what the Regent says before each blast. */
+    static final String[] DECREES = {"BY ORDER OF THE REGENT: KNEEL!", "BY ORDER OF THE REGENT: BE COUNTED!", "BY ORDER OF THE REGENT: THE LAMPS ARE FORBIDDEN!",
+            "BY ORDER OF THE REGENT: THE GATES ARE SHUT!", "BY ORDER OF THE REGENT: BE STILL!"};
+
     /** Called when a boss dies. */
     void bossDefeated(int kind) {
         defeated |= kind == MarshintineBosses.COLOSSUS ? 1 : 2;
@@ -232,6 +240,15 @@ final class MarshintineVeilGlue {
         defeated |= MarshintineHollowCathedral.WRAITH_BIT;
         app.chat.addMessage("THE VESPER WRAITH IS SILENCED! THE CATHEDRAL'S TREASURY IS YOURS");
         SoundEngine.playCathedralBell(0.9, true);
+        fireworkSalute();
+    }
+
+    /** v0.1.51: the Drowned Regent falls: its crown rolls free and Ardcraig is quiet at last. */
+    void regentDefeated(MarshintineGameApp.MobEntity m) {
+        defeated |= MarshintineCapital.REGENT_BIT;
+        lastDecree = false;
+        app.chat.addMessage("THE DROWNED REGENT FALLS. ARDCRAIG IS QUIET AT LAST");
+        SoundEngine.playCathedralBell(0.7, true);
         fireworkSalute();
     }
 
@@ -378,6 +395,35 @@ final class MarshintineVeilGlue {
                         if (call > 0) app.chat.addMessage("THE WRAITH CALLS THE DEAD FROM THEIR TOMBS");
                     }
                 }
+            }
+        }
+        // v0.1.51: the Drowned Regent sits up on its throne when you walk into its hall, and speaks its decrees
+        if (app.chunkWorld != null) {
+            long seed = app.chunkWorld.seed();
+            boolean regent = present(MarshintineCapital.REGENT);
+            if ((defeated & MarshintineCapital.REGENT_BIT) == 0 && !regent && MarshintineCapital.nearThrone(seed, app.px, app.py, app.pz)) {
+                double[] s = MarshintineCapital.regentSpawn(seed);
+                app.mobs.add(MarshintineHostiles.create(MarshintineCapital.REGENT, s[0], s[1], s[2], app.worldRng));
+                app.chat.addMessage("THE DROWNED REGENT RISES FROM THE THRONE OF ARDCRAIG!");
+                SoundEngine.playCathedralBell(1.0, true);
+                decreeTimer = 7f; lastDecree = false;
+            }
+            if (regent) for (MarshintineGameApp.MobEntity r : app.mobs) if (r.kind == MarshintineCapital.REGENT) {
+                decreeTimer -= dt;
+                boolean half = r.hp > 0 && r.hp < MarshintineMobTuning.maxHp(r.kind) / 2;
+                if (half && !lastDecree) {   // once, at half strength: back to the throne, and a great blast through the hall
+                    lastDecree = true;
+                    double[] s = MarshintineCapital.regentSpawn(seed);
+                    r.x = s[0]; r.y = s[1]; r.z = s[2]; r.vx = r.vz = 0;
+                    app.chat.addMessage("THE LAST DECREE: NONE SHALL LEAVE!");
+                    bossEvent(new double[]{1, r.x, r.y, r.z, 10, 7});
+                    decreeTimer = 5f;
+                } else if (decreeTimer <= 0f && Math.hypot(r.x - app.px, r.z - app.pz) < 14) {   // a decree: a ring of force around the Regent
+                    decreeTimer = (half ? 7f : 10f) + (float) Math.random() * 3f;
+                    app.chat.addMessage(DECREES[(int) (Math.random() * DECREES.length)]);
+                    bossEvent(new double[]{1, r.x, r.y, r.z, 6, half ? 6 : 5});
+                }
+                break;
             }
         }
         if ((defeated & MarshintineOldKeeps.WARDEN_BIT) == 0 && !present(MarshintineOldKeeps.WARDEN) && Math.hypot(app.px, app.pz) < MarshintineOldKeeps.ISLAND_R) {

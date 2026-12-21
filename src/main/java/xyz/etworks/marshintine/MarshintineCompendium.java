@@ -48,6 +48,7 @@ public final class MarshintineCompendium {
             new Adv("gloamite", Tab.DEPTHS, "Light from Below", "Carry a Gloamite Shard from under a Hollow isle.", "have:gloamite_shard"),
             new Adv("hollow_wanderer", Tab.DEPTHS, "The Hollow Awakens", "Walk all nine of the Hollow's biomes.", "event:hollow_all_biomes"),
             new Adv("hollow_cathedral", Tab.DEPTHS, "Vespers in the Void", "Find the Hollow Cathedral (a Wayfinder knows the way).", "event:hollow_cathedral_found"),   // v0.1.37
+            new Adv("drowned_capital", Tab.DEPTHS, "A City Without Lamps", "Walk through the wall of Ardcraig, the Drowned Capital.", "event:hollow_capital_found"),   // v0.1.51
             new Adv("stained_light", Tab.DEPTHS, "Stained Light", "Carry an amber window from the cathedral.", "have:amber_window"),
             // Skies
             new Adv("above_clouds", Tab.SKIES, "Above the Clouds", "Climb above Y 260.", "above:260"),
@@ -73,6 +74,7 @@ public final class MarshintineCompendium {
             new Adv("leviathan", Tab.BATTLE, "Loch Stilled", "Defeat the Abyssal Loch Leviathan.", "kill:loch_leviathan"),
             new Adv("warden", Tab.BATTLE, "Warden of Nothing", "Defeat the Hollow Warden.", "kill:hollow_warden"),   // v0.1.22
             new Adv("last_vespers", Tab.BATTLE, "Last Vespers", "Silence the Vesper Wraith in the cathedral's crypt.", "kill:vesper_wraith"),   // v0.1.38
+            new Adv("last_decree", Tab.BATTLE, "The Last Decree", "Bring down the Drowned Regent on its throne in Ardcraig.", "kill:drowned_regent"),   // v0.1.51
             new Adv("crawler", Tab.BATTLE, "Mould Remover", "Defeat a Mould Crawler.", "kill:mould_crawler"),   // v0.1.23
             new Adv("voidsilver_armour", Tab.BATTLE, "Clad in the Void", "Carry a Voidsilver Chestplate.", "have:voidsilver_chestplate"));   // v0.1.24
 

@@ -2,6 +2,7 @@
 
 | Version | Headline |
 |---|---|
+| 0.1.51 | The Drowned Regent: the boss on the throne of Ardcraig, with its decrees and the Last Decree |
 | 0.1.50 | The Drowned Capital's loot and lore: house and tower chests, a throne with the treasury behind it, the city's own books |
 | 0.1.49 | Hollow optimisation: empty void chunks skip the mesher, faster meshing and a 4x faster capital, all output identical |
 | 0.1.48 | The Drowned Capital: a whole ruined city on a vast broken plinth across the Hollow from the cathedral |

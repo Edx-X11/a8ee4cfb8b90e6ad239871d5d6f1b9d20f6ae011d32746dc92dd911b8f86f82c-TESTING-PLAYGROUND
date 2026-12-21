@@ -281,6 +281,31 @@ public final class MarshintineCapital {
         return dy == step + 1 && m > 24 && m < 30 && (u % 9 == 0 && v % 9 == 0) ? new int[]{MarshintineGameApp.CRYSTAL_LAMP, 0} : null;   // a few lamps on the outer terrace
     }
 
+    // ---- v0.1.51: the Drowned Regent, the only one left in Ardcraig ----------------------------------------------------------
+    public static final int REGENT = 29, REGENT_BIT = 16;
+
+    /** World position of the throne's seat (where the Regent sits up when you come into the hall). */
+    public static double[] regentSpawn(long seed) {
+        Site s = site(seed);
+        return new double[]{wx(s, 0, -10) + 0.5, s.y() + 3 + 2, wz(s, 0, -10) + 0.5};
+    }
+
+    /** Whether (x, y, z) is inside the palace keep's great hall (ground floor up to the roof). */
+    public static boolean inHall(long seed, double x, double y, double z) {
+        if (!loot()) return false;
+        Site s = site(seed);
+        int u = u(s, (int) Math.floor(x), (int) Math.floor(z)), v = v(s, (int) Math.floor(x), (int) Math.floor(z));
+        return Math.abs(u) <= 12 && Math.abs(v) <= 12 && y >= s.y() + 3 && y < s.y() + 3 + 25;
+    }
+
+    /** The Regent rises when you are well inside the hall, past its pillars, or near the throne. */
+    public static boolean nearThrone(long seed, double x, double y, double z) {
+        if (!inHall(seed, x, y, z)) return false;
+        Site s = site(seed);
+        int v = v(s, (int) Math.floor(x), (int) Math.floor(z));
+        return v < 4 && y < s.y() + 3 + 12;
+    }
+
     /** v0.1.50: whether (x, z) is inside the city wall (for its title and music). */
     public static boolean inCity(long seed, double x, double z) {
         if (!active()) return false;

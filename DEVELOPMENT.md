@@ -202,6 +202,10 @@ and adventure mod, a sky dimension, a giant-creature mod); everything we make is
   `hasChest`, `towerChest`, `inCity`; throne/treasury in `palace()`; loot registered in `apply` only if the CHEST block
   stands. `MarshintineLoreGen.FAMILIES2`/`FAM2`/`EXT` (bit 29), `familyOfLore`. Books.familyOf `hollow_capital` -> capital.
   VeilGlue `capitalFound`. Next: v0.1.51 the palace boss (the Regent).
+- v0.1.51 (DONE, test `V0151DrownedRegentTest`): `MarshintineCapital.REGENT`=29/`REGENT_BIT`=16, `regentSpawn`,
+  `inHall`, `nearThrone`; MobTuning NAMES/DEF_HP/DEF_SPEED +1; Hostiles isGuardian/damage/deathCause/aggro/speed/model;
+  VeilGlue spawn + decrees (`DECREES`, `decreeTimer`, `lastDecree`) + `regentDefeated`; GameApp death hook; loot
+  mobs/drowned_regent; Compendium drowned_capital, last_decree. Next: v0.1.52 Hollow music discs and ambience.
 - Next: v0.1.40 audits from the daily runs (stack limits per item, item drops despawning); then more Hollow ideas.
 
 ### Later (after everything above) - the Hollow Cathedral

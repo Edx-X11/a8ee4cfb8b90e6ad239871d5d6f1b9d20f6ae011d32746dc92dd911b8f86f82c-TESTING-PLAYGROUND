@@ -32,7 +32,7 @@ public final class MarshintineHostiles {
 
     public static boolean isHostile(int kind) { return (kind >= FIRST && kind <= LAST) || isGuardian(kind); }
     /** v0.1.19: the Sky Citadel guardians (Storm Sentinel 23, Sky Wisp 24) behave as hostile creatures. */
-    public static boolean isGuardian(int kind) { return kind == MarshintineStratosphere.SENTINEL || kind == MarshintineStratosphere.WISP || kind == MarshintineOldKeeps.WARDEN || kind == MarshintineHollowCathedral.WRAITH || kind == MarshintineHollowBiomes.CRAWLER || kind == MarshintineHollowBiomes.DRIFTER; }   // v0.1.22 Warden, v0.1.23 Hollow creatures: and the Hollow Warden
+    public static boolean isGuardian(int kind) { return kind == MarshintineStratosphere.SENTINEL || kind == MarshintineStratosphere.WISP || kind == MarshintineOldKeeps.WARDEN || kind == MarshintineHollowCathedral.WRAITH || kind == MarshintineCapital.REGENT || kind == MarshintineHollowBiomes.CRAWLER || kind == MarshintineHollowBiomes.DRIFTER; }   // v0.1.22 Warden, v0.1.23 Hollow creatures: and the Hollow Warden
 
     /** Melee damage per hit (Bog Slime by size: big, medium, small). */
     public static int damage(MarshintineGameApp.MobEntity m) {
@@ -45,6 +45,7 @@ public final class MarshintineHostiles {
             case CRAG_SPIDER, DRAGGS, MarshintineStratosphere.WISP -> 2;
             case MarshintineOldKeeps.WARDEN -> 8;   // v0.1.22
             case MarshintineHollowCathedral.WRAITH -> 7;   // v0.1.38
+            case MarshintineCapital.REGENT -> 8;   // v0.1.51
             case MarshintineHollowBiomes.CRAWLER -> 3; case MarshintineHollowBiomes.DRIFTER -> 2;   // v0.1.23
             case MarshintineStratosphere.SENTINEL -> 6;   // v0.1.20 balance (7 two-shot players in iron with the storm's help)
             default -> 0;
@@ -72,6 +73,7 @@ public final class MarshintineHostiles {
             case MarshintineStratosphere.WISP -> "STUNG BY A SKY WISP";
             case MarshintineOldKeeps.WARDEN -> "UNMADE BY THE HOLLOW WARDEN";
             case MarshintineHollowCathedral.WRAITH -> "SILENCED BY THE VESPER WRAITH";
+            case MarshintineCapital.REGENT -> "STRUCK FROM THE CENSUS BY THE DROWNED REGENT";
             case MarshintineHollowBiomes.CRAWLER -> "OVERRUN BY A MOULD CRAWLER";
             case MarshintineHollowBiomes.DRIFTER -> "CHOKED BY A SPORE DRIFTER";
             default -> "SLAIN IN THE HIGHLANDS";
@@ -132,6 +134,7 @@ public final class MarshintineHostiles {
             }
             case MarshintineOldKeeps.WARDEN -> { return dist < 40; }   // v0.1.22: it knows you are on its island
             case MarshintineHollowCathedral.WRAITH -> { return dist < 30 && Math.abs(py - m.y) < 9; }   // v0.1.38: anywhere in its crypt
+            case MarshintineCapital.REGENT -> { return dist < 32 && Math.abs(py - m.y) < 12; }   // v0.1.51: anywhere in its hall
             default -> { return dist < 18 && Math.abs(py - m.y) < 10; }
         }
     }
@@ -193,11 +196,12 @@ public final class MarshintineHostiles {
         if (m.kind == MarshintineOldKeeps.WARDEN && hunt && dist > 5 && dist < 18 && m.timer <= 0f && m.onGround) {   // v0.1.22: a long, low leap at the player
             m.timer = 6f; double l = Math.max(0.01, dist); m.vx += dx / l * 9; m.vz += dz / l * 9; m.vy = 6.5;
         }
-        if (close) attack(m, m.kind == GAUNT_MINER || m.kind == MarshintineStratosphere.SENTINEL || m.kind == MarshintineOldKeeps.WARDEN ? 1.6f : 1.0f);
+        if (close) attack(m, m.kind == GAUNT_MINER || m.kind == MarshintineStratosphere.SENTINEL || m.kind == MarshintineOldKeeps.WARDEN || m.kind == MarshintineCapital.REGENT ? 1.6f : 1.0f);
         return switch (m.kind) {
             case MarshintineStratosphere.SENTINEL -> 0.7;
             case MarshintineOldKeeps.WARDEN -> 0.9;
             case MarshintineHollowCathedral.WRAITH -> 0.85;
+            case MarshintineCapital.REGENT -> m.hp > 0 && m.hp < MarshintineMobTuning.maxHp(m.kind) / 2 ? 1.15 : 0.8;   // v0.1.51: quicker after the Last Decree
             case MarshintineHollowBiomes.CRAWLER -> 1.7;
             case PALESKEER -> 1.6;
             case CRAG_SPIDER -> 1.5;
@@ -444,6 +448,22 @@ public final class MarshintineHostiles {
                 box(-0.12f, 2.18f, -0.35f, -0.04f, 2.24f, -0.33f, T_HOLLOW_EYE);       // two coal eyes
                 box(0.04f, 2.18f, -0.35f, 0.12f, 2.24f, -0.33f, T_HOLLOW_EYE);
                 box(0.42f, 0.95f, -0.62f, 0.62f, 1.2f, -0.42f, T_LANTERN);            // the lantern
+                glPopMatrix();
+            }
+            case MarshintineCapital.REGENT -> {   // v0.1.51: a tall, gaunt ruler in a dark, rotted robe of state, a crown of gold and gloamite, a sceptre
+                float sway = (float) Math.sin(m.walkPhase * 0.4) * 0.04f;
+                glPushMatrix(); glTranslatef(0, sway, 0); glScalef(1.5f, 1.5f, 1.5f);
+                humanoid(swing * 0.3f, 2.35f, 0.27f, T_GAUNT, T_BONE_DARK, T_BONE_DARK, T_HOLLOW_EYE, true, m.attackCooldown > 1f ? 125f : 30f, -1);
+                box(-0.36f, 0.0f, -0.28f, 0.36f, 1.3f, 0.28f, T_BONE_DARK);           // the robe of state, to the floor
+                box(-0.38f, 1.25f, -0.3f, 0.38f, 1.32f, 0.3f, T_LANTERN);              // its gold hem at the waist
+                box(-0.42f, 1.62f, -0.3f, 0.42f, 1.9f, 0.3f, T_CHALK);                 // a pale ermine mantle on the shoulders
+                box(-0.24f, 2.38f, -0.24f, 0.24f, 2.48f, 0.24f, T_LANTERN);           // the crown's band
+                for (int i = -1; i <= 1; i++) for (int k = -1; k <= 1; k += 2) {
+                    box(i * 0.18f - 0.03f, 2.48f, k * 0.21f - 0.03f, i * 0.18f + 0.03f, 2.62f + (i == 0 ? 0.06f : 0f), k * 0.21f + 0.03f, T_LANTERN);   // its points
+                }
+                box(-0.05f, 2.5f, -0.27f, 0.05f, 2.6f, -0.24f, T_HOLLOW_EYE);         // the gloamite at its front
+                box(0.5f, 0.2f, -0.5f, 0.56f, 1.7f, -0.44f, T_LANTERN);               // the sceptre's shaft
+                box(0.45f, 1.7f, -0.55f, 0.61f, 1.86f, -0.39f, T_CRYSTAL);             // and its head
                 glPopMatrix();
             }
             case MarshintineHollowBiomes.CRAWLER -> {   // v0.1.23: a low, many-legged clump of mould with a pale eye-spot

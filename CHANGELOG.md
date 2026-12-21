@@ -18,6 +18,20 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.51: The Drowned Regent
+
+- **Something still sits on the throne of Ardcraig.** Walk into the palace's great hall and the Drowned Regent
+  rises from its throne: tall and gaunt, in a rotted robe of state with a pale mantle, a crown of gold and
+  gloamite on its head and a sceptre in its hand. It is the only one left in the city.
+- **Decrees**: every few seconds it shouts a decree ("BY ORDER OF THE REGENT: KNEEL!") and a blast of force
+  throws back everything near it. Keep your distance when it speaks, then close in.
+- **The Last Decree**: at half strength it returns to its throne and speaks the Last Decree, a far bigger blast
+  through the hall. After that it is faster and its decrees come more often.
+- **Its fall**: voidsilver, rose gold, void eyes, amethyst and a good chance of voidsilver leggings, boots,
+  sword and a rose gold charm. Defeated, it stays defeated.
+- **Compendium**: "A City Without Lamps" (find Ardcraig) and "The Last Decree" (bring down the Regent).
+- Tests: V0151DrownedRegentTest (12 checks).
+
 ## Alpha v0.1.50: The Treasury of Ardcraig
 
 - **The capital has a name**: walk through its wall and the title **Ardcraig, the Drowned Capital** appears.
