@@ -145,6 +145,8 @@ docker run -d --name marshintine -p 48320:48320 -p 127.0.0.1:25580:25580 \
 - Extra flags go after the image name, e.g. `... marshintine-server:latest --open --max-players 12`.
 - `MARSHINTINE_MEMORY` sets the Java heap (default `2G`).
 - The image runs as an unprivileged user and has a health check on the game port.
+- It is published for **amd64 and arm64**, so it also runs on a Raspberry Pi 4 or 5, ARM cloud servers and Apple
+  silicon Macs.
 
 To build the image yourself from the repository root: `docker build -f headlessmarshintine/Dockerfile -t marshintine-server .`
 
@@ -168,5 +170,7 @@ To build the image yourself from the repository root: `docker build -f headlessm
 | "uses an old save format" | open that realm once in the game to convert it, then copy it into `realms/` |
 | Address already in use | another server is on that port; change `port` (and `panel_port`) |
 | A setting is ignored | read the warnings printed at start; check the key's spelling and quotes |
+| "Slow down - some of your messages weren't sent" | a player sent more than 8 lines in 4 seconds; wait a moment |
+| "that player name isn't allowed" | names are 3 to 16 letters, digits or `_` |
 
 The server is covered by the same EULA (`EULA.md`) and licence (`LICENSE`) as the game; both are in the server zip and at the top of the repository.

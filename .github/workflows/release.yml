@@ -165,7 +165,8 @@ jobs:
           if-no-files-found: error
 
   docker:
-    name: Docker image (ghcr.io)
+    name: Docker image (ghcr.io, amd64 + arm64)
+    needs: [server]
     runs-on: ubuntu-22.04
     continue-on-error: true
     permissions:
@@ -173,6 +174,10 @@ jobs:
       packages: write
     steps:
       - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v5
+        with: { name: server, path: dist }
+      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-buildx-action@v3
       - name: Build, check and push
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -180,17 +185,20 @@ jobs:
           set -e
           V="$(sed -nE "s/^version = '([^']+)'.*/\1/p" build.gradle)"
           IMG="ghcr.io/$(echo '${{ github.repository_owner }}' | tr '[:upper:]' '[:lower:]')/marshintine-server"
-          docker build -f headlessmarshintine/Dockerfile -t "$IMG:$V" -t "$IMG:latest" .
+          unzip -q dist/marshintine-server-*.zip -d ctx
+          cd ctx/headlessmarshintine
+          # the image is the released server zip on a JRE: built once on the runner, no compiling under emulation
+          docker buildx build -f Dockerfile.prebuilt --platform linux/amd64 --load -t "$IMG:$V" .
           docker run -d --name mt -p 48320:48320 "$IMG:$V" --no-panel
           for i in $(seq 1 60); do docker logs mt 2>&1 | grep -q "is open on port" && break; sleep 2; done
           docker logs mt 2>&1 | tail -5
           docker logs mt 2>&1 | grep -q "is open on port"
+          docker exec mt sh -c 'test -f /data/marshintine_server_properties.prop'
           docker stop -t 30 mt
           docker logs mt 2>&1 | grep -q "Saved the realm"
           if [ "${{ github.event_name }}" != "pull_request" ]; then
             echo "$GH_TOKEN" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
-            docker push "$IMG:$V"
-            docker push "$IMG:latest"
+            docker buildx build -f Dockerfile.prebuilt --platform linux/amd64,linux/arm64 --push -t "$IMG:$V" -t "$IMG:latest" .
           fi
 
   tests:

@@ -18,6 +18,28 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.35: Server audit
+
+An audit of the headless server end to end. Fixed:
+- **Forged log lines.** A chat line, whisper, MOTD or realm name could carry line breaks or terminal escapes, so a
+  player could make text that looked like a server message in the console, the web panel and other players' chat.
+  Control characters are now removed everywhere text comes in (accents, Gaelic and emoji are untouched).
+- **Player names** are checked when someone joins (3 to 16 letters, digits or `_`), before any other work.
+- **Chat floods.** A player can send 8 lines in 4 seconds; the rest are dropped and they are told once. Blank lines
+  aren't sent.
+- **Idle connection floods.** At most 32 links may wait in the handshake at once, 4 per address; extra ones are
+  closed at once, and slots are given back as links finish, so idle connections can't lock players out.
+- **`time NaN`** (or `Infinity`) broke the server clock; numbers must now be real and past-a-day values wrap.
+- **`open banana`** used to close the realm quietly; `open` takes on or off, shows the state with nothing, and is
+  kept in the settings file.
+- Console and panel input is cleaned and cut at 512 characters.
+- Docker images are now built from the released server zip and published for **amd64 and arm64**.
+- Checked and kept: 25 links of garbage (zero, huge and negative frame lengths, an HTTP request, random bytes) don't
+  stop real players joining; settings files that are random bytes, cut off, saved with a BOM or with Windows line
+  endings; a settings file that can't be written (the change still applies and the log says why); a port in use
+  (clear reason, exit code 1); far chunks unloaded when nobody is near.
+- Tests: V0135ServerAuditTest (36 checks).
+
 ## Alpha v0.1.34: Server rules and backups
 
 - **World type** in the settings file (`world_type`: default, superflat, skyblock, deep_cavern, amplified_crags),

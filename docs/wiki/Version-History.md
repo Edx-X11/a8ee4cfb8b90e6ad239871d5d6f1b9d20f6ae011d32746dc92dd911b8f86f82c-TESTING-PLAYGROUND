@@ -2,6 +2,7 @@
 
 | Version | Headline |
 |---|---|
+| 0.1.35 | Server audit: no forged log lines, name checks, chat and connection flood limits, `time`/`open` fixes, arm64 images |
 | 0.1.34 | Server rules: world type, difficulty (shared with players), zipped backups, `status`; hosted realms keep their world type |
 | 0.1.33 | Headless server: `headlessmarshintine/`, `marshintine_server_properties.prop`, start scripts, Docker, services |
 | 0.1.32 | Audit: saves survive a crash (atomic level, airship and friends files; damaged level files repaired) |

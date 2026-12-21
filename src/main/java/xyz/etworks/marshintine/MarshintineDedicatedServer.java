@@ -314,7 +314,8 @@ public final class MarshintineDedicatedServer {
     /** Runs one command and returns what it printed. Safe to call from any thread. */
     public String command(String line) {
         if (line == null) return "";
-        String t = line.trim();
+        String t = MarshintineCoop.clean(line).trim();   // v0.1.35: no control characters from the console or the panel
+        if (t.length() > 512) t = t.substring(0, 512);
         if (t.isEmpty()) return "";
         String[] w = t.split("\\s+", 2);
         String c = w[0].toLowerCase(Locale.ROOT).replaceFirst("^/", "");
@@ -341,12 +342,19 @@ public final class MarshintineDedicatedServer {
             case "say" -> { String msg = "[Server] " + rest; coop.broadcast(MarshintineCoop.CHAT, MarshintineCoop.utf(msg), null); say("[chat] " + msg); return msg; }
             case "kick", "ban" -> { String r = coop.command("/" + c + " " + rest, null); if ("ban".equals(c)) saveBans(); say(r); return r; }
             case "unban" -> { try { boolean ok = coop.banned.remove(UUID.fromString(rest.trim())); saveBans(); return ok ? "Unbanned " + rest.trim() : "Not banned: " + rest.trim(); } catch (IllegalArgumentException e) { return "unban takes a UUID"; } }
-            case "open" -> { coop.openToLan = rest.trim().equalsIgnoreCase("on"); String r = coop.openToLan ? "Anyone may join as a visitor." : "Only friends of " + me.username() + " may join."; say(r); return r; }
+            case "open" -> {   // v0.1.35: on|off only (anything else used to mean off), kept in the settings file
+                String a = rest.trim().toLowerCase(Locale.ROOT);
+                if (a.isEmpty()) return coop.openToLan ? "Open: anyone may join as a visitor." : "Friends only.";
+                if (!a.equals("on") && !a.equals("off")) return "open takes on or off";
+                boolean on = a.equals("on"); coop.openToLan = on; persist(f -> f.open = on);
+                String r = on ? "Anyone may join as a visitor." : "Only friends of " + me.username() + " may join."; say(r); return r;
+            }
             case "time" -> {
                 double v = switch (rest.trim().toLowerCase(Locale.ROOT)) { case "day" -> 1000; case "night" -> 14000; case "noon" -> 6000; default -> { try { yield Double.parseDouble(rest.trim()); } catch (NumberFormatException e) { yield -1; } } };
-                if (v < 0) return "time day|night|noon|<ticks>";
-                tasks.add(() -> worldTicks = Math.floor(worldTicks / MarshintineDayCycle.TICKS_PER_DAY) * MarshintineDayCycle.TICKS_PER_DAY + v);
-                return "Time set to " + (long) v;
+                if (!Double.isFinite(v) || v < 0 || v > 1e9) return "time day|night|noon|<ticks>";   // v0.1.35: NaN or Infinity used to break the clock
+                final double tod = v % MarshintineDayCycle.TICKS_PER_DAY;
+                tasks.add(() -> worldTicks = Math.floor(worldTicks / MarshintineDayCycle.TICKS_PER_DAY) * MarshintineDayCycle.TICKS_PER_DAY + tod);
+                return "Time set to " + (long) tod;
             }
             case "save" -> { save(); return "Saved."; }
             case "stop" -> { new Thread(() -> { shutdown(); System.exit(0); }, "server-stop").start(); return "Stopping..."; }

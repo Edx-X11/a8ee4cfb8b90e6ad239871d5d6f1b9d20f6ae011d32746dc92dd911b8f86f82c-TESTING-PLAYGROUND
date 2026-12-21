@@ -62,6 +62,8 @@ public final class MarshintineCoop {
     public static final class Remote {
         public UUID uuid; public String name = ""; public double x, y, z; public float yaw, pitch; public MarshintineFriends.Permission perm = MarshintineFriends.Permission.VISITOR;
         public long lastPose;
+        /** v0.1.35: chat flood guard: start of the current window and lines sent in it. */
+        long chatWindowMs; int chatInWindow; boolean chatWarned;
         /** v0.1.20: last measured round trip in ms (-1 = not yet). */
         public volatile int ping = -1;
         Conn conn;
@@ -105,7 +107,7 @@ public final class MarshintineCoop {
     // ------------------------------------------------------------------------------------------
 
     final class Conn {
-        final Socket s; final DataInputStream in; final DataOutputStream out; volatile boolean closed; Remote who; Thread reader;
+        final Socket s; final DataInputStream in; final DataOutputStream out; volatile boolean closed; Remote who; Thread reader; String ip; boolean handshaking = true;
         Conn(Socket s) throws IOException { this.s = s; s.setTcpNoDelay(true); in = new DataInputStream(new BufferedInputStream(s.getInputStream())); out = new DataOutputStream(new BufferedOutputStream(s.getOutputStream())); }
         synchronized void send(int type, byte[] payload) {
             if (closed) return;
@@ -135,7 +137,15 @@ public final class MarshintineCoop {
         game.world().changeListener = (x, y, z, id, meta) -> { if (!applyingRemote) broadcast(BLOCK, blockMsg(x, y, z, id, meta), null); };
         Thread t = new Thread(() -> {
             while (hosting()) {
-                try { Socket s = server.accept(); Conn c = new Conn(s); Thread r = new Thread(() -> serveGuest(c), "coop-guest"); r.setDaemon(true); c.reader = r; r.start(); }
+                try {
+                    Socket s = server.accept();
+                    // v0.1.35: a cap on links still in the handshake, overall and per address, so a flood of idle
+                    // connections can't use up threads or lock real players out (each waits up to 15 s)
+                    String ip = s.getInetAddress() == null ? "?" : s.getInetAddress().getHostAddress();
+                    if (!admitHandshake(ip)) { try { s.close(); } catch (IOException ignored) { } continue; }
+                    Conn c = new Conn(s); c.ip = ip;
+                    Thread r = new Thread(() -> serveGuest(c), "coop-guest"); r.setDaemon(true); c.reader = r; r.start();
+                }
                 catch (IOException e) { if (!hosting()) return; }
             }
         }, "coop-accept");
@@ -161,6 +171,7 @@ public final class MarshintineCoop {
             DataInputStream h = in(hello);
             int ver = h.readInt();
             UUID uuid = UUID.fromString(h.readUTF()); String name = h.readUTF();
+            if (!MarshintineIdentity.validName(name)) { reject(c, "that player name isn't allowed (3 to 16 letters, digits or _)"); return; }   // v0.1.35: names reach chat, the log and the panel
             byte[] idKey = h.readNBytes(h.readUnsignedShort()); String token = h.readUTF(); String hash = h.readUTF();
             if (ver != VERSION) { reject(c, "different game version (host protocol " + VERSION + ", yours " + ver + "): update to the same Marshintine version"); return; }
             PublicKey pk = MarshintineIdentity.publicKey(idKey);
@@ -192,6 +203,7 @@ public final class MarshintineCoop {
             if (!in) { reject(c, "the realm is full"); return; }
             if (old != null && old.conn != null) old.conn.close();
             c.s.setSoTimeout(TIMEOUT_MS);   // v0.1.20: a silent guest is dropped instead of hanging forever
+            endHandshake(c);
             game.chat(name + " joined the realm");
             broadcast(CHAT, utf("* " + name + " joined"), c);
             for (Map.Entry<String[], int[]> e : game.allKv().entrySet()) c.send(KV, kvMsg(e.getKey()[0], e.getKey()[1], e.getValue()));   // v0.1.13
@@ -202,7 +214,45 @@ public final class MarshintineCoop {
         } catch (Exception e) {
             if (c.who != null) { players.remove(c.who.uuid, c.who); if (!players.containsKey(c.who.uuid)) { /* else they are already back on a new link */ game.chat(c.who.name + " left the realm"); broadcast(LEAVE, utf(c.who.uuid.toString()), c); } }
             c.close();
-        }
+        } finally { endHandshake(c); }
+    }
+
+    /** v0.1.35: links still in the handshake, overall and per address. */
+    public static final int MAX_HANDSHAKES = 32, MAX_HANDSHAKES_PER_IP = 4;
+    private final Map<String, Integer> handshakesByIp = new HashMap<>();
+    private int handshakes;
+
+    synchronized boolean admitHandshake(String ip) {
+        int mine = handshakesByIp.getOrDefault(ip, 0);
+        if (handshakes >= MAX_HANDSHAKES || mine >= MAX_HANDSHAKES_PER_IP) return false;
+        handshakes++; handshakesByIp.put(ip, mine + 1);
+        return true;
+    }
+
+    synchronized void endHandshake(Conn c) {
+        if (!c.handshaking || c.ip == null) return;
+        c.handshaking = false;
+        handshakes = Math.max(0, handshakes - 1);
+        int left = handshakesByIp.getOrDefault(c.ip, 1) - 1;
+        if (left <= 0) handshakesByIp.remove(c.ip); else handshakesByIp.put(c.ip, left);
+    }
+
+    /** v0.1.35: chat text without control characters (a newline or terminal escape would forge lines in the server log and panel). */
+    static String clean(String s) {
+        if (s == null) return "";
+        StringBuilder b = new StringBuilder(s.length());
+        for (int k = 0; k < s.length(); k++) { char ch = s.charAt(k); if (ch == 1 && k == 0) b.append(ch); else if (ch >= 0x20 && ch != 0x7F && !(ch >= 0x80 && ch < 0xA0) && ch != '\u2028' && ch != '\u2029') b.append(ch); }
+        return b.toString();
+    }
+
+    /** v0.1.35: at most CHAT_BURST lines per CHAT_WINDOW_MS from one player; the rest are dropped with one notice. */
+    static final int CHAT_BURST = 8; static final long CHAT_WINDOW_MS = 4000;
+    boolean chatAllowed(Remote r) {
+        long now = System.currentTimeMillis();
+        if (now - r.chatWindowMs > CHAT_WINDOW_MS) { r.chatWindowMs = now; r.chatInWindow = 0; r.chatWarned = false; }
+        if (++r.chatInWindow <= CHAT_BURST) return true;
+        if (!r.chatWarned) { r.chatWarned = true; if (r.conn != null) r.conn.send(CHAT, utf("* Slow down - some of your messages weren't sent")); }
+        return false;
     }
 
     private final Object admit = new Object();
@@ -238,8 +288,9 @@ public final class MarshintineCoop {
                 r.x = x; r.y = y; r.z = z; r.yaw = yw; r.pitch = pt; r.lastPose = System.currentTimeMillis();
             }
             case CHAT -> {
-                String line = i.readUTF();
+                String line = clean(i.readUTF());
                 if (line.length() > 256) line = line.substring(0, 256);
+                if (line.isBlank() || !chatAllowed(r)) return;   // v0.1.35
                 String full = line.startsWith("\u0001ME ") ? "* " + r.name + " " + line.substring(4) : "<" + r.name + "> " + line;   // v0.1.20 /me, deaths, advancements
                 game.chat(full); broadcast(CHAT, utf(full), null);
             }
@@ -248,8 +299,10 @@ public final class MarshintineCoop {
             case PONG -> { long sent = i.readLong(); long rtt = System.currentTimeMillis() - sent; if (rtt >= 0 && rtt < 60_000) r.ping = (int) rtt; }
             case PING -> r.conn.send(PONG, bytes(o -> o.writeLong(i.readLong())));
             case WHISPER -> {   // a guest's private message to someone (the host included)
-                String to = i.readUTF(), text = i.readUTF();
+                String to = clean(i.readUTF()), text = clean(i.readUTF());
                 if (text.length() > 256) text = text.substring(0, 256);
+                if (to.length() > 16) to = to.substring(0, 16);
+                if (text.isBlank() || !chatAllowed(r)) return;   // v0.1.35
                 String line = "[" + r.name + " -> " + to + "] " + text;
                 Remote t = byName(to);
                 if (t != null) { t.conn.send(CHAT, utf(line)); r.conn.send(CHAT, utf(line)); }

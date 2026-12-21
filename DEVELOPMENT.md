@@ -139,7 +139,12 @@ and adventure mod, a sky dimension, a giant-creature mod); everything we make is
   as `GameOptions.serverDifficulty` (never saved, cleared on leave; `effectiveDifficulty()` at the three readers;
   hosts drop guest `rule` KVs); zipped backups (`backup_minutes`, `backups_kept`, `.part` + atomic move, prune per
   realm); console `difficulty`, `status`, `backup`.
-- v0.1.35: audit of the server end to end (bad input over the wire, restart with a damaged settings file, long runs).
+- v0.1.35 (DONE, test `V0135ServerAuditTest`): `MarshintineCoop.clean` on chat/whispers/MOTD/realm/console input,
+  `validName` at HELLO, chat burst limit (8 per 4 s), handshake caps (32, 4 per IP; `admitHandshake`/`endHandshake`),
+  `time` and `open` validation, Docker images from the server zip for amd64 + arm64. Headless server arc complete.
+
+### Next: the Hollow Cathedral
+- A very rare, very detailed Gothic ruin in the Hollow (about one per 5,000 chunks).
 
 ### Later (after everything above) - the Hollow Cathedral
 - A very rare (about one per 5,000 chunks) ruined cathedral in the Hollow, very detailed: a vaulted nave with

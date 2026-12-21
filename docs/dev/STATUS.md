@@ -1,5 +1,10 @@
 # Development status (newest first)
 
+## 2026-12-21 (early hours, 8)
+- v0.1.35 DONE: server audit. MarshintineCoop.clean (chat, whispers, MOTD, realm, console), validName at HELLO, chat
+  burst 8/4 s, handshake caps 32 / 4 per IP, time NaN fix, open on|off + persist, docker job multi-arch from the
+  server zip. Test V0135ServerAuditTest (36). Headless server arc v0.1.33..35 complete. Next: Hollow Cathedral.
+
 ## 2026-12-21 (daily maintenance run, alongside the v0.1.34 work)
 - CI failure on 45fb587 (V0133ServerTest, whitelisted player joins) was a real race, not a slow machine: serveGuest put
   the Remote in `players` before WELCOME, so hostTick on the other thread could send first. Now WELCOME goes out while the

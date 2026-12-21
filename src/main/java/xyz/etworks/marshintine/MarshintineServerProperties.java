@@ -57,9 +57,9 @@ public final class MarshintineServerProperties {
         for (Map.Entry<String, Object> e : m.entrySet()) {
             String k = e.getKey(); Object v = e.getValue();
             switch (k) {
-                case "realm" -> { String s = str(v); if (s != null && !s.isBlank() && s.length() <= 48) realm = s.trim(); else warn(k, v); }
+                case "realm" -> { String s = str(v) == null ? null : MarshintineCoop.clean(str(v)); if (s != null && !s.isBlank() && s.length() <= 48) realm = s.trim(); else warn(k, v); }
                 case "seed" -> { String s = str(v); if (s != null && s.length() <= 64) seed = s.trim(); else warn(k, v); }
-                case "motd" -> { String s = str(v); if (s != null && s.length() <= 120) motd = s; else warn(k, v); }
+                case "motd" -> { String s = str(v); if (s != null && s.length() <= 120) motd = MarshintineCoop.clean(s); else warn(k, v); }   // v0.1.35: no line breaks or escapes into chat
                 case "port" -> port = num(k, v, port, 1024, 65535);
                 case "max_players" -> maxPlayers = num(k, v, maxPlayers, 1, 64);
                 case "panel_port" -> panelPort = num(k, v, panelPort, 1024, 65535);

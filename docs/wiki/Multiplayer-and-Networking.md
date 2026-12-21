@@ -100,6 +100,18 @@ Console changes to `whitelist`, `motd` and `max-players` call `persist(change)`,
 that one setting and writes it, so command-line overrides for the current run are never saved. Shutdown
 (console `stop`, SIGTERM, Ctrl+C) runs the shutdown hook, which saves the realm.
 
+## Audit notes (v0.1.35, server)
+- `MarshintineCoop.clean(s)` drops C0/C1 control characters, DEL, U+2028/U+2029 (keeps a leading `\u0001` for the
+  `/me` marker). Applied to guest CHAT and WHISPER (both fields), the MOTD and realm from the settings file, and
+  every console/panel command line (also capped at 512 chars).
+- HELLO: `MarshintineIdentity.validName(name)` is checked straight after the name is read.
+- Chat burst: `CHAT_BURST` 8 per `CHAT_WINDOW_MS` 4000 per `Remote`; one "Slow down" notice per window.
+- Handshake caps: `MAX_HANDSHAKES` 32 and `MAX_HANDSHAKES_PER_IP` 4 links between accept and WELCOME; extra sockets
+  are closed in the accept loop; `endHandshake` runs at WELCOME and in `serveGuest`'s `finally`.
+- Console: `time` needs a finite 0..1e9 value (wrapped to the day); `open` takes on|off and persists.
+- CI `docker` job: buildx from `Dockerfile.prebuilt` and the `server` artifact, smoke-tested on amd64, pushed for
+  linux/amd64 and linux/arm64.
+
 ## Audit notes (v0.1.31)
 - **What is signed**: `signedBytes` is the whole encoded packet with the TTL set to 0, so the X25519 key, channel,
   recipient and body are all covered; only the hop count may change in transit.
