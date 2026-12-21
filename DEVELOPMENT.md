@@ -166,6 +166,10 @@ and adventure mod, a sky dimension, a giant-creature mod); everything we make is
   neighbours and own islet, `home` up to 3; `make` marches the line for the void span s1..s2, rejects blocked, steep
   (slope 0.34, home 0.5), long (64, home 96) or cathedral-near ones; `apply` writes deck d<=1.05, rails d<=1.95, lanterns
   at ends; cached per cell). Called from `MarshintineHollowBiomes.generate` before the cathedral.
+- v0.1.42 (DONE, test `V0142HollowBiospheresTest`): `MarshintineHollowSpheres` (GEN_VERSION 124; `of(seed, gx, gz)` in cells
+  with no big isle, 55%, r 13..20, y 44..89, kinds MEADOW/LOCH/PINEWOOD/MOOR; `floor` for bridge landing; `apply` writes
+  bowl, dome of clear glass, plants, trees kept inside the glass, lamps). `MarshintineHollowBridges.land()` treats sphere
+  floors as ground; sphere cells plan bridges to N/S/E/W isles. Bridge owners scanned gx-2..gx+1.
 - Next: v0.1.40 audits from the daily runs (stack limits per item, item drops despawning); then more Hollow ideas.
 
 ### Later (after everything above) - the Hollow Cathedral

@@ -1,6 +1,7 @@
 # Development status (newest first)
 
 ## 2026-12-21 (morning, 11)
+- v0.1.42 DONE: Hollow biospheres (MarshintineHollowSpheres, GEN 124): glass dome r 13..20 over a rock bowl, kinds meadow/loch/pinewood/moor, crystal lamp + ring of 8, lantern posts; only in cells with no big isle (55%); bridges in from neighbour isles (70%, span 80, slope 0.5) via HollowBridges.land(). Test V0142 (13).
 - v0.1.41 DONE: Hollow rope bridges (MarshintineHollowBridges, GEN 123): plank deck 3 wide, fence rails, lantern posts, trailing roots; neighbour isles 55% (diagonal 25%, islet 40%), home island up to 3 (islets too, span 96, slope 0.5). Test V0141 (13).
 - v0.1.40 DONE: stack audit (BetaMenuSystem.cap(id) = item maxStack on every merge path), drop despawn (DROP_LIFETIME 300 s, tagged items exempt, void removal, MAX_DROPS 2000), lore grammar fixes, showcase sky_/_lore/booktext. Test V0140 (14).
 - v0.1.39 DONE: books of lore. MarshintineLoreGen writes a unique book per chest slot (tag -(2^30+lore), lore = 26-bit seed<<3|family); 18 new handwritten books in families (FAMILY, familyOf, pickJournal); {CATHEDRAL} fill-in. Test V0139 (21).

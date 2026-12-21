@@ -20,7 +20,7 @@ public final class MarshintineHollowBridges {
 
     static final int CELL = MarshintineHollowBiomes.ISLE_CELL;
     /** Longest open span a bridge crosses, and the shortest worth building. */
-    public static final int MAX_SPAN = 64, MIN_SPAN = 5, HOME_SPAN = 96;
+    public static final int MAX_SPAN = 64, MIN_SPAN = 5, HOME_SPAN = 96, SPHERE_SPAN = 80;
 
     /** A bridge from (ax, az) towards (bx, bz): the void is crossed between s1 and s2 along the line (blocks from A's centre). */
     public record Bridge(double ax, double az, double ux, double uz, double s1, double s2, int ya, int yb, double sag, long hash) {
@@ -41,7 +41,7 @@ public final class MarshintineHollowBridges {
 
     /** The bridges that start in a cell (to its east and south neighbours, and to its own islet). */
     public static List<Bridge> ofCell(long seed, int gx, int gz) {
-        return CACHE.computeIfAbsent(seed + ":" + gx + ":" + gz, k -> plan(seed, gx, gz));
+        return CACHE.computeIfAbsent(seed + ":" + gx + ":" + gz + ":" + MarshintineHollowSpheres.on(MarshintineTerrainGen.active), k -> plan(seed, gx, gz));
     }
 
     static List<Bridge> plan(long seed, int gx, int gz) {
@@ -60,12 +60,27 @@ public final class MarshintineHollowBridges {
             long h = MarshintineOldKeeps.hash(seed, gx, gz, 0xB71D70L);
             if (s != null && (h % 100) < 40) { Bridge br = make(seed, a.x(), a.z(), s.x(), s.z(), h); if (br != null) out.add(br); }
         }
+        MarshintineHollowSpheres.Sphere sp = MarshintineHollowSpheres.on(MarshintineTerrainGen.active) ? MarshintineHollowSpheres.of(seed, gx, gz) : null;
+        if (sp != null) {   // v0.1.42: bridges into a biosphere from the isles round it
+            for (int[] d : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
+                MarshintineHollowBiomes.Isle b = MarshintineHollowBiomes.islesOf(seed, gx + d[0], gz + d[1])[0];
+                long h = MarshintineOldKeeps.hash(seed, gx * 5L + d[0], gz * 5L + d[1], 0xB71D72L);
+                if (b != null && (h % 100) < 70) { Bridge br = make(seed, sp.x() + 0.5, sp.z() + 0.5, b.x(), b.z(), h, SPHERE_SPAN, 0.5); if (br != null) out.add(br); }
+            }
+        }
         return out;
+    }
+
+    /** Solid ground of a column: an isle's, or a biosphere's floor (v0.1.42). */
+    static int[] land(long seed, int x, int z) {
+        int[] col = MarshintineHollowBiomes.column(seed, x, z);
+        if (col != null || !MarshintineHollowSpheres.on(MarshintineTerrainGen.active)) return col;
+        return MarshintineHollowSpheres.floor(seed, x, z);
     }
 
     /** The bridges from the home island to the nearest isles (two or three of them). */
     public static List<Bridge> home(long seed) {
-        return CACHE.computeIfAbsent(seed + ":home", k -> {
+        return CACHE.computeIfAbsent(seed + ":home:" + MarshintineHollowSpheres.on(MarshintineTerrainGen.active), k -> {
             List<Bridge> cand = new ArrayList<>();
             for (int gx = -4; gx <= 3; gx++) for (int gz = -4; gz <= 3; gz++) {
                 for (MarshintineHollowBiomes.Isle b : MarshintineHollowBiomes.islesOf(seed, gx, gz)) {   // isles and islets alike
@@ -96,17 +111,17 @@ public final class MarshintineHollowBridges {
         boolean leftA = false;
         for (double s = 0; s <= len; s += 0.5) {
             int x = (int) Math.floor(ax + ux * s), z = (int) Math.floor(az + uz * s);
-            int[] col = MarshintineHollowBiomes.column(seed, x, z);
+            int[] col = land(seed, x, z);
             if (!leftA) { if (col == null) { leftA = true; s1 = s; } continue; }
             if (col != null) { s2 = s - 0.5; break; }
         }
         if (s1 < 0 || s2 < s1) return null;
         // the land on the far side must be the far isle: past s2 there is no more void before B's centre
-        for (double s = s2 + 1; s <= len; s += 1) if (MarshintineHollowBiomes.column(seed, (int) Math.floor(ax + ux * s), (int) Math.floor(az + uz * s)) == null) return null;
+        for (double s = s2 + 1; s <= len; s += 1) if (land(seed, (int) Math.floor(ax + ux * s), (int) Math.floor(az + uz * s)) == null) return null;
         double span = s2 - s1;
         if (span < MIN_SPAN || span > maxSpan) return null;
-        int[] ca = MarshintineHollowBiomes.column(seed, (int) Math.floor(ax + ux * (s1 - 1)), (int) Math.floor(az + uz * (s1 - 1)));
-        int[] cb = MarshintineHollowBiomes.column(seed, (int) Math.floor(ax + ux * (s2 + 1)), (int) Math.floor(az + uz * (s2 + 1)));
+        int[] ca = land(seed, (int) Math.floor(ax + ux * (s1 - 1)), (int) Math.floor(az + uz * (s1 - 1)));
+        int[] cb = land(seed, (int) Math.floor(ax + ux * (s2 + 1)), (int) Math.floor(az + uz * (s2 + 1)));
         if (ca == null || cb == null) return null;
         int ya = ca[1] + 1, yb = cb[1] + 1;
         double sag = Math.min(4, span / 12.0);
@@ -124,7 +139,7 @@ public final class MarshintineHollowBridges {
         if (Math.hypot(x0 + 8, z0 + 8) > MarshintineHollowBiomes.ISLE_REACH + 140) return;
         int gx = Math.floorDiv(x0, CELL), gz = Math.floorDiv(z0, CELL);
         List<Bridge> near = new ArrayList<>();
-        for (int i = gx - 2; i <= gx; i++) for (int j = gz - 2; j <= gz; j++) near.addAll(ofCell(seed, i, j));
+        for (int i = gx - 2; i <= gx + 1; i++) for (int j = gz - 2; j <= gz + 1; j++) near.addAll(ofCell(seed, i, j));
         if (Math.hypot(x0 + 8, z0 + 8) < 420) near.addAll(home(seed));
         for (Bridge b : near) write(c, seed, b);
     }
@@ -141,7 +156,7 @@ public final class MarshintineHollowBridges {
             double s = px * b.ux() + pz * b.uz(), d = Math.abs(px * b.uz() - pz * b.ux());
             if (s < from || s > to || d > 1.95) continue;
             int y = b.deckY(s);
-            int[] col = MarshintineHollowBiomes.column(seed, x0 + lx, z0 + lz);
+            int[] col = land(seed, x0 + lx, z0 + lz);
             boolean open = col == null || col[1] < y || col[0] > y + 3;
             if (!open) continue;
             int x = x0 + lx, z = z0 + lz;

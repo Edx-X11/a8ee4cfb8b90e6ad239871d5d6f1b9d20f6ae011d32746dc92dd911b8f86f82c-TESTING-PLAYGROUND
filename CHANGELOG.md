@@ -18,6 +18,20 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.42: Biospheres of the Hollow
+
+- **Gardens in the void**: great glass spheres now float in the open void between the Hollow's isles, each holding
+  a living slice of the Highlands on a bowl of dark rock. There are four kinds: a **meadow** with flowers and a
+  pond, a **loch** with water in the middle, a **pinewood** packed with tall trees, and a **heather moor**.
+- A crystal lamp hangs at the top of every dome and a ring of eight is set into the glass, so they glow across the
+  dark like lanterns. Lantern posts stand in the grass inside.
+- **Bridges lead in**: many of them are linked to the isles around them by the new rope bridges, which open a
+  doorway through the glass where they meet it.
+- About 15 to 30 per realm, never touching an isle, the home island or the cathedral. New realms only.
+- Inspired by the floating-biosphere idea from the developer's own Minecraft mod, built fresh for Marshintine.
+- Showcase tool: `sph<n>_` shots about the n-th nearest biosphere.
+- Tests: V0142HollowBiospheresTest (13 checks).
+
 ## Alpha v0.1.41: Rope Bridges of the Hollow
 
 - **Bridges between the isles**: neighbouring isles in the Hollow are often joined by a rope bridge: a timber deck

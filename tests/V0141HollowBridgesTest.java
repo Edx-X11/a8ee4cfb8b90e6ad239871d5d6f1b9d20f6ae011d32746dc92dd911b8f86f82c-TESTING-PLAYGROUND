@@ -28,9 +28,9 @@ public class V0141HollowBridgesTest {
                 for (var b : MarshintineHollowBridges.ofCell(s, gx, gz)) {
                     for (double t = b.s1(); t < b.s2(); t += 1) gentle &= Math.abs(b.deckY(t + 1) - b.deckY(t)) <= 1;
                     for (double t = b.s1(); t <= b.s2(); t += 2) { int[] p = b.at(t); clear &= !MarshintineHollowCathedral.near(s, p[0], p[1], 3); }
-                    gentle &= b.length() <= MarshintineHollowBridges.MAX_SPAN;
+                    gentle &= b.length() <= MarshintineHollowBridges.SPHERE_SPAN;   // isle to isle 64, into a biosphere 80
                 }
-            check(gentle, "every bridge rises at most one block a step (no climbs), and none is longer than " + MarshintineHollowBridges.MAX_SPAN);
+            check(gentle, "every bridge rises at most one block a step (no climbs), and none is longer than " + MarshintineHollowBridges.SPHERE_SPAN);
             check(clear, "no bridge runs onto the cathedral's rock");
             long seed = 20261236L;
             for (var b : MarshintineHollowBridges.home(seed)) {
