@@ -21,10 +21,10 @@ public class V0139LoreBooksTest {
 
     static void handwritten() {
         check(MarshintineBooks.FAMILY.length == MarshintineBooks.JOURNALS.length, "every handwritten book has a family (" + MarshintineBooks.JOURNALS.length + " books)");
-        check(MarshintineBooks.JOURNALS[0][0].equals("Notes from the Glen") && MarshintineBooks.JOURNALS[5][0].equals("Tally of the Last Forgemaster") && MarshintineBooks.JOURNALS[7][0].equals("Runes of the Grand Forge"),
+        check(MarshintineBooks.JOURNALS[0][0].equals("Notes from the Glen") && MarshintineBooks.JOURNALS[5][0].equals("The Last Forgemaster") && MarshintineBooks.JOURNALS[7][0].equals("Runes of the Grand Forge"),
                 "the old journals keep their numbers, so books already in chests and pockets still open as themselves");
         boolean fits = true, chars = true; int lore = 0;
-        for (int i = 8; i < MarshintineBooks.JOURNALS.length; i++) {
+        for (int i = 8; i < 26; i++) {   // the v0.1.39 books (v0.1.50 added three more after them)
             String[] j = MarshintineBooks.JOURNALS[i]; lore++;
             fits &= j[0].length() <= MarshintineBooks.MAX_TITLE;
             for (int p = 3; p < j.length; p++) { fits &= j[p].length() <= MarshintineBooks.MAX_PAGE_CHARS; chars &= cleanText(j[p].replace("{CATHEDRAL}", "X 1, Z 2")); }

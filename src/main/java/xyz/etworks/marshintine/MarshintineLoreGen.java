@@ -19,13 +19,25 @@ public final class MarshintineLoreGen {
     public static final int PROC_BASE = 1 << 30;
     public static final String[] FAMILIES = {"classic", "dwarven", "cathedral", "hollow", "keep", "village", "deep", "sky"};
 
-    static int familyIndex(String f) { for (int i = 0; i < FAMILIES.length; i++) if (FAMILIES[i].equals(f)) return i; return 0; }
+    /** v0.1.50: a second set of families. Their lore numbers carry bit 29, which no earlier book has, so old books never change. */
+    public static final String[] FAMILIES2 = {"capital"};
+    static final int EXT = 1 << 29;
+
+    static int familyIndex(String f) {
+        for (int i = 0; i < FAMILIES.length; i++) if (FAMILIES[i].equals(f)) return i;
+        for (int i = 0; i < FAMILIES2.length; i++) if (FAMILIES2[i].equals(f)) return 8 + i;
+        return 0;
+    }
+
+    /** The family a lore number was written for. */
+    public static String familyOfLore(int lore) { return lore >= EXT ? FAMILIES2[Math.min(lore & 7, FAMILIES2.length - 1)] : FAMILIES[lore & 7]; }
 
     /** The lore number for a chest slot: the world, the chest's place and the slot decide it, so each book is unique. */
     public static int loreNumber(String family, long worldSeed, int x, int y, int z, int slot) {
         long h = MarshintineOldKeeps.hash(worldSeed, x, (long) z * 4096 + y, 0x10E0L + slot);
         int seed = (int) ((h >>> 7) & 0x3FFFFFF);   // 26 bits
-        return (seed << 3) | familyIndex(family);
+        int fi = familyIndex(family);
+        return fi >= 8 ? EXT | (seed << 3) | (fi - 8) : (seed << 3) | fi;
     }
 
     /** The negative stack tag that stands for a generated book. */
@@ -121,11 +133,26 @@ public final class MarshintineLoreGen {
                         "A glider will hold you a long while above the clouds."}),
     };
 
+    /** v0.1.50: the second set, index-aligned with {@link #FAMILIES2}. */
+    static final Family[] FAM2 = {
+        // the Drowned Capital
+        new Family(new String[]{"the Capital", "the Regent", "the Drowning", "the Last Decree", "the Throne", "Ardcraig", "the Rifts"},
+                new String[]{"the throne room", "the palace stair", "the north gate", "the fountain square", "the lamplighters' lane", "the counting house", "the rift bridge", "the spire"},
+                new String[]{"the Regent's seal", "the city charter", "a lamplighter's pole", "the census roll", "the treasury key", "a crown with one stone missing"},
+                new String[]{"the Regent", "the court", "the dark", "the lamplighters", "the thing on the throne", "the crowds that are not there"},
+                new String[]{"Lamplighter", "Court Clerk", "Gate Warden", "Mason", "Herald", "Steward"},
+                new String[]{"The Regent never left the palace. Something still sits on the throne.",
+                        "The treasury is behind the throne, and the throne is not empty.",
+                        "The four avenues meet at the palace. Walk any of them inward.",
+                        "The rifts opened in a single night, the night of the Last Decree.",
+                        "Every lamp in the city went out at once. The fountains still glow; nobody knows why."}),
+    };
+
     // ---- writing a book ---------------------------------------------------------------------------------------------------
     /** Writes the book for a lore number. */
     public static MarshintineBooks.Book generate(int lore) {
         Random r = new Random(lore * 0x9E3779B97F4A7C15L + 0x10E);
-        Family f = FAM[Math.floorMod(lore, 8)];
+        Family f = lore >= EXT ? FAM2[Math.min(lore & 7, FAM2.length - 1)] : FAM[Math.floorMod(lore, 8)];
         MarshintineBooks.Book b = new MarshintineBooks.Book();
         b.pages.clear();
         b.signed = true;

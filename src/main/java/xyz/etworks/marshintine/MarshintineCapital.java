@@ -16,6 +16,10 @@ public final class MarshintineCapital {
     public static final int GEN_VERSION = 128;
     public static boolean on(MarshintineWorldgenSettings s) { return s != null && s.genVersion >= GEN_VERSION; }
     static boolean active() { return on(MarshintineTerrainGen.active); }
+    /** v0.1.50: chests, the throne and the treasury, from this generation version on (older capitals stay as they were). */
+    public static final int LOOT_VERSION = 129;
+    static boolean loot() { MarshintineWorldgenSettings g = MarshintineTerrainGen.active; return g != null && g.genVersion >= LOOT_VERSION; }
+    static final int[] CHEST_BLOCK = {MarshintineOldKeeps.CHEST, 0};
 
     public static final int R = 150, REACH = 172, PALACE_R = 34, BLOCK = 16, STREET = 4;
     static final int SH = MarshintineStates114.STONE_HOST;
@@ -190,7 +194,13 @@ public final class MarshintineCapital {
             return st(inStorey == 0 && floor > 0 ? CRACKED : mat);   // a string course at each floor
         }
         if (inStorey == 0 && floor > 0) return fallen(seed, u + 31, dy, v - 17, 0.62) ? AIR : st(FLOOR);   // upper floors, half fallen in
+        if (dy == 1 && u == h.u0() + 1 && v == h.v0() + 1 && hasChest(seed, h)) return CHEST_BLOCK;   // v0.1.50: a chest left behind
         return AIR;
+    }
+
+    /** v0.1.50: about one house in five still has a chest in its back corner. */
+    static boolean hasChest(long seed, House h) {
+        return loot() && h.floors() > 0 && Math.floorMod(hash(seed, h.u0(), h.v0(), 0xCA50), 5L) == 0;
     }
 
     static int[] fountain(int u, int v, int dy, int bu, int bv) {
@@ -229,7 +239,10 @@ public final class MarshintineCapital {
                 if (y > th + 6) return null;
                 if (y > th) { double cone = 4.8 * (1 - (y - th) / 7.0); return d < cone ? (fallen(seed, u, dy, v, 0.95) ? AIR : st(SLATE)) : null; }   // conical slate tops
                 if (fallen(seed, u, dy, v, 0.93)) return AIR;
-                if (d < 3.6) return y % 8 == 0 ? st(FLOOR) : AIR;
+                if (d < 3.6) {
+                    if (y == 9 && d < 1 && towerChest(seed, cu, cv) && !fallen(seed, u, dy - 1, v, 0.93)) return CHEST_BLOCK;   // v0.1.50
+                    return y % 8 == 0 ? st(FLOOR) : AIR;
+                }
                 boolean slit = y % 6 == 3 && (Math.abs(u - cu * 13) < 1 || Math.abs(v - cv * 13) < 1);
                 return slit ? AIR : st(ASHLAR);
             }
@@ -257,9 +270,39 @@ public final class MarshintineCapital {
             if (y == 12 && !(au <= 4 && av <= 4)) return fallen(seed, u - 5, dy, v + 3, 0.55) ? AIR : st(FLOOR);   // the upper floor, much of it gone
             if (au % 8 == 4 && av % 8 == 4 && y < 25) return st(ASHLAR);   // pillars in the hall
             if (u == 0 && v == 0 && y == 1) return new int[]{MarshintineGameApp.CRYSTAL_LAMP, 0};
+            if (loot()) {   // v0.1.50: the throne at the north end of the hall, with the treasury behind it
+                if (u == 0 && v == -10 && y == 1) return st(ASHLAR);                       // the seat
+                if (au <= 1 && v == -11 && y >= 1 && y <= (u == 0 ? 4 : 2)) return st(u == 0 && y == 4 ? GLOAM : ASHLAR);   // its high back
+                if (au == 1 && v == -10 && y == 1) return st(SLATE);                       // the arms
+                if (au == 2 && v == -12 && y == 1) return CHEST_BLOCK;       // the treasury chests behind the throne
+            }
             return AIR;
         }
         return dy == step + 1 && m > 24 && m < 30 && (u % 9 == 0 && v % 9 == 0) ? new int[]{MarshintineGameApp.CRYSTAL_LAMP, 0} : null;   // a few lamps on the outer terrace
+    }
+
+    /** v0.1.50: whether (x, z) is inside the city wall (for its title and music). */
+    public static boolean inCity(long seed, double x, double z) {
+        if (!active()) return false;
+        Site s = site(seed);
+        return Math.hypot(x - s.x(), z - s.z()) < R - 12;
+    }
+
+    /** v0.1.50: two of the four towers keep a chest on their first floor. */
+    static boolean towerChest(long seed, int cu, int cv) { return loot() && Math.floorMod(hash(seed, cu, cv, 0xCA51), 2L) == 0; }
+
+    /** v0.1.50: every chest of the capital as {u, v, dy, kind}: kind 0 a house, 1 a tower, 2 the treasury. Pure. */
+    static java.util.List<int[]> chests(long seed) {
+        java.util.List<int[]> out = new java.util.ArrayList<>();
+        if (!loot()) return out;
+        int n = R / BLOCK + 1;
+        for (int bu = -n; bu <= n; bu++) for (int bv = -n; bv <= n; bv++) {
+            House h = house(seed, bu, bv);
+            if (h != null && hasChest(seed, h)) out.add(new int[]{h.u0() + 1, h.v0() + 1, 1, 0});
+        }
+        for (int cu = -1; cu <= 1; cu += 2) for (int cv = -1; cv <= 1; cv += 2) if (towerChest(seed, cu, cv)) out.add(new int[]{cu * 13, cv * 13, 3 + 9, 1});
+        out.add(new int[]{-2, -12, 3 + 1, 2}); out.add(new int[]{2, -12, 3 + 1, 2});
+        return out;
     }
 
     // ---- writing a chunk ---------------------------------------------------------------------------------------------------
@@ -286,6 +329,14 @@ public final class MarshintineCapital {
                 int len = 3 + (int) Math.floorMod(hash(seed, x, z, 0xCA45), 14L);
                 for (int k = 1; k <= len; k++) { c.set(lx, bottom - k, lz, (byte) SH); c.setMeta(lx, bottom - k, lz, ROOTS); }
             }
+        }
+        // v0.1.50: the chests' loot, registered by the chunk that holds each chest (only where the chest really stands)
+        for (int[] ch : chests(seed)) {
+            int x = wx(s, ch[0], ch[1]), z = wz(s, ch[0], ch[1]), y = s.y() + ch[2];
+            if (Math.floorDiv(x, 16) != c.cx || Math.floorDiv(z, 16) != c.cz) continue;
+            if ((c.get(x - x0, y, z - z0) & 0xFF) != MarshintineOldKeeps.CHEST) continue;
+            String table = ch[3] == 2 ? "marshintine:hollow_capital_treasury" : ch[3] == 1 ? "marshintine:hollow_capital_tower" : "marshintine:hollow_capital_house";
+            MarshintineLootEngine.registerLootChest(x, y, z, MarshintineLootEngine.has(table) ? table : "marshintine:hollow_ruin_chest");
         }
     }
 }

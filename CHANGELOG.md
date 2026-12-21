@@ -18,6 +18,22 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.50: The Treasury of Ardcraig
+
+- **The capital has a name**: walk through its wall and the title **Ardcraig, the Drowned Capital** appears.
+  The music turns to the Hollow's emptiest piece. Nothing lives in the city; whatever is left is in the palace.
+- **Chests in the ruins**: about one house in five still has a chest in its back corner, with the city's
+  books, voidsilver, rose gold, lanterns, maps and bones. Two of the palace towers keep a chest on their first floor.
+- **The throne and the treasury**: at the north end of the great hall stands a throne with a tall back crowned
+  in gloamite. Behind it are the treasury's two chests, with voidsilver armour, the hollow blade, void eyes, rose
+  gold charms and always the city's own story.
+- **The city's books**: a new kind of generated book about Ardcraig, its Regent, the lamplighters and the Last
+  Decree, plus three handwritten ones: *The Census of Ardcraig*, *Lamplighter's Round* and *The Last Decree*.
+  Every book found before keeps its words.
+- Four older journal titles that were too long for the book screen have been shortened.
+- Realms made in v0.1.48 and v0.1.49 keep their capital exactly as it was. New realms only.
+- Tests: V0150CapitalLootTest (24 checks).
+
 ## Alpha v0.1.49: A Faster Hollow
 
 - **Empty void costs nothing**: more than half of the Hollow's chunks are open void. They used to go through the

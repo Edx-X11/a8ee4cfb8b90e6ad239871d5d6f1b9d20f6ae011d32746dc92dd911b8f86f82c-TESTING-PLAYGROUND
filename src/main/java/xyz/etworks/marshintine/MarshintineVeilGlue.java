@@ -23,7 +23,7 @@ final class MarshintineVeilGlue {
     int[] hollowReturn;
     float gateScan, inGate, wardenTimer;
     float crackleTimer = 8f, droneTimer = 20f;   // v0.1.23 the Hollow's ambience
-    float bellTimer = 6f, choirTimer = 8f; boolean cathedralFound;   // v0.1.37 the cathedral's bell; its title shown once a visit
+    float bellTimer = 6f, choirTimer = 8f; boolean cathedralFound, capitalFound;   // v0.1.37 the cathedral's bell; its title shown once a visit
     float hushScan, hushCooldown, ventHurt;       // v0.1.24 hush veins and ember vents
     final java.util.Set<Integer> hollowBiomesSeen = new java.util.HashSet<>();
     boolean keepFound;
@@ -331,6 +331,11 @@ final class MarshintineVeilGlue {
                 cathedralFound = true;
                 app.chat.addMessage("THE HOLLOW CATHEDRAL");
                 MarshintineScripting.fire("hollow_cathedral_found", new java.util.LinkedHashMap<>());
+            }
+            if (!capitalFound && MarshintineCapital.inCity(app.chunkWorld.seed(), app.px, app.pz)) {   // v0.1.50
+                capitalFound = true;
+                app.chat.addMessage("ARDCRAIG, THE DROWNED CAPITAL");
+                MarshintineScripting.fire("hollow_capital_found", new java.util.LinkedHashMap<>());
             }
         }
         if (app.chunkWorld != null && hollowBiomesSeen.add(MarshintineHollowBiomes.biomeAt(app.chunkWorld.seed(), app.px, app.pz)) && hollowBiomesSeen.size() == MarshintineHollowBiomes.NAMES.length)   // v0.1.29: all nine

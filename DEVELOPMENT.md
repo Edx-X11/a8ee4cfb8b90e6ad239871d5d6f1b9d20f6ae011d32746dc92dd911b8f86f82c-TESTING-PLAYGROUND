@@ -198,6 +198,10 @@ and adventure mod, a sky dimension, a giant-creature mod); everything we make is
   cubeLo/cubeHi band in `greedySweep`, and the per-build `tileCache` in `tileUv` (now an instance method). Capital:
   `blockAt(seed,s,u,v,y,ground,bottom,hd)`. Next: v0.1.50 capital loot and lore (no inhabitants), v0.1.51 the palace
   boss, then new biomes.
+- v0.1.50 (DONE, test `V0150CapitalLootTest`): `MarshintineCapital.LOOT_VERSION` 129, `loot()`, `chests(seed)`,
+  `hasChest`, `towerChest`, `inCity`; throne/treasury in `palace()`; loot registered in `apply` only if the CHEST block
+  stands. `MarshintineLoreGen.FAMILIES2`/`FAM2`/`EXT` (bit 29), `familyOfLore`. Books.familyOf `hollow_capital` -> capital.
+  VeilGlue `capitalFound`. Next: v0.1.51 the palace boss (the Regent).
 - Next: v0.1.40 audits from the daily runs (stack limits per item, item drops despawning); then more Hollow ideas.
 
 ### Later (after everything above) - the Hollow Cathedral

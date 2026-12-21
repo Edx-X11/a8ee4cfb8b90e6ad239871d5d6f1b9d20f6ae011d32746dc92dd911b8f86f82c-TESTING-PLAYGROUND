@@ -203,7 +203,7 @@ public final class MarshintineBooks {
                     "The heather is thick this year. The coos stand in it to their bellies and will not be hurried.\n\nI left bread on the cairn for whoever passes next.",
                     "Lantern oil is dear. A rose crystal set in slate glows near as well and never needs feeding.",
                     "If you read this, mind the bog by the loch. The ground that looks firmest swallows a boot whole."},
-            {"Ledger of the Currach Lass", "Morag Dunn", "sea_temple",
+            {"The Currach Lass Ledger", "Morag Dunn", "sea_temple",
                     "Rowed out past the shelf where the water turns from green to ink. Something pale lies on the floor below: walls, a doorway, sunk long ago.",
                     "Marked it on the page that follows. Take a diving helm, or a lung runestone, and a good deal of nerve.",
                     "The kelp grows tall around it. Bubbles rise further out where the floor runs hot."},
@@ -215,15 +215,15 @@ public final class MarshintineBooks {
                     "Corundum grows in the dark caves, clustered like frost. Fire it in the Rose Kiln and it turns to a blank runestone, smooth and waiting.",
                     "At the altar the stone takes a rune: shards for strength, glow dust for the lighter charms.",
                     "The great old coo of the meadows carries runes in its hide, they say. I would not try to collect them."},
-            {"Second Ledger of the Currach Lass", "Morag Dunn", "sky_island",
+            {"Currach Lass Ledger II", "Morag Dunn", "sky_island",
                     "The tide carried me under an island in the sky. Its shadow went over the boat like a cloud with roots.",
                     "I copied its outline from the water. Climb high enough and you will find it again."},
             // v0.1.14: Dwarven City journals (only found in Dwarven City chests; see pickJournal)
-            {"Tally of the Last Forgemaster", "Durran Coalhand", "dwarven_city",
+            {"The Last Forgemaster", "Durran Coalhand", "dwarven_city",
                     "The kilns are banked and the lamps on the Marshdust line still burn. We leave the hall as it stands; no hand of ours will break what our fathers cut.",
                     "The treasury is sealed behind the slate door. Its lever sits where the forge-light never reaches.",
                     "Whoever finds this: the pale ones came up from below. Do not linger in the galleries after the lamps go dim."},
-            {"Gallery Ledger, Fourth Level", "Brenna Stonesong", "dwarven_city",
+            {"Fourth Gallery Ledger", "Brenna Stonesong", "dwarven_city",
                     "Eleven families on the fourth gallery. Water rations from the aqueduct, two measures a day until the channel flooded.",
                     "When the deep miners stopped answering the bell we sealed the lower stair. I drew the way to the vault on the last page, in case the rest of us do not come back for it."},
             {"Runes of the Grand Forge", "Ailig the Runewright", "dwarven_city",
@@ -307,6 +307,19 @@ public final class MarshintineBooks {
                     "Lightning loves the tallest thing on the hill. Put up a rod and keep your own head lower than it.",
                     "Above the clouds the wind is honest. A glider will hold you for a long while; a skiff will hold you for longer, if you can bear the noise.",
                     "The citadels in the sky were built by someone who expected to be attacked from below."},
+            // v0.1.50: the Drowned Capital
+            {"The Census of Ardcraig", "Court Clerk Una Calder", "none",
+                    "Households counted this year: four hundred and twelve. Lamps lit each night: nine hundred. Gates: four. Regents: one.",
+                    "The Regent has asked for the census again. Households counted: four hundred and twelve. Then the same count the next morning, and none of them had left.",
+                    "The Regent has asked a third time. I have stopped counting the people. I count the doors that are still shut."},
+            {"Lamplighter's Round", "Torquil the Lamplighter", "none",
+                    "North gate to the fountain square, the square to the palace stair, the stair to the spire. Two hundred lamps before the bell.",
+                    "Tonight the lamps would not take. I struck the flint till my hands bled. Behind me, the ones I had lit went out one by one.",
+                    "If you find my pole, leave it. Light nothing in this city. It notices."},
+            {"The Last Decree", "Herald of the Regent", "none",
+                    "By order of the Regent: the gates shall be opened to the dark, that Ardcraig may stand above every other city and never fall.",
+                    "By order of the Regent: none shall leave. The rifts are a blessing. The quiet is a blessing.",
+                    "By order of the Regent: the throne room is closed. The Regent will see no one. The Regent will see everyone, in time."},
     };
 
     /** v0.1.39: which family each book belongs to, index-aligned with JOURNALS (chests pick from their own family). */
@@ -316,13 +329,15 @@ public final class MarshintineBooks {
             "keep", "keep", "keep",
             "village", "village",
             "deep", "deep",
-            "sky"};
+            "sky",
+            "capital", "capital", "capital"};
 
     /** v0.1.39: the family of books a chest of this loot table holds. */
     public static String familyOf(String lootTable) {
         String t = lootTable == null ? "" : lootTable;
         if (t.startsWith("marshintine:dwarven")) return "dwarven";
         if (t.startsWith("marshintine:hollow_cathedral")) return "cathedral";
+        if (t.startsWith("marshintine:hollow_capital")) return "capital";   // v0.1.50
         if (t.startsWith("marshintine:hollow")) return "hollow";
         if (t.startsWith("marshintine:old_keep")) return "keep";
         if (t.contains("village")) return "village";
