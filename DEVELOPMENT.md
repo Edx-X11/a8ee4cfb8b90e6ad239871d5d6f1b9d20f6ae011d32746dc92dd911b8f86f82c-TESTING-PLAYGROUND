@@ -233,6 +233,9 @@ and adventure mod, a sky dimension, a giant-creature mod); everything we make is
 - v0.1.59 (DONE, test `V0159CaveBiomesTest`): `MarshintineCaveBiomes159` (GEN_VERSION 135; `regionBiome`, `inBand`,
   `biomeAt`, `apply`, `title`), called after `MarshintineCaveBiomes.apply`; showcase `brightness`. Next: v0.1.60 real
   lava plus massive lava and water ravines, then v0.1.61 the Shattered Echo (a ruined library-church below -200).
+- v0.1.60 (DONE, test `V0160LavaAndRavinesTest`): `MarshintineLava` (META 77, T_LAVA 107, MAX_FLOW 3, SLOW 3, burn, fog,
+  quench), fluid engine kind rules, mesher `lavaFace`, `MarshintineRavines160` (GEN_VERSION 136, `ravineOf`, `generate`,
+  `mayOpen`, falls), `SoundEngine.playFizz`. Next: v0.1.61 the Shattered Echo.
 - Next: v0.1.40 audits from the daily runs (stack limits per item, item drops despawning); then more Hollow ideas.
 
 ### Later (after everything above) - the Hollow Cathedral

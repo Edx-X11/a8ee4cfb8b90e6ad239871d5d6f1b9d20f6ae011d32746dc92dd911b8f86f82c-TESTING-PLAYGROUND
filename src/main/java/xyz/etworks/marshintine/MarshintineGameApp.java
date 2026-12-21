@@ -617,6 +617,8 @@ public final class MarshintineGameApp {
         byte bodyBlk = chunkWorld.getBlock((int) Math.floor(px), (int) Math.floor(py + 0.4), (int) Math.floor(pz));
         byte headBlk = chunkWorld.getBlock((int) Math.floor(px), (int) Math.floor(py + 1.5), (int) Math.floor(pz));
         boolean inWater = (wet(bodyBlk) || wet(headBlk));
+        boolean inLava = MarshintineLava.isLava(chunkWorld, (int) Math.floor(px), (int) Math.floor(py + 0.4), (int) Math.floor(pz)) || MarshintineLava.isLava(chunkWorld, (int) Math.floor(px), (int) Math.floor(py + 1.5), (int) Math.floor(pz));   // v0.1.60
+        { int burn = MarshintineLava.burn(inLava && !creative, dt); if (burn > 0) hurtPlayer(burn, inLava ? "SWAM IN LAVA" : "BURNED TO A CRISP"); }
         byte feetCell = chunkWorld.getBlock((int) Math.floor(px), (int) Math.floor(py), (int) Math.floor(pz));
         onLadder = MarshintineConnectShapes.isLadder(feetCell) || MarshintineConnectShapes.isLadder(chunkWorld.getBlock((int) Math.floor(px), (int) Math.floor(py + 1.0), (int) Math.floor(pz)));
         // Suffocation (v0.1.5): eyes inside a solid opaque block hurt 1 HP every 0.5 s (the overlay hides the inside)
@@ -845,7 +847,9 @@ public final class MarshintineGameApp {
             float[] vf = MarshintineAtmosphere.voidFog(eyeY, SodiumRendererOpt.renderDistance * 15.5f, GameOptions.voidFog);
             if (vf[4] > 0f) { fogR = fogR + (vf[0] - fogR) * vf[4]; fogG = fogG + (vf[1] - fogG) * vf[4]; fogB = fogB + (vf[2] - fogB) * vf[4]; waterMurk = vf[3]; }
         }
-        if (wet(chunkWorld.getBlockIfLoaded((int) Math.floor(px), (int) Math.floor(eyeY), (int) Math.floor(pz)))) {
+        if (MarshintineLava.isLava(chunkWorld, (int) Math.floor(px), (int) Math.floor(eyeY), (int) Math.floor(pz))) {   // v0.1.60: eyes in lava
+            float[] mk = MarshintineLava.fog(); fogR = mk[0]; fogG = mk[1]; fogB = mk[2]; waterMurk = mk[3];
+        } else if (wet(chunkWorld.getBlockIfLoaded((int) Math.floor(px), (int) Math.floor(eyeY), (int) Math.floor(pz)))) {
             float[] mk = MarshintineAtmosphere.underwaterFog(eyeY, day, SodiumRendererOpt.renderDistance * 15.5f);
             fogR = mk[0]; fogG = mk[1]; fogB = mk[2]; waterMurk = mk[3];
         }

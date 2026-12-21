@@ -378,6 +378,13 @@ public final class MarshintineMeshBuilder {
                 for (int y = yMin - 6; y < yMax; y++) {
                     byte b = s.getLocal(lx, y, lz);
                     if (b == MAGMA_LIGHT && !magmaLights(s, lx, y, lz)) continue;   // v0.1.18: a lake glows from a sparse grid of its open surface
+                    if (b == WATER) {   // v0.1.60: lava glows like magma, from the same sparse grid of its open surface
+                        if (s.metaLocal(lx, y, lz) != MarshintineLava.META || !magmaLights(s, lx, y, lz)) continue;
+                        emX[emitterCount] = baseWx + lx; emY[emitterCount] = y; emZ[emitterCount] = baseWz + lz; emId[emitterCount] = MAGMA_LIGHT;
+                        emitterCount++;
+                        if (emitterCount >= emX.length) break;
+                        continue;
+                    }
                     int glowAs = (b & 0xFF) != MarshintineStates114.STONE_HOST ? 0 : s.metaLocal(lx, y, lz) == MarshintineHollowBiomes.S_GLOOMCAP ? MarshintineHollowBiomes.GLOOMCAP_LIGHT_AS : Math.max(Math.max(MarshintineHollowRuins.lightAs(s.metaLocal(lx, y, lz)), MarshintineVoidNet.lightAs(s.metaLocal(lx, y, lz))), Math.max(MarshintineHollowDepths.lightAs(s.metaLocal(lx, y, lz)), Math.max(MarshintineHollowCathedral.lightAs(s.metaLocal(lx, y, lz)), Math.max(MarshintineGreatGate.lightAs(s.metaLocal(lx, y, lz)), MarshintineHollowHelix.lightAs(s.metaLocal(lx, y, lz))))));   // v0.1.53 strandlight; v0.1.46 gate eyes and runes; v0.1.29 voidglass, glowmire moss; v0.1.36 stained windows
                     boolean gloom = glowAs != 0;   // v0.1.23 glowing caps; v0.1.24 gloamite, vents and hush veins
                     if (gloom || (isLightEmitter(b) && MarshintineBlockStates.emitsLight(b & 0xFF, s.metaLocal(lx, y, lz)))) {
@@ -636,7 +643,7 @@ public final class MarshintineMeshBuilder {
         if (cubeLayer.length < n) cubeLayer = new boolean[n];
         for (int y = yMin; y <= yMax; y++) {
             boolean any = false;
-            for (int lx = 0; lx < 16 && !any; lx++) for (int lz = 0; lz < 16; lz++) if (isGenericCube(snap.getLocal(lx, y, lz))) { any = true; break; }
+            for (int lx = 0; lx < 16 && !any; lx++) for (int lz = 0; lz < 16; lz++) { byte cb = snap.getLocal(lx, y, lz); if (isGenericCube(cb) || (cb == WATER && snap.metaLocal(lx, y, lz) == MarshintineLava.META)) { any = true; break; } }   // v0.1.60: lava draws in the cube pass
             cubeLayer[y - yMin] = any;
         }
         cubeLo = n; cubeHi = -1;
@@ -757,13 +764,15 @@ public final class MarshintineMeshBuilder {
         if (y < snap.yBase) return false;
         if (y >= snap.yTop()) return true;
         byte b = snap.getLocal(lx, y, lz);
+        if (b == WATER && snap.metaLocal(lx, y, lz) == MarshintineLava.META) return false;   // v0.1.60: lava is drawn as a solid molten block
         // Water never draws against water, waterlogged plants or ice (no internal grid lines)
         return b != WATER && b != ICE && !isWaterlogged(b) && !occludesLocal(lx, y, lz);
     }
 
     private boolean waterLike(int lx, int y, int lz) {
         byte b = snap.getLocal(lx, y, lz);
-        return b == WATER || isWaterlogged(b);
+        if (b == WATER) return snap.metaLocal(lx, y, lz) != MarshintineLava.META;   // v0.1.60: lava is not drawn as water
+        return isWaterlogged(b);
     }
 
     private void buildWater() {
@@ -837,9 +846,28 @@ public final class MarshintineMeshBuilder {
         }
     }
 
+    /** v0.1.60: a face of a lava cell: the molten tile, unshaded and self-lit, against anything open but lava or water. */
+    private boolean lavaFace(int lx, int y, int lz, int dir, FaceOut out) {
+        if (snap.metaLocal(lx, y, lz) != MarshintineLava.META) return false;
+        int nx = lx + (dir == 4 ? 1 : (dir == 5 ? -1 : 0));
+        int ny = y + (dir == 0 ? 1 : (dir == 1 ? -1 : 0));
+        int nz = lz + (dir == 2 ? 1 : (dir == 3 ? -1 : 0));
+        if (!openLocal(WATER, nx, ny, nz)) return false;
+        int[] t = MarshintineAtlasExt.tile(MarshintineLava.T_LAVA);
+        float glow = dir == 0 ? 1.0f : 0.86f;
+        out.ox = t[0]; out.oy = t[1]; out.su = 1f; out.sv = 1f;
+        out.r = glow; out.g = glow; out.b = glow;
+        out.a0 = out.a1 = out.a2 = out.a3 = 1f;
+        out.sky = skyLight(nx, ny, nz); out.blk = MarshintineLightColours.pack(1.0f, MarshintineLightColours.of(MAGMA_LIGHT));
+        out.noMerge = false;
+        out.sig = packSig(WATER, t[0], t[1], false, glow, glow, glow, 1f, 1f, 1f, 1f);
+        return true;
+    }
+
     private boolean computeGenericFace(int lx, int y, int lz, int dir, FaceOut out) {
         if (skipDeep && y + 1 <= deepCut) return false;
         byte b = snap.getLocal(lx, y, lz);
+        if (b == WATER) return lavaFace(lx, y, lz, dir, out);   // v0.1.60
         if (!isGenericCube(b)) return false;
         int nx = lx + (dir == 4 ? 1 : (dir == 5 ? -1 : 0));
         int ny = y + (dir == 0 ? 1 : (dir == 1 ? -1 : 0));

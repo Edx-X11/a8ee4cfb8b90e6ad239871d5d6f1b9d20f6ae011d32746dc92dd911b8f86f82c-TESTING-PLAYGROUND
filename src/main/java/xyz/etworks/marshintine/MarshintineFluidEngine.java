@@ -91,7 +91,10 @@ public final class MarshintineFluidEngine {
     }
 
     /** One fluid tick: processes the cells queued before this tick began (new wake-ups wait for the next). */
+    static int tickNo = 0;
+
     public static void step(InfiniteChunkWorld w) {
+        tickNo++;
         int n = Math.min(PENDING.size(), MAX_UPDATES_PER_TICK);
         long[] batch = new long[n];
         Iterator<Long> it = PENDING.iterator();
@@ -114,43 +117,71 @@ public final class MarshintineFluidEngine {
 
     static boolean canFlowInto(InfiniteChunkWorld w, int x, int y, int z) { return y > InfiniteChunkWorld.MIN_Y && replaceable(blockAt(w, x, y, z)); }
 
+    /** v0.1.60: is this cell lava (a water cell in the lava state)? Waterlogged blocks are always water. */
+    static boolean lavaAt(InfiniteChunkWorld w, int x, int y, int z, int block) { return block == WATER && w.getMeta(x, y, z) == MarshintineLava.META; }
+
+    /** Fluid level of the same kind of fluid (lava with lava, water with water); -1 otherwise. */
+    private static int levelOfKind(InfiniteChunkWorld w, int x, int y, int z, int block, boolean lava) {
+        int l = levelAt(w, x, y, z, block);
+        if (l < 0) return -1;
+        return lavaAt(w, x, y, z, block) == lava ? l : -1;
+    }
+
+    private static void put(InfiniteChunkWorld w, int x, int y, int z, int level, boolean lava) {
+        if (lava) MarshintineLava.set(w, x, y, z, level); else w.setWater(x, y, z, level);
+    }
+
+    private static final int[][] ALL6 = {{1, 0, 0}, {-1, 0, 0}, {0, 0, 1}, {0, 0, -1}, {0, 1, 0}, {0, -1, 0}};
+
     private static void update(InfiniteChunkWorld w, int x, int y, int z) {
         int self = blockAt(w, x, y, z);
         boolean logged = self >= 0 && self != WATER && MarshintineWaterlogging.isWaterlogged(self);
         if (self != WATER && !logged) return;
         int level = logged ? SOURCE : w.getFluidLevel(x, y, z); // waterlogged blocks spread like sources and never dry
+        boolean lava = !logged && lavaAt(w, x, y, z, self);
+        // v0.1.60: lava and water never mix; where they touch, the lava sets into stone
+        for (int[] d : ALL6) {
+            int nb = blockAt(w, x + d[0], y + d[1], z + d[2]);
+            if (nb < 0 || !wet(nb)) continue;
+            boolean nLava = lavaAt(w, x + d[0], y + d[1], z + d[2], nb);
+            if (nLava == lava) continue;
+            if (lava) { MarshintineLava.quench(w, x, y, z, level == SOURCE); return; }
+            schedule(x + d[0], y + d[1], z + d[2]);   // water wakes the lava it touches, which then sets
+        }
+        if (lava && tickNo % MarshintineLava.SLOW != 0) { PENDING.add(pack(x, y, z)); return; }   // lava is slow
+        int maxFlow = lava ? MarshintineLava.MAX_FLOW : MAX_FLOW;
 
         if (level != SOURCE) {
             int desired;
             boolean dry = false;
             int aboveB = blockAt(w, x, y + 1, z);
-            if (aboveB >= 0 && wet(aboveB)) {
+            if (aboveB >= 0 && levelOfKind(w, x, y + 1, z, aboveB, lava) >= 0) {
                 desired = FALLING;
             } else {
                 int best = Integer.MAX_VALUE, sources = 0;
                 for (int[] d : HORIZ) {
                     int nbB = blockAt(w, x + d[0], y, z + d[1]);
-                    int nl = levelAt(w, x + d[0], y, z + d[1], nbB);
+                    int nl = levelOfKind(w, x + d[0], y, z + d[1], nbB, lava);
                     if (nl < 0) continue;
                     if (nl == SOURCE) sources++;
                     int eff = (nl == FALLING) ? 0 : nl;
                     best = Math.min(best, eff + 1);
                 }
                 int below = blockAt(w, x, y - 1, z);
-                boolean supported = !(below >= 0 && wet(below)) ? !replaceable(below) : levelAt(w, x, y - 1, z, below) == SOURCE;
-                if (sources >= 2 && supported) desired = SOURCE;
-                else { desired = best; dry = best > MAX_FLOW; } // a computed 8 means "too weak", never "falling"
+                boolean supported = !(below >= 0 && wet(below)) ? !replaceable(below) : levelOfKind(w, x, y - 1, z, below, lava) == SOURCE;
+                if (sources >= 2 && supported && !lava) desired = SOURCE;   // lava never makes new sources
+                else { desired = best; dry = best > maxFlow; } // a computed 8 means "too weak", never "falling"
             }
             if (dry) { // no supply: dry up
                 w.setBlock(x, y, z, AIR);
                 return;
             }
-            if (desired != level) { w.setWater(x, y, z, desired); level = desired; }
+            if (desired != level) { put(w, x, y, z, desired, lava); level = desired; }
         }
 
         // Fall first
         if (canFlowInto(w, x, y - 1, z)) {
-            w.setWater(x, y - 1, z, FALLING);
+            put(w, x, y - 1, z, FALLING, lava);
             return;
         }
         int below = blockAt(w, x, y - 1, z);
@@ -158,7 +189,7 @@ public final class MarshintineFluidEngine {
         if (below == -1) return;    // unloaded underneath: wait
 
         int next = (level == FALLING) ? 1 : level + 1;
-        if (next > MAX_FLOW) return;
+        if (next > maxFlow) return;
 
         // Prefer directions that reach a drop within 4 blocks (water runs toward holes and ledges)
         int[] cost = new int[4];
@@ -166,7 +197,7 @@ public final class MarshintineFluidEngine {
         for (int i = 0; i < 4; i++) {
             int nx = x + HORIZ[i][0], nz = z + HORIZ[i][1];
             int nb = blockAt(w, nx, y, nz);
-            boolean flowable = replaceable(nb) || (nb == WATER && w.getFluidLevel(nx, y, nz) > next && w.getFluidLevel(nx, y, nz) != FALLING);
+            boolean flowable = replaceable(nb) || (nb == WATER && lavaAt(w, nx, y, nz, nb) == lava && w.getFluidLevel(nx, y, nz) > next && w.getFluidLevel(nx, y, nz) != FALLING);
             if (!flowable) { cost[i] = Integer.MAX_VALUE; continue; }
             cost[i] = dropDistance(w, nx, y, nz, i, 1);
             bestCost = Math.min(bestCost, cost[i]);
@@ -176,10 +207,10 @@ public final class MarshintineFluidEngine {
             if (bestCost < 1000 && cost[i] != bestCost) continue;
             int nx = x + HORIZ[i][0], nz = z + HORIZ[i][1];
             int nb = blockAt(w, nx, y, nz);
-            if (replaceable(nb)) w.setWater(nx, y, nz, next);
-            else if (nb == WATER) {
+            if (replaceable(nb)) put(w, nx, y, nz, next, lava);
+            else if (nb == WATER && lavaAt(w, nx, y, nz, nb) == lava) {
                 int nl = w.getFluidLevel(nx, y, nz);
-                if (nl != SOURCE && nl != FALLING && nl > next) w.setWater(nx, y, nz, next);
+                if (nl != SOURCE && nl != FALLING && nl > next) put(w, nx, y, nz, next, lava);
             }
         }
     }

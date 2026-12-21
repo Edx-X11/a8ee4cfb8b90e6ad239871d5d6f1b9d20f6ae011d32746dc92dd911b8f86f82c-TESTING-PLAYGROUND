@@ -18,6 +18,24 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.60: Lava, and the Great Ravines
+
+- **Real lava.** A glowing molten liquid that lights the caves around it. It's thick and slow: it creeps out only
+  three blocks from a source, and two sources never make a third. Wading in burns fast, and you keep smouldering for
+  a few seconds after you climb out. Where lava meets water it hisses and sets: a lava source turns to obsidian,
+  flowing lava to cobblestone. Your eyes in lava see only orange. And no, a bucket can't scoop it: it would melt.
+- **Great Ravines.** Huge winding gorges two to four hundred blocks long and up to twenty-odd across, their walls
+  leaning outwards as they rise, with ledges all the way down.
+  - **Lava ravines** run deep, their floors far underground: a river of lava along the bottom, lavafalls spilling
+    from notches high in the walls, basalt and magma crusting the rock near the heat.
+  - **Water ravines** run shallower: a cold river along the bottom, waterfalls from the walls, moss and gravel at
+    the edge.
+  - About a third are cut open to the sky, so you can stand at the lip and look a hundred blocks and more down to the
+    glow at the bottom. The rest are sealed halls deep in the rock.
+- No sea or river ever drains into a ravine.
+- New realms only, so existing worlds have no seams.
+- Tests: V0160LavaAndRavinesTest.
+
 ## Alpha v0.1.59: Three New Cave Biomes
 
 - **Frostvaults.** Under the snowy lands the cold has got into the rock: walls skinned in packed ice, snow drifted

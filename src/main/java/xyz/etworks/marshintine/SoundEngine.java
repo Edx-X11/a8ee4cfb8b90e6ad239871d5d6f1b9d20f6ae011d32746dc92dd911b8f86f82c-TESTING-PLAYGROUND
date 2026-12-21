@@ -336,6 +336,27 @@ public final class SoundEngine {
         POOL.submit(() -> { try { playBuffer(22050f, cityWindFloat(22050f, 5.0, gain, seed)); } catch (Exception ignored) {} });
     }
 
+    /** v0.1.60: lava meeting water: a sharp hiss of steam that dies away. */
+    public static void playFizz() { MarshintineSubtitles.add("Lava hisses", 0);
+        final double gain = masterVolume * GameOptions.blockVolume;
+        if (gain <= 0.0) return;
+        final long seed = RNG.nextLong();
+        POOL.submit(() -> { try { playBuffer(22050f, fizzFloat(22050f, 0.9, gain, seed)); } catch (Exception ignored) {} });
+    }
+
+    static float[] fizzFloat(float rate, double seconds, double gain, long seed) {
+        java.util.Random r = new java.util.Random(seed);
+        int n = (int) (rate * seconds); float[] buf = new float[n];
+        double prev = 0, hp = 0;
+        for (int i = 0; i < n; i++) {
+            double t = i / rate, w = r.nextDouble() * 2 - 1;
+            hp = 0.86 * (hp + w - prev); prev = w;   // high-passed noise: steam, not rumble
+            double env = Math.min(1, t * 200) * Math.exp(-t * 4.2) * (0.75 + 0.25 * Math.sin(t * 90 + r.nextDouble() * 0.3));
+            buf[i] = (float) Math.max(-1, Math.min(1, hp * env * 0.22 * gain));
+        }
+        return buf;
+    }
+
     static float[] chimeFloat(float rate, double seconds, double gain, long seed) {
         java.util.Random r = new java.util.Random(seed);
         int n = (int) (rate * seconds); float[] buf = new float[n];

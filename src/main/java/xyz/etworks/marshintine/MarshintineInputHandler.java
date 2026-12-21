@@ -253,6 +253,7 @@ public final class MarshintineInputHandler {
                                     SoundEngine.playBlock(WATER, false); app.swingTimer = 1.0f; return;
                                 }
                                 if (scoop != WATER && scoop != AIR && !MarshintineBlockProps.letsFallingBlockThrough(scoop)) break; // the view ray hit something solid
+                                if (scoop == WATER && MarshintineLava.isLava(app.chunkWorld, wx, wy, wz)) { app.chat.addMessage("THE BUCKET WOULD MELT"); break; }   // v0.1.60
                                 if (scoop == WATER && app.chunkWorld.getFluidLevel(wx, wy, wz) == 0) { // sources only
                                     app.chunkWorld.setBlock(wx, wy, wz, AIR); app.net.sendBlock(wx, wy, wz, AIR);
                                     app.menu.invIds[app.selectedSlot] = BUCKET_WATER;
@@ -299,6 +300,7 @@ public final class MarshintineInputHandler {
                                     SoundEngine.playBlock(WATER, false); app.swingTimer = 1.0f; return;
                                 }
                                 if (scoop != WATER && scoop != AIR && !MarshintineBlockProps.letsFallingBlockThrough(scoop)) break; // the view ray hit something solid
+                                if (scoop == WATER && MarshintineLava.isLava(app.chunkWorld, wx, wy, wz)) { app.chat.addMessage("THE BUCKET WOULD MELT"); break; }   // v0.1.60
                                 if (scoop == WATER && app.chunkWorld.getFluidLevel(wx, wy, wz) == 0) { // sources only
                                     app.chunkWorld.setBlock(wx, wy, wz, AIR); app.net.sendBlock(wx, wy, wz, AIR);
                                     app.menu.invIds[app.selectedSlot] = BUCKET_WATER;
