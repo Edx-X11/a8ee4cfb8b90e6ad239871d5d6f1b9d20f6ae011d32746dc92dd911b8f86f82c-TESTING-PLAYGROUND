@@ -78,14 +78,16 @@ public final class MarshintineLoreGen {
                         "The bell can be heard far across the Hollow. Follow it."}),
         // the Hollow
         new Family(new String[]{"the Void", "the Isles", "Gloamite", "the Gate", "Mould", "the Drifting Dark"},
-                new String[]{"the basalt spires", "the bone barrens", "the gloomcap wood", "the crystal shelf", "the ashen hush", "the root curtains", "the glowmire"},
+                new String[]{"the basalt spires", "the bone barrens", "the gloomcap wood", "the crystal shelf", "the ashen hush", "the root curtains", "the glowmire", "the glass garden"},
                 new String[]{"a void eye", "a voidsilver ingot", "the airship's log", "a shard of gloamite", "my compass", "the blueprint"},
                 new String[]{"the crawlers", "the drifters", "the Warden", "the mould", "the thing under the isle"},
                 new String[]{"Airship Captain", "Spore-gatherer", "Voidwalker", "Rigger", "Naturalist"},
                 new String[]{"The grey veins in the mould wake the crawlers if you run or dig nearby.",
                         "Voidglass over a torch makes a lamp.",
                         "Gloamite grows on the undersides of the isles.",
-                        "A Wayfinder held in the Hollow points to the cathedral."}),
+                        "A Wayfinder held in the Hollow points to the cathedral.",
+                        "Some of the glass gardens in the void still keep sheep and coos.",
+                        "The orbs in the dark are full of ore. Getting back is the hard part."}),
         // the Old Keeps
         new Family(new String[]{"the Keep", "the Gate Hall", "the Cells", "the Library", "the Void Eye", "Old Stone"},
                 new String[]{"the gate hall", "the cells", "the library", "the store", "the stair below the stair", "the gatehouse"},

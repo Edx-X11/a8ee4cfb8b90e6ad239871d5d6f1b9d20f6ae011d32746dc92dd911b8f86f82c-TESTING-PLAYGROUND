@@ -14,7 +14,7 @@ package xyz.etworks.marshintine;
 public final class MarshintineHollowSpheres {
     private MarshintineHollowSpheres() {}
 
-    public static final int GEN_VERSION = 124;
+    public static final int GEN_VERSION = 124, LIFE_VERSION = 126;
     public static boolean on(MarshintineWorldgenSettings s) { return s != null && s.genVersion >= GEN_VERSION; }
 
     static final int CELL = MarshintineHollowBiomes.ISLE_CELL;
@@ -68,6 +68,44 @@ public final class MarshintineHollowSpheres {
         return false;
     }
 
+    // ---- life (v0.1.44) --------------------------------------------------------------------------------------------------------
+    /** Highland animals in a biosphere: at most this many in any one dome. */
+    public static final int MAX_ANIMALS = 5;
+    /** Sheep, coos and chickens in these shares (of 100). */
+    public static final int BAA_SHARE = 45, COO_SHARE = 30;
+
+    /** The biosphere the player is near (within 48 blocks of its centre), or null. */
+    public static Sphere near(long seed, double px, double pz) {
+        Sphere best = null; double bd = 48;
+        int gx = Math.floorDiv((int) Math.floor(px), CELL), gz = Math.floorDiv((int) Math.floor(pz), CELL);
+        for (int i = gx - 1; i <= gx + 1; i++) for (int j = gz - 1; j <= gz + 1; j++) {
+            Sphere s = of(seed, i, j);
+            if (s == null) continue;
+            double d = Math.hypot(s.x() + 0.5 - px, s.z() + 0.5 - pz);
+            if (d < bd) { bd = d; best = s; }
+        }
+        return best;
+    }
+
+    /** A spot on a sphere's grass for an animal to appear {x, y (feet), z}, or null when the roll finds water or the edge. */
+    public static double[] spawnPoint(long seed, Sphere s, java.util.Random rng) {
+        double a = rng.nextDouble() * Math.PI * 2, d = Math.sqrt(rng.nextDouble()) * (s.r() - 4);
+        int x = (int) Math.floor(s.x() + 0.5 + Math.cos(a) * d), z = (int) Math.floor(s.z() + 0.5 + Math.sin(a) * d);
+        if (water(seed, s, x, z)) return null;
+        return new double[]{x + 0.5, surface(seed, s, x, z) + 1.0, z + 0.5};
+    }
+
+    /** Is a point inside a sphere's dome (for counting who lives there)? */
+    public static boolean inside(Sphere s, double x, double y, double z) {
+        return Math.sqrt(Math.pow(x - s.x() - 0.5, 2) + Math.pow(y - s.y(), 2) + Math.pow(z - s.z() - 0.5, 2)) < s.r();
+    }
+
+    /** Which animal: 0 baa, 1 coo, 4 chicken (the PassiveMobs kinds). */
+    public static int animal(java.util.Random rng) {
+        int r = rng.nextInt(100);
+        return r < BAA_SHARE ? MarshintinePassiveMobs.BAA : r < BAA_SHARE + COO_SHARE ? MarshintinePassiveMobs.COO : MarshintinePassiveMobs.CHICKEN;
+    }
+
     // ---- writing a chunk ----------------------------------------------------------------------------------------------------
     public static void apply(InfiniteChunkWorld.Chunk c, long seed) {
         if (!on(MarshintineTerrainGen.active)) return;
@@ -108,8 +146,9 @@ public final class MarshintineHollowSpheres {
             double a = i * Math.PI / 4;
             put(c, s.x() + (int) Math.round(Math.cos(a) * rr), ry, s.z() + (int) Math.round(Math.sin(a) * rr), MarshintineGameApp.CRYSTAL_LAMP, 0);
         }
-        for (int i = 0; i < 3; i++) {
-            double a = i * Math.PI * 2 / 3 + (s.x() & 7);
+        int posts = MarshintineTerrainGen.active != null && MarshintineTerrainGen.active.genVersion >= LIFE_VERSION ? 5 : 3;   // v0.1.44: brighter gardens
+        for (int i = 0; i < posts; i++) {
+            double a = i * Math.PI * 2 / posts + (s.x() & 7);
             int px = s.x() + (int) Math.round(Math.cos(a) * r * 0.55), pz = s.z() + (int) Math.round(Math.sin(a) * r * 0.55);
             if (water(seed, s, px, pz)) continue;
             int y = surface(seed, s, px, pz) + 1;

@@ -173,6 +173,9 @@ and adventure mod, a sky dimension, a giant-creature mod); everything we make is
 - v0.1.43 (DONE, test `V0143OreOrbsTest`): `MarshintineOreOrbs` (GEN_VERSION 125; per cell 3 tries at 30% with Math.floorMod
   (the hash is signed; the v0.1.41/42 `h % 100` chances are kept as shipped so realms of 123/124 stay seamless); `clear`
   checks isles, sphere, bridges, home, cathedral; `apply` writes casing 58% glass, interior 62% ore, 9% gloamite seams).
+- v0.1.44 (DONE, test `V0144BiosphereLifeTest`): GameApp passive tick in the Hollow: `HollowSpheres.near` (48 blocks),
+  count `inside` < `MAX_ANIMALS` 5, up to 6 rolls of `spawnPoint` for a pair of one `animal` kind (45 baa / 30 coo / 25
+  chicken) on GRASS with air, flower or heather at the feet; overall mob cap 48 here. LIFE_VERSION 126: 5 lantern posts.
 - Next: v0.1.40 audits from the daily runs (stack limits per item, item drops despawning); then more Hollow ideas.
 
 ### Later (after everything above) - the Hollow Cathedral

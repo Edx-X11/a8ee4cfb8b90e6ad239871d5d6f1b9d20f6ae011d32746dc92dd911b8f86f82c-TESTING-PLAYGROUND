@@ -1,6 +1,7 @@
 # Development status (newest first)
 
 ## 2026-12-21 (morning, 11)
+- v0.1.44 DONE: biosphere animals (GameApp spawn hook; HollowSpheres.near/spawnPoint/inside/animal, MAX_ANIMALS 5, pairs, flowers ok, own cap not the Hollow's), 5 lantern posts from GEN 126 (LIFE_VERSION), Hollow lore lines. Test V0144 (7).
 - v0.1.43 DONE: Ore orbs (MarshintineOreOrbs, GEN 125): r 3..5, cracked glass casing, 62% ore (cobalt 40 / amethyst 30 / rose 20 / voidsilver 10), gloamite heart + 9% seams; up to 3 tries a cell at 30% (floorMod), clear of isles, spheres, bridges, home, cathedral. ~130-140 a realm. Test V0143 (11).
 - v0.1.42 DONE: Hollow biospheres (MarshintineHollowSpheres, GEN 124): glass dome r 13..20 over a rock bowl, kinds meadow/loch/pinewood/moor, crystal lamp + ring of 8, lantern posts; only in cells with no big isle (55%); bridges in from neighbour isles (70%, span 80, slope 0.5) via HollowBridges.land(). Test V0142 (13).
 - v0.1.41 DONE: Hollow rope bridges (MarshintineHollowBridges, GEN 123): plank deck 3 wide, fence rails, lantern posts, trailing roots; neighbour isles 55% (diagonal 25%, islet 40%), home island up to 3 (islets too, span 96, slope 0.5). Test V0141 (13).

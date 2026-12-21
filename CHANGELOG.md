@@ -18,6 +18,16 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.44: Life in the Biospheres
+
+- **The gardens are alive**: sheep, coos and chickens now live in the Hollow's biospheres. They appear in pairs on
+  the grass while you are near a dome, up to five to a garden. The open isles still have none.
+- **Brighter gardens**: domes in new realms have five lantern posts in the grass instead of three.
+- **New lore**: books found in the Hollow now speak of the glass gardens and the orbs in the dark.
+- Fixed while testing: the Hollow's own creatures counted against the animal limit, so gardens near busy isles
+  never got any; and animals were turned away from any spot with a flower on it.
+- Tests: V0144BiosphereLifeTest (7 checks).
+
 ## Alpha v0.1.43: Ore Orbs
 
 - **Treasure in the void**: small spheres of ore now hang in the open void between the Hollow's isles, each in a

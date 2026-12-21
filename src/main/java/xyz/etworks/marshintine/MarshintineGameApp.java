@@ -473,6 +473,19 @@ public final class MarshintineGameApp {
         passiveSpawnTimer += dt;
         if (passiveSpawnTimer >= 4.5f) {
             passiveSpawnTimer = 0f;
+            if (RbiScriptDatapackEngine.mobSpawning && veil.dimension == MarshintineOldKeeps.HOLLOW && MarshintineHollowSpheres.on(MarshintineTerrainGen.active) && mobs.size() < 48) {   // the dome counts its own animals; the Hollow's creatures do not crowd them out   // v0.1.44: Highland animals live in the biospheres
+                MarshintineHollowSpheres.Sphere sph = MarshintineHollowSpheres.near(chunkWorld.seed(), px, pz);
+                if (sph != null && mobs.stream().filter(m -> MarshintineHollowSpheres.inside(sph, m.x, m.y, m.z)).count() < MarshintineHollowSpheres.MAX_ANIMALS) {
+                    for (int tries = 0, kind = MarshintineHollowSpheres.animal(worldRng), made = 0; tries < 6 && made < 2; tries++) {   // a pair of one kind
+                        double[] sp = MarshintineHollowSpheres.spawnPoint(chunkWorld.seed(), sph, worldRng);
+                        if (sp == null) continue;
+                        byte feet = chunkWorld.getBlockIfLoaded((int) Math.floor(sp[0]), (int) sp[1], (int) Math.floor(sp[2]));
+                        if (chunkWorld.getBlockIfLoaded((int) Math.floor(sp[0]), (int) sp[1] - 1, (int) Math.floor(sp[2])) == GRASS && (feet == AIR || feet == ROSE_FLOWER || feet == HEATHER_FERN)) {
+                            mobs.add(new MobEntity(kind, sp[0], sp[1], sp[2])); made++;
+                        }
+                    }
+                }
+            }
             if (RbiScriptDatapackEngine.mobSpawning && mobs.size() < 12 && chunkWorld != null && veil.dimension != MarshintineOldKeeps.HOLLOW) {   // v0.1.24: no Highland animals in the Hollow
                 double sx = px + (worldRng.nextBoolean() ? 1 : -1) * (16.0 + worldRng.nextDouble() * 18.0);
                 double sz = pz + (worldRng.nextBoolean() ? 1 : -1) * (16.0 + worldRng.nextDouble() * 18.0);
