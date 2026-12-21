@@ -18,8 +18,8 @@ public final class MarshintineHollowSpheres {
     public static boolean on(MarshintineWorldgenSettings s) { return s != null && s.genVersion >= GEN_VERSION; }
 
     static final int CELL = MarshintineHollowBiomes.ISLE_CELL;
-    public static final int MEADOW = 0, LOCH = 1, PINEWOOD = 2, MOOR = 3;
-    public static final String[] KINDS = {"meadow", "loch", "pinewood", "heather moor"};
+    public static final int MEADOW = 0, LOCH = 1, PINEWOOD = 2, MOOR = 3, SNOWCAP = 4, AUTUMN = 5, SANDS = 6;   // 4..6 only in the Biospheres world type (v0.1.45)
+    public static final String[] KINDS = {"meadow", "loch", "pinewood", "heather moor", "snowcap", "autumn wood", "sands"};
 
     /** A biosphere: centre (the floor's middle), radius and what grows inside. */
     public record Sphere(int x, int y, int z, int r, int kind) {}
@@ -112,6 +112,13 @@ public final class MarshintineHollowSpheres {
         int x0 = c.cx * 16, z0 = c.cz * 16;
         Sphere s = of(seed, Math.floorDiv(x0, CELL), Math.floorDiv(z0, CELL));
         if (s == null) return;
+        int posts = MarshintineTerrainGen.active != null && MarshintineTerrainGen.active.genVersion >= LIFE_VERSION ? 5 : 3;   // v0.1.44: brighter gardens
+        write(c, seed, s, posts, false);
+    }
+
+    /** v0.1.45: writes one sphere's share of a chunk (shared by the Hollow and the Biospheres world type). */
+    public static void write(InfiniteChunkWorld.Chunk c, long seed, Sphere s, int posts, boolean overworld) {
+        int x0 = c.cx * 16, z0 = c.cz * 16;
         if (x0 + 15 < s.x() - s.r() - 1 || x0 > s.x() + s.r() + 1 || z0 + 15 < s.z() - s.r() - 1 || z0 > s.z() + s.r() + 1) return;
         int r = s.r();
         for (int lx = 0; lx < 16; lx++) for (int lz = 0; lz < 16; lz++) {
@@ -125,10 +132,10 @@ public final class MarshintineHollowSpheres {
                 if (d > r + 0.1) continue;
                 if (y <= surf) {   // the bowl of rock and soil
                     int top = wet ? surf - 2 : surf;
-                    if (d > r - 1.2) put(c, x, y, z, MarshintineOldKeeps.STONE_HOST, MarshintineOldKeeps.S_HOLLOWSTONE);
+                    if (d > r - 1.2) { if (overworld) put(c, x, y, z, MarshintineGameApp.STONE, 0); else put(c, x, y, z, MarshintineOldKeeps.STONE_HOST, MarshintineOldKeeps.S_HOLLOWSTONE); }
                     else if (wet && y > top) put(c, x, y, z, MarshintineGameApp.WATER, 0);
-                    else if (y == top) put(c, x, y, z, wet ? MarshintineGameApp.DIRT : MarshintineGameApp.GRASS, 0);
-                    else if (y > top - 3) put(c, x, y, z, MarshintineGameApp.DIRT, 0);
+                    else if (y == top) put(c, x, y, z, wet ? MarshintineGameApp.DIRT : topBlock(s.kind()), 0);
+                    else if (y > top - 3) put(c, x, y, z, s.kind() == SANDS ? MarshintineGameApp.GRAVISAND : MarshintineGameApp.DIRT, 0);
                     else put(c, x, y, z, MarshintineGameApp.STONE, 0);
                 } else if (d > r - 0.9) put(c, x, y, z, MarshintineGameApp.CLEAR_GLASS, 0);   // the dome
                 else put(c, x, y, z, MarshintineGameApp.AIR, 0);
@@ -146,7 +153,6 @@ public final class MarshintineHollowSpheres {
             double a = i * Math.PI / 4;
             put(c, s.x() + (int) Math.round(Math.cos(a) * rr), ry, s.z() + (int) Math.round(Math.sin(a) * rr), MarshintineGameApp.CRYSTAL_LAMP, 0);
         }
-        int posts = MarshintineTerrainGen.active != null && MarshintineTerrainGen.active.genVersion >= LIFE_VERSION ? 5 : 3;   // v0.1.44: brighter gardens
         for (int i = 0; i < posts; i++) {
             double a = i * Math.PI * 2 / posts + (s.x() & 7);
             int px = s.x() + (int) Math.round(Math.cos(a) * r * 0.55), pz = s.z() + (int) Math.round(Math.sin(a) * r * 0.55);
@@ -157,6 +163,9 @@ public final class MarshintineHollowSpheres {
         }
     }
 
+    /** The ground a kind is covered in. */
+    static int topBlock(int kind) { return kind == SNOWCAP ? MarshintineGameApp.SNOW_BLOCK : kind == SANDS ? MarshintineGameApp.GRAVISAND : MarshintineGameApp.GRASS; }
+
     static void put(InfiniteChunkWorld.Chunk c, int x, int y, int z, int id, int meta) { MarshintineOldKeeps.local(c, x, y, z, id, meta); }
 
     static void plant(InfiniteChunkWorld.Chunk c, long seed, Sphere s, int x, int y, int z, double hd) {
@@ -165,13 +174,16 @@ public final class MarshintineHollowSpheres {
         switch (s.kind()) {
             case MOOR -> { if (r < 26) put(c, x, y, z, MarshintineGameApp.HEATHER_FERN, 0); else if (r < 30) put(c, x, y, z, MarshintineGameApp.BERRY_BUSH, 0); else if (r < 33) put(c, x, y, z, MarshintineGameApp.ROSE_FLOWER, 0); }
             case PINEWOOD -> { if (r < 6) put(c, x, y, z, MarshintineGameApp.HEATHER_FERN, 0); }
+            case SNOWCAP, SANDS -> { if (r < 2) put(c, x, y, z, MarshintineGameApp.BERRY_BUSH, 0); }
+            case AUTUMN -> { if (r < 4) put(c, x, y, z, MarshintineGameApp.ROSE_FLOWER, 0); else if (r < 9) put(c, x, y, z, MarshintineGameApp.BERRY_BUSH, 0); }
             default -> { if (r < 7) put(c, x, y, z, MarshintineGameApp.ROSE_FLOWER, 0); else if (r < 12) put(c, x, y, z, MarshintineGameApp.HEATHER_FERN, 0); }
         }
     }
 
     /** Trees on a 5 x 5 grid, kept clear of the glass. */
     static void trees(InfiniteChunkWorld.Chunk c, long seed, Sphere s) {
-        int chance = switch (s.kind()) { case PINEWOOD -> 70; case MEADOW -> 22; case LOCH -> 18; default -> 6; };
+        int chance = switch (s.kind()) { case PINEWOOD -> 70; case AUTUMN -> 45; case MEADOW -> 22; case LOCH -> 18; case SNOWCAP -> 12; case SANDS -> 0; default -> 6; };
+        int leaves = s.kind() == AUTUMN ? MarshintineGameApp.CHERRY_LEAVES : MarshintineGameApp.LEAVES;
         for (int gx = (s.x() - s.r()) / 5 - 1; gx <= (s.x() + s.r()) / 5 + 1; gx++) for (int gz = (s.z() - s.r()) / 5 - 1; gz <= (s.z() + s.r()) / 5 + 1; gz++) {
             long h = MarshintineOldKeeps.hash(seed, gx, gz, 0xB109);
             if ((h % 100) >= chance) continue;
@@ -179,7 +191,7 @@ public final class MarshintineHollowSpheres {
             double hd = Math.hypot(x + 0.5 - s.x(), z + 0.5 - s.z());
             if (hd > s.r() - 5 || water(seed, s, x, z)) continue;
             int y = surface(seed, s, x, z) + 1;
-            boolean pine = s.kind() == PINEWOOD;
+            boolean pine = s.kind() == PINEWOOD || s.kind() == SNOWCAP;
             int trunk = pine ? 6 + (int) ((h >>> 16) % 3) : 4 + (int) ((h >>> 16) % 2);
             // keep the crown inside the dome
             while (trunk > 3 && Math.sqrt(hd * hd + Math.pow(y + trunk + 2 - s.y(), 2)) > s.r() - 2.5) trunk--;
@@ -191,10 +203,10 @@ public final class MarshintineHollowSpheres {
                     if (Math.abs(ax) + Math.abs(az) > rad + (pine ? 0 : 1)) continue;
                     if (ax == 0 && az == 0 && dy < 1) continue;
                     double d = Math.sqrt(Math.pow(x + ax + 0.5 - s.x(), 2) + Math.pow(z + az + 0.5 - s.z(), 2) + Math.pow(top + dy + 0.5 - s.y(), 2));
-                    if (d < s.r() - 1.5) put(c, x + ax, top + dy, z + az, MarshintineGameApp.LEAVES, 0);
+                    if (d < s.r() - 1.5) put(c, x + ax, top + dy, z + az, leaves, 0);
                 }
             }
-            put(c, x, top, z, MarshintineGameApp.LEAVES, 0);
+            put(c, x, top, z, leaves, 0);
         }
     }
 }

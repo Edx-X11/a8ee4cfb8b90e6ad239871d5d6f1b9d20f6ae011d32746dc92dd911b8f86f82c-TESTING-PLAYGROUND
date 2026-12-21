@@ -57,7 +57,7 @@ public final class MarshintineWorldLifecycle {
             }
             app.px = bestSx + 0.5; app.pz = bestSz + 0.5; app.py = bestSy + 1.1;
             int cottageY = chunkWorld.findSurfaceY(bestSx + 10, bestSz + 10);
-            if (presetSpawn != null) { chunkWorld.getOrCreateChunk(0, 0); app.px = presetSpawn[0]; app.py = presetSpawn[1]; app.pz = presetSpawn[2]; }
+            if (presetSpawn != null) { chunkWorld.getOrCreateChunk(0, 0); chunkWorld.getOrCreateChunk(Math.floorDiv((int) Math.floor(presetSpawn[0]), 16), Math.floorDiv((int) Math.floor(presetSpawn[2]), 16)); app.px = presetSpawn[0]; app.py = presetSpawn[1]; app.pz = presetSpawn[2]; }
             else if (cottageY > InfiniteChunkWorld.SEA_LEVEL) LandmarkBuilder.buildHighlandCottage(chunkWorld, bestSx + 10, cottageY, bestSz + 10);
             app.spawnX = app.px; app.spawnY = app.py; app.spawnZ = app.pz;
         }
@@ -110,7 +110,7 @@ public final class MarshintineWorldLifecycle {
         app.machines.save(w);   // v0.1.7 minecarts
         w.dimension = app.veil.dimension; w.defeated = app.veil.defeated;   // v0.1.9
         for (MarshintineMistyVeil.Portal pt : app.veil.portals) w.portals.add(new int[]{pt.dim, pt.x, pt.y, pt.z, pt.alongX ? 1 : 0});
-        if (app.veil.hollowReturn != null) w.portals.add(new int[]{-2, app.veil.hollowReturn[0], app.veil.hollowReturn[1], app.veil.hollowReturn[2], 0});   // v0.1.22: the gate a Hollow trip returns to
+        if (app.veil.hollowReturn != null) w.portals.add(new int[]{-2, app.veil.hollowReturn[0], app.veil.hollowReturn[1], app.veil.hollowReturn[2], app.veil.hollowReturn.length > 3 ? app.veil.hollowReturn[3] : 0});   // v0.1.46: the last number is the gate's type   // v0.1.22: the gate a Hollow trip returns to
         for (Map.Entry<String, int[]> e : app.menu.chestTags.entrySet()) w.chestTags.put(e.getKey(), e.getValue().clone());
         for (MarshintineGameApp.MobEntity m : app.mobs) if (m.tamed) w.wolves.add(new double[]{m.x, m.y, m.z, m.collar, m.sitting ? 1 : 0, m.hp < 0 ? MarshintineWildlife.WOLF_TAME_HP : m.hp});
         w.signs.putAll(app.signs.texts);
@@ -156,7 +156,7 @@ public final class MarshintineWorldLifecycle {
             app.machines.load(w);
             app.veil.defeated = w.defeated; app.veil.portals.clear();
             for (int[] pt : w.portals) {
-                if (pt[0] == -2) { app.veil.hollowReturn = new int[]{pt[1], pt[2], pt[3]}; continue; }   // v0.1.22
+                if (pt[0] == -2) { app.veil.hollowReturn = new int[]{pt[1], pt[2], pt[3], pt.length > 4 ? pt[4] : 0}; continue; }   // v0.1.22
                 app.veil.portals.add(new MarshintineMistyVeil.Portal(pt[0], pt[1], pt[2], pt[3], pt[4] != 0));
             }
             if (w.dimension == MarshintineMistyVeil.VEIL) app.veil.switchDimension(MarshintineMistyVeil.VEIL);

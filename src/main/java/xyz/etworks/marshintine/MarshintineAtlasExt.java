@@ -43,6 +43,7 @@ public final class MarshintineAtlasExt {
         MarshintineAirships.paintTerrain(out, w, cell);
         MarshintineHollowDepths.paintTerrain(out, w, cell);   // v0.1.29
         MarshintineHollowCathedral.paintTerrain(out, w, cell);   // v0.1.36
+        MarshintineGreatGate.paintTerrain(out, w, cell);   // v0.1.46
         return out;
     }
 

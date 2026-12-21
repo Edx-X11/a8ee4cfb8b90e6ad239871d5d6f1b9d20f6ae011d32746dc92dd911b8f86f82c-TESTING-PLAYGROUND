@@ -2,6 +2,8 @@
 
 | Version | Headline |
 |---|---|
+| 0.1.46 | The Great Gate: an upright arch in a lofty gate hall, opened by eyes set into the chamber walls |
+| 0.1.45 | BIOSPHERES world type: glass domes of Highland land over a sea, joined by rope bridges, with ore orbs |
 | 0.1.44 | Life in the biospheres: sheep, coos and chickens in the glass gardens, brighter lanterns, new lore |
 | 0.1.43 | Ore Orbs: glass-cased spheres of ore hanging in the Hollow's void, lit by gloamite |
 | 0.1.42 | Biospheres: glass domes in the Hollow's void holding living slices of the Highlands, with bridges in |

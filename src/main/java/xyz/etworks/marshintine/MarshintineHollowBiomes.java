@@ -169,6 +169,12 @@ public final class MarshintineHollowBiomes {
             MarshintineOldKeeps.local(c, px, MarshintineOldKeeps.HOLLOW_TOP + 10, pz, MarshintineOldKeeps.CRYSTAL_LAMP, 0);
         }
         int[] g = MarshintineOldKeeps.HOLLOW_GATE;
+        if (MarshintineGreatGate.on(MarshintineTerrainGen.active)) {   // v0.1.46: the home arch, always open
+            MarshintineGreatGate.arch((x, y, z, id, meta) -> MarshintineOldKeeps.local(c, x, y, z, id, meta), g[0], MarshintineOldKeeps.HOLLOW_TOP, MarshintineGreatGate.HOME_PLANE);
+            double[] a = MarshintineOldKeeps.HOLLOW_ARRIVAL;
+            for (int y = (int) a[1]; y <= a[1] + 2; y++) clearLocal(c, (int) Math.floor(a[0]), y, (int) Math.floor(a[2]));
+            return;
+        }
         for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) {
             MarshintineOldKeeps.local(c, g[0] + dx, MarshintineOldKeeps.HOLLOW_TOP, g[2] + dz, STONE_HOST, MarshintineStates114.S_OBSIDIAN);
             for (int y = g[1]; y <= g[1] + 2; y++) clearLocal(c, g[0] + dx, y, g[2] + dz);

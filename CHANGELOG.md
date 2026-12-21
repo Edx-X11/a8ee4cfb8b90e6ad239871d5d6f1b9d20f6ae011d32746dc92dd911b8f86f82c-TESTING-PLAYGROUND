@@ -18,6 +18,35 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.46: The Great Gate
+
+- **A new Void Gate**: in Old Keeps of new realms, the gate is no longer a ring of frames round a pit in the floor.
+  A tall arched gateway of carved void-stone now stands against the north wall of a lofty gate hall, its opening seven
+  blocks wide and twelve high, banded with glowing runes.
+- **Eyes in the walls**: twelve sockets are set into the hall's east and west walls, six a side, each over a little
+  ledge. Set a Void Eye in every one (the game tells you how many are in) and the gate wakes: a starless dark fills
+  the arch, drifting with faint lights. Walk into it to reach the Hollow.
+- **The way home** is a smaller arch of the same stone on the Hollow's home island, always open.
+- The keep's north corridor now runs beside the gate, so the library is still easy to reach.
+- Realms made before v0.1.46 keep their rings, and the rings still work.
+- New blocks are states of the stone host (48 to 51); sockets drop Void Gate Frames, arch stone drops Keep Brick,
+  and only a corundum pickaxe lifts them.
+- Showcase tool: `keep_` shots inside the nearest keep (`_open` sets every eye).
+- Tests: V0146GreatGateTest (22 checks); V0122/V0123 now check the ring in pre-v0.1.46 realms.
+
+## Alpha v0.1.45: The Biospheres World Type
+
+- **A new world type: BIOSPHERES** (Create Realm > World Type, the launcher's `--preset biospheres`, or the server's
+  `world_type=biospheres`). The whole overworld becomes a sky of great glass domes floating over a calm sea, each
+  holding a slice of the Highlands, all joined by rope bridges.
+- **Seven kinds of dome**: meadow, loch, pinewood and heather moor, plus snowcap (snow and pines), autumn wood (red
+  and gold leaves) and sands. Heights drift slowly across the grid, so the bridges between neighbours are always
+  walkable.
+- **Ore orbs** hang in the gaps between the domes, and sheep, coos and chickens live in them.
+- You start in a clear glade in a meadow dome at the middle of the world.
+- Inspired by the developer's own Biospheres Minecraft mod, built fresh for Marshintine.
+- Tests: V0145BiospheresWorldTest (12 checks).
+
 ## Alpha v0.1.44: Life in the Biospheres
 
 - **The gardens are alive**: sheep, coos and chickens now live in the Hollow's biospheres. They appear in pairs on

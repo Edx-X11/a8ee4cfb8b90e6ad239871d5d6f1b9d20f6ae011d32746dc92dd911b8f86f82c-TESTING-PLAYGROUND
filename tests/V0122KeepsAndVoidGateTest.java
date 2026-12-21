@@ -12,6 +12,7 @@ public class V0122KeepsAndVoidGateTest {
     static String src(String f) throws Exception { return Files.readString(ROOT.resolve("src/main/java/xyz/etworks/marshintine/" + f), StandardCharsets.UTF_8); }
 
     public static void main(String[] a) throws Exception {
+        { MarshintineWorldgenSettings legacy = MarshintineWorldgenSettings.defaults(); legacy.genVersion = 126; MarshintineTerrainGen.active = legacy; }   // v0.1.46: these checks are of the ring gate, which realms made before v0.1.46 keep
         items(); keeps(); gate(); hollow(); warden(); saving(); worldgen();
         System.out.println(fails == 0 ? "ALL V0122 CHECKS PASSED" : fails + " CHECK(S) FAILED");
         System.exit(fails > 0 ? 1 : 0);
@@ -181,6 +182,7 @@ public class V0122KeepsAndVoidGateTest {
                 "keeps generate only in realms made with v0.1.22 or later");
         InfiniteChunkWorld w = new InfiniteChunkWorld();
         w.init(new RbiContentLoader.LoadedProject(0, 0, 0, 0, 0, 0, 0, List.of(), 64, 1.0, true, 777L));
+        w.settings().genVersion = 126;   // a realm from before the Great Gate (v0.1.46 tests the new one)
         MarshintineTerrainGen.active = w.settings();
         long seed = w.seed();
         MarshintineOldKeeps.Keep k = null;

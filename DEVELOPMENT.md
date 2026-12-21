@@ -176,6 +176,14 @@ and adventure mod, a sky dimension, a giant-creature mod); everything we make is
 - v0.1.44 (DONE, test `V0144BiosphereLifeTest`): GameApp passive tick in the Hollow: `HollowSpheres.near` (48 blocks),
   count `inside` < `MAX_ANIMALS` 5, up to 6 rolls of `spawnPoint` for a pair of one `animal` kind (45 baa / 30 coo / 25
   chicken) on GRASS with air, flower or heather at the feet; overall mob cap 48 here. LIFE_VERSION 126: 5 lantern posts.
+- v0.1.45 (DONE, test `V0145BiospheresWorldTest`): `MarshintinePresets.BIOSPHERES` (5; `empty`, `generate(c, s, seed)`,
+  `spawn`); `MarshintineBiosphereWorld` (CELL 56, `sphere` per square with noise-smoothed y 69..92, `orb`, `generate`:
+  sea, domes via `MarshintineHollowSpheres.write(..., overworld=true)` (stone bowl), bridges E/S, orbs, `glade` at spawn;
+  `near` for animals). WorldLifecycle loads the spawn chunk; showcase `preset` line.
+- v0.1.46 (DONE, test `V0146GreatGateTest`): `MarshintineGreatGate` (GEN_VERSION 127; S_SOCKET 48, S_SOCKET_EYE 49, S_ARCH 50,
+  S_ARCH_RUNE 51 (next free state 52); tiles 104/105 (next free 106); `arch` 2 deep at KEEP_PLANE -8, `gateHall`, `SOCKETS`,
+  `keepOpen`/`eyes`/`homeOpen`/`open`/`inside`/`returnPoint`, gates `{x,y,z,type}` RING/KEEP/HOME). OldKeeps: hall height 15,
+  north corridor x 5..7 when great. VeilGlue: socket clicks, scan, travel, veil drawn in the arch. Save: portal slot 5 = type.
 - Next: v0.1.40 audits from the daily runs (stack limits per item, item drops despawning); then more Hollow ideas.
 
 ### Later (after everything above) - the Hollow Cathedral

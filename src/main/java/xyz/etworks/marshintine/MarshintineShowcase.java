@@ -40,6 +40,7 @@ public final class MarshintineShowcase {
                     case "settle" -> settle = Double.parseDouble(p[1]);
                     case "ship" -> SHIPS.add(new double[]{Double.parseDouble(p[1]), Double.parseDouble(p[2]), Double.parseDouble(p[3]), Double.parseDouble(p[4]), Double.parseDouble(p[5])});   // v0.1.26: kind x y z yaw
                     case "dimension" -> dimension = Integer.parseInt(p[1]);   // v0.1.22: 1 the Misty Veil, 2 the Hollow
+                    case "preset" -> MarshintineGameApp.newRealmPreset = MarshintinePresets.of(p[1]);   // v0.1.45: the showcase realm's world type
                     case "booktext" -> bookText = l.substring(8).trim().replace("\\n", "\n");   // v0.1.39: a _lore shot shows this page instead
                     case "booktitle" -> bookTitle = l.substring(9).trim();
                     case "distance" -> SodiumRendererOpt.renderDistance = Integer.parseInt(p[1]);
@@ -108,6 +109,21 @@ public final class MarshintineShowcase {
                 g.yaw = (float) Math.toDegrees(Math.atan2(ex, -ez));
             }
             if (s.pitch() == 999) g.pitch = (float) -Math.toDegrees(Math.atan2(ty, Math.hypot(tx, tz)));
+        }
+        if (s.name().startsWith("keep_")) {   // v0.1.46: inside the nearest Old Keep; x, z from its middle, "c=N" above its floor; 999 looks at the Great Gate; "_open" sets every eye
+            MarshintineOldKeeps.Keep k = MarshintineOldKeeps.nearest(g.chunkWorld.seed(), 0, 0);
+            if (k != null) {
+                g.px = k.x() + s.x() + 0.5; g.pz = k.z() + s.z() + 0.5;
+                if (s.height().startsWith("c=")) g.py = k.y() + Double.parseDouble(s.height().substring(2));
+                double tx = k.x() + 0.5 - g.px, tz = k.z() + MarshintineGreatGate.KEEP_PLANE + 1 - g.pz, ty = k.y() + 7 - g.py;
+                if (s.yaw() == 999) g.yaw = (float) Math.toDegrees(Math.atan2(tx, -tz));
+                if (s.pitch() == 999) g.pitch = (float) -Math.toDegrees(Math.atan2(ty, Math.hypot(tx, tz)));
+                if (s.name().contains("_open") && !spawned.contains(s.name()) && g.chunkWorld.getBlockIfLoaded(k.x() + 9, k.y() + 3, k.z()) != 0) {
+                    spawned.add(s.name());
+                    for (int[] q : MarshintineGreatGate.SOCKETS) g.chunkWorld.setMeta(k.x() + q[0], k.y() + q[1], k.z() + q[2], MarshintineGreatGate.S_SOCKET_EYE);
+                    g.veil.addGate(new int[]{k.x(), k.y(), k.z(), MarshintineGreatGate.KEEP});
+                }
+            }
         }
         if (s.name().startsWith("orb")) {   // v0.1.43: "orb<n>_" about the n-th nearest ore orb; x, z offsets, "c=N" above its middle; 999 looks at it
             long sd = g.chunkWorld.seed(); java.util.List<MarshintineOreOrbs.Orb> all = new java.util.ArrayList<>();

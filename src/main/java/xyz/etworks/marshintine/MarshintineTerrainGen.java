@@ -357,7 +357,7 @@ public final class MarshintineTerrainGen {
     public static void generate(Chunk c, long seed, RbiContentLoader.LoadedProject project,
                                 MarshintineWorldgenSettings s, int worldType) {
         active = s;
-        if (MarshintinePresets.generate(c, s)) return;   // v0.1.20 Superflat and Skyblock
+        if (MarshintinePresets.generate(c, s, seed)) return;   // v0.1.20 Superflat and Skyblock
         int bx = c.cx * 16, bz = c.cz * 16;
         ColumnInfo[] col = new ColumnInfo[18 * 18];
         for (int x = -1; x <= 16; x++) for (int z = -1; z <= 16; z++)

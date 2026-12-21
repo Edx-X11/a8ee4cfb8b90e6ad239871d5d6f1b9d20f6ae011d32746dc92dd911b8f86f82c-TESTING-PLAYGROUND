@@ -11,13 +11,14 @@ import java.util.Locale;
  * <li><b>Skyblock</b>: one small L-shaped island with a tree in an empty sky.</li>
  * <li><b>Deep Cavern</b>: the usual land, but you start in a lit chamber 400 blocks down in the deep strata.</li>
  * <li><b>Amplified Crags</b>: the usual land with hills, mountains and the great peaks turned up.</li>
+ * <li><b>Biospheres</b> (v0.1.45): glass domes of Highland land floating over a sea, joined by bridges ({@link MarshintineBiosphereWorld}).</li>
  * </ul>
  */
 public final class MarshintinePresets {
     private MarshintinePresets() { }
-    public static final int DEFAULT = 0, SUPERFLAT = 1, SKYBLOCK = 2, DEEP_CAVERN = 3, AMPLIFIED = 4;
-    public static final String[] IDS = {"default", "superflat", "skyblock", "deep_cavern", "amplified_crags"};
-    public static final String[] NAMES = {"HIGHLANDS", "SUPERFLAT", "SKYBLOCK", "DEEP CAVERN", "AMPLIFIED CRAGS"};
+    public static final int DEFAULT = 0, SUPERFLAT = 1, SKYBLOCK = 2, DEEP_CAVERN = 3, AMPLIFIED = 4, BIOSPHERES = 5;
+    public static final String[] IDS = {"default", "superflat", "skyblock", "deep_cavern", "amplified_crags", "biospheres"};
+    public static final String[] NAMES = {"HIGHLANDS", "SUPERFLAT", "SKYBLOCK", "DEEP CAVERN", "AMPLIFIED CRAGS", "BIOSPHERES"};
     public static final int DEEP_ROOM_Y = -400;
     static final byte AIR = 0, GRASS = 1, DIRT = 2, STONE = 3, LOG = 4, LEAVES = 5, SAND = 57, BEDROCK = (byte) 170, TORCH = 13, CHEST = 14;
 
@@ -29,7 +30,7 @@ public final class MarshintinePresets {
     }
 
     /** Realms with no normal terrain: no deep strata, no structures, no sky islands. */
-    public static boolean empty(int preset) { return preset == SUPERFLAT || preset == SKYBLOCK; }
+    public static boolean empty(int preset) { return preset == SUPERFLAT || preset == SKYBLOCK || preset == BIOSPHERES; }
 
     /** Shapes the settings for a preset (call after the realm's settings are made). */
     public static void applyTo(MarshintineWorldgenSettings s) {
@@ -40,13 +41,15 @@ public final class MarshintinePresets {
     }
 
     /** Whole-chunk generation for the empty presets; returns false when the normal generator should run. */
-    public static boolean generate(InfiniteChunkWorld.Chunk c, MarshintineWorldgenSettings s) {
+    public static boolean generate(InfiniteChunkWorld.Chunk c, MarshintineWorldgenSettings s) { return generate(c, s, 0L); }
+    public static boolean generate(InfiniteChunkWorld.Chunk c, MarshintineWorldgenSettings s, long seed) {
         if (s.preset == SUPERFLAT) {
             for (int x = 0; x < 16; x++) for (int z = 0; z < 16; z++) {
                 c.set(x, 60, z, BEDROCK); c.set(x, 61, z, DIRT); c.set(x, 62, z, DIRT); c.set(x, 63, z, GRASS);
             }
             return true;
         }
+        if (s.preset == BIOSPHERES) { MarshintineBiosphereWorld.generate(c, seed); return true; }
         if (s.preset == SKYBLOCK) {
             if (c.cx != 0 || c.cz != 0) return true;   // the sky is empty
             // an L of three layers: grass on dirt on dirt, 6 long and 3 wide each way
@@ -86,6 +89,7 @@ public final class MarshintinePresets {
             case SUPERFLAT -> new double[]{8.5, 64.1, 8.5};
             case SKYBLOCK -> new double[]{4.5, 63.1, 6.5};
             case DEEP_CAVERN -> new double[]{8.5, DEEP_ROOM_Y + 0.1, 8.5};
+            case BIOSPHERES -> MarshintineBiosphereWorld.spawn();
             default -> null;
         };
     }

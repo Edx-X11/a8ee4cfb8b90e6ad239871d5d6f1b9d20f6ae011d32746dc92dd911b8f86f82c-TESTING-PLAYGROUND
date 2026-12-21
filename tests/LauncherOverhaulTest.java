@@ -133,9 +133,10 @@ public class LauncherOverhaulTest {
         check(LauncherContent.devlog(g) == null, "no devlog yet is handled");
         Files.writeString(g.resolve("DEVLOG_v0_1_9.md"), "old"); Files.writeString(g.resolve("DEVLOG_v0_1_20.md"), "new");
         check(LauncherContent.devlog(g).getFileName().toString().equals("DEVLOG_v0_1_20.md"), "the newest DEVLOG_v*.md is shown (0.1.20 after 0.1.9)");
-        List<LauncherContent.Preset> pre = LauncherContent.presets("0.1.16"), post = LauncherContent.presets("0.1.20");
-        check(pre.size() == 5 && pre.get(0).available() && pre.stream().skip(1).noneMatch(LauncherContent.Preset::available) && post.stream().allMatch(LauncherContent.Preset::available),
-                "world presets: only the default before v0.1.20, all five from v0.1.20");
+        List<LauncherContent.Preset> pre = LauncherContent.presets("0.1.16"), post = LauncherContent.presets("0.1.20"), now = LauncherContent.presets("0.1.45");
+        check(pre.size() == 6 && pre.get(0).available() && pre.stream().skip(1).noneMatch(LauncherContent.Preset::available) && post.stream().limit(5).allMatch(LauncherContent.Preset::available)
+                && !post.get(5).available() && now.stream().allMatch(LauncherContent.Preset::available),
+                "world presets: only the default before v0.1.20, five from v0.1.20, Biospheres too from v0.1.45");
         List<String> play = LauncherContent.playArgs(List.of("--user", "A"), "", post.get(2));
         check(play.containsAll(List.of("--preset", "skyblock")) && LauncherContent.playArgs(List.of(), "", pre.get(2)).isEmpty(), "a preset is passed only when the game has it");
         List<String> sa = LauncherContent.serverArgs(List.of("--user", "A", "--seed", "1"), "My Realm", "99", 48321, 25581, true, false);

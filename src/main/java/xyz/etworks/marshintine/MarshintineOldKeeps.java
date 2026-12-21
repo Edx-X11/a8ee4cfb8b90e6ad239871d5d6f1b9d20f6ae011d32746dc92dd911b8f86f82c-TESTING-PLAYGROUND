@@ -127,22 +127,25 @@ public final class MarshintineOldKeeps {
             if (x < x0 || x > x0 + 15 || z < z0 || z > z0 + 15) return;
             out.set(x, y, z, id, meta); n[0]++;
         };
+        boolean great = MarshintineGreatGate.on(MarshintineTerrainGen.active);   // v0.1.46: a lofty hall for the Great Gate
+        Room[] rooms = ROOMS.clone();
+        if (great) { rooms[0] = new Room(-8, 8, 1, MarshintineGreatGate.HALL_HEIGHT, -8, 8); rooms[1] = new Room(5, 7, 1, 4, -33, -9); }   // the north corridor steps aside: the gate stands against solid wall
         // 1. walls, floors and ceilings of every room
-        for (Room r : ROOMS) for (int dx = r.x0() - 1; dx <= r.x1() + 1; dx++) for (int dz = r.z0() - 1; dz <= r.z1() + 1; dz++) {
+        for (Room r : rooms) for (int dx = r.x0() - 1; dx <= r.x1() + 1; dx++) for (int dz = r.z0() - 1; dz <= r.z1() + 1; dz++) {
             int x = k.x() + dx, z = k.z() + dz;
             if (x < x0 || x > x0 + 15 || z < z0 || z > z0 + 15) continue;
             for (int dy = r.y0() - 1; dy <= r.y1() + 1; dy++) wallBlock(seed, w, x, k.y() + dy, z);
         }
         // 2. hollow them out (where rooms and corridors meet, this opens the doorways)
-        for (Room r : ROOMS) for (int dx = r.x0(); dx <= r.x1(); dx++) for (int dz = r.z0(); dz <= r.z1(); dz++)
+        for (Room r : rooms) for (int dx = r.x0(); dx <= r.x1(); dx++) for (int dz = r.z0(); dz <= r.z1(); dz++)
             for (int dy = r.y0(); dy <= r.y1(); dy++) w.set(k.x() + dx, k.y() + dy, k.z() + dz, AIR, 0);
         // 3. the rooms' fittings
-        gateHall(seed, k, w);
+        if (great) MarshintineGreatGate.gateHall(seed, k, w); else gateHall(seed, k, w);
         library(seed, k, w, chest, x0, z0);
         cellBlock(seed, k, w, chest, x0, z0);
         storeRooms(seed, k, w, chest, x0, z0);
         fountainHall(seed, k, w);
-        corridorLights(k, w);
+        corridorLights(k, w, great ? 6 : 1);
         return n[0];
     }
 
@@ -235,9 +238,9 @@ public final class MarshintineOldKeeps {
         for (int sx = -1; sx <= 1; sx += 2) for (int sz = -1; sz <= 1; sz += 2) w.set(cx + sx * 5, y + 1, k.z() + sz * 5, LANTERN, 0);
     }
 
-    static void corridorLights(Keep k, Writer w) {
+    static void corridorLights(Keep k, Writer w, int northX) {
         for (int d = 14; d <= 30; d += 8) {
-            w.set(k.x() + 1, k.y() + 1, k.z() - d, LANTERN, 0); w.set(k.x() - 1, k.y() + 1, k.z() + d, LANTERN, 0);
+            w.set(k.x() + northX, k.y() + 1, k.z() - d, LANTERN, 0); w.set(k.x() - 1, k.y() + 1, k.z() + d, LANTERN, 0);
             w.set(k.x() + d, k.y() + 1, k.z() + 1, LANTERN, 0); w.set(k.x() - d, k.y() + 1, k.z() - 1, LANTERN, 0);
         }
     }

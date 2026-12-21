@@ -52,6 +52,18 @@ final class MarshintineVeilGlue {
         int tid = t == null ? 0 : blocks.id(t[0], t[1], t[2]);
         if (t != null && MarshintineVoidNet.rightClick(app, blocks, t[0], t[1], t[2], held)) return true;   // v0.1.25 the Void Storage Network
         if (t != null && tid == MarshintineStates114.STONE_HOST && blocks.meta(t[0], t[1], t[2]) == MarshintineAirships.S_BENCH) { app.airshipBench(); return true; }   // v0.1.26
+        if (t != null && (held == MarshintineOldKeeps.VOID_EYE || held == 0) && MarshintineGreatGate.isSocket(tid, blocks.meta(t[0], t[1], t[2]))) {   // v0.1.46 the Great Gate's wall sockets
+            boolean eyed = MarshintineGreatGate.isEyed(tid, blocks.meta(t[0], t[1], t[2]));
+            if (!eyed && held == 0) return false;
+            if (!eyed) { app.chunkWorld.setMeta(t[0], t[1], t[2], MarshintineGreatGate.S_SOCKET_EYE); app.consumeHeld(); SoundEngine.playMachine("twinkle", 0); }
+            MarshintineOldKeeps.Keep k = MarshintineOldKeeps.nearest(app.chunkWorld.seed(), t[0] + 0.5, t[2] + 0.5);
+            if (k != null && MarshintineGreatGate.keepOpen(blocks, k.x(), k.y(), k.z())) {
+                boolean fresh = addGate(new int[]{k.x(), k.y(), k.z(), MarshintineGreatGate.KEEP});
+                app.chat.addMessage(fresh ? "THE GREAT GATE WAKES: A STARLESS DARK FILLS THE ARCH" : "THE GREAT GATE STANDS OPEN");
+                if (fresh) SoundEngine.playMachine("blast", 4);
+            } else if (k != null) app.chat.addMessage((eyed ? "THE EYE IS SET. " : "THE VOID EYE SETTLES INTO THE SOCKET. ") + MarshintineGreatGate.eyes(blocks, k.x(), k.y(), k.z()) + " OF 12 SOCKETS HOLD AN EYE");
+            return true;
+        }
         if (t != null && (held == MarshintineOldKeeps.VOID_EYE || held == 0) && MarshintineOldKeeps.isFrame(tid, blocks.meta(t[0], t[1], t[2]))) {   // v0.1.22 Void Gate
             boolean eyed = MarshintineOldKeeps.isEyed(tid, blocks.meta(t[0], t[1], t[2]));
             if (!eyed && held == 0) return false;
@@ -150,7 +162,7 @@ final class MarshintineVeilGlue {
         gateScan -= dt;
         if (gateScan <= 0f) { gateScan = 0.5f; scanGates(); }
         int[] gateHere = null;
-        for (int[] g : gates) if (MarshintineOldKeeps.inGate(g[0], g[1], g[2], app.px, app.py, app.pz)) gateHere = g;
+        for (int[] g : gates) if (MarshintineGreatGate.inside(g, app.px, app.py, app.pz)) gateHere = g;
         if (gateHere != null && travelCooldown <= 0) {
             inGate += dt;
             if (inGate > 1.5f) {
@@ -242,12 +254,13 @@ final class MarshintineVeilGlue {
 
     /** Drops gates whose ring has broken, finds the nearest keep's gate (and the Hollow's own), notes a keep found. */
     void scanGates() {
-        gates.removeIf(g -> !MarshintineOldKeeps.gateOpen(blocks, g[0], g[1], g[2]));
+        gates.removeIf(g -> !MarshintineGreatGate.open(blocks, g));
         if (dimension == MarshintineMistyVeil.OVERWORLD && app.chunkWorld != null) {
             MarshintineOldKeeps.Keep k = MarshintineOldKeeps.nearest(app.chunkWorld.seed(), app.px, app.pz);
             if (k != null && Math.hypot(k.x() - app.px, k.z() - app.pz) < 64) {
-                if (MarshintineOldKeeps.gateOpen(blocks, k.x(), k.gateY(), k.z())) addGate(new int[]{k.x(), k.gateY(), k.z()});
-                if (!keepFound && k.inside(app.px, app.py, app.pz) && MarshintineOldKeeps.isFrame(blocks.id(k.x(), k.gateY(), k.z() - 2), blocks.meta(k.x(), k.gateY(), k.z() - 2))) {
+                if (MarshintineOldKeeps.gateOpen(blocks, k.x(), k.gateY(), k.z())) addGate(new int[]{k.x(), k.gateY(), k.z(), MarshintineGreatGate.RING});
+                if (MarshintineGreatGate.keepOpen(blocks, k.x(), k.y(), k.z())) addGate(new int[]{k.x(), k.y(), k.z(), MarshintineGreatGate.KEEP});   // v0.1.46
+                if (!keepFound && k.inside(app.px, app.py, app.pz) && (MarshintineOldKeeps.isFrame(blocks.id(k.x(), k.gateY(), k.z() - 2), blocks.meta(k.x(), k.gateY(), k.z() - 2)) || MarshintineGreatGate.hasGreatGate(blocks, k.x(), k.y(), k.z()))) {
                     keepFound = true;
                     app.chat.addMessage("YOU HAVE FOUND AN OLD KEEP");
                     MarshintineScripting.fire("keep_found", new java.util.LinkedHashMap<>(Map.of("x", (double) k.x(), "y", (double) k.y(), "z", (double) k.z())));
@@ -256,7 +269,8 @@ final class MarshintineVeilGlue {
         }
         if (dimension == MarshintineOldKeeps.HOLLOW) {
             int[] h = MarshintineOldKeeps.HOLLOW_GATE;
-            if (MarshintineOldKeeps.gateOpen(blocks, h[0], h[1], h[2])) addGate(h);
+            if (MarshintineOldKeeps.gateOpen(blocks, h[0], h[1], h[2])) addGate(new int[]{h[0], h[1], h[2], MarshintineGreatGate.RING});
+            if (MarshintineGreatGate.homeOpen(blocks)) addGate(MarshintineGreatGate.homeGate());   // v0.1.46 the home arch
         }
     }
 
@@ -281,13 +295,15 @@ final class MarshintineVeilGlue {
         int[] r = hollowReturn;
         if (r != null) {
             app.chunkWorld.getOrCreateChunk(Math.floorDiv(r[0], 16), Math.floorDiv(r[2] + 3, 16));
-            app.px = r[0] + 0.5; app.py = r[1] + 0.05; app.pz = r[2] + 3.5;   // beside the ring, on the gate hall floor
+            double[] at = MarshintineGreatGate.returnPoint(r);   // beside the ring, or in front of the Great Gate
+            app.chunkWorld.getOrCreateChunk(Math.floorDiv((int) Math.floor(at[0]), 16), Math.floorDiv((int) Math.floor(at[2]), 16));
+            app.px = at[0]; app.py = at[1]; app.pz = at[2];
         } else {
             app.px = 0.5; app.pz = 0.5; app.py = app.chunkWorld.findSurfaceY(0, 0) + 1.05;
         }
         app.vx = app.vy = app.vz = 0;
         travelCooldown = 4f; inGate = 0;
-        app.chat.addMessage("YOU CLIMB OUT OF THE PIT INTO THE OLD KEEP");
+        app.chat.addMessage(r != null && r.length > 3 && r[3] == MarshintineGreatGate.KEEP ? "YOU STEP OUT OF THE GREAT GATE INTO THE OLD KEEP" : "YOU CLIMB OUT OF THE PIT INTO THE OLD KEEP");
     }
 
     void hollowTick(float dt) {
@@ -442,8 +458,21 @@ final class MarshintineVeilGlue {
                 else { float x = p.x + 0.5f + off; glVertex3f(x, p.y, p.z); glVertex3f(x, p.y, p.z + 2); glVertex3f(x, p.y + 3, p.z + 2); glVertex3f(x, p.y + 3, p.z); }
             }
         }
+        for (int[] g : gates) {   // v0.1.46: an open Great Gate's arch, a standing veil of starless dark with drifting motes
+            if (g.length < 4 || g[3] == MarshintineGreatGate.RING || Math.hypot(g[0] - app.px, g[2] - app.pz) > 96) continue;
+            float z = MarshintineGreatGate.plane(g) + 1.0f, x0 = g[0] - MarshintineGreatGate.HALF_WIDTH, x1 = g[0] + MarshintineGreatGate.HALF_WIDTH + 1, y0 = g[1] + 1, y1 = g[1] + 1 + MarshintineGreatGate.openingTop(0);
+            float pulse = 0.88f + 0.06f * (float) Math.sin(time * 1.3);
+            glColor4f(0.03f, 0.02f, 0.07f, pulse);
+            glVertex3f(x0, y0, z); glVertex3f(x1, y0, z); glVertex3f(x1, y1, z); glVertex3f(x0, y1, z);
+            for (int i = 0; i < 24; i++) {
+                float fx = x0 + 0.3f + ((i * 37) % 64) / 10f, fy = y0 + 0.4f + (float) ((((i * 53) % 100) / 10.0 + time * 0.35 * (1 + i % 3)) % (y1 - y0 - 0.8)), s = 0.05f;
+                float a = 0.35f + 0.4f * (float) Math.sin(time * 1.7 + i * 1.3);
+                glColor4f(0.72f, 0.62f, 1f, a);
+                glVertex3f(fx - s, fy - s, z - 0.01f); glVertex3f(fx + s, fy - s, z - 0.01f); glVertex3f(fx + s, fy + s, z - 0.01f); glVertex3f(fx - s, fy + s, z - 0.01f);
+            }
+        }
         for (int[] g : gates) {   // v0.1.22: an open Void Gate's pit, a starless dark with a few drifting motes
-            if (Math.hypot(g[0] - app.px, g[2] - app.pz) > 96) continue;
+            if ((g.length > 3 && g[3] != MarshintineGreatGate.RING) || Math.hypot(g[0] - app.px, g[2] - app.pz) > 96) continue;
             float y = g[1] + 0.75f;
             glColor4f(0.03f, 0.02f, 0.07f, 0.94f);
             glVertex3f(g[0] - 1, y, g[2] - 1); glVertex3f(g[0] - 1, y, g[2] + 2); glVertex3f(g[0] + 2, y, g[2] + 2); glVertex3f(g[0] + 2, y, g[2] - 1);

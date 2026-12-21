@@ -36,7 +36,8 @@ One per 36 x 36-chunk cell (`MarshintineStratosphere.citadelIn`), between Y 1200
 only the blocks inside the chunk being generated, so a citadel assembles itself as its chunks load.
 
 ## World types (v0.1.20)
-`MarshintinePresets`: Highlands, Superflat, Skyblock, Deep Cavern (start chamber at Y -400) and Amplified Crags
+`MarshintinePresets`: Highlands, Superflat, Skyblock, Deep Cavern (start chamber at Y -400), Amplified Crags and
+(v0.1.45) Biospheres (`MarshintineBiosphereWorld`: domes on a 56-block grid over a sea, bridges, ore orbs)
 (scaled spline heights). Stored as a trailing tag in world.dat; the empty types skip the deep strata.
 
 ## Old Keeps (v0.1.22, generator version 120)

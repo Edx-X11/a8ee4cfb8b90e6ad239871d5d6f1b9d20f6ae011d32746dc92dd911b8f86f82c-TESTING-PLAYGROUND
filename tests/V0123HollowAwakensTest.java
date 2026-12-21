@@ -12,6 +12,7 @@ public class V0123HollowAwakensTest {
     static String src(String f) throws Exception { return Files.readString(ROOT.resolve("src/main/java/xyz/etworks/marshintine/" + f), StandardCharsets.UTF_8); }
 
     public static void main(String[] a) throws Exception {
+        { MarshintineWorldgenSettings legacy = MarshintineWorldgenSettings.defaults(); legacy.genVersion = 126; MarshintineTerrainGen.active = legacy; }   // v0.1.46: these checks are of the ring gate, which realms made before v0.1.46 keep
         items(); biomes(); terrain(); creatures(); ambience(); music(); wiring();
         System.out.println(fails == 0 ? "ALL V0123 CHECKS PASSED" : fails + " CHECK(S) FAILED");
         System.exit(fails > 0 ? 1 : 0);
