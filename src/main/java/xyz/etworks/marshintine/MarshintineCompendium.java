@@ -72,6 +72,7 @@ public final class MarshintineCompendium {
             new Adv("colossus", Tab.BATTLE, "Cairn Fallen", "Defeat the Cairn Colossus.", "kill:cairn_colossus"),
             new Adv("leviathan", Tab.BATTLE, "Loch Stilled", "Defeat the Abyssal Loch Leviathan.", "kill:loch_leviathan"),
             new Adv("warden", Tab.BATTLE, "Warden of Nothing", "Defeat the Hollow Warden.", "kill:hollow_warden"),   // v0.1.22
+            new Adv("last_vespers", Tab.BATTLE, "Last Vespers", "Silence the Vesper Wraith in the cathedral's crypt.", "kill:vesper_wraith"),   // v0.1.38
             new Adv("crawler", Tab.BATTLE, "Mould Remover", "Defeat a Mould Crawler.", "kill:mould_crawler"),   // v0.1.23
             new Adv("voidsilver_armour", Tab.BATTLE, "Clad in the Void", "Carry a Voidsilver Chestplate.", "have:voidsilver_chestplate"));   // v0.1.24
 

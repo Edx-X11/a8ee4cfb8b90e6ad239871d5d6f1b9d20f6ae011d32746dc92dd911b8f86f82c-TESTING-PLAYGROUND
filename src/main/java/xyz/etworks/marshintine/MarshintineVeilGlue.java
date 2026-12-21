@@ -23,7 +23,7 @@ final class MarshintineVeilGlue {
     int[] hollowReturn;
     float gateScan, inGate, wardenTimer;
     float crackleTimer = 8f, droneTimer = 20f;   // v0.1.23 the Hollow's ambience
-    float bellTimer = 6f; boolean cathedralFound;   // v0.1.37 the cathedral's bell; its title shown once a visit
+    float bellTimer = 6f, choirTimer = 8f; boolean cathedralFound;   // v0.1.37 the cathedral's bell; its title shown once a visit
     float hushScan, hushCooldown, ventHurt;       // v0.1.24 hush veins and ember vents
     final java.util.Set<Integer> hollowBiomesSeen = new java.util.HashSet<>();
     boolean keepFound;
@@ -169,6 +169,9 @@ final class MarshintineVeilGlue {
         for (MarshintineGameApp.MobEntity m : app.mobs) if (m.kind == MarshintineOldKeeps.WARDEN && Math.hypot(m.x - app.px, m.z - app.pz) < 64) {
             bossBar = "THE HOLLOW WARDEN"; bossFrac = (m.hp < 0 ? 1f : m.hp / (float) MarshintineMobTuning.maxHp(m.kind));
         }
+        for (MarshintineGameApp.MobEntity m : app.mobs) if (m.kind == MarshintineHollowCathedral.WRAITH && Math.hypot(m.x - app.px, m.z - app.pz) < 48) {   // v0.1.38
+            bossBar = "THE VESPER WRAITH"; bossFrac = (m.hp < 0 ? 1f : m.hp / (float) MarshintineMobTuning.maxHp(m.kind));
+        }
         for (double[] e : MarshintineBosses.EVENTS) bossEvent(e);
         MarshintineBosses.EVENTS.clear();
         for (double[] b : MarshintineBosses.tickBoulders(app.chunkWorld, dt)) {
@@ -209,6 +212,14 @@ final class MarshintineVeilGlue {
     void bossDefeated(int kind) {
         defeated |= kind == MarshintineBosses.COLOSSUS ? 1 : 2;
         app.chat.addMessage("THE " + MarshintineBosses.title(kind) + " IS DEFEATED!");
+        fireworkSalute();
+    }
+
+    /** v0.1.38: the Vesper Wraith dies: the crypt falls quiet. */
+    void wraithDefeated() {
+        defeated |= MarshintineHollowCathedral.WRAITH_BIT;
+        app.chat.addMessage("THE VESPER WRAITH IS SILENCED! THE CATHEDRAL'S TREASURY IS YOURS");
+        SoundEngine.playCathedralBell(0.9, true);
         fireworkSalute();
     }
 
@@ -322,6 +333,30 @@ final class MarshintineVeilGlue {
                 SoundEngine.playHushVein();
                 int n = 1 + (int) (Math.random() * 2);
                 for (int i = 0; i < n; i++) app.mobs.add(MarshintineHostiles.create(MarshintineHollowBiomes.CRAWLER, v[0] + 0.5 + (i * 2 - 1), v[1] + 1, v[2] + 0.5, app.worldRng));
+            }
+        }
+        // v0.1.38: the Vesper Wraith rises when you come near the crypt's treasury, and calls up the dead to help it
+        if (app.chunkWorld != null) {
+            long seed = app.chunkWorld.seed();
+            boolean wraith = present(MarshintineHollowCathedral.WRAITH);
+            if ((defeated & MarshintineHollowCathedral.WRAITH_BIT) == 0 && !wraith && MarshintineHollowCathedral.nearTreasury(seed, app.px, app.py, app.pz)) {
+                double[] s = MarshintineHollowCathedral.wraithSpawn(seed);
+                app.mobs.add(MarshintineHostiles.create(MarshintineHollowCathedral.WRAITH, s[0], s[1], s[2], app.worldRng));
+                app.chat.addMessage("THE VESPER WRAITH RISES FROM BETWEEN THE TOMBS!");
+                SoundEngine.playCathedralBell(1.0, true);
+                choirTimer = 8f;
+            }
+            if (wraith) {
+                choirTimer -= dt;
+                int risen = 0; for (MarshintineGameApp.MobEntity m : app.mobs) if (m.kind == MarshintineHostiles.SKELETON && MarshintineHollowCathedral.inCrypt(seed, m.x, m.y, m.z)) risen++;
+                if (choirTimer <= 0f && MarshintineHollowCathedral.inCrypt(seed, app.px, app.py, app.pz)) {
+                    choirTimer = 14f + (float) Math.random() * 6f;
+                    for (MarshintineGameApp.MobEntity w : new java.util.ArrayList<>(app.mobs)) if (w.kind == MarshintineHollowCathedral.WRAITH) {
+                        int call = Math.min(2, MarshintineHollowCathedral.MAX_RISEN - risen);
+                        for (int i = 0; i < call; i++) app.mobs.add(MarshintineHostiles.create(MarshintineHostiles.SKELETON, w.x + (i == 0 ? 2.5 : -2.5), w.y + 0.2, w.z + 1.5, app.worldRng));
+                        if (call > 0) app.chat.addMessage("THE WRAITH CALLS THE DEAD FROM THEIR TOMBS");
+                    }
+                }
             }
         }
         if ((defeated & MarshintineOldKeeps.WARDEN_BIT) == 0 && !present(MarshintineOldKeeps.WARDEN) && Math.hypot(app.px, app.pz) < MarshintineOldKeeps.ISLAND_R) {

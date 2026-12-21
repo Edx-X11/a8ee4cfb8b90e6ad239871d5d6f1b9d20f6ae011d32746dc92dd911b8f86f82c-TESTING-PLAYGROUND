@@ -22,6 +22,7 @@ public final class MarshintineShowcase {
     public static final String SCRIPT = System.getProperty("marshintine.showcase");
     public static final boolean ON = SCRIPT != null;
 
+    static final java.util.Set<String> spawned = new java.util.HashSet<>();
     record Shot(String name, double x, double z, String height, float yaw, float pitch, float time, String weather, boolean hud, String page) { }
     static final List<Shot> SHOTS = new ArrayList<>();
     static long seed = 1L; static int dimension; static final List<double[]> SHIPS = new ArrayList<>(); static Path out = Paths.get("showcase"); static double settle = 20;
@@ -95,6 +96,12 @@ public final class MarshintineShowcase {
                 g.yaw = (float) Math.toDegrees(Math.atan2(ex, -ez));
             }
             if (s.pitch() == 999) g.pitch = (float) -Math.toDegrees(Math.atan2(ty, Math.hypot(tx, tz)));
+        }
+        java.util.regex.Matcher mm = java.util.regex.Pattern.compile("_mob(\\d+)").matcher(s.name());   // v0.1.38: "..._mob28" stands that creature 5 blocks ahead
+        if (mm.find() && !spawned.contains(s.name())) {
+            spawned.add(s.name());
+            double yr = Math.toRadians(g.yaw);
+            g.mobs.add(MarshintineHostiles.create(Integer.parseInt(mm.group(1)), g.px + Math.sin(yr) * 5, g.py, g.pz - Math.cos(yr) * 5, new java.util.Random(1)));
         }
     }
 

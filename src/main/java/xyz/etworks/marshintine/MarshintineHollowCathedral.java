@@ -616,6 +616,28 @@ public final class MarshintineHollowCathedral {
     /** Roots under the rock (written by {@link #apply} below each column). */
     static int rootLength(long seed, int u, int v) { long h = hash(seed, u, v, 0x401); return h % 9 == 0 ? 3 + (int) ((h >>> 8) % 12) : 0; }
 
+    // ---- v0.1.38: the Vesper Wraith, warden of the crypt --------------------------------------------------------------------
+    /** The crypt's guardian: mob kind 28, its defeat kept in bit 8 of the realm's boss mask. */
+    public static final int WRAITH = 28, WRAITH_BIT = 8, MAX_RISEN = 4;
+
+    /** Where the Wraith rises: the middle of the crypt, between the sarcophagi (world x, y, z). */
+    public static double[] wraithSpawn(long seed) { Site s = site(seed); return new double[]{wx(s, 35, 2) + 0.5, s.y() - 11, wz(s, 35, 2) + 0.5}; }   // mid-bay, clear of the pillars
+
+    /** True when (x, y, z) is in the crypt near the treasury, where the Wraith wakes. */
+    public static boolean nearTreasury(long seed, double x, double y, double z) {
+        if (!active()) return false;
+        Site s = site(seed);
+        return Math.hypot(wx(s, 46, 0) + 0.5 - x, wz(s, 46, 0) + 0.5 - z) < 14 && y < s.y() - 1 && y > s.y() - 14;
+    }
+
+    /** True when (x, z) is under the crypt's roof (for the dead it calls up). */
+    public static boolean inCrypt(long seed, double x, double y, double z) {
+        if (!active()) return false;
+        Site s = site(seed);
+        int u = u(s, (int) Math.floor(x), (int) Math.floor(z)), v = v(s, (int) Math.floor(x), (int) Math.floor(z));
+        return u >= 20 && u <= 48 && Math.abs(v) <= 9 && y < s.y() && y > s.y() - 13;
+    }
+
     // ---- v0.1.37: finding it -----------------------------------------------------------------------------------------------------
     /** How far the bell carries. */
     public static final double BELL_REACH = 420;

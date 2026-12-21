@@ -151,7 +151,10 @@ and adventure mod, a sky dimension, a giant-creature mod); everything we make is
 - v0.1.37 (DONE, test `V0137CathedralAtmosphereTest`): bell (`SoundEngine.playCathedralBell/bellFloat`,
   `bellVolume`, `BELL_REACH` 420), Hollow Wayfinder (`wayfinderText`), `distance`/`onGrounds`, music piece
   `vespers_in_the_void` (tag `cathedral`, exclusive), discovery event `hollow_cathedral_found`, advancements.
-- Next: v0.1.38 a guardian for the crypt; then audits (stack limits, item despawn) and more Hollow ideas.
+- v0.1.38 (DONE, test `V0138VesperWraithTest`): mob kind 28 `vesper_wraith` (MobTuning 220 hp / 0.85 speed,
+  Hostiles damage/deathCause/sees/speed/model, PassiveMobs lantern light), `WRAITH_BIT` 8 (PlayerData mask & 15),
+  `wraithSpawn`/`nearTreasury`/`inCrypt`, VeilGlue spawn + boss bar + skeleton choir (`MAX_RISEN` 4), loot table.
+- Next: v0.1.39 audits from the daily runs (stack limits per item, item drops despawning); then more Hollow ideas.
 
 ### Later (after everything above) - the Hollow Cathedral
 - A very rare (about one per 5,000 chunks) ruined cathedral in the Hollow, very detailed: a vaulted nave with

@@ -18,6 +18,20 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.38: The Vesper Wraith
+
+- **A guardian for the crypt**: the Vesper Wraith rises from between the tombs when you come near the cathedral's
+  treasury. A tall hooded figure in grave-pale robes with coal-violet eyes, holding out a lantern that lights it
+  even in the dark crypt. 220 health (the Hollow Warden has 160), hits for 7, and hunts you anywhere in its crypt.
+- **It calls the dead**: every 14..20 seconds while you are in the crypt it raises skeleton swordsmen from the
+  tombs, two at a time, never more than four standing.
+- It has its own boss bar, death message ("SILENCED BY THE VESPER WRAITH") and loot: 4..8 voidsilver ingots, void
+  eyes, stained windows, gloamite and a 50% chance of a hollow blade. The bell tolls when it rises and when it
+  falls. Beaten once per realm (kept with the other bosses; the save now keeps a fourth boss bit).
+- Advancement: Last Vespers.
+- Showcase tool: a shot named `..._mob<kind>` stands that creature in front of the camera.
+- Tests: V0138VesperWraithTest (19 checks).
+
 ## Alpha v0.1.37: Finding the Cathedral
 
 - **The bell**: the Hollow Cathedral's bell tolls three slow strokes every minute or so, heard up to 420 blocks

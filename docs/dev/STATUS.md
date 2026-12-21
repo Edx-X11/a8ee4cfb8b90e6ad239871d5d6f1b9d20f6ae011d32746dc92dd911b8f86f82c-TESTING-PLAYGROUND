@@ -1,5 +1,9 @@
 # Development status (newest first)
 
+## 2026-12-21 (morning, 11)
+- v0.1.38 DONE: the Vesper Wraith (kind 28) with its skeleton choir, loot, advancement; boss mask bit 8 (PlayerData & 15).
+  Found in the render: hostiles in the dark Hollow were lit by the day value; the Wraith now has its own lantern light.
+
 ## 2026-12-21 (morning, 10)
 - v0.1.37 DONE: cathedral bell, Hollow Wayfinder, Vespers in the Void, discovery event + 2 advancements. Test V0137 (18).
   Bug caught by the test: bellFloat's partials broke out on sample 0 (attack env 0) and were silent.

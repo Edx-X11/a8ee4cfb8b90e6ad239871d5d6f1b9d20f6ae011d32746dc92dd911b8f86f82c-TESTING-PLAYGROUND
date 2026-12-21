@@ -145,6 +145,16 @@ game.loot_table("marshintine:mobs/hollow_warden", rolls: 0, entries: [
     { item: "marshintine:hollowstone",  chance: 1.0, count: [4, 10] },
 ])
 
+// ---- v0.1.38: the Vesper Wraith of the Hollow Cathedral ----
+game.loot_table("marshintine:mobs/vesper_wraith", rolls: 0, entries: [
+    { item: "marshintine:voidsilver_ingot", chance: 1.0, count: [4, 8] },
+    { item: "marshintine:void_eye",         chance: 1.0, count: [1, 2] },
+    { item: "marshintine:hollow_blade",     chance: 0.5, count: [1, 1] },
+    { item: "marshintine:amber_window",     chance: 1.0, count: [2, 4] },
+    { item: "marshintine:crimson_window",   chance: 0.6, count: [2, 4] },
+    { item: "marshintine:gloamite_shard",   chance: 1.0, count: [3, 8] },
+])
+
 // ---- v0.1.9: the bosses of the Misty Veil ----
 game.loot_table("marshintine:mobs/cairn_colossus", rolls: 0, entries: [
     { item: "marshintine:master_runestone_cairn", chance: 1.0, count: [1, 1] },

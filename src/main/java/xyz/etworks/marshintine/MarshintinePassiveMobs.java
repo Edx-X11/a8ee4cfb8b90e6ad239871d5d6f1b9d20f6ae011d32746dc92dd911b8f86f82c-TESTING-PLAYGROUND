@@ -362,6 +362,7 @@ public final class MarshintinePassiveMobs {
             float depth = m.y < 56 ? Math.max(0.25f, (float) (m.y - 16) / 40f) : 1f;
             light = Math.max(0.2f, Math.min(day, depth));
             if (m.kind == MarshintineWildlife.JELLYFISH) light = 0.85f + 0.15f * (float) Math.sin(m.walkPhase);   // glows in the dark
+            if (m.kind == MarshintineHollowCathedral.WRAITH) light = Math.max(light, 0.78f + 0.08f * (float) Math.sin(m.walkPhase * 0.7));   // v0.1.38: lit by its own lantern
             hurt = m.hurtTimer > 0 ? Math.min(1f, m.hurtTimer / 0.35f) : 0f;
             if (m.kind != WISP && m.kind != MarshintineWildlife.JELLYFISH) HorizonShadowRenderer.drawContactShadow(w, m.x, m.y, m.z, m.kind == ELDER_COO ? 0.95f : m.kind == COO ? 0.55f : (isBird(m.kind) || m.kind == MarshintineWildlife.PUFFIN) ? 0.25f : 0.45f);
             glEnable(GL_TEXTURE_2D); glBindTexture(GL_TEXTURE_2D, tex);

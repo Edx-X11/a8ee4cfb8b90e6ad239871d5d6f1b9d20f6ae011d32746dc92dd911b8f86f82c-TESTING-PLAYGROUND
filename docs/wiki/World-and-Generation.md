@@ -125,3 +125,9 @@ cracked cathedral stone.
 `SoundEngine.playCathedralBell(bellVolume(d), d < 120)` every 40..75 s (`bellVolume` = (1 - d/420)^1.6), fires
 `hollow_cathedral_found` once per visit, and the Wayfinder shows `wayfinderText`. The music director's Hollow tag is
 `cathedral` on the grounds, where only "Vespers in the Void" plays.
+
+**The Vesper Wraith (v0.1.38).** Mob kind 28 (`MarshintineHollowCathedral.WRAITH`). `MarshintineVeilGlue.hollowTick`
+spawns it at `wraithSpawn` (crypt, u 35 v 2) when `nearTreasury` (within 14 blocks of the treasury chest, under
+the floor) and bit `WRAITH_BIT` (8) of `defeated` is clear. While it lives and you are `inCrypt`, every 14..20 s it
+raises up to two skeleton swordsmen (at most `MAX_RISEN` 4 in the crypt). Its death sets the bit (saved with the
+realm's boss mask) and drops `marshintine:mobs/vesper_wraith`.

@@ -32,7 +32,7 @@ public final class MarshintineHostiles {
 
     public static boolean isHostile(int kind) { return (kind >= FIRST && kind <= LAST) || isGuardian(kind); }
     /** v0.1.19: the Sky Citadel guardians (Storm Sentinel 23, Sky Wisp 24) behave as hostile creatures. */
-    public static boolean isGuardian(int kind) { return kind == MarshintineStratosphere.SENTINEL || kind == MarshintineStratosphere.WISP || kind == MarshintineOldKeeps.WARDEN || kind == MarshintineHollowBiomes.CRAWLER || kind == MarshintineHollowBiomes.DRIFTER; }   // v0.1.22 Warden, v0.1.23 Hollow creatures: and the Hollow Warden
+    public static boolean isGuardian(int kind) { return kind == MarshintineStratosphere.SENTINEL || kind == MarshintineStratosphere.WISP || kind == MarshintineOldKeeps.WARDEN || kind == MarshintineHollowCathedral.WRAITH || kind == MarshintineHollowBiomes.CRAWLER || kind == MarshintineHollowBiomes.DRIFTER; }   // v0.1.22 Warden, v0.1.23 Hollow creatures: and the Hollow Warden
 
     /** Melee damage per hit (Bog Slime by size: big, medium, small). */
     public static int damage(MarshintineGameApp.MobEntity m) {
@@ -44,6 +44,7 @@ public final class MarshintineHostiles {
             case BOG_SLIME -> m.collar == 0 ? 4 : m.collar == 1 ? 2 : 0;
             case CRAG_SPIDER, DRAGGS, MarshintineStratosphere.WISP -> 2;
             case MarshintineOldKeeps.WARDEN -> 8;   // v0.1.22
+            case MarshintineHollowCathedral.WRAITH -> 7;   // v0.1.38
             case MarshintineHollowBiomes.CRAWLER -> 3; case MarshintineHollowBiomes.DRIFTER -> 2;   // v0.1.23
             case MarshintineStratosphere.SENTINEL -> 6;   // v0.1.20 balance (7 two-shot players in iron with the storm's help)
             default -> 0;
@@ -70,6 +71,7 @@ public final class MarshintineHostiles {
             case MarshintineStratosphere.SENTINEL -> "STRUCK DOWN BY A STORM SENTINEL";
             case MarshintineStratosphere.WISP -> "STUNG BY A SKY WISP";
             case MarshintineOldKeeps.WARDEN -> "UNMADE BY THE HOLLOW WARDEN";
+            case MarshintineHollowCathedral.WRAITH -> "SILENCED BY THE VESPER WRAITH";
             case MarshintineHollowBiomes.CRAWLER -> "OVERRUN BY A MOULD CRAWLER";
             case MarshintineHollowBiomes.DRIFTER -> "CHOKED BY A SPORE DRIFTER";
             default -> "SLAIN IN THE HIGHLANDS";
@@ -129,6 +131,7 @@ public final class MarshintineHostiles {
                 return m.anger > 0;
             }
             case MarshintineOldKeeps.WARDEN -> { return dist < 40; }   // v0.1.22: it knows you are on its island
+            case MarshintineHollowCathedral.WRAITH -> { return dist < 30 && Math.abs(py - m.y) < 9; }   // v0.1.38: anywhere in its crypt
             default -> { return dist < 18 && Math.abs(py - m.y) < 10; }
         }
     }
@@ -194,6 +197,7 @@ public final class MarshintineHostiles {
         return switch (m.kind) {
             case MarshintineStratosphere.SENTINEL -> 0.7;
             case MarshintineOldKeeps.WARDEN -> 0.9;
+            case MarshintineHollowCathedral.WRAITH -> 0.85;
             case MarshintineHollowBiomes.CRAWLER -> 1.7;
             case PALESKEER -> 1.6;
             case CRAG_SPIDER -> 1.5;
@@ -428,6 +432,18 @@ public final class MarshintineHostiles {
                 humanoid(swing * 0.45f, 2.3f, 0.3f, T_HOLLOW, T_HOLLOW, T_HOLLOW, T_HOLLOW_EYE, true, m.attackCooldown > 1f ? 130f : 20f, -1);
                 box(-0.36f, 1.6f, -0.22f, 0.36f, 1.9f, 0.22f, T_HOLLOW);
                 for (int i = -2; i <= 2; i++) box(i * 0.1f - 0.03f, 2.42f, -0.03f, i * 0.1f + 0.03f, 2.6f + (2 - Math.abs(i)) * 0.09f, 0.03f, T_HOLLOW_EYE);
+                glPopMatrix();
+            }
+            case MarshintineHollowCathedral.WRAITH -> {   // v0.1.38: a tall hooded figure in grave-pale robes, eyes like coals, a lantern held out
+                float hover = (float) Math.sin(m.walkPhase * 0.5) * 0.08f;
+                glPushMatrix(); glTranslatef(0, 0.15f + hover, 0); glScalef(1.35f, 1.35f, 1.35f);
+                humanoid(swing * 0.2f, 2.3f, 0.26f, T_CHALK, T_CHALK, T_CHALK, T_HOLLOW_EYE, true, m.attackCooldown > 1f ? 115f : 35f, -1);
+                box(-0.32f, 0.0f, -0.26f, 0.32f, 1.25f, 0.26f, T_CHALK);              // the robe's skirt, hiding the legs
+                box(-0.3f, 1.95f, -0.3f, 0.3f, 2.55f, 0.32f, T_BONE_DARK);            // the hood
+                box(-0.18f, 2.05f, -0.34f, 0.18f, 2.4f, -0.3f, T_DARK_EYE);           // the shadow under it
+                box(-0.12f, 2.18f, -0.35f, -0.04f, 2.24f, -0.33f, T_HOLLOW_EYE);       // two coal eyes
+                box(0.04f, 2.18f, -0.35f, 0.12f, 2.24f, -0.33f, T_HOLLOW_EYE);
+                box(0.42f, 0.95f, -0.62f, 0.62f, 1.2f, -0.42f, T_LANTERN);            // the lantern
                 glPopMatrix();
             }
             case MarshintineHollowBiomes.CRAWLER -> {   // v0.1.23: a low, many-legged clump of mould with a pale eye-spot

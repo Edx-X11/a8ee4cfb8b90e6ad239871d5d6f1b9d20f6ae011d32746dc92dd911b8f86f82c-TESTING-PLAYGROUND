@@ -2,6 +2,7 @@
 
 | Version | Headline |
 |---|---|
+| 0.1.38 | The Vesper Wraith: a guardian boss in the cathedral's crypt that calls up the dead |
 | 0.1.37 | Finding the cathedral: its bell carries across the void, the Wayfinder points to it, its own music, two advancements |
 | 0.1.36 | The Hollow Cathedral: a vast ruined Gothic cathedral on its own rock in the Hollow, crypt and treasury, eight new blocks |
 | 0.1.35 | Server audit: no forged log lines, name checks, chat and connection flood limits, `time`/`open` fixes, arm64 images |
