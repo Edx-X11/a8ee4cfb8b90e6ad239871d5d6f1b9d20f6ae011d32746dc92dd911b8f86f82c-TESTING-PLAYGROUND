@@ -120,6 +120,11 @@ public final class MarshintineBaa {
             MarshintineDeepStructures.Complex c = MarshintineDeepStructures.complexFor(app.activeRealmSeed, Math.floorDiv((int) Math.floor(app.px), 16), Math.floorDiv((int) Math.floor(app.pz), 16));
             return new String[]{"complex" + f, "The Deep Complex - Floor " + (f + 1), themeName(c.themes[f])};
         }
+        String[] echo = MarshintineShatteredEcho.title(app.activeRealmSeed, app.px, app.py, app.pz);   // v0.1.61
+        if (echo != null) {
+            if (!echoFound) { echoFound = true; MarshintineScripting.fire("shattered_echo_found", new java.util.LinkedHashMap<>()); }
+            return echo;
+        }
         if (app.chunkWorld != null) {   // v0.1.30: the cave biomes have titles of their own
             int top = app.chunkWorld.highestBlockIfLoaded((int) Math.floor(app.px), (int) Math.floor(app.pz));
             String[] cave = MarshintineCaveBiomes.title(app.activeRealmSeed, app.px, app.py, app.pz, top > app.py + 8);
@@ -131,6 +136,7 @@ public final class MarshintineBaa {
     }
 
     static long titleSeed = Long.MIN_VALUE;
+    static boolean echoFound = false;   // v0.1.61
 
     static void tickTitles(MarshintineGameApp app, float dt) {
         titleAge += dt;

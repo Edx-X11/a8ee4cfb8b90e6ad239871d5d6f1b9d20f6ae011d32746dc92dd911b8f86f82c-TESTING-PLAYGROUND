@@ -379,8 +379,8 @@ public final class MarshintineMeshBuilder {
                     byte b = s.getLocal(lx, y, lz);
                     if (b == MAGMA_LIGHT && !magmaLights(s, lx, y, lz)) continue;   // v0.1.18: a lake glows from a sparse grid of its open surface
                     if (b == WATER) {   // v0.1.60: lava glows like magma, from the same sparse grid of its open surface
-                        if (s.metaLocal(lx, y, lz) != MarshintineLava.META || !magmaLights(s, lx, y, lz)) continue;
-                        emX[emitterCount] = baseWx + lx; emY[emitterCount] = y; emZ[emitterCount] = baseWz + lz; emId[emitterCount] = MAGMA_LIGHT;
+                        if (s.metaLocal(lx, y, lz) != MarshintineLava.META || !(magmaLights(s, lx, y, lz) || lavaBehindGlass(s, lx, y, lz))) continue;
+                        emX[emitterCount] = baseWx + lx; emY[emitterCount] = y; emZ[emitterCount] = baseWz + lz; emId[emitterCount] = LAVA_LIGHT;
                         emitterCount++;
                         if (emitterCount >= emX.length) break;
                         continue;
@@ -1041,6 +1041,8 @@ public final class MarshintineMeshBuilder {
     // ------------------------------------------------------------------------------------------
 
     static final byte MAGMA_LIGHT = 39;
+    /** v0.1.61: lava's own light (not a block id): full strength, in the magma colour. */
+    static final int LAVA_LIGHT = 300;
 
     /** Magma lights its surroundings only where it lies open to air or water above, on every third block in x and z. */
     static boolean magmaLights(Snapshot s, int lx, int y, int lz) {
@@ -1050,12 +1052,20 @@ public final class MarshintineMeshBuilder {
         return up == 0 || up == 6;
     }
 
+    /** v0.1.61: lava glowing through a window: every other block of lava that has glass beside or above it. */
+    static boolean lavaBehindGlass(Snapshot s, int lx, int y, int lz) {
+        if (Math.floorMod(s.baseWx + lx + y + s.baseWz + lz, 2) != 0) return false;
+        return s.getLocal(lx + 1, y, lz) == CLEAR_GLASS || s.getLocal(lx - 1, y, lz) == CLEAR_GLASS || s.getLocal(lx, y, lz + 1) == CLEAR_GLASS
+                || s.getLocal(lx, y, lz - 1) == CLEAR_GLASS || s.getLocal(lx, y + 1, lz) == CLEAR_GLASS;
+    }
+
     private static boolean isLightEmitter(byte b) {
         return MarshintineBlockData.lightLevel(b) > 0;
     }
 
     /** Reach of a block light in blocks: torches (14+) 8.5, a level-12 emitter about 6.5, dimmer ones less. */
     static float emitterRadius(int id) {
+        if (id == LAVA_LIGHT) return 8.5f;   // v0.1.61: lava shines as brightly as anything
         int l = MarshintineBlockData.lightLevel(id);
         return l >= 14 ? 8.5f : l * 0.54f;
     }
@@ -1074,7 +1084,7 @@ public final class MarshintineMeshBuilder {
             if (dx < -6 || dx > 6 || dy < -5 || dy > 5 || dz < -6 || dz > 6) continue;
             double dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
             float rad = emitterRadius(emId[e]);
-            if (dist < rad) { float lv = (float) (1.0 - dist / rad) * flicker; if (lv > max) { max = lv; col = MarshintineLightColours.of(emId[e]); } }
+            if (dist < rad) { float lv = (float) (1.0 - dist / rad) * flicker; if (lv > max) { max = lv; col = emId[e] == LAVA_LIGHT ? MarshintineLightColours.MAGMA : MarshintineLightColours.of(emId[e]); } }
         }
         // v0.1.18 RGB light: the value carries the strongest light's colour too (see MarshintineLightColours.pack)
         float packed = MarshintineLightColours.pack(Math.min(1.0f, max), col);

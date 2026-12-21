@@ -236,6 +236,10 @@ and adventure mod, a sky dimension, a giant-creature mod); everything we make is
 - v0.1.60 (DONE, test `V0160LavaAndRavinesTest`): `MarshintineLava` (META 77, T_LAVA 107, MAX_FLOW 3, SLOW 3, burn, fog,
   quench), fluid engine kind rules, mesher `lavaFace`, `MarshintineRavines160` (GEN_VERSION 136, `ravineOf`, `generate`,
   `mayOpen`, falls), `SoundEngine.playFizz`. Next: v0.1.61 the Shattered Echo.
+- v0.1.61 (DONE, test `V0161ShatteredEchoTest`): `MarshintineShatteredEcho` (GEN_VERSION 137; `siteOf`, `base`, `block`,
+  `fill` from `MarshintineDeepStrata.generate`, `title`), loot tables shattered_echo_shelf/_altar, lore family `echo`,
+  3 journals, advancement shattered_echo, mesher LAVA_LIGHT and lavaBehindGlass. Next: fix lava for boats and mobs, then
+  more.
 - Next: v0.1.40 audits from the daily runs (stack limits per item, item drops despawning); then more Hollow ideas.
 
 ### Later (after everything above) - the Hollow Cathedral

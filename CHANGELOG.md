@@ -18,6 +18,24 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.61: The Shattered Echo
+
+- **The Shattered Echo.** Far below the world, between Y -440 and -260, lies the Listening House: a ruined
+  church-library sunk in the slate. A vaulted nave thirty blocks high, two library aisles behind pillared arcades,
+  rows of bookshelves dividing the aisles into reading bays, an apse at the east end with a great lectern and an
+  altar, a west door with a round window above it, and a long corridor running out into the rock.
+- **Lit by lava.** Every window has a pocket of lava behind it, so the glass glows orange, and a channel of lava runs
+  under glass down the middle of the nave floor. Lava now shines as brightly as anything, in its own deep orange.
+- **Broken and overgrown.** Parts of the vault have fallen in, with rubble heaped beneath. Walls are holed, pillars
+  snapped, shelves stand gap-toothed or toppled, pews are missing. Moss carpets the floor, the stone is mossy and
+  cracked, roots hang from the vault and lichen grows on the walls. The lava is always sealed in, so nothing leaks.
+- **Its own books.** Chests in the reading bays and on the altar hold the Listening House's books: three handwritten
+  ones (*Rule of the Listening House*, *Catalogue, Shelf Nine*, *The Answer*) and endless generated ones, each
+  unique, telling of the choir that sang down into the rock to hear what sang back.
+- Walking in shows THE SHATTERED ECHO, *Something answered*. Compendium: *Something Answered*.
+- New realms only, so existing worlds have no seams.
+- Tests: V0161ShatteredEchoTest (18 checks).
+
 ## Alpha v0.1.60: Lava, and the Great Ravines
 
 - **Real lava.** A glowing molten liquid that lights the caves around it. It's thick and slow: it creeps out only

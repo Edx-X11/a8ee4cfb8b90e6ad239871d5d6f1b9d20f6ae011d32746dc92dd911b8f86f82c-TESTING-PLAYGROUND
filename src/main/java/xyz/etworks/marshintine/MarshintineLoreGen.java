@@ -20,7 +20,7 @@ public final class MarshintineLoreGen {
     public static final String[] FAMILIES = {"classic", "dwarven", "cathedral", "hollow", "keep", "village", "deep", "sky"};
 
     /** v0.1.50: a second set of families. Their lore numbers carry bit 29, which no earlier book has, so old books never change. */
-    public static final String[] FAMILIES2 = {"capital"};
+    public static final String[] FAMILIES2 = {"capital", "echo"};   // v0.1.61: the Shattered Echo
     static final int EXT = 1 << 29;
 
     static int familyIndex(String f) {
@@ -146,6 +146,17 @@ public final class MarshintineLoreGen {
                         "The four avenues meet at the palace. Walk any of them inward.",
                         "The rifts opened in a single night, the night of the Last Decree.",
                         "Every lamp in the city went out at once. The fountains still glow; nobody knows why."}),
+        // v0.1.61: the Shattered Echo, the Listening House
+        new Family(new String[]{"the Echo", "the Answer", "the Listening", "the Choir", "the Deep Bell", "the Last Hymn", "the Shelves"},
+                new String[]{"the nave", "the ninth shelf", "the reading bays", "the apse", "the west door", "the long corridor", "the cellar of hymns", "the bell pit"},
+                new String[]{"a tuning fork of black iron", "the catalogue", "a choirbook with no notes in it", "the Abbess's ring", "a candle that will not light", "a page of silence"},
+                new String[]{"the Echo", "the answer", "the choir that kept singing", "something under the floor", "the listeners", "a voice like my own"},
+                new String[]{"Archivist", "Chorister", "Abbess", "Novice", "Bell-keeper", "Copyist"},
+                new String[]{"They sang down into the rock to hear what sang back. Something did.",
+                        "The lava behind the windows was put there on purpose. Light that no one has to tend.",
+                        "The Abbess kept the best books by the altar, where the Echo would not reach.",
+                        "Do not sing in the nave. It is still listening.",
+                        "The corridor from the west door once led all the way up. It does not now."}),
     };
 
     // ---- writing a book ---------------------------------------------------------------------------------------------------

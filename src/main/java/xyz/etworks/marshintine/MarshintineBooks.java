@@ -320,6 +320,19 @@ public final class MarshintineBooks {
                     "By order of the Regent: the gates shall be opened to the dark, that Ardcraig may stand above every other city and never fall.",
                     "By order of the Regent: none shall leave. The rifts are a blessing. The quiet is a blessing.",
                     "By order of the Regent: the throne room is closed. The Regent will see no one. The Regent will see everyone, in time."},
+            // v0.1.61: the Shattered Echo
+            {"Rule of the House", "Abbess Morag Sinclair", "none",
+                    "We are a house of listening. We read by day and by night we sing, low, down into the rock, and we write down what the rock sings back.",
+                    "No sister shall sing alone. No sister shall sing louder than the one beside her. No sister shall answer, whatever she hears.",
+                    "The lava behind the glass is our lamp and our warning. If the windows ever go dark, leave the books. Leave by the west door."},
+            {"Catalogue, Shelf Nine", "Archivist Lachlan Reid", "none",
+                    "Shelf nine: the echoes, as written down. Volume one, the first year: wind, water, the hum of the stone. Volume two: footsteps.",
+                    "Volume three: our own hymns, sung back a day late. Volume four: our hymns, sung back a day early.",
+                    "Volume five is blank. Volume six is blank. Volume seven is in my hand, and I have not written it yet, and it is full."},
+            {"The Answer", "No name", "none",
+                    "Last night the whole choir sang, all of us, as loud as we could, because the Abbess said we must know.",
+                    "It answered. Not an echo. An answer. The vault cracked from end to end and the shelves came down like trees.",
+                    "I am writing this in the corridor. Behind me it is singing our hymn, in all our voices, and one more."},
     };
 
     /** v0.1.39: which family each book belongs to, index-aligned with JOURNALS (chests pick from their own family). */
@@ -330,7 +343,8 @@ public final class MarshintineBooks {
             "village", "village",
             "deep", "deep",
             "sky",
-            "capital", "capital", "capital"};
+            "capital", "capital", "capital",
+            "echo", "echo", "echo"};
 
     /** v0.1.39: the family of books a chest of this loot table holds. */
     public static String familyOf(String lootTable) {
@@ -338,6 +352,7 @@ public final class MarshintineBooks {
         if (t.startsWith("marshintine:dwarven")) return "dwarven";
         if (t.startsWith("marshintine:hollow_cathedral")) return "cathedral";
         if (t.startsWith("marshintine:hollow_capital")) return "capital";   // v0.1.50
+        if (t.startsWith("marshintine:shattered_echo")) return "echo";      // v0.1.61
         if (t.startsWith("marshintine:hollow")) return "hollow";
         if (t.startsWith("marshintine:old_keep")) return "keep";
         if (t.contains("village")) return "village";

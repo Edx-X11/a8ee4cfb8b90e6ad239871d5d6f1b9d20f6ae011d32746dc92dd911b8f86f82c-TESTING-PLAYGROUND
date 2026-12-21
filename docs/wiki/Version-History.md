@@ -2,6 +2,7 @@
 
 | Version | Headline |
 |---|---|
+| 0.1.61 | The Shattered Echo, a ruined church-library far below the world |
 | 0.1.60 | Real lava, and the Great Ravines of lava and water |
 | 0.1.59 | Frostvaults, Mushroom Grottos and The Old Bones |
 | 0.1.58 | Cave upgrade: winding tunnels, rooms and Pillar Halls |

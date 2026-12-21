@@ -57,7 +57,7 @@ public class V0150CapitalLootTest {
             for (int i = 3; i < 40; i++) { var b = MarshintineLoreGen.generate(MarshintineLoreGen.loreNumber("capital", seed, i, 70, -i, 0)); titles.add(b.title); text += String.join(" ", b.pages) + " "; }
             check(titles.size() > 20 && (text.contains("Regent") || text.contains("throne") || text.contains("Ardcraig") || text.contains("lamp")), "generated capital books talk about the city (" + titles.size() + " different titles in 40)");
             boolean hand = true; int capHand = 0;
-            for (int k = MarshintineBooks.journalCount() - 2; k <= MarshintineBooks.journalCount(); k++) { var b = MarshintineBooks.prewritten(k); hand &= b.title.length() <= MarshintineBooks.MAX_TITLE; for (String p : b.pages) hand &= p.length() <= MarshintineBooks.MAX_PAGE_CHARS; }
+            for (int k = 1; k <= MarshintineBooks.journalCount(); k++) { if (!MarshintineBooks.FAMILY[k - 1].equals("capital")) continue; var b = MarshintineBooks.prewritten(k); hand &= b.title.length() <= MarshintineBooks.MAX_TITLE; for (String p : b.pages) hand &= p.length() <= MarshintineBooks.MAX_PAGE_CHARS; }
             for (int i = 0; i < 300; i++) { int k = MarshintineBooks.pickJournal("marshintine:hollow_capital_treasury", new Random(i)); if (MarshintineBooks.prewritten(k).title.contains("Ardcraig") || MarshintineBooks.prewritten(k).title.contains("Lamplighter") || MarshintineBooks.prewritten(k).title.contains("Decree")) capHand++; }
             check(hand && capHand == 300, "three handwritten books of the city, all within the page limits");
             // nobody lives there
