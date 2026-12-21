@@ -1,0 +1,38 @@
+#!/bin/sh
+#
+# FreeBSD rc.d script for a Marshintine server.
+#
+#   pkg install openjdk21 bash
+#   pw useradd marshintine -d /usr/local/marshintine -s /usr/sbin/nologin
+#   (unzip the server into /usr/local/marshintine and chown it to marshintine)
+#   cp /usr/local/marshintine/marshintine.rc /usr/local/etc/rc.d/marshintine && chmod +x /usr/local/etc/rc.d/marshintine
+#   sysrc marshintine_enable=YES && service marshintine start
+#
+# PROVIDE: marshintine
+# REQUIRE: LOGIN NETWORKING
+# KEYWORD: shutdown
+
+. /etc/rc.subr
+
+name="marshintine"
+rcvar="marshintine_enable"
+load_rc_config $name
+
+: ${marshintine_enable:="NO"}
+: ${marshintine_dir:="/usr/local/marshintine"}
+: ${marshintine_user:="marshintine"}
+: ${marshintine_memory:="2G"}
+
+pidfile="/var/run/${name}.pid"
+procname="daemon"
+command="/usr/sbin/daemon"
+command_args="-f -P ${pidfile} -u ${marshintine_user} -o ${marshintine_dir}/server.log /usr/bin/env MARSHINTINE_MEMORY=${marshintine_memory} ${marshintine_dir}/start-server.sh"
+start_precmd="marshintine_prestart"
+
+marshintine_prestart()
+{
+    touch ${pidfile} && chown ${marshintine_user} ${pidfile}
+    touch ${marshintine_dir}/server.log && chown ${marshintine_user} ${marshintine_dir}/server.log
+}
+
+run_rc_command "$1"

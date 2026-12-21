@@ -1,5 +1,15 @@
 # Development status (newest first)
 
+## 2026-12-21 (early hours, 6)
+- v0.1.33 DONE: headless server. MarshintineServerProperties (game.server_properties RBIScript subset; clamp + warn;
+  override(args); location(args, dataRoot) / --config; write via writeAtomic with aligned comments; writeDefault).
+  MarshintineDedicatedServer: settings from the data root, props applied to coop (maxGuests, whitelist lower-cased,
+  open), MOTD once per player, console whitelist/motd/max-players + persist() write-back (file re-read, one key
+  changed). proj/headlessmarshintine/: start-server.sh/.bat/.command, settings template, Dockerfile(+.prebuilt,
+  .dockerignore), docker-compose.yml, systemd unit, FreeBSD rc.d, README. gradle stageServer. release.yml jobs server
+  (zip + smoke test) and docker (GHCR, continue-on-error). Live run from the script: default file written, commands
+  persisted, flags not baked in, SIGTERM saves. Test V0133ServerTest (75). Next: v0.1.34 world type, backups, status.
+
 ## 2026-12-21 (early hours, 5)
 - v0.1.32 DONE: save audit. writeAtomic + hasModernRegions + level repair in MarshintineRegionStorage; atomic
   MarshintineAirships.save and MarshintineFriends.save (launcher copy updated, V018 identical-code check passes);

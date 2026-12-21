@@ -36,6 +36,53 @@ listens while it is open and ignores other versions.
 
 ## Dedicated server
 `--server` (or the launcher's server panel) runs a headless host with no window and no avatar.
+`MarshintineSafeLauncher` checks `MarshintineDedicatedServer.wanted(args)` before any window code is loaded.
+
+### Bundle (`headlessmarshintine/`, v0.1.33)
+| File | Purpose |
+|---|---|
+| `start-server.sh` | POSIX sh (Linux, macOS, FreeBSD); checks Java 21+; `java -Xmx$MARSHINTINE_MEMORY -cp "lib/*" MarshintineSafeLauncher --server --portable "$@"` |
+| `start-server.bat`, `start-server.command` | Windows (CRLF), macOS double-click wrapper |
+| `marshintine_server_properties.prop` | the settings template (identical to `MarshintineServerProperties.defaults().write()`) |
+| `Dockerfile` / `Dockerfile.prebuilt` / `Dockerfile.dockerignore` / `docker-compose.yml` | source build (JDK stage → JRE), image from the server zip, compose with a `/data` volume |
+| `marshintine-server.service`, `marshintine.rc` | systemd unit, FreeBSD rc.d (daemon(8)) |
+
+`gradle stageServer` (a `Sync` task) copies the jar (as `lib/marshintine.jar`), the runtime classpath, `data/`,
+`scripts/`, `structures/`, `mods/`, `marshintine.conf`, `project.rbiproj.rbinbt`, `EULA.md`, `LICENSE` and this
+folder into `build/package/headlessmarshintine`, writes `version.txt` and sets the scripts executable. No LWJGL
+natives are loaded in server mode. CI (`release.yml` jobs `server` and `docker`) zips it as
+`marshintine-server-<V>.zip`, smoke-tests a start/save/stop, and pushes `ghcr.io/<owner>/marshintine-server:<V>`
+and `:latest` (the docker job is `continue-on-error`).
+
+Where files go: the start scripts pass `--portable`, so the data root is the server folder; the image sets
+`MARSHINTINE_HOME=/data`. Realms go to `<root>/realms`, the panel certificate/token and `banned.txt` to
+`<root>/server`, the settings file to `<root>/marshintine_server_properties.prop` (or `--config PATH`).
+
+### Settings (`MarshintineServerProperties`)
+A small RBIScript-subset reader for one call, `game.server_properties({ key: value, ... })` (`//` comments,
+strings, numbers, booleans, `:on`/`:yes`, string lists, trailing commas).
+
+| Key | Default | Range / notes |
+|---|---|---|
+| `realm` | `"Server Realm"` | 1..48 chars |
+| `seed` | `""` | ≤64 chars; used only when the realm is new |
+| `port` | 48320 | 1024..65535 |
+| `max_players` | 8 | 1..64 → `MarshintineCoop.maxGuests` |
+| `motd` | `"Welcome to the Highlands!"` | ≤120 chars; sent once per player (`greeted` set) via `MarshintineCoop.tell` |
+| `open` | false | visitors allowed (`coop.openToLan`) |
+| `whitelist`, `whitelisted` | false, `[]` | names `[A-Za-z0-9_]{1,16}`, stored lower-case |
+| `view_distance` (`keep_radius`) | 12 | 4..32 chunks kept round players |
+| `autosave_minutes` | 5 | 1..120 |
+| `panel`, `panel_port`, `panel_public` | true, 25580, false | HTTPS (self-signed); a clash with `port` moves the panel up one |
+
+Whole numbers out of range are clamped with a warning; wrong types and unknown keys keep the default with a
+warning; nothing throws. Precedence: defaults < file < flags (`override(args)`: `--realm --seed --port
+--max-players --open --panel [port] --panel-public --no-panel`). Writes go through
+`MarshintineRegionStorage.writeAtomic`.
+
+Console changes to `whitelist`, `motd` and `max-players` call `persist(change)`, which re-reads the file, changes
+that one setting and writes it, so command-line overrides for the current run are never saved. Shutdown
+(console `stop`, SIGTERM, Ctrl+C) runs the shutdown hook, which saves the realm.
 
 ## Audit notes (v0.1.31)
 - **What is signed**: `signedBytes` is the whole encoded packet with the TTL set to 0, so the X25519 key, channel,

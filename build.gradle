@@ -4,7 +4,7 @@ plugins {
 }
 
 group = 'xyz.etworks'
-version = '0.1.32'
+version = '0.1.33'
 
 repositories {
     mavenCentral()
@@ -70,4 +70,20 @@ tasks.register('stageGame', Sync) {
     ['data', 'scripts', 'structures', 'mods', 'textures', 'skins'].each { d -> if (file(d).exists()) from(d) { into d } }
     from(['CHANGELOG.md', 'marshintine.conf', 'project.rbiproj.rbinbt'].findAll { file(it).exists() })
     doLast { file("${destinationDir}/version.txt").text = project.version.toString() + System.lineSeparator() }
+}
+
+// v0.1.33: the headless server bundle (headlessmarshintine/): the game jar and libraries, the data it needs, the start
+// scripts, the settings file, Dockerfile and service file. `gradle stageServer`, then zip build/package/headlessmarshintine.
+tasks.register('stageServer', Sync) {
+    dependsOn tasks.named('jar')
+    into layout.buildDirectory.dir('package/headlessmarshintine')
+    from(tasks.named('jar')) { into 'lib'; rename { 'marshintine.jar' } }
+    from(configurations.runtimeClasspath) { into 'lib' }
+    ['data', 'scripts', 'structures', 'mods'].each { d -> if (file(d).exists()) from(d) { into d } }
+    from(['marshintine.conf', 'project.rbiproj.rbinbt', 'EULA.md', 'LICENSE'].findAll { file(it).exists() })
+    from('headlessmarshintine')
+    doLast {
+        file("${destinationDir}/version.txt").text = project.version.toString() + System.lineSeparator()
+        ['start-server.sh', 'start-server.command'].each { f -> def x = file("${destinationDir}/${f}"); if (x.exists()) x.setExecutable(true, false) }
+    }
 }

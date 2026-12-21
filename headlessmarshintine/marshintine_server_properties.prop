@@ -1,0 +1,20 @@
+// marshintine_server_properties.prop - settings for a Marshintine dedicated server (RBIScript)
+//
+// Any setting left out keeps its default. Flags given to --server override this file.
+// Lines starting with // are comments. Strings use "double quotes".
+
+game.server_properties({
+    realm: "Server Realm",                  // the realm (world) to host; made on first start
+    seed: "",                               // text or a number; empty for random (used only when the realm is new)
+    port: 48320,                            // co-op port players connect to (TCP)
+    max_players: 8,                         // 1..64
+    motd: "Welcome to the Highlands!",      // sent to each player as they arrive
+    open: false,                            // true: anyone may join as a visitor; false: the server profile's friends only
+    whitelist: false,                       // true: only the names below (and friends) may join
+    whitelisted: [],                        // player names, e.g. ["ailsa", "brodie"]
+    view_distance: 12,                      // chunks kept loaded round each player, 4..32
+    autosave_minutes: 5,                    // 1..120
+    panel: true,                            // the web control panel
+    panel_port: 25580,                      // its port (HTTPS, self-signed)
+    panel_public: false,                    // false: only this machine can open the panel
+})

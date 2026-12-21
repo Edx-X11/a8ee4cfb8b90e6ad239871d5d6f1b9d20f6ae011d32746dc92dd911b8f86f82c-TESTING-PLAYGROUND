@@ -1,0 +1,19 @@
+# Marshintine headless server from the release zip (marshintine-server-<version>.zip), no build tools needed.
+# Run this inside the unzipped folder:
+#
+#   docker build -f Dockerfile.prebuilt -t marshintine-server .
+#   docker run -d --name marshintine -p 48320:48320 -p 127.0.0.1:25580:25580 -v marshintine-data:/data marshintine-server
+FROM eclipse-temurin:21-jre
+RUN groupadd --system marshintine && useradd --system --gid marshintine --home-dir /data --shell /usr/sbin/nologin marshintine \
+ && mkdir -p /data && chown marshintine:marshintine /data
+COPY . /opt/marshintine
+WORKDIR /opt/marshintine
+ENV MARSHINTINE_HOME=/data MARSHINTINE_MEMORY=2G
+USER marshintine
+VOLUME ["/data"]
+EXPOSE 48320/tcp 25580/tcp
+HEALTHCHECK --interval=30s --timeout=5s --start-period=90s --retries=3 \
+  CMD bash -c '</dev/tcp/127.0.0.1/48320' || exit 1
+STOPSIGNAL SIGTERM
+ENTRYPOINT ["sh", "-c", "exec java -Xms512M -Xmx\"$MARSHINTINE_MEMORY\" -Djava.awt.headless=true -cp '/opt/marshintine/lib/*' xyz.etworks.marshintine.MarshintineSafeLauncher --server --panel-public \"$@\"", "--"]
+CMD []

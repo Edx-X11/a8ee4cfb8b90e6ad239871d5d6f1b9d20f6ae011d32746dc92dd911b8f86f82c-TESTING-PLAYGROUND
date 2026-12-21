@@ -76,6 +76,8 @@ public final class MarshintineCoop {
     public final Map<String, UUID> bannedNames = new ConcurrentHashMap<>();
     /** v0.1.20: when on, only whitelisted players (and the host's friends) may join; names are matched case-blind. */
     public volatile boolean whitelistOn;
+    /** v0.1.33: how many guests may be in the realm at once (the server's max_players). */
+    public volatile int maxGuests = MAX_GUESTS;
     public final Set<String> whitelist = ConcurrentHashMap.newKeySet();
     /** v0.1.20: guest side: everyone in the realm and their ping, from the host's ROSTER. */
     public volatile List<String[]> roster = List.of();
@@ -175,7 +177,7 @@ public final class MarshintineCoop {
             if (whitelistOn && !whitelist.contains(name.toLowerCase(Locale.ROOT)) && friends.permission(uuid, me.uuid()) == null) { reject(c, "you are not on this realm's whitelist"); return; }
             MarshintineFriends.Permission perm = friends.permission(uuid, me.uuid());
             if (perm == null) { if (openToLan) perm = MarshintineFriends.Permission.VISITOR; else { reject(c, "this realm is for the host's friends"); return; } }
-            if (players.size() >= MAX_GUESTS) { reject(c, "the realm is full"); return; }
+            if (players.size() >= maxGuests) { reject(c, "the realm is full"); return; }
             Remote r = new Remote(); r.uuid = uuid; r.name = name; r.perm = perm; r.conn = c; c.who = r;
             Remote old = players.put(uuid, r); if (old != null && old.conn != null) old.conn.close();
             byte[] saved = game.loadGuest(uuid);
@@ -295,6 +297,9 @@ public final class MarshintineCoop {
     void broadcast(int type, byte[] d, Conn except) { for (Remote r : players.values()) if (r.conn != except) r.conn.send(type, d); }
 
     static byte[] utf(String s) { return bytes(o -> o.writeUTF(s)); }
+
+    /** v0.1.33: a chat line to one player only (the server's welcome message). */
+    public void tell(UUID who, String text) { Remote r = players.get(who); if (r != null && r.conn != null) r.conn.send(CHAT, utf(text)); }
     static byte[] blockMsg(int x, int y, int z, int id, int meta) { return bytes(o -> { o.writeInt(x); o.writeInt(y); o.writeInt(z); o.writeByte(id); o.writeByte(meta); }); }
     static byte[] poseMsg(Remote r) { return bytes(o -> { o.writeUTF(r.uuid.toString()); o.writeUTF(r.name); o.writeDouble(r.x); o.writeDouble(r.y); o.writeDouble(r.z); o.writeFloat(r.yaw); o.writeFloat(r.pitch); }); }
 

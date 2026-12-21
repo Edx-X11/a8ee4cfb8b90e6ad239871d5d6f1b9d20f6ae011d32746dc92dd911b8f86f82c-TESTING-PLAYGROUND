@@ -129,10 +129,13 @@ and adventure mod, a sky dimension, a giant-creature mod); everything we make is
 - Bug fixes and audits across the board, each with a check.
 
 ### v0.1.33 to v0.1.35 - headless server
-- A `headlessmarshintine` project in the repository: the dedicated server packaged on its own, a
-  `marshintine_server.properties` file (port, max players, whitelist, MOTD, view distance, realm, seed, world type)
-  read through RBIScript-friendly keys, start scripts for Windows, macOS and Linux, and a Docker image and compose
-  file. Every option and command tested.
+- v0.1.33 (DONE, test `V0133ServerTest`): `headlessmarshintine/` (start scripts for Linux/macOS/FreeBSD/Windows,
+  Dockerfile + Dockerfile.prebuilt + compose, systemd unit, FreeBSD rc.d, README), `MarshintineServerProperties`
+  reading `marshintine_server_properties.prop` (`game.server_properties({...})`: realm, seed, port, max_players,
+  motd, open, whitelist, whitelisted, view_distance, autosave_minutes, panel, panel_port, panel_public), console
+  `whitelist`/`motd`/`max-players` written back to the file, `gradle stageServer`, release zip + GHCR image in CI.
+- v0.1.34: world type and difficulty in the settings file, automatic realm backups, a `status` command.
+- v0.1.35: audit of the server end to end (bad input over the wire, restart with a damaged settings file, long runs).
 
 ### Later (after everything above) - the Hollow Cathedral
 - A very rare (about one per 5,000 chunks) ruined cathedral in the Hollow, very detailed: a vaulted nave with

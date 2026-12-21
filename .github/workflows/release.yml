@@ -9,7 +9,7 @@ on:
   push:
     tags: ["v*"]
     branches: [main]
-    paths: [".github/workflows/release.yml", "build.gradle", "CHANGELOG.md", "src/**", "MarshLauncher/**", "data/**", "scripts/**", "packaging/**"]
+    paths: [".github/workflows/release.yml", "build.gradle", "CHANGELOG.md", "src/**", "MarshLauncher/**", "data/**", "scripts/**", "packaging/**", "headlessmarshintine/**"]
   schedule:
     - cron: "17 3 * * *"
   workflow_dispatch:
@@ -133,6 +133,66 @@ jobs:
             build/dist/*.tar.gz
           if-no-files-found: error
 
+  server:
+    name: Headless server (zip)
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: "${{ env.JAVA_VERSION }}", cache: gradle }
+      - name: Stage and zip the server
+        run: |
+          set -e
+          chmod +x gradlew
+          ./gradlew --no-daemon -q stageServer
+          V="$(sed -nE "s/^version = '([^']+)'.*/\1/p" build.gradle)"
+          mkdir -p build/dist
+          (cd build/package && zip -qr "../dist/marshintine-server-$V.zip" headlessmarshintine)
+      - name: Smoke test (starts, writes its settings, saves and stops)
+        run: |
+          set -e
+          cp -r build/package/headlessmarshintine /tmp/srv
+          cd /tmp/srv
+          (sleep 40; echo "motd CI says hello"; sleep 2; echo save; sleep 2; echo stop; sleep 20) | timeout 120 ./start-server.sh --no-panel --port 48399 | tee server.log
+          grep -q "is open on port 48399" server.log
+          grep -q "Saved the realm" server.log
+          grep -q 'motd: "CI says hello"' marshintine_server_properties.prop
+          ls realms
+      - uses: actions/upload-artifact@v5
+        with:
+          name: server
+          path: build/dist/marshintine-server-*.zip
+          if-no-files-found: error
+
+  docker:
+    name: Docker image (ghcr.io)
+    runs-on: ubuntu-22.04
+    continue-on-error: true
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v5
+      - name: Build, check and push
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          V="$(sed -nE "s/^version = '([^']+)'.*/\1/p" build.gradle)"
+          IMG="ghcr.io/$(echo '${{ github.repository_owner }}' | tr '[:upper:]' '[:lower:]')/marshintine-server"
+          docker build -f headlessmarshintine/Dockerfile -t "$IMG:$V" -t "$IMG:latest" .
+          docker run -d --name mt -p 48320:48320 "$IMG:$V" --no-panel
+          for i in $(seq 1 60); do docker logs mt 2>&1 | grep -q "is open on port" && break; sleep 2; done
+          docker logs mt 2>&1 | tail -5
+          docker logs mt 2>&1 | grep -q "is open on port"
+          docker stop -t 30 mt
+          docker logs mt 2>&1 | grep -q "Saved the realm"
+          if [ "${{ github.event_name }}" != "pull_request" ]; then
+            echo "$GH_TOKEN" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+            docker push "$IMG:$V"
+            docker push "$IMG:latest"
+          fi
+
   tests:
     name: Test suites
     runs-on: ubuntu-22.04
@@ -145,7 +205,7 @@ jobs:
 
   release:
     name: Publish release
-    needs: [windows, linux, macos, freebsd]
+    needs: [windows, linux, macos, freebsd, server]
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     steps:
@@ -163,7 +223,7 @@ jobs:
           [ -s notes.md ] || echo "Marshintine Alpha $V" > notes.md
           {
             echo; echo "---"
-            echo "**Install:** Windows \`.msi\`/\`.exe\` · macOS \`-arm64.dmg\` (Apple silicon) or \`-x86_64.dmg\` (Intel) · Linux \`.deb\`/\`.rpm\`/\`.AppImage\` · FreeBSD \`.pkg\`."
+            echo "**Install:** Windows \`.msi\`/\`.exe\` · macOS \`-arm64.dmg\` (Apple silicon) or \`-x86_64.dmg\` (Intel) · Linux \`.deb\`/\`.rpm\`/\`.AppImage\` · FreeBSD \`.pkg\` · server \`marshintine-server-*.zip\` or \`docker pull ghcr.io/edx-x11/marshintine-server\`."
             echo "Guides: https://github.com/${{ github.repository }}/tree/main/docs · By installing you accept the EULA (EULA.md)."
           } >> notes.md
           if [ "${GITHUB_REF_TYPE}" = "tag" ]; then

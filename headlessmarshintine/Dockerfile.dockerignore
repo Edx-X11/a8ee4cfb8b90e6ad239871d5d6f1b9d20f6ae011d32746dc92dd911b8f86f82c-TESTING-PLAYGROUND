@@ -1,0 +1,7 @@
+# keep the build context small and free of saves (used with the source Dockerfile from the repository root)
+build/
+.gradle/
+realms/
+logs/
+**/*.tmp
+.git/

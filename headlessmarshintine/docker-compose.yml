@@ -1,0 +1,31 @@
+# Marshintine headless server with Docker Compose.
+#
+#   docker compose up -d              start (pulls the published image, or builds it from this repository)
+#   docker compose logs -f            watch the log
+#   docker attach marshintine         the server console (type 'help'; detach with Ctrl-P Ctrl-Q)
+#   docker compose down               stop (the realm is saved first)
+#
+# Settings: edit marshintine_server_properties.prop in the data volume (written on the first start), then
+# `docker compose restart`. Flags under `command:` override the file.
+services:
+  marshintine:
+    image: ghcr.io/edx-x11/marshintine-server:${MARSHINTINE_VERSION:-latest}
+    build:
+      context: ..
+      dockerfile: headlessmarshintine/Dockerfile
+    container_name: marshintine
+    restart: unless-stopped
+    stdin_open: true
+    tty: true
+    environment:
+      MARSHINTINE_MEMORY: "2G"
+    ports:
+      - "48320:48320"              # players
+      - "127.0.0.1:25580:25580"    # web panel, this machine only
+    volumes:
+      - marshintine-data:/data
+    command: []                    # e.g. ["--open", "--max-players", "12"]
+    stop_grace_period: 30s
+
+volumes:
+  marshintine-data:

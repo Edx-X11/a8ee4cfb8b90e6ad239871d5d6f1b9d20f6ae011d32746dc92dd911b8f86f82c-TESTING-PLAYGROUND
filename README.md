@@ -4,7 +4,7 @@
 the old floor of the world into the deep strata, and find what was left behind: empty villages, buried halls and
 citadels floating in the high air. Build, farm, sail, fight, and share a realm with friends.
 
-*Alpha v0.1.32. Proprietary software, see [LICENSE](LICENSE) and the [EULA](EULA.md).*
+*Alpha v0.1.33. Proprietary software, see [LICENSE](LICENSE) and the [EULA](EULA.md).*
 
 ![Highland meadows](docs/screenshots/highland-meadows.jpg)
 
@@ -25,6 +25,9 @@ Download the newest build for your computer from the
 **[Releases page](https://github.com/Edx-X11/a8ee4cfb8b90e6ad239871d5d6f1b9d20f6ae011d32746dc92dd911b8f86f82c-TESTING-PLAYGROUND/releases)**:
 Windows, macOS (Apple silicon and Intel), Linux and FreeBSD. Each installer brings everything it needs and opens
 MarshLauncher; press **PLAY**. Step-by-step help: **[docs/](docs/README.md)**.
+
+**Host a server:** grab `marshintine-server-<version>.zip` from the same page (or the Docker image
+`ghcr.io/edx-x11/marshintine-server`) and see **[headlessmarshintine/](headlessmarshintine/README.md)**.
 
 ## What to expect
 

@@ -38,6 +38,9 @@ public final class MarshintineDedicatedServer {
     static final int TPS = 20;
     static final float AUTOSAVE_SECONDS = 300f, UNLOAD_SECONDS = 30f;
     static final int KEEP_RADIUS_CHUNKS = 12;
+    /** v0.1.33: the settings file (max players, MOTD, whitelist, view distance, autosave); defaults when none. */
+    final MarshintineServerProperties props;
+    final java.util.Set<UUID> greeted = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
     final Path gameRoot;
     final String realmName;
@@ -88,21 +91,31 @@ public final class MarshintineDedicatedServer {
     /** Entry point used by the game's main methods when {@code --server} is given. */
     public static void main(String[] args) {
         System.setProperty("java.awt.headless", "true");
-        MarshintineDataRoot.apply(args);
+        Path dataRoot = MarshintineDataRoot.apply(args);
         MarshintineRealmStorage.ensureRealmsFolder();
-        Options o = Options.parse(args);
+        Path root = Paths.get("").toAbsolutePath().normalize();
+        // v0.1.33: marshintine_server_properties.prop (RBIScript) holds the settings; flags on the command line win
+        Path propFile = MarshintineServerProperties.location(args, dataRoot);   // beside the realms (the server folder with --portable, /data in Docker)
+        if (MarshintineServerProperties.writeDefault(propFile)) System.out.println("[SERVER] Wrote a default " + propFile.getFileName() + " - edit it and restart to change the settings");
+        MarshintineServerProperties props = MarshintineServerProperties.load(propFile);
+        props.override(args);
+        for (String w : props.warnings) System.out.println("[SERVER] " + propFile.getFileName() + ": " + w);
+        Options o = props.options();
         MarshintineSession s = MarshintineSession.fromArgs(args, System.getenv(), System.currentTimeMillis() / 1000);
         MarshintineSession.current = s;
         MarshintineDedicatedServer srv;
-        try { srv = new MarshintineDedicatedServer(Paths.get("").toAbsolutePath().normalize(), o, s); }
+        try { srv = new MarshintineDedicatedServer(root, o, s, props); srv.propFile = propFile; }
         catch (IOException e) { System.err.println("[SERVER] Could not start: " + e.getMessage()); System.exit(1); return; }
         Runtime.getRuntime().addShutdownHook(new Thread(srv::shutdown, "server-shutdown"));
         srv.startConsole();
         srv.run();
     }
 
-    public MarshintineDedicatedServer(Path gameRoot, Options o, MarshintineSession session) throws IOException {
+    public MarshintineDedicatedServer(Path gameRoot, Options o, MarshintineSession session) throws IOException { this(gameRoot, o, session, null); }
+
+    public MarshintineDedicatedServer(Path gameRoot, Options o, MarshintineSession session, MarshintineServerProperties properties) throws IOException {
         this.gameRoot = gameRoot;
+        this.props = properties != null ? properties : MarshintineServerProperties.defaults();
         this.port = o.port(); this.panelPort = o.panelPort(); this.open = o.open(); this.panelPublic = o.panelPublic();
         this.me = session;
         say("Marshintine " + MarshintineVersion.NAME + " server starting (profile " + session.display() + ")");
@@ -138,6 +151,8 @@ public final class MarshintineDedicatedServer {
         MarshintineFriends friends = MarshintineFriends.load(profileDir(session));
         coop = new MarshintineCoop(adapter, session, friends);
         coop.headless = true;
+        coop.maxGuests = props.maxPlayers;   // v0.1.33 settings
+        coop.whitelistOn = props.whitelist; for (String n : props.whitelisted) coop.whitelist.add(n.toLowerCase(Locale.ROOT));   // the co-op host matches names case-blind
         coop.openToLan = open;
         loadBans();
         coop.host(port);
@@ -210,13 +225,20 @@ public final class MarshintineDedicatedServer {
             poseTimer += dt; saveTimer += dt; unloadTimer += dt;
             boolean sendTime = poseTimer >= 1f; if (sendTime) poseTimer = 0;
             coop.hostTick(saved.spawnX, saved.spawnY, saved.spawnZ, 0, 0, sendTime);
-            if (saveTimer >= AUTOSAVE_SECONDS) { saveTimer = 0; save(); }
+            if (saveTimer >= props.autosaveMinutes * 60f) { saveTimer = 0; save(); }
+            greet();
             if (unloadTimer >= UNLOAD_SECONDS) { unloadTimer = 0; unloadFarChunks(); }
             next += tickNs;
             long wait = next - System.nanoTime();
             if (wait > 0) { try { Thread.sleep(wait / 1_000_000L, (int) (wait % 1_000_000L)); } catch (InterruptedException e) { break; } }
             else if (wait < -tickNs * 20) next = System.nanoTime();   // far behind: don't try to catch up
         }
+    }
+
+    /** v0.1.33: each player hears the MOTD once when they arrive; leavers are forgotten so they hear it next time. */
+    void greet() {
+        greeted.retainAll(coop.players.keySet());
+        for (UUID u : coop.players.keySet()) if (greeted.add(u) && props.motd != null && !props.motd.isBlank()) coop.tell(u, "[Server] " + props.motd);
     }
 
     /** One server tick: queued work, the clock and the weather. */
@@ -239,7 +261,7 @@ public final class MarshintineDedicatedServer {
         for (InfiniteChunkWorld.Chunk c : new ArrayList<>(world.chunks.values())) {
             if (c.modified) continue;
             boolean near = false;
-            for (int[] p : at) if (Math.abs(c.cx - p[0]) <= KEEP_RADIUS_CHUNKS && Math.abs(c.cz - p[1]) <= KEEP_RADIUS_CHUNKS) { near = true; break; }
+            for (int[] p : at) if (Math.abs(c.cx - p[0]) <= props.keepRadius && Math.abs(c.cz - p[1]) <= props.keepRadius) { near = true; break; }
             if (!near && world.chunks.remove(InfiniteChunkWorld.key(c.cx, c.cz), c)) n++;
         }
         return n;
@@ -290,7 +312,14 @@ public final class MarshintineDedicatedServer {
         String c = w[0].toLowerCase(Locale.ROOT).replaceFirst("^/", "");
         String rest = w.length > 1 ? w[1] : "";
         switch (c) {
-            case "help" -> { return "Commands: list, say <text>, kick <name>, ban <name>, unban <uuid>, open on|off, time <day|night|ticks>, save, stop"; }
+            case "help" -> { return "Commands: list, say <text>, kick <name>, ban <name>, unban <uuid>, open on|off, whitelist on|off|add|remove|list, motd [text], max-players <n>, time <day|night|ticks>, save, stop"; }
+            case "whitelist" -> {   // v0.1.33: changes are kept in the settings file
+                String r = coop.command("/whitelist " + rest, null); say(r);
+                if (!rest.trim().toLowerCase(Locale.ROOT).startsWith("list")) persist(f -> { f.whitelist = coop.whitelistOn; f.whitelisted.clear(); f.whitelisted.addAll(new java.util.TreeSet<>(coop.whitelist)); });
+                return r;
+            }
+            case "motd" -> { if (!rest.isBlank()) { props.motd = rest.length() > 120 ? rest.substring(0, 120) : rest; String m = props.motd; persist(f -> f.motd = m); } return "MOTD: " + props.motd; }
+            case "max-players" -> { try { int n = Integer.parseInt(rest.trim()); if (n < 1 || n > 64) return "max-players takes 1..64"; props.maxPlayers = n; coop.maxGuests = n; persist(f -> f.maxPlayers = n); return "Max players: " + n; } catch (NumberFormatException e) { return "max-players takes a number"; } }
             case "list" -> { return coop.command("/list", null).replaceFirst(" \\(host\\)", " (server profile)"); }
             case "say" -> { String msg = "[Server] " + rest; coop.broadcast(MarshintineCoop.CHAT, MarshintineCoop.utf(msg), null); say("[chat] " + msg); return msg; }
             case "kick", "ban" -> { String r = coop.command("/" + c + " " + rest, null); if ("ban".equals(c)) saveBans(); say(r); return r; }
@@ -306,6 +335,23 @@ public final class MarshintineDedicatedServer {
             case "stop" -> { new Thread(() -> { shutdown(); System.exit(0); }, "server-stop").start(); return "Stopping..."; }
             default -> { return "Unknown command (try help)"; }
         }
+    }
+
+    /** The settings file console changes are written back to (null in tests that start a server without one). */
+    volatile Path propFile;
+
+    /**
+     * Writes one console change back to the settings file (v0.1.33). The file is read fresh and only that setting is
+     * changed, so flags given on the command line for this run are not baked into it.
+     */
+    synchronized void persist(java.util.function.Consumer<MarshintineServerProperties> change) {
+        Path f = propFile;
+        if (f == null) return;
+        try {
+            MarshintineServerProperties onDisk = Files.exists(f) ? MarshintineServerProperties.load(f) : MarshintineServerProperties.defaults();
+            change.accept(onDisk);
+            onDisk.write(f);
+        } catch (Throwable t) { say("Could not update " + f.getFileName() + ": " + t.getMessage()); }
     }
 
     void startConsole() {

@@ -18,6 +18,31 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.33: Headless server
+
+Run a Marshintine realm on your own PC, a home server, a rented Linux box or in Docker, with no window and no
+graphics card. Everything for it lives in `headlessmarshintine/` and ships as its own download.
+- **`marshintine_server_properties.prop`**: the server's settings in RBIScript (`game.server_properties({...})`):
+  realm, seed, port, max players (1..64), message of the day, open or friends-only, a whitelist, view distance,
+  autosave interval and the web panel. Written with comments on the first start; anything left out keeps its
+  default; out-of-range numbers are pulled into range and mistakes are reported without stopping the server.
+  Command-line flags still win, and `--config` reads the file from elsewhere.
+- **Console**: new `whitelist`, `motd` and `max-players` commands. Their changes are written back to the settings
+  file (only that setting, so this run's flags are never baked in).
+- Players get the message of the day once as they arrive; the player limit is enforced ("the realm is full").
+- **Start scripts** for every system: `start-server.sh` (Linux, macOS, FreeBSD; plain POSIX sh, checks for Java 21),
+  `start-server.bat` (Windows) and `start-server.command` (double-click on macOS). The server folder keeps its own
+  realms, settings, ban list and panel certificate.
+- **Docker**: a `Dockerfile` that builds from source, a `Dockerfile.prebuilt` for the server zip, and
+  `docker-compose.yml`. Data in a `/data` volume, an unprivileged user, a health check, the panel published to
+  localhost only. Releases push `ghcr.io/edx-x11/marshintine-server`.
+- **Services**: a systemd unit (Linux) and an rc.d script (FreeBSD).
+- `gradle stageServer` builds the bundle; each release adds `marshintine-server-<version>.zip`, smoke-tested in CI
+  (it starts, writes its settings, saves and stops).
+- Fixed: whitelist names from the file are matched case-blind like ones added in game.
+- Tests: V0133ServerTest (75 checks), including a server started from a settings file that turns away a player
+  not on the whitelist, greets the next with the message of the day, and refuses a third when full.
+
 ## Alpha v0.1.32: Audit - saves that survive a crash
 
 An audit of what happens to saves when the game or the computer stops at the worst moment.

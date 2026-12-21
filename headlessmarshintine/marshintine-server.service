@@ -1,0 +1,33 @@
+# systemd unit for a Marshintine server on Linux.
+#
+#   sudo useradd --system --create-home --home-dir /opt/marshintine marshintine
+#   sudo unzip marshintine-server-<version>.zip -d /opt && sudo mv /opt/headlessmarshintine/* /opt/marshintine/
+#   sudo chown -R marshintine:marshintine /opt/marshintine
+#   sudo cp /opt/marshintine/marshintine-server.service /etc/systemd/system/
+#   sudo systemctl daemon-reload && sudo systemctl enable --now marshintine-server
+#   journalctl -u marshintine-server -f          (the log; the panel link and token are printed at start)
+[Unit]
+Description=Marshintine realm server
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=marshintine
+Group=marshintine
+WorkingDirectory=/opt/marshintine
+Environment=MARSHINTINE_MEMORY=2G
+ExecStart=/opt/marshintine/start-server.sh
+# SIGTERM runs the server's shutdown hook, which saves the realm before it exits.
+KillSignal=SIGTERM
+TimeoutStopSec=60
+Restart=on-failure
+RestartSec=10
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/opt/marshintine
+
+[Install]
+WantedBy=multi-user.target
