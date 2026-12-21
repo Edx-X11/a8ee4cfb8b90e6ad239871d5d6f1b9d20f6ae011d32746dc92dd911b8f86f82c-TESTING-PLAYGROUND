@@ -150,7 +150,7 @@ public class V0129HollowDepthsTest {
         check(hb.contains("MarshintineHollowDepths.decorate(c, seed)") && hb.contains("MarshintineHollowDepths.plants(") && mb.contains("MarshintineHollowDepths.lightAs("), "generation and lighting call the new biomes");
         check(app.contains("MarshintineHollowDepths.moteRise(hb)") && app.contains("MarshintineHollowDepths.GLOWMIRE -> \"gloomcap\"") && vg.contains("NAMES.length)"), "motes, music and the all-biomes advancement know all nine");
         check(bm.contains("MarshintineHollowDepths.recipe(p, h, w)"), "the crafting grid knows the new recipes");
-        check(app.contains("chilled = !warm && veil.dimension == MarshintineMistyVeil.OVERWORLD && currentBiome != null"), "fix: the cold only bites in the overworld (no frost in the Veil or the Hollow)");
+        check(app.contains("chilled = !warm && veil.dimension == MarshintineMistyVeil.OVERWORLD &&"), "fix: the cold only bites in the overworld (no frost in the Veil or the Hollow)");
         String it = Files.readString(ROOT.resolve("data/marshintine_items.rbis")), rc = Files.readString(ROOT.resolve("data/marshintine_recipes.rbis"));
         check(it.contains("id: 439, key: \"bleached_stem\"") && rc.contains("marshintine:voidglass_lamp") && rc.contains("marshintine:rose_torch") && rc.contains("marshintine:timber_ladder"), "the RBIScript data lists them");
     }

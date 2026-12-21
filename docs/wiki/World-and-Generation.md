@@ -72,3 +72,20 @@ the old biomes keep most of their ground:
 Surface kind 4 (`KIND_GLOWMOSS`) is new in `column()`. Voidglass lights like a hush vein (block 236), glowmire moss
 like glow lichen (95). Haze and mote colours per biome are in `HAZE` and `SPORE`; motes fall (`moteRise`) in the
 Ashen Hush.
+
+## Cave biomes (v0.1.30, generation 121)
+`MarshintineCaveBiomes.apply` runs after the carvers and `decorateCaves`, below the chunk's roof (its lowest ground
+minus 4). `regionBiome` reads two value noises at about 180 blocks; each character is limited to a depth band:
+
+| Biome | Depth | Dressing |
+|---|---|---|
+| Flooded Caverns | Y -80 .. 10 | enclosed air at or below `waterTable` (one level per 180-block region, -40 .. -4) becomes water over clay or gravel; lichen above |
+| Glimmer Halls | below 0 | `skin` turns about 70 % of the stone round each air cell into calcite (stone host state 5); rose crystal and corundum on floors and roofs |
+| Rootdeep | -10 and up | strands of hanging roots (state 36) from the roof, dirt in the roof, lush moss and toadstools on the floor |
+| Magma Tubes | below -40 | about 83 % of the surrounding stone becomes basalt (state 3); magma and obsidian on the floor |
+| Echoing Chasms | -96 .. at most 6 below the roof | one chasm in three 160-block cells: a straight slot 40..90 long, half-width 1.6..3.8 tapering to a crack, with rock ledges every 13 blocks along the walls, a pool at the bottom and a gravel bed |
+
+Only cells with rock within 16 blocks overhead are touched (`enclosed`), so nothing open to the sky changes.
+Realms made before generation 121 never call it. The player-side hooks are the area title
+(`MarshintineBaa.placeTitle` via `MarshintineCaveBiomes.title`) and the cave ambience in the game loop (drips,
+chimes, magma bubbles, falling stones).

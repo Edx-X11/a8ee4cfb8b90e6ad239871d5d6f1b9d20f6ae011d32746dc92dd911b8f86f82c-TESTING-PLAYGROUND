@@ -164,7 +164,7 @@ public final class MarshintineGameApp {
             if (top == Integer.MIN_VALUE) continue;
             float w = (dx == 0 && dz == 0) ? 3f : (Math.abs(dx) + Math.abs(dz) <= 4 ? 1.5f : 1f);
             total += w;
-            if (top < ey || top - ey > 28) open += w;
+            if (top < ey || (top - ey > 28 && ey > InfiniteChunkWorld.SEA_LEVEL - 10)) open += w;   // v0.1.30: a far roof (sky island, citadel) counts as open only near the surface; deep caves were 'open'
         }
         return total == 0f ? 1f : open / total;
     }
@@ -627,7 +627,17 @@ public final class MarshintineGameApp {
             if (onGround && !inWater && stepTimer >= 0.42f && wet(feetCell)) { stepTimer = 0f; SoundEngine.playSplash(); }   /* visual polish: paddling in the shallows splashes */
             if (onGround && !inWater && stepTimer >= 0.42f) { stepTimer = 0f; int bx = (int) Math.floor(px), by = (int) Math.floor(py - 0.2), bz = (int) Math.floor(pz); if (by >= InfiniteChunkWorld.MIN_Y && by < InfiniteChunkWorld.MAX_Y && chunkWorld.getBlock(bx, by, bz) != AIR) SoundEngine.playStep(chunkWorld.getBlock(bx, by, bz)); }
         }
-        if (py <= InfiniteChunkWorld.SEA_LEVEL - 18) { caveSoundTimer -= dt; if (caveSoundTimer <= 0f) { caveSoundTimer = 18f + worldRng.nextFloat() * 14f; SoundEngine.playCaveAmbience(); } }
+        if (py <= InfiniteChunkWorld.SEA_LEVEL - 18 && veil.dimension == MarshintineMistyVeil.OVERWORLD) { caveSoundTimer -= dt; if (caveSoundTimer <= 0f) {   // v0.1.29 fix: overworld only (it rumbled in the Hollow)
+            caveSoundTimer = 18f + worldRng.nextFloat() * 14f;
+            int cb = MarshintineCaveBiomes.on(MarshintineTerrainGen.active) ? MarshintineCaveBiomes.biomeAt(activeRealmSeed, (int) Math.floor(px), (int) Math.floor(py), (int) Math.floor(pz)) : MarshintineCaveBiomes.ORDINARY;
+            switch (cb) {   // v0.1.30: each cave biome sounds like itself
+                case MarshintineCaveBiomes.FLOODED -> { SoundEngine.playCaveDrip(); caveSoundTimer *= 0.4f; }
+                case MarshintineCaveBiomes.GLIMMER -> { SoundEngine.playChime(0.8 + worldRng.nextDouble() * 0.7, 0.7f); SoundEngine.playChime(1.0 + worldRng.nextDouble() * 0.5, 0.4f); caveSoundTimer *= 0.6f; }
+                case MarshintineCaveBiomes.MAGMA_TUBES -> { SoundEngine.playMagmaBubble(); caveSoundTimer *= 0.6f; }
+                case MarshintineCaveBiomes.CHASM -> { SoundEngine.playCaveAmbience(); SoundEngine.playChasmFall(); }
+                default -> SoundEngine.playCaveAmbience();
+            }
+        } }
         double spd = (snk ? 1.8 : (spr ? 5.612 : 4.317)) * veil.speedMult(), rad = Math.toRadians(yaw), sin = Math.sin(rad), cos = Math.cos(rad);
         boolean swimming = inWater && !inQuicksand;
         if (swimming) spd *= gear.swimFactor();
@@ -943,7 +953,7 @@ public final class MarshintineGameApp {
             glVertex3f(x0,y0,z0); glVertex3f(x0,y1,z0); glVertex3f(x1,y0,z0); glVertex3f(x1,y1,z0); glVertex3f(x1,y0,z1); glVertex3f(x1,y1,z1); glVertex3f(x0,y0,z1); glVertex3f(x0,y1,z1);
             glEnd();
         }
-        postFx.end(); long stEnt = System.nanoTime(); if (menu.screen == BetaMenuSystem.Screen.IN_GAME) { if (!thirdPerson && !sleeping && !hideHud && GameOptions.showHand) drawHand(); drawHud(w[0], h[0]); if (sleeping) drawSleepFade(w[0], h[0]); chat.render(menu, w[0], h[0]); social.renderNameTags(menu, w[0], h[0], py + eyeHeight(), GameOptions.fov); veil.renderHud(menu, w[0], h[0]); MarshintineSubtitles.render(menu, w[0], h[0]); MarshintineCompendium.renderToast(menu, w[0], lastFrameDt); if (org.lwjgl.glfw.GLFW.glfwGetKey(window, org.lwjgl.glfw.GLFW.GLFW_KEY_TAB) == org.lwjgl.glfw.GLFW.GLFW_PRESS && !chat.isOpen()) social.renderTabList(menu, w[0], h[0]); if (MarshintineCompendium.open) MarshintineCompendium.render(menu, w[0], h[0]); MarshintineAccessibility.renderHud(this, menu, w[0], h[0]); MarshintineBaa.renderHud(this, menu, w[0], h[0]); social.render(menu, w[0], h[0]); InfernalChampionSystem.renderBossBar(menu, w[0], px, pz); if (!menu.showF3) RecipeUnlockJournal.renderHud(menu, w[0], h[0]); if (BetterStatsTracker.statsOpen) BetterStatsTracker.render(menu, w[0], h[0], playerName); } if (ReesesOptionsScreen.open) ReesesOptionsScreen.render(menu, w[0], h[0]);
+        postFx.end(); long stEnt = System.nanoTime(); if (menu.screen == BetaMenuSystem.Screen.IN_GAME) { if (!thirdPerson && !sleeping && !hideHud && GameOptions.showHand) drawHand(); drawHud(w[0], h[0]); if (sleeping) drawSleepFade(w[0], h[0]); chat.render(menu, w[0], h[0]); social.renderNameTags(menu, w[0], h[0], py + eyeHeight(), GameOptions.fov); veil.renderHud(menu, w[0], h[0]); MarshintineSubtitles.render(menu, w[0], h[0]); if (!hideHud) MarshintineCompendium.renderToast(menu, w[0], lastFrameDt);   /* v0.1.30: F1 hides toasts too; they wait */ if (org.lwjgl.glfw.GLFW.glfwGetKey(window, org.lwjgl.glfw.GLFW.GLFW_KEY_TAB) == org.lwjgl.glfw.GLFW.GLFW_PRESS && !chat.isOpen()) social.renderTabList(menu, w[0], h[0]); if (MarshintineCompendium.open) MarshintineCompendium.render(menu, w[0], h[0]); MarshintineAccessibility.renderHud(this, menu, w[0], h[0]); MarshintineBaa.renderHud(this, menu, w[0], h[0]); social.render(menu, w[0], h[0]); InfernalChampionSystem.renderBossBar(menu, w[0], px, pz); if (!menu.showF3) RecipeUnlockJournal.renderHud(menu, w[0], h[0]); if (BetterStatsTracker.statsOpen) BetterStatsTracker.render(menu, w[0], h[0], playerName); } if (ReesesOptionsScreen.open) ReesesOptionsScreen.render(menu, w[0], h[0]);
         menu.renderOverlay(w[0], h[0], currentFps, px, py, pz, yaw, activeRealmSeed, activeRealmName); if (MarshintineLoadingScreen.active) MarshintineLoadingScreen.stepAndRender(chunkWorld, menu, px, py, pz, this::rebuildChunk, w[0], h[0]); if (MarshintineSettingsScreen.open) MarshintineSettingsScreen.render(menu, w[0], h[0]); if (menu.screen == BetaMenuSystem.Screen.PAUSED) MarshintineSubtitles.render(menu, w[0], h[0]); if (social.open && menu.screen != BetaMenuSystem.Screen.IN_GAME) social.render(menu, w[0], h[0]); if (menu.screen == BetaMenuSystem.Screen.IN_GAME && (frameCounter % 30 == 0)) { long stEnd = System.nanoTime(); System.out.println("[STAGE-MS] total=" + ((stEnd - st0)/1_000_000L) + "ms (terrain=" + ((stTerrain - st0)/1_000_000L) + "ms water=" + ((stWater - stTerrain)/1_000_000L) + "ms ent=" + ((stEnt - stWater)/1_000_000L) + "ms hud=" + ((stEnd - stEnt)/1_000_000L) + "ms) | fps=" + currentFps); }
         
         if (menu.screen == BetaMenuSystem.Screen.IN_GAME && menu.showF3) {
@@ -1902,7 +1912,7 @@ public final class MarshintineGameApp {
         boolean night = Math.cos(worldTime * Math.PI * 2.0) < -0.2;
         boolean warm = false;
         for (int[] f : nearFires) if (Math.hypot(f[0] + 0.5 - px, f[2] + 0.5 - pz) <= MarshintineCampfires.WARM_RADIUS && Math.abs(f[1] - py) < 4) warm = true;
-        chilled = !warm && veil.dimension == MarshintineMistyVeil.OVERWORLD && currentBiome != null && MarshintineCampfires.chilly(currentBiome, night, weather.current == WeatherSystem.Weather.SNOW) && !wet(chunkWorld.getBlock((int) Math.floor(px), (int) Math.floor(py + 0.5), (int) Math.floor(pz)));   // v0.1.29: overworld only (the Veil and the Hollow had its frost)
+        chilled = !warm && veil.dimension == MarshintineMistyVeil.OVERWORLD && skyExposure > 0.25f && currentBiome != null && MarshintineCampfires.chilly(currentBiome, night, weather.current == WeatherSystem.Weather.SNOW) && !wet(chunkWorld.getBlock((int) Math.floor(px), (int) Math.floor(py + 0.5), (int) Math.floor(pz)));   // v0.1.29: overworld only (the Veil and the Hollow had its frost); v0.1.30: and only with some open sky (not deep in a cave)
         if (chilled) hungerState.addExhaustion(MarshintineCampfires.CHILL_EXHAUSTION_PER_S * dt);
     }
 

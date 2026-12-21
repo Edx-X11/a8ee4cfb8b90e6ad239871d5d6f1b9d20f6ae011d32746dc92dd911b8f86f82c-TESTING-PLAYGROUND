@@ -1,5 +1,12 @@
 # Development status (newest first)
 
+## 2026-12-21 (early hours, 3)
+- v0.1.30 DONE: MarshintineCaveBiomes (GEN_VERSION 121 in MarshintineWorld114; regionBiome over 180-block value noise,
+  depth bands, waterTable per region, chasms on a 160 cell grid, apply() after decorateCaves), cave titles in
+  MarshintineBaa, SoundEngine playCaveDrip/playMagmaBubble/playChasmFall. Fixes: sampleSkyExposure (far roofs open only
+  near the surface), chill needs skyExposure, cave rumble overworld only, toasts hidden with F1.
+  Test V0130CaveBiomesTest. Next: v0.1.31..32 audits, then v0.1.33..35 headlessmarshintine.
+
 ## 2026-12-21 (early hours, 2)
 - v0.1.29 DONE: MarshintineHollowDepths (biomes 5..8 via a third noise in biomeOfCell; shapeTop shelves and flat mire;
   kind 4 glowmoss surface; decorate: hanging roots, voidglass spires, bleached stems; walled pools), items 436..439,

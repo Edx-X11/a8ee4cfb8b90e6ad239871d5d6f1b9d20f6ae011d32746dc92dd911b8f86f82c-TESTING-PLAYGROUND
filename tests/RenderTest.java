@@ -39,7 +39,10 @@ public class RenderTest {
         int acx = Math.floorDiv(abyss[0], 16), acz = Math.floorDiv(abyss[1], 16);
         MarshintineMeshBuilder.MeshData d = mesh(acx, acz);
         List<float[]> wq = quads(d.water, d.waterVertices);
-        int below = 0; for (float[] q : wq) if (q[4] < SEA_LEVEL + 0.5f) below++;
+        // v0.1.30: only the ocean's own water counts; a flooded cave under the seabed has real water surfaces of its own
+        Chunk oc = w.getOrCreateChunk(acx, acz); int seabed = -100;
+        for (int x = 0; x < 16; x++) for (int z = 0; z < 16; z++) for (int y = SEA_LEVEL - 1; y > -100; y--) { int id = oc.get(x, y, z) & 0xFF; if (id != 0 && id != 6 && id != 167 && id != 39) { seabed = Math.max(seabed, y); break; } }
+        int below = 0; for (float[] q : wq) if (q[4] < SEA_LEVEL + 0.5f && q[1] > seabed) below++;
         int kelpCells = 0; Chunk ac = w.chunks.get(key(acx, acz)); for (int x = 0; x < 16; x++) for (int z = 0; z < 16; z++) for (int y = -90; y < SEA_LEVEL; y++) if ((ac.get(x, y, z) & 0xFF) == 167 || ac.get(x, y, z) == 39) kelpCells++;
         System.out.printf("  deep ocean chunk %d,%d: %d water quads (%d below the surface), %d kelp/vent cells%n", acx, acz, wq.size(), below, kelpCells);
         check(!wq.isEmpty() && below == 0, "deep ocean: every water quad is surface water (no internal side or bottom faces)");

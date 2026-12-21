@@ -18,6 +18,31 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.30: Cave biomes
+
+New worlds' caves now have character. Each region of the underground, a few hundred blocks across, takes on one of
+these, within the depths that suit it:
+- **Flooded Caverns** (Y -80 to 10): caves drowned below a still water table, level across the region but higher or
+  lower from one region to the next; clay and gravel beds, lichen on the roofs. Listen for drips.
+- **Glimmer Halls** (below Y 0): walls skinned in pale calcite, floors and roofs studded with rose crystal and corundum
+  that light the halls. They chime.
+- **Rootdeep** (Y -10 up to just under the surface): shallow caves where roots break through the roof in strands;
+  earthy walls, mossy floors and toadstools.
+- **Magma Tubes** (below Y -40): old lava tubes lined in basalt, with floors of obsidian crust and glowing magma.
+  Something bubbles.
+- **Echoing Chasms**: narrow slots cut over a hundred blocks down into the rock, with ledges on their walls and a pool
+  at the bottom. They never break the surface. Stones skitter far below.
+- Each has an area title and its own sounds. Ordinary caves are still the most common.
+- Only worlds made from this version on (generation 121) get cave biomes, so older worlds have no seams.
+
+### Bug fixes
+- Deep caves counted as "open sky" whenever the surface was more than 28 blocks overhead (a rule meant for sky
+  islands and citadels). Deep underground there was no cave fog, no cave music and no muffled rain. A far roof now
+  counts as open only near the surface.
+- The weather's cold (frosted screen edges, extra hunger) reached you deep underground. It now needs open sky.
+- The overworld's cave rumble played in the Hollow and the Misty Veil whenever you were low enough.
+- F1 now hides advancement toasts too (they wait until the HUD is back).
+
 ## Alpha v0.1.29: Four more Hollow biomes
 
 The Hollow's archipelago grows from five biomes to nine. Each new one shares regions with an older one, so every

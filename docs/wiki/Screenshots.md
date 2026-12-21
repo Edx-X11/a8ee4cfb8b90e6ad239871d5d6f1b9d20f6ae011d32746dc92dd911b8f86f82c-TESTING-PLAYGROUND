@@ -79,3 +79,11 @@ Taken with the showcase tool (software rendering, 1280 x 720) from v0.1.20 code.
 ![The Rootwood Hang](../screenshots/hollow-rootwood.jpg)
 
 ![The Glowmire](../screenshots/hollow-glowmire.jpg)
+
+## Cave biomes (v0.1.30)
+
+![Glimmer Halls](../screenshots/cave-glimmer.jpg)
+
+![Flooded Caverns](../screenshots/cave-flooded.jpg)
+
+![Looking down an Echoing Chasm](../screenshots/cave-chasm.jpg)

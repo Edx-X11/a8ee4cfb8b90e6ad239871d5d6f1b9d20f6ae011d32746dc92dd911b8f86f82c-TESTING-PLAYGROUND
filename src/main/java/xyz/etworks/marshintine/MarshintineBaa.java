@@ -117,6 +117,11 @@ public final class MarshintineBaa {
             MarshintineDeepStructures.Complex c = MarshintineDeepStructures.complexFor(app.activeRealmSeed, Math.floorDiv((int) Math.floor(app.px), 16), Math.floorDiv((int) Math.floor(app.pz), 16));
             return new String[]{"complex" + f, "The Deep Complex - Floor " + (f + 1), themeName(c.themes[f])};
         }
+        if (app.chunkWorld != null) {   // v0.1.30: the cave biomes have titles of their own
+            int top = app.chunkWorld.highestBlockIfLoaded((int) Math.floor(app.px), (int) Math.floor(app.pz));
+            String[] cave = MarshintineCaveBiomes.title(app.activeRealmSeed, app.px, app.py, app.pz, top > app.py + 8);
+            if (cave != null) return cave;
+        }
         if (app.currentBiome == null) return null;
         String[] t = biomeTitle(app.currentBiome);
         return new String[]{"biome:" + app.currentBiome.name(), t[0], t[1]};

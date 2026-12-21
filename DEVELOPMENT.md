@@ -117,8 +117,10 @@ and adventure mod, a sky dimension, a giant-creature mod); everything we make is
 - v0.1.29 (DONE, test `V0129HollowDepthsTest`): `MarshintineHollowDepths`, four more Hollow biomes (Crystal Shelf,
   Ashen Hush, Rootwood Hang, Glowmire), items 436..439, states 36..39, tiles 90..95. Fix: overworld chill in the
   Veil and the Hollow.
-- v0.1.30: more overworld cave biomes and types (flooded caverns, crystal geode halls, root caves, magma tubes,
-  echoing chasms).
+- v0.1.30 (DONE, test `V0130CaveBiomesTest`): `MarshintineCaveBiomes` (generation 121): Flooded Caverns, Glimmer
+  Halls, Rootdeep, Magma Tubes and Echoing Chasms, with titles and sounds. Fixes: deep caves counted as open sky,
+  cold underground, the cave rumble in the Hollow, toasts with F1.
+- v0.1.31 to v0.1.32: bug fixes and audits.
 - Bug fixes and audits across the board, each with a check.
 
 ### v0.1.33 to v0.1.35 - headless server

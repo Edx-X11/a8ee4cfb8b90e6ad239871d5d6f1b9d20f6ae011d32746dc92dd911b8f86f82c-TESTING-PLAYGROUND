@@ -234,6 +234,32 @@ public final class SoundEngine {
         });
     }
 
+    // ---- v0.1.30 cave biomes ----------------------------------------------------------------------------------------------
+    /** A drop of water falling into a still pool somewhere in a Flooded Cavern. */
+    public static void playCaveDrip() { MarshintineSubtitles.add("Water drips", 0);
+        double vol = 0.09 * GameOptions.blockVolume;
+        if (vol <= 0.0005) return;
+        double f = 1500 + RNG.nextDouble() * 700;
+        synth(f, f * 0.55, 70, vol, 0.0, false, true);
+        synth(f * 0.5, f * 0.3, 120, vol * 0.35, 0.05, false, true);
+    }
+
+    /** Magma bubbling in the floor of a Magma Tube: two low, thick blurps. */
+    public static void playMagmaBubble() { MarshintineSubtitles.add("Magma bubbles", 0);
+        double vol = 0.14 * GameOptions.blockVolume;
+        if (vol <= 0.0005) return;
+        synth(70 + RNG.nextDouble() * 30, 150, 200, vol, 0.35, true, true);
+        synth(95 + RNG.nextDouble() * 30, 190, 160, vol * 0.7, 0.35, true, true);
+    }
+
+    /** Stones skittering down an Echoing Chasm, far below. */
+    public static void playChasmFall() { MarshintineSubtitles.add("Stones fall far below", 0);
+        double vol = 0.07 * GameOptions.blockVolume;
+        if (vol <= 0.0005) return;
+        int n = 3 + RNG.nextInt(4);
+        for (int i = 0; i < n; i++) synth(260 + RNG.nextDouble() * 200, 150, 50 + RNG.nextInt(40), vol * (1 - i * 0.12), 0.7, false, true);
+    }
+
     // ---- v0.1.23 The Hollow Awakens: the Hollow's own ambience ----------------------------------------------------------
     /** A radiative crackle: sparse, sharp clicks over a thin hiss, now and then in a quick burst (density 0..1). */
     public static void playHollowCrackle(double density) { MarshintineSubtitles.add("The Hollow crackles", 0);
