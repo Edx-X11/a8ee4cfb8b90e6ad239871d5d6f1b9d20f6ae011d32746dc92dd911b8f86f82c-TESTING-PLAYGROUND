@@ -365,10 +365,13 @@ public final class MarshintineTerrainGen {
         Random rng = new Random(mix(seed ^ (c.cx * 341873128712L + c.cz * 132897987541L)));
 
         // 1. Base column fill
+        int[] slopes = new int[256];
         for (int lx = 0; lx < 16; lx++) for (int lz = 0; lz < 16; lz++) {
             ColumnInfo ci = col[(lx + 1) * 18 + (lz + 1)];
-            fillColumn(c, seed, s, bx + lx, bz + lz, lx, lz, ci, slopeAt(col, lx, lz), rng);
+            slopes[lx * 16 + lz] = slopeAt(col, lx, lz);
+            fillColumn(c, seed, s, bx + lx, bz + lz, lx, lz, ci, slopes[lx * 16 + lz], rng);
         }
+        if (MarshintineOverhangs.on(s)) MarshintineOverhangs.shape(c, seed, s, col, slopes);   // v0.1.56: classic 3D overhangs on wild high ground
 
         // 2. Carvers
         if (s.useCaves) carveCaves(c, seed, s, col);

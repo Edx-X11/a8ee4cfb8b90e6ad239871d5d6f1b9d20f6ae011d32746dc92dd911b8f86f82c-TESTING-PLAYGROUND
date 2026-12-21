@@ -221,6 +221,9 @@ and adventure mod, a sky dimension, a giant-creature mod); everything we make is
 - v0.1.55 (DONE, test `V0155TallChunkSpeedTest`): `MarshintineMeshBuilder.TALL_SKY`, `tallSky(lyHi)`, plane/row skips
   in `greedySweep` (all behind `FAST`). Next: v0.1.56 terrain noise upgrade (classic-style terrain), then caves,
   cave biomes and new biomes.
+- v0.1.56 (DONE, test `V0156OverhangsTest`): `MarshintineOverhangs` (GEN_VERSION 132; `strength`, `wild`, `n3`,
+  `shape(c, seed, s, col, slopes)`), called in `MarshintineTerrainGen.generate` right after the base fill (slopes now
+  kept per column). Next: v0.1.57 the cave system upgrade.
 - Next: v0.1.40 audits from the daily runs (stack limits per item, item drops despawning); then more Hollow ideas.
 
 ### Later (after everything above) - the Hollow Cathedral

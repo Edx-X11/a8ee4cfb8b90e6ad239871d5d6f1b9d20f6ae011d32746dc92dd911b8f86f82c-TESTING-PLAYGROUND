@@ -18,6 +18,19 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.56: Wild Hills
+
+- **Classic 3D terrain.** Until now every hill in the Old Valley was a simple heightmap: one solid column under
+  every spot, so nothing ever leaned out over you. Now, in broad wild regions of the world, high and steep ground is
+  shaped with 3D noise the way the genre's old terrain was: cliffs that overhang, arches you can walk under, shelves
+  and ledges, stone outcrops and the odd lump of rock left hanging in the air.
+- It grows with height and steepness, so foothills get a little character and crags and mountainsides get a lot.
+  Valleys, bogs, dunes, coasts, rivers and lochs are left exactly as they were.
+- New ground it opens up is dressed like the land around it (grass over dirt, bare stone on the crags), and trees
+  and flowers grow on the new surface.
+- New realms only, so existing worlds have no seams.
+- Tests: V0156OverhangsTest (9 checks).
+
 ## Alpha v0.1.55: Lighter Strands
 
 - **Void Strand chunks build about twice as fast.** Each strand twists up to the top of the world, so the game

@@ -2,6 +2,7 @@
 
 | Version | Headline |
 |---|---|
+| 0.1.56 | Classic 3D terrain: overhangs, arches and leaning cliffs on wild high ground |
 | 0.1.55 | Optimisation: Void Strand chunks mesh about twice as fast, with open-void sky light |
 | 0.1.54 | The Thorns: clusters of giant black spikes bristling in the void, each with a hidden chamber in its knot |
 | 0.1.53 | The Void Strands: lit double helices through the whole Hollow with falls of water, and the Hollow now spans -900 to 2043 |
