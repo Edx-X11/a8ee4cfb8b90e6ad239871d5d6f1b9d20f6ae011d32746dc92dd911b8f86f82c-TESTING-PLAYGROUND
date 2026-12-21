@@ -449,7 +449,7 @@ public final class MarshintineGameApp {
         }
         // v0.1.5 hunger: drain from exhaustion, regenerate when well fed, starve when empty
         if (creative) { hungerState.reset(); playerAir = 20; }   // v0.1.6: no hunger or drowning in Creative
-        int hungerHp = hungerState.tick(dt, playerHealth, ToolAttributeSystem.maxPlayerHealth, GameOptions.difficulty);
+        int hungerHp = hungerState.tick(dt, playerHealth, ToolAttributeSystem.maxPlayerHealth, GameOptions.effectiveDifficulty());
         if (hungerHp > 0) playerHealth = Math.min(ToolAttributeSystem.maxPlayerHealth, playerHealth + hungerHp);
         else if (hungerHp < 0) hurtPlayer(-hungerHp, "STARVED IN THE HIGHLANDS");
         playerHunger = hungerState.hunger;
@@ -1727,7 +1727,7 @@ public final class MarshintineGameApp {
         hostileSpawnTimer += dt;
         if (hostileSpawnTimer < 1f) return;
         hostileSpawnTimer = 0f;
-        if (GameOptions.difficulty == 0 || creative) return;   // Peaceful: none
+        if (GameOptions.effectiveDifficulty() == 0 || creative) return;   // Peaceful: none
         int near = 0;
         for (MobEntity m : mobs) if (MarshintineHostiles.isHostile(m.kind) && Math.hypot(m.x - px, m.z - pz) < 64) near++;
         if (near >= HOSTILE_CAP) return;

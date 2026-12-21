@@ -129,6 +129,9 @@ public final class MarshintineDedicatedServer {
         Path dir = realmDir();
         saved = MarshintinePlayerData.readWorld(dir);
         world.settings().genVersion = saved != null ? saved.genVersion : MarshintineWorld114.GEN_VERSION;
+        // v0.1.34: the realm's own world type (a Skyblock realm stays Skyblock); a new realm takes world_type
+        world.settings().preset = saved != null ? saved.preset : props.worldType;
+        MarshintinePresets.applyTo(world.settings());
         MarshintineTerrainGen.active = world.settings();
         MarshintineRegionStorage.ensureLevelFile(realmName, seed);
         MarshintineRegionStorage.loadRegionsIntoWorld(realmName, seed, world);
@@ -140,8 +143,10 @@ public final class MarshintineDedicatedServer {
         if (saved == null) {
             saved = new MarshintinePlayerData.World();
             saved.genVersion = world.settings().genVersion;
-            int sy = world.findSurfaceY(8, 8);
-            saved.spawnX = 8.5; saved.spawnY = sy + 1.1; saved.spawnZ = 8.5;
+            saved.preset = world.settings().preset;
+            double[] ps = MarshintinePresets.spawn(saved.preset);   // the presets choose their own start (as in the game)
+            if (ps != null) { saved.spawnX = ps[0]; saved.spawnY = ps[1]; saved.spawnZ = ps[2]; }
+            else { int sy = world.findSurfaceY(8, 8); saved.spawnX = 8.5; saved.spawnY = sy + 1.1; saved.spawnZ = 8.5; }
         } else {
             worldTicks = MarshintineDayCycle.ticksFromSaved(saved.worldTime);
             for (Map.Entry<String, int[]> e : saved.chestIds.entrySet()) { if (MarshintineStorage.personal(e.getKey())) continue; chestIds.put(e.getKey(), e.getValue().clone()); int[] c = saved.chestCounts.get(e.getKey()); chestCounts.put(e.getKey(), c == null ? new int[27] : c.clone()); }
@@ -202,6 +207,7 @@ public final class MarshintineDedicatedServer {
             Map<String[], int[]> m = new LinkedHashMap<>();
             m.put(new String[]{"gen", "version"}, new int[]{world.settings().genVersion});
             m.put(new String[]{"gen", "preset"}, new int[]{world.settings().preset});   // v0.1.20
+            m.put(new String[]{"rule", "difficulty"}, new int[]{props.difficulty});   // v0.1.34: players use the server's difficulty while here
             for (Map.Entry<String, int[]> e : display.entrySet()) m.put(new String[]{"disp", e.getKey()}, e.getValue().clone());
             for (Map.Entry<String, int[]> e : chestIds.entrySet()) {
                 int[] c = chestCounts.get(e.getKey()); if (c == null) continue;
@@ -218,14 +224,15 @@ public final class MarshintineDedicatedServer {
 
     public void run() {
         long tickNs = 1_000_000_000L / TPS, next = System.nanoTime();
-        float poseTimer = 0, saveTimer = 0, unloadTimer = 0;
+        float poseTimer = 0, saveTimer = 0, unloadTimer = 0, backupTimer = 0;
         while (running) {
             float dt = 1f / TPS;
             tick(dt);
-            poseTimer += dt; saveTimer += dt; unloadTimer += dt;
+            poseTimer += dt; saveTimer += dt; unloadTimer += dt; backupTimer += dt;
             boolean sendTime = poseTimer >= 1f; if (sendTime) poseTimer = 0;
             coop.hostTick(saved.spawnX, saved.spawnY, saved.spawnZ, 0, 0, sendTime);
             if (saveTimer >= props.autosaveMinutes * 60f) { saveTimer = 0; save(); }
+            if (props.backupMinutes > 0 && backupTimer >= props.backupMinutes * 60f) { backupTimer = 0; save(); backup(); }   // v0.1.34
             greet();
             if (unloadTimer >= UNLOAD_SECONDS) { unloadTimer = 0; unloadFarChunks(); }
             next += tickNs;
@@ -273,6 +280,7 @@ public final class MarshintineDedicatedServer {
         final MarshintinePlayerData.World w = saved;
         w.worldTime = (float) worldTicks;
         w.genVersion = world.settings().genVersion;
+        w.preset = world.settings().preset;   // v0.1.34
         w.chestIds.keySet().removeIf(k -> !MarshintineStorage.personal(k) && !chestIds.containsKey(k));
         w.chestCounts.keySet().removeIf(k -> !MarshintineStorage.personal(k) && !chestIds.containsKey(k));
         for (Map.Entry<String, int[]> e : chestIds.entrySet()) { w.chestIds.put(e.getKey(), e.getValue().clone()); int[] c = chestCounts.get(e.getKey()); w.chestCounts.put(e.getKey(), c == null ? new int[27] : c.clone()); }
@@ -312,7 +320,7 @@ public final class MarshintineDedicatedServer {
         String c = w[0].toLowerCase(Locale.ROOT).replaceFirst("^/", "");
         String rest = w.length > 1 ? w[1] : "";
         switch (c) {
-            case "help" -> { return "Commands: list, say <text>, kick <name>, ban <name>, unban <uuid>, open on|off, whitelist on|off|add|remove|list, motd [text], max-players <n>, time <day|night|ticks>, save, stop"; }
+            case "help" -> { return "Commands: list, say <text>, kick <name>, ban <name>, unban <uuid>, open on|off, whitelist on|off|add|remove|list, motd [text], max-players <n>, difficulty [name], time <day|night|ticks>, status, save, backup, stop"; }
             case "whitelist" -> {   // v0.1.33: changes are kept in the settings file
                 String r = coop.command("/whitelist " + rest, null); say(r);
                 if (!rest.trim().toLowerCase(Locale.ROOT).startsWith("list")) persist(f -> { f.whitelist = coop.whitelistOn; f.whitelisted.clear(); f.whitelisted.addAll(new java.util.TreeSet<>(coop.whitelist)); });
@@ -320,6 +328,15 @@ public final class MarshintineDedicatedServer {
             }
             case "motd" -> { if (!rest.isBlank()) { props.motd = rest.length() > 120 ? rest.substring(0, 120) : rest; String m = props.motd; persist(f -> f.motd = m); } return "MOTD: " + props.motd; }
             case "max-players" -> { try { int n = Integer.parseInt(rest.trim()); if (n < 1 || n > 64) return "max-players takes 1..64"; props.maxPlayers = n; coop.maxGuests = n; persist(f -> f.maxPlayers = n); return "Max players: " + n; } catch (NumberFormatException e) { return "max-players takes a number"; } }
+            case "difficulty" -> {   // v0.1.34
+                if (rest.isBlank()) return "Difficulty: " + MarshintineServerProperties.DIFFICULTIES[props.difficulty];
+                int d = MarshintineServerProperties.difficultyOf(rest.trim());
+                if (d < 0) return "difficulty takes peaceful, easy, normal or hard";
+                props.difficulty = d; coop.sendKv("rule", "difficulty", new int[]{d}); persist(f -> f.difficulty = d);
+                String r = "Difficulty: " + MarshintineServerProperties.DIFFICULTIES[d]; say(r); return r;
+            }
+            case "backup" -> { save(); Path z = backup(); return z == null ? "Backup failed (see the log)" : "Backed up to " + z.getFileName(); }
+            case "status" -> { return statusText(); }
             case "list" -> { return coop.command("/list", null).replaceFirst(" \\(host\\)", " (server profile)"); }
             case "say" -> { String msg = "[Server] " + rest; coop.broadcast(MarshintineCoop.CHAT, MarshintineCoop.utf(msg), null); say("[chat] " + msg); return msg; }
             case "kick", "ban" -> { String r = coop.command("/" + c + " " + rest, null); if ("ban".equals(c)) saveBans(); say(r); return r; }
@@ -336,6 +353,65 @@ public final class MarshintineDedicatedServer {
             default -> { return "Unknown command (try help)"; }
         }
     }
+
+    volatile long lastBackupMs;
+
+    /** v0.1.34: {@code <data root>/backups}, beside realms/ and server/. */
+    static Path backupDir() { return serverDir().resolveSibling("backups"); }
+
+    /**
+     * v0.1.34: zips the realm folder into backups/ (written to a .part file and moved into place, so a half-written
+     * zip is never mistaken for a backup) and keeps the newest {@code backups_kept}. Call after {@link #save()}.
+     */
+    synchronized Path backup() {
+        MarshintineSaveManager.flush();
+        Path src = realmDir();
+        String stamp = java.time.LocalDateTime.now().format(java.time.format.DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss"));
+        String base = src.getFileName() + "_" + stamp;
+        try {
+            Path dir = backupDir(); Files.createDirectories(dir);
+            Path zip = dir.resolve(base + ".zip");
+            for (int n = 2; Files.exists(zip); n++) zip = dir.resolve(base + "_" + n + ".zip");
+            Path part = zip.resolveSibling(zip.getFileName() + ".part");
+            try (java.util.zip.ZipOutputStream out = new java.util.zip.ZipOutputStream(Files.newOutputStream(part));
+                 java.util.stream.Stream<Path> files = Files.walk(src)) {
+                for (Path f : (Iterable<Path>) files.filter(Files::isRegularFile).sorted()::iterator) {
+                    if (f.getFileName().toString().endsWith(".tmp")) continue;
+                    out.putNextEntry(new java.util.zip.ZipEntry(src.getFileName() + "/" + src.relativize(f).toString().replace('\\', '/')));
+                    Files.copy(f, out);
+                    out.closeEntry();
+                }
+            }
+            Files.move(part, zip, java.nio.file.StandardCopyOption.REPLACE_EXISTING, java.nio.file.StandardCopyOption.ATOMIC_MOVE);
+            pruneBackups(dir, src.getFileName() + "_", props.backupsKept);
+            lastBackupMs = System.currentTimeMillis();
+            say("Backed up the realm to backups/" + zip.getFileName());
+            return zip;
+        } catch (Exception e) { say("Backup failed: " + e.getMessage()); return null; }
+    }
+
+    /** Deletes the oldest of this realm's backups beyond {@code keep} (zips only, by name, which sorts by time). */
+    static void pruneBackups(Path dir, String prefix, int keep) throws IOException {
+        List<Path> mine = new ArrayList<>();
+        try (java.util.stream.Stream<Path> s = Files.list(dir)) { s.filter(f -> { String n = f.getFileName().toString(); return n.startsWith(prefix) && n.endsWith(".zip"); }).forEach(mine::add); }
+        mine.sort(java.util.Comparator.comparing((Path f) -> f.getFileName().toString()));
+        for (int i = 0; i < mine.size() - Math.max(1, keep); i++) Files.deleteIfExists(mine.get(i));
+    }
+
+    /** v0.1.34: one screen of what the server is doing, for the console's {@code status}. */
+    String statusText() {
+        long up = (System.currentTimeMillis() - startedMs) / 1000;
+        Runtime rt = Runtime.getRuntime();
+        long usedMb = (rt.totalMemory() - rt.freeMemory()) >> 20, maxMb = rt.maxMemory() >> 20;
+        return "Marshintine " + MarshintineVersion.NAME + " server\n"
+                + "  Realm: " + realmName + " (seed " + seed + ", " + MarshintinePresets.IDS[Math.max(0, Math.min(MarshintinePresets.IDS.length - 1, world.settings().preset))] + ")\n"
+                + "  Players: " + coop.players.size() + "/" + coop.maxGuests + (coop.whitelistOn ? " (whitelist on)" : "") + (coop.openToLan ? ", open to visitors" : ", friends only") + "\n"
+                + "  Difficulty: " + MarshintineServerProperties.DIFFICULTIES[props.difficulty] + "   Time: " + MarshintineDayCycle.partOfDay(worldTicks) + "   Weather: " + weather + "\n"
+                + "  Port: " + coop.port() + "   Uptime: " + (up / 3600) + "h " + (up / 60 % 60) + "m   Chunks loaded: " + world.chunks.size() + "\n"
+                + "  Memory: " + usedMb + " / " + maxMb + " MB   Last save: " + ago(lastSaveMs) + "   Last backup: " + (lastBackupMs == 0 ? "none yet" : ago(lastBackupMs));
+    }
+
+    static String ago(long ms) { long s = Math.max(0, (System.currentTimeMillis() - ms) / 1000); return s < 60 ? s + "s ago" : s < 3600 ? (s / 60) + "m ago" : (s / 3600) + "h ago"; }
 
     /** The settings file console changes are written back to (null in tests that start a server without one). */
     volatile Path propFile;
@@ -380,6 +456,8 @@ public final class MarshintineDedicatedServer {
         m.put("uptime", (System.currentTimeMillis() - startedMs) / 1000); m.put("chunks", world.chunks.size());
         m.put("time", MarshintineDayCycle.partOfDay(worldTicks)); m.put("ticks", (long) worldTicks); m.put("weather", weather);
         m.put("lastSave", (System.currentTimeMillis() - lastSaveMs) / 1000);
+        m.put("difficulty", MarshintineServerProperties.DIFFICULTIES[props.difficulty]); m.put("worldType", MarshintinePresets.IDS[world.settings().preset]);   // v0.1.34
+        m.put("maxPlayers", coop.maxGuests); m.put("lastBackup", lastBackupMs == 0 ? -1 : (System.currentTimeMillis() - lastBackupMs) / 1000);
         List<Map<String, Object>> ps = new ArrayList<>();
         for (MarshintineCoop.Remote r : coop.players.values()) {
             Map<String, Object> p = new HashMap<>();

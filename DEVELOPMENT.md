@@ -134,7 +134,11 @@ and adventure mod, a sky dimension, a giant-creature mod); everything we make is
   reading `marshintine_server_properties.prop` (`game.server_properties({...})`: realm, seed, port, max_players,
   motd, open, whitelist, whitelisted, view_distance, autosave_minutes, panel, panel_port, panel_public), console
   `whitelist`/`motd`/`max-players` written back to the file, `gradle stageServer`, release zip + GHCR image in CI.
-- v0.1.34: world type and difficulty in the settings file, automatic realm backups, a `status` command.
+- v0.1.34 (DONE, test `V0134ServerRulesTest`): `world_type` (new realms) and the server loading/saving each realm's
+  preset (bug: hosted realms always generated Highlands); `difficulty` sent as KV `rule|difficulty`, applied by guests
+  as `GameOptions.serverDifficulty` (never saved, cleared on leave; `effectiveDifficulty()` at the three readers;
+  hosts drop guest `rule` KVs); zipped backups (`backup_minutes`, `backups_kept`, `.part` + atomic move, prune per
+  realm); console `difficulty`, `status`, `backup`.
 - v0.1.35: audit of the server end to end (bad input over the wire, restart with a damaged settings file, long runs).
 
 ### Later (after everything above) - the Hollow Cathedral

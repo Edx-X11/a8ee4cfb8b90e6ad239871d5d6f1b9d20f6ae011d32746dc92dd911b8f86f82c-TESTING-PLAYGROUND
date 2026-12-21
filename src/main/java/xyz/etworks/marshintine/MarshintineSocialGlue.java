@@ -95,6 +95,7 @@ final class MarshintineSocialGlue {
         // v0.1.13: shared records: display blocks ("disp") and container contents ("chest": 27 ids then 27 counts)
         public void applyKv(String ns, String key, int[] v) {
             if ("disp".equals(ns)) { if (v == null) app.display.data.remove(key); else app.display.data.put(key, v); }
+            else if ("rule".equals(ns) && "difficulty".equals(key)) { GameOptions.serverDifficulty = v != null && v.length == 1 && v[0] >= 0 && v[0] <= 3 ? v[0] : -1; }   // v0.1.34: the server's difficulty, for this visit only
             else if ("gen".equals(ns) && "preset".equals(key) && v != null && v.length == 1) { app.chunkWorld.settings().preset = v[0]; MarshintinePresets.applyTo(app.chunkWorld.settings()); MarshintineTerrainGen.active = app.chunkWorld.settings(); }   // v0.1.20
             else if ("gen".equals(ns) && v != null && v.length == 1) { app.chunkWorld.settings().genVersion = v[0]; MarshintineTerrainGen.active = app.chunkWorld.settings(); }   // v0.1.14: the host's terrain version
             else if ("chest".equals(ns)) {
@@ -106,6 +107,7 @@ final class MarshintineSocialGlue {
             java.util.Map<String[], int[]> m = new java.util.LinkedHashMap<>();
             m.put(new String[]{"gen", "version"}, new int[]{app.chunkWorld.settings().genVersion});   // v0.1.14: sent first on join
             m.put(new String[]{"gen", "preset"}, new int[]{app.chunkWorld.settings().preset});   // v0.1.20
+            m.put(new String[]{"rule", "difficulty"}, new int[]{GameOptions.difficulty});   // v0.1.34: guests play at the host's difficulty
             for (java.util.Map.Entry<String, int[]> e : app.display.data.entrySet()) m.put(new String[]{"disp", e.getKey()}, e.getValue().clone());
             for (java.util.Map.Entry<String, int[]> e : app.menu.chestIds.entrySet()) { if (MarshintineStorage.personal(e.getKey())) continue; int[] c = chestRecord(e.getKey()); if (c != null) m.put(new String[]{"chest", e.getKey()}, c); }
             return m;

@@ -18,6 +18,23 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.34: Server rules and backups
+
+- **World type** in the settings file (`world_type`: default, superflat, skyblock, deep_cavern, amplified_crags),
+  used when the server makes a new realm; new realms start where that world type wants players.
+- **Fixed:** a server always grew Highlands terrain, even for a Skyblock or Deep Cavern realm made in the game, and
+  told players so. The server now loads and saves each realm's own world type.
+- **Difficulty** (`difficulty`: peaceful, easy, normal, hard). Players use the server's difficulty while they are
+  in its realm, and their own comes back when they leave; it is never written into their options. Options shows
+  "BY SERVER" meanwhile. A friend hosting from the game shares their difficulty the same way. Players can't change
+  it for others. Console `difficulty <name>` tells everyone at once and is kept in the settings file.
+- **Backups**: every `backup_minutes` (default 60, 0 = off) the realm is saved and zipped into `backups/`, keeping
+  the newest `backups_kept` (default 5). Zips are written under a temporary name and renamed when whole; pruning
+  touches only that realm's zips. Console `backup` makes one now.
+- **Status**: console `status` shows the realm, world type, players, difficulty, time, weather, port, uptime, loaded
+  chunks, memory, last save and last backup; the web panel's status has the new fields too.
+- Tests: V0134ServerRulesTest (41 checks).
+
 ## Alpha v0.1.33: Headless server
 
 Run a Marshintine realm on your own PC, a home server, a rented Linux box or in Docker, with no window and no

@@ -1,5 +1,13 @@
 # Development status (newest first)
 
+## 2026-12-21 (early hours, 7)
+- v0.1.34 DONE: server rules. world_type/difficulty/backup_minutes/backups_kept in MarshintineServerProperties
+  (worldTypeOf, difficultyOf, --world-type, --difficulty). Bug fixed: the dedicated server never loaded or saved a
+  realm's preset. KV rule|difficulty -> GameOptions.serverDifficulty / effectiveDifficulty() (Machines glue, GameApp x2),
+  cleared on leave/link end, guest rule KVs dropped, game hosts share theirs, Options shows BY SERVER. backup() zips
+  via .part + atomic move, pruneBackups per realm. statusText() + panel fields. Test V0134ServerRulesTest (41).
+  Next: v0.1.35 server audit, then the Hollow Cathedral.
+
 ## 2026-12-21 (early hours, 6)
 - v0.1.33 DONE: headless server. MarshintineServerProperties (game.server_properties RBIScript subset; clamp + warn;
   override(args); location(args, dataRoot) / --config; write via writeAtomic with aligned comments; writeDefault).

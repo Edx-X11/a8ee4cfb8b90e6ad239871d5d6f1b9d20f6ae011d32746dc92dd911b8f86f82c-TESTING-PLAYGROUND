@@ -192,7 +192,7 @@ final class MarshintineMachinesGlue {
         for (int[] c : nearCages) {
             if ((app.chunkWorld.getBlockIfLoaded(c[0], c[1], c[2]) & 0xFF) != MarshintineNewBlocks.MONSTER_CAGE) continue;
             int kind = app.chunkWorld.getMeta(c[0], c[1], c[2]) & 31;
-            if (GameOptions.difficulty == 0 && MarshintineHostiles.isHostile(kind)) continue;   // peaceful
+            if (GameOptions.effectiveDifficulty() == 0 && MarshintineHostiles.isHostile(kind)) continue;   // peaceful
             int n = cageEngine.tick(cageHost, c[0], c[1], c[2], kind, app.px, app.py, app.pz, dt);
             if (n > 0) SoundEngine.playMachine("cage", dist(c[0], c[1], c[2]));
             if (MarshintineMonsterCage.active(c[0], c[1], c[2], app.px, app.py, app.pz) && Math.random() < dt * 6)

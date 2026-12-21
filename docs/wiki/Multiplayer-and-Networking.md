@@ -74,6 +74,22 @@ strings, numbers, booleans, `:on`/`:yes`, string lists, trailing commas).
 | `view_distance` (`keep_radius`) | 12 | 4..32 chunks kept round players |
 | `autosave_minutes` | 5 | 1..120 |
 | `panel`, `panel_port`, `panel_public` | true, 25580, false | HTTPS (self-signed); a clash with `port` moves the panel up one |
+| `world_type` | `"default"` | a `MarshintinePresets.IDS` entry (or menu name); new realms only (v0.1.34) |
+| `difficulty` | `"normal"` | peaceful/easy/normal/hard or 0..3; sent to players as KV `rule|difficulty` (v0.1.34) |
+| `backup_minutes`, `backups_kept` | 60, 5 | 0..1440 (0 = off), 1..100 (v0.1.34) |
+
+**World type (v0.1.34).** The server sets `world.settings().preset` from the realm's `world.dat` (`PRESET_TAG`), or
+from `world_type` for a new realm (spawn from `MarshintinePresets.spawn`), and writes it back on save. Before this a
+hosted realm always generated (and advertised) the Highlands preset.
+
+**Difficulty (v0.1.34).** Hosts (the dedicated server and a game host) include `rule|difficulty` in `allKv()`; a
+guest's `applyKv` sets `GameOptions.serverDifficulty`, which `effectiveDifficulty()` prefers over the player's own
+`difficulty`. It is never saved and is reset in `MarshintineCoop.leave()` and when the host link ends. Hosts ignore
+`gen` and `rule` KVs from guests.
+
+**Backups (v0.1.34).** `backup()` flushes the save queue and zips the realm folder into `<root>/backups/<folder>_<yyyyMMdd-HHmmss>[_n].zip`
+via a `.part` file and an atomic move; `pruneBackups` keeps the newest `backups_kept` of that realm's zips (by name).
+Console: `difficulty [name]`, `status`, `backup`.
 
 Whole numbers out of range are clamped with a warning; wrong types and unknown keys keep the default with a
 warning; nothing throws. Precedence: defaults < file < flags (`override(args)`: `--realm --seed --port

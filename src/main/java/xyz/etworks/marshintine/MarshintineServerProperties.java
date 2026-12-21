@@ -31,6 +31,10 @@ public final class MarshintineServerProperties {
     public String realm = "Server Realm", seed = "", motd = "Welcome to the Highlands!";
     public int port = MarshintineCoop.PORT, maxPlayers = MarshintineCoop.MAX_GUESTS, panelPort = MarshintineDedicatedServer.DEFAULT_PANEL_PORT;
     public int keepRadius = 12, autosaveMinutes = 5;
+    /** v0.1.34: the world type of a new realm (a {@link MarshintinePresets} index) and the difficulty (0 peaceful..3 hard). */
+    public int worldType = MarshintinePresets.DEFAULT, difficulty = 2;
+    /** v0.1.34: a zip of the realm every this many minutes (0: off), keeping the newest {@code backupsKept}. */
+    public int backupMinutes = 60, backupsKept = 5;
     public boolean open = false, panel = true, panelPublic = false, whitelist = false;
     public final List<String> whitelisted = new ArrayList<>();
     /** Problems found while reading (unknown keys, bad values); shown in the console at start. */
@@ -61,6 +65,10 @@ public final class MarshintineServerProperties {
                 case "panel_port" -> panelPort = num(k, v, panelPort, 1024, 65535);
                 case "view_distance", "keep_radius" -> keepRadius = num(k, v, keepRadius, 4, 32);
                 case "autosave_minutes" -> autosaveMinutes = num(k, v, autosaveMinutes, 1, 120);
+                case "backup_minutes" -> backupMinutes = num(k, v, backupMinutes, 0, 1440);
+                case "backups_kept" -> backupsKept = num(k, v, backupsKept, 1, 100);
+                case "world_type" -> { int t = worldTypeOf(str(v)); if (t >= 0) worldType = t; else warn(k, v); }
+                case "difficulty" -> { int d = difficultyOf(v); if (d >= 0) difficulty = d; else warn(k, v); }
                 case "open" -> open = bool(k, v, open);
                 case "panel" -> panel = bool(k, v, panel);
                 case "panel_public" -> panelPublic = bool(k, v, panelPublic);
@@ -75,7 +83,7 @@ public final class MarshintineServerProperties {
         if (panelPort == port) { warnings.add("panel_port equals port; the panel moves to " + (port + 1)); panelPort = port == 65535 ? port - 1 : port + 1; }
     }
 
-    /** Command-line flags override the file: --realm, --seed, --port, --panel, --panel-public, --no-panel, --open, --max-players. */
+    /** Command-line flags override the file: --realm, --seed, --port, --panel, --panel-public, --no-panel, --open, --max-players, --world-type, --difficulty. */
     public void override(String[] args) {
         for (int i = 0; i < args.length; i++) {
             String a = args[i], v = i + 1 < args.length ? args[i + 1] : null;
@@ -88,6 +96,8 @@ public final class MarshintineServerProperties {
                 case "--no-panel" -> panel = false;
                 case "--open" -> open = true;
                 case "--max-players" -> { if (v != null) { maxPlayers = clampInt(v, maxPlayers, 1, 64); i++; } }
+                case "--world-type" -> { if (v != null) { int t = worldTypeOf(v); if (t >= 0) worldType = t; i++; } }
+                case "--difficulty" -> { if (v != null) { int d = difficultyOf(v); if (d >= 0) difficulty = d; i++; } }
                 default -> { }
             }
         }
@@ -122,12 +132,39 @@ public final class MarshintineServerProperties {
         line(l, "whitelist: " + whitelist, "true: only the names below (and friends) may join");
         line(l, "whitelisted: [" + String.join(", ", whitelisted.stream().map(MarshintineServerProperties::q).toList()) + "]", "player names, e.g. [\"ailsa\", \"brodie\"]");
         line(l, "view_distance: " + keepRadius, "chunks kept loaded round each player, 4..32");
+        line(l, "world_type: " + q(MarshintinePresets.IDS[worldType]), "new realms only: default, superflat, skyblock, deep_cavern, amplified_crags");
+        line(l, "difficulty: " + q(DIFFICULTIES[difficulty]), "peaceful, easy, normal or hard (players use it while they're here)");
         line(l, "autosave_minutes: " + autosaveMinutes, "1..120");
+        line(l, "backup_minutes: " + backupMinutes, "a zip of the realm in backups/ this often; 0 = off");
+        line(l, "backups_kept: " + backupsKept, "the newest this many are kept, 1..100");
         line(l, "panel: " + panel, "the web control panel");
         line(l, "panel_port: " + panelPort, "its port (HTTPS, self-signed)");
         line(l, "panel_public: " + panelPublic, "false: only this machine can open the panel");
         l.add("})");
         MarshintineRegionStorage.writeAtomic(file, l);
+    }
+
+    public static final String[] DIFFICULTIES = {"peaceful", "easy", "normal", "hard"};
+
+    /** A world type by id or name ("skyblock", "Deep Cavern"), or -1. */
+    public static int worldTypeOf(String s) {
+        if (s == null) return -1;
+        String t = s.trim().toLowerCase(Locale.ROOT).replace('-', '_').replace(' ', '_');
+        if (t.equals("highlands") || t.equals("normal")) return MarshintinePresets.DEFAULT;
+        if (t.equals("amplified")) return MarshintinePresets.AMPLIFIED;
+        for (int i = 0; i < MarshintinePresets.IDS.length; i++) if (MarshintinePresets.IDS[i].equals(t) || MarshintinePresets.NAMES[i].replace(' ', '_').equalsIgnoreCase(t)) return i;
+        return -1;
+    }
+
+    /** A difficulty by name or number 0..3, or -1. */
+    public static int difficultyOf(Object v) {
+        if (v instanceof Double d && d == Math.rint(d) && d >= 0 && d <= 3) return d.intValue();
+        String s = v instanceof String x ? x.trim().toLowerCase(Locale.ROOT) : null;
+        if (s == null) return -1;
+        if (s.startsWith(":")) s = s.substring(1);
+        for (int i = 0; i < DIFFICULTIES.length; i++) if (DIFFICULTIES[i].equals(s)) return i;
+        if (s.matches("[0-3]")) return s.charAt(0) - '0';
+        return -1;
     }
 
     /** One setting with its comment lined up in a column. */

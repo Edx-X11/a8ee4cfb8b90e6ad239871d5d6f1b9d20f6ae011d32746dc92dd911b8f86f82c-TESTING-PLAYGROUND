@@ -41,8 +41,8 @@ generation, same blocks, same save format. It needs no graphics card and no disp
 5. Let players in: forward **TCP 48320** on your router to this machine (or use the IRC mesh invite from the
    game's Multiplayer screen, which needs no port forwarding for friends).
 
-Everything the server writes stays in its own folder: `realms/`, `server/` (the panel's certificate and token,
-the ban list) and the settings file. Back up that folder and you have backed up the server.
+Everything the server writes stays in its own folder: `realms/`, `backups/`, `server/` (the panel's certificate
+and token, the ban list) and the settings file. Back up that folder and you have backed up the server.
 
 Memory: the scripts give the server 2 GB. Set `MARSHINTINE_MEMORY` to change it, e.g.
 `MARSHINTINE_MEMORY=4G ./start-server.sh` or `set MARSHINTINE_MEMORY=4G` before `start-server.bat`.
@@ -62,7 +62,11 @@ game.server_properties({
     whitelist: false,                       // true: only the names below (and friends) may join
     whitelisted: [],                        // player names, e.g. ["ailsa", "brodie"]
     view_distance: 12,                      // chunks kept loaded round each player, 4..32
+    world_type: "default",                  // new realms only: default, superflat, skyblock, deep_cavern, amplified_crags
+    difficulty: "normal",                   // peaceful, easy, normal or hard (players use it while they're here)
     autosave_minutes: 5,                    // 1..120
+    backup_minutes: 60,                     // a zip of the realm in backups/ this often; 0 = off
+    backups_kept: 5,                        // the newest this many are kept, 1..100
     panel: true,                            // the web control panel
     panel_port: 25580,                      // its port (HTTPS, self-signed)
     panel_public: false,                    // false: only this machine can open the panel
@@ -72,7 +76,11 @@ game.server_properties({
 - Leave a setting out and it keeps its default. A value out of range is clamped and the server says so at start.
 - Unknown keys and mistakes are reported as warnings; the server still starts with everything it could read.
 - Flags on the command line win over the file, so you can try something without editing it:
-  `--realm`, `--seed`, `--port`, `--max-players`, `--open`, `--panel <port>`, `--panel-public`, `--no-panel`.
+  `--realm`, `--seed`, `--port`, `--max-players`, `--world-type`, `--difficulty`, `--open`, `--panel <port>`,
+  `--panel-public`, `--no-panel`.
+- `world_type` only matters when the realm is first made. A realm keeps its world type, so a Skyblock realm made
+  in the game stays Skyblock on the server.
+- Players use the server's `difficulty` while they are in its realm. Their own setting comes back when they leave.
 - `--config <file>` reads the settings from somewhere else.
 
 ## The console and the web panel
@@ -89,11 +97,22 @@ Type commands into the server window (or `docker attach marshintine`):
 | `whitelist on`, `off`, `add <name>`, `remove <name>`, `list` | the whitelist |
 | `motd <text>` | change the welcome message |
 | `max-players <n>` | change the player limit (1..64) |
+| `difficulty [peaceful\|easy\|normal\|hard]` | show or change the difficulty; players are told at once |
+| `status` | realm, world type, players, difficulty, uptime, memory, last save and backup |
+| `backup` | save and zip the realm into `backups/` now |
 | `time day`, `night`, `noon` or a tick count | set the time |
 | `save` | save now |
 | `stop` | save and stop |
 
-`motd`, `max-players` and `whitelist` changes are written back to the settings file, so they survive a restart.
+`motd`, `max-players`, `difficulty` and `whitelist` changes are written back to the settings file, so they survive a
+restart.
+
+## Backups
+
+Every `backup_minutes` (default 60; 0 turns it off) the server saves and zips the realm into `backups/`, named
+`<realm>_<date>-<time>.zip`, and keeps the newest `backups_kept` (default 5). A zip is written under a temporary
+name and renamed when it is complete, so a backup cut short by a power cut never looks like a good one. To restore,
+stop the server, move the realm's folder out of `realms/`, unzip the backup into `realms/` and start it again.
 
 The **web panel** shows the same log and takes the same commands from a browser. Its address and a one-time
 token are printed at start (`Web panel: https://localhost:25580/?token=...`). It uses a self-signed certificate, so

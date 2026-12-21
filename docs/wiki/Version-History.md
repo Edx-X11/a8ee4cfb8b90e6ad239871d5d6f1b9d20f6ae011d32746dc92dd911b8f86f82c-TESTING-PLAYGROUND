@@ -2,6 +2,7 @@
 
 | Version | Headline |
 |---|---|
+| 0.1.34 | Server rules: world type, difficulty (shared with players), zipped backups, `status`; hosted realms keep their world type |
 | 0.1.33 | Headless server: `headlessmarshintine/`, `marshintine_server_properties.prop`, start scripts, Docker, services |
 | 0.1.32 | Audit: saves survive a crash (atomic level, airship and friends files; damaged level files repaired) |
 | 0.1.31 | Audit: chat mesh limits and peer-list filtering, text fields, chat opening key |

@@ -211,7 +211,7 @@ public final class MarshintineCoop {
             case KV -> {   // v0.1.13: a guest changed a shared record; visitors may look but not change things
                 if (r.perm == MarshintineFriends.Permission.VISITOR) { r.conn.send(CHAT, utf("* Visitors can't change this realm")); return; }
                 String ns = i.readUTF(), key = i.readUTF(); int[] v = readKvValue(i);
-                if ("gen".equals(ns)) return;   // v0.1.14: only the host says which terrain the realm uses
+                if ("gen".equals(ns) || "rule".equals(ns)) return;   // v0.1.14: only the host says which terrain the realm uses (v0.1.34: and its rules)
                 mainThread.add(() -> { applyingRemote = true; try { game.applyKv(ns, key, v); } finally { applyingRemote = false; } });
                 broadcast(KV, kvMsg(ns, key, v), r.conn);
             }
@@ -438,6 +438,7 @@ public final class MarshintineCoop {
         catch (RuntimeException e) {   // audit: a malformed message from the host (bad UUID, unknown name) used to end this thread and leave the link hanging
             lastReject = "bad message from the host"; mainThread.add(() -> game.chat("Disconnected: bad message from the host")); c.close();
         }
+        finally { GameOptions.serverDifficulty = -1; }   // v0.1.34: the server's rules end with the link
     }
 
     static InfiniteChunkWorld.Chunk readChunk(DataInputStream i) throws IOException {
@@ -483,7 +484,7 @@ public final class MarshintineCoop {
     public void requestBlock(int x, int y, int z, int id, int meta) { if (connected()) hostConn.send(BLOCK_REQ, bytes(o -> { o.writeInt(x); o.writeInt(y); o.writeInt(z); o.writeByte(id); o.writeByte(meta); })); }
     public void sendChat(String line) { if (connected()) hostConn.send(CHAT, utf(line)); }
     public void sendState(byte[] st) { if (connected()) hostConn.send(STATE, bytes(o -> { o.writeInt(st.length); o.write(st); })); }
-    public void leave() { if (connected()) { hostConn.send(LEAVE, new byte[0]); hostConn.close(); } players.clear(); welcomed = false; }
+    public void leave() { if (connected()) { hostConn.send(LEAVE, new byte[0]); hostConn.close(); } players.clear(); welcomed = false; GameOptions.serverDifficulty = -1; }
 
     // ------------------------------------------------------------------------------------------
 

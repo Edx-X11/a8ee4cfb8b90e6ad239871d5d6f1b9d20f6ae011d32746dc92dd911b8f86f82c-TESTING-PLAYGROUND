@@ -105,6 +105,10 @@ public final class GameOptions {
     // ---- Gameplay (v0.1.5) ----------------------------------------------------------------------
     /** 0 peaceful, 1 easy, 2 normal, 3 hard: how far starvation goes (see MarshintineHunger). */
     public static int difficulty = 2;
+    /** v0.1.34: the difficulty a server you joined runs at (-1: none). Never saved; cleared when you leave. */
+    public static volatile int serverDifficulty = -1;
+    /** The difficulty in force: the server's while joined to one, else your own. */
+    public static int effectiveDifficulty() { int s = serverDifficulty; return s >= 0 && s <= 3 ? s : difficulty; }
     public static final String[] DIFFICULTY_NAMES = {"PEACEFUL", "EASY", "NORMAL", "HARD"};
 
     /** Rebindable actions, in the order the Controls screen lists them. */

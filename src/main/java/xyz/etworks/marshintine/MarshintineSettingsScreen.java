@@ -135,7 +135,9 @@ public class MarshintineSettingsScreen {
                 out.add(button(left, y, BW, "CONTROLS...", () -> page = Page.CONTROLS));
                 out.add(button(right, y, BW, "RBIFLICKERS...", () -> page = Page.RBIFLICKERS));
                 y += ROW;
-                out.add(button(left, y, BW, "DIFFICULTY: " + GameOptions.DIFFICULTY_NAMES[GameOptions.difficulty], () -> { GameOptions.difficulty = (GameOptions.difficulty + 1) % 4; GameOptions.apply(); }));
+                if (GameOptions.serverDifficulty >= 0)   // v0.1.34: the server you joined decides; your own setting comes back when you leave
+                    out.add(button(left, y, BW, "DIFFICULTY: " + GameOptions.DIFFICULTY_NAMES[GameOptions.effectiveDifficulty()] + " BY SERVER", () -> { }));
+                else out.add(button(left, y, BW, "DIFFICULTY: " + GameOptions.DIFFICULTY_NAMES[GameOptions.difficulty], () -> { GameOptions.difficulty = (GameOptions.difficulty + 1) % 4; GameOptions.apply(); }));
                 out.add(button(right, y, BW, "ACCESSIBILITY...", () -> page = Page.ACCESS));
                 y += ROW + 24;
                 out.add(button(cx - BW / 2, y, BW, "DONE", MarshintineSettingsScreen::done));

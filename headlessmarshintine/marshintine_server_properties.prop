@@ -13,7 +13,11 @@ game.server_properties({
     whitelist: false,                       // true: only the names below (and friends) may join
     whitelisted: [],                        // player names, e.g. ["ailsa", "brodie"]
     view_distance: 12,                      // chunks kept loaded round each player, 4..32
+    world_type: "default",                  // new realms only: default, superflat, skyblock, deep_cavern, amplified_crags
+    difficulty: "normal",                   // peaceful, easy, normal or hard (players use it while they're here)
     autosave_minutes: 5,                    // 1..120
+    backup_minutes: 60,                     // a zip of the realm in backups/ this often; 0 = off
+    backups_kept: 5,                        // the newest this many are kept, 1..100
     panel: true,                            // the web control panel
     panel_port: 25580,                      // its port (HTTPS, self-signed)
     panel_public: false,                    // false: only this machine can open the panel

@@ -414,7 +414,7 @@ public class V0114TextureAndWorldgenTest {
         boolean legacyRead = lastIsTag && r != null && r.genVersion == MarshintineWorld114.LEGACY_VERSION;
         check(legacyRead, "a world.dat from v0.1.13 or earlier reads as the old generator");
         String coop = Files.readString(ROOT.resolve("src/main/java/xyz/etworks/marshintine/MarshintineCoop.java")), glue = Files.readString(ROOT.resolve("src/main/java/xyz/etworks/marshintine/MarshintineSocialGlue.java"));
-        check(glue.contains("new String[]{\"gen\", \"version\"}") && glue.contains("\"gen\".equals(ns)") && coop.contains("if (\"gen\".equals(ns)) return;"),
+        check(glue.contains("new String[]{\"gen\", \"version\"}") && glue.contains("\"gen\".equals(ns)") && (coop.contains("if (\"gen\".equals(ns)) return;") || coop.contains("if (\"gen\".equals(ns) || \"rule\".equals(ns)) return;")),
                 "co-op: guests learn the host's terrain version on join and can never change it");
     }
 
