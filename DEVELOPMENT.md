@@ -206,6 +206,10 @@ and adventure mod, a sky dimension, a giant-creature mod); everything we make is
   `inHall`, `nearThrone`; MobTuning NAMES/DEF_HP/DEF_SPEED +1; Hostiles isGuardian/damage/deathCause/aggro/speed/model;
   VeilGlue spawn + decrees (`DECREES`, `decreeTimer`, `lastDecree`) + `regentDefeated`; GameApp death hook; loot
   mobs/drowned_regent; Compendium drowned_capital, last_decree. Next: v0.1.52 Hollow music discs and ambience.
+- v0.1.52 (DONE, test `V0152HollowMusicTest`): `MarshintineSoundtrack.HOLLOW_DISCS`, two HOLLOW plans (tags capital,
+  regent; exclusive in `MusicDirector.choose`), items 448..450, `MarshintineMusic.FIRST_HOLLOW_DISC`/`hollowDisc`/`planDisc`,
+  jukebox metas 11..13, disc icons; SoundEngine `playGlassChimes`/`playVoidCall`/`playCityWind` + pure float generators;
+  VeilGlue ambience timers. Next: v0.1.53 The Thorns.
 - Next: v0.1.40 audits from the daily runs (stack limits per item, item drops despawning); then more Hollow ideas.
 
 ### Later (after everything above) - the Hollow Cathedral

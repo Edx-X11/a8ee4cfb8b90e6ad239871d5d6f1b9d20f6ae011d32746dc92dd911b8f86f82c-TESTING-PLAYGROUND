@@ -312,6 +312,79 @@ public final class SoundEngine {
         POOL.submit(() -> { try { playBuffer(22050f, droneFloat(22050f, 4.0, gain, seed)); } catch (Exception ignored) {} });
     }
 
+    /** v0.1.52: chimes in a glass garden: a few soft, inharmonic glass bells, as if the dome itself rang. */
+    public static void playGlassChimes() { MarshintineSubtitles.add("Glass chimes", 0);
+        final double gain = masterVolume * GameOptions.blockVolume;
+        if (gain <= 0.0) return;
+        final long seed = RNG.nextLong();
+        POOL.submit(() -> { try { playBuffer(22050f, chimeFloat(22050f, 3.5, gain, seed)); } catch (Exception ignored) {} });
+    }
+
+    /** v0.1.52: something vast calls far below in the void: a long, low, gliding moan. */
+    public static void playVoidCall() { MarshintineSubtitles.add("Something calls in the void", 0);
+        final double gain = masterVolume * GameOptions.blockVolume;
+        if (gain <= 0.0) return;
+        final long seed = RNG.nextLong();
+        POOL.submit(() -> { try { playBuffer(22050f, voidCallFloat(22050f, 6.0, gain, seed)); } catch (Exception ignored) {} });
+    }
+
+    /** v0.1.52: wind through Ardcraig's empty streets: soft gusts with a hollow whistle through the windows. */
+    public static void playCityWind() { MarshintineSubtitles.add("Wind in the empty streets", 0);
+        final double gain = masterVolume * GameOptions.blockVolume;
+        if (gain <= 0.0) return;
+        final long seed = RNG.nextLong();
+        POOL.submit(() -> { try { playBuffer(22050f, cityWindFloat(22050f, 5.0, gain, seed)); } catch (Exception ignored) {} });
+    }
+
+    static float[] chimeFloat(float rate, double seconds, double gain, long seed) {
+        java.util.Random r = new java.util.Random(seed);
+        int n = (int) (rate * seconds); float[] buf = new float[n];
+        int strikes = 3 + r.nextInt(4);
+        double[] lydian = {0, 2, 4, 6, 7, 9, 11, 12};
+        for (int k = 0; k < strikes; k++) {
+            int start = (int) (r.nextDouble() * n * 0.6);
+            double f = 880 * Math.pow(2, lydian[r.nextInt(lydian.length)] / 12.0), amp = 0.5 + r.nextDouble() * 0.5;
+            double[] ratios = {1, 2.76, 5.40}, weights = {1, 0.35, 0.12};   // a glass bar's partials, not a string's
+            for (int i = start; i < n; i++) {
+                double t = (i - start) / rate, v = 0;
+                for (int p = 0; p < 3; p++) v += Math.sin(2 * Math.PI * f * ratios[p] * t) * weights[p] * Math.exp(-t * (1.6 + p * 1.8));
+                buf[i] += (float) (v * amp * Math.min(1, t * 400) * 0.09 * gain);
+            }
+        }
+        for (int i = 0; i < n; i++) buf[i] = Math.max(-1, Math.min(1, buf[i]));
+        return buf;
+    }
+
+    static float[] voidCallFloat(float rate, double seconds, double gain, long seed) {
+        java.util.Random r = new java.util.Random(seed);
+        int n = (int) (rate * seconds); float[] buf = new float[n];
+        double f0 = 70 + r.nextDouble() * 25, f1 = f0 * (0.62 + r.nextDouble() * 0.12), p = 0, p2 = 0, air = 0;
+        for (int i = 0; i < n; i++) {
+            double t = (double) i / n, f = f0 + (f1 - f0) * (0.5 - 0.5 * Math.cos(Math.PI * t));   // a slow fall in pitch
+            p += 2 * Math.PI * f / rate; p2 += 2 * Math.PI * f * 2.01 / rate;
+            air += 0.02 * ((r.nextDouble() * 2 - 1) - air);
+            double env = Math.pow(Math.sin(Math.PI * t), 1.5), trem = 0.8 + 0.2 * Math.sin(2 * Math.PI * 3.2 * t * seconds / 4);
+            double v = (Math.sin(p) * 0.6 + Math.sin(p2) * 0.18 + air * 0.4) * env * trem;
+            buf[i] = (float) Math.max(-1, Math.min(1, v * 0.22 * gain));
+        }
+        return buf;
+    }
+
+    static float[] cityWindFloat(float rate, double seconds, double gain, long seed) {
+        java.util.Random r = new java.util.Random(seed);
+        int n = (int) (rate * seconds); float[] buf = new float[n];
+        double lo = 0, band = 0, pw = 0, whistle = 480 + r.nextDouble() * 300, gust = 0.5 + r.nextDouble() * 1.5;
+        for (int i = 0; i < n; i++) {
+            double t = (double) i / n, noise = r.nextDouble() * 2 - 1;
+            lo += 0.05 * (noise - lo); band += 0.25 * (lo - band);                          // soft, low wind
+            pw += 2 * Math.PI * (whistle + Math.sin(t * 7.0) * 30) / rate;                  // the whistle through a window
+            double gusts = 0.55 + 0.45 * Math.sin(2 * Math.PI * gust * t + 1.3), env = Math.sin(Math.PI * Math.pow(t, 0.9));
+            double v = (band * 1.6 * gusts + Math.sin(pw) * 0.05 * Math.max(0, gusts - 0.6)) * env;
+            buf[i] = (float) Math.max(-1, Math.min(1, v * 0.3 * gain));
+        }
+        return buf;
+    }
+
     /** v0.1.24: a Hush Vein wakes, a thin rising two-tone hum with a shiver in it. */
     public static void playHushVein() { MarshintineSubtitles.add("A Hush Vein hums", 0);
         double vol = 0.12 * GameOptions.blockVolume;

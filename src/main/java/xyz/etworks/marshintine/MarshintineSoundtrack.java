@@ -131,12 +131,39 @@ public final class MarshintineSoundtrack {
                 new int[][]{{0, 4, 3, 0}, {5, 3, 4, 0}, {0, 6, 3, 4}, {3, 4, 0, 0}},
                 new double[][]{{0, 4, 4}, {4, 2, 5}, {6, 2, 7}, {8, 4, 7}, {12, 2, 5}, {14, 2, 4}},
                 "sparse", true, true, 0.3f, 0xCA7ED1L, new String[]{"hollow", "cathedral"}),
+        // v0.1.52: heard only inside Ardcraig's wall: a slow, broken minor waltz for a court that is no longer there
+        new Plan("ardcraig_without_lamps", "Ardcraig Without Lamps", AEOLIAN, 46, 54, 3,
+                new int[][]{{0, 0, 5, 5, 3, 3, 4, 4}, {0, 0, 5, 5, 1, 1, 4, 4}, {5, 5, 3, 3, 0, 0, 4, 4}, {0, 0, 5, 5, 4, 4, 0, 0}},
+                new double[][]{{0, 2, 4}, {2, 1, 3}, {3, 2, 2}, {5, 1, 4}},
+                "waltz", true, true, 0.4f, 0xA2DC2A16L, new String[]{"hollow", "capital"}),
+        // v0.1.52: the Drowned Regent's court: heavy octaves, a pulse that will not stop
+        new Plan("the_regents_court", "The Regent's Court", PHRYGIAN, 41, 72, 4,
+                new int[][]{{0, 1, 0, 1}, {0, 1, 6, 5}, {1, 1, 0, 6}, {0, 1, 0, 0}},
+                new double[][]{{0, 1, 0}, {1, 1, 1}, {2, 1, 0}, {3, 1, 7}, {4, 2, 5}, {6, 2, 4}},
+                "octaves", false, true, 0.75f, 0x2E6E27L, new String[]{"hollow", "regent"}),
+    };
+
+    // ---- v0.1.52: three music discs found only in the Hollow (items 448..450) ----
+    public static final Plan[] HOLLOW_DISCS = {
+        new Plan("the_drowned_capital", "The Drowned Capital", AEOLIAN, 50, 60, 3,
+                new int[][]{{0, 0, 5, 5, 6, 6, 4, 4}, {0, 0, 5, 5, 3, 3, 4, 4}, {5, 5, 6, 6, 0, 0, 4, 4}, {0, 0, 5, 5, 4, 4, 0, 0}},
+                new double[][]{{0, 1, 7}, {1, 1, 6}, {2, 1, 4}, {3, 2, 5}, {5, 1, 4}},
+                "waltz", true, true, 0.55f, 0xD2C0A1L, new String[]{}),
+        new Plan("glass_gardens", "Glass Gardens", LYDIAN, 60, 64, 4,
+                new int[][]{{0, 1, 0, 4}, {0, 1, 5, 4}, {3, 1, 0, 1}, {0, 1, 4, 0}},
+                new double[][]{{0, 1, 4}, {1, 1, 6}, {2, 2, 7}, {4, 1, 9}, {5, 1, 7}, {6, 2, 6}},
+                "arpeggio", true, true, 0.6f, 0x61A55L, new String[]{}),
+        new Plan("voidsilver", "Voidsilver", PHRYGIAN, 45, 80, 4,
+                new int[][]{{0, 1, 0, 6}, {0, 1, 5, 6}, {1, 0, 6, 0}, {0, 1, 0, 0}},
+                new double[][]{{0, 0.5, 0}, {0.5, 0.5, 1}, {1, 1, 0}, {2, 1, 4}, {3, 1, 3}, {4, 2, 1}, {6, 2, 0}},
+                "pulse", false, true, 0.8f, 0x5117E5L, new String[]{}),
     };
 
     public static Plan track(String id) {
         for (Plan p : TRACKS) if (p.id().equals(id)) return p;
         for (Plan p : HOLLOW) if (p.id().equals(id)) return p;
         for (Plan p : DISCS) if (p.id().equals(id)) return p;
+        for (Plan p : HOLLOW_DISCS) if (p.id().equals(id)) return p;
         return null;
     }
 

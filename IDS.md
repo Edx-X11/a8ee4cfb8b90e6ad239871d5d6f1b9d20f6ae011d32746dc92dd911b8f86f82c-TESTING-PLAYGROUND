@@ -57,6 +57,9 @@ Creature kinds 23 (Storm Sentinel) and 24 (Sky Wisp) are the citadel guardians (
 | 445 | amber_window | Amber Window | state 45; Hollow Cathedral (v0.1.36) |
 | 446 | cathedral_floor | Cathedral Floor | state 46; Hollow Cathedral (v0.1.36) |
 | 447 | cracked_cathedral_stone | Cracked Cathedral Stone | state 47; Hollow Cathedral (v0.1.36) |
+| 448 | music_disc_the_drowned_capital | Music Disc: The Drowned Capital | Ardcraig's treasury; jukebox state 12 (v0.1.52) |
+| 449 | music_disc_glass_gardens | Music Disc: Glass Gardens | Hollow ruins and airships; jukebox state 13 (v0.1.52) |
+| 450 | music_disc_voidsilver | Music Disc: Voidsilver | the Hollow Cathedral's treasury; jukebox state 14 (v0.1.52) |
 
 ## Added in Alpha v0.1.25: The Hollow Awakens (the Void Storage Network and derelict airships)
 

@@ -18,12 +18,14 @@ public final class MarshintineJukebox {
     public static int discIn(int meta) {
         if (meta >= 1 && meta <= MarshintineMusic.DISC_COUNT) return MarshintineMusic.FIRST_DISC + meta - 1;
         if (meta >= 5 && meta < 5 + MarshintineMusic.PIANO_DISC_COUNT) return MarshintineMusic.FIRST_PIANO_DISC + meta - 5;   // v0.1.16 piano discs
+        if (meta >= 12 && meta < 12 + MarshintineMusic.HOLLOW_DISC_COUNT) return MarshintineMusic.FIRST_HOLLOW_DISC + meta - 12;   // v0.1.52 Hollow discs (11 stays empty)
         return 0;
     }
     /** The state that holds a disc item (pure). */
     public static int metaFor(int disc) {
         if (MarshintineMusic.disc(disc) != null) return disc - MarshintineMusic.FIRST_DISC + 1;
         if (MarshintineMusic.pianoDisc(disc) != null) return disc - MarshintineMusic.FIRST_PIANO_DISC + 5;
+        if (MarshintineMusic.hollowDisc(disc) != null) return disc - MarshintineMusic.FIRST_HOLLOW_DISC + 12;
         return 0;
     }
 

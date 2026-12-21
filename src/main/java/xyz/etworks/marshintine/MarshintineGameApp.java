@@ -1772,7 +1772,8 @@ public final class MarshintineGameApp {
     String hollowMusicTag() {
         for (MobEntity m : mobs) if (m.kind == MarshintineOldKeeps.WARDEN && Math.hypot(m.x - px, m.z - pz) < 48) return "warden";
         if (MarshintineHollowCathedral.onGrounds(activeRealmSeed, px, pz)) return "cathedral";   // v0.1.37
-        if (MarshintineCapital.inCity(activeRealmSeed, px, pz)) return "barrens";   // v0.1.50: the empty city
+        for (MobEntity m : mobs) if (m.kind == MarshintineCapital.REGENT && Math.hypot(m.x - px, m.z - pz) < 48) return "regent";   // v0.1.52: the court plays while it fights
+        if (MarshintineCapital.inCity(activeRealmSeed, px, pz)) return "capital";   // v0.1.52: Ardcraig's own waltz (v0.1.50 used the barrens piece)
         return switch (MarshintineHollowBiomes.biomeAt(activeRealmSeed, px, pz)) {
             case MarshintineHollowBiomes.SPOREWOOD -> "sporewood"; case MarshintineHollowBiomes.GLOOMCAP_FOREST -> "gloomcap";
             case MarshintineHollowBiomes.BONE_BARRENS, MarshintineHollowDepths.ASHEN_HUSH -> "barrens"; case MarshintineHollowBiomes.BASALT_SPIRES, MarshintineHollowDepths.CRYSTAL_SHELF -> "spires";

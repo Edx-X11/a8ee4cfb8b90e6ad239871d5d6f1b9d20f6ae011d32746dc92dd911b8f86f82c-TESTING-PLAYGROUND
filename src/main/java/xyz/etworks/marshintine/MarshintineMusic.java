@@ -46,14 +46,19 @@ public final class MarshintineMusic {
     /** v0.1.16: the six piano discs (items 365..370), played by {@link MarshintineSoundtrack}. */
     public static final int FIRST_PIANO_DISC = 365, PIANO_DISC_COUNT = 6;
     public static MarshintineSoundtrack.Plan pianoDisc(int itemId) { int i = itemId - FIRST_PIANO_DISC; return i >= 0 && i < PIANO_DISC_COUNT ? MarshintineSoundtrack.DISCS[i] : null; }
-    /** True for every music disc item (313..316 and 365..370). */
-    public static boolean isDisc(int itemId) { return disc(itemId) != null || pianoDisc(itemId) != null; }
+    /** v0.1.52: the three Hollow discs (items 448..450). */
+    public static final int FIRST_HOLLOW_DISC = 448, HOLLOW_DISC_COUNT = 3;
+    public static MarshintineSoundtrack.Plan hollowDisc(int itemId) { int i = itemId - FIRST_HOLLOW_DISC; return i >= 0 && i < HOLLOW_DISC_COUNT ? MarshintineSoundtrack.HOLLOW_DISCS[i] : null; }
+    /** Any piano-played disc: the v0.1.16 six or the v0.1.52 Hollow three. */
+    public static MarshintineSoundtrack.Plan planDisc(int itemId) { MarshintineSoundtrack.Plan p = pianoDisc(itemId); return p != null ? p : hollowDisc(itemId); }
+    /** True for every music disc item (313..316, 365..370 and 448..450). */
+    public static boolean isDisc(int itemId) { return disc(itemId) != null || planDisc(itemId) != null; }
     /** A disc's title, or null. */
-    public static String discTitle(int itemId) { Piece p = disc(itemId); if (p != null) return p.title(); MarshintineSoundtrack.Plan q = pianoDisc(itemId); return q == null ? null : q.title(); }
+    public static String discTitle(int itemId) { Piece p = disc(itemId); if (p != null) return p.title(); MarshintineSoundtrack.Plan q = planDisc(itemId); return q == null ? null : q.title(); }
 
     /** A disc's music as stereo float samples (the four v0.1.12 tunes are mono, so both sides carry it). */
     static float[][] discPcm(int itemId) {
-        MarshintineSoundtrack.Plan q = pianoDisc(itemId);
+        MarshintineSoundtrack.Plan q = planDisc(itemId);
         if (q != null) return MarshintineSoundtrack.render(q);
         short[] s = pcm(disc(itemId));
         float[] m = new float[s.length];

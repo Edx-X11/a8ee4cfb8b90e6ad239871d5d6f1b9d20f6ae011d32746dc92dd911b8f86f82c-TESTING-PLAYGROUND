@@ -19,7 +19,7 @@ public final class MarshintineItemRegistry {
 
     public static final int MAX_ID = 255;
     /** Highest item id above 255 (v0.1.6 items that are never blocks; 255 = none yet). Ids 245..255 stay free for blocks. */
-    public static final int LAST_EXTRA = 447;   // v0.1.36: 440..447 the Hollow Cathedral's blocks; v0.1.29: 436..439 the new Hollow biomes' blocks; v0.1.21: 383..389 corundum tools and two broadswords; v0.1.22: 390..396 Old Keeps and the Hollow; v0.1.23: 397..403 the Hollow's biomes; v0.1.24: 404..422 ruins, ores and voidsilver gear; v0.1.25: 423..431 the Void Storage Network, 432..433 airship blueprint and bench; v0.1.26: 434..435 airships
+    public static final int LAST_EXTRA = 450;   // v0.1.52: 448..450 the Hollow's music discs; v0.1.36: 440..447 the Hollow Cathedral's blocks; v0.1.29: 436..439 the new Hollow biomes' blocks; v0.1.21: 383..389 corundum tools and two broadswords; v0.1.22: 390..396 Old Keeps and the Hollow; v0.1.23: 397..403 the Hollow's biomes; v0.1.24: 404..422 ruins, ores and voidsilver gear; v0.1.25: 423..431 the Void Storage Network, 432..433 airship blueprint and bench; v0.1.26: 434..435 airships
     static final int LAST_EXTRA_V119 = 382;   // v0.1.13: 324..348 architecture, display and storage; v0.1.14: 349..364; v0.1.16: 365..370 discs; v0.1.18: 371..376; v0.1.19: 377..382
     /** Highest registered id of all. */
     public static int lastId() { return LAST_EXTRA > 255 ? LAST_EXTRA : MAX_ID; }
@@ -635,6 +635,9 @@ public final class MarshintineItemRegistry {
         add(item(444, "violet_window", "VIOLET WINDOW", Category.BUILDING_MATERIALS, "Stained voidglass in lead. It glows. Two voidglass in a column make 2", "BUILDING").place(MarshintineStates114.STONE_HOST).placeMeta(MarshintineHollowCathedral.S_VIOLET));   // v0.1.36
         add(item(445, "amber_window", "AMBER WINDOW", Category.BUILDING_MATERIALS, "Stained voidglass in lead. It glows. Voidglass over a gloamite shard makes 2", "BUILDING").place(MarshintineStates114.STONE_HOST).placeMeta(MarshintineHollowCathedral.S_AMBER));   // v0.1.36
         add(item(446, "cathedral_floor", "CATHEDRAL FLOOR", Category.BUILDING_MATERIALS, "Pale and dark marble squares. Cathedral stone and bone blocks crossed make 4", "BUILDING").place(MarshintineStates114.STONE_HOST).placeMeta(MarshintineHollowCathedral.S_FLOOR));   // v0.1.36
+        add(item(448, "music_disc_the_drowned_capital", "MUSIC DISC: THE DROWNED CAPITAL", Category.MISCELLANEOUS, "Ardcraig's treasury. A slow minor waltz for an empty court. Right-click a Highland Jukebox", "MISC").stack(1));   // v0.1.52
+        add(item(449, "music_disc_glass_gardens", "MUSIC DISC: GLASS GARDENS", Category.MISCELLANEOUS, "Hollow ruins and airships. Celesta in a Lydian drift, like light through a dome. Right-click a Highland Jukebox", "MISC").stack(1));   // v0.1.52
+        add(item(450, "music_disc_voidsilver", "MUSIC DISC: VOIDSILVER", Category.MISCELLANEOUS, "The Hollow Cathedral. A driving Phrygian pulse in low octaves. Right-click a Highland Jukebox", "MISC").stack(1));   // v0.1.52
         add(item(447, "cracked_cathedral_stone", "CRACKED CATHEDRAL STONE", Category.BUILDING_MATERIALS, "Cathedral stone split by age. Found only in the ruin", "BUILDING").place(MarshintineStates114.STONE_HOST).placeMeta(MarshintineHollowCathedral.S_CRACKED));   // v0.1.36
         add(item(382, "wisp_mote", "WISP MOTE", Category.MISCELLANEOUS, "A mote of light shed by a Sky Wisp", "MATERIALS").stack(64));
         add(item(348, "veil_coffer", "VEIL COFFER", Category.DECORATION, "Craft: 8 Smooth Stone round a Skeer Shard. Every Veil Coffer opens the same store: your own 27 slots, wherever you are", "DECORATION").place(MarshintineDecor.SHAPE_HOST).placeMeta(MarshintineDecor.SHAPE_COFFER));

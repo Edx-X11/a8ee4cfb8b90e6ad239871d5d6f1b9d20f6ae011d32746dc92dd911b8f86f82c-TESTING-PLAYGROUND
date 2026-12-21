@@ -18,6 +18,19 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.52: Music of the Hollow
+
+- **Three Hollow music discs**, played by the game's own piano, celesta and pad like every other disc:
+  - *The Drowned Capital*: a slow minor waltz for an empty court (Ardcraig's treasury).
+  - *Glass Gardens*: celesta in a Lydian drift, like light through a dome (Hollow ruins and airships).
+  - *Voidsilver*: a driving Phrygian pulse in low octaves (the Hollow Cathedral's treasury).
+- **Ardcraig has its own music**: *Ardcraig Without Lamps*, a broken waltz heard only inside the city wall,
+  and *The Regent's Court*, heavy octaves that play only while the Drowned Regent fights.
+- **More Hollow ambience**: glass chimes ring near the glass gardens, wind gusts and whistles through Ardcraig's
+  empty windows, and far out in the open void something vast calls now and then. All of it is synthesised by
+  the game, with subtitles.
+- Tests: V0152HollowMusicTest (15 checks).
+
 ## Alpha v0.1.51: The Drowned Regent
 
 - **Something still sits on the throne of Ardcraig.** Walk into the palace's great hall and the Drowned Regent

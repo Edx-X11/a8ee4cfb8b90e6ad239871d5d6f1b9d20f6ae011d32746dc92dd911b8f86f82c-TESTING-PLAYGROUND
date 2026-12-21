@@ -23,6 +23,7 @@ final class MarshintineVeilGlue {
     int[] hollowReturn;
     float gateScan, inGate, wardenTimer;
     float crackleTimer = 8f, droneTimer = 20f;   // v0.1.23 the Hollow's ambience
+    float chimeTimer = 10f, callTimer = 45f, windTimer = 6f;   // v0.1.52 more of it: glass chimes, calls in the void, wind in Ardcraig
     float bellTimer = 6f, choirTimer = 8f; boolean cathedralFound, capitalFound;
     float decreeTimer = 6f; boolean lastDecree;   // v0.1.51 the Drowned Regent   // v0.1.37 the cathedral's bell; its title shown once a visit
     float hushScan, hushCooldown, ventHurt;       // v0.1.24 hush veins and ember vents
@@ -335,6 +336,15 @@ final class MarshintineVeilGlue {
         boolean hush = app.chunkWorld != null && MarshintineHollowDepths.hushed(MarshintineHollowBiomes.biomeAt(app.chunkWorld.seed(), app.px, app.pz));   // v0.1.29: the Ashen Hush is nearly silent
         if (crackleTimer <= 0f) { crackleTimer = (hush ? 30f : 6f) + (float) Math.random() * 16f; SoundEngine.playHollowCrackle(Math.random() * (hush ? 0.2 : 1.0)); }
         if (droneTimer <= 0f) { droneTimer = 22f + (float) Math.random() * 30f; SoundEngine.playHollowDrone(); }
+        if (app.chunkWorld != null) {   // v0.1.52
+            long sd = app.chunkWorld.seed();
+            chimeTimer -= dt; callTimer -= dt; windTimer -= dt;
+            if (MarshintineCapital.inCity(sd, app.px, app.pz)) {
+                if (windTimer <= 0f) { windTimer = 14f + (float) Math.random() * 12f; SoundEngine.playCityWind(); }
+            } else if (MarshintineHollowSpheres.on(MarshintineTerrainGen.active) && MarshintineHollowSpheres.near(sd, app.px, app.pz) != null) {
+                if (chimeTimer <= 0f) { chimeTimer = 12f + (float) Math.random() * 14f; SoundEngine.playGlassChimes(); }
+            } else if (callTimer <= 0f) { callTimer = 70f + (float) Math.random() * 60f; SoundEngine.playVoidCall(); }
+        }
         // v0.1.37: the cathedral's bell carries across the void, louder the nearer you are: follow it
         if (app.chunkWorld != null) {
             double cd = MarshintineHollowCathedral.distance(app.chunkWorld.seed(), app.px, app.pz);
