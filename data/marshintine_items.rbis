@@ -324,4 +324,5 @@ game.register_items([
     { id: 448, key: "music_disc_the_drowned_capital", name: "MUSIC DISC: THE DROWNED CAPITAL", icon: [7, 23], stack: 1, category: :miscellaneous },   // v0.1.52
     { id: 449, key: "music_disc_glass_gardens", name: "MUSIC DISC: GLASS GARDENS", icon: [8, 23], stack: 1, category: :miscellaneous },
     { id: 450, key: "music_disc_voidsilver", name: "MUSIC DISC: VOIDSILVER", icon: [9, 23], stack: 1, category: :miscellaneous },
+    { id: 451, key: "nerostone", name: "NEROSTONE", icon: [10, 23], stack: 64, category: :building_materials },   // v0.1.62
 ])

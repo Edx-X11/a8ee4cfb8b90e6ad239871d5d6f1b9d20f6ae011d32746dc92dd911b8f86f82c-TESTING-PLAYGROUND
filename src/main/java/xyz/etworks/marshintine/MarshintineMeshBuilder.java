@@ -344,6 +344,7 @@ public final class MarshintineMeshBuilder {
         }
         computeColumnTops();
         computeSkyLight();
+        computeNeroLight();   // v0.1.62: NeroStone, the synthetic sun
         this.deepCut = computeDeepCut();
         this.skipDeep = !s.includeDeep && deepCut != NO_CUT;
         this.yMax = s.yTop() - 1;
@@ -385,7 +386,7 @@ public final class MarshintineMeshBuilder {
                         if (emitterCount >= emX.length) break;
                         continue;
                     }
-                    int glowAs = (b & 0xFF) != MarshintineStates114.STONE_HOST ? 0 : s.metaLocal(lx, y, lz) == MarshintineHollowBiomes.S_GLOOMCAP ? MarshintineHollowBiomes.GLOOMCAP_LIGHT_AS : Math.max(Math.max(MarshintineHollowRuins.lightAs(s.metaLocal(lx, y, lz)), MarshintineVoidNet.lightAs(s.metaLocal(lx, y, lz))), Math.max(MarshintineHollowDepths.lightAs(s.metaLocal(lx, y, lz)), Math.max(MarshintineHollowCathedral.lightAs(s.metaLocal(lx, y, lz)), Math.max(MarshintineGreatGate.lightAs(s.metaLocal(lx, y, lz)), MarshintineHollowHelix.lightAs(s.metaLocal(lx, y, lz))))));   // v0.1.53 strandlight; v0.1.46 gate eyes and runes; v0.1.29 voidglass, glowmire moss; v0.1.36 stained windows
+                    int glowAs = (b & 0xFF) != MarshintineStates114.STONE_HOST ? 0 : s.metaLocal(lx, y, lz) == MarshintineHollowBiomes.S_GLOOMCAP ? MarshintineHollowBiomes.GLOOMCAP_LIGHT_AS : Math.max(Math.max(MarshintineHollowRuins.lightAs(s.metaLocal(lx, y, lz)), MarshintineVoidNet.lightAs(s.metaLocal(lx, y, lz))), Math.max(MarshintineHollowDepths.lightAs(s.metaLocal(lx, y, lz)), Math.max(MarshintineHollowCathedral.lightAs(s.metaLocal(lx, y, lz)), Math.max(MarshintineGreatGate.lightAs(s.metaLocal(lx, y, lz)), Math.max(MarshintineHollowHelix.lightAs(s.metaLocal(lx, y, lz)), MarshintineNeroStone.lightAs(s.metaLocal(lx, y, lz)))))));   // v0.1.62 NeroStone; v0.1.53 strandlight; v0.1.46 gate eyes and runes; v0.1.29 voidglass, glowmire moss; v0.1.36 stained windows
                     boolean gloom = glowAs != 0;   // v0.1.23 glowing caps; v0.1.24 gloamite, vents and hush veins
                     if (gloom || (isLightEmitter(b) && MarshintineBlockStates.emitsLight(b & 0xFF, s.metaLocal(lx, y, lz)))) {
                         emX[emitterCount] = baseWx + lx; emY[emitterCount] = y; emZ[emitterCount] = baseWz + lz; emId[emitterCount] = gloom ? (byte) glowAs : b;
@@ -557,8 +558,91 @@ public final class MarshintineMeshBuilder {
         int ax = lx + PAD, az = lz + PAD;
         if (ax < 0 || ax >= SPAN || az < 0 || az >= SPAN) return 15;
         if (y >= lyLo + lyN) return 15;
-        if (y < lyLo) return 0;
-        return skyLvl[(ax * SPAN + az) * lyN + (y - lyLo)];
+        int l = y < lyLo ? 0 : skyLvl[(ax * SPAN + az) * lyN + (y - lyLo)];
+        if (neroN > 0 && l < 15 && y >= neroLo && y < neroLo + neroN) l = Math.max(l, (neroLvl[(ax * SPAN + az) * neroN + (y - neroLo)] + 1) >> 1);   // v0.1.62 (stored at half steps)
+        return l;
+    }
+
+    // ---- v0.1.62: NeroStone, the synthetic sun ----------------------------------------------------------------------
+    private byte[] neroLvl = new byte[0];
+    private int neroLo, neroN;
+
+    /**
+     * Sunlight from NeroStone: every open cell straight below a NeroStone, down to the first sky-blocking block
+     * (at most {@link MarshintineNeroStone#REACH}), gets full sky light, and from there it floods sideways and down
+     * exactly like daylight. Kept in its own band so a deep dome far below the surface costs nothing elsewhere.
+     */
+    private void computeNeroLight() {
+        neroN = 0;
+        byte[] m = snap.meta;
+        if (m == null) return;
+        int yc = snap.yCount, sm = MarshintineNeroStone.S_NEROSTONE;
+        int hiY = Integer.MIN_VALUE, loY = Integer.MAX_VALUE, found = 0;
+        int[] cells = null;
+        for (int c = 0, n = SPAN * SPAN; c < n; c++) {
+            int base = c * yc;
+            for (int ry = 0; ry < yc; ry++) {
+                if (m[base + ry] != sm || snap.blocks[base + ry] != (byte) MarshintineStates114.STONE_HOST) continue;
+                if (cells == null) cells = new int[64]; else if (found == cells.length) cells = Arrays.copyOf(cells, found * 2);
+                cells[found++] = base + ry;
+                int y = snap.yBase + ry; hiY = Math.max(hiY, y); loY = Math.min(loY, y);
+            }
+        }
+        if (found == 0) return;
+        neroLo = Math.max(snap.yBase, loY - MarshintineNeroStone.REACH);
+        neroN = hiY - neroLo + 1;
+        int cols = SPAN * SPAN;
+        if (neroLvl.length < cols * neroN) neroLvl = new byte[cols * neroN]; else Arrays.fill(neroLvl, 0, cols * neroN, (byte) 0);
+        int head = 0, tail = 0;
+        for (int k = 0; k < found; k++) {
+            int c0 = cells[k] / yc, ry = cells[k] % yc, ax0 = c0 / SPAN, az0 = c0 % SPAN;
+            int y0 = snap.yBase + ry;
+            for (int ox = -1; ox <= 1; ox++) for (int oz = -1; oz <= 1; oz++) {   // a broad beam: the 3 x 3 columns under it
+                int ax = ax0 + ox, az = az0 + oz;
+                if (ax < 0 || ax >= SPAN || az < 0 || az >= SPAN) continue;
+                int c = ax * SPAN + az;
+                for (int y = y0 - 1; y >= Math.max(neroLo, y0 - MarshintineNeroStone.REACH); y--) {
+                    byte b = snap.getLocal(ax - PAD, y, az - PAD);
+                    if (OCCLUDER[b & 0xFF]) { if (y < y0 - 1 || (ox == 0 && oz == 0)) break; continue; }   // the ceiling beside it is skipped
+                    int idx = c * neroN + (y - neroLo);
+                    if (neroLvl[idx] == 30) break;   // another NeroStone above already lit the rest
+                    neroLvl[idx] = 30;   // levels are kept in half steps (0..30): its light fades half as fast as daylight
+                    if (tail == bfs.length) bfs = Arrays.copyOf(bfs, bfs.length * 2);
+                    bfs[tail++] = idx;
+                }
+            }
+        }
+        final int strideX = SPAN * neroN, strideZ = neroN;
+        while (head < tail) {
+            int idx = bfs[head++];
+            int l = neroLvl[idx];
+            if (l <= 1) continue;
+            int ry = idx % neroN, i = idx / neroN, ax = i / SPAN, az = i % SPAN;
+            for (int d = 0; d < 6; d++) {
+                int n;
+                switch (d) {
+                    case 0 -> { if (ry == 0) continue; n = idx - 1; }
+                    case 1 -> { if (ry == neroN - 1) continue; n = idx + 1; }
+                    case 2 -> { if (ax == 0) continue; n = idx - strideX; }
+                    case 3 -> { if (ax == SPAN - 1) continue; n = idx + strideX; }
+                    case 4 -> { if (az == 0) continue; n = idx - strideZ; }
+                    default -> { if (az == SPAN - 1) continue; n = idx + strideZ; }
+                }
+                int nry = n % neroN, ni = n / neroN;
+                byte nb = snap.getLocal(ni / SPAN - PAD, nry + neroLo, ni % SPAN - PAD);
+                int cost = LIGHT_COST[nb & 0xFF];
+                if (cost == 0) continue;
+                int nl = l - cost;
+                if (nl > neroLvl[n]) {
+                    neroLvl[n] = (byte) nl;
+                    if (tail == bfs.length) {
+                        if (head > bfs.length / 2) { System.arraycopy(bfs, head, bfs, 0, tail - head); tail -= head; head = 0; }
+                        else bfs = Arrays.copyOf(bfs, bfs.length * 2);
+                    }
+                    bfs[tail++] = n;
+                }
+            }
+        }
     }
 
     /**

@@ -46,6 +46,7 @@ public final class MarshintineAtlasExt {
         MarshintineGreatGate.paintTerrain(out, w, cell);   // v0.1.46
         MarshintineHollowHelix.paintTerrain(out, w, cell);   // v0.1.53
         MarshintineLava.paintTerrain(out, w, cell);   // v0.1.60
+        MarshintineNeroStone.paintTerrain(out, w, cell);   // v0.1.62
         return out;
     }
 

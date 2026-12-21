@@ -74,6 +74,7 @@ public final class MarshintineStates114 {
                 case MarshintineOldKeeps.S_HOLLOWSTONE -> MarshintineAtlasExt.tile(MarshintineOldKeeps.T_HOLLOW);
                 case MarshintineGreatGate.S_SOCKET, MarshintineGreatGate.S_SOCKET_EYE, MarshintineGreatGate.S_ARCH, MarshintineGreatGate.S_ARCH_RUNE -> MarshintineGreatGate.cubeTile(meta, dir);   // v0.1.46
                 case MarshintineHollowHelix.S_STRANDLIGHT -> MarshintineHollowHelix.cubeTile(meta, dir);   // v0.1.53
+                case MarshintineNeroStone.S_NEROSTONE -> MarshintineNeroStone.cubeTile(meta, dir);   // v0.1.62
                 case MarshintineHollowBiomes.S_MOULD -> MarshintineAtlasExt.tile(dir == 0 ? MarshintineHollowBiomes.T_MOULD_TOP : dir == 1 ? MarshintineOldKeeps.T_HOLLOW : MarshintineHollowBiomes.T_MOULD_SIDE);   // v0.1.23
                 case MarshintineHollowBiomes.S_STEM -> MarshintineAtlasExt.tile(MarshintineHollowBiomes.T_STEM);
                 case MarshintineHollowBiomes.S_GREY_CAP -> MarshintineAtlasExt.tile(MarshintineHollowBiomes.T_GREY_CAP);
@@ -144,6 +145,7 @@ public final class MarshintineStates114 {
             case MarshintineOldKeeps.S_GATE_FRAME, MarshintineOldKeeps.S_GATE_FRAME_EYE -> MarshintineOldKeeps.VOID_GATE_FRAME;
             case MarshintineGreatGate.S_SOCKET, MarshintineGreatGate.S_SOCKET_EYE, MarshintineGreatGate.S_ARCH, MarshintineGreatGate.S_ARCH_RUNE -> MarshintineGreatGate.dropFor(meta);   // v0.1.46
             case MarshintineHollowHelix.S_STRANDLIGHT -> MarshintineHollowHelix.dropFor(meta);   // v0.1.53
+            case MarshintineNeroStone.S_NEROSTONE -> MarshintineNeroStone.dropFor(meta);   // v0.1.62
             case MarshintineHollowBiomes.S_MOULD -> MarshintineHollowBiomes.HOLLOW_MOULD; case MarshintineHollowBiomes.S_STEM -> MarshintineHollowBiomes.FUNGAL_STEM;   // v0.1.23
             case MarshintineHollowBiomes.S_GREY_CAP -> MarshintineHollowBiomes.GREY_CAP; case MarshintineHollowBiomes.S_GLOOMCAP -> MarshintineHollowBiomes.GLOOMCAP;
             case MarshintineHollowRuins.S_BONE -> MarshintineHollowRuins.BONE_BLOCK; case MarshintineHollowRuins.S_BRICK -> MarshintineHollowRuins.HOLLOW_BRICK;   // v0.1.24

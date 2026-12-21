@@ -295,6 +295,8 @@ public final class BetaMenuSystem {
         if (v123 != null) return v123;
         int[] v124 = MarshintineHollowRuins.recipe(p, h, w);   // v0.1.24 voidsilver tools and armour, hollow brick, bone block
         if (v124 != null) return v124;
+        int[] v162 = MarshintineNeroStone.recipe(p, h, w);   // v0.1.62 NeroStone
+        if (v162 != null) return v162;
         int[] v125 = MarshintineVoidNet.recipe(p, h, w);   // v0.1.25 the Void Storage Network
         if (v125 != null) return v125;
         int[] v129 = MarshintineHollowDepths.recipe(p, h, w);   // v0.1.29 bleached stem planks, voidglass lamp, root ladders

@@ -224,6 +224,7 @@ public final class MarshintineAtlasExt2 {
     static int[] icon16(int id) {
         if (id >= 365 && id <= 370) return disc(DISC_LABELS[id - 365]);
         if (id >= MarshintineMusic.FIRST_HOLLOW_DISC && id < MarshintineMusic.FIRST_HOLLOW_DISC + MarshintineMusic.HOLLOW_DISC_COUNT) return disc(HOLLOW_DISC_LABELS[id - MarshintineMusic.FIRST_HOLLOW_DISC]);   // v0.1.52
+        if (id == MarshintineNeroStone.NEROSTONE) return MarshintineNeroStone.icon16();   // v0.1.62
         if (id == MarshintineStratosphere.LIGHTNING_ROD || id == MarshintineStratosphere.CITADEL_BRICK) {   // v0.1.19 blocks
             int[] c = new int[256];
             boolean rod = id == MarshintineStratosphere.LIGHTNING_ROD;

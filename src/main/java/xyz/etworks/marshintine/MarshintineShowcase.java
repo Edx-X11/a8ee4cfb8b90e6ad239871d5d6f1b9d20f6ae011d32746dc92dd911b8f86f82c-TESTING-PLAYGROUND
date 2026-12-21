@@ -44,6 +44,7 @@ public final class MarshintineShowcase {
                     case "booktext" -> bookText = l.substring(8).trim().replace("\\n", "\n");   // v0.1.39: a _lore shot shows this page instead
                     case "booktitle" -> bookTitle = l.substring(9).trim();
                     case "distance" -> SodiumRendererOpt.renderDistance = Integer.parseInt(p[1]);
+                    case "nerodemo" -> NERO_DEMO = new int[]{Integer.parseInt(p[1]), Integer.parseInt(p[2]), Integer.parseInt(p[3])};   // v0.1.62: an underground garden lit by NeroStone
                     case "brightness" -> { GameOptions.brightness = Float.parseFloat(p[1]); MarshintineSettingsScreen.gammaBrightness = GameOptions.brightness; }   // v0.1.59: the brightness slider, for cave shots
                     case "bloom" -> GameOptions.bloom = !p[1].equals("off");   // v0.1.29: compare a shot with and without bloom
                     case "shot" -> SHOTS.add(new Shot(p[1], Double.parseDouble(p[2]), Double.parseDouble(p[3]), p[4], Float.parseFloat(p[5]), Float.parseFloat(p[6]),
@@ -68,6 +69,7 @@ public final class MarshintineShowcase {
             next(g, window);
         }
         if (index < 0 || index >= SHOTS.size()) return;
+        if (NERO_DEMO != null && !neroBuilt) buildNeroDemo(g);
         Shot s = SHOTS.get(index);
         place(g, s);   // hold the camera still while the land loads in
         g.worldTicks = MarshintineDayCycle.ticksForPhase(s.time()); g.worldTime = MarshintineDayCycle.sunPhase(g.worldTicks);
@@ -85,6 +87,30 @@ public final class MarshintineShowcase {
             g.menu.book.open(b, -1);
             g.menu.screen = BetaMenuSystem.Screen.BOOK_UI;
         } else if (!bm.reset().find() && g.menu.screen == BetaMenuSystem.Screen.BOOK_UI) g.menu.screen = BetaMenuSystem.Screen.IN_GAME;
+    }
+
+    static int[] NERO_DEMO = null;
+    static boolean neroBuilt = false;
+
+    /** v0.1.62: a sealed room deep underground, a meadow inside, its ceiling studded with NeroStone. */
+    static void buildNeroDemo(MarshintineGameApp g) {
+        int x0 = NERO_DEMO[0], y0 = NERO_DEMO[1], z0 = NERO_DEMO[2], W = 28, H = 12;
+        for (int cx = Math.floorDiv(x0 - 2, 16); cx <= Math.floorDiv(x0 + W + 2, 16); cx++) for (int cz = Math.floorDiv(z0 - 2, 16); cz <= Math.floorDiv(z0 + W + 2, 16); cz++)
+            if (!g.chunkWorld.chunks.containsKey(InfiniteChunkWorld.key(cx, cz))) return;   // wait until it has all loaded
+        neroBuilt = true;
+        java.util.Random r = new java.util.Random(7);
+        for (int x = x0 - 1; x <= x0 + W; x++) for (int z = z0 - 1; z <= z0 + W; z++) for (int y = y0 - 2; y <= y0 + H + 1; y++) {
+            boolean shell = x < x0 || x >= x0 + W || z < z0 || z >= z0 + W || y < y0 || y > y0 + H;
+            int id;
+            if (shell) id = y == y0 + H + 1 && (x - x0) % 4 == 2 && (z - z0) % 4 == 2 && x >= x0 && x < x0 + W && z >= z0 && z < z0 + W ? -1 : 3;
+            else if (y == y0) id = 1;
+            else if (y == y0 + 1) { int k = r.nextInt(14); id = k == 0 ? 9 : k == 1 ? 100 : 0; }
+            else id = 0;
+            if (id == -1) g.chunkWorld.setBlock(x, y, z, MarshintineStates114.STONE_HOST, MarshintineNeroStone.S_NEROSTONE);
+            else g.chunkWorld.setBlock(x, y, z, (byte) id);
+        }
+        for (int x = x0 + 16; x < x0 + 22; x++) for (int z = z0 + 6; z < z0 + 11; z++) { g.chunkWorld.setBlock(x, y0, z, (byte) 6); g.chunkWorld.setBlock(x, y0 + 1, z, (byte) 0); }   // a little pool
+        for (int x = x0 - 1; x <= x0 + W; x++) for (int z = z0 - 1; z <= z0 + W; z++) g.chunkWorld.setBlock(x, y0 - 1, z, (byte) 2);
     }
 
     static void place(MarshintineGameApp g, Shot s) {

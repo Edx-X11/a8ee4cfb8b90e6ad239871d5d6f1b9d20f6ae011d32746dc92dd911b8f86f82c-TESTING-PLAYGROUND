@@ -18,6 +18,18 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.62: NeroStone
+
+- **NeroStone**, a synthetic sun (Maddie's idea): a block of bottled daylight, white-hot at the heart with gold rays in a
+  bronze frame. It glows like a crystal lamp, and it **shines down like the open sky**: everything beneath it gets full
+  daylight, all the way down to the first thing in the way, and that light spreads sideways across a room like
+  sunlight through a skylight.
+- It follows the day. Its light is daylight, so it is bright at noon, gold at dusk and dark at night.
+- Set a ceiling of it in a cave and you have a meadow underground; drop one over a shaft and it lights the bottom.
+- **Craft:** a Crystal Lamp ringed by four Rose Gold Ingots.
+- Coming next: deep biospheres far underground, lit by great arrays of NeroStone.
+- Tests: V0162NeroStoneTest (11 checks).
+
 ## Alpha v0.1.61: The Shattered Echo
 
 - **The Shattered Echo.** Far below the world, between Y -440 and -260, lies the Listening House: a ruined
