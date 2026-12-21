@@ -18,6 +18,18 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.43: Ore Orbs
+
+- **Treasure in the void**: small spheres of ore now hang in the open void between the Hollow's isles, each in a
+  cracked glass casing with a glowing gloamite heart and seams of gloamite that light it up in the dark.
+- **Four kinds**: cobalt (the commonest), amethyst, rose crystal and, rarely, voidsilver.
+- **Nothing leads to them**: you need a glider, a bridge of your own blocks or a brave jump, and mining one out over
+  the void is a risk of its own. About 130 to 140 per realm, never touching an isle, a biosphere, a bridge, the home
+  island or the cathedral. New realms only.
+- Inspired by the ore-orb idea from the developer's own Minecraft mod, built fresh for Marshintine.
+- Showcase tool: `orb<n>_` shots about the n-th nearest orb.
+- Tests: V0143OreOrbsTest (11 checks).
+
 ## Alpha v0.1.42: Biospheres of the Hollow
 
 - **Gardens in the void**: great glass spheres now float in the open void between the Hollow's isles, each holding

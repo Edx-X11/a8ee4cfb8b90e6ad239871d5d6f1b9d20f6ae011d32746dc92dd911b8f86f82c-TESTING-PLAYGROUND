@@ -109,6 +109,20 @@ public final class MarshintineShowcase {
             }
             if (s.pitch() == 999) g.pitch = (float) -Math.toDegrees(Math.atan2(ty, Math.hypot(tx, tz)));
         }
+        if (s.name().startsWith("orb")) {   // v0.1.43: "orb<n>_" about the n-th nearest ore orb; x, z offsets, "c=N" above its middle; 999 looks at it
+            long sd = g.chunkWorld.seed(); java.util.List<MarshintineOreOrbs.Orb> all = new java.util.ArrayList<>();
+            for (int gx = -8; gx <= 8; gx++) for (int gz = -8; gz <= 8; gz++) all.addAll(MarshintineOreOrbs.of(sd, gx, gz));
+            all.sort(java.util.Comparator.comparingDouble(q -> Math.hypot(q.x(), q.z())));
+            int n = s.name().length() > 3 && Character.isDigit(s.name().charAt(3)) ? s.name().charAt(3) - '0' : 0;
+            if (n < all.size()) {
+                MarshintineOreOrbs.Orb q = all.get(n);
+                g.px = q.x() + s.x() + 0.5; g.pz = q.z() + s.z() + 0.5;
+                if (s.height().startsWith("c=")) g.py = q.y() + Double.parseDouble(s.height().substring(2));
+                double tx = q.x() + 0.5 - g.px, tz = q.z() + 0.5 - g.pz, ty = q.y() + 0.5 - g.py;
+                if (s.yaw() == 999) g.yaw = (float) Math.toDegrees(Math.atan2(tx, -tz));
+                if (s.pitch() == 999) g.pitch = (float) -Math.toDegrees(Math.atan2(ty, Math.hypot(tx, tz)));
+            }
+        }
         if (s.name().startsWith("sph")) {   // v0.1.42: "sph<n>_" about the n-th nearest biosphere; x, z offsets from its centre, "c=N" above its floor; 999 looks at it
             long sd = g.chunkWorld.seed(); java.util.List<MarshintineHollowSpheres.Sphere> all = new java.util.ArrayList<>();
             for (int gx = -8; gx <= 8; gx++) for (int gz = -8; gz <= 8; gz++) { MarshintineHollowSpheres.Sphere q = MarshintineHollowSpheres.of(sd, gx, gz); if (q != null) all.add(q); }

@@ -170,6 +170,9 @@ and adventure mod, a sky dimension, a giant-creature mod); everything we make is
   with no big isle, 55%, r 13..20, y 44..89, kinds MEADOW/LOCH/PINEWOOD/MOOR; `floor` for bridge landing; `apply` writes
   bowl, dome of clear glass, plants, trees kept inside the glass, lamps). `MarshintineHollowBridges.land()` treats sphere
   floors as ground; sphere cells plan bridges to N/S/E/W isles. Bridge owners scanned gx-2..gx+1.
+- v0.1.43 (DONE, test `V0143OreOrbsTest`): `MarshintineOreOrbs` (GEN_VERSION 125; per cell 3 tries at 30% with Math.floorMod
+  (the hash is signed; the v0.1.41/42 `h % 100` chances are kept as shipped so realms of 123/124 stay seamless); `clear`
+  checks isles, sphere, bridges, home, cathedral; `apply` writes casing 58% glass, interior 62% ore, 9% gloamite seams).
 - Next: v0.1.40 audits from the daily runs (stack limits per item, item drops despawning); then more Hollow ideas.
 
 ### Later (after everything above) - the Hollow Cathedral

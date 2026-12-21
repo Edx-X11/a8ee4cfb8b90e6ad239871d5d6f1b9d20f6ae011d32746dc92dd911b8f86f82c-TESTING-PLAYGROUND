@@ -2,6 +2,7 @@
 
 | Version | Headline |
 |---|---|
+| 0.1.43 | Ore Orbs: glass-cased spheres of ore hanging in the Hollow's void, lit by gloamite |
 | 0.1.42 | Biospheres: glass domes in the Hollow's void holding living slices of the Highlands, with bridges in |
 | 0.1.41 | Rope bridges join the Hollow's isles, and two or three lead out from the home island |
 | 0.1.40 | Audit: items stack only as high as their own limit; dropped items despawn after five minutes |
