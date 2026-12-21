@@ -56,6 +56,12 @@ Taken with the showcase tool (software rendering, 1280 x 720) from v0.1.20 code.
 
 ![A Hollow ruin among the Basalt Spires](../screenshots/hollow-ruin.jpg)
 
+### The Hollow Cathedral (v0.1.36)
+![Flying buttresses down the cathedral's flank, the transept gable beyond](../screenshots/hollow-cathedral-flank.jpg)
+![The west front: twin towers, the rose window and the portal](../screenshots/hollow-cathedral-west-front.jpg)
+![Inside the nave, rubble under the fallen vault](../screenshots/hollow-cathedral-nave.jpg)
+![Clerestory windows and the transept rose from the crossing](../screenshots/hollow-cathedral-clerestory.jpg)
+
 ![A giant skeleton in the Bone Barrens](../screenshots/hollow-skeleton.jpg)
 
 ![A derelict Hollow airship](../screenshots/hollow-derelict.jpg)

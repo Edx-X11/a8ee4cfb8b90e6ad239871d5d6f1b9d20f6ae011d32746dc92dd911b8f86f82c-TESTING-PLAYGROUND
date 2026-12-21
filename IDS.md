@@ -49,6 +49,14 @@ Creature kinds 23 (Storm Sentinel) and 24 (Sky Wisp) are the citadel guardians (
 | 437 | voidglass | Voidglass | state 37, glows; Crystal Shelf |
 | 438 | glowmire_moss | Glowmire Moss | state 38, glows; Glowmire |
 | 439 | bleached_stem | Bleached Stem | state 39; Ashen Hush |
+| 440 | cathedral_stone | Cathedral Stone | state 40; Hollow Cathedral (v0.1.36) |
+| 441 | carved_tracery | Carved Tracery | state 41; Hollow Cathedral (v0.1.36) |
+| 442 | slate_tiles | Slate Tiles | state 42; Hollow Cathedral (v0.1.36) |
+| 443 | crimson_window | Crimson Window | state 43; Hollow Cathedral (v0.1.36) |
+| 444 | violet_window | Violet Window | state 44; Hollow Cathedral (v0.1.36) |
+| 445 | amber_window | Amber Window | state 45; Hollow Cathedral (v0.1.36) |
+| 446 | cathedral_floor | Cathedral Floor | state 46; Hollow Cathedral (v0.1.36) |
+| 447 | cracked_cathedral_stone | Cracked Cathedral Stone | state 47; Hollow Cathedral (v0.1.36) |
 
 ## Added in Alpha v0.1.25: The Hollow Awakens (the Void Storage Network and derelict airships)
 

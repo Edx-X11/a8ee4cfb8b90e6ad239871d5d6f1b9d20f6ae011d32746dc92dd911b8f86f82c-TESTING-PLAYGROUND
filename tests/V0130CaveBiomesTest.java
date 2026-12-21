@@ -113,8 +113,8 @@ public class V0130CaveBiomesTest {
     static void versions() {
         int[] g = spot(MarshintineCaveBiomes.GLIMMER);
         Map<String, Integer> old = census(world(120), g);
-        check(MarshintineWorld114.GEN_VERSION == MarshintineCaveBiomes.GEN_VERSION && old.getOrDefault("host" + MarshintineStates114.S_CALCITE, 0) < 50,
-                "only new realms (generation 121) get cave biomes; an older realm keeps its plain caves, so no seams");
+        check(MarshintineWorld114.GEN_VERSION >= MarshintineCaveBiomes.GEN_VERSION && old.getOrDefault("host" + MarshintineStates114.S_CALCITE, 0) < 50,
+                "only realms of generation 121 or newer get cave biomes; an older realm keeps its plain caves, so no seams");
     }
 
     static void wiring() throws Exception {

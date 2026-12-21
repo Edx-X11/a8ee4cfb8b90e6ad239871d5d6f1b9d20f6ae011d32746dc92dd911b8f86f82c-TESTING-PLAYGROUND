@@ -1,5 +1,11 @@
 # Development status (newest first)
 
+## 2026-12-21 (morning, 9)
+- User asked to work through v0.1.35..45 on the Hollow ("Keep working on the hollow etc"). Reading: v0.1.36 the
+  Hollow Cathedral, then cathedral detail, Hollow additions, audits and ideas up to v0.1.45.
+- v0.1.36 DONE: MarshintineHollowCathedral (GEN 122, states 40..47, items 440..447, tiles 96..103, loot tables).
+  Showcase `cat_` shots (u, v, c=height, yaw 999 look at it, 998/997 along the nave). Test V0136HollowCathedralTest (63).
+
 ## 2026-12-21 (early hours, 8)
 - v0.1.35 DONE: server audit. MarshintineCoop.clean (chat, whispers, MOTD, realm, console), validName at HELLO, chat
   burst 8/4 s, handshake caps 32 / 4 per IP, time NaN fix, open on|off + persist, docker job multi-arch from the

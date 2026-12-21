@@ -296,6 +296,8 @@ public final class BetaMenuSystem {
         if (v125 != null) return v125;
         int[] v129 = MarshintineHollowDepths.recipe(p, h, w);   // v0.1.29 bleached stem planks, voidglass lamp, root ladders
         if (v129 != null) return v129;
+        int[] v136 = MarshintineHollowCathedral.recipe(p, h, w);   // v0.1.36 cathedral stone, tracery, slates, stained windows, floor
+        if (v136 != null) return v136;
         // Broadswords (v0.1.6): two of the material over material-stick-material
         if (h == 3 && w == 3 && p[0] == 0 && p[2] == 0 && p[3] == 0 && p[5] == 0 && p[7] == 12 && p[1] == p[4] && p[4] == p[6] && p[6] == p[8]) {
             int sw = switch (p[1]) { case 10 -> 266; case 3 -> 267; case 85 -> 268; case 48 -> 269; default -> 0; };

@@ -19,7 +19,7 @@ public final class MarshintineItemRegistry {
 
     public static final int MAX_ID = 255;
     /** Highest item id above 255 (v0.1.6 items that are never blocks; 255 = none yet). Ids 245..255 stay free for blocks. */
-    public static final int LAST_EXTRA = 439;   // v0.1.29: 436..439 the new Hollow biomes' blocks; v0.1.21: 383..389 corundum tools and two broadswords; v0.1.22: 390..396 Old Keeps and the Hollow; v0.1.23: 397..403 the Hollow's biomes; v0.1.24: 404..422 ruins, ores and voidsilver gear; v0.1.25: 423..431 the Void Storage Network, 432..433 airship blueprint and bench; v0.1.26: 434..435 airships
+    public static final int LAST_EXTRA = 447;   // v0.1.36: 440..447 the Hollow Cathedral's blocks; v0.1.29: 436..439 the new Hollow biomes' blocks; v0.1.21: 383..389 corundum tools and two broadswords; v0.1.22: 390..396 Old Keeps and the Hollow; v0.1.23: 397..403 the Hollow's biomes; v0.1.24: 404..422 ruins, ores and voidsilver gear; v0.1.25: 423..431 the Void Storage Network, 432..433 airship blueprint and bench; v0.1.26: 434..435 airships
     static final int LAST_EXTRA_V119 = 382;   // v0.1.13: 324..348 architecture, display and storage; v0.1.14: 349..364; v0.1.16: 365..370 discs; v0.1.18: 371..376; v0.1.19: 377..382
     /** Highest registered id of all. */
     public static int lastId() { return LAST_EXTRA > 255 ? LAST_EXTRA : MAX_ID; }
@@ -628,6 +628,14 @@ public final class MarshintineItemRegistry {
         add(item(437, "voidglass", "VOIDGLASS", Category.BUILDING_MATERIALS, "Violet crystal from the Crystal Shelf. It glows. Over a torch it makes a crystal lamp", "BUILDING").place(MarshintineStates114.STONE_HOST).placeMeta(MarshintineHollowDepths.S_VOIDGLASS));
         add(item(438, "glowmire_moss", "GLOWMIRE MOSS", Category.BUILDING_MATERIALS, "Teal moss of the Glowmire that glows softly", "BUILDING").place(MarshintineStates114.STONE_HOST).placeMeta(MarshintineHollowDepths.S_GLOWMOSS));
         add(item(439, "bleached_stem", "BLEACHED STEM", Category.BUILDING_MATERIALS, "A dead mushroom stem from the Ashen Hush. Four make 4 planks", "BUILDING").place(MarshintineStates114.STONE_HOST).placeMeta(MarshintineHollowDepths.S_BLEACHED));
+        add(item(440, "cathedral_stone", "CATHEDRAL STONE", Category.BUILDING_MATERIALS, "Pale dressed stone of the Hollow Cathedral. Four hollow bricks make 4", "BUILDING").place(MarshintineStates114.STONE_HOST).placeMeta(MarshintineHollowCathedral.S_ASHLAR));   // v0.1.36
+        add(item(441, "carved_tracery", "CARVED TRACERY", Category.BUILDING_MATERIALS, "Stone carved with a quatrefoil. Four cathedral stone make 4", "BUILDING").place(MarshintineStates114.STONE_HOST).placeMeta(MarshintineHollowCathedral.S_TRACERY));   // v0.1.36
+        add(item(442, "slate_tiles", "SLATE TILES", Category.BUILDING_MATERIALS, "Fish-scale roof slates. Three slate in a row make 6", "BUILDING").place(MarshintineStates114.STONE_HOST).placeMeta(MarshintineHollowCathedral.S_SLATE));   // v0.1.36
+        add(item(443, "crimson_window", "CRIMSON WINDOW", Category.BUILDING_MATERIALS, "Stained voidglass in lead. It glows. Voidglass over rose dust makes 2", "BUILDING").place(MarshintineStates114.STONE_HOST).placeMeta(MarshintineHollowCathedral.S_RED));   // v0.1.36
+        add(item(444, "violet_window", "VIOLET WINDOW", Category.BUILDING_MATERIALS, "Stained voidglass in lead. It glows. Two voidglass in a column make 2", "BUILDING").place(MarshintineStates114.STONE_HOST).placeMeta(MarshintineHollowCathedral.S_VIOLET));   // v0.1.36
+        add(item(445, "amber_window", "AMBER WINDOW", Category.BUILDING_MATERIALS, "Stained voidglass in lead. It glows. Voidglass over a gloamite shard makes 2", "BUILDING").place(MarshintineStates114.STONE_HOST).placeMeta(MarshintineHollowCathedral.S_AMBER));   // v0.1.36
+        add(item(446, "cathedral_floor", "CATHEDRAL FLOOR", Category.BUILDING_MATERIALS, "Pale and dark marble squares. Cathedral stone and bone blocks crossed make 4", "BUILDING").place(MarshintineStates114.STONE_HOST).placeMeta(MarshintineHollowCathedral.S_FLOOR));   // v0.1.36
+        add(item(447, "cracked_cathedral_stone", "CRACKED CATHEDRAL STONE", Category.BUILDING_MATERIALS, "Cathedral stone split by age. Found only in the ruin", "BUILDING").place(MarshintineStates114.STONE_HOST).placeMeta(MarshintineHollowCathedral.S_CRACKED));   // v0.1.36
         add(item(382, "wisp_mote", "WISP MOTE", Category.MISCELLANEOUS, "A mote of light shed by a Sky Wisp", "MATERIALS").stack(64));
         add(item(348, "veil_coffer", "VEIL COFFER", Category.DECORATION, "Craft: 8 Smooth Stone round a Skeer Shard. Every Veil Coffer opens the same store: your own 27 slots, wherever you are", "DECORATION").place(MarshintineDecor.SHAPE_HOST).placeMeta(MarshintineDecor.SHAPE_COFFER));
 

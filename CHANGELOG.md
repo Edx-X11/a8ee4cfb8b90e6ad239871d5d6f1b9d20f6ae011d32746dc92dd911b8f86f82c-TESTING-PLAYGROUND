@@ -18,6 +18,36 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.36: The Hollow Cathedral
+
+A vast ruined Gothic cathedral stands on its own rock far out in the Hollow: one per realm, 480 to 580 blocks
+from the home island (the Hollow is about 6,000 chunks across, so this is the "one in five thousand chunks" ruin).
+All our own design, in the spirit of the great High Gothic cathedrals.
+- **The building**: 136 blocks long, 65 across the transept, its south-west spire 138 blocks above the floor.
+  A seven-bay nave with aisles, clustered piers, pointed arcades, a triforium band and two-light clerestory windows
+  under a ribbed pointed vault and a steep slate roof; flying buttresses with pinnacles down both flanks; a transept
+  with a rose window in each gable; a choir with stalls; an apse with an ambulatory, five radiating chapels and the
+  high altar; a twin-towered west front with a deep stepped portal, a gallery of niches and a great rose window;
+  slender octagonal spires on the towers and over the crossing.
+- **The crypt** under the crossing and choir: groin-vaulted bays on short pillars, sarcophagi, ossuary walls of
+  bone, lamps, and the treasury at its east end, reached by two stairs from the transept.
+- **The grounds**: a paved approach with lamp posts, a graveyard, and roots hanging under the rock.
+- **The ruin**: the vault and roof have fallen in over the nave, leaving a heap of rubble and moss beneath; the
+  north aisle has collapsed; the north spire and the crossing spire are broken off; windows are shattered and stone
+  cracked, more of it the higher you climb.
+- **Loot**: chests at the high altar, in the axial chapel and up the south tower; the crypt treasury has the best
+  (voidsilver armour, hollow blades, airship blueprints). New loot tables `hollow_cathedral_chest` and
+  `hollow_cathedral_treasury`.
+- **Eight new blocks** (items 440..447, stone-host states 40..47): cathedral stone (four hollow bricks), carved
+  tracery (four cathedral stone), slate tiles (three slate), crimson, violet and amber windows of stained voidglass
+  that glow (voidglass over rose dust, two voidglass, voidglass over a gloamite shard), cathedral floor (cathedral
+  stone and bone blocks crossed) and cracked cathedral stone (found only in the ruin).
+- Built column by column from one function of the cathedral's own coordinates, so every chunk writes exactly its
+  share; a chunk holding part of it generates in about 20 ms. No isle or derelict airship is placed on its grounds.
+  New realms only (generation 122): older realms keep their Hollow exactly as explored.
+- Showcase tool: `cat_` shots place the camera in the cathedral's own coordinates.
+- Tests: V0136HollowCathedralTest (63 checks), including nine generated chunks matching the plan block for block.
+
 ## Alpha v0.1.35: Server audit
 
 An audit of the headless server end to end. Fixed:

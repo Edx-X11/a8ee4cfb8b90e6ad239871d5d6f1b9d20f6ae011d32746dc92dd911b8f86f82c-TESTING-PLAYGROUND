@@ -143,8 +143,13 @@ and adventure mod, a sky dimension, a giant-creature mod); everything we make is
   `validName` at HELLO, chat burst limit (8 per 4 s), handshake caps (32, 4 per IP; `admitHandshake`/`endHandshake`),
   `time` and `open` validation, Docker images from the server zip for amd64 + arm64. Headless server arc complete.
 
-### Next: the Hollow Cathedral
-- A very rare, very detailed Gothic ruin in the Hollow (about one per 5,000 chunks).
+### The Hollow Cathedral (v0.1.36 onwards)
+- v0.1.36 (DONE, test `V0136HollowCathedralTest`): `MarshintineHollowCathedral` (GEN 122): `site(seed)` (one per realm,
+  480..580 out, rot 0..3), `blockAt(seed,u,v,y)` pure function (rock, crypt, stairs, nave/choir `vessel`, `transept`,
+  `crossingTower`, `apse`, `westFront`/`tower`, `graveyard`, `ruined`, `rubble`), `apply(c,seed)` per chunk; isles and
+  derelicts kept off via `near()`; states 40..47, items 440..447, tiles 96..103; two loot tables.
+- Next: v0.1.37 cathedral atmosphere (its own ambience and music, a Wayfinder that points to it, Compendium entry,
+  a guardian?); later versions: audits from the daily runs (stack limits, item despawn) and more ideas.
 
 ### Later (after everything above) - the Hollow Cathedral
 - A very rare (about one per 5,000 chunks) ruined cathedral in the Hollow, very detailed: a vaulted nave with

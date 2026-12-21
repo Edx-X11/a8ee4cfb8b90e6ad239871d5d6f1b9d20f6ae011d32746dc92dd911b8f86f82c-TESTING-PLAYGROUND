@@ -2,6 +2,7 @@
 
 | Version | Headline |
 |---|---|
+| 0.1.36 | The Hollow Cathedral: a vast ruined Gothic cathedral on its own rock in the Hollow, crypt and treasury, eight new blocks |
 | 0.1.35 | Server audit: no forged log lines, name checks, chat and connection flood limits, `time`/`open` fixes, arm64 images |
 | 0.1.34 | Server rules: world type, difficulty (shared with players), zipped backups, `status`; hosted realms keep their world type |
 | 0.1.33 | Headless server: `headlessmarshintine/`, `marshintine_server_properties.prop`, start scripts, Docker, services |

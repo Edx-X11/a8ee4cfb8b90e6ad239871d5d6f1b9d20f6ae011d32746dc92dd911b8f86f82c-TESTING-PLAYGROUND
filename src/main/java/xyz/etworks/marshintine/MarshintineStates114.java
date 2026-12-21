@@ -85,6 +85,7 @@ public final class MarshintineStates114 {
                 case MarshintineHollowRuins.S_GLOAMITE -> MarshintineAtlasExt.tile(MarshintineHollowRuins.T_GLOAMITE);
                 case MarshintineHollowRuins.S_HUSH -> MarshintineAtlasExt.tile(dir == 0 ? MarshintineHollowRuins.T_HUSH : dir == 1 ? MarshintineOldKeeps.T_HOLLOW : MarshintineHollowBiomes.T_MOULD_SIDE);
                 case MarshintineHollowDepths.S_ROOTS, MarshintineHollowDepths.S_VOIDGLASS, MarshintineHollowDepths.S_GLOWMOSS, MarshintineHollowDepths.S_BLEACHED -> MarshintineHollowDepths.cubeTile(meta, dir);   // v0.1.29
+                case MarshintineHollowCathedral.S_ASHLAR, MarshintineHollowCathedral.S_TRACERY, MarshintineHollowCathedral.S_SLATE, MarshintineHollowCathedral.S_RED, MarshintineHollowCathedral.S_VIOLET, MarshintineHollowCathedral.S_AMBER, MarshintineHollowCathedral.S_FLOOR, MarshintineHollowCathedral.S_CRACKED -> MarshintineHollowCathedral.cubeTile(meta, dir);   // v0.1.36
                 case MarshintineHollowRuins.S_VENT -> dir == 0 ? MarshintineAtlasExt.tile(MarshintineHollowRuins.T_VENT) : MarshintineAtlasExt2.tile(dir == 1 ? MarshintineAtlasExt2.T_BASALT_TOP : MarshintineAtlasExt2.T_BASALT_SIDE);
                 default -> null;
             };
@@ -148,6 +149,7 @@ public final class MarshintineStates114 {
             case MarshintineVoidNet.S_CORE -> MarshintineVoidNet.VOID_CORE; case MarshintineVoidNet.S_CABLE -> MarshintineVoidNet.VOID_CABLE; case MarshintineVoidNet.S_DRIVE -> MarshintineVoidNet.VOID_DRIVE;   // v0.1.25
             case MarshintineAirships.S_BENCH -> MarshintineAirships.WRIGHT_BENCH;
             case MarshintineHollowDepths.S_ROOTS, MarshintineHollowDepths.S_VOIDGLASS, MarshintineHollowDepths.S_GLOWMOSS, MarshintineHollowDepths.S_BLEACHED -> MarshintineHollowDepths.dropFor(meta);   // v0.1.29
+            case MarshintineHollowCathedral.S_ASHLAR, MarshintineHollowCathedral.S_TRACERY, MarshintineHollowCathedral.S_SLATE, MarshintineHollowCathedral.S_RED, MarshintineHollowCathedral.S_VIOLET, MarshintineHollowCathedral.S_AMBER, MarshintineHollowCathedral.S_FLOOR, MarshintineHollowCathedral.S_CRACKED -> MarshintineHollowCathedral.dropFor(meta);   // v0.1.36
             case MarshintineVoidNet.S_TERMINAL -> MarshintineVoidNet.VOID_TERMINAL; case MarshintineVoidNet.S_IMPORT -> MarshintineVoidNet.IMPORT_BUS; case MarshintineVoidNet.S_EXPORT -> MarshintineVoidNet.EXPORT_BUS;
             case S_BUDDING_ROSE, S_BUDDING_CORUNDUM -> 0;   // budding crystal crumbles when mined; only its shards can be gathered
             default -> -1;

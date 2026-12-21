@@ -313,4 +313,12 @@ game.register_items([
     { id: 437, key: "voidglass", name: "VOIDGLASS", icon: [12, 22], stack: 64, category: :blocks },
     { id: 438, key: "glowmire_moss", name: "GLOWMIRE MOSS", icon: [13, 22], stack: 64, category: :blocks },
     { id: 439, key: "bleached_stem", name: "BLEACHED STEM", icon: [14, 22], stack: 64, category: :blocks },
+    { id: 440, key: "cathedral_stone", name: "CATHEDRAL STONE", icon: [15, 22], stack: 64, category: :blocks },
+    { id: 441, key: "carved_tracery", name: "CARVED TRACERY", icon: [0, 23], stack: 64, category: :blocks },
+    { id: 442, key: "slate_tiles", name: "SLATE TILES", icon: [1, 23], stack: 64, category: :blocks },
+    { id: 443, key: "crimson_window", name: "CRIMSON WINDOW", icon: [2, 23], stack: 64, category: :blocks },
+    { id: 444, key: "violet_window", name: "VIOLET WINDOW", icon: [3, 23], stack: 64, category: :blocks },
+    { id: 445, key: "amber_window", name: "AMBER WINDOW", icon: [4, 23], stack: 64, category: :blocks },
+    { id: 446, key: "cathedral_floor", name: "CATHEDRAL FLOOR", icon: [5, 23], stack: 64, category: :blocks },
+    { id: 447, key: "cracked_cathedral_stone", name: "CRACKED CATHEDRAL STONE", icon: [6, 23], stack: 64, category: :blocks },
 ])

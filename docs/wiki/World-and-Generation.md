@@ -89,3 +89,33 @@ Only cells with rock within 16 blocks overhead are touched (`enclosed`), so noth
 Realms made before generation 121 never call it. The player-side hooks are the area title
 (`MarshintineBaa.placeTitle` via `MarshintineCaveBiomes.title`) and the cave ambience in the game loop (drips,
 chimes, magma bubbles, falling stones).
+
+
+## The Hollow Cathedral (v0.1.36, generation 122)
+`MarshintineHollowCathedral`. One per realm: `site(seed)` hashes an angle, a distance of 480..580 blocks, a floor
+height of 70..81 and a facing (0..3). The Hollow's isles reach ~700 blocks (about 6,000 chunks), so this is roughly
+one per 5,000 chunks. `near(seed, x, z, margin)` keeps isles (`islesOf`) and derelict airships off its grounds
+(`REACH` 112). It is written by `apply(chunk, seed)` at the end of `MarshintineHollowBiomes.generate`.
+
+**Coordinates.** u runs along the nave from the west door (u 0 is the threshold) to the apse; v runs across;
+y is relative to the nave floor. `u()/v()` and `wx()/wz()` convert.
+
+**Generation.** `blockAt(seed, u, v, y)` is a pure function returning a packed block (`id << 8 | meta`), AIR, or
+KEEP (leave the chunk alone), so a chunk evaluates only its own columns (~45k calls, ~20 ms) and neighbours always
+agree. Parts, in priority: the rock (`rockBottom`: an ellipse 82 x 54, up to 64 deep, hollowstone with basalt), the
+crypt (u 19..49, |v| <= 10, y -12..0, groin vaults, sarcophagi, ossuary walls, treasury chest) and its two stairs
+(|v| 11..12, u 21..33), the floor (`surface`), then `building`: the west front (`westFront`, `tower`), the nave and
+choir (`vessel`, bays of 7 with piers at phase 0: arcade, triforium, clerestory, ribbed vault `vaultY`, roof
+`roofY`, aisles with lean-to roofs, buttresses and `flyer`s), the transept and crossing (`transept`, `gable` with a
+`rose`, `crossingTower` with its snapped spire), the apse with ambulatory and five radiating chapels (`apse`), and
+the grounds (`graveyard`). Ruin is applied on top: `ruined` (a crater over the nave from y 33, the north aisle
+collapse, and 3D value noise `noise3` weathering 3..18% rising with height), `rubble` heaps, cracked stone, moss and
+hanging roots.
+
+**Blocks.** States 40..47 on the stone host (items 440..447, tiles 96..103): cathedral stone, carved tracery,
+slate tiles, crimson/violet/amber windows (glow via `lightAs`: ember, voidglass and gloamite light), cathedral floor,
+cracked cathedral stone.
+
+**Loot.** `CHESTS`: the high altar (55, 0, 3), the axial chapel (71, 0, 1), the south tower's first floor
+(-44, 15, 25) use `marshintine:hollow_cathedral_chest`; the crypt treasury (46, 0, -10) uses
+`marshintine:hollow_cathedral_treasury`.

@@ -75,12 +75,27 @@ public final class MarshintineShowcase {
     static void place(MarshintineGameApp g, Shot s) {
         double y;
         if (s.height().startsWith("y=")) y = Double.parseDouble(s.height().substring(2));
+        else if (s.height().startsWith("c=")) y = 0;   // set below from the cathedral
         else {
             int top = InfiniteChunkWorld.BASE_MIN_Y;
             for (int yy = 1400; yy > InfiniteChunkWorld.BASE_MIN_Y; yy--) if (g.chunkWorld.getBlockIfLoaded((int) Math.floor(s.x()), yy, (int) Math.floor(s.z())) != 0) { top = yy; break; }
             y = top + 1 + Double.parseDouble(s.height());
         }
         g.px = s.x(); g.py = y; g.pz = s.z(); g.vx = g.vy = g.vz = 0; g.yaw = s.yaw(); g.pitch = s.pitch();
+        if (s.name().startsWith("cat_")) {   // v0.1.36: x and z are the Hollow Cathedral's own (u, v), height "c=N" is N above its floor; yaw/pitch 999 look at its middle
+            MarshintineHollowCathedral.Site c = MarshintineHollowCathedral.site(g.chunkWorld.seed());
+            int u = (int) Math.round(s.x()), v = (int) Math.round(s.z());
+            g.px = MarshintineHollowCathedral.wx(c, u, v) + 0.5; g.pz = MarshintineHollowCathedral.wz(c, u, v) + 0.5;
+            if (s.height().startsWith("c=")) g.py = c.y() + Double.parseDouble(s.height().substring(2));
+            double tx = MarshintineHollowCathedral.wx(c, 8, 0) + 0.5 - g.px, tz = MarshintineHollowCathedral.wz(c, 8, 0) + 0.5 - g.pz, ty = c.y() + 30 - g.py;
+            if (s.yaw() == 999) g.yaw = (float) Math.toDegrees(Math.atan2(tx, -tz));
+            if (s.yaw() == 998 || s.yaw() == 997) {   // along the nave towards the altar (998) or back to the west door (997)
+                double ex = MarshintineHollowCathedral.wx(c, 1, 0) - MarshintineHollowCathedral.wx(c, 0, 0), ez = MarshintineHollowCathedral.wz(c, 1, 0) - MarshintineHollowCathedral.wz(c, 0, 0);
+                if (s.yaw() == 997) { ex = -ex; ez = -ez; }
+                g.yaw = (float) Math.toDegrees(Math.atan2(ex, -ez));
+            }
+            if (s.pitch() == 999) g.pitch = (float) -Math.toDegrees(Math.atan2(ty, Math.hypot(tx, tz)));
+        }
     }
 
     static void next(MarshintineGameApp g, long window) {

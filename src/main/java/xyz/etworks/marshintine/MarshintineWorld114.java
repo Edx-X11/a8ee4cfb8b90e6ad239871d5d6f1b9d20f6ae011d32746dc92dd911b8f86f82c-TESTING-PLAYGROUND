@@ -27,7 +27,7 @@ public final class MarshintineWorld114 {
     private MarshintineWorld114() {}
 
     /** The newest generator (v0.1.15 adds abandoned villages on top of the v0.1.14 terrain) and the one before v0.1.14. */
-    public static final int GEN_VERSION = 121, LEGACY_VERSION = 113;   // 121: cave biomes (MarshintineCaveBiomes); 118: the v0.1.18 biomes (MarshintineBiomes118); 119: Sky Citadels (MarshintineStratosphere); 120: Old Keeps (MarshintineOldKeeps)
+    public static final int GEN_VERSION = 122, LEGACY_VERSION = 113;   // 122: the Hollow Cathedral (MarshintineHollowCathedral); 121: cave biomes (MarshintineCaveBiomes); 118: the v0.1.18 biomes (MarshintineBiomes118); 119: Sky Citadels (MarshintineStratosphere); 120: Old Keeps (MarshintineOldKeeps)
     public static final int SPLINE_VERSION = 114;
 
     static final long S_PV = 0x50565631L, S_TERR = 0x54455252L, S_SPRING = 0x5350524EL, S_BASALT = 0x4241534CL,
