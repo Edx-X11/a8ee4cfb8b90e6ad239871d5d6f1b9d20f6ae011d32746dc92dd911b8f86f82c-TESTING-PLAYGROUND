@@ -109,6 +109,19 @@ public final class MarshintineShowcase {
             }
             if (s.pitch() == 999) g.pitch = (float) -Math.toDegrees(Math.atan2(ty, Math.hypot(tx, tz)));
         }
+        if (s.name().startsWith("br_")) {   // v0.1.41: about the first rope bridge from the home island; x along it from the middle, z to the side, "c=N" above the deck
+            java.util.List<MarshintineHollowBridges.Bridge> hb = MarshintineHollowBridges.home(g.chunkWorld.seed());
+            if (!hb.isEmpty()) {
+                MarshintineHollowBridges.Bridge b = hb.get(0);
+                double mid = (b.s1() + b.s2()) / 2, sx = mid + s.x();
+                g.px = b.ax() + b.ux() * sx + b.uz() * s.z(); g.pz = b.az() + b.uz() * sx - b.ux() * s.z();
+                if (s.height().startsWith("c=")) g.py = b.deckY(sx) + Double.parseDouble(s.height().substring(2));
+                double tx = b.ax() + b.ux() * mid - g.px, tz = b.az() + b.uz() * mid - g.pz, ty = b.deckY(mid) - g.py;
+                if (s.yaw() == 999) g.yaw = (float) Math.toDegrees(Math.atan2(tx, -tz));
+                if (s.yaw() == 998) g.yaw = (float) Math.toDegrees(Math.atan2(b.ux(), -b.uz()));   // along the bridge
+                if (s.pitch() == 999) g.pitch = (float) -Math.toDegrees(Math.atan2(ty, Math.hypot(tx, tz)));
+            }
+        }
         if (s.name().startsWith("sky_")) {   // v0.1.39: x and z are offsets from the sky citadel nearest the origin, "c=N" is N above its platform; 999 looks at its keep
             MarshintineStratosphere.Citadel c = MarshintineStratosphere.citadelIn(g.chunkWorld.seed(), 0, 0);
             g.px = c.x() + s.x() + 0.5; g.pz = c.z() + s.z() + 0.5;

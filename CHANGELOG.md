@@ -18,6 +18,18 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.41: Rope Bridges of the Hollow
+
+- **Bridges between the isles**: neighbouring isles in the Hollow are often joined by a rope bridge: a timber deck
+  three blocks wide with rails on both sides, a lantern post at each end, and old ropes trailing beneath it into the
+  void. They sag gently in the middle and never climb more than a step at a time, so you can walk them.
+- **A way out from the gate**: two or three bridges lead from the home island to the nearest isles (in nearly every
+  realm), so a newcomer through the Void Gate can set off on foot before they have a glider.
+- About 20 to 40 bridges per realm, up to 64 blocks long; none crosses the cathedral's grounds.
+- New realms only: realms made before v0.1.41 generate exactly as they did.
+- Showcase tool: `br_` shots placed from the first bridge.
+- Tests: V0141HollowBridgesTest (13 checks).
+
 ## Alpha v0.1.40: Stacks and Drops (audit)
 
 - **Stacks respect each item**: the inventory, chests, crafting output and the kiln used to stack everything to 64.

@@ -157,6 +157,7 @@ public final class MarshintineHollowBiomes {
         MarshintineHollowDepths.decorate(c, seed);   // v0.1.29: crystal spires, dead stems, hanging roots
         MarshintineHollowRuins.decorate(c, seed);   // v0.1.24: ores, veins, vents, giant skeletons and ruins
         MarshintineAirships.decorate(c, seed);   // v0.1.25: derelict airships high between the isles
+        MarshintineHollowBridges.apply(c, seed);   // v0.1.41: rope bridges between the isles
         MarshintineHollowCathedral.apply(c, seed);   // v0.1.36: the Hollow Cathedral on its rock
         // the home island's pillars, lamps and gate (as in v0.1.22)
         for (int i = 0; i < 6; i++) {

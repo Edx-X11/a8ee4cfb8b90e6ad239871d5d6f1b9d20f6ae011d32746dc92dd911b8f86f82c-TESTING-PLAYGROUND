@@ -162,6 +162,10 @@ and adventure mod, a sky dimension, a giant-creature mod); everything we make is
 - v0.1.40 (DONE, test `V0140StacksAndDropsTest`): `BetaMenuSystem.cap(id)` (= `MarshintineStorage.maxStack`) on every
   merge path (addItemLeft, hasRoom, moveStack, shift-click, right-click, gather, crafting take, kiln take); drops:
   `DROP_LIFETIME` 300 s (tagged exempt), removed below `MIN_Y - 64`, `MAX_DROPS` 2000 via `trimDrops`. Lore grammar fixes.
+- v0.1.41 (DONE, test `V0141HollowBridgesTest`): `MarshintineHollowBridges` (GEN_VERSION 123; `plan` per cell to E/S/SE
+  neighbours and own islet, `home` up to 3; `make` marches the line for the void span s1..s2, rejects blocked, steep
+  (slope 0.34, home 0.5), long (64, home 96) or cathedral-near ones; `apply` writes deck d<=1.05, rails d<=1.95, lanterns
+  at ends; cached per cell). Called from `MarshintineHollowBiomes.generate` before the cathedral.
 - Next: v0.1.40 audits from the daily runs (stack limits per item, item drops despawning); then more Hollow ideas.
 
 ### Later (after everything above) - the Hollow Cathedral

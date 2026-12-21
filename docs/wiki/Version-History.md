@@ -2,6 +2,7 @@
 
 | Version | Headline |
 |---|---|
+| 0.1.41 | Rope bridges join the Hollow's isles, and two or three lead out from the home island |
 | 0.1.40 | Audit: items stack only as high as their own limit; dropped items despawn after five minutes |
 | 0.1.39 | Books of lore: every chest book is written for that chest alone, with riddles, warnings, diaries and true hints |
 | 0.1.38 | The Vesper Wraith: a guardian boss in the cathedral's crypt that calls up the dead |
