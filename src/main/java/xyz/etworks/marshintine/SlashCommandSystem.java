@@ -39,12 +39,16 @@ public final class SlashCommandSystem {
     }
 
         public boolean isOpen() { return chatOpen; }
-    public void openChat(String prefix) { chatOpen = true; input = (prefix != null) ? prefix : ""; }
+    /** v0.1.31: the key that opens chat also sends its character a moment later; that one character is not typed. */
+    long swallowUntil;
+    public void openChat(String prefix) { chatOpen = true; input = (prefix != null) ? prefix : ""; swallowUntil = System.nanoTime() + 150_000_000L; }
     public void tick(float dt) {
         if (toastTimer > 0f) toastTimer = Math.max(0f, toastTimer - dt);
     }
 
     public void typeChar(int cp) {
+        if (swallowUntil != 0 && System.nanoTime() < swallowUntil) { swallowUntil = 0; return; }   // the T or / that opened chat
+        swallowUntil = 0;
         if (chatOpen && input.length() < 48 && cp >= 32 && cp < 127) input += (char) cp;
     }
 

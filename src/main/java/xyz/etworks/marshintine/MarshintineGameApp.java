@@ -945,7 +945,7 @@ public final class MarshintineGameApp {
         }
         if (targetBlock != null) {
             glLineWidth(2.0f); glColor3f(0.96f, 0.45f, 0.71f);
-            float[] sb = MarshintineBlockProps.selectionBox(chunkWorld.getBlock(targetBlock[0], targetBlock[1], targetBlock[2]));
+            float[] sb = MarshintineBlockProps.selectionBox(chunkWorld.getBlockIfLoaded(targetBlock[0], targetBlock[1], targetBlock[2]));
             float x0 = targetBlock[0] + sb[0] - 0.003f, x1 = targetBlock[0] + sb[3] + 0.003f, y0 = targetBlock[1] + sb[1] - 0.003f, y1 = targetBlock[1] + sb[4] + 0.003f, z0 = targetBlock[2] + sb[2] - 0.003f, z1 = targetBlock[2] + sb[5] + 0.003f;
             glBegin(GL_LINES);
             glVertex3f(x0,y0,z0); glVertex3f(x1,y0,z0); glVertex3f(x1,y0,z0); glVertex3f(x1,y0,z1); glVertex3f(x1,y0,z1); glVertex3f(x0,y0,z1); glVertex3f(x0,y0,z1); glVertex3f(x0,y0,z0);
@@ -957,7 +957,7 @@ public final class MarshintineGameApp {
         menu.renderOverlay(w[0], h[0], currentFps, px, py, pz, yaw, activeRealmSeed, activeRealmName); if (MarshintineLoadingScreen.active) MarshintineLoadingScreen.stepAndRender(chunkWorld, menu, px, py, pz, this::rebuildChunk, w[0], h[0]); if (MarshintineSettingsScreen.open) MarshintineSettingsScreen.render(menu, w[0], h[0]); if (menu.screen == BetaMenuSystem.Screen.PAUSED) MarshintineSubtitles.render(menu, w[0], h[0]); if (social.open && menu.screen != BetaMenuSystem.Screen.IN_GAME) social.render(menu, w[0], h[0]); if (menu.screen == BetaMenuSystem.Screen.IN_GAME && (frameCounter % 30 == 0)) { long stEnd = System.nanoTime(); System.out.println("[STAGE-MS] total=" + ((stEnd - st0)/1_000_000L) + "ms (terrain=" + ((stTerrain - st0)/1_000_000L) + "ms water=" + ((stWater - stTerrain)/1_000_000L) + "ms ent=" + ((stEnt - stWater)/1_000_000L) + "ms hud=" + ((stEnd - stEnt)/1_000_000L) + "ms) | fps=" + currentFps); }
         
         if (menu.screen == BetaMenuSystem.Screen.IN_GAME && menu.showF3) {
-            byte tid = targetBlock != null ? chunkWorld.getBlock(targetBlock[0], targetBlock[1], targetBlock[2]) : 0;
+            byte tid = targetBlock != null ? chunkWorld.getBlockIfLoaded(targetBlock[0], targetBlock[1], targetBlock[2]) : 0;
             BetterF3Overlay.render(menu, w[0], h[0], currentFps, px, py, pz, yaw, pitch, activeRealmSeed, activeRealmName, chunkWorld.chunks.size(), targetBlock, tid, showChunkBorders); }
         }
     /** Synchronous mesh build used by the loading screen; in-game chunks are meshed off-thread by MarshintineTerrainRenderer. */
@@ -1124,7 +1124,7 @@ public final class MarshintineGameApp {
         if (hurtFlash > 0f) { glDisable(GL_TEXTURE_2D); glEnable(GL_BLEND); glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA); glColor4f(0.75f, 0.08f, 0.12f, hurtFlash * 0.6f); glBegin(GL_QUADS); glVertex2f(0, 0); glVertex2f(w, 0); glVertex2f(w, h); glVertex2f(0, h); glEnd(); }
         glDisable(GL_TEXTURE_2D); glColor3f(0.99f, 0.97f, 0.98f); int cx = w / 2, cy = h / 2;
         if (!hideHud) {   // F1 hides the HUD (the key was read but nothing checked it)
-        byte aimId = targetBlock != null ? chunkWorld.getBlock(targetBlock[0], targetBlock[1], targetBlock[2]) : (byte) 0; boolean aimMob = false; for (MobEntity m : mobs) if (!m.isWisp && Math.hypot(m.x - px, m.z - pz) <= 3.5 && Math.abs(m.y - py) <= 2.2) aimMob = true; DynamicCrosshairRenderer.render(w, h, aimId, menu.invIds[selectedSlot], breakProgress, aimMob);
+        byte aimId = targetBlock != null ? chunkWorld.getBlockIfLoaded(targetBlock[0], targetBlock[1], targetBlock[2]) : (byte) 0; boolean aimMob = false; for (MobEntity m : mobs) if (!m.isWisp && Math.hypot(m.x - px, m.z - pz) <= 3.5 && Math.abs(m.y - py) <= 2.2) aimMob = true; DynamicCrosshairRenderer.render(w, h, aimId, menu.invIds[selectedSlot], breakProgress, aimMob);
         int[] reach = getReacharoundTarget(menu.invIds[selectedSlot]);
         if (reach != null) {
             glDisable(GL_TEXTURE_2D); glColor3f(0.96f, 0.45f, 0.71f); glLineWidth(2.0f);

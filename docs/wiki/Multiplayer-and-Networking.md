@@ -36,3 +36,14 @@ listens while it is open and ignores other versions.
 
 ## Dedicated server
 `--server` (or the launcher's server panel) runs a headless host with no window and no avatar.
+
+## Audit notes (v0.1.31)
+- **What is signed**: `signedBytes` is the whole encoded packet with the TTL set to 0, so the X25519 key, channel,
+  recipient and body are all covered; only the hop count may change in transit.
+- **Replays**: a packet id is remembered for `DEDUP_MS`, and anything whose timestamp is further than that from now
+  is refused, so an old packet can't come back after its id is forgotten.
+- **Limits**: at most `MAX_PEERS` (512) peers and `MAX_ADDRESSES` (512) addresses; a new peer past the limit evicts
+  the one heard from longest ago that isn't a friend. Per-peer chat rate: 3 lines a second, 10 in ten seconds.
+- **Peer lists** only add addresses that pass `relayable`: resolved, unicast, not loopback or wildcard, port 1024..65535.
+- **Status** fields are trimmed (status and realm 64, host 255, Discord 40) and a port outside 1..65535 makes the
+  peer not joinable.

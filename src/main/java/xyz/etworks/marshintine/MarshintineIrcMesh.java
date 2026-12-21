@@ -291,7 +291,8 @@ public final class MarshintineIrcMesh {
         boolean friend = friends.isFriend(p.from);
         if (mode == Mode.FRIENDS_ONLY && !friend) return null;
         if ((p.type == Type.MSG || p.type == Type.WHISPER) && !rateOk(p.from, now)) return null;   // chat lines only
-        if (from != null) addresses.add(from);
+        if (from != null && addresses.size() < MAX_ADDRESSES) addresses.add(from);
+        if (!peers.containsKey(p.from) && peers.size() >= MAX_PEERS) evictOldestPeer();   // v0.1.31: identities are free to mint, memory is not
         Peer peer = peers.computeIfAbsent(p.from, u -> new Peer());
         peer.uuid = p.from; peer.name = p.fromName; peer.idKey = p.idKey; peer.x25519 = p.x25519; peer.lastSeen = now; if (from != null) peer.addr = from;
         // pass it on
@@ -322,20 +323,39 @@ public final class MarshintineIrcMesh {
             }
             case STATUS -> {
                 String[] f = p.text().split("\\|", -1);
-                if (f.length >= 6) peer.discord = f[5];
-                if (f.length >= 5) { peer.status = f[0]; peer.realm = f[1]; peer.joinable = "1".equals(f[2]); peer.joinHost = f[3]; try { peer.joinPort = Integer.parseInt(f[4]); } catch (NumberFormatException e) { peer.joinPort = 0; } }
+                if (f.length >= 6) peer.discord = cap(f[5], 40);
+                if (f.length >= 5) { peer.status = cap(f[0], 64); peer.realm = cap(f[1], 64); peer.joinable = "1".equals(f[2]); peer.joinHost = cap(f[3], 255); try { peer.joinPort = Integer.parseInt(f[4]); } catch (NumberFormatException e) { peer.joinPort = 0; } if (peer.joinPort < 1 || peer.joinPort > 65535) { peer.joinPort = 0; peer.joinable = false; } }
             }
             case PEER_LIST -> {
                 if (mode != Mode.PUBLIC && !friend) break;
                 for (String s : p.text().split(",")) {
                     int c = s.lastIndexOf(':'); if (c <= 0 || addresses.size() > 256) continue;
-                    try { addresses.add(new InetSocketAddress(s.substring(0, c), Integer.parseInt(s.substring(c + 1)))); } catch (RuntimeException ignored) { }
+                    try { InetSocketAddress a = new InetSocketAddress(s.substring(0, c), Integer.parseInt(s.substring(c + 1))); if (relayable(a)) addresses.add(a); } catch (RuntimeException ignored) { }   // v0.1.31: no reflection to odd places
                 }
             }
             default -> { }
         }
         if (p.type == Type.JOIN) fireScript("irc_join", p.fromName, LOBBY, "");
         return p;
+    }
+
+    /** v0.1.31 audit limits. */
+    static final int MAX_PEERS = 512, MAX_ADDRESSES = 512;
+
+    /** A peer-list address we may send to: a resolved unicast address on an unprivileged port (never loopback or multicast). */
+    static boolean relayable(InetSocketAddress a) {
+        if (a == null || a.isUnresolved() || a.getPort() < 1024 || a.getPort() > 65535) return false;
+        java.net.InetAddress ip = a.getAddress();
+        return !(ip.isLoopbackAddress() || ip.isMulticastAddress() || ip.isAnyLocalAddress());
+    }
+
+    static String cap(String s, int n) { return s == null ? "" : s.length() <= n ? s : s.substring(0, n); }
+
+    /** Drops the peer heard from longest ago (and its rate counter). */
+    void evictOldestPeer() {
+        UUID oldest = null; long t = Long.MAX_VALUE;
+        for (Map.Entry<UUID, Peer> e : peers.entrySet()) if (e.getValue().lastSeen < t && !friends.isFriend(e.getKey())) { t = e.getValue().lastSeen; oldest = e.getKey(); }
+        if (oldest != null) { peers.remove(oldest); rate.remove(oldest); }
     }
 
     /** Signature by the session key that the profile's token vouches for, and the UUID matches the profile key. */

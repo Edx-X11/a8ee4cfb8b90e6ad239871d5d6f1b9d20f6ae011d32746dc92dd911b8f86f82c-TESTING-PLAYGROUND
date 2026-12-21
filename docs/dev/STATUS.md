@@ -1,5 +1,10 @@
 # Development status (newest first)
 
+## 2026-12-21 (early hours, 4)
+- v0.1.31 DONE: audit. MarshintineIrcMesh: relayable(), cap(), MAX_PEERS/MAX_ADDRESSES + evictOldestPeer(), STATUS port
+  check; BetaMenuSystem.textChar() for realm fields (and the duplicated search clauses removed); SlashCommandSystem
+  swallows the opening T or /; render path uses getBlockIfLoaded. Test V0131AuditTest. Next: v0.1.32 save audit.
+
 ## 2026-12-21 (early hours, 3)
 - v0.1.30 DONE: MarshintineCaveBiomes (GEN_VERSION 121 in MarshintineWorld114; regionBiome over 180-block value noise,
   depth bands, waterTable per region, chasms on a 160 cell grid, apply() after decorateCaves), cave titles in

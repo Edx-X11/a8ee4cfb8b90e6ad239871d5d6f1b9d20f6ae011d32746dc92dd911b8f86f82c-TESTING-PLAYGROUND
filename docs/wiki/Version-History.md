@@ -2,6 +2,7 @@
 
 | Version | Headline |
 |---|---|
+| 0.1.31 | Audit: chat mesh limits and peer-list filtering, text fields, chat opening key |
 | 0.1.30 | Cave biomes: Flooded Caverns, Glimmer Halls, Rootdeep, Magma Tubes and Echoing Chasms; deep caves are caves again |
 | 0.1.29 | Four more Hollow biomes: the Crystal Shelf, the Ashen Hush, the Rootwood Hang and the Glowmire |
 | 0.1.28 | Clean sound: one shared 16-bit output at the device rate, no 8-bit audio, sounds play together (the macOS crackle fix) |

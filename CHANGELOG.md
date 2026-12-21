@@ -18,6 +18,30 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.31: Audit - chat network and text fields
+
+An audit of the two areas not yet looked at in depth: the peer-to-peer chat mesh's network and crypto paths, and
+the menus' text fields.
+
+### Chat mesh
+- The crypto checks out: every packet is signed over everything but its hop count (the encryption key included, so a
+  relay can't swap it), replays are refused, and private lines use a fresh key and nonce each time.
+- A peer's shared list of addresses can no longer point your game at loopback, multicast, wildcard or privileged
+  ports, so the mesh can't be used to bounce traffic at other machines.
+- The mesh now remembers at most 512 peers and 512 addresses; past that, the peer heard from longest ago is
+  forgotten (friends never are). Identities are free to make, memory isn't.
+- A peer's status (realm name, host, Discord name) is trimmed to sensible lengths, and a status with an impossible
+  port is never offered as joinable.
+
+### Text fields
+- Realm names and seeds take printable text only. Control and line-separator characters could add extra lines to a
+  realm's level file, and emoji were cut in half.
+- Pressing T to chat no longer starts the line with "t", and / no longer starts a command with "//".
+
+### Rendering
+- The selection box, aim check and tool tip no longer ask the world for a block in a way that could generate land
+  in the middle of drawing a frame.
+
 ## Alpha v0.1.30: Cave biomes
 
 New worlds' caves now have character. Each region of the underground, a few hundred blocks across, takes on one of
