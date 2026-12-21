@@ -25,7 +25,7 @@ public final class MarshintineShowcase {
     static final java.util.Set<String> spawned = new java.util.HashSet<>();
     record Shot(String name, double x, double z, String height, float yaw, float pitch, float time, String weather, boolean hud, String page) { }
     static final List<Shot> SHOTS = new ArrayList<>();
-    static long seed = 1L; static int dimension; static final List<double[]> SHIPS = new ArrayList<>(); static Path out = Paths.get("showcase"); static double settle = 20;
+    static long seed = 1L; static int dimension; static final List<double[]> SHIPS = new ArrayList<>(); static Path out = Paths.get("showcase"); static double settle = 20; static String bookText, bookTitle;
     static int index = -1, frames; static double shotStart; static boolean started;
 
     static void load() {
@@ -40,6 +40,8 @@ public final class MarshintineShowcase {
                     case "settle" -> settle = Double.parseDouble(p[1]);
                     case "ship" -> SHIPS.add(new double[]{Double.parseDouble(p[1]), Double.parseDouble(p[2]), Double.parseDouble(p[3]), Double.parseDouble(p[4]), Double.parseDouble(p[5])});   // v0.1.26: kind x y z yaw
                     case "dimension" -> dimension = Integer.parseInt(p[1]);   // v0.1.22: 1 the Misty Veil, 2 the Hollow
+                    case "booktext" -> bookText = l.substring(8).trim().replace("\\n", "\n");   // v0.1.39: a _lore shot shows this page instead
+                    case "booktitle" -> bookTitle = l.substring(9).trim();
                     case "distance" -> SodiumRendererOpt.renderDistance = Integer.parseInt(p[1]);
                     case "bloom" -> GameOptions.bloom = !p[1].equals("off");   // v0.1.29: compare a shot with and without bloom
                     case "shot" -> SHOTS.add(new Shot(p[1], Double.parseDouble(p[2]), Double.parseDouble(p[3]), p[4], Float.parseFloat(p[5]), Float.parseFloat(p[6]),
@@ -71,6 +73,16 @@ public final class MarshintineShowcase {
         g.hideHud = !s.hud();
         if (s.page() != null) { MarshintineSettingsScreen.open = true; MarshintineSettingsScreen.page = MarshintineSettingsScreen.Page.valueOf(s.page()); g.menu.screen = BetaMenuSystem.Screen.PAUSED; }
         else if (MarshintineSettingsScreen.open) { MarshintineSettingsScreen.open = false; g.menu.screen = BetaMenuSystem.Screen.IN_GAME; }
+        java.util.regex.Matcher bm = java.util.regex.Pattern.compile("_lore(\\d+)").matcher(s.name());   // v0.1.39: "..._lore<n>" opens that generated book over the view
+        if (bm.find() && g.menu.screen != BetaMenuSystem.Screen.BOOK_UI) {
+            MarshintineBooks.Book b = MarshintineLoreGen.generate(Integer.parseInt(bm.group(1)));
+            b.signed = true;
+            if (bookText != null) { b.pages.clear(); b.pages.add(bookText); }
+            if (bookTitle != null) b.title = bookTitle;
+            g.menu.playerName = "Showcase";
+            g.menu.book.open(b, -1);
+            g.menu.screen = BetaMenuSystem.Screen.BOOK_UI;
+        } else if (!bm.reset().find() && g.menu.screen == BetaMenuSystem.Screen.BOOK_UI) g.menu.screen = BetaMenuSystem.Screen.IN_GAME;
     }
 
     static void place(MarshintineGameApp g, Shot s) {
@@ -95,6 +107,14 @@ public final class MarshintineShowcase {
                 if (s.yaw() == 997) { ex = -ex; ez = -ez; }
                 g.yaw = (float) Math.toDegrees(Math.atan2(ex, -ez));
             }
+            if (s.pitch() == 999) g.pitch = (float) -Math.toDegrees(Math.atan2(ty, Math.hypot(tx, tz)));
+        }
+        if (s.name().startsWith("sky_")) {   // v0.1.39: x and z are offsets from the sky citadel nearest the origin, "c=N" is N above its platform; 999 looks at its keep
+            MarshintineStratosphere.Citadel c = MarshintineStratosphere.citadelIn(g.chunkWorld.seed(), 0, 0);
+            g.px = c.x() + s.x() + 0.5; g.pz = c.z() + s.z() + 0.5;
+            if (s.height().startsWith("c=")) g.py = c.y() + Double.parseDouble(s.height().substring(2));
+            double tx = c.x() + 0.5 - g.px, tz = c.z() + 0.5 - g.pz, ty = c.y() + 14 - g.py;
+            if (s.yaw() == 999) g.yaw = (float) Math.toDegrees(Math.atan2(tx, -tz));
             if (s.pitch() == 999) g.pitch = (float) -Math.toDegrees(Math.atan2(ty, Math.hypot(tx, tz)));
         }
         java.util.regex.Matcher mm = java.util.regex.Pattern.compile("_mob(\\d+)").matcher(s.name());   // v0.1.38: "..._mob28" stands that creature 5 blocks ahead

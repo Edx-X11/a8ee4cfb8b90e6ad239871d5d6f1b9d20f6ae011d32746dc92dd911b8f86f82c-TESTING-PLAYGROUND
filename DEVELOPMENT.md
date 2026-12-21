@@ -159,6 +159,9 @@ and adventure mod, a sky dimension, a giant-creature mod); everything we make is
   per family; `MarshintineBooks.resolve` writes and saves it on opening); `MarshintineBooks` gains 18 handwritten
   books (indices 9..26), `FAMILY`, `familyOf(table)`, family-aware `pickJournal`, `fillIn` (`{CATHEDRAL}`). GameApp chest
   fill: 1 in 3 handwritten, else generated. Cathedral chest journal chance 0.8, treasury 1.0.
+- v0.1.40 (DONE, test `V0140StacksAndDropsTest`): `BetaMenuSystem.cap(id)` (= `MarshintineStorage.maxStack`) on every
+  merge path (addItemLeft, hasRoom, moveStack, shift-click, right-click, gather, crafting take, kiln take); drops:
+  `DROP_LIFETIME` 300 s (tagged exempt), removed below `MIN_Y - 64`, `MAX_DROPS` 2000 via `trimDrops`. Lore grammar fixes.
 - Next: v0.1.40 audits from the daily runs (stack limits per item, item drops despawning); then more Hollow ideas.
 
 ### Later (after everything above) - the Hollow Cathedral

@@ -18,6 +18,21 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.40: Stacks and Drops (audit)
+
+- **Stacks respect each item**: the inventory, chests, crafting output and the kiln used to stack everything to 64.
+  Now every item stacks only as high as its own limit: beds, tools, shears, buckets and runestones one at a time
+  (or 16 where that is their size), eggs and signs to 16. Modded items keep their own size too.
+- **Dropped items despawn**: items left on the ground disappear after five minutes, as you'd expect, so a long
+  mining trip no longer leaves thousands of items behind. Written books and fireworks never time out (each is one of
+  a kind). If more than 2,000 items lie around at once, the oldest ordinary ones go first.
+- **The void keeps nothing**: an item dropped off an isle in the Hollow used to fall forever, still being worked on
+  every frame. Now it is gone once it falls out of the world.
+- **Books of lore**: tidied the wording of generated books (no more "behind of the crypt" or titles cut off half way).
+- Showcase tool: `sky_` shots placed from the nearest sky citadel, `_lore<n>` shots that open a book, `booktext` /
+  `booktitle` lines.
+- Tests: V0140StacksAndDropsTest (14 checks).
+
 ## Alpha v0.1.39: Books of Lore
 
 - **Every book is its own**: a journal found in a chest is now usually written for that chest alone. The world and

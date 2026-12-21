@@ -63,6 +63,14 @@ public class V0139LoreBooksTest {
         check(texts.size() >= n * 0.99, texts.size() + " different books out of " + n + " chests: practically every one unique");
         check(titles.size() > 150, titles.size() + " different titles");
         check(fits && chars && pages && signed, "all fit their pages, use only the book font's letters, run 2 to 5 pages and are signed");
+        boolean prose = true; String bad = "";
+        for (int i = 0; i < 6000; i++) {
+            MarshintineBooks.Book b = MarshintineLoreGen.generate(MarshintineLoreGen.loreNumber(MarshintineLoreGen.FAMILIES[i % 8], 3, i, 64, -i, i % 27));
+            String all = b.title + " | " + String.join(" | ", b.pages);
+            for (String w : new String[]{" of of", "the the", "behind of", "beneath of", " no a ", " no an ", "copper stone", "ash stone", " the$"})
+                if (w.endsWith("$") ? b.title.endsWith(w.substring(0, w.length() - 1)) || b.title.endsWith(" of") : all.contains(w)) { prose = false; bad = w + " in: " + all; }
+        }
+        check(prose, "no broken phrases (doubled words, cut-off titles) " + bad);
         check(stable, "the same chest always writes the same book");
         // a family's books speak of their own places
         boolean apt = true;

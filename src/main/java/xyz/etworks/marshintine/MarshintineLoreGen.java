@@ -42,7 +42,8 @@ public final class MarshintineLoreGen {
     static final String[] ORDINAL = {"first", "second", "third", "fourth", "fifth", "seventh", "ninth", "last"};
     static final String[] TIME = {"at first light", "after the bell", "when the lamps go out", "on the longest night", "before the frost", "at low tide",
             "when nobody is watching", "between one breath and the next", "an hour after midnight", "when the mist comes down"};
-    static final String[] DIRECTION = {"north", "south", "east", "west", "below", "behind"};
+    static final String[] DIRECTION = {"north of", "south of", "east of", "west of", "beneath", "behind"};
+    static final String[] STONE = {"grey", "pale", "black", "red", "mossy", "split", "flat", "carved"};
     static final String[] COLOUR = {"grey", "violet", "amber", "pale", "black", "red", "green as old copper", "the colour of ash"};
 
     record Family(String[] titleNouns, String[] places, String[] things, String[] creatures, String[] roles, String[] truths) {}
@@ -127,7 +128,9 @@ public final class MarshintineLoreGen {
         b.pages.clear();
         b.signed = true;
         b.author = r.nextInt(3) == 0 ? "The " + pick(r, f.roles()) : r.nextInt(5) == 0 ? "No name" : pick(r, FIRST) + " " + pick(r, SURNAME);
-        b.title = clip(title(r, f), MarshintineBooks.MAX_TITLE);
+        String t = title(r, f);
+        if (t.length() > MarshintineBooks.MAX_TITLE) t = "Of " + cap(pick(r, f.titleNouns()).replaceFirst("^the ", ""));   // never cut a title off mid-phrase
+        b.title = clip(t, MarshintineBooks.MAX_TITLE);
         int pages = 2 + r.nextInt(3);
         boolean hinted = false;
         for (int p = 0; p < pages; p++) {
@@ -187,7 +190,7 @@ public final class MarshintineLoreGen {
     }
 
     static String buried(Random r, Family f) {
-        return "I buried " + pick(r, f.things()) + " " + pick(r, DIRECTION) + " of " + pick(r, f.places()) + ", " + pick(r, NUMBER_WORDS) + " paces, under the " + pick(r, COLOUR) + " stone. "
+        return "I buried " + pick(r, f.things()) + " " + pick(r, DIRECTION) + " " + pick(r, f.places()) + ", " + pick(r, NUMBER_WORDS) + " paces, under the " + pick(r, STONE) + " stone. "
                 + pick(r, new String[]{"If I do not come back for it, it is yours.", "Dig " + pick(r, TIME) + ", not before.", "Leave the other one where it is.", "It is still warm."});
     }
 

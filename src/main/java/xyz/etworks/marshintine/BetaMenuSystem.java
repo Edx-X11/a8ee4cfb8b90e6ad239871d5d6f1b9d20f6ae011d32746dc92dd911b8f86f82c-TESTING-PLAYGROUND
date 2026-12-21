@@ -41,6 +41,8 @@ public final class BetaMenuSystem {
     public final int[] invTags = new int[36], backpackTags = new int[18];
     public int cursorTag = 0;
     public final Map<String, int[]> chestTags = new HashMap<>();
+    /** v0.1.40: how many of an item fit in one slot (its own limit: beds, tools, buckets and runestones stack lower than 64). */
+    public static int cap(int id) { return MarshintineStorage.maxStack(id); }
     public static boolean tagged(int id) { return id == 206 || id == 207 || id == MarshintineFireworks.STAR || id == MarshintineFireworks.ROCKET; }
     /** The open book (v0.1.5) and who signs it; bookAction gets 1 = embed map, 2 = signed. */
     public final MarshintineBookScreen book = new MarshintineBookScreen();
@@ -141,8 +143,9 @@ public final class BetaMenuSystem {
         if (tagged(id)) {
             for (int i = 0; i != 36 && left > 0; i++) if (invIds[i] == 0) { invIds[i] = id; invCounts[i] = Math.min(64, left); invTags[i] = tag; left -= invCounts[i]; }
         } else {
-            for (int i = 0; i != 36 && left > 0; i++) if (invIds[i] == id && invCounts[i] < 64) { int add = Math.min(64 - invCounts[i], left); invCounts[i] += add; left -= add; }
-            for (int i = 0; i != 36 && left > 0; i++) if (invIds[i] == 0) { invIds[i] = id; invCounts[i] = Math.min(64, left); invTags[i] = 0; left -= invCounts[i]; }
+            int cap = cap(id);
+            for (int i = 0; i != 36 && left > 0; i++) if (invIds[i] == id && invCounts[i] < cap) { int add = Math.min(cap - invCounts[i], left); invCounts[i] += add; left -= add; }
+            for (int i = 0; i != 36 && left > 0; i++) if (invIds[i] == 0) { invIds[i] = id; invCounts[i] = Math.min(cap, left); invTags[i] = 0; left -= invCounts[i]; }
         }
         if (left < count) RecipeUnlockJournal.onItemObtained(id);
         return left;
@@ -150,7 +153,7 @@ public final class BetaMenuSystem {
 
     /** True when at least one of this item fits in the inventory. */
     public boolean hasRoom(int id) {
-        for (int i = 0; i != 36; i++) if (invIds[i] == 0 || (invIds[i] == id && invCounts[i] < 64 && !tagged(id))) return true;
+        for (int i = 0; i != 36; i++) if (invIds[i] == 0 || (invIds[i] == id && invCounts[i] < cap(id) && !tagged(id))) return true;
         return false;
     }
 
@@ -457,7 +460,7 @@ public final class BetaMenuSystem {
                 if (hit(mx, my, px0 + KILN_AX, py0 + KILN_AY, 36, 36)) { swapSlot(kilnSlots, kilnCounts, rightClick, MarshintineKiln.IN_A); return true; }
                 if (hit(mx, my, px0 + KILN_BX, py0 + KILN_AY, 36, 36)) { swapSlot(kilnSlots, kilnCounts, rightClick, MarshintineKiln.IN_B); return true; }
                 if (hit(mx, my, px0 + KILN_FX, py0 + KILN_FY, 36, 36)) { swapSlot(kilnSlots, kilnCounts, rightClick, MarshintineKiln.FUEL); return true; }
-                if (hit(mx, my, px0 + KILN_OX, py0 + KILN_OY, 40, 40) && kilnCounts[2] != 0 && (cursorId == 0 || (cursorId == kilnSlots[2] && cursorCount + kilnCounts[2] <= 64))) { cursorId = kilnSlots[2]; cursorCount += kilnCounts[2]; kilnSlots[2] = 0; kilnCounts[2] = 0; return true; }
+                if (hit(mx, my, px0 + KILN_OX, py0 + KILN_OY, 40, 40) && kilnCounts[2] != 0 && (cursorId == 0 || (cursorId == kilnSlots[2] && cursorCount + kilnCounts[2] <= cap(kilnSlots[2])))) { cursorId = kilnSlots[2]; cursorCount += kilnCounts[2]; kilnSlots[2] = 0; kilnCounts[2] = 0; return true; }
             }
 for (int i = 0; i != 27; i++) if (hit(mx, my, px0 + 14 + (i % 9) * 40, py0 + 148 + (i / 9) * 40, 36, 36)) { swapSlot(invIds, invCounts, rightClick, 9 + i); return true; }
 for (int i = 0; i != 9; i++) if (hit(mx, my, px0 + 14 + i * 40, py0 + 276, 36, 36)) { if (ToolAttributeSystem.slotEnchantName.containsKey(500) && cursorId == enchantSlots[0]) { ToolAttributeSystem.slotEnchantName.put(i, ToolAttributeSystem.slotEnchantName.remove(500)); ToolAttributeSystem.slotEnchantLevel.put(i, ToolAttributeSystem.slotEnchantLevel.remove(500)); } swapSlot(invIds, invCounts, rightClick, i); return true; }
@@ -486,7 +489,7 @@ return true;
 }
     private void takeOutput(int[] res, int[] grid, int[] counts, int sz) {
         boolean tagRes = res.length > 2;   // v0.1.7 fireworks carry a tag and never merge with the cursor
-        if (res[0] != 0 && (cursorId == 0 || (!tagRes && cursorId == res[0] && cursorCount + res[1] <= 64))) {
+        if (res[0] != 0 && (cursorId == 0 || (!tagRes && cursorId == res[0] && cursorCount + res[1] <= cap(res[0])))) {
             cursorId = res[0]; cursorCount += res[1];
             if (tagRes) cursorTag = res[2];
             int[] gt = tagsOf(grid); if (gt != null) for (int i = 0; i != sz; i++) if (counts[i] == 1) gt[i] = 0;
@@ -504,8 +507,8 @@ return true;
             return;
         }
         for (int i = dstStart; i != dstEnd; i++) {
-            if (dstIds[i] == id && dstCounts[i] != 64) {
-                int add = Math.min(64 - dstCounts[i], cnt);
+            if (dstIds[i] == id && dstCounts[i] < cap(id)) {
+                int add = Math.min(cap(id) - dstCounts[i], cnt);
                 dstCounts[i] += add; cnt -= add;
                 if (cnt == 0) { srcIds[idx] = 0; srcCounts[idx] = 0; return; }
             }
@@ -552,7 +555,7 @@ return true;
     private void dragSlot(int[] ids, int[] counts, int uid, int idx, boolean rightButton) {
         if (uid == lastDragSlot) return;
         lastDragSlot = uid;
-        if (rightButton && cursorId != 0 && cursorCount != 0 && !tagged(cursorId) && (ids[idx] == 0 || (ids[idx] == cursorId && counts[idx] != 64))) {
+        if (rightButton && cursorId != 0 && cursorCount != 0 && !tagged(cursorId) && (ids[idx] == 0 || (ids[idx] == cursorId && counts[idx] < cap(cursorId)))) {
             ids[idx] = cursorId; counts[idx]++; cursorCount--; if (cursorCount == 0) cursorId = 0;
         } else if (!rightButton && shiftDown && ids[idx] != 0) {
             swapSlot(ids, counts, false, idx);
@@ -561,20 +564,21 @@ return true;
     private void scrollSlots(int[] ids, int[] counts, int idx, int steps) { for (int k = Math.min(64, Math.abs(steps)); k > 0; k--) scrollSlot(ids, counts, idx, steps > 0); }
     private void scrollSlot(int[] ids, int[] counts, int idx, boolean pullOne) {
         if (tagged(cursorId) || tagged(ids[idx])) return;
-        if (pullOne && ids[idx] != 0 && counts[idx] != 0 && (cursorId == 0 || (cursorId == ids[idx] && cursorCount != 64))) {
+        if (pullOne && ids[idx] != 0 && counts[idx] != 0 && (cursorId == 0 || (cursorId == ids[idx] && cursorCount < cap(cursorId)))) {
             cursorId = ids[idx]; cursorCount++; counts[idx]--; if (counts[idx] == 0) ids[idx] = 0;
-        } else if (!pullOne && cursorId != 0 && cursorCount != 0 && (ids[idx] == 0 || (ids[idx] == cursorId && counts[idx] != 64))) {
+        } else if (!pullOne && cursorId != 0 && cursorCount != 0 && (ids[idx] == 0 || (ids[idx] == cursorId && counts[idx] < cap(cursorId)))) {
             ids[idx] = cursorId; counts[idx]++; cursorCount--; if (cursorCount == 0) cursorId = 0;
         }
     }
     private void gatherMatching(int[] ids, int[] counts, int targetId) {
-        if (targetId == 0 || cursorCount >= 64 || tagged(targetId)) return;
+        int cap = cap(targetId);
+        if (targetId == 0 || cursorCount >= cap || tagged(targetId)) return;
         for (int i = 0; i != ids.length; i++) {
             if (ids[i] == targetId && counts[i] != 0) {
-                int take = Math.min(64 - cursorCount, counts[i]);
+                int take = Math.min(cap - cursorCount, counts[i]);
                 cursorCount += take; counts[i] -= take;
                 if (counts[i] == 0) ids[i] = 0;
-                if (cursorCount == 64) return;
+                if (cursorCount >= cap) return;
             }
         }
     }
@@ -649,8 +653,8 @@ return true;
             return true;
         }
         for (int s = start; s < end; s++) {
-            if (invIds[s] == id && invCounts[s] < 64) {
-                int add = Math.min(64 - invCounts[s], cnt);
+            if (invIds[s] == id && invCounts[s] < cap(id)) {
+                int add = Math.min(cap(id) - invCounts[s], cnt);
                 invCounts[s] += add; cnt -= add;
                 if (cnt == 0) { invIds[idx] = 0; invCounts[idx] = 0; return true; }
             }
@@ -691,12 +695,12 @@ return true;
         int[] tg = tagsOf(ids);
         if (rightClick && !tagged(cursorId) && !tagged(ids[idx])) {
             if (cursorId == 0 && ids[idx] != 0 && counts[idx] != 0) { int half = (counts[idx] + 1) / 2; cursorId = ids[idx]; cursorCount = half; counts[idx] -= half; if (counts[idx] == 0) ids[idx] = 0; }
-            else if (cursorId != 0 && (ids[idx] == 0 || (ids[idx] == cursorId && counts[idx] != 64))) { ids[idx] = cursorId; counts[idx]++; cursorCount--; if (cursorCount == 0) cursorId = 0; }
+            else if (cursorId != 0 && (ids[idx] == 0 || (ids[idx] == cursorId && counts[idx] < cap(cursorId)))) { ids[idx] = cursorId; counts[idx]++; cursorCount--; if (cursorCount == 0) cursorId = 0; }
             return;
         }
         if (cursorId == 0) { cursorId = ids[idx]; cursorCount = counts[idx]; cursorTag = tagAt(tg, idx); ids[idx] = 0; counts[idx] = 0; setTag(tg, idx, 0); }
         else if (ids[idx] == 0) { ids[idx] = cursorId; counts[idx] = cursorCount; setTag(tg, idx, cursorTag); cursorId = 0; cursorCount = 0; cursorTag = 0; }
-        else if (ids[idx] == cursorId && !tagged(cursorId)) { int m = Math.min(64 - counts[idx], cursorCount); counts[idx] += m; cursorCount -= m; if (cursorCount == 0) cursorId = 0; }
+        else if (ids[idx] == cursorId && !tagged(cursorId)) { int m = Math.max(0, Math.min(cap(cursorId) - counts[idx], cursorCount)); counts[idx] += m; cursorCount -= m; if (cursorCount == 0) cursorId = 0; }
         else { int tid = ids[idx]; int tc = counts[idx]; int tt = tagAt(tg, idx); ids[idx] = cursorId; counts[idx] = cursorCount; setTag(tg, idx, cursorTag); cursorId = tid; cursorCount = tc; cursorTag = tt; }
     }
     private static boolean hit(double mx, double my, int x, int y, int w, int h) {

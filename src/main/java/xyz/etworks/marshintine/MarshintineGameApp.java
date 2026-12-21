@@ -128,6 +128,21 @@ public final class MarshintineGameApp {
     }; int widgetsTexId = 0, meshPadBaseX = Integer.MIN_VALUE, meshPadBaseZ = Integer.MIN_VALUE; final byte[][][] meshPadBlocks = new byte[18][16][18]; final float[][] meshPadSky = new float[18][18]; double peakFallY = 90.0; boolean wasAirborne = false; float foodSaturationTimer = 0f, foodRegenTick = 0f, passiveSpawnTimer = 0f, submergedAir = 10.0f, drownTick = 0f;
     int chunksRebuiltThisFrame = 0;
     static final byte WOOD = 4, COBALT_ORE = 83, AMETHYST_ORE = 84, COBALT_INGOT = 85, AMETHYST_GEM = 86, ROSE_GOLD = 87, TINKER_STATION = 88, VEIN_HAMMER = 89, EXCAVATOR = 90, CLEAVER = 91, LOOT_BAG = 92, ROSE_CHARM = 93, LANTERN = 82, LUSH_MOSS = 94, GLOW_LICHEN = 95, SULFUR_STONE = 96, CHERRY_LEAVES = 97, GRAVEL = 98, SUGAR_REEDS = 99, HEATHER_FERN = 100, BERRY_BUSH = 101, ROSE_BERRY = 102, SHEARS = 79, SPYGLASS = 81, AIR = 0, GRASS = 1, DIRT = 2, STONE = 3, LOG = 4, LEAVES = 5, WATER = 6, ROSE_CRYSTAL = 7, ROSE_KILN = 8, ROSE_FLOWER = 9, PLANKS = 10, CRAFTING_TABLE = 11, TORCH = 13, CHEST = 14, SAPLING = 23, SMOOTH_STONE = 25, CLEAR_GLASS = 26, BED = 29, WOOL = 30, BED_HEAD = 31, SNOW_BLOCK = 32, DOOR_CLOSED = 33, LEVER_OFF = 34, ROSE_DUST = 35, DOOR_OPEN = 36, LEVER_ON = 37, ENCHANT_TABLE = 38, MAGMA = 39, BOOKSHELF = 40, QUICKSAND = 42, BACKPACK = 41, LOG_TURNER = 43, IRON_GRATE = 44, TIMBER_POST = 45, CORUNDUM_CLUSTER = 48, CRYSTAL_LAMP = 49, BOTTLED_CLOUD = 50, SKY_CLOUD = 51, VERTICAL_SLAB = 52, TIMBER_STAIRS = 53, TINY_POTATO = 54, IRON_ROD = 55, PICKARANG = 56, GRAVISAND = 57, STONE_LAMP = 58, HOLLOW_LOG = 59, JUKEBOX = 60, STOOL = 61, PAPER_LANTERN = 62, THATCH = 63, FEEDING_TROUGH = 64, TIMBER_SLAB = 65, SLATE_WALL = 66, TIMBER_FENCE = 67, FENCE_GATE = 68, GLASS_PANE = 69, LADDER = 70, FENCE_GATE_OPEN = 71, CAMPFIRE = 72, SIGNPOST = 73, LONGBOW = 74, ARROW = 75, BUCKET_EMPTY = 76, BUCKET_WATER = 77;
+    /** v0.1.40: dropped items: how long an ordinary one lasts, and the most kept at once (the oldest ordinary ones go first). */
+    static final float DROP_LIFETIME = 300f; static final int MAX_DROPS = 2000;
+    /** Written books and fireworks (tagged items) never time out, since each is one of a kind; anything below the world is gone. */
+    static boolean dropExpired(ItemDrop d) {
+        if (d.y < InfiniteChunkWorld.MIN_Y - 64) return true;
+        return d.age > DROP_LIFETIME && !BetaMenuSystem.tagged(d.blockId) && d.tag == 0;
+    }
+    static void trimDrops(List<ItemDrop> drops) {
+        List<ItemDrop> plain = new ArrayList<>();
+        for (ItemDrop d : drops) if (!BetaMenuSystem.tagged(d.blockId) && d.tag == 0) plain.add(d);
+        plain.sort((a, b) -> Float.compare(b.age, a.age));
+        java.util.Set<ItemDrop> gone = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
+        for (int i = 0; i < plain.size() && drops.size() - gone.size() > MAX_DROPS; i++) gone.add(plain.get(i));
+        drops.removeIf(gone::contains);
+    }
     static final class ItemDrop { int blockId, tag; double x, y, z, vy; float age, light = -1f, lightAge; ItemDrop(int id, double x, double y, double z) { this.blockId = id; this.x = x; this.y = y; this.z = z; this.vy = 3.2; } }
     static final class MobEntity {
         boolean isWisp, sheared, baby, onGround; int kind, state; double x, y, z, vx, vy, vz, targetX, targetZ;
@@ -555,7 +570,9 @@ public final class MarshintineGameApp {
             double dx = px - d.x, dy = (py + 0.8) - d.y, dz = pz - d.z, dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
             if (dist != 0 && dist <= 1.8 && menu.hasRoom(d.blockId)) { d.x += (dx / dist) * 6.5 * dt; d.y += (dy / dist) * 6.5 * dt; d.z += (dz / dist) * 6.5 * dt; }
             if (dist <= 0.75 && d.age >= 0.25f && menu.addItem(d.blockId, 1, d.tag)) { SoundEngine.playPop(); it.remove(); }   // full inventory: it stays on the ground
+            else if (dropExpired(d)) it.remove();   // v0.1.40: ordinary drops go after 5 minutes, and anything that falls into the void goes at once
         }
+        if (drops.size() > MAX_DROPS) trimDrops(drops);
         if (swingTimer != 0f) swingTimer = Math.max(0f, swingTimer - dt * 3.5f); if (sleepingTimer != 0f) { sleepingTimer = Math.max(0f, sleepingTimer - dt); worldTicks = MarshintineDayCycle.sleepTicks(sleepStartTicks, 1f - sleepingTimer / 2.2f); worldTime = MarshintineDayCycle.sunPhase(worldTicks); if (sleepingTimer == 0f) weather.current = WeatherSystem.Weather.CLEAR; return; }   // visual polish: an eased fade to sunrise
         while (!net.pendingBlocks.isEmpty()) { int[] b = net.pendingBlocks.poll(); if (b != null && b[1] >= InfiniteChunkWorld.MIN_Y && b[1] < InfiniteChunkWorld.MAX_Y && Math.abs((double) b[0] - px) < 4096 && Math.abs((double) b[2] - pz) < 4096) chunkWorld.setBlock(b[0], b[1], b[2], (byte) b[3]); }   // audit: in the world and near us
         if (net.isConnected()) { netSyncTimer += dt; if (netSyncTimer >= 0.05f) { netSyncTimer = 0f; net.sendMove(playerName, px, py, pz, yaw, pitch, menu.invIds[selectedSlot]); } }
