@@ -2,6 +2,7 @@
 
 | Version | Headline |
 |---|---|
+| 0.1.58 | Cave upgrade: winding tunnels, rooms and Pillar Halls |
 | 0.1.57 | Snowy Spruce Forest, Mountain Forest Edge and Extreme Hills |
 | 0.1.56 | Classic 3D terrain: overhangs, arches and leaning cliffs on wild high ground |
 | 0.1.55 | Optimisation: Void Strand chunks mesh about twice as fast, with open-void sky light |

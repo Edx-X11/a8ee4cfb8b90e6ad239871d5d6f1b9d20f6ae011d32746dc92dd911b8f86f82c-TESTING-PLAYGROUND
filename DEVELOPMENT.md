@@ -227,6 +227,9 @@ and adventure mod, a sky dimension, a giant-creature mod); everything we make is
 - v0.1.57 (DONE, test `V0157HighlandBiomesTest`): `MarshintineBiomes157` (GEN_VERSION 133; `landBiome`, `heights`,
   `rarity`, `tree` with a `TreeKit` of the terrain generator's tree builders), three biomes appended to
   `BiomeProvider.Biome`, Extreme Hills overhang strength in `MarshintineOverhangs.strength`. Next: v0.1.58 the cave system upgrade.
+- v0.1.58 (DONE, test `V0158CaveUpgradeTest`): `MarshintineCaves158` (GEN_VERSION 134; `carve`, `worm`, `halls`,
+  `hallOf`, `pillar`, `Carver`), called in `MarshintineTerrainGen.generate` after `carveCaves`; `mayCarve` is now
+  package-private. Next: v0.1.59 new cave biomes.
 - Next: v0.1.40 audits from the daily runs (stack limits per item, item drops despawning); then more Hollow ideas.
 
 ### Later (after everything above) - the Hollow Cathedral

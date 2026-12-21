@@ -18,6 +18,19 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.58: The Cave Upgrade
+
+- **Winding tunnels.** On top of the old caves, new realms get classic carved tunnels: they wander for a hundred
+  blocks or more, rising and falling, swelling into wide passages and pinching down to crawls, splitting into forks,
+  and running straight on across chunk borders. Where one comes up under a hillside it opens into a cave mouth.
+- **Rooms.** Many tunnel systems start in a broad, flat-floored room with several passages leading out of it.
+- **Pillar Halls.** Rare great caverns deep underground (around Y -40 to -80), up to a hundred blocks across, their
+  roofs held up by thick stone pillars, with magma pools glowing on the floor. The cave biomes (Glimmer Halls,
+  Flooded Caverns, Magma Tubes...) dress them like any other cave.
+- No sea, loch or river ever drains into the new tunnels.
+- New realms only, so existing worlds have no seams.
+- Tests: V0158CaveUpgradeTest (11 checks).
+
 ## Alpha v0.1.57: Snow, Spruce and the Extreme Hills
 
 - **Snowy Spruce Forest.** Thick spruce woods in the cold, wet north: tall narrow spruces packed close, every bough

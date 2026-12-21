@@ -376,6 +376,7 @@ public final class MarshintineTerrainGen {
 
         // 2. Carvers
         if (s.useCaves) carveCaves(c, seed, s, col);
+        if (MarshintineCaves158.on(s)) MarshintineCaves158.carve(c, seed, s, col);   // v0.1.58 winding tunnels, rooms, pillar halls
         if (s.useRavines) carveRavines(c, seed, s, col);
 
         // 3. Ores and underground blobs
@@ -542,7 +543,7 @@ public final class MarshintineTerrainGen {
     }
 
     /** May a carver open this cell? Never under or next to water, and never through a thin roof under the sea. */
-    private static boolean mayCarve(Chunk c, ColumnInfo ci, int lx, int y, int lz) {
+    static boolean mayCarve(Chunk c, ColumnInfo ci, int lx, int y, int lz) {
         if (y <= MIN_Y + 4) return false;
         if (ci.ocean || ci.surface <= SEA_LEVEL + 2) { if (y > ci.surface - 8) return false; }
         if (y > ci.surface) return false;
