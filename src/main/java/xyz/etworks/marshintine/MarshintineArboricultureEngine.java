@@ -51,7 +51,7 @@ public class MarshintineArboricultureEngine {
             world.setBlock(bx, by, bz, mutatedLeaf);
         }
 
-        menu.addItem((byte) chosen.fruitItemId, 1);
+        menu.giveOrDrop(chosen.fruitItemId, 1);
         RecipeUnlockJournal.unlock(chosen.name + " (" + chosen.fruitName + ")", "ARBORICULTURE");
         return "[ARBORICULTURE] GRAFTED " + chosen.name.toUpperCase() + " -> HARVESTED " + chosen.fruitName.toUpperCase() + "!";
     }

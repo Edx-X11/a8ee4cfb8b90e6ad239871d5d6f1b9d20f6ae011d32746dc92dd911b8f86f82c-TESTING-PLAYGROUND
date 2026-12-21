@@ -60,7 +60,7 @@ public class MarshintineSmeltingEngine {
             menu.invIds[selectedSlot] = 0;
             menu.invCounts[selectedSlot] = 0;
         }
-        menu.addItem(rec.outputId, rec.outputCount);
+        menu.giveOrDrop(rec.outputId, rec.outputCount);
         RecipeUnlockJournal.unlock(rec.label, "SMELTING");
         return rec;
     }

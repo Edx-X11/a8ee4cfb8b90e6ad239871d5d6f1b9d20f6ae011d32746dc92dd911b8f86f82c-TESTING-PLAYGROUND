@@ -158,6 +158,17 @@ public final class MarshintineControls {
         return Math.max(-9, Math.min(9, steps));
     }
 
+    private static double listAcc;
+    /** Rows (or items) for a scroll event in a list: whole steps only, so a touchpad does not race through. Positive = up. */
+    public static int listSteps(double yoff) {
+        if (yoff == 0 || !Double.isFinite(yoff)) return 0;
+        if (listAcc != 0 && Math.signum(listAcc) != Math.signum(yoff)) listAcc = 0;
+        listAcc += yoff;
+        int steps = (int) listAcc;
+        listAcc -= steps;
+        return Math.max(-64, Math.min(64, steps));
+    }
+
     /** Raw (unaccelerated) mouse motion where the platform has it; touchpads usually want it off. */
     public static void applyRawMouse(long window) {
         if (window == 0L) return;

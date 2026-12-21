@@ -21,7 +21,7 @@ public class MarshintinePierMooringAndCargo {
         int unloaded = 0;
         for (int i = 0; i < b.holdIds.length; i++) {
             if (b.holdIds[i] > 0 && b.holdCounts[i] > 0) {
-                menu.addItem(b.holdIds[i], b.holdCounts[i]);
+                menu.giveOrDrop(b.holdIds[i], b.holdCounts[i]);
                 unloaded += b.holdCounts[i];
                 b.holdIds[i] = 0;
                 b.holdCounts[i] = 0;

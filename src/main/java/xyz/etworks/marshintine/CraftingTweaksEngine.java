@@ -42,8 +42,8 @@ public final class CraftingTweaksEngine {
     public static boolean compressHeldStack(BetaMenuSystem menu, int slot) {
         int id = menu.invIds[slot]; int cnt = menu.invCounts[slot];
         if (id == 0 || cnt <= 0) return false;
-        if (id == 10 && cnt >= 4) { menu.invCounts[slot] -= 4; if (menu.invCounts[slot] == 0) menu.invIds[slot] = 0; menu.addItem((byte) 11, 1); return true; }
-        if (id == 12 && cnt >= 2) { menu.invCounts[slot] -= 2; if (menu.invCounts[slot] == 0) menu.invIds[slot] = 0; menu.addItem((byte) 10, 1); return true; }
+        if (id == 10 && cnt >= 4) { menu.invCounts[slot] -= 4; if (menu.invCounts[slot] == 0) menu.invIds[slot] = 0; menu.giveOrDrop(11, 1); return true; }
+        if (id == 12 && cnt >= 2) { menu.invCounts[slot] -= 2; if (menu.invCounts[slot] == 0) menu.invIds[slot] = 0; menu.giveOrDrop(10, 1); return true; }
         return false;
     }
 }

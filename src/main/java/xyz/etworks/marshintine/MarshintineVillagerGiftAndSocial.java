@@ -20,7 +20,7 @@ public class MarshintineVillagerGiftAndSocial {
 
         MarshintineVillagerReputation.addRenown(renownGain);
         if (MarshintineVillagerReputation.renownScore >= 40 && Math.random() < 0.35) {
-            menu.addItem((byte) 82, 1); // Highland Lantern token of friendship
+            menu.giveOrDrop(82, 1); // Highland Lantern token of friendship
             return "[VILLAGE] " + v.name.toUpperCase() + " LOVED YOUR GIFT (+" + renownGain + " RENOWN) & GIFTED A HIGHLAND LANTERN!";
         }
         return "[VILLAGE] " + v.name.toUpperCase() + " THANKED YOU WARMLY (+" + renownGain + " RENOWN | RANK: " + MarshintineVillagerReputation.getRankTitle() + ")!";

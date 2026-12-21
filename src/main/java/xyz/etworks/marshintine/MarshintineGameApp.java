@@ -208,7 +208,7 @@ public final class MarshintineGameApp {
         final MarshintineGameApp g = this;
         return new MarshintineRbisHost.World() {
             @Override public void chat(String msg) { g.chat.addMessage(msg); }
-            @Override public void give(int itemId, int count) { if (g.menu != null) g.menu.addItem(itemId, count); }
+            @Override public void give(int itemId, int count) { if (g.menu != null) g.menu.giveOrDrop(itemId, count); }
             @Override public void drop(int itemId, int count, double x, double y, double z) { for (int i = 0; i < count; i++) g.drops.add(new ItemDrop(itemId, x, y, z)); }
             @Override public int getBlock(int x, int y, int z) { return g.chunkWorld.getBlockIfLoaded(x, y, z) & 0xFF; }
             @Override public void setBlock(int x, int y, int z, int id) { if (g.chunkWorld.isAreaLoaded(x, z, 0)) { g.chunkWorld.setBlock(x, y, z, (byte) id); g.net.sendBlock(x, y, z, id); } }
@@ -244,8 +244,8 @@ public final class MarshintineGameApp {
             @Override public void setTime(float phase) { g.worldTicks = MarshintineDayCycle.ticksForPhase(phase); g.worldTime = MarshintineDayCycle.sunPhase(g.worldTicks); }
             @Override public void setWeather(WeatherSystem.Weather w) { g.weather.current = w; }
             @Override public void teleport(double x, double y, double z) { g.px = x; g.py = Math.max(InfiniteChunkWorld.MIN_Y, Math.min(InfiniteChunkWorld.MAX_Y - 2, y)); g.pz = z; g.vy = 0; }
-            @Override public void giveItem(byte id, int count) { g.menu.addItem(id & 0xFF, count); }
-            @Override public void giveItemId(int id, int count) { g.menu.addItem(id, count); }
+            @Override public void giveItem(byte id, int count) { g.menu.giveOrDrop(id & 0xFF, count); }
+            @Override public void giveItemId(int id, int count) { g.menu.giveOrDrop(id, count); }
             @Override public String setGameMode(String mode) {
                 boolean c;
                 switch (mode) {
@@ -324,7 +324,8 @@ public final class MarshintineGameApp {
         Path gameRoot = Paths.get("").toAbsolutePath().normalize();
         System.out.println("[STEP 1] Loading project..."); RbiNbtStructureEngine.loadAllStructures(); MarshintineScripting.setWorld(scriptWorld()); MarshintineScripting.loadAll(gameRoot); baseProject = RbiContentLoader.loadProject(gameRoot, seedArg); RbisValidator.validateAndLog(gameRoot); System.out.println("[STEP 2] Project loaded.");
         activeRealmSeed = baseProject.resolvedSeed();
-        menu = new BetaMenuSystem(gameRoot); menu.net = net; net.startLanScanner();
+        menu = new BetaMenuSystem(gameRoot); menu.overflow = (id, n, tag) -> { for (int k = 0; k < Math.min(n, 640); k++) { ItemDrop d = new ItemDrop(id, px, py + 0.6, pz); d.tag = tag; drops.add(d); } };
+        menu.net = net; net.startLanScanner();
         social.init(gameRoot);   // v0.1.8 friends, chat mesh and co-op
         menu.openChat = social::openChat;   // IRC CHAT button on the title and pause menus
         MarshintineModManager.root = java.nio.file.Paths.get("").toAbsolutePath();   // v0.1.20 mod manager
@@ -334,7 +335,7 @@ public final class MarshintineGameApp {
             if (r != null && r.startsWith("JOINED")) { cursorLocked = true; org.lwjgl.glfw.GLFW.glfwSetInputMode(windowHandle, org.lwjgl.glfw.GLFW.GLFW_CURSOR, org.lwjgl.glfw.GLFW.GLFW_CURSOR_DISABLED); firstMouse = true; chat.addMessage(r); }
             return r;
         };
-        menu.addItem(GRASS, 16); menu.addItem(STONE, 16); menu.addItem(LOG, 8); menu.addItem(ROSE_CRYSTAL, 4);
+        menu.giveOrDrop(GRASS, 16); menu.giveOrDrop(STONE, 16); menu.giveOrDrop(LOG, 8); menu.giveOrDrop(ROSE_CRYSTAL, 4);
         if (!seedArg.isBlank()) { menu.returnAllGridItems(); menu.screen = BetaMenuSystem.Screen.IN_GAME; }
         MarshintineAudioMixer.start();   // v0.1.16: one stereo mixer for the soundtrack and jukeboxes (the director picks the music)
         System.out.println("[STEP 3] Initializing realm..."); worldLifecycle.initRealm(baseProject); System.out.println("[STEP 4] Realm initialized.");
@@ -552,8 +553,8 @@ public final class MarshintineGameApp {
             int bx = (int) Math.floor(d.x), by = (int) Math.floor(ny - 0.14), bz = (int) Math.floor(d.z);
             if (by >= InfiniteChunkWorld.MIN_Y && by < InfiniteChunkWorld.MAX_Y && isSolid(chunkWorld.getBlock(bx, by, bz))) { d.y = by + 1.14; d.vy = 0; } else d.y = ny;
             double dx = px - d.x, dy = (py + 0.8) - d.y, dz = pz - d.z, dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
-            if (dist != 0 && dist <= 1.8) { d.x += (dx / dist) * 6.5 * dt; d.y += (dy / dist) * 6.5 * dt; d.z += (dz / dist) * 6.5 * dt; }
-            if (dist <= 0.75 && d.age >= 0.25f) { menu.addItem(d.blockId, 1, d.tag); SoundEngine.playPop(); it.remove(); }
+            if (dist != 0 && dist <= 1.8 && menu.hasRoom(d.blockId)) { d.x += (dx / dist) * 6.5 * dt; d.y += (dy / dist) * 6.5 * dt; d.z += (dz / dist) * 6.5 * dt; }
+            if (dist <= 0.75 && d.age >= 0.25f && menu.addItem(d.blockId, 1, d.tag)) { SoundEngine.playPop(); it.remove(); }   // full inventory: it stays on the ground
         }
         if (swingTimer != 0f) swingTimer = Math.max(0f, swingTimer - dt * 3.5f); if (sleepingTimer != 0f) { sleepingTimer = Math.max(0f, sleepingTimer - dt); worldTicks = MarshintineDayCycle.sleepTicks(sleepStartTicks, 1f - sleepingTimer / 2.2f); worldTime = MarshintineDayCycle.sunPhase(worldTicks); if (sleepingTimer == 0f) weather.current = WeatherSystem.Weather.CLEAR; return; }   // visual polish: an eased fade to sunrise
         while (!net.pendingBlocks.isEmpty()) { int[] b = net.pendingBlocks.poll(); if (b != null && b[1] >= InfiniteChunkWorld.MIN_Y && b[1] < InfiniteChunkWorld.MAX_Y && Math.abs((double) b[0] - px) < 4096 && Math.abs((double) b[2] - pz) < 4096) chunkWorld.setBlock(b[0], b[1], b[2], (byte) b[3]); }   // audit: in the world and near us
@@ -2407,7 +2408,7 @@ public final class MarshintineGameApp {
             return;
         }
         MarshintineAirships.pay(ids, cnt, cost);
-        menu.addItem(cargo ? MarshintineAirships.CARGO_KIT : MarshintineAirships.PASSENGER_KIT, 1);
+        menu.giveOrDrop(cargo ? MarshintineAirships.CARGO_KIT : MarshintineAirships.PASSENGER_KIT, 1);
         SoundEngine.playMachine("twinkle", 0);
         chat.addMessage(cargo ? "THE WRIGHT'S BENCH TURNS OUT A HIGHLAND CARGO SHIP" : "THE WRIGHT'S BENCH TURNS OUT A HIGHLAND AIRSHIP");
     }
@@ -2517,7 +2518,7 @@ public final class MarshintineGameApp {
         if (targetBlock != null && held == 0 && chunkWorld.getBlock(targetBlock[0], targetBlock[1], targetBlock[2]) == (byte) MarshintineVerticality.ROPE_BLOCK
                 && chunkWorld.getMeta(targetBlock[0], targetBlock[1], targetBlock[2]) == MarshintineVerticality.ROPE_META) {
             int n = MarshintineVerticality.coilRope(vertBlocks, (x, y, z, id) -> chunkWorld.setBlock(x, y, z, (byte) id), targetBlock[0], targetBlock[1], targetBlock[2]);
-            if (n > 0) { menu.addItem(MarshintineVerticality.ROPE_COIL, 1); SoundEngine.playPop(); chat.addMessage("COILED " + n + " BLOCKS OF ROPE"); return true; }
+            if (n > 0) { menu.giveOrDrop(MarshintineVerticality.ROPE_COIL, 1); SoundEngine.playPop(); chat.addMessage("COILED " + n + " BLOCKS OF ROPE"); return true; }
         }
         if (held == MarshintineVerticality.ROPE_COIL && placeBlock != null) {
             int n = MarshintineVerticality.hangRope(vertBlocks, (x, y, z, id) -> { chunkWorld.setBlock(x, y, z, (byte) id); chunkWorld.setMeta(x, y, z, MarshintineVerticality.ROPE_META); }, placeBlock[0], placeBlock[1], placeBlock[2]);
@@ -2771,7 +2772,7 @@ public final class MarshintineGameApp {
         int[] r = display.use(hit, meta, x, y, z, held, tag, sneak);
         if (r == null) return false;
         if (r[0] == 1) consumeHeld();
-        if (r.length > 2 && r[1] != 0 && r[2] > 0 && !menu.addItem(r[1], r[2], r.length > 3 ? r[3] : 0)) drops.add(new ItemDrop(r[1], x + 0.5, y + 0.5, z + 0.5));
+        if (r.length > 2 && r[1] != 0 && r[2] > 0) menu.giveOrDrop(r[1], r[2], r.length > 3 ? r[3] : 0);
         SoundEngine.playPop(); swingTimer = 1f;
         return true;
     }
@@ -2831,7 +2832,7 @@ public final class MarshintineGameApp {
             MarshintineFishingEngine.bobberBiome = MarshintineBiomeConfig.id(BiomeProvider.getBiomeAt(activeRealmSeed, (int) Math.floor(MarshintineFishingEngine.bobberX), (int) Math.floor(MarshintineFishingEngine.bobberZ)));
         SoundEngine.playPop();
         if (catchRes[0] > 0 && catchRes[1] > 0) {
-            menu.addItem(catchRes[0], catchRes[1]);
+            menu.giveOrDrop(catchRes[0], catchRes[1]);
             MarshintineItemRegistry.ItemDef cd = MarshintineItemRegistry.get(catchRes[0]);
             chat.addMessage("[LOCH ANGLER] REELED IN " + (cd == null ? "ID " + catchRes[0] : cd.displayName) + " x" + catchRes[1] + "!");
             java.util.Map<String, Object> ev = new java.util.LinkedHashMap<>();
@@ -2865,7 +2866,7 @@ public final class MarshintineGameApp {
         int picked = MarshintineForagingEngine.harvestBerryBush(chunkWorld, bx, by, bz);
         if (picked > 0) {
             SoundEngine.playPop();
-            menu.addItem((byte) 102, picked);
+            menu.giveOrDrop(102, picked);
             RecipeUnlockJournal.unlock("Sweet Roseberries (102)", "FORAGING");
             chat.addMessage("[FORAGING] HARVESTED SWEET ROSEBERRIES x" + picked + " (BUSH WILL REGROW)");
             return true;
@@ -2884,8 +2885,8 @@ public final class MarshintineGameApp {
         int[] harvest = MarshintineFarmingEngine.tryHarvestCrop(chunkWorld, bx, by, bz);
         if (harvest != null) {
             SoundEngine.playPop();
-            if (harvest[0] > 0 && harvest[1] > 0) menu.addItem((byte) harvest[0], harvest[1]);
-            if (harvest[2] > 0 && harvest[3] > 0) menu.addItem((byte) harvest[2], harvest[3]);
+            if (harvest[0] > 0 && harvest[1] > 0) menu.giveOrDrop(harvest[0], harvest[1]);
+            if (harvest[2] > 0 && harvest[3] > 0) menu.giveOrDrop(harvest[2], harvest[3]);
             chat.addMessage("[FARMING] HARVESTED MATURE CROP!");
             return true;
         }

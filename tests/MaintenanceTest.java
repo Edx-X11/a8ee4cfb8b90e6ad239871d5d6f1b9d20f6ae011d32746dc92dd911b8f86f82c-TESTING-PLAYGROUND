@@ -1,0 +1,153 @@
+package xyz.etworks.marshintine;
+
+import java.nio.charset.StandardCharsets;
+import java.nio.file.*;
+import java.util.*;
+import java.util.concurrent.*;
+import java.util.concurrent.atomic.AtomicBoolean;
+
+/** Daily maintenance checks that belong to no single version: full inventories, joining co-op, scrolling and small windows. */
+public class MaintenanceTest {
+    static int fails = 0;
+    static void check(boolean ok, String what) { System.out.println((ok ? "PASS " : "FAIL ") + what); if (!ok) fails++; }
+    static final Path ROOT = Paths.get(TestPaths.p("/home/claude/work/proj"));
+    static String src(String f) throws Exception { return Files.readString(ROOT.resolve("src/main/java/xyz/etworks/marshintine/" + f), StandardCharsets.UTF_8); }
+
+    public static void main(String[] a) throws Exception {
+        inventory(); terminal(); joining(); scrolling(); smallWindows();
+        System.out.println(fails == 0 ? "ALL MAINTENANCE CHECKS PASSED" : fails + " CHECK(S) FAILED");
+        System.exit(fails > 0 ? 1 : 0);
+    }
+
+    static BetaMenuSystem menu() throws Exception { return new BetaMenuSystem(Files.createTempDirectory("maint").resolve("realms.txt")); }
+    static void fill(BetaMenuSystem m, int id, int count) { for (int i = 0; i < 36; i++) { m.invIds[i] = id; m.invCounts[i] = count; m.invTags[i] = 0; } }
+    static int total(BetaMenuSystem m, int id) { int n = 0; for (int i = 0; i < 36; i++) if (m.invIds[i] == id) n += m.invCounts[i]; return n; }
+
+    static void inventory() throws Exception {
+        BetaMenuSystem m = menu(); List<int[]> ground = new ArrayList<>(); m.overflow = (id, n, t) -> ground.add(new int[]{id, n, t});
+        fill(m, 2, 64);
+        check(!m.hasRoom(3) && !m.hasRoom(2) && !m.addItem(3, 1) && total(m, 3) == 0, "a full inventory takes nothing and says so");
+        m.invCounts[7] = 60;
+        check(m.hasRoom(2) && !m.hasRoom(3) && m.addItemLeft(2, 10, 0) == 6 && m.invCounts[7] == 64, "a part that fits is added and the rest is reported");
+        m.giveOrDrop(3, 5);
+        check(ground.size() == 1 && Arrays.equals(ground.get(0), new int[]{3, 5, 0}), "what does not fit lands on the ground");
+        ground.clear();
+        m.craftGrid[1] = 10; m.craftCounts[1] = 12; m.tableGrid[4] = MarshintineFireworks.ROCKET; m.tableCounts[4] = 3; m.tableGridTags[4] = 77;
+        m.cursorId = 5; m.cursorCount = 9; m.cursorTag = 0;
+        m.returnAllGridItems();
+        Set<String> g = new HashSet<>(); for (int[] d : ground) g.add(d[0] + "x" + d[1] + "#" + d[2]);
+        check(g.equals(Set.of("10x12#0", MarshintineFireworks.ROCKET + "x3#77", "5x9#0")), "closing a crafting screen with a full inventory drops the grid and the cursor instead of deleting them " + g);
+        check(m.craftGrid[1] == 0 && m.tableGrid[4] == 0 && m.tableGridTags[4] == 0 && m.cursorId == 0 && m.cursorCount == 0, "and leaves the grids empty");
+        ground.clear(); Arrays.fill(m.invIds, 0); Arrays.fill(m.invCounts, 0);
+        m.tableGrid[0] = MarshintineFireworks.ROCKET; m.tableCounts[0] = 3; m.tableGridTags[0] = 91; m.returnAllGridItems();
+        check(m.invIds[0] == MarshintineFireworks.ROCKET && m.invCounts[0] == 3 && m.invTags[0] == 91 && ground.isEmpty(), "rockets come back from the grid as three, with their design");
+        Arrays.fill(m.invIds, 0); Arrays.fill(m.invCounts, 0);
+        check(m.addItem(2, 150) && total(m, 2) == 150, "more than one stack at once is spread over slots, not cut to 64");
+        Arrays.fill(m.invIds, 0); Arrays.fill(m.invCounts, 0); m.giveOrDrop((byte) 200, 1);
+        check(m.invIds[0] == 200, "an old byte-sized id above 127 arrives as the right item");
+        check(!m.addItem(0, 5) && !m.addItem(3, 0) && m.addItemLeft(3, -4, 0) == 0 && total(m, 3) == 0, "nothing is given for no item or no count");
+        String app = src("MarshintineGameApp.java");
+        check(app.contains("d.age >= 0.25f && menu.addItem(d.blockId, 1, d.tag)) { SoundEngine.playPop(); it.remove(); }") && app.contains("menu.hasRoom(d.blockId)") && app.contains("menu.overflow ="),
+                "a dropped item is only taken off the ground when it was picked up");
+        String life = src("MarshintineWorldLifecycle.java"); int e = life.indexOf("void saveOnExit");
+        check(life.indexOf("returnAllGridItems()", e) > 0 && life.indexOf("returnAllGridItems()", e) < life.indexOf("saveActiveRealm()", e), "closing the window hands back grid and cursor items before saving");
+        List<String> bad = new ArrayList<>();
+        try (var st = Files.list(ROOT.resolve("src/main/java/xyz/etworks/marshintine"))) {
+            for (Path p : st.toList()) for (String l : Files.readString(p).split("\n")) if (l.matches(".*(^|[;{} )])(app\\.|g\\.)*menu\\.addItem\\(.*") && !l.contains("&& menu.addItem(")) bad.add(p.getFileName() + ": " + l.trim());
+        }
+        check(bad.isEmpty(), "nobody hands out items and ignores that they may not fit " + bad);
+    }
+
+    static void terminal() throws Exception {
+        int sh = MarshintineStates114.STONE_HOST;
+        Map<String, Integer> w = Map.of("0,0,0", MarshintineVoidNet.S_CORE, "1,0,0", MarshintineVoidNet.S_DRIVE, "0,1,0", MarshintineVoidNet.S_TERMINAL);
+        MarshintineMistyVeil.Blocks b = new MarshintineMistyVeil.Blocks() {
+            public int id(int x, int y, int z) { return w.containsKey(x + "," + y + "," + z) ? sh : 0; }
+            public int meta(int x, int y, int z) { return w.getOrDefault(x + "," + y + "," + z, 0); }
+        };
+        MarshintineVoidNet.State keep = MarshintineVoidNet.state; MarshintineVoidNet.State s = MarshintineVoidNet.state = new MarshintineVoidNet.State();
+        try {
+            MarshintineVoidNet.Drive d = new MarshintineVoidNet.Drive(); d.cells.add(0); s.drives.put("1,0,0", d);
+            MarshintineVoidNet.blocks = b; MarshintineVoidNet.terminalAt = new int[]{0, 1, 0}; MarshintineVoidNet.open();
+            MarshintineVoidNet.Net n = MarshintineVoidNet.discover(b, 0, 1, 0);
+            MarshintineVoidNet.insert(s, n, 86, 100);
+            BetaMenuSystem m = menu(); fill(m, 2, 64); m.invIds[3] = 86; m.invCounts[3] = 60;
+            int W = 1280, H = 720, x = W / 2 - 180 + 5, y = H / 2 - 230 + 72 + 5;
+            MarshintineVoidNet.click(m, x, y, W, H, false);
+            long net = MarshintineVoidNet.contents(s, n).getOrDefault(86, 0L);
+            check(m.invCounts[3] == 64 && net == 96, "a terminal with room for 4 gives 4 and keeps 96 (it used to copy the 4): " + m.invCounts[3] + " + " + net);
+            MarshintineVoidNet.click(m, x, y, W, H, false);
+            check(total(m, 86) + MarshintineVoidNet.contents(s, n).get(86) == 160, "and with no room at all nothing is made or lost");
+        } finally { MarshintineVoidNet.state = keep; MarshintineVoidNet.blocks = null; MarshintineVoidNet.terminalAt = null; }
+    }
+
+    static class G implements MarshintineCoop.Game {
+        final InfiniteChunkWorld w = V016Test.flatWorld(); final List<String> lines = new CopyOnWriteArrayList<>(); volatile int slow;
+        void nap() { if (slow > 0) try { Thread.sleep(slow); } catch (InterruptedException ignored) { } }
+        public String realmName() { return "Glen"; } public long seed() { return 1; } public String dataHash() { return "0123456789"; }
+        public InfiniteChunkWorld world() { return w; } public float worldTime() { return 0; } public String weather() { return "CLEAR"; }
+        public byte[] loadGuest(UUID u) { nap(); return null; }   // a slow disk
+        public void chat(String l) { lines.add(l); }
+        public void applyKv(String ns, String key, int[] v) { }
+    }
+
+    static void joining() throws Exception {
+        G hg = new G(); MarshintineCoop host = new MarshintineCoop(hg, V018Test.sess("Keeper"), null); host.openToLan = true; host.maxGuests = 1;
+        host.host(0); AtomicBoolean run = new AtomicBoolean(true);
+        Thread tick = new Thread(() -> { while (run.get()) { host.hostTick(0, 80, 0, 0, 0, true); Thread.onSpinWait(); } }, "maint-tick"); tick.setDaemon(true);
+        List<MarshintineCoop> all = new ArrayList<>(); ExecutorService ex = Executors.newFixedThreadPool(4);
+        try {
+            hg.slow = 60; tick.start();
+            MarshintineSession ailsa = V018Test.sess("Ailsa"); String bad = null;
+            for (int i = 0; i < 8 && bad == null; i++) {   // each of these is also a rejoin while the old link is still open, on a realm with one place
+                MarshintineCoop c = new MarshintineCoop(new G(), ailsa, null); all.add(c); bad = c.join("127.0.0.1", host.port(), "0123456789");
+            }
+            check(bad == null, "a player joins, and rejoins into their own place on a full realm, while the host is ticking" + (bad == null ? "" : ": " + bad));
+            Thread.sleep(300);
+            check(host.players.size() == 1 && hg.lines.stream().noneMatch(l -> l.contains("left the realm")), "a replaced link does not announce that the player left");
+            MarshintineCoop late = new MarshintineCoop(new G(), V018Test.sess("Brodie"), null); all.add(late);
+            String full = late.join("127.0.0.1", host.port(), "0123456789");
+            check(full != null && full.contains("full"), "someone else is still told the realm is full: " + full);
+            host.maxGuests = 3; List<Future<String>> f = new ArrayList<>();
+            for (String nm : List.of("Catriona", "Dougal", "Eilidh", "Fergus")) f.add(ex.submit(() -> { MarshintineCoop c = new MarshintineCoop(new G(), V018Test.sess(nm), null); synchronized (all) { all.add(c); } return String.valueOf(c.join("127.0.0.1", host.port(), "0123456789")); }));
+            int in = 0; List<String> said = new ArrayList<>(); for (Future<String> x : f) { String r = x.get(30, TimeUnit.SECONDS); said.add(r); if (r.equals("null")) in++; }
+            check(in == 2 && host.players.size() == 3, "four at the door for two places: two get in " + said);
+            hg.lines.clear(); host.command("/kick Ailsa", new double[3]);
+            for (int i = 0; i < 100 && hg.lines.stream().noneMatch(l -> l.equals("Ailsa left the realm")); i++) Thread.sleep(20);
+            check(hg.lines.contains("Ailsa left the realm") && host.players.size() == 2, "a kicked player is announced as gone (their avatar goes too)");
+        } finally { run.set(false); tick.join(2000); ex.shutdownNow(); host.stopHosting(); }
+    }
+
+    static void scrolling() throws Exception {
+        MarshintineControls.listSteps(-1); MarshintineControls.listSteps(1);
+        check(MarshintineControls.listSteps(1) == 1 && MarshintineControls.listSteps(-1) == -1 && MarshintineControls.listSteps(3) == 3, "a mouse notch is one row");
+        int rows = 0; for (int i = 0; i < 40; i++) rows += MarshintineControls.listSteps(-0.125);
+        check(rows == -5, "forty small touchpad steps are five rows, not forty: " + rows);
+        check(MarshintineControls.listSteps(0) == 0 && MarshintineControls.listSteps(Double.NaN) == 0 && Math.abs(MarshintineControls.listSteps(1e9)) <= 64, "odd scroll values are harmless");
+        MarshintineControls.listSteps(-1);
+        MarshintineCatalogScreen c = new MarshintineCatalogScreen(); c.open();
+        c.scroll(-1); int one = c.scrollRows; for (int i = 0; i < 500; i++) c.scroll(-1); int end = c.scrollRows; c.scroll(1);
+        check(one == 1 && end == c.maxScroll() && c.scrollRows == end - 1, "the catalog scrolls a row at a time and stops at its end");
+        BetaMenuSystem m = menu(); m.screen = BetaMenuSystem.Screen.CHEST_UI; m.activeChestKey = "1,2,3"; m.invIds[9] = 2; m.invCounts[9] = 20;
+        int W = 1280, H = 720; double sx = W / 2 - 190 + 14 + 5, sy = H / 2 - 145 + 148 + 5;
+        MarshintineControls.listSteps(1);
+        for (int i = 0; i < 16; i++) m.handleScroll(sx, sy, W, H, 0.125);
+        check(m.cursorCount == 2 && m.invCounts[9] == 18, "scrolling over a slot on a touchpad takes items one by one: " + m.cursorCount);
+        check(JeiItemBrowser.rowShown(126, 100) && JeiItemBrowser.rowShown(334, 100) && !JeiItemBrowser.rowShown(338, 100) && src("JeiItemBrowser.java").split("rowShown\\(cy, py0\\)", -1).length == 3,
+                "recipe book: the rows you see are the rows you can click");
+    }
+
+    static void smallWindows() throws Exception {
+        check(MarshintineHiDpi.fit(1f, 1280, 720) == 1f && MarshintineHiDpi.fit(1.5f, 1280, 720) == 1.5f && MarshintineHiDpi.fit(2f, 1920, 1080) == 2f, "a scale that fits is left alone");
+        check(MarshintineHiDpi.fit(2f, 1280, 720) == 1.5f, "200% on the default window becomes the largest that fits (150%)");
+        boolean ok = true;
+        for (float s : GameOptions.UI_SCALES) for (int[] win : new int[][]{{800, 480}, {1024, 600}, {1280, 720}, {1366, 768}, {1920, 1080}, {3840, 2160}, {720, 1280}, {640, 480}}) {
+            float f = MarshintineHiDpi.fit(s, win[0], win[1]); int w = MarshintineHiDpi.uiSize(win[0], f), h = MarshintineHiDpi.uiSize(win[1], f);
+            ok &= f <= s && w >= MarshintineHiDpi.MIN_UI_W && h >= MarshintineHiDpi.MIN_UI_H;
+        }
+        check(ok, "every UI scale leaves room for the biggest screens in every usual window");
+        int H = MarshintineHiDpi.MIN_UI_H, y0 = H / 2 - 230;
+        check(y0 >= 0 && y0 + 470 <= H, "the Void Terminal fits the smallest UI");
+        check(MarshintineHiDpi.fit(1f, 1, 1) == 1f && MarshintineHiDpi.fit(1f, 200, 100) == 0.5f && MarshintineHiDpi.fit(0.5f, 100, 50) == 0.5f, "a tiny or minimised window never makes the UI vanish");
+    }
+}

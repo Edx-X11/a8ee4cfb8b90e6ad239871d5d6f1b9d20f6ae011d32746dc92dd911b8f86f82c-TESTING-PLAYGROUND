@@ -49,7 +49,7 @@ public class MarshintineShippingAndMarket {
             rewardItem = MARKET_OFFER_IDS[marketCycleIndex % MARKET_OFFER_IDS.length];
             rewardLabel = MARKET_OFFER_NAMES[marketCycleIndex % MARKET_OFFER_NAMES.length];
             marketCycleIndex++;
-            menu.addItem((byte) rewardItem, 1);
+            menu.giveOrDrop(rewardItem, 1);
             return "SHIPPED x" + count + " (+" + earned + " PTS) -> MARKET DELIVERY: " + rewardLabel + "!";
         }
         return "SHIPPED x" + count + " (+" + earned + " PTS | " + shippedCropPoints + "/16 TO NEXT MARKET DELIVERY)";

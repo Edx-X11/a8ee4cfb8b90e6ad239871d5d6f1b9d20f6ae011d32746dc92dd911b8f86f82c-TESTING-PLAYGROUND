@@ -4,9 +4,9 @@ public class MarshintineBossLootAndRelics {
 
     public static String grantBossVictoryRewards(MarshintineBossEntity.Boss boss, BetaMenuSystem menu) {
         if (menu != null) {
-            menu.addItem((byte) boss.kind.primaryTrophyId, 1);
-            menu.addItem((byte) 87, 3); // 3x Rose Gold Ingots
-            menu.addItem((byte) 7, 1);  // 1x Rose Crystal
+            menu.giveOrDrop(boss.kind.primaryTrophyId, 1);
+            menu.giveOrDrop(87, 3); // 3x Rose Gold Ingots
+            menu.giveOrDrop(7, 1);  // 1x Rose Crystal
         }
         MarshintineVillagerReputation.addRenown(25);
         MarshintineVillagerPersistence.save();

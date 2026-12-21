@@ -18,7 +18,17 @@ public final class MarshintineHiDpi {
     /** Last framebuffer and window sizes seen by {@link #toUi}. */
     public static volatile int fbW = 1, fbH = 1, winW = 1, winH = 1;
 
-    public static float uiScale() { float s = GameOptions.uiScale; return s >= 0.5f && s <= 3f ? s : 1f; }
+    /** The smallest UI the biggest screens (inventory with the recipe book, the Void Terminal) fit in. */
+    public static final int MIN_UI_W = 800, MIN_UI_H = 480;
+
+    /** The UI scale in use: the chosen one, made smaller when the window is too small to hold the screens at that size. */
+    public static float uiScale() { float s = GameOptions.uiScale; return fit(s >= 0.5f && s <= 3f ? s : 1f, winW, winH); }
+
+    /** Pure part of {@link #uiScale}: windows not seen yet (size 1) leave the scale alone. */
+    public static float fit(float s, int w, int h) {
+        if (w <= 1 || h <= 1) return s;
+        return Math.max(Math.min(s, 0.5f), Math.min(s, Math.min(w / (float) MIN_UI_W, h / (float) MIN_UI_H)));
+    }
 
     /** UI units for a length in screen points (pure, for tests). */
     public static int uiSize(int points, float scale) { return Math.max(1, Math.round(points / scale)); }

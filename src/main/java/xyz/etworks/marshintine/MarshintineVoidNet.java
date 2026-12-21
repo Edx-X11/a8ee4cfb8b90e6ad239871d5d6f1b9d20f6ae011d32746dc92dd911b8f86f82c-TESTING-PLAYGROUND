@@ -273,7 +273,7 @@ public final class MarshintineVoidNet {
         if (key == GLFW_KEY_ESCAPE) { closeRequested = true; return; }
         if (key == GLFW_KEY_BACKSPACE && !query.isEmpty()) query = query.substring(0, query.length() - 1);
     }
-    public static void scrollBy(double yoff) { scroll = Math.max(0, scroll - (int) Math.signum(yoff)); }
+    public static void scrollBy(double yoff) { scroll = Math.max(0, scroll - MarshintineControls.listSteps(yoff)); }
 
     static List<Map.Entry<Integer, Long>> shown() {
         MarshintineMistyVeil.Blocks b = blocks;
@@ -330,7 +330,8 @@ public final class MarshintineVoidNet {
             var def = MarshintineItemRegistry.get(item);
             int want = right ? 1 : (int) Math.min(list.get(i).getValue(), def == null ? 64 : Math.max(1, def.maxStack));
             int got = extract(state, n, item, want);
-            if (got > 0 && !m.addItem(item, got)) insert(state, n, item, got);   // no room: it goes back
+            int left = m.addItemLeft(item, got, 0);
+            if (left > 0) insert(state, n, item, left);   // only what did not fit goes back (all of it used to: free items)
             return;
         }
         int iy = y0 + 72 + ROWS * CELL + 26;

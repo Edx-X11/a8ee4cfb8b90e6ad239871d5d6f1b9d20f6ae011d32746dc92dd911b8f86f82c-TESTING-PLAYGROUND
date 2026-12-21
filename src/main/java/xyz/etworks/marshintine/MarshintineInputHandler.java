@@ -234,7 +234,7 @@ public final class MarshintineInputHandler {
                             app.menu.invCounts[app.selectedSlot]--; if (app.menu.invCounts[app.selectedSlot] == 0) app.menu.invIds[app.selectedSlot] = 0;
                             byte[] lootPool = {ROSE_GOLD, COBALT_INGOT, AMETHYST_GEM, ROSE_CRYSTAL, BOTTLED_CLOUD, 47, ROSE_CHARM};
                             byte r1 = lootPool[app.worldRng.nextInt(lootPool.length)], r2 = lootPool[app.worldRng.nextInt(lootPool.length)];
-                            app.menu.addItem(r1, 3); app.menu.addItem(r2, 2);
+                            app.menu.giveOrDrop(r1, 3); app.menu.giveOrDrop(r2, 2);
                             SoundEngine.playPop(); SoundEngine.playHighlandMelody(); app.swingTimer = 1.0f;
                             app.chat.addMessage("LOOT BAG OPENED: +3 " + BetaMenuSystem.blockFullName(r1) + " & +2 " + BetaMenuSystem.blockFullName(r2));
                             return;
@@ -280,7 +280,7 @@ public final class MarshintineInputHandler {
                             app.menu.invCounts[app.selectedSlot]--; if (app.menu.invCounts[app.selectedSlot] == 0) app.menu.invIds[app.selectedSlot] = 0;
                             byte[] lootPool = {ROSE_GOLD, COBALT_INGOT, AMETHYST_GEM, ROSE_CRYSTAL, BOTTLED_CLOUD, 47, ROSE_CHARM};
                             byte r1 = lootPool[app.worldRng.nextInt(lootPool.length)], r2 = lootPool[app.worldRng.nextInt(lootPool.length)];
-                            app.menu.addItem(r1, 3); app.menu.addItem(r2, 2);
+                            app.menu.giveOrDrop(r1, 3); app.menu.giveOrDrop(r2, 2);
                             SoundEngine.playPop(); SoundEngine.playHighlandMelody(); app.swingTimer = 1.0f;
                             app.chat.addMessage("LOOT BAG OPENED: +3 " + BetaMenuSystem.blockFullName(r1) + " & +2 " + BetaMenuSystem.blockFullName(r2));
                             return;

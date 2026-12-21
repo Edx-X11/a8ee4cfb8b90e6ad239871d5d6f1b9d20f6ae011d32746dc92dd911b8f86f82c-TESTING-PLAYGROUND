@@ -57,7 +57,7 @@ public class MarshintineVillagerInteractionRouter {
             // Execute trade!
             menu.invCounts[buySlot] -= reqCount;
             if (menu.invCounts[buySlot] <= 0) { menu.invIds[buySlot] = 0; menu.invCounts[buySlot] = 0; }
-            menu.addItem((byte) offer.sellItemId, offer.sellCount);
+            menu.giveOrDrop(offer.sellItemId, offer.sellCount);
 
             MarshintineVillagerReputation.tradesCompleted++;
             MarshintineVillagerReputation.addRenown(4);

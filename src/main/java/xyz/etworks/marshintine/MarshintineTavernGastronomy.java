@@ -45,7 +45,7 @@ public class MarshintineTavernGastronomy {
 
             consumeOne(menu, selectedSlot);
             consumeOne(menu, slotB);
-            menu.addItem((byte) 47, f.yieldCount);
+            menu.giveOrDrop(47, f.yieldCount);
             MarshintineAlchemyAndEffects.apply(f.bonusEffect, f.name, 2, 180f);
             RecipeUnlockJournal.unlock(f.name, "TAVERN_FEAST");
             return f;

@@ -131,23 +131,39 @@ public final class BetaMenuSystem {
     public boolean addItem(int id, int count) { return addItem(id, count, 0); }
 
     /** Adds items to the inventory; a tagged item (book) goes alone into an empty slot with its tag. */
-    public boolean addItem(int id, int count, int tag) { if (id != 0 && count > 0) RecipeUnlockJournal.onItemObtained(id);
-        if (id == 0 || count == 0) return false;
+    public boolean addItem(int id, int count, int tag) { return id != 0 && count > 0 && addItemLeft(id, count, tag) == 0; }
+
+    /** Adds what fits and returns how many did not. Callers that hand items over must deal with the rest ({@link #giveOrDrop} does). */
+    public int addItemLeft(int id, int count, int tag) {
+        if (id < 0) id &= 0xFF;   // an old byte-sized id above 127
+        if (id == 0 || count <= 0) return 0;
+        int left = count;
         if (tagged(id)) {
-            for (int i = 0; i != 36; i++) if (invIds[i] == 0) { invIds[i] = id; invCounts[i] = 1; invTags[i] = tag; return true; }
-            return false;
+            for (int i = 0; i != 36 && left > 0; i++) if (invIds[i] == 0) { invIds[i] = id; invCounts[i] = Math.min(64, left); invTags[i] = tag; left -= invCounts[i]; }
+        } else {
+            for (int i = 0; i != 36 && left > 0; i++) if (invIds[i] == id && invCounts[i] < 64) { int add = Math.min(64 - invCounts[i], left); invCounts[i] += add; left -= add; }
+            for (int i = 0; i != 36 && left > 0; i++) if (invIds[i] == 0) { invIds[i] = id; invCounts[i] = Math.min(64, left); invTags[i] = 0; left -= invCounts[i]; }
         }
-        for (int i = 0; i != 36; i++) {
-            if (invIds[i] == id && invCounts[i] != 64) {
-                int add = Math.min(64 - invCounts[i], count);
-                invCounts[i] += add; count -= add;
-                if (count == 0) return true;
-            }
-        }
-        for (int i = 0; i != 36; i++) {
-            if (invIds[i] == 0) { invIds[i] = id; invCounts[i] = Math.min(64, count); return true; }
-        }
+        if (left < count) RecipeUnlockJournal.onItemObtained(id);
+        return left;
+    }
+
+    /** True when at least one of this item fits in the inventory. */
+    public boolean hasRoom(int id) {
+        for (int i = 0; i != 36; i++) if (invIds[i] == 0 || (invIds[i] == id && invCounts[i] < 64 && !tagged(id))) return true;
         return false;
+    }
+
+    /** Where items go that no longer fit: the game drops them at the player's feet. */
+    public interface Overflow { void drop(int id, int count, int tag); }
+    public Overflow overflow;
+
+    /** Gives items to the player; whatever does not fit lands on the ground instead of vanishing. */
+    public void giveOrDrop(int id, int count) { giveOrDrop(id, count, 0); }
+    public void giveOrDrop(int id, int count, int tag) {
+        if (id < 0) id &= 0xFF;
+        int left = addItemLeft(id, count, tag);
+        if (left > 0 && overflow != null) overflow.drop(id, left, tag);
     }
 
     public void tickKiln(float dt) {
@@ -473,7 +489,7 @@ return true;
             if (tagRes) cursorTag = res[2];
             int[] gt = tagsOf(grid); if (gt != null) for (int i = 0; i != sz; i++) if (counts[i] == 1) gt[i] = 0;
             int buckets = 0; for (int i = 0; i != sz; i++) if (grid[i] == 153 && counts[i] != 0) buckets++;
-            if (res[0] == 146 && buckets > 0) addItem(76, buckets);   // the cake gives its milk buckets back empty (v0.1.5)
+            if (res[0] == 146 && buckets > 0) giveOrDrop(76, buckets);   // the cake gives its milk buckets back empty (v0.1.5)
             for (int i = 0; i != sz; i++) if (counts[i] != 0) { counts[i]--; if (counts[i] == 0) grid[i] = 0; }
         }
     }
@@ -501,13 +517,14 @@ return true;
     public boolean handleScroll(double mx, double my, int w, int h, double yoff) {
         if (screen == Screen.CATALOG) { catalog.scroll(yoff); return true; }
         if (screen == Screen.VOID_TERMINAL) { MarshintineVoidNet.scrollBy(yoff); return true; }   // v0.1.25
-        if (screen != Screen.INVENTORY && screen != Screen.CRAFTING_TABLE && screen != Screen.CHEST_UI && screen != Screen.KILN_UI) return false; if ((screen == Screen.INVENTORY || screen == Screen.CRAFTING_TABLE) && mx > w - 216) { jei.scroll.addScroll((float) (-yoff * 38.0)); return true; } if ((screen == Screen.INVENTORY || screen == Screen.CRAFTING_TABLE) && mx > w - 216) { jei.scroll.addScroll((float) (-yoff * 38.0)); return true; }
+        if (screen != Screen.INVENTORY && screen != Screen.CRAFTING_TABLE && screen != Screen.CHEST_UI && screen != Screen.KILN_UI) return false; if ((screen == Screen.INVENTORY || screen == Screen.CRAFTING_TABLE) && mx > w - 216) { jei.scroll.addScroll((float) (-yoff * 38.0)); return true; }
+        int steps = MarshintineControls.listSteps(yoff); if (steps == 0) return true;   // a touchpad's small steps add up to one item
         int cx = w / 2, px0 = cx - 190, py0 = h / 2 - 145;
-        for (int i = 0; i != 27; i++) if (hit(mx, my, px0 + 14 + (i % 9) * 40, py0 + 148 + (i / 9) * 40, 36, 36)) { scrollSlot(invIds, invCounts, 9 + i, yoff > 0); return true; }
-        for (int i = 0; i != 9; i++) if (hit(mx, my, px0 + 14 + i * 40, py0 + 276, 36, 36)) { scrollSlot(invIds, invCounts, i, yoff > 0); return true; }
+        for (int i = 0; i != 27; i++) if (hit(mx, my, px0 + 14 + (i % 9) * 40, py0 + 148 + (i / 9) * 40, 36, 36)) { scrollSlots(invIds, invCounts, 9 + i, steps); return true; }
+        for (int i = 0; i != 9; i++) if (hit(mx, my, px0 + 14 + i * 40, py0 + 276, 36, 36)) { scrollSlots(invIds, invCounts, i, steps); return true; }
         if (screen == Screen.CHEST_UI) {
             int[] cIds = chestIds.computeIfAbsent(activeChestKey, k -> new int[27]); int[] cCnts = chestCounts.computeIfAbsent(activeChestKey, k -> new int[27]);
-            for (int i = 0; i != 27; i++) if (hit(mx, my, px0 + 14 + (i % 9) * 40, py0 + 22 + (i / 9) * 40, 36, 36)) { scrollSlot(cIds, cCnts, i, yoff > 0); return true; }
+            for (int i = 0; i != 27; i++) if (hit(mx, my, px0 + 14 + (i % 9) * 40, py0 + 22 + (i / 9) * 40, 36, 36)) { scrollSlots(cIds, cCnts, i, steps); return true; }
         }
         return true;
     }
@@ -539,6 +556,7 @@ return true;
             swapSlot(ids, counts, false, idx);
         }
     }
+    private void scrollSlots(int[] ids, int[] counts, int idx, int steps) { for (int k = Math.min(64, Math.abs(steps)); k > 0; k--) scrollSlot(ids, counts, idx, steps > 0); }
     private void scrollSlot(int[] ids, int[] counts, int idx, boolean pullOne) {
         if (tagged(cursorId) || tagged(ids[idx])) return;
         if (pullOne && ids[idx] != 0 && counts[idx] != 0 && (cursorId == 0 || (cursorId == ids[idx] && cursorCount != 64))) {
@@ -586,11 +604,16 @@ return true;
     }
     public void returnAllGridItems() {
         // Hand back whatever is still sitting in the 2x2 inventory grid and the 3x3 table grid.
-        for (int i = 0; i < craftGrid.length; i++) if (craftGrid[i] != 0 && craftCounts[i] > 0) { addItem(craftGrid[i], craftCounts[i]); craftGrid[i] = 0; craftCounts[i] = 0; }
-        for (int i = 0; i < tableGrid.length; i++) if (tableGrid[i] != 0 && tableCounts[i] > 0) { addItem(tableGrid[i], tableCounts[i]); tableGrid[i] = 0; tableCounts[i] = 0; }
-        for (int i = 0; i < enchantSlots.length; i++) if (enchantSlots[i] != 0 && enchantCounts[i] > 0) { addItem(enchantSlots[i], enchantCounts[i]); enchantSlots[i] = 0; enchantCounts[i] = 0; }
-        for (int i = 0; i < tinkerSlots.length; i++) if (tinkerSlots[i] != 0 && tinkerCounts[i] > 0) { addItem(tinkerSlots[i], tinkerCounts[i]); tinkerSlots[i] = 0; tinkerSlots[i] = 0; tinkerCounts[i] = 0; }
-        if (cursorId != 0 && cursorCount > 0) { addItem(cursorId, cursorCount, cursorTag); cursorId = 0; cursorCount = 0; cursorTag = 0; }
+        giveBack(craftGrid, craftCounts, craftGridTags); giveBack(tableGrid, tableCounts, tableGridTags);
+        giveBack(enchantSlots, enchantCounts, null); giveBack(tinkerSlots, tinkerCounts, null);
+        if (cursorId != 0 && cursorCount > 0) giveOrDrop(cursorId, cursorCount, cursorTag);
+        cursorId = 0; cursorCount = 0; cursorTag = 0;
+    }
+    private void giveBack(int[] ids, int[] counts, int[] tags) {
+        for (int i = 0; i < ids.length; i++) {
+            if (ids[i] != 0 && counts[i] > 0) giveOrDrop(ids[i], counts[i], tagAt(tags, i));   // tags too: fireworks keep their colours
+            ids[i] = 0; counts[i] = 0; if (tags != null) tags[i] = 0;
+        }
     }
     /** Clean slate for a world without a player.dat: empty inventory, backpack, grids, cursor and chests, then the starter kit. */
     public void resetForNewRealm() {

@@ -24,6 +24,9 @@ public final class JeiItemBrowser {
         return list;
     }
 
+    /** The rows that are drawn are the rows that can be clicked. */
+    static boolean rowShown(int cy, int py0) { return cy >= py0 + 26 && cy <= py0 + 234; }
+
     public void toggleBookmark(byte id) {
         if (id == 0) return;
         if (bookmarks.contains(id)) bookmarks.remove((Byte) id);
@@ -48,7 +51,7 @@ public final class JeiItemBrowser {
         for (int i = 0; i < items.size(); i++) {
             int cx = px0 + 12 + (i % cols) * cell;
             int cy = py0 + 34 + (i / cols) * cell - (int) scroll.current;
-            if (cy < py0 + 26 || cy > py0 + 240) continue;
+            if (!rowShown(cy, py0)) continue;
             if (mx >= cx && mx <= cx + 36 && my >= cy && my <= cy + 36) {
                 byte clicked = items.get(i);
                 if (ui.shiftDown && cheatsAllowed()) { ui.addItem(clicked, 16); SoundEngine.playPop(); }   // v0.1.18: creative only
@@ -79,7 +82,7 @@ public final class JeiItemBrowser {
         for (int i = 0; i < items.size(); i++) {
             int cx = px0 + 12 + (i % cols) * cell;
             int cy = py0 + 34 + (i / cols) * cell - (int) scroll.current;
-            if (cy < py0 + 26 || cy > py0 + 234) continue;
+            if (!rowShown(cy, py0)) continue;
             byte id = items.get(i);
             boolean hov = mouseX >= cx && mouseX <= cx + 36 && mouseY >= cy && mouseY <= cy + 36;
             if (hov) hoveredId = id;
@@ -116,7 +119,7 @@ public final class JeiItemBrowser {
             glBegin(GL_LINE_LOOP); glVertex2f(rx, ry); glVertex2f(rx + 206, ry); glVertex2f(rx + 206, ry + 78); glVertex2f(rx, ry + 78); glEnd();
             ui.drawText(rx + 10, ry + 10, BetaMenuSystem.blockFullName(inspectedItem), 1.4f, 0.96f, 0.45f, 0.71f);
             ui.drawText(rx + 10, ry + 32, getRecipeHint(inspectedItem), 1.25f, 0.99f, 0.97f, 0.98f);
-            ui.drawText(rx + 10, ry + 54, "SHIFT+CLICK TO TAKE 16X", 1.15f, 0.72f, 0.65f, 0.77f);
+            ui.drawText(rx + 10, ry + 54, cheatsAllowed() ? "SHIFT+CLICK TO TAKE 16X" : "CLICK IT AGAIN TO CLOSE", 1.15f, 0.72f, 0.65f, 0.77f);
         } else if (hoveredId != 0) {
             String tip = BetaMenuSystem.blockFullName(hoveredId) + " [A: PIN]";
             int tw = tip.length() * 8 + 14, tx = (int) mouseX - tw - 8, ty = (int) mouseY - 10;

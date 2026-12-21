@@ -41,7 +41,7 @@ public class MarshintineYeastKegAndCheeseEngine {
         if (heldId != 76 && heldId != 143) return null;
 
         if (heldId == 143) consumeOne(menu, selectedSlot);
-        menu.addItem(102, 2); // gives Sweet Roseberries (102) as the syrup
+        menu.giveOrDrop(102, 2); // gives Sweet Roseberries (102) as the syrup
         MarshintineAlchemyAndEffects.apply("VIGOROUS", "Sweet Maple Sap Vigour", 1, 60f);
         RecipeUnlockJournal.unlock("Tapped Highland Maple Syrup", "GASTRONOMY");
         return "[TREE TAP] COLLECTED FRESH HIGHLAND MAPLE SYRUP (+60s VIGOROUS)!";
@@ -60,7 +60,7 @@ public class MarshintineYeastKegAndCheeseEngine {
         if (existing != null) {
             if (existing.progress >= 1.0f) {
                 BARRELS.remove(k);
-                menu.addItem(47, 2);
+                menu.giveOrDrop(47, 2);
                 MarshintineAlchemyAndEffects.apply(existing.effectId, existing.productName, 2, 150f);
                 RecipeUnlockJournal.unlock(existing.productName, "GASTRONOMY");
                 return "[KEG & PRESS] HARVESTED AGED " + existing.productName.toUpperCase() + " x2!";

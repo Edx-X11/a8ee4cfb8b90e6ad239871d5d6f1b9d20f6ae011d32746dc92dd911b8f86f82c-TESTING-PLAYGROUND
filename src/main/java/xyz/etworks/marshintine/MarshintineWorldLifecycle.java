@@ -234,6 +234,7 @@ public final class MarshintineWorldLifecycle {
     /** Queues all realm saves for the active game and waits for the writer thread to finish (window shutdown). */
     public void saveOnExit() {
         if (app.menu != null && app.menu.screen != BetaMenuSystem.Screen.TITLE) {
+            app.menu.returnAllGridItems();   // the window closed with items on the cursor or in a grid: keep them
             MarshintineRealmStorage.saveRealmState(app.activeRealmName, app.activeRealmSeed, app.px, app.py, app.pz, app.yaw, app.pitch, app.playerHealth, app.playerHunger, 0);
             MarshintineRegionStorage.saveFullRealm(app.activeRealmName, app.activeRealmSeed, app.chunkWorld, app.px, app.py, app.pz, app.yaw, app.pitch, app.playerHealth, app.playerHunger, app.menu.invIds, app.menu.invCounts);
             saveActiveRealm();

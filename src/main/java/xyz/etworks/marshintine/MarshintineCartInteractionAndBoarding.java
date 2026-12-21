@@ -24,7 +24,7 @@ public class MarshintineCartInteractionAndBoarding {
                 int unloaded = 0;
                 for (int i = 0; i < c.cargoIds.length; i++) {
                     if (c.cargoIds[i] > 0 && c.cargoCounts[i] > 0) {
-                        menu.addItem((byte) c.cargoIds[i], c.cargoCounts[i]);
+                        menu.giveOrDrop(c.cargoIds[i], c.cargoCounts[i]);
                         unloaded += c.cargoCounts[i];
                         c.cargoIds[i] = 0;
                         c.cargoCounts[i] = 0;

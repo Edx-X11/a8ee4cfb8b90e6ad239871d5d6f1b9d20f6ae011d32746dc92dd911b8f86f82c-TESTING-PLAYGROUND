@@ -53,7 +53,7 @@ public class MarshintineTeaBagAndJamEngine {
 
         consumeOne(menu, selectedSlot);
         consumeOne(menu, berrySlot);
-        menu.addItem(47, 2);
+        menu.giveOrDrop(47, 2);
         MarshintineAlchemyAndEffects.apply("OVERFED", "Spiced Rosehip & Apple Jam", 2, 150f);
         RecipeUnlockJournal.unlock("Spiced Rosehip & Apple Jam", "GASTRONOMY");
         return "[GASTRONOMY] SEALED 2x SPICED ROSEHIP & APPLE JAM JARS (+150s OVERFED)!";

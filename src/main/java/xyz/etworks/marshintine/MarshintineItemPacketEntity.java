@@ -53,7 +53,7 @@ public class MarshintineItemPacketEntity {
         if (list == null || list.isEmpty() || menu == null) return 0;
         int total = 0;
         for (int[] st : list) {
-            menu.addItem(st[0], st[1]);
+            menu.giveOrDrop(st[0], st[1]);
             total += st[1];
         }
         return total;

@@ -279,7 +279,7 @@ public final class MarshintineBaa {
         }
         for (int i = 1; i < dish.length; i++) {
             take(app.menu.invIds, app.menu.invCounts, dish[i]);
-            if (dish[i] == MILK) app.menu.addItem(EMPTY_BUCKET, 1);
+            if (dish[i] == MILK) app.menu.giveOrDrop(EMPTY_BUCKET, 1);
         }
         COOKING.put(key, new float[]{COOK_SECONDS, dish[0]});
         app.chat.addMessage("INTO THE POT IT GOES: " + name(dish[0]) + " WILL BE READY SOON");

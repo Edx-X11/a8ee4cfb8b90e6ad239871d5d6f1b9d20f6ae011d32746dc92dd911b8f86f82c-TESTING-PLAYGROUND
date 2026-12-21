@@ -134,7 +134,7 @@ public class MarshintineCompanionEngine {
                 c.actionCooldown = 25.0f;
                 c.bondLevel = Math.min(10, c.bondLevel + 1);
                 byte gift = c.kind.airborne ? (byte) 46 : (byte) 102;
-                menu.addItem(gift, 1);
+                menu.giveOrDrop(gift, 1);
             }
         }
     }

@@ -1,5 +1,18 @@
 # Development status (newest first)
 
+## 2026-12-21 (daily maintenance run, alongside the v0.1.34 work)
+- CI failure on 45fb587 (V0133ServerTest, whitelisted player joins) was a real race, not a slow machine: serveGuest put
+  the Remote in `players` before WELCOME, so hostTick on the other thread could send first. Now WELCOME goes out while the
+  Conn is held; `full(uuid)` lets a rejoin keep its place; `admit` makes the last place atomic; LEAVE only when gone.
+- Audit "scrolling lists and window resize" DONE: MarshintineHiDpi.fit (MIN_UI 800x480), MarshintineControls.listSteps,
+  JeiItemBrowser.rowShown.
+- Items: BetaMenuSystem.addItemLeft / hasRoom / giveOrDrop + `overflow` (GameApp drops at the feet). RULE: hand items over
+  with giveOrDrop, never with a bare addItem (MaintenanceTest greps for it). Void Terminal duplication fixed.
+- New suite MaintenanceTest (version-free, for daily runs). No version bump: fixes join v0.1.34.
+- Next: v0.1.35 server audit (left alone, in progress elsewhere), then the Hollow Cathedral. Ideas for later audits:
+  stacks ignore ItemDef.maxStack (tools stack to 64 by scroll and shift-click); item drops never despawn.
+
+
 ## 2026-12-21 (early hours, 7)
 - v0.1.34 DONE: server rules. world_type/difficulty/backup_minutes/backups_kept in MarshintineServerProperties
   (worldTypeOf, difficultyOf, --world-type, --difficulty). Bug fixed: the dedicated server never loaded or saved a

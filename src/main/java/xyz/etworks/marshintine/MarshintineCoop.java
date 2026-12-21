@@ -177,13 +177,20 @@ public final class MarshintineCoop {
             if (whitelistOn && !whitelist.contains(name.toLowerCase(Locale.ROOT)) && friends.permission(uuid, me.uuid()) == null) { reject(c, "you are not on this realm's whitelist"); return; }
             MarshintineFriends.Permission perm = friends.permission(uuid, me.uuid());
             if (perm == null) { if (openToLan) perm = MarshintineFriends.Permission.VISITOR; else { reject(c, "this realm is for the host's friends"); return; } }
-            if (players.size() >= maxGuests) { reject(c, "the realm is full"); return; }
-            Remote r = new Remote(); r.uuid = uuid; r.name = name; r.perm = perm; r.conn = c; c.who = r;
-            Remote old = players.put(uuid, r); if (old != null && old.conn != null) old.conn.close();
+            if (full(uuid)) { reject(c, "the realm is full"); return; }
+            Remote r = new Remote(); r.uuid = uuid; r.name = name; r.perm = perm; r.conn = c;
             byte[] saved = game.loadGuest(uuid);
             final MarshintineFriends.Permission fp = perm;
-            c.send(WELCOME, bytes(o -> { o.writeUTF(game.realmName()); o.writeLong(game.seed()); o.writeFloat(game.worldTime()); o.writeUTF(game.weather()); o.writeUTF(fp.name());
-                o.writeUTF(headless ? new UUID(0, 0).toString() : me.uuid().toString()); o.writeUTF(headless ? "" : me.username());   /* a dedicated server is nobody's avatar */ o.writeInt(saved == null ? -1 : saved.length); if (saved != null) o.write(saved); }));
+            byte[] welcome = bytes(o -> { o.writeUTF(game.realmName()); o.writeLong(game.seed()); o.writeFloat(game.worldTime()); o.writeUTF(game.weather()); o.writeUTF(fp.name());
+                o.writeUTF(headless ? new UUID(0, 0).toString() : me.uuid().toString()); o.writeUTF(headless ? "" : me.username());   /* a dedicated server is nobody's avatar */ o.writeInt(saved == null ? -1 : saved.length); if (saved != null) o.write(saved); });
+            // The tick thread writes to everyone in players: hold this link until WELCOME is out, or a pose or ping can overtake it and the guest gives up.
+            boolean in; Remote old = null;
+            synchronized (c) {
+                synchronized (admit) { in = !full(uuid); if (in) { c.who = r; old = players.put(uuid, r); } }   // two joins at once can't both take the last place
+                if (in) c.send(WELCOME, welcome);
+            }
+            if (!in) { reject(c, "the realm is full"); return; }
+            if (old != null && old.conn != null) old.conn.close();
             c.s.setSoTimeout(TIMEOUT_MS);   // v0.1.20: a silent guest is dropped instead of hanging forever
             game.chat(name + " joined the realm");
             broadcast(CHAT, utf("* " + name + " joined"), c);
@@ -193,10 +200,14 @@ public final class MarshintineCoop {
                 handleAtHost(r, type[0], d);
             }
         } catch (Exception e) {
-            if (c.who != null) { players.remove(c.who.uuid, c.who); game.chat(c.who.name + " left the realm"); broadcast(LEAVE, utf(c.who.uuid.toString()), c); }
+            if (c.who != null) { players.remove(c.who.uuid, c.who); if (!players.containsKey(c.who.uuid)) { /* else they are already back on a new link */ game.chat(c.who.name + " left the realm"); broadcast(LEAVE, utf(c.who.uuid.toString()), c); } }
             c.close();
         }
     }
+
+    private final Object admit = new Object();
+    /** No place left for this player. Someone coming back (their old link may still be timing out) keeps their own place. */
+    boolean full(UUID u) { return !players.containsKey(u) && players.size() >= maxGuests; }
 
     void reject(Conn c, String why) { c.send(REJECT, utf(why)); c.close(); }
 

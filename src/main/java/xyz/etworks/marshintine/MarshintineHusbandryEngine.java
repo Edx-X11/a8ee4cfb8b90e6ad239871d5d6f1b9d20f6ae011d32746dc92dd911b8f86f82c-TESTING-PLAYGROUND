@@ -130,7 +130,7 @@ public class MarshintineHusbandryEngine {
                 if (st.eggTimer <= 0f) {
                     st.eggTimer = 75.0f + (float) (Math.random() * 45.0);
                     if (menu != null) {
-                        menu.addItem((byte) 100, 1); // Fresh farm forage / nesting drop
+                        menu.giveOrDrop(100, 1); // Fresh farm forage / nesting drop
                     }
                 }
             }

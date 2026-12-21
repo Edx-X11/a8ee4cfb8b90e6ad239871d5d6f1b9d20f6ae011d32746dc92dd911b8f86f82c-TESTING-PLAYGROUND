@@ -23,7 +23,7 @@ public class MarshintineDungeonTrapAndPuzzle {
         if (world.getBlock(bx, by + 1, bz) == 0) {
             world.setBlock(bx, by + 1, bz, (byte) 49); // Ignites Crystal Lamp
         }
-        menu.addItem((byte) 86, 2); // 2x Highland Amethyst
+        menu.giveOrDrop(86, 2); // 2x Highland Amethyst
         return "[DUNGEON PUZZLE] LIT ANCIENT BRAZIER -> UNCOVERED 2x HIGHLAND AMETHYST!";
     }
 }

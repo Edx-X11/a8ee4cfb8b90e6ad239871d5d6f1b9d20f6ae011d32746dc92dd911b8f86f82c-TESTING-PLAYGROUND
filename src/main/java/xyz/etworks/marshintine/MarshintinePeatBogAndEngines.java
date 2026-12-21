@@ -27,7 +27,7 @@ public class MarshintinePeatBogAndEngines {
         if (!nearWater) return null;
 
         world.setBlock(bx, by, bz, (byte) 2); // Harvested bog turns to rich dirt
-        menu.addItem((byte) 96, 2); // Peat / Sulfur Fuel Bricks (96)
+        menu.giveOrDrop(96, 2); // Peat / Sulfur Fuel Bricks (96)
         RecipeUnlockJournal.unlock("Highland Bog Peat Fuel", "ENERGY");
         return "[PEAT BOG] DUG MATURE HIGHLAND PEAT BRICKS x2!";
     }

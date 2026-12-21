@@ -37,7 +37,7 @@ public class MarshintineApiaristMailAndStamps {
         int[] rewards = { 87, 86, 85, 92 }; // Rose Gold Ingot, Highland Amethyst, Cobalt Ingot, Infernal Loot Bag
         String[] rewardNames = { "Rose Gold Ingot (87)", "Highland Amethyst (86)", "Cobalt Ingot (85)", "Infernal Loot Bag (92)" };
         int idx = (lettersDispatched - 1) % rewards.length;
-        menu.addItem((byte) rewards[idx], 1);
+        menu.giveOrDrop(rewards[idx], 1);
 
         return "[POST OFFICE] MAILED STAMPED PARCEL TO " + recipient.toUpperCase() + " -> RECEIVED " + rewardNames[idx].toUpperCase() + "!";
     }

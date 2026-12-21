@@ -81,13 +81,13 @@ final class MarshintineVeilGlue {
             if (r == null) return false;
             app.chat.addMessage((String) r[0]);
             if ((int) r[2] == 1) app.consumeHeld();
-            if ((int) r[3] == 1) app.menu.addItem(MarshintineAlchemy.EMPTY_BUCKET, 1);
-            if ((int) r[1] != 0) app.menu.addItem((int) r[1], 1);
+            if ((int) r[3] == 1) app.menu.giveOrDrop(MarshintineAlchemy.EMPTY_BUCKET, 1);
+            if ((int) r[1] != 0) app.menu.giveOrDrop((int) r[1], 1);
             SoundEngine.playSplash(); return true;
         }
         if (MarshintineAlchemy.isPotion(held)) {
             int e = held - MarshintineAlchemy.POTION0;
-            drink(e); app.consumeHeld(); app.menu.addItem(MarshintineAlchemy.VIAL, 1);
+            drink(e); app.consumeHeld(); app.menu.giveOrDrop(MarshintineAlchemy.VIAL, 1);
             app.chat.addMessage("YOU DRINK THE " + MarshintineItemRegistry.get(held).displayName); return true;
         }
         if (MarshintineAlchemy.isSplash(held)) {

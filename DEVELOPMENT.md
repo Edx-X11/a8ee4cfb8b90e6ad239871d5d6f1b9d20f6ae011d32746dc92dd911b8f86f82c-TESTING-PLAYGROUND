@@ -147,7 +147,8 @@ and adventure mod, a sky dimension, a giant-creature mod); everything we make is
   and a broken roof open to the haze. Our own design, inspired by great Gothic cathedrals.
 
 ### Still to audit
-- Scrolling lists and window resize in every screen.
+- Stack sizes: moving items in the inventory ignores `ItemDef.maxStack` (everything stacks to 64).
+- Done 2026-12-21 (`MaintenanceTest`): scrolling lists and window resize; items handed to a full inventory.
 
 ### After v0.1.20
 Daily maintenance: audit, bug fixes and small improvements, each covered by a check, released through the workflow.

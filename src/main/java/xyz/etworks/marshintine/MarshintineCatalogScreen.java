@@ -77,7 +77,7 @@ public final class MarshintineCatalogScreen {
         if (key == GLFW_KEY_BACKSPACE && !query.isEmpty()) query = query.substring(0, query.length() - 1);
     }
 
-    public void scroll(double yoff) { list(); scrollRows = Math.max(0, Math.min(maxScroll(), scrollRows - (int) Math.signum(yoff))); }
+    public void scroll(double yoff) { list(); scrollRows = Math.max(0, Math.min(maxScroll(), scrollRows - MarshintineControls.listSteps(yoff))); }
 
     // layout
     int px0(int w) { return w / 2 - (COLS * CELL) / 2 - 16; }

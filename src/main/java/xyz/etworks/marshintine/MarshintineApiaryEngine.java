@@ -86,8 +86,8 @@ public class MarshintineApiaryEngine {
                 existing.storedHoneyDrops = 0;
                 existing.storedSpecialty = 0;
                 existing.storedDrones = 0;
-                if (honey > 0) menu.addItem((byte) 102, honey);
-                if (spec > 0) menu.addItem((byte) sp.specialtyItemId, spec);
+                if (honey > 0) menu.giveOrDrop(102, honey);
+                if (spec > 0) menu.giveOrDrop(sp.specialtyItemId, spec);
                 return "[APIARY] HARVESTED " + sp.name.toUpperCase() + " (HONEY x" + honey + ", SPECIALTY x" + spec + ")!";
             }
 

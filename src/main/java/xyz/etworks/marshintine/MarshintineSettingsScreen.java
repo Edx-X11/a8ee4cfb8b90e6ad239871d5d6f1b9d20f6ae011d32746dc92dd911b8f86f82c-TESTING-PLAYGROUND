@@ -208,7 +208,7 @@ public class MarshintineSettingsScreen {
             }
             case ACCESS -> {   // v0.1.12
                 int y = top;
-                out.add(button(left, y, BW, "UI SCALE: " + Math.round(GameOptions.uiScale * 100f) + "%", () -> {
+                out.add(button(left, y, BW, "UI SCALE: " + Math.round(GameOptions.uiScale * 100f) + "%" + (MarshintineHiDpi.uiScale() < GameOptions.uiScale - 0.005f ? " (FITS " + Math.round(MarshintineHiDpi.uiScale() * 100f) + "%)" : ""), () -> {
                     float[] s = GameOptions.UI_SCALES; int i = 0;
                     while (i < s.length && s[i] <= GameOptions.uiScale + 0.01f) i++;
                     GameOptions.uiScale = i >= s.length ? s[0] : s[i]; GameOptions.apply();

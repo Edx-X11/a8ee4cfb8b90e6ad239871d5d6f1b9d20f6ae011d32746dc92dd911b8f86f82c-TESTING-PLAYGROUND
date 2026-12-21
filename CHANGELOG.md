@@ -35,6 +35,23 @@
   chunks, memory, last save and last backup; the web panel's status has the new fields too.
 - Tests: V0134ServerRulesTest (41 checks).
 
+Maintenance fixes added to v0.1.34 on 21 December (co-op, full inventories, small windows):
+- **Joining a realm could fail at random** with "the host did not answer properly": the host's game tick could write to
+  a new player before their welcome was sent. The welcome now always goes first. Someone whose connection dropped can
+  come straight back to a full realm (their own dead link used to hold their place), two players joining at once can't
+  go over the limit, and coming back no longer announces that you left.
+- **A full inventory no longer destroys items.** Items on the ground stay there until there is room. Closing a crafting,
+  rune or tinkering screen, and anything handed to you (harvests, fish, empty buckets and vials, kits, loot bags,
+  rewards), drops at your feet if it does not fit. Closing the window with items on the cursor or in a grid keeps them.
+- **The Void Terminal copied items** when only part of a stack fitted in the inventory. Fixed.
+- Rockets and stars left in a crafting grid keep their design and their number; more than 64 of an item given at once
+  is no longer cut to 64.
+- **Screens on small windows**: the UI scale is reduced when the window can't hold the biggest screens at that size (200%
+  on a 1280x720 window put half the Void Terminal off the screen); Options shows the scale in use.
+- **Touchpads**: the catalog, the Void Terminal and scrolling over slots move one step per notch, not one per tiny
+  movement. The recipe book no longer reacts to clicks on a row it does not draw, or offers free items in Survival.
+- Tests: MaintenanceTest, a new suite for daily maintenance.
+
 ## Alpha v0.1.33: Headless server
 
 Run a Marshintine realm on your own PC, a home server, a rented Linux box or in Docker, with no window and no

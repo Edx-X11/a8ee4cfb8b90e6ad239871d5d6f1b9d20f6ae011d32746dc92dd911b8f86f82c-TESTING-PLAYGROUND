@@ -70,7 +70,7 @@ public class MarshintineBaublesAndCharms {
         menu.invCounts[selectedSlot]--;
         if (menu.invCounts[selectedSlot] <= 0) { menu.invIds[selectedSlot] = 0; menu.invCounts[selectedSlot] = 0; }
         if (prev != null) {
-            menu.addItem((byte) prev.sourceItemId, 1);
+            menu.giveOrDrop(prev.sourceItemId, 1);
         }
         RecipeUnlockJournal.unlock("Bauble: " + spec.name, "BAUBLES");
         return "[BAUBLES] EQUIPPED [" + spec.slot.name() + "]: " + spec.name.toUpperCase() + " (" + spec.perkSummary + ")";

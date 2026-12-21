@@ -46,7 +46,7 @@ public class MarshintineVillagerQuestBoard {
         if (foundSlot != -1) {
             menu.invCounts[foundSlot] -= e.requiredCount;
             if (menu.invCounts[foundSlot] <= 0) { menu.invIds[foundSlot] = 0; menu.invCounts[foundSlot] = 0; }
-            menu.addItem((byte) e.rewardItemId, e.rewardCount);
+            menu.giveOrDrop(e.rewardItemId, e.rewardCount);
             MarshintineVillagerReputation.addRenown(15);
             activeIndex++;
             return "[QUEST COMPLETE] " + e.title.toUpperCase() + " -> REWARDED x" + e.rewardCount + " (+15 RENOWN)!";

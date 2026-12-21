@@ -61,7 +61,7 @@ public class MarshintineCulinaryAndTeaEngine {
             menu.invCounts[secSlot]--;
             if (menu.invCounts[secSlot] <= 0) { menu.invIds[secSlot] = 0; menu.invCounts[secSlot] = 0; }
 
-            menu.addItem((byte) d.outputItemId, d.outputCount);
+            menu.giveOrDrop(d.outputItemId, d.outputCount);
             RecipeUnlockJournal.unlock(d.name, "CULINARY");
             return d;
         }
