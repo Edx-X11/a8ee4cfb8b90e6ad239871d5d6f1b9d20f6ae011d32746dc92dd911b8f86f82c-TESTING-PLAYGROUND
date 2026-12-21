@@ -1,5 +1,11 @@
 # Development status (newest first)
 
+## 2026-12-21 (early hours, 2)
+- v0.1.29 DONE: MarshintineHollowDepths (biomes 5..8 via a third noise in biomeOfCell; shapeTop shelves and flat mire;
+  kind 4 glowmoss surface; decorate: hanging roots, voidglass spires, bleached stems; walled pools), items 436..439,
+  states 36..39, tiles 90..95, lightAs (voidglass 236, moss 95), motes falling in the Ashen Hush, hushed crackle.
+  Fix: chill only in the overworld. Showcase `bloom on|off`. Test V0129HollowDepthsTest. Next: v0.1.30 cave biomes.
+
 ## 2026-12-21 (early hours)
 - v0.1.28 DONE: audio. MarshintineAudioMixer gains SFX voices (playSfx, MAX_SFX 40), Streams (rain and wind ported
   from their own threads and lines), an Upsampler (Catmull-Rom) to 48/44.1 kHz, dither, reopen + bufferSeconds +

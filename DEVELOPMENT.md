@@ -114,8 +114,11 @@ and adventure mod, a sky dimension, a giant-creature mod); everything we make is
   through `MarshintineAudioMixer` (one 16-bit stereo line at the device rate, cubic upsampling from the 22,050 Hz
   mix, TPDF dither, soft limiter, 40-voice cap, declicked edges, a larger buffer on macOS, reopenable with an
   Output Buffer option). No 8-bit audio is left.
-- More Hollow biomes (e.g. a crystal shelf, a fungal bog, a silent ash-rain field, a hanging root forest) and more
-  overworld cave biomes and types (flooded caverns, crystal geode halls, root caves, magma tubes, echoing chasms).
+- v0.1.29 (DONE, test `V0129HollowDepthsTest`): `MarshintineHollowDepths`, four more Hollow biomes (Crystal Shelf,
+  Ashen Hush, Rootwood Hang, Glowmire), items 436..439, states 36..39, tiles 90..95. Fix: overworld chill in the
+  Veil and the Hollow.
+- v0.1.30: more overworld cave biomes and types (flooded caverns, crystal geode halls, root caves, magma tubes,
+  echoing chasms).
 - Bug fixes and audits across the board, each with a check.
 
 ### v0.1.33 to v0.1.35 - headless server

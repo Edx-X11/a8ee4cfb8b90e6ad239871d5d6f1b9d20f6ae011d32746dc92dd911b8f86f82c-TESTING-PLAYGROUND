@@ -287,9 +287,10 @@ final class MarshintineVeilGlue {
         }
         // v0.1.23: a radiative crackle now and then, the Hollow's hum, and a note of every biome walked
         crackleTimer -= dt; droneTimer -= dt;
-        if (crackleTimer <= 0f) { crackleTimer = 6f + (float) Math.random() * 16f; SoundEngine.playHollowCrackle(Math.random()); }
+        boolean hush = app.chunkWorld != null && MarshintineHollowDepths.hushed(MarshintineHollowBiomes.biomeAt(app.chunkWorld.seed(), app.px, app.pz));   // v0.1.29: the Ashen Hush is nearly silent
+        if (crackleTimer <= 0f) { crackleTimer = (hush ? 30f : 6f) + (float) Math.random() * 16f; SoundEngine.playHollowCrackle(Math.random() * (hush ? 0.2 : 1.0)); }
         if (droneTimer <= 0f) { droneTimer = 22f + (float) Math.random() * 30f; SoundEngine.playHollowDrone(); }
-        if (app.chunkWorld != null && hollowBiomesSeen.add(MarshintineHollowBiomes.biomeAt(app.chunkWorld.seed(), app.px, app.pz)) && hollowBiomesSeen.size() == 5)
+        if (app.chunkWorld != null && hollowBiomesSeen.add(MarshintineHollowBiomes.biomeAt(app.chunkWorld.seed(), app.px, app.pz)) && hollowBiomesSeen.size() == MarshintineHollowBiomes.NAMES.length)   // v0.1.29: all nine
             MarshintineScripting.fire("hollow_all_biomes", new java.util.LinkedHashMap<>());
         // v0.1.24: ember vents burn what stands on them; hush veins hear running and digging and wake the crawlers
         ventHurt -= dt;

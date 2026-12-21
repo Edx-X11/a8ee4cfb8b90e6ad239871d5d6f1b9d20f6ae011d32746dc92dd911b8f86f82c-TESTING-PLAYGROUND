@@ -2,6 +2,7 @@
 
 | Version | Headline |
 |---|---|
+| 0.1.29 | Four more Hollow biomes: the Crystal Shelf, the Ashen Hush, the Rootwood Hang and the Glowmire |
 | 0.1.28 | Clean sound: one shared 16-bit output at the device rate, no 8-bit audio, sounds play together (the macOS crackle fix) |
 | 0.1.27 | Options, mouse and touchpad controls: 32 rebindable actions on keys or mouse buttons, tap to break, Ctrl+Click use, scroll fixes |
 | 0.1.26 | The Hollow Awakens 4: Highland airships and cargo ships, built at the Wright's Bench and flown anywhere |

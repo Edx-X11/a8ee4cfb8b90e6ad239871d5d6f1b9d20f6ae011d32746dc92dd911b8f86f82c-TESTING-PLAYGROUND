@@ -19,7 +19,7 @@ public final class MarshintineItemRegistry {
 
     public static final int MAX_ID = 255;
     /** Highest item id above 255 (v0.1.6 items that are never blocks; 255 = none yet). Ids 245..255 stay free for blocks. */
-    public static final int LAST_EXTRA = 435;   // v0.1.21: 383..389 corundum tools and two broadswords; v0.1.22: 390..396 Old Keeps and the Hollow; v0.1.23: 397..403 the Hollow's biomes; v0.1.24: 404..422 ruins, ores and voidsilver gear; v0.1.25: 423..431 the Void Storage Network, 432..433 airship blueprint and bench; v0.1.26: 434..435 airships
+    public static final int LAST_EXTRA = 439;   // v0.1.29: 436..439 the new Hollow biomes' blocks; v0.1.21: 383..389 corundum tools and two broadswords; v0.1.22: 390..396 Old Keeps and the Hollow; v0.1.23: 397..403 the Hollow's biomes; v0.1.24: 404..422 ruins, ores and voidsilver gear; v0.1.25: 423..431 the Void Storage Network, 432..433 airship blueprint and bench; v0.1.26: 434..435 airships
     static final int LAST_EXTRA_V119 = 382;   // v0.1.13: 324..348 architecture, display and storage; v0.1.14: 349..364; v0.1.16: 365..370 discs; v0.1.18: 371..376; v0.1.19: 377..382
     /** Highest registered id of all. */
     public static int lastId() { return LAST_EXTRA > 255 ? LAST_EXTRA : MAX_ID; }
@@ -624,6 +624,10 @@ public final class MarshintineItemRegistry {
         // v0.1.26 (append-only): The Hollow Awakens, Highland airships (MarshintineAirships)
         add(item(434, "highland_airship", "HIGHLAND AIRSHIP", Category.TRANSPORT, "Built at an Airship Wright's Bench with a blueprint. Right-click open sky to launch it; right-click it to take the helm", "TRANSPORT").stack(1));
         add(item(435, "highland_cargo_ship", "HIGHLAND CARGO SHIP", Category.TRANSPORT, "Built at the bench (sneak + use) with 2 blueprints. Slower, with a 27-slot hold (sneak + use on deck)", "TRANSPORT").stack(1));
+        add(item(436, "hanging_roots", "HANGING ROOTS", Category.BUILDING_MATERIALS, "Roots that hang in curtains under the Rootwood Hang. Three in a column make 3 ladders", "BUILDING").place(MarshintineStates114.STONE_HOST).placeMeta(MarshintineHollowDepths.S_ROOTS));
+        add(item(437, "voidglass", "VOIDGLASS", Category.BUILDING_MATERIALS, "Violet crystal from the Crystal Shelf. It glows. Over a torch it makes a crystal lamp", "BUILDING").place(MarshintineStates114.STONE_HOST).placeMeta(MarshintineHollowDepths.S_VOIDGLASS));
+        add(item(438, "glowmire_moss", "GLOWMIRE MOSS", Category.BUILDING_MATERIALS, "Teal moss of the Glowmire that glows softly", "BUILDING").place(MarshintineStates114.STONE_HOST).placeMeta(MarshintineHollowDepths.S_GLOWMOSS));
+        add(item(439, "bleached_stem", "BLEACHED STEM", Category.BUILDING_MATERIALS, "A dead mushroom stem from the Ashen Hush. Four make 4 planks", "BUILDING").place(MarshintineStates114.STONE_HOST).placeMeta(MarshintineHollowDepths.S_BLEACHED));
         add(item(382, "wisp_mote", "WISP MOTE", Category.MISCELLANEOUS, "A mote of light shed by a Sky Wisp", "MATERIALS").stack(64));
         add(item(348, "veil_coffer", "VEIL COFFER", Category.DECORATION, "Craft: 8 Smooth Stone round a Skeer Shard. Every Veil Coffer opens the same store: your own 27 slots, wherever you are", "DECORATION").place(MarshintineDecor.SHAPE_HOST).placeMeta(MarshintineDecor.SHAPE_COFFER));
 

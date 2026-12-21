@@ -309,4 +309,8 @@ game.register_items([
     // v0.1.26 The Hollow Awakens: Highland airships
     { id: 434, key: "highland_airship", name: "HIGHLAND AIRSHIP", icon: [9, 22], stack: 1, category: :transport },
     { id: 435, key: "highland_cargo_ship", name: "HIGHLAND CARGO SHIP", icon: [10, 22], stack: 1, category: :transport },
+    { id: 436, key: "hanging_roots", name: "HANGING ROOTS", icon: [11, 22], stack: 64, category: :blocks },
+    { id: 437, key: "voidglass", name: "VOIDGLASS", icon: [12, 22], stack: 64, category: :blocks },
+    { id: 438, key: "glowmire_moss", name: "GLOWMIRE MOSS", icon: [13, 22], stack: 64, category: :blocks },
+    { id: 439, key: "bleached_stem", name: "BLEACHED STEM", icon: [14, 22], stack: 64, category: :blocks },
 ])

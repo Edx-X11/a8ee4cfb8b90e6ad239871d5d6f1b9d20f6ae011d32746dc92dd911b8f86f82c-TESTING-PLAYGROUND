@@ -340,3 +340,22 @@ game.recipe("marshintine:void_cell_64k", {
     inputs: [{ item: "marshintine:void_cell_8k", count: 4 }, { item: "marshintine:void_eye", count: 1 }],
     output: { item: "marshintine:void_cell_64k", count: 1 },
 })
+
+// v0.1.29 the Hollow's new biomes (shaped in MarshintineHollowDepths.recipe)
+game.recipe("marshintine:bleached_stem_planks", {
+    station: :crafting,
+    inputs: [{ item: "marshintine:bleached_stem", count: 4 }],
+    output: { item: "marshintine:timber_planks", count: 4 },
+})
+
+game.recipe("marshintine:voidglass_lamp", {
+    station: :crafting,
+    inputs: [{ item: "marshintine:voidglass", count: 1 }, { item: "marshintine:rose_torch", count: 1 }],
+    output: { item: "marshintine:crystal_lamp", count: 1 },
+})
+
+game.recipe("marshintine:root_ladder", {
+    station: :crafting,
+    inputs: [{ item: "marshintine:hanging_roots", count: 3 }],
+    output: { item: "marshintine:timber_ladder", count: 3 },
+})

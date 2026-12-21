@@ -42,13 +42,13 @@ public class V0123HollowAwakensTest {
 
     static void biomes() {
         long seed = 4242L;
-        int[] count = new int[5]; int isles = 0;
+        int[] count = new int[MarshintineHollowBiomes.NAMES.length]; int isles = 0;   // v0.1.29: nine biomes, the first five checked here
         for (int gx = -7; gx <= 7; gx++) for (int gz = -7; gz <= 7; gz++) for (MarshintineHollowBiomes.Isle is : MarshintineHollowBiomes.islesOf(seed, gx, gz)) if (is != null) { count[is.biome()]++; isles++; }
-        boolean all = true; for (int c : count) all &= c > 0;
+        boolean all = true; for (int bi = 0; bi < 5; bi++) all &= count[bi] > 0;
         check(all && isles > 60, "five biomes across " + isles + " isles: " + Arrays.toString(count));
         check(MarshintineHollowBiomes.biomeAt(seed, 3, 3) == MarshintineHollowBiomes.MOULDFEN, "the home island sits in the Mouldfen");
         Set<String> hazes = new HashSet<>(); for (float[] h : MarshintineHollowBiomes.HAZE) hazes.add(Arrays.toString(h));
-        check(hazes.size() == 5, "each biome has its own haze");
+        check(hazes.size() == MarshintineHollowBiomes.HAZE.length, "each biome has its own haze");
         boolean far = false; for (int x = MarshintineHollowBiomes.ISLE_REACH + 60; x < 1500; x += 3) if (MarshintineHollowBiomes.column(seed, x, -11) != null) far = true;
         check(!far, "past the last isles there is only dark");
     }

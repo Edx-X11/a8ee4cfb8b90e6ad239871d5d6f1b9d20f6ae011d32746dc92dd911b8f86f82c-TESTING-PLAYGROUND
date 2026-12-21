@@ -46,7 +46,7 @@ public final class MarshintineCompendium {
             new Adv("gloomcap", Tab.DEPTHS, "Light in the Gloom", "Carry a Gloomcap from the Gloomcap Forest.", "have:gloomcap"),   // v0.1.23
             new Adv("voidsilver", Tab.DEPTHS, "Silver of the Void", "Smelt a Voidsilver Ingot.", "have:voidsilver_ingot"),   // v0.1.24
             new Adv("gloamite", Tab.DEPTHS, "Light from Below", "Carry a Gloamite Shard from under a Hollow isle.", "have:gloamite_shard"),
-            new Adv("hollow_wanderer", Tab.DEPTHS, "The Hollow Awakens", "Walk all five of the Hollow's biomes.", "event:hollow_all_biomes"),
+            new Adv("hollow_wanderer", Tab.DEPTHS, "The Hollow Awakens", "Walk all nine of the Hollow's biomes.", "event:hollow_all_biomes"),
             // Skies
             new Adv("above_clouds", Tab.SKIES, "Above the Clouds", "Climb above Y 260.", "above:260"),
             new Adv("thin_air", Tab.SKIES, "Thin Air", "Climb above Y 900.", "above:900"),

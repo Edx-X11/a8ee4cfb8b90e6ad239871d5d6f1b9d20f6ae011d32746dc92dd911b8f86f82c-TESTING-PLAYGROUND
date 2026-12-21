@@ -1729,7 +1729,8 @@ public final class MarshintineGameApp {
         for (MobEntity m : mobs) if (m.kind == MarshintineOldKeeps.WARDEN && Math.hypot(m.x - px, m.z - pz) < 48) return "warden";
         return switch (MarshintineHollowBiomes.biomeAt(activeRealmSeed, px, pz)) {
             case MarshintineHollowBiomes.SPOREWOOD -> "sporewood"; case MarshintineHollowBiomes.GLOOMCAP_FOREST -> "gloomcap";
-            case MarshintineHollowBiomes.BONE_BARRENS -> "barrens"; case MarshintineHollowBiomes.BASALT_SPIRES -> "spires"; default -> "mouldfen";
+            case MarshintineHollowBiomes.BONE_BARRENS, MarshintineHollowDepths.ASHEN_HUSH -> "barrens"; case MarshintineHollowBiomes.BASALT_SPIRES, MarshintineHollowDepths.CRYSTAL_SHELF -> "spires";
+            case MarshintineHollowDepths.ROOTWOOD_HANG -> "sporewood"; case MarshintineHollowDepths.GLOWMIRE -> "gloomcap"; default -> "mouldfen";
         };
     }
 
@@ -1901,7 +1902,7 @@ public final class MarshintineGameApp {
         boolean night = Math.cos(worldTime * Math.PI * 2.0) < -0.2;
         boolean warm = false;
         for (int[] f : nearFires) if (Math.hypot(f[0] + 0.5 - px, f[2] + 0.5 - pz) <= MarshintineCampfires.WARM_RADIUS && Math.abs(f[1] - py) < 4) warm = true;
-        chilled = !warm && currentBiome != null && MarshintineCampfires.chilly(currentBiome, night, weather.current == WeatherSystem.Weather.SNOW) && !wet(chunkWorld.getBlock((int) Math.floor(px), (int) Math.floor(py + 0.5), (int) Math.floor(pz)));
+        chilled = !warm && veil.dimension == MarshintineMistyVeil.OVERWORLD && currentBiome != null && MarshintineCampfires.chilly(currentBiome, night, weather.current == WeatherSystem.Weather.SNOW) && !wet(chunkWorld.getBlock((int) Math.floor(px), (int) Math.floor(py + 0.5), (int) Math.floor(pz)));   // v0.1.29: overworld only (the Veil and the Hollow had its frost)
         if (chilled) hungerState.addExhaustion(MarshintineCampfires.CHILL_EXHAUSTION_PER_S * dt);
     }
 
@@ -1976,10 +1977,11 @@ public final class MarshintineGameApp {
         }
         for (int[] f : nearFires) P.campfire(f[0], f[1], f[2], dt);
         if (veil.dimension == MarshintineOldKeeps.HOLLOW && GameOptions.ambientParticles) {   // v0.1.23: spores drifting through the Hollow's haze
-            int rgb = MarshintineHollowBiomes.sporeColour(activeRealmSeed, px, pz);
-            for (int n = (int) Math.floor(dt * 14 + worldRng.nextDouble()); n > 0; n--)
-                P.spawn(MarshintineParticles.Kind.WISP, px + (worldRng.nextDouble() - 0.5) * 28, py + worldRng.nextDouble() * 10 - 3, pz + (worldRng.nextDouble() - 0.5) * 28,
-                        (worldRng.nextDouble() - 0.5) * 0.3, 0.05 + worldRng.nextDouble() * 0.12, (worldRng.nextDouble() - 0.5) * 0.3, rgb, 0.6f, 5f + (float) worldRng.nextDouble() * 3f);
+            int rgb = MarshintineHollowBiomes.sporeColour(activeRealmSeed, px, pz), hb = MarshintineHollowBiomes.biomeAt(activeRealmSeed, px, pz);
+            double rise = MarshintineHollowDepths.moteRise(hb), rate = MarshintineHollowDepths.moteRate(hb);   // v0.1.29: ash falls in the Ashen Hush
+            for (int n = (int) Math.floor(dt * rate + worldRng.nextDouble()); n > 0; n--)
+                P.spawn(MarshintineParticles.Kind.WISP, px + (worldRng.nextDouble() - 0.5) * 28, py + worldRng.nextDouble() * (rise < 0 ? 14 : 10) - (rise < 0 ? -2 : 3), pz + (worldRng.nextDouble() - 0.5) * 28,
+                        (worldRng.nextDouble() - 0.5) * 0.3, rise + worldRng.nextDouble() * 0.12, (worldRng.nextDouble() - 0.5) * 0.3, rgb, 0.6f, 5f + (float) worldRng.nextDouble() * 3f);
         }
         for (MarshintineMistyVeil.Portal pt : veil.portals) if (pt.dim == veil.dimension && Math.abs(pt.x - px) < 24 && Math.abs(pt.z - pz) < 24) P.portal(pt.x, pt.y, pt.z, pt.alongX, dt);
         if (weather.current != WeatherSystem.Weather.CLEAR && veil.dimension != MarshintineOldKeeps.HOLLOW && chunkWorld.highestBlockIfLoaded((int) Math.floor(px), (int) Math.floor(pz)) <= py + 2)

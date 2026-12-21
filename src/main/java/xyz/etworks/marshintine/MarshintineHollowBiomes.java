@@ -3,7 +3,8 @@ package xyz.etworks.marshintine;
 /**
  * Alpha v0.1.23, "The Hollow Awakens" part 1: mould and mist.
  *
- * <p>The Hollow (dimension 2, {@link MarshintineOldKeeps}) becomes an archipelago of five biomes, each on its own
+ * <p>The Hollow (dimension 2, {@link MarshintineOldKeeps}) becomes an archipelago of five biomes (nine from v0.1.29, see
+ * {@link MarshintineHollowDepths}), each on its own
  * floating isles: the Mouldfen (soft mould and small mushrooms), the Sporewood (giant grey-capped mushrooms), the
  * Gloomcap Forest (glowing green caps in the dark), the Bone Barrens (pale ash) and the Basalt Spires (columns of
  * basalt). A haze that changes colour with the biome hangs over all of it, spores drift in the air, and Mould
@@ -31,11 +32,14 @@ public final class MarshintineHollowBiomes {
 
     /** The Hollow's biomes. */
     public static final int MOULDFEN = 0, SPOREWOOD = 1, GLOOMCAP_FOREST = 2, BONE_BARRENS = 3, BASALT_SPIRES = 4;
-    public static final String[] NAMES = {"Mouldfen", "Sporewood", "Gloomcap Forest", "Bone Barrens", "Basalt Spires"};
+    public static final String[] NAMES = {"Mouldfen", "Sporewood", "Gloomcap Forest", "Bone Barrens", "Basalt Spires",
+            "Crystal Shelf", "Ashen Hush", "Rootwood Hang", "Glowmire"};   // v0.1.29: 5..8 in MarshintineHollowDepths
     /** Haze colour per biome (r, g, b). */
-    static final float[][] HAZE = {{0.10f, 0.12f, 0.07f}, {0.11f, 0.08f, 0.12f}, {0.04f, 0.10f, 0.08f}, {0.13f, 0.12f, 0.11f}, {0.08f, 0.06f, 0.09f}};
+    static final float[][] HAZE = {{0.10f, 0.12f, 0.07f}, {0.11f, 0.08f, 0.12f}, {0.04f, 0.10f, 0.08f}, {0.13f, 0.12f, 0.11f}, {0.08f, 0.06f, 0.09f},
+            MarshintineHollowDepths.HAZE[0], MarshintineHollowDepths.HAZE[1], MarshintineHollowDepths.HAZE[2], MarshintineHollowDepths.HAZE[3]};
     /** Spore colours per biome. */
-    static final int[] SPORE = {0xB8D890, 0xC8A8E8, 0x88F0B0, 0xE8E0D0, 0xB098C8};
+    static final int[] SPORE = {0xB8D890, 0xC8A8E8, 0x88F0B0, 0xE8E0D0, 0xB098C8,
+            MarshintineHollowDepths.MOTE[0], MarshintineHollowDepths.MOTE[1], MarshintineHollowDepths.MOTE[2], MarshintineHollowDepths.MOTE[3]};
 
     static long hash(long seed, long a, long b, long salt) { return MarshintineOldKeeps.hash(seed, a, b, salt); }
     static double unit(long h) { return ((h >>> 11) & 0xFFFFF) / (double) 0xFFFFF; }
@@ -85,9 +89,12 @@ public final class MarshintineHollowBiomes {
     /** Biomes come in regions of a few cells. */
     static int biomeOfCell(long seed, int gx, int gz) {
         double n = noise(seed, gx, gz, 3.2, 0xB10E), m = noise(seed, gx, gz, 2.1, 0xB10F);
-        if (n < 0.28) return BONE_BARRENS;
-        if (n > 0.74) return BASALT_SPIRES;
-        return m < 0.36 ? MOULDFEN : m < 0.66 ? SPOREWOOD : GLOOMCAP_FOREST;
+        double k = noise(seed, gx, gz, 2.6, 0xB110);   // v0.1.29: each old biome shares its regions with a new one
+        if (n < 0.28) return k < 0.62 ? BONE_BARRENS : MarshintineHollowDepths.ASHEN_HUSH;
+        if (n > 0.74) return k < 0.62 ? BASALT_SPIRES : MarshintineHollowDepths.CRYSTAL_SHELF;
+        if (m < 0.36) return k < 0.62 ? MOULDFEN : MarshintineHollowDepths.GLOWMIRE;
+        if (m < 0.66) return k < 0.62 ? SPOREWOOD : MarshintineHollowDepths.ROOTWOOD_HANG;
+        return GLOOMCAP_FOREST;
     }
 
     /** The biome at a place: the nearest isle's, or the Mouldfen round the home island. */
@@ -116,9 +123,9 @@ public final class MarshintineHollowBiomes {
             if (e > is.r() + wobble) continue;
             double t = 1 - e / Math.max(1, is.r() + wobble);
             int hill = (int) Math.round((noise(seed, x, z, 14, 0x91) - 0.35) * (is.r() > 10 ? 9 : 3) * Math.min(1, t * 2.5));
-            int top = is.y() + hill;
+            int top = is.biome() >= MarshintineHollowDepths.CRYSTAL_SHELF ? MarshintineHollowDepths.shapeTop(seed, is.biome(), is.y(), hill, x, z) : is.y() + hill;
             int depth = (int) (t * is.r() * 0.95) + 2 + (int) (hash(seed, x, z, 0xDE) & 3);
-            int kind = switch (is.biome()) { case BONE_BARRENS -> 1; case BASALT_SPIRES -> 2; default -> 0; };
+            int kind = switch (is.biome()) { case BONE_BARRENS -> 1; case BASALT_SPIRES -> 2; default -> is.biome() >= MarshintineHollowDepths.CRYSTAL_SHELF ? MarshintineHollowDepths.kind(is.biome()) : 0; };
             if (is.biome() == BASALT_SPIRES) {   // columns of basalt rise from the isle in crowded spires
                 double sp = noise(seed, x, z, 5, 0xBA5);
                 if (sp > 0.62) top += (int) ((sp - 0.62) * 60 * Math.min(1, t * 2));
@@ -139,6 +146,7 @@ public final class MarshintineHollowBiomes {
                 int state = MarshintineOldKeeps.S_HOLLOWSTONE;
                 if (y > col[1] - 3) state = switch (col[2]) { case 1 -> MarshintineStates114.S_ASH; case 2 -> MarshintineStates114.S_BASALT; default -> state; };
                 if (y == col[1] && col[2] == 0) state = S_MOULD;
+                if (y == col[1] && col[2] == MarshintineHollowDepths.KIND_GLOWMOSS) state = MarshintineHollowDepths.S_GLOWMOSS;   // v0.1.29
                 set(c, lx, y, lz, STONE_HOST, state);
             }
             plants(c, seed, lx, lz, x, z, col);
@@ -146,6 +154,7 @@ public final class MarshintineHollowBiomes {
         // giant mushrooms (they reach across chunk edges, so every nearby one writes its share)
         for (int gx = Math.floorDiv(c.cx * 16 - 6, 7); gx <= Math.floorDiv(c.cx * 16 + 21, 7); gx++)
             for (int gz = Math.floorDiv(c.cz * 16 - 6, 7); gz <= Math.floorDiv(c.cz * 16 + 21, 7); gz++) mushroom(c, seed, gx, gz);
+        MarshintineHollowDepths.decorate(c, seed);   // v0.1.29: crystal spires, dead stems, hanging roots
         MarshintineHollowRuins.decorate(c, seed);   // v0.1.24: ores, veins, vents, giant skeletons and ruins
         MarshintineAirships.decorate(c, seed);   // v0.1.25: derelict airships high between the isles
         // the home island's pillars, lamps and gate (as in v0.1.22)
@@ -176,6 +185,7 @@ public final class MarshintineHollowBiomes {
     /** Small mushrooms, spore tufts and the odd lamp on a column's top. */
     static void plants(InfiniteChunkWorld.Chunk c, long seed, int lx, int lz, int x, int z, int[] col) {
         if (col[2] == 2 || Math.hypot(x + 0.5, z + 0.5) < 5) return;
+        if (col[3] >= MarshintineHollowDepths.CRYSTAL_SHELF) { MarshintineHollowDepths.plants(c, seed, lx, lz, x, z, col); return; }   // v0.1.29
         long h = hash(seed, x, z, 0x9A7);
         int r = (int) (h & 255), y = col[1] + 1;
         int shroom = switch (col[3]) { case MOULDFEN -> 22; case SPOREWOOD -> 14; case GLOOMCAP_FOREST -> 10; default -> 3; };
@@ -192,7 +202,7 @@ public final class MarshintineHollowBiomes {
         if (Math.hypot(x, z) < MarshintineOldKeeps.ISLAND_R - 4 && Math.hypot(x, z) < 12) return;   // keep the gate yard open
         int[] col = column(seed, x, z);
         if (col == null || col[2] != 0) return;
-        int chance = switch (col[3]) { case SPOREWOOD -> 70; case GLOOMCAP_FOREST -> 60; case MOULDFEN -> 14; default -> 0; };
+        int chance = switch (col[3]) { case SPOREWOOD -> 70; case GLOOMCAP_FOREST -> 60; case MOULDFEN -> 14; case MarshintineHollowDepths.ROOTWOOD_HANG -> 45; default -> 0; };
         if ((int) ((h >>> 16) % 100) >= chance) return;
         boolean glow = col[3] == GLOOMCAP_FOREST || ((h >>> 24) & 7) == 0;
         int stem = 4 + (int) ((h >>> 28) % (col[3] == SPOREWOOD ? 8 : 5)), rad = 2 + (int) ((h >>> 34) % 2) + (stem > 8 ? 1 : 0);

@@ -69,3 +69,13 @@ Taken with the showcase tool (software rendering, 1280 x 720) from v0.1.20 code.
 ![Key Binds: every action on a key or a mouse button](../screenshots/options-keybinds.jpg)
 
 ![Audio and music, with the output buffer and output format (v0.1.28)](../screenshots/options-audio.jpg)
+
+## The Hollow's new biomes (v0.1.29)
+
+![The Crystal Shelf](../screenshots/hollow-crystal-shelf.jpg)
+
+![The Ashen Hush](../screenshots/hollow-ashen-hush.jpg)
+
+![The Rootwood Hang](../screenshots/hollow-rootwood.jpg)
+
+![The Glowmire](../screenshots/hollow-glowmire.jpg)

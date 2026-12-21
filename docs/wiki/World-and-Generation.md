@@ -57,3 +57,18 @@ portal list as an entry with dimension -2.
 value noise, a wobbly rim) and one small islet. The cell's biome comes from two coarse noises (Mouldfen, Sporewood,
 Gloomcap Forest, Bone Barrens, Basalt Spires). Giant mushrooms sit on a 7 x 7 grid and are written by every chunk
 they cross. Gloomcaps (Smooth Stone state 21) are lit through a hook in the mesh builder's emitter scan.
+
+### Four more biomes (v0.1.29)
+`MarshintineHollowDepths` adds biomes 5..8. A third coarse noise splits each old biome's regions with a new one, so
+the old biomes keep most of their ground:
+
+| Biome | Shares regions with | Ground | Features |
+|---|---|---|---|
+| Crystal Shelf (5) | Basalt Spires | bare hollowstone in level shelves 3 blocks apart (`shapeTop`) | leaning spires of glowing voidglass (state 37) on a 6 x 6 grid, loose crystals |
+| Ashen Hush (6) | Bone Barrens | ash | bleached, capless stems (state 39), fallen lengths, bones and ash drifts; falling ash motes; the crackle is rare and faint |
+| Rootwood Hang (7) | Sporewood | mould | strands of hanging roots (state 36) up to ~25 blocks under the isle, tall giant mushrooms on top |
+| Glowmire (8) | Mouldfen | glowmire moss (state 38, glows), low and flat | still pools walled in on all four sides (`pool` checks every neighbour so none spills into the void), dense small growth and gloomcaps |
+
+Surface kind 4 (`KIND_GLOWMOSS`) is new in `column()`. Voidglass lights like a hush vein (block 236), glowmire moss
+like glow lichen (95). Haze and mote colours per biome are in `HAZE` and `SPORE`; motes fall (`moteRise`) in the
+Ashen Hush.

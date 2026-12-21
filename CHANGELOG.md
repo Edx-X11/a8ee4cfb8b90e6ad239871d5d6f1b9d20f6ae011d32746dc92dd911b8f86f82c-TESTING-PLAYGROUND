@@ -18,6 +18,28 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.29: Four more Hollow biomes
+
+The Hollow's archipelago grows from five biomes to nine. Each new one shares regions with an older one, so every
+part of the Hollow now has two moods.
+- **Crystal Shelf**: bare hollowstone stepped into level shelves, bristling with leaning spires of violet
+  **Voidglass** that glows in the haze. Violet glints drift in the air.
+- **Ashen Hush**: grey ash under a slow, silent fall of ash. Bleached, capless stems of long-dead mushrooms stand
+  and lie about with scattered bones. It is the quietest place in the Hollow: the crackle almost never comes.
+- **Rootwood Hang**: isles held together by roots, which hang in long strands beneath them; tall fungal stems on top.
+- **Glowmire**: low, flat isles of glowing teal **Glowmire Moss** broken by still pools, thick with small mushrooms,
+  spore tufts and glowing caps. The pools are always walled in, so none spill into the void.
+- New blocks (items 436..439): **Hanging Roots**, **Voidglass** (needs an iron-tier pick), **Glowmire Moss** and
+  **Bleached Stem**.
+- New recipes: 4 Bleached Stems make 4 planks; Voidglass over a torch makes a Crystal Lamp; 3 Hanging Roots in a
+  column make 3 ladders.
+- Each new biome has its own haze, motes, area title and music from the Hollow's set.
+- The Compendium's "The Hollow Awakens" now asks for all nine biomes.
+
+### Bug fixes
+- The overworld's frost (the pale edges and the hunger drain of being cold) could reach you in the Misty Veil and
+  the Hollow, wherever the overworld at the same spot was snowy. Cold now only bites in the overworld.
+
 ## Alpha v0.1.28: Clean sound (the scratchy macOS audio fix)
 
 ### What was wrong
