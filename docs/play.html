@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Marshintine - how to play, tips and tricks</title>
+<style>
+  :root { --bg:#141019; --card:#1e1826; --line:#352b40; --text:#f2ecf4; --muted:#b4a8bc; --pink:#f472b6; --heather:#8e5c8a; --moss:#6fa84e; --gold:#f3c969; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:radial-gradient(ellipse at top, #2a1f33 0%, var(--bg) 60%); color:var(--text); font:16px/1.6 system-ui, -apple-system, "Segoe UI", Ubuntu, sans-serif; }
+  header { padding:48px 20px 20px; text-align:center; }
+  h1 { margin:0; font-size:clamp(30px, 5vw, 48px); letter-spacing:.14em; color:var(--pink); font-weight:800; }
+  .tag { color:var(--muted); margin-top:6px; letter-spacing:.06em; }
+  nav { position:sticky; top:0; z-index:5; background:rgba(20,16,25,.92); backdrop-filter:blur(6px); border-bottom:1px solid var(--line); }
+  nav .in { max-width:980px; margin:0 auto; padding:10px 20px; display:flex; flex-wrap:wrap; gap:8px 16px; font-size:14px; }
+  nav a { color:var(--muted); text-decoration:none; } nav a:hover { color:var(--pink); }
+  main { max-width:980px; margin:0 auto; padding:10px 20px 60px; }
+  h2 { margin:44px 0 10px; color:var(--pink); font-size:24px; scroll-margin-top:60px; }
+  h3 { margin:22px 0 6px; font-size:18px; color:var(--gold); }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:18px 20px; margin:12px 0; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:12px; }
+  table { width:100%; border-collapse:collapse; font-size:15px; }
+  td { padding:6px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+  td:first-child { white-space:nowrap; width:1%; }
+  kbd { display:inline-block; min-width:1.6em; text-align:center; background:#2a2233; border:1px solid #4a3d57; border-bottom-width:3px; border-radius:6px; padding:1px 7px; font:13px ui-monospace, Menlo, Consolas, monospace; }
+  code { background:#2a2233; padding:2px 6px; border-radius:6px; font-size:14px; }
+  .tip { border-left:3px solid var(--moss); padding:8px 14px; margin:10px 0; background:#1a2018; border-radius:0 10px 10px 0; }
+  .warn { border-left:3px solid #e0623a; padding:8px 14px; margin:10px 0; background:#24160f; border-radius:0 10px 10px 0; }
+  .depth { display:grid; grid-template-columns:110px 1fr; gap:4px 14px; font-size:15px; }
+  .depth b { color:var(--gold); }
+  ul li, ol li { margin:5px 0; }
+  .muted { color:var(--muted); }
+  footer { text-align:center; color:var(--muted); font-size:13px; padding:30px; border-top:1px solid var(--line); }
+  a { color:var(--pink); }
+</style>
+</head>
+<body>
+<header>
+  <h1>HOW TO PLAY</h1>
+  <div class="tag">MARSHINTINE &middot; TIPS, TRICKS AND WHERE TO GO</div>
+</header>
+<nav><div class="in">
+  <a href="index.html">&larr; Download</a>
+  <a href="#controls">Controls</a>
+  <a href="#first-day">Your first day</a>
+  <a href="#exploring">Exploring the Highlands</a>
+  <a href="#deeper">Going deeper</a>
+  <a href="#worlds">Other worlds</a>
+  <a href="#building">Building &amp; tech</a>
+  <a href="#lore">Books &amp; lore</a>
+  <a href="#tips">Tips &amp; tricks</a>
+</div></nav>
+<main>
+
+<p class="muted">Marshintine is a voxel sandbox set in the Scottish Highlands: glens and lochs, heather and pine, sheep and
+Highland coos, old keeps on the hills, and a great deal more underneath. You can build anything; you can also go looking
+for what the people before you left behind. This page gets you started and points you at the good bits.
+<i>Marshintine is in alpha: things change from version to version.</i></p>
+
+<h2 id="controls">Controls</h2>
+<p>These are the defaults. Every key can be changed in <b>Options &gt; Controls</b>.</p>
+<div class="grid">
+<div class="card"><h3>Moving</h3><table>
+  <tr><td><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd></td><td>Walk</td></tr>
+  <tr><td><kbd>Space</kbd></td><td>Jump (and swim up)</td></tr>
+  <tr><td><kbd>Left Shift</kbd></td><td>Sneak (you won't walk off edges)</td></tr>
+  <tr><td><kbd>Left Ctrl</kbd></td><td>Sprint (costs hunger)</td></tr>
+  <tr><td><kbd>F5</kbd></td><td>Change perspective</td></tr>
+  <tr><td><kbd>F4</kbd></td><td>Zoom</td></tr>
+</table></div>
+<div class="card"><h3>Doing</h3><table>
+  <tr><td>Left mouse</td><td>Attack / break a block</td></tr>
+  <tr><td>Right mouse</td><td>Use / place</td></tr>
+  <tr><td>Middle mouse</td><td>Pick the block you're looking at</td></tr>
+  <tr><td><kbd>1</kbd>&ndash;<kbd>9</kbd></td><td>Hotbar slots</td></tr>
+  <tr><td><kbd>E</kbd></td><td>Inventory and crafting</td></tr>
+  <tr><td><kbd>Q</kbd></td><td>Drop the held item</td></tr>
+</table></div>
+<div class="card"><h3>Screens</h3><table>
+  <tr><td><kbd>J</kbd></td><td>Recipe Journal: every recipe you know</td></tr>
+  <tr><td><kbd>L</kbd></td><td>Compendium: advancements and discoveries</td></tr>
+  <tr><td><kbd>K</kbd></td><td>Statistics</td></tr>
+  <tr><td><kbd>T</kbd> / <kbd>/</kbd></td><td>Chat / a command (<code>/help</code> lists them)</td></tr>
+  <tr><td><kbd>F6</kbd></td><td>Social (friends and multiplayer)</td></tr>
+  <tr><td><kbd>F1</kbd> <kbd>F2</kbd> <kbd>F3</kbd></td><td>Hide HUD &middot; screenshot &middot; debug screen</td></tr>
+</table></div>
+</div>
+
+<h2 id="first-day">Your first day</h2>
+<ol>
+  <li><b>Punch a tree.</b> Logs make planks, planks make a crafting table, sticks and tools. Open the Recipe Journal
+      (<kbd>J</kbd>) any time you're not sure what goes where.</li>
+  <li><b>Get a stone pick</b> as soon as you can, then look for coal and cobalt in hillsides and cave mouths.</li>
+  <li><b>Light and shelter before dark.</b> Torches, lanterns and crystal lamps keep the night creatures off. A small
+      hut in a glen is plenty for a first night.</li>
+  <li><b>Eat.</b> Hunger drains faster when you sprint, swim and fight. Berries and bread to start; farm wheat and keep
+      sheep, coos and chickens once you're settled.</li>
+  <li><b>Write things down.</b> A Book &amp; Quill keeps your own notes, and a Parchment Map fills in as you walk.</li>
+</ol>
+<div class="tip"><b>Tip:</b> new to sandboxes? Start a realm on Peaceful from <b>Options</b> while you learn your way
+round; nothing hostile will spawn. You can change the difficulty whenever you like.</div>
+
+<h2 id="exploring">Exploring the Highlands</h2>
+<p>The overworld runs from heather moor and peat bog to pinewood, snowy spruce forest, mountain forest, glacial peaks,
+golden dunes and the sea, with dozens of biomes between. Some places worth finding:</p>
+<ul>
+  <li><b>Extreme Hills</b>: huge steep ridges with cliffs that lean out over you. The best views in the game.</li>
+  <li><b>Great Ravines</b>: gorges two to four hundred blocks long. Some are open to the sky, a hundred and more blocks
+      deep; the water ones have a river along the bottom, the lava ones a river of lava and lavafalls.</li>
+  <li><b>Caves</b>: winding tunnels that run on for hundreds of blocks, rooms, and huge <b>Pillar Halls</b> deep down.
+      Cave biomes give them character: Frostvaults under the snow, Mushroom Grottos, Glimmer Halls of crystal, Flooded
+      Caverns, Magma Tubes, Rootdeep, and the Old Bones.</li>
+  <li><b>Old Keeps</b> on the hills (each holds a Great Gate: see <a href="#worlds">Other worlds</a>), abandoned
+      villages (nobody lives there any more), sea temples, dwarven cities underground, sky islands and citadels above
+      the clouds.</li>
+</ul>
+<div class="warn"><b>Lava</b> is real and it burns: two hearts every half second while you're in it, and you smoulder
+for a few seconds after. It creeps slowly and only a few blocks from its source. Pour water on it to make it safe:
+a lava source sets into obsidian, flowing lava into cobblestone. A bucket can't carry lava (it would melt).</div>
+
+<h2 id="deeper">Going deeper</h2>
+<p>The world goes down a very long way, past the old floor at Y -100 to bedrock at Y -2300. The deeper you go, the
+stranger it gets.</p>
+<div class="card depth">
+  <b>Y 0 to -100</b><span>Ordinary caves, cave biomes, ravines, mineshafts, geodes, dungeons.</span>
+  <b>-100 to -700</b><span><b>The Undercroft</b>: highland slate and granite, narrow tunnels and flooded aquifers.
+    Somewhere between -260 and -440 lies <b>the Shattered Echo</b>, a vast ruined church-library, overgrown and broken,
+    lit by lava glowing behind its windows. Its chests hold the Listening House's own books.</span>
+  <b>-700 to -1400</b><span><b>The Basalt Deeps</b>: wide open caverns and richer ore. Around -1000 lie <b>the Kept
+    Gardens</b>: great glass biospheres in their own caverns, meadow and loch and pinewood under a sun of NeroStone,
+    with sheep grazing a thousand blocks down. Nothing hostile comes near them.</span>
+  <b>-1400 to -2300</b><span><b>The Ember Abyss</b>: basalt shot with magma, lava lakes, rose crystal. Below -1900 the
+    void fog closes in.</span>
+</div>
+<div class="tip"><b>Tip:</b> the deep world loads in as you get near, so dig down steadily rather than dropping a long
+way at once. Take plenty of light, food and blocks to bridge with.</div>
+
+<h2 id="worlds">Other worlds</h2>
+<h3>The Misty Veil</h3>
+<p>A pale moorland under a heavy white haar. Build a ring of Slate Megaliths and Runestone Blocks standing upright,
+4 wide and 5 tall (an opening 2 wide and 3 tall), with at least two Runestone Blocks in it, then right-click the frame
+with a Skeer Shard. Mist fills the opening; stand in it for two seconds to cross. Two great beasts live there: the
+Cairn Colossus at the Great Cairn and the Loch Leviathan in the Abyssal Loch.</p>
+<h3>The Hollow</h3>
+<p>A vast void of floating isles from Y -900 to the sky. To get there, find an <b>Old Keep</b>: its gate hall holds the
+<b>Great Gate</b>, with twelve empty sockets in its walls. Craft <b>Void Eyes</b> (a Wisp Mote, Marshdust and a Highland
+Amethyst) and set one in every socket; the arch fills with starless dark, and stepping in takes you through. In the
+Hollow look for the <b>Hollow Cathedral</b>, glass <b>biospheres</b> drifting in the void, rope bridges, the
+<b>Void Strands</b> (living helixes from top to bottom), <b>the Thorns</b>, and <b>Ardcraig, the Drowned Capital</b>,
+where something still sits on the throne.</p>
+
+<h2 id="building">Building &amp; tech</h2>
+<div class="grid">
+<div class="card"><h3>NeroStone</h3><p>A synthetic sun: a Crystal Lamp ringed by four Rose Gold Ingots. It shines down
+like open daylight, all the way to the first thing in the way, and follows the time of day. Set a ceiling of it four
+blocks apart and you can grow a meadow in a cave.</p></div>
+<div class="card"><h3>The Void Storage Network</h3><p>A <b>Void Core</b> powers <b>Void Cables</b>; <b>Void Drives</b> on
+the network each hold four <b>Void Cells</b> (1k, 8k or 64k items). A <b>Void Terminal</b> shows everything stored,
+searchable. <b>Import Buses</b> pull from a chest beside them, <b>Export Buses</b> push one chosen item out.</p></div>
+<div class="card"><h3>Marshdust</h3><p>Marshdust ore from the peat bogs carries power: levers, lightning rods, doors,
+lamps and machines. Lightning rods on high ground catch strikes and send a pulse.</p></div>
+<div class="card"><h3>Getting about</h3><p>Boats on the lochs, gliders and the wind skiff for the high passes, rail for
+long runs, and airships (find a blueprint in a derelict, then build one at the airship bench).</p></div>
+</div>
+
+<h2 id="lore">Books &amp; lore</h2>
+<p>Chests in ruins, keeps, cities and deep places hold books. Some are handwritten journals; most are generated, and
+every one is unique to your world and the chest it came from. Each kind of place has its own voice: the dwarven
+cities, the Hollow Cathedral, the Drowned Capital, the Shattered Echo, the Kept Gardens and more. Read enough and the
+pieces fit together: who built the glass gardens in the Hollow, and why there is a second set buried under the world.</p>
+<div class="tip"><b>Tip:</b> the Compendium (<kbd>L</kbd>) lists what you've found and hints at what you haven't.</div>
+
+<h2 id="tips">Tips &amp; tricks</h2>
+<ul>
+  <li><b>Sneak at edges.</b> Holding <kbd>Left Shift</kbd> stops you walking off ledges, ravine lips included.</li>
+  <li><b>Water beats lava.</b> Pour a bucket beside a lava pool to cap it in obsidian before you cross.</li>
+  <li><b>NeroStone four apart</b> lights a whole room like daylight; one over a shaft lights the bottom.</li>
+  <li><b>Kept Gardens are safe havens</b> deep down: nothing hostile spawns near them. A good place to set up a base.</li>
+  <li><b>Gardener's chests</b> in the Kept Gardens often hold saplings, wheat, eggs and sometimes NeroStone.</li>
+  <li><b>Ravine floors</b> have the best exposed ore, but lava ravines run deep: bring water.</li>
+  <li><b>Extreme Hills cliffs</b> lean out. Build a bridge rather than jumping a gap.</li>
+  <li><b>Lost?</b> A Wayfinder (Void Eye and cobalt) points the way to an Old Keep.</li>
+  <li><b>Screenshots</b> with <kbd>F2</kbd>; hide the HUD first with <kbd>F1</kbd> for clean shots.</li>
+  <li><b>Pick Block</b> (middle mouse) in Creative grabs exactly the block you're looking at.</li>
+  <li><b>Commands:</b> <code>/help</code> lists them; <code>/time</code>, <code>/weather</code> and <code>/tp</code>
+      are handy when building.</li>
+</ul>
+
+<p class="muted" style="margin-top:36px">Something wrong or missing here? Open an issue on the repository. Release notes
+for every version are on the Releases page and in MarshLauncher's changelog.</p>
+</main>
+<footer>Marshintine &middot; a Scottish Highlands voxel sandbox &middot; <a href="index.html">Download</a></footer>
+</body>
+</html>
