@@ -18,6 +18,22 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.53: The Void Strands
+
+- **The Void Strands**: here and there in the Hollow (about one every five hundred blocks) a vast double helix
+  runs from the Hollow's floor to the top of the world, twisting past the isles. Its two pale strands of bone wind
+  round each other, bound by rungs, and nothing about them is straight: the axis wanders, the strands breathe in
+  and out, the twist hurries and slows, rungs have fallen and strands have snapped here and there.
+- **Lit**: around the isles the strands are banded with *strandlight*, a new glowing bone as bright as a crystal
+  lamp, and every rung carries a crystal lamp at its middle. Above and below they run on as pale shapes into the dark.
+- **Water in the void**: down the middle of each hang three round stone fonts of still water, rimmed in glowing
+  voidglass, each spilling over its lip in a thin fall that lands in the font below. The water is laid down already
+  settled, so it never floods.
+- **The Hollow is deeper**: it now runs from -900 all the way up to 2043. You fall out of it (and are dragged back)
+  only below -900 instead of -16, so the strands can be climbed down a long way.
+- New realms only for the strands; the deeper Hollow applies everywhere.
+- Tests: V0153VoidStrandsTest (15 checks), including a run of the real water flow over the fonts that must change nothing.
+
 ## Alpha v0.1.52: Music of the Hollow
 
 - **Three Hollow music discs**, played by the game's own piano, celesta and pad like every other disc:

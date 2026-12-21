@@ -326,7 +326,7 @@ final class MarshintineVeilGlue {
 
     void hollowTick(float dt) {
         double[] a = MarshintineOldKeeps.HOLLOW_ARRIVAL;
-        if (app.py < MarshintineOldKeeps.HOLLOW_TOP - 80) {   // fallen into the void: dragged back, at a price
+        if (app.py < MarshintineOldKeeps.HOLLOW_FLOOR) {   // fallen into the void: dragged back, at a price (v0.1.53: the Hollow now runs down to -900, was -16)
             app.hurtPlayerBy(6f, "void", app.px, app.pz);
             app.px = a[0]; app.py = a[1] + 0.05; app.pz = a[2]; app.vx = app.vy = app.vz = 0;
             app.chat.addMessage("THE HOLLOW DRAGS YOU BACK FROM THE DARK");

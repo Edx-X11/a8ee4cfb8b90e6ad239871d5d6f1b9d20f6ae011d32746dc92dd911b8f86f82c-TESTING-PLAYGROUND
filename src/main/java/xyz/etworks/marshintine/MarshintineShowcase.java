@@ -162,6 +162,21 @@ public final class MarshintineShowcase {
                 if (s.pitch() == 999) g.pitch = (float) -Math.toDegrees(Math.atan2(ty, Math.hypot(tx, tz)));
             }
         }
+        if (s.name().startsWith("hx")) {   // v0.1.53: "hx<n>_" about the n-th nearest Void Strand; x, z offsets from its axis at that height, "c=N" is the height itself; 999 looks at the axis, pitch 999 level with it
+            java.util.List<MarshintineHollowHelix.Helix> all = new java.util.ArrayList<>();
+            long sd = g.chunkWorld.seed();
+            for (int gx = -5; gx <= 5; gx++) for (int gz = -5; gz <= 5; gz++) { MarshintineHollowHelix.Helix q = MarshintineHollowHelix.of(sd, gx, gz); if (q != null) all.add(q); }
+            all.sort(java.util.Comparator.comparingDouble(q -> Math.hypot(q.x(), q.z())));
+            int n = s.name().length() > 2 && Character.isDigit(s.name().charAt(2)) ? s.name().charAt(2) - '0' : 0;
+            if (n < all.size()) {
+                MarshintineHollowHelix.Helix q = all.get(n);
+                double hy = s.height().startsWith("c=") ? Double.parseDouble(s.height().substring(2)) : 100;
+                double ax = MarshintineHollowHelix.axisX(q, hy), az = MarshintineHollowHelix.axisZ(q, hy);
+                g.px = ax + s.x(); g.pz = az + s.z(); g.py = hy;
+                if (s.yaw() == 999) g.yaw = (float) Math.toDegrees(Math.atan2(ax - g.px, -(az - g.pz)));
+                if (s.pitch() == 999) g.pitch = 0f;
+            }
+        }
         if (s.name().startsWith("br_")) {   // v0.1.41: about the first rope bridge from the home island; x along it from the middle, z to the side, "c=N" above the deck
             java.util.List<MarshintineHollowBridges.Bridge> hb = MarshintineHollowBridges.home(g.chunkWorld.seed());
             if (!hb.isEmpty()) {

@@ -210,6 +210,11 @@ and adventure mod, a sky dimension, a giant-creature mod); everything we make is
   regent; exclusive in `MusicDirector.choose`), items 448..450, `MarshintineMusic.FIRST_HOLLOW_DISC`/`hollowDisc`/`planDisc`,
   jukebox metas 11..13, disc icons; SoundEngine `playGlassChimes`/`playVoidCall`/`playCityWind` + pure float generators;
   VeilGlue ambience timers. Next: v0.1.53 The Thorns.
+- v0.1.53 (DONE, test `V0153VoidStrandsTest`): `MarshintineHollowHelix` (GEN_VERSION 130; `of`, `around`, `nearest`, `axisX/Z`,
+  `radius`, `angle`, `strand`, `gap`, `rungBroken`, `lit` -200..400, fonts `fontCentre` (shared centre), `spoutCell`,
+  `fallColumn`, `inFall`, built bottom-up), `S_STRANDLIGHT` 52 / tile 106 (lightAs crystal lamp; AtlasExt, States114
+  tile + drop, MeshBuilder glow). `OldKeeps.HOLLOW_FLOOR` -900 / `HOLLOW_CEIL` 2043, VeilGlue drag-back. Showcase
+  `hx<n>_`. Next stone-host state 53, next tile 107. Next: v0.1.54 The Thorns.
 - Next: v0.1.40 audits from the daily runs (stack limits per item, item drops despawning); then more Hollow ideas.
 
 ### Later (after everything above) - the Hollow Cathedral
