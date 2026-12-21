@@ -18,6 +18,18 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.49: A Faster Hollow
+
+- **Empty void costs nothing**: more than half of the Hollow's chunks are open void. They used to go through the
+  whole mesher (light flooding included) just to come out empty; now they are recognised at once.
+- **Faster meshing**: the cube sweeps only visit the band of layers that actually hold blocks, and each block's
+  face pictures are looked up once per chunk instead of once per face. Hollow chunks mesh about 40% faster overall.
+- **The capital generates four times faster**: the plinth's shape is worked out once per column instead of once
+  per block.
+- Nothing looks different: the test builds every mesh with the shortcuts on and off, in the Hollow and the Old
+  Valley, and they match to the last byte.
+- Tests: V0149HollowSpeedTest (7 checks).
+
 ## Alpha v0.1.48: The Drowned Capital
 
 - **A lost city**: once in every realm, across the Hollow from the cathedral, a whole capital lies ruined on a vast

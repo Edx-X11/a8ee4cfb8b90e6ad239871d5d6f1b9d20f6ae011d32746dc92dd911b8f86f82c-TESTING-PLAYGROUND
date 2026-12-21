@@ -2,6 +2,7 @@
 
 | Version | Headline |
 |---|---|
+| 0.1.49 | Hollow optimisation: empty void chunks skip the mesher, faster meshing and a 4x faster capital, all output identical |
 | 0.1.48 | The Drowned Capital: a whole ruined city on a vast broken plinth across the Hollow from the cathedral |
 | 0.1.47 | Optimisation: faster terrain and chunk meshing, with exactly the same worlds |
 | 0.1.46 | The Great Gate: an upright arch in a lofty gate hall, opened by eyes set into the chamber walls |

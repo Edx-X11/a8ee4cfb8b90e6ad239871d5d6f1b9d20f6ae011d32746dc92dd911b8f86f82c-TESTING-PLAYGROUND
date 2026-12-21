@@ -117,16 +117,19 @@ public final class MarshintineCapital {
     // ---- one block ----------------------------------------------------------------------------------------------------------
     /** What stands at the capital's own (u, v) and height y: {id, meta}, or null for nothing of ours (leave as is). AIR is {0, 0}. */
     static int[] blockAt(long seed, Site s, int u, int v, int y) {
-        int top = s.y();
         boolean ground = plinth(seed, s, u, v);
-        double hd = Math.hypot(u, v);
+        return blockAt(seed, s, u, v, y, ground, ground ? plinthBottom(seed, s, u, v) : 0, Math.hypot(u, v));
+    }
+
+    /** v0.1.49: the same, with the column's plinth test, underside and radius worked out once by the caller. */
+    static int[] blockAt(long seed, Site s, int u, int v, int y, boolean ground, int bottom, double hd) {
+        int top = s.y();
         if (y <= top) {
             if (!ground) {
                 // a stone bridge where a street crosses a rift
                 if (street(u, v) && hd < R - 12 && hd > PALACE_R && y >= top - 1 && riftDist(s, u, v, hd) < 9) return st(Math.abs(u) <= 3 || Math.abs(v) <= 3 ? ASHLAR : BRICK);
                 return null;
             }
-            int bottom = plinthBottom(seed, s, u, v);
             if (y < bottom) return null;
             if (y == top) return surface(seed, u, v, hd);
             return st(y > top - 3 && ((u * 31 + v * 17 + y) & 7) == 0 ? CRACKED : HSTONE);
@@ -270,14 +273,16 @@ public final class MarshintineCapital {
         for (int lx = 0; lx < 16; lx++) for (int lz = 0; lz < 16; lz++) {
             int x = x0 + lx, z = z0 + lz, u = u(s, x, z), v = v(s, x, z);
             if (Math.hypot(u, v) > REACH) continue;
-            int bottom = plinth(seed, s, u, v) ? plinthBottom(seed, s, u, v) : s.y() - 2;
+            boolean ground = plinth(seed, s, u, v);
+            int under = ground ? plinthBottom(seed, s, u, v) : 0, bottom = ground ? under : s.y() - 2;
+            double hd = Math.hypot(u, v);
             for (int y = bottom; y <= s.y() + TOP; y++) {
-                int[] b = blockAt(seed, s, u, v, y);
+                int[] b = blockAt(seed, s, u, v, y, ground, under, hd);
                 if (b == null) continue;
                 c.set(lx, y, lz, (byte) b[0]); c.setMeta(lx, y, lz, b[1]);
             }
             // roots hang under the plinth
-            if (plinth(seed, s, u, v) && Math.floorMod(hash(seed, x, z, 0xCA44), 7L) == 0) {
+            if (ground && Math.floorMod(hash(seed, x, z, 0xCA44), 7L) == 0) {
                 int len = 3 + (int) Math.floorMod(hash(seed, x, z, 0xCA45), 14L);
                 for (int k = 1; k <= len; k++) { c.set(lx, bottom - k, lz, (byte) SH); c.setMeta(lx, bottom - k, lz, ROOTS); }
             }

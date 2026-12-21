@@ -328,6 +328,7 @@ public final class MarshintineMeshBuilder {
     private final float[] aoTmp = new float[4];
 
     private MeshData run(Snapshot s, int revision) {
+        Arrays.fill(tileCache, null);   // v0.1.49
         this.snap = s;
         GENERIC = genericTable();
         float[][] pool = POOL.get();
@@ -335,6 +336,12 @@ public final class MarshintineMeshBuilder {
         this.water = new FloatList(pool[1]);
         this.translucent = new FloatList(pool[2]);
         this.target = opaque;
+        if (FAST && ownColumnsEmpty(s)) {   // v0.1.49: a chunk of open void (most of the Hollow) has nothing to draw: skip the light and the sweeps
+            int cut = computeDeepCut();
+            boolean skip = !s.includeDeep && cut != NO_CUT;
+            MeshData md = new MeshData(new float[0], 0, new float[0], 0, new float[0], 0, !skip, cut, revision);
+            return md;
+        }
         computeColumnTops();
         computeSkyLight();
         this.deepCut = computeDeepCut();
@@ -398,6 +405,7 @@ public final class MarshintineMeshBuilder {
         }
 
         // 2. Greedy-meshed full opaque cubes (all 6 face directions)
+        markCubeLayers();   // v0.1.49: skip whole layers with no cube in them (most of the Hollow is open void)
         for (int dir = 0; dir < 6; dir++) greedySweep(dir);
 
         // 3. Batched greedy-merged water surface quads
@@ -587,16 +595,47 @@ public final class MarshintineMeshBuilder {
     }
     private final FaceOut faceOut = new FaceOut();
 
+    /** v0.1.49: the shortcuts below (empty chunks, the band of cube layers, the tile cache); tests turn them off to check they change nothing. */
+    static volatile boolean FAST = true;
+
+    /** v0.1.49: true when the chunk's own 16 x 16 columns hold no block at all (its neighbours don't matter: only its own blocks make faces). */
+    private static boolean ownColumnsEmpty(Snapshot s) {
+        for (int lx = 0; lx < 16; lx++) for (int lz = 0; lz < 16; lz++) {
+            int base = ((lx + PAD) * SPAN + (lz + PAD)) * s.yCount;
+            for (int ry = 0; ry < s.yCount; ry++) if (s.blocks[base + ry] != 0) return false;
+        }
+        return true;
+    }
+
+    /** v0.1.49: cubeLayer[y - yMin] is true when this chunk's own 16 x 16 layer holds at least one generic cube. */
+    private boolean[] cubeLayer = new boolean[0];
+    private int cubeLo, cubeHi;   // first and last such layer, as y - yMin (cubeLo > cubeHi when there are none)
+    private void markCubeLayers() {
+        int n = Math.max(0, yMax - yMin + 1);
+        if (cubeLayer.length < n) cubeLayer = new boolean[n];
+        for (int y = yMin; y <= yMax; y++) {
+            boolean any = false;
+            for (int lx = 0; lx < 16 && !any; lx++) for (int lz = 0; lz < 16; lz++) if (isGenericCube(snap.getLocal(lx, y, lz))) { any = true; break; }
+            cubeLayer[y - yMin] = any;
+        }
+        cubeLo = n; cubeHi = -1;
+        for (int k = 0; k < n; k++) if (cubeLayer[k]) { cubeLo = Math.min(cubeLo, k); cubeHi = k; }
+    }
+
     private void greedySweep(int dir) {
         int na = 16;                                        // i axis: x for dir 0..3, z for dir 4..5
         int nb = (dir <= 1) ? 16 : (yMax - yMin);           // j axis: z for Y planes, y for side planes
         int planes = (dir <= 1) ? (yMax - yMin) : 16;       // number of slices along the normal axis
         int planeStart = (dir <= 1) ? yMin : 0;
+        // v0.1.49: only the band of layers that hold cubes can have faces
+        int pLo = 0, pHi = planes - 1, jLo = 0, jHi = nb - 1;
+        if (!FAST) { /* the full range */ }
+        else if (dir <= 1) { pLo = cubeLo; pHi = Math.min(pHi, cubeHi); } else { jLo = cubeLo; jHi = Math.min(jHi, cubeHi); }
 
-        for (int p = 0; p < planes; p++) {
+        for (int p = pLo; p <= pHi; p++) {
             int pv = planeStart + p;
             // Fill mask for this plane
-            for (int j = 0; j < nb; j++) {
+            for (int j = jLo; j <= jHi; j++) {
                 for (int i = 0; i < na; i++) {
                     int cell = j * na + i;
                     int lx, y, lz;
@@ -604,7 +643,7 @@ public final class MarshintineMeshBuilder {
                     else if (dir <= 3) { lx = i; y = yMin + j; lz = pv; }
                     else { lx = pv; y = yMin + j; lz = i; }
                     FaceOut fo = faceOut;
-                    if (computeGenericFace(lx, y, lz, dir, fo)) {
+                    if ((!FAST || cubeLayer[y - yMin]) && computeGenericFace(lx, y, lz, dir, fo)) {
                         maskSig[cell] = fo.sig;
                         maskLight[cell] = ((long) MarshintineLightColours.colourOf(fo.blk) << 16) | ((long) Math.round(clamp01(fo.sky) * 255f) << 8) | Math.round(clamp01(MarshintineLightColours.levelOf(fo.blk)) * 255f);   // v0.1.18: + light colour
                         maskNoMerge[cell] = fo.noMerge;
@@ -619,7 +658,7 @@ public final class MarshintineMeshBuilder {
                 }
             }
             // Greedy merge equal runs into large rectangles
-            for (int j = 0; j < nb; j++) {
+            for (int j = jLo; j <= jHi; j++) {
                 for (int i = 0; i < na; ) {
                     long sig = maskSig[j * na + i];
                     if (sig == 0L) { i++; continue; }
@@ -631,7 +670,7 @@ public final class MarshintineMeshBuilder {
                     int h = 1;
                     if (!maskNoMerge[j * na + i]) {
                         heightLoop:
-                        while (j + h < nb) {
+                        while (j + h <= jHi) {
                             for (int t = 0; t < w; t++) {
                                 if (maskSig[(j + h) * na + i + t] != sig || maskLight[(j + h) * na + i + t] != lsig || maskNoMerge[(j + h) * na + i + t]) break heightLoop;
                             }
@@ -1892,8 +1931,14 @@ public final class MarshintineMeshBuilder {
         return any;
     }
 
-    private static int[] tileUv(byte b, int fg) {
-        return MarshintineAtlasMap.terrainTile(b & 0xFF, fg);
+    /** v0.1.49: face tiles are looked up once per block id and face kind in each build (the data files can't change mid-build). */
+    private final int[][] tileCache = new int[256 * 3][];
+    private int[] tileUv(byte b, int fg) {
+        int k = (b & 0xFF) * 3 + fg;
+        if (!FAST) return MarshintineAtlasMap.terrainTile(b & 0xFF, fg);
+        int[] t = tileCache[k];
+        if (t == null) tileCache[k] = t = MarshintineAtlasMap.terrainTile(b & 0xFF, fg);
+        return t;
     }
 
     // ------------------------------------------------------------------------------------------

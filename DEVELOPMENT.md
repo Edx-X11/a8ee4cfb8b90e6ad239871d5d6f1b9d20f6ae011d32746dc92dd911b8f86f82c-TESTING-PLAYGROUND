@@ -193,6 +193,11 @@ and adventure mod, a sky dimension, a giant-creature mod); everything we make is
   fountain, wall, palace; `fallen` noise3 weathering; `apply` per column). Exclusions added to islesOf, HollowSpheres.of,
   OreOrbs.clear, HollowBridges.make, Airships derelicts (all via `near`, which is false in older realms). Next v0.1.49:
   loot, lore and the discovery event in the capital.
+- v0.1.49 (DONE, test `V0149HollowSpeedTest`): `MarshintineMeshBuilder.FAST` (static, default true) gates three
+  shortcuts: `ownColumnsEmpty` early exit (still computes deepCut so hasDeep/deepCutY match), `markCubeLayers` +
+  cubeLo/cubeHi band in `greedySweep`, and the per-build `tileCache` in `tileUv` (now an instance method). Capital:
+  `blockAt(seed,s,u,v,y,ground,bottom,hd)`. Next: v0.1.50 capital loot and lore (no inhabitants), v0.1.51 the palace
+  boss, then new biomes.
 - Next: v0.1.40 audits from the daily runs (stack limits per item, item drops despawning); then more Hollow ideas.
 
 ### Later (after everything above) - the Hollow Cathedral
