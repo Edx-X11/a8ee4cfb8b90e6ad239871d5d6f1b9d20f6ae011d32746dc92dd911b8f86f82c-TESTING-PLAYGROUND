@@ -18,6 +18,17 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.55: Lighter Strands
+
+- **Void Strand chunks build about twice as fast.** Each strand twists up to the top of the world, so the game
+  used to treat everything beneath it as being under a roof and flood light through nearly three thousand
+  blocks of empty air in every column it passed over. In the open void that is pointless: now each spot simply
+  takes its sky light from how far the nearest block above it is. Strands are a touch brighter for it, too.
+- The mesher also skips whole empty layers when it builds faces.
+- Everything else (the rest of the Hollow, the whole Old Valley) is meshed exactly as before; the test checks it
+  byte for byte.
+- Tests: V0155TallChunkSpeedTest (5 checks).
+
 ## Alpha v0.1.54: The Thorns
 
 - **The Thorns**: far out in the Hollow, clusters of huge black spikes burst out every way from a dark knot of rock,

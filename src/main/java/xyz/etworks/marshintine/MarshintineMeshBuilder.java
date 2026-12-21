@@ -476,6 +476,7 @@ public final class MarshintineMeshBuilder {
         lyN = Math.max(0, lyHi - lyLo + 1);
         skyLvl = new byte[cols * Math.max(1, lyN)];
         if (lyN == 0) return;
+        if (lyN > TALL_SKY && FAST) { tallSky(lyHi); return; }   // v0.1.55: a chunk thousands of blocks tall (a Void Strand): no flood
         int head = 0, tail = 0;
         for (int ax = 0; ax < SPAN; ax++) for (int az = 0; az < SPAN; az++) {
             int i = ax * SPAN + az, base = i * lyN, top = skyTop[i];
@@ -520,6 +521,26 @@ public final class MarshintineMeshBuilder {
                     }
                     bfs[tail++] = n;
                 }
+            }
+        }
+    }
+
+    /** v0.1.55: a light band taller than this is lit by {@link #tallSky} instead of a flood (only Void Strand chunks are). */
+    static final int TALL_SKY = 600;
+
+    /**
+     * v0.1.55: sky light for very tall, sparse chunks (a Void Strand runs 2,900 blocks): instead of flooding the whole
+     * band, each cell takes its light from how far the nearest block above it is: 5 just beneath a block, full 15 from
+     * ten blocks down. In open void that is what the flood gives anyway, at a tiny fraction of the work.
+     */
+    private void tallSky(int lyHi) {
+        for (int ax = 0; ax < SPAN; ax++) for (int az = 0; az < SPAN; az++) {
+            int base = (ax * SPAN + az) * lyN, above = Integer.MAX_VALUE / 2;
+            for (int y = lyHi; y >= lyLo; y--) {
+                byte b = snap.getLocal(ax - PAD, y, az - PAD);
+                if (OCCLUDER[b & 0xFF]) { above = y; skyLvl[base + y - lyLo] = 0; continue; }
+                int d = above - y;
+                skyLvl[base + y - lyLo] = (byte) Math.min(15, 4 + d);
             }
         }
     }
@@ -634,8 +655,10 @@ public final class MarshintineMeshBuilder {
 
         for (int p = pLo; p <= pHi; p++) {
             int pv = planeStart + p;
+            if (FAST && dir <= 1 && !cubeLayer[p]) continue;   // v0.1.55: a layer with no cube has no top or bottom faces
             // Fill mask for this plane
             for (int j = jLo; j <= jHi; j++) {
+                if (FAST && dir > 1 && !cubeLayer[j]) { int r0 = j * na; for (int i = 0; i < na; i++) { maskSig[r0 + i] = 0L; maskNoMerge[r0 + i] = false; } continue; }   // v0.1.55: nor side faces
                 for (int i = 0; i < na; i++) {
                     int cell = j * na + i;
                     int lx, y, lz;
@@ -659,6 +682,7 @@ public final class MarshintineMeshBuilder {
             }
             // Greedy merge equal runs into large rectangles
             for (int j = jLo; j <= jHi; j++) {
+                if (FAST && dir > 1 && !cubeLayer[j]) continue;   // v0.1.55: an empty row starts no rectangle
                 for (int i = 0; i < na; ) {
                     long sig = maskSig[j * na + i];
                     if (sig == 0L) { i++; continue; }

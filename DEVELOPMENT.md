@@ -218,6 +218,9 @@ and adventure mod, a sky dimension, a giant-creature mod); everything we make is
 - v0.1.54 (DONE, test `V0154ThornsTest`): `MarshintineHollowThorns` (GEN_VERSION 131; `of`, `around`, `nearest`,
   `radius`, `at` (bend), `nearestOn`, `write` per spike bbox, knot + chamber + chest + lamp, `material`), loot
   `hollow_thorn_heart`, showcase `th<n>_`. Next: v0.1.55 optimisation (sky light in tall sparse chunks).
+- v0.1.55 (DONE, test `V0155TallChunkSpeedTest`): `MarshintineMeshBuilder.TALL_SKY`, `tallSky(lyHi)`, plane/row skips
+  in `greedySweep` (all behind `FAST`). Next: v0.1.56 terrain noise upgrade (classic-style terrain), then caves,
+  cave biomes and new biomes.
 - Next: v0.1.40 audits from the daily runs (stack limits per item, item drops despawning); then more Hollow ideas.
 
 ### Later (after everything above) - the Hollow Cathedral
