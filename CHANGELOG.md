@@ -18,6 +18,19 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.64: Still Water
+
+- **Biosphere lochs lie level.** The loch inside a biosphere used to follow the gentle roll of the grass around it,
+  so its water sat at two or three different heights in steps. Now every loch and pond lies flat and still at one
+  level over a flat bed, with its banks holding it all the way round. This applies to the Kept
+  Gardens, the Hollow's biospheres and the Biospheres world type (thanks, Maddie, for spotting it).
+- **Even light in the Kept Gardens.** A lattice of NeroStone now runs across the whole inner top of each garden
+  dome, so every part of the garden has its own sun overhead and no dark band crosses the loch.
+- **No more seams beside deep sections.** When a deep section is made, the chunks beside it now mesh again, so they
+  no longer show stray water walls or shading lines along the border.
+- New realms only, so existing worlds have no seams.
+- Tests: V0164LevelWaterTest (8 checks).
+
 ## Alpha v0.1.63: The Kept Gardens
 
 - **The Kept Gardens.** Far below the world, around Y -1000 in the Basalt Deeps, lie great glass biospheres,

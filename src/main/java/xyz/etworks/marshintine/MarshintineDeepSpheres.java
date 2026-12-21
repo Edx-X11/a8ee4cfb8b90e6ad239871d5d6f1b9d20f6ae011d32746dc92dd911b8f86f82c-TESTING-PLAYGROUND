@@ -65,7 +65,7 @@ public final class MarshintineDeepSpheres {
     static InfiniteChunkWorld.Chunk cache;
 
     static InfiniteChunkWorld.Chunk sphereChunk(long seed, Garden g, int cx, int cz) {
-        long k = seed * 31 + (((long) cx) << 32 ^ (cz & 0xFFFFFFFFL));
+        long k = seed * 31 + (((long) cx) << 32 ^ (cz & 0xFFFFFFFFL)) + (MarshintineHollowSpheres.levelWater() ? 7 : 0);
         synchronized (LOCK) {
             if (k == cacheKey && cache != null) return cache;
             InfiniteChunkWorld.Chunk c = new InfiniteChunkWorld.Chunk(cx, cz);
@@ -103,6 +103,10 @@ public final class MarshintineDeepSpheres {
                     if (slot && along > r - 3.0 && y >= s.y() + 1 && y <= s.y() + 3) { id = AIR; m = 0; }                 // the door
                     if (slot && along > r - 3.0 && y == s.y()) { id = HOST; m = MarshintineStates114.S_DARK_BRICKS; }       // its sill
                     if (d < r - 0.9 && y == s.y() + r - 3 && hd <= 3.2) { id = HOST; m = MarshintineNeroStone.S_NEROSTONE; }   // the sun
+                    // v0.1.64: and a lattice of NeroStone across the whole inner top of the dome, so every part of the garden has
+                    // its own sun overhead (lit only by the small disc, chunks far from it were darker: a seam across the loch)
+                    else if (d >= r - 2.6 && d < r - 1.4 && dy > r * 0.35 && Math.floorMod(x - s.x(), 5) == 0 && Math.floorMod(z - s.z(), 5) == 0
+                            && (id == AIR || id == 5 || id == 4)) { id = HOST; m = MarshintineNeroStone.S_NEROSTONE; }
                     if (slot && (ax[0] != 0 ? z == s.z() : x == s.x()) && (int) Math.floor(along) == r - 5 && y == surfaceAt(seed, s, x, z) + 1) {      // the gardener's chest
                         id = CHEST; m = 0;
                         MarshintineLootEngine.registerLootChest(x, y, z, "marshintine:deep_sphere_chest");

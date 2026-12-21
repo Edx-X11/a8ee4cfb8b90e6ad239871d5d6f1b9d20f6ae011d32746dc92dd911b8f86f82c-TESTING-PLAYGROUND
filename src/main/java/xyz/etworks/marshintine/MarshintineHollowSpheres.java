@@ -15,6 +15,12 @@ public final class MarshintineHollowSpheres {
     private MarshintineHollowSpheres() {}
 
     public static final int GEN_VERSION = 124, LIFE_VERSION = 126;
+    /** v0.1.64: from this generation version a sphere's water lies level (older realms keep their rolling water, so no seams). */
+    public static final int LEVEL_WATER_VERSION = 139;
+    static boolean levelWater() { MarshintineWorldgenSettings g = MarshintineTerrainGen.active; return g != null && g.genVersion >= LEVEL_WATER_VERSION; }
+
+    /** The still water level of a sphere's loch or pond: just below the lowest the grass ever lies, so every bank holds it. */
+    public static int waterLevel(Sphere s) { return s.y() - 2; }
     public static boolean on(MarshintineWorldgenSettings s) { return s != null && s.genVersion >= GEN_VERSION; }
 
     static final int CELL = MarshintineHollowBiomes.ISLE_CELL;
@@ -127,9 +133,19 @@ public final class MarshintineHollowSpheres {
             if (hd > r + 0.6) continue;
             int surf = surface(seed, s, x, z);
             boolean wet = water(seed, s, x, z);
+            boolean level = wet && levelWater();
+            int wl = waterLevel(s);
+            // v0.1.64: a level loch, its bed shelving deeper towards the middle (was: water up to each column's own grass height)
+            int bed = level ? wl - (s.kind() == LOCH ? 4 : 2) : 0;   // a flat bed: no rings of depth showing through the water
             for (int y = s.y() - r; y <= s.y() + r; y++) {
                 double dy = y + 0.5 - s.y(), d = Math.sqrt(hd * hd + dy * dy);
                 if (d > r + 0.1) continue;
+                if (level && y > bed && y <= Math.max(surf, wl)) {   // v0.1.64: still water up to the loch's one level, air above it
+                    if (d > r - 1.2) { put(c, x, y, z, MarshintineOldKeeps.STONE_HOST, MarshintineOldKeeps.S_HOLLOWSTONE); if (overworld) put(c, x, y, z, MarshintineGameApp.STONE, 0); }
+                    else put(c, x, y, z, y <= wl ? MarshintineGameApp.WATER : MarshintineGameApp.AIR, 0);
+                    continue;
+                }
+                if (level && y == bed) { put(c, x, y, z, d > r - 1.2 ? MarshintineGameApp.STONE : MarshintineGameApp.DIRT, 0); continue; }
                 if (y <= surf) {   // the bowl of rock and soil
                     int top = wet ? surf - 2 : surf;
                     if (d > r - 1.2) { if (overworld) put(c, x, y, z, MarshintineGameApp.STONE, 0); else put(c, x, y, z, MarshintineOldKeeps.STONE_HOST, MarshintineOldKeeps.S_HOLLOWSTONE); }

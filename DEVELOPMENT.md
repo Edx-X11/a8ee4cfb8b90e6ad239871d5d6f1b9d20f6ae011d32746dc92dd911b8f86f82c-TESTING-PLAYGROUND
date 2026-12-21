@@ -247,6 +247,8 @@ and adventure mod, a sky dimension, a giant-creature mod); everything we make is
   via a scratch chunk and `MarshintineHollowSpheres.write`, `title`), lore family `keepers`, 3 journals, loot
   deep_sphere_chest, advancement kept_garden, no hostiles near gardens. Next: v0.1.64 the Keepers' lab beside each garden
   with a Void Storage Network installation; the GitHub Pages how-to-play guide.
+- v0.1.64 (DONE, test `V0164LevelWaterTest`): `MarshintineHollowSpheres.LEVEL_WATER_VERSION` 139, `waterLevel`, level
+  water in `write`; GEN 139. Next: v0.1.65 the Keepers' lab with a Void Storage Network installation.
 - Next: v0.1.40 audits from the daily runs (stack limits per item, item drops despawning); then more Hollow ideas.
 
 ### Later (after everything above) - the Hollow Cathedral

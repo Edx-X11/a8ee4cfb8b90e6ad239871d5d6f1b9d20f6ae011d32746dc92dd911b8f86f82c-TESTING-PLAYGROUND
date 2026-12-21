@@ -68,11 +68,24 @@ public final class MarshintineDeepStrata {
                 if (c == null) continue;
                 for (int si = Math.max(0, ps - 3); si <= Math.min(TOP_SECTION - 1, ps + 2); si++) {
                     if (r > 0 && made >= budget) return made;
-                    if (ensure(c, seed, si)) made++;
+                    if (ensure(c, seed, si)) { made++; touchNeighbours(world, c); }
                 }
             }
         }
         return made;
+    }
+
+    /**
+     * v0.1.64: a new deep section changes what the chunks beside it see across their borders (a neighbour meshed before
+     * this section existed saw open air there, and drew water walls and cave faces along the border). Ask the already
+     * meshed neighbours to mesh again.
+     */
+    static void touchNeighbours(InfiniteChunkWorld world, InfiniteChunkWorld.Chunk c) {
+        for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) {
+            if (dx == 0 && dz == 0) continue;
+            InfiniteChunkWorld.Chunk n = world.chunks.get(InfiniteChunkWorld.key(c.cx + dx, c.cz + dz));
+            if (n != null && n.meshRevision > 0) n.dirty = true;
+        }
     }
 
     /** Releases generated deep sections nobody changed that lie more than {@code keep} sections from the player's. */
