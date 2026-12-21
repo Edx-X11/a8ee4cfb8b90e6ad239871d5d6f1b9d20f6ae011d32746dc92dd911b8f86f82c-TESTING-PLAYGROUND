@@ -1,6 +1,7 @@
 # Development status (newest first)
 
 ## 2026-12-21 (morning, 11)
+- v0.1.47 DONE: optimisation: veins skip empty sections + hoisted terms, cave lattice x-interpolation once per column (lineX/tri2, bit-identical), chasm squared-distance reject before hypot, mesher GENERIC[256] table (rebuilt each build) + per-thread pooled float buffers; terrain and mesh md5 unchanged. Terrain ~10%, meshing ~6-19% faster on 2 cores. Test V0147 (6).
 - v0.1.46 DONE: Great Gate (MarshintineGreatGate, GEN 127): arch 7 x 12 of carved void-stone (states 50/51, tiles 104/105) on obsidian against solid wall; 12 wall sockets (48/49, glow when set); hall 15 high; north corridor moved to x 5..7; Hollow home arch always open; gates {x,y,z,type}, save keeps the type; rings stay in older realms. Test V0146 (22).
 - v0.1.45 DONE: BIOSPHERES preset 5 (MarshintineBiosphereWorld: 56-block grid, one dome a square r 10..20, smooth heights, 7 kinds incl. snowcap/autumn/sands, stone bowls, sea 24..48, bridges E/S, corner ore orbs, meadow start with a glade; HollowSpheres.write shared, Hollow output unchanged (md5 checked); animals via the same hook). Test V0145 (12).
 - v0.1.44 DONE: biosphere animals (GameApp spawn hook; HollowSpheres.near/spawnPoint/inside/animal, MAX_ANIMALS 5, pairs, flowers ok, own cap not the Hollow's), 5 lantern posts from GEN 126 (LIFE_VERSION), Hollow lore lines. Test V0144 (7).

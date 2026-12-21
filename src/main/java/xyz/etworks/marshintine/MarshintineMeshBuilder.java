@@ -284,8 +284,10 @@ public final class MarshintineMeshBuilder {
     // ------------------------------------------------------------------------------------------
 
     private static final class FloatList {
-        float[] a = new float[10240];
+        float[] a;
         int n = 0;
+        FloatList() { a = new float[10240]; }
+        FloatList(float[] reuse) { a = reuse; }   // v0.1.47: a buffer kept from this thread's last build
         void ensure(int k) { if (n + k > a.length) a = Arrays.copyOf(a, Math.max(a.length * 2, n + k)); }
         void addRange(float[] src, int off, int len) { ensure(len); System.arraycopy(src, off, a, n, len); n += len; }
         /** Light written with every vertex: sky light (0..1, before the time of day) and block light (level 0..1 + 2 x colour, v0.1.18). */
@@ -296,7 +298,7 @@ public final class MarshintineMeshBuilder {
             a[n++] = x; a[n++] = y; a[n++] = z; a[n++] = lu; a[n++] = lv; a[n++] = r; a[n++] = g; a[n++] = b; a[n++] = tu; a[n++] = tv;
             a[n++] = lSky; a[n++] = lBlk;
         }
-        float[] toArray() { return n == a.length ? a : Arrays.copyOf(a, n); }
+        float[] toArray() { return Arrays.copyOf(a, n); }   // always a copy: the buffer itself goes back to the pool
     }
 
     private Snapshot snap;
@@ -327,9 +329,11 @@ public final class MarshintineMeshBuilder {
 
     private MeshData run(Snapshot s, int revision) {
         this.snap = s;
-        this.opaque = new FloatList();
-        this.water = new FloatList();
-        this.translucent = new FloatList();
+        GENERIC = genericTable();
+        float[][] pool = POOL.get();
+        this.opaque = new FloatList(pool[0]);
+        this.water = new FloatList(pool[1]);
+        this.translucent = new FloatList(pool[2]);
         this.target = opaque;
         computeColumnTops();
         computeSkyLight();
@@ -401,10 +405,9 @@ public final class MarshintineMeshBuilder {
 
         // 4. Route cave faces that lie entirely below the deep-cut height into their own section.
         //    They can only be seen from inside the caves, so the renderer draws them just around the player.
-        FloatList surface = opaque, deep = new FloatList();
-        deep.a = new float[0];
+        FloatList surface = opaque, deep = new FloatList(pool[4]);
         if (deepCut != NO_CUT) {
-            surface = new FloatList();
+            surface = new FloatList(pool[3]);
             final int quad = 4 * FLOATS_PER_VERTEX;
             float[] all = opaque.a;
             for (int o = 0; o + quad <= opaque.n; o += quad) {
@@ -421,8 +424,14 @@ public final class MarshintineMeshBuilder {
                 dp, dp.length / FLOATS_PER_VERTEX, !skipDeep, deepCut, revision);
         md.translucent = translucent.toArray();
         md.translucentVertices = md.translucent.length / FLOATS_PER_VERTEX;
+        FloatList[] keep = {opaque, water, translucent, surface == opaque ? null : surface, deep};
+        for (int i = 0; i < keep.length; i++) if (keep[i] != null && keep[i].a.length <= POOL_CAP) pool[i] = keep[i].a;   // grown buffers are kept for next time
         return md;
     }
+
+    /** v0.1.47: each meshing thread keeps its grown buffers, so building a chunk no longer regrows them from small every time. */
+    private static final int POOL_CAP = 1 << 22;
+    private static final ThreadLocal<float[][]> POOL = ThreadLocal.withInitial(() -> new float[][]{new float[65536], new float[16384], new float[8192], new float[65536], new float[8192]});
 
     /** Per padded column: highest sky-blocking block and the water surface above it (for depth lighting). */
     private void computeColumnTops() {
@@ -1126,7 +1135,15 @@ public final class MarshintineMeshBuilder {
     }
 
     private static boolean isGenericCube(byte b) {
-        return b != AIR && b != WATER && !isSpecial(b);
+        return GENERIC[b & 0xFF];
+    }
+
+    /** v0.1.47: isGenericCube for every block id, worked out at the start of each build (so blocks registered later still count). */
+    private static volatile boolean[] GENERIC = genericTable();
+    private static boolean[] genericTable() {
+        boolean[] t = new boolean[256];
+        for (int i = 0; i < 256; i++) { byte b = (byte) i; t[i] = b != AIR && b != WATER && !isSpecial(b); }
+        return t;
     }
 
     // ------------------------------------------------------------------------------------------

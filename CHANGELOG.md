@@ -18,6 +18,17 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.47: Optimisation
+
+- **Faster world generation**: ore veins no longer test empty air, the cave field is interpolated once per column
+  instead of once per block, and chasms are ruled out with a cheap distance check before the exact one. Terrain
+  generation is about 10% faster (3.5 to 3.1 ms a chunk on two cores).
+- **Faster chunk building**: the mesher looks block shapes up in a table instead of a long chain of checks, and each
+  meshing thread reuses its buffers instead of regrowing them for every chunk: about 10% faster again.
+- **Exactly the same worlds**: every change was checked with a fingerprint of hundreds of generated chunks and their
+  meshes, before and after. Not one block or vertex differs, so existing realms carry on seamlessly.
+- Tests: V0147OptimisationTest (6 checks: each fast path against the old one).
+
 ## Alpha v0.1.46: The Great Gate
 
 - **A new Void Gate**: in Old Keeps of new realms, the gate is no longer a ring of frames round a pit in the floor.

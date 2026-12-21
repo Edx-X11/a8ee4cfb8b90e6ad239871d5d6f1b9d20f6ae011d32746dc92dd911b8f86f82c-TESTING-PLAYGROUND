@@ -94,7 +94,9 @@ public final class MarshintineCaveBiomes {
             if (c == null) continue;
             double vx = c.x1() - c.x0(), vz = c.z1() - c.z0(), l2 = vx * vx + vz * vz;
             double t = Math.max(0, Math.min(1, ((x - c.x0()) * vx + (z - c.z0()) * vz) / l2));
-            double d = Math.hypot(x - (c.x0() + vx * t), z - (c.z0() + vz * t));
+            double ex = x - (c.x0() + vx * t), ez = z - (c.z0() + vz * t);
+            if (ex * ex + ez * ez > (c.w() + 1) * (c.w() + 1)) continue;   // v0.1.47: far outside even the widest point (hypot only near the edge; the same answer)
+            double d = Math.hypot(ex, ez);
             double w = c.w() * Math.sin(Math.PI * Math.min(1, Math.max(0.08, t)));   // narrows to a crack at both ends
             if (d <= w) return new double[]{d, w, t, c.top()};
         }

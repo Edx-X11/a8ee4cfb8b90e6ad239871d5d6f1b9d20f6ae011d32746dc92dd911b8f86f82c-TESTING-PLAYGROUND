@@ -184,6 +184,10 @@ and adventure mod, a sky dimension, a giant-creature mod); everything we make is
   S_ARCH_RUNE 51 (next free state 52); tiles 104/105 (next free 106); `arch` 2 deep at KEEP_PLANE -8, `gateHall`, `SOCKETS`,
   `keepOpen`/`eyes`/`homeOpen`/`open`/`inside`/`returnPoint`, gates `{x,y,z,type}` RING/KEEP/HOME). OldKeeps: hall height 15,
   north corridor x 5..7 when great. VeilGlue: socket clicks, scan, travel, veil drawn in the arch. Save: portal slot 5 = type.
+- v0.1.47 (DONE, test `V0147OptimisationTest`): TerrainGen `vein` (section-null skip via InfiniteChunkWorld.MIN_Y, not the
+  generator's own MIN_Y; hoisted dx^2, dx^2+dy^2), `carveCaves` (`lineX`/`tri2` with tri()'s float order, rows trimmed to
+  the column top); CaveBiomes `chasmAt` reject (w+1)^2; MeshBuilder `GENERIC` table and `POOL` (ThreadLocal, cap 4M floats,
+  `toArray` always copies). md5 of 432 chunks and 81 meshes identical before/after.
 - Next: v0.1.40 audits from the daily runs (stack limits per item, item drops despawning); then more Hollow ideas.
 
 ### Later (after everything above) - the Hollow Cathedral

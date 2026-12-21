@@ -551,6 +551,7 @@ public final class MarshintineTerrainGen {
         int y0 = Math.max(s.caveMinY, MIN_Y + 4) & ~3, y1 = maxTop + 4;
         int ny = (y1 - y0) / 4 + 2;
         int bx = c.cx * 16, bz = c.cz * 16;
+        float[] ax0 = new float[ny], ax1 = new float[ny], bx0 = new float[ny], bx1 = new float[ny];
         // Sample the cave fields on a 4-block lattice and interpolate (keeps generation fast at any height)
         float[] fa = new float[5 * 5 * ny], fb = new float[5 * 5 * ny], fc = new float[5 * 5 * ny];
         for (int i = 0; i < 5; i++) for (int k = 0; k < 5; k++) for (int j = 0; j < ny; j++) {
@@ -564,9 +565,12 @@ public final class MarshintineTerrainGen {
             ColumnInfo ci = col[(lx + 1) * 18 + (lz + 1)];
             int top = Math.min(ci.surface, y1 - 1);
             int i0 = lx >> 2, k0 = lz >> 2; float tx = (lx & 3) / 4f, tz = (lz & 3) / 4f;
+            // v0.1.47: the x part of the lattice interpolation once per column, not per block (the same float steps, so the same caves)
+            int jn = Math.min(ny, Math.max(0, ((top - y0) >> 2) + 2));   // only the lattice rows this column reaches
+            lineX(fa, i0, k0, tx, ny, jn, ax0, ax1); lineX(fb, i0, k0, tx, ny, jn, bx0, bx1);
             for (int y = y0; y <= top; y++) {
                 int j0 = (y - y0) >> 2; float ty = ((y - y0) & 3) / 4f;
-                float a = tri(fa, i0, k0, j0, tx, ty, tz, ny), b = tri(fb, i0, k0, j0, tx, ty, tz, ny);
+                float a = tri2(ax0, ax1, j0, ty, tz), b = tri2(bx0, bx1, j0, ty, tz);
                 // Tunnels narrow near the surface so entrances stay modest
                 float t = 0.075f * (y > ci.surface - 12 ? 0.6f : 1f);
                 boolean open = Math.abs(a) < t && Math.abs(b) < t;
@@ -577,6 +581,21 @@ public final class MarshintineTerrainGen {
                 if (y == ci.surface && c.get(lx, y - 1, lz) == DIRT) c.set(lx, y - 1, lz, GRASS);
             }
         }
+    }
+
+    /** The x-interpolated lattice values of one column for every j, at k (x0) and k + 1 (x1), exactly as tri() makes them. */
+    private static void lineX(float[] f, int i, int k, float tx, int ny, int jn, float[] x0, float[] x1) {
+        for (int j = 0; j < jn; j++) {
+            int a = (i * 5 + k) * ny + j, b = ((i + 1) * 5 + k) * ny + j, cc = (i * 5 + k + 1) * ny + j, d = ((i + 1) * 5 + k + 1) * ny + j;
+            x0[j] = f[a] + (f[b] - f[a]) * tx; x1[j] = f[cc] + (f[d] - f[cc]) * tx;
+        }
+    }
+
+    /** tri() from lineX's values: the y and z steps, in tri()'s order. */
+    private static float tri2(float[] x0, float[] x1, int j, float ty, float tz) {
+        float x00 = x0[j], x01 = x1[j], x10 = x0[j + 1], x11 = x1[j + 1];
+        float y0 = x00 + (x10 - x00) * ty, y1 = x01 + (x11 - x01) * ty;
+        return y0 + (y1 - y0) * tz;
     }
 
     private static float tri(float[] f, int i, int k, int j, float tx, float ty, float tz, int ny) {
@@ -653,14 +672,22 @@ public final class MarshintineTerrainGen {
             int ax = (int) Math.floor(cx - rad), bx2 = (int) Math.floor(cx + rad);
             int ay = (int) Math.floor(cy - rad), by2 = (int) Math.floor(cy + rad);
             int az = (int) Math.floor(cz - rad), bz2 = (int) Math.floor(cz + rad);
-            for (int px = Math.max(0, ax); px <= Math.min(15, bx2); px++)
-                for (int py = Math.max(MIN_Y + 4, ay); py <= Math.min(MAX_Y - 1, by2); py++)
+            for (int px = Math.max(0, ax); px <= Math.min(15, bx2); px++) {
+                double dx = (px + 0.5 - cx) / rad, dxx = dx * dx;
+                if (dxx >= 1) continue;   // v0.1.47: the whole row is outside (the sum below can only be larger)
+                for (int py = Math.max(MIN_Y + 4, ay); py <= Math.min(MAX_Y - 1, by2); py++) {
+                    byte[] sec = c.sections[(py - InfiniteChunkWorld.MIN_Y) >> 4];
+                    if (sec == null) continue;   // v0.1.47: an empty section is all air, which no vein replaces (output unchanged)
+                    double dy = (py + 0.5 - cy) / rad, dxy = dxx + dy * dy;
+                    if (dxy >= 1) continue;
                     for (int pz = Math.max(0, az); pz <= Math.min(15, bz2); pz++) {
-                        double dx = (px + 0.5 - cx) / rad, dy = (py + 0.5 - cy) / rad, dz = (pz + 0.5 - cz) / rad;
-                        if (dx * dx + dy * dy + dz * dz >= 1) continue;
-                        byte cur = c.get(px, py, pz);
+                        double dz = (pz + 0.5 - cz) / rad;
+                        if (dxy + dz * dz >= 1) continue;
+                        byte cur = sec[InfiniteChunkWorld.sectionIndex(px, py, pz)];
                         if (cur == STONE || (!onlyStone && carvable(cur))) c.set(px, py, pz, id);
                     }
+                }
+            }
         }
     }
 
