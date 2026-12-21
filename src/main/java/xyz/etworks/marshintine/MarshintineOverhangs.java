@@ -46,6 +46,7 @@ public final class MarshintineOverhangs {
         if (b.name().contains("SEA") || b.name().contains("OCEAN") || b.name().contains("RIVER") || b.name().contains("BEACH")) return 0;
         double high = smooth(SEA + 14, SEA + 60, surf);
         double steep = 0.35 + 0.65 * smooth(1, 7, slope);
+        if (b == BiomeProvider.Biome.EXTREME_HILLS) return MAX_A * 1.3 * smooth(SEA + 8, SEA + 40, surf) * steep;   // v0.1.57: always wild, and wilder
         return MAX_A * high * steep * wild(seed, x, z);
     }
 

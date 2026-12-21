@@ -18,6 +18,18 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.57: Snow, Spruce and the Extreme Hills
+
+- **Snowy Spruce Forest.** Thick spruce woods in the cold, wet north: tall narrow spruces packed close, every bough
+  snow-capped, the odd great conifer towering over the rest and snow lying all over the ground.
+- **Mountain Forest Edge.** Where the woods climb into the mountains. Tall old conifers and slim pines cover rolling
+  hilly ground; going up, the trees get shorter and thinner on the ground, and the highest ones carry snow.
+- **Extreme Hills.** Big, steep, broken hills that stand far above the land around them: grass on the tops, sheer
+  stone faces, cliffs that lean out over you, arches and ledges (the Wild Hills overhangs are always on here, and
+  stronger), a few hardy spruces and oaks clinging on, and snow on the highest peaks.
+- New realms only, so existing worlds have no seams.
+- Tests: V0157HighlandBiomesTest (16 checks).
+
 ## Alpha v0.1.56: Wild Hills
 
 - **Classic 3D terrain.** Until now every hill in the Old Valley was a simple heightmap: one solid column under

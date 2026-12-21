@@ -227,6 +227,7 @@ public final class MarshintineTerrainGen {
         if (v114 && (moorW > 0 || birchW > 0 || springW > 0 || basaltW > 0))
             h = MarshintineWorld114.biomeHeights(seed, wx, wz, h, inland, c, s, moorW, birchW, springW, basaltW);
         if (bogW > 0) h = lerp(h, bogHeight(seed, wx, wz), smoothstep(0.0, 0.75, bogW) * smoothstep(s.coastThreshold, s.coastThreshold + 0.06, c));   // visual polish: channels and hummocks, flat right to the coast
+        if (MarshintineBiomes157.on(s)) h = MarshintineBiomes157.heights(seed, wx, wz, h, inland);   // v0.1.57 Extreme Hills
         // Soft ceiling: compress anything above 600 so peaks never reach the build limit
         double soft = s.peakLimit - 60;
         if (h > soft) h = soft + (h - soft) * 60.0 / (60.0 + (h - soft));
@@ -1031,7 +1032,7 @@ public final class MarshintineTerrainGen {
             if (surf > s.treeLine) { if (!snowy && rng.nextInt(60) == 0) c.set(lx, surf + 1, lz, HEATHER); continue; }
             BiomeProvider.Biome b = ci.biome;
             int i = b.ordinal();
-            int rarity = cfg.treeRarity[i];
+            int rarity = MarshintineBiomes157.rarity(b, cfg.treeRarity[i], surf);   // v0.1.57: the mountain forest thins going up
             if (b == BiomeProvider.Biome.SNOWY_WOODLAND && noise2(seed ^ S_CLEARING, (bx + lx) / 38.0, (bz + lz) / 38.0) > 0.38) rarity = 0; // clearings
             int margin = b == BiomeProvider.Biome.OLD_GROWTH_WOODLAND ? 3 : b == BiomeProvider.Biome.MOSSY_TANGLEWOOD ? 4 : 2;
             if (rarity > 0 && lx >= margin && lx <= 15 - margin && lz >= margin && lz <= 15 - margin && rng.nextInt(rarity) == 0) {
@@ -1246,7 +1247,16 @@ public final class MarshintineTerrainGen {
         }
     }
 
+    /** v0.1.57: the tree builders, for the new biomes' trees. */
+    static final MarshintineBiomes157.TreeKit TREES = new MarshintineBiomes157.TreeKit() {
+        public void pine(Chunk c, int lx, int surf, int lz, int th, boolean snow, Random rng) { MarshintineTerrainGen.pine(c, lx, surf, lz, th, snow, rng); }
+        public void bigConifer(Chunk c, int lx, int surf, int lz, Random rng) { MarshintineTerrainGen.bigConifer(c, lx, surf, lz, rng); }
+        public void oak(Chunk c, int lx, int surf, int lz, Random rng) { MarshintineTerrainGen.tree(c, lx, surf, lz, rng); }
+        public void snowCap(Chunk c, int lx, int fromY, int lz, int r) { MarshintineTerrainGen.snowCap(c, lx, fromY, lz, r); }
+    };
+
     private static void biomeTree(Chunk c, BiomeProvider.Biome b, int lx, int surf, int lz, Random rng) {
+        if (MarshintineBiomes157.tree(c, b, lx, surf, lz, rng, TREES)) return;   // v0.1.57
         switch (b) {
             case OLD_GROWTH_WOODLAND -> { if (rng.nextInt(3) != 0) bigConifer(c, lx, surf, lz, rng); else pine(c, lx, surf, lz, 8 + rng.nextInt(4), false, rng); }
             case SNOWY_WOODLAND -> { if (rng.nextInt(3) == 0) { tree(c, lx, surf, lz, rng); snowCap(c, lx, surf + 8, lz, 2); } else pine(c, lx, surf, lz, 6 + rng.nextInt(4), true, rng); }

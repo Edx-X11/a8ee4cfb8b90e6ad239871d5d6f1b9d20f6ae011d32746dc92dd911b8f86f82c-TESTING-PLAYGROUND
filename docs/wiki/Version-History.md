@@ -2,6 +2,7 @@
 
 | Version | Headline |
 |---|---|
+| 0.1.57 | Snowy Spruce Forest, Mountain Forest Edge and Extreme Hills |
 | 0.1.56 | Classic 3D terrain: overhangs, arches and leaning cliffs on wild high ground |
 | 0.1.55 | Optimisation: Void Strand chunks mesh about twice as fast, with open-void sky light |
 | 0.1.54 | The Thorns: clusters of giant black spikes bristling in the void, each with a hidden chamber in its knot |

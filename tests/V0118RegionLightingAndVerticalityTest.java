@@ -241,7 +241,7 @@ public class V0118RegionLightingAndVerticalityTest {
     static void biomes() throws Exception {
         BiomeProvider.Biome[] nb = {BiomeProvider.Biome.ALPINE_CLOUD_PEAKS, BiomeProvider.Biome.CRIMSON_GOLD_AUTUMN, BiomeProvider.Biome.PETRIFIED_SEA_ARCHES,
                 BiomeProvider.Biome.LUMINOUS_MOSS_GROTTO, BiomeProvider.Biome.OBSIDIAN_ASHLANDS, BiomeProvider.Biome.SKYWARD_ARCHIPELAGO};
-        check(nb[0].ordinal() == 34 && nb[5].ordinal() == 39 && BiomeProvider.Biome.values().length == 40, "six biomes appended (ordinals 34..39)");
+        check(nb[0].ordinal() == 34 && nb[5].ordinal() == 39 && BiomeProvider.Biome.values().length >= 40, "six biomes appended (ordinals 34..39)");
         boolean titles = true; for (BiomeProvider.Biome b : nb) titles &= !MarshintineBaa.biomeTitle(b)[1].isEmpty();
         check(titles, "each has its own line of local colour");
         MarshintineWorldgenSettings s = new MarshintineWorldgenSettings(); s.genVersion = MarshintineWorld114.GEN_VERSION;

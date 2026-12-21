@@ -77,7 +77,10 @@ public final class MarshintineBaa {
         Map.entry("PETRIFIED_SEA_ARCHES", "The sea carved doorways here"),
         Map.entry("LUMINOUS_MOSS_GROTTO", "The ground glows when the sun goes"),
         Map.entry("OBSIDIAN_ASHLANDS", "Warm ash and black glass"),
-        Map.entry("SKYWARD_ARCHIPELAGO", "Islands that forgot to stay down"));
+        Map.entry("SKYWARD_ARCHIPELAGO", "Islands that forgot to stay down"),
+        Map.entry("SNOWY_SPRUCE_FOREST", "Hush. The snow is listening"),
+        Map.entry("MOUNTAIN_FOREST_EDGE", "The trees give up the climb here"),
+        Map.entry("EXTREME_HILLS", "Mind the edge. All of them"));
 
     /** Title and subtitle for a biome (pure, for tests). */
     public static String[] biomeTitle(BiomeProvider.Biome b) {

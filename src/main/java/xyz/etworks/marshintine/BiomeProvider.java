@@ -47,7 +47,11 @@ public final class BiomeProvider {
         PETRIFIED_SEA_ARCHES("PETRIFIED SEA-ARCH COAST", 0.46f, 0.66f, 0.40f, 0.6, 0, 0.02, 0.0, NO_SNOW, 0.3, 0.1),
         LUMINOUS_MOSS_GROTTO("LUMINOUS MOSS GROTTO", 0.30f, 0.66f, 0.40f, 0.8, 18, 0.0, 0.02, NO_SNOW, 0.2, 0.2),
         OBSIDIAN_ASHLANDS("OBSIDIAN ASHLANDS", 0.52f, 0.50f, 0.44f, 0.7, 0, 0.0, 0.0, NO_SNOW, 0.0, 0.0),
-        SKYWARD_ARCHIPELAGO("SKYWARD ARCHIPELAGO", 0.42f, 0.74f, 0.40f, 0.9, 24, 0.10, 0.02, NO_SNOW, 1.2, 0.5);
+        SKYWARD_ARCHIPELAGO("SKYWARD ARCHIPELAGO", 0.42f, 0.74f, 0.40f, 0.9, 24, 0.10, 0.02, NO_SNOW, 1.2, 0.5),
+        // v0.1.57 biomes (appended; generated only in realms made with v0.1.57 or later, see MarshintineBiomes157)
+        SNOWY_SPRUCE_FOREST("SNOWY SPRUCE FOREST", 0.48f, 0.66f, 0.56f, 1.15, 3, 0.0, 0.004, ALWAYS_SNOW, 0.2, 0.2),
+        MOUNTAIN_FOREST_EDGE("MOUNTAIN FOREST EDGE", 0.34f, 0.60f, 0.36f, 1.75, 6, 0.03, 0.008, 150, 0.5, 0.3),
+        EXTREME_HILLS("EXTREME HILLS", 0.44f, 0.66f, 0.42f, 3.1, 70, 0.02, 0.0, 175, 0.9, 0.2);
 
         public final String displayName;
         public final float grassR, grassG, grassB;
@@ -79,7 +83,7 @@ public final class BiomeProvider {
 
         /** Snowy biomes: snow ground cover, snow weather, frozen water. */
         public boolean cold() {
-            return this == SNOWY_CRAGS || this == GLACIAL_PEAKS || this == SNOWY_TUNDRA || this == SNOWY_SHORE || this == FROZEN_RIVER || this == SNOWY_WOODLAND
+            return this == SNOWY_CRAGS || this == GLACIAL_PEAKS || this == SNOWY_TUNDRA || this == SNOWY_SHORE || this == FROZEN_RIVER || this == SNOWY_WOODLAND || this == SNOWY_SPRUCE_FOREST
                     || this == FROZEN_SEA || this == DEEP_FROZEN_SEA;
         }
         public boolean river() { return this == FROZEN_RIVER || this == VALLEY_RIVER; }
@@ -135,6 +139,7 @@ public final class BiomeProvider {
     /** Land biome from temperature and humidity (rivers and shores are added on top by the terrain columns). */
     public static Biome landBiome(long seed, int wx, int wz) {
         double temp = temperature(seed, wx, wz), humid = humidity(seed, wx, wz);
+        if (MarshintineBiomes157.on()) { Biome nb = MarshintineBiomes157.landBiome(seed, wx, wz, temp, humid); if (nb != null) return nb; }   // v0.1.57
         if (MarshintineBiomes118.on()) { Biome nb = MarshintineBiomes118.landBiome(seed, wx, wz, temp, humid); if (nb != null) return nb; }   // v0.1.18
         if (MarshintineWorld114.on()) { Biome nb = MarshintineWorld114.newLandBiome(seed, wx, wz, temp, humid); if (nb != null) return nb; }   // v0.1.14
         if (temp < -0.75) {
