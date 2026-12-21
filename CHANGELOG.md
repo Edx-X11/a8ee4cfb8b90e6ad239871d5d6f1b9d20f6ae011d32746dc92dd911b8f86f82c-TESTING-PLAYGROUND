@@ -18,6 +18,22 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.39: Books of Lore
+
+- **Every book is its own**: a journal found in a chest is now usually written for that chest alone. The world and
+  the chest's place decide it, so no two are the same: its own title and author, and two to five pages of diary
+  entries, warnings, riddles, scraps of hymns, omens and notes about things buried "nine paces west of the cairn".
+  Some end strangely ("The ink on the final page is still wet.").
+- **They speak of where they were found**: books in the Hollow Cathedral talk of the crypt, the choir and the bell;
+  Hollow books of the isles and the crawlers; Old Keep books of the gate and its eyes; mine books of the pale miner.
+  About a third carry one true hint about the game (a recipe, a danger, a way to find something).
+- **18 new handwritten books** to go with them, for the cathedral, the Hollow, the Keeps, the abandoned villages,
+  the deep mines and the sky, and each only turns up in its own kind of place. One of the cathedral's books gives
+  the real position of your world's cathedral.
+- The cathedral's chests hold a book four times in five now, and its treasury always one.
+- Books take no room to store: a chest keeps just one number, and the book is written when you open it.
+- Tests: V0139LoreBooksTest (21 checks; 12,000 sample books, all different).
+
 ## Alpha v0.1.38: The Vesper Wraith
 
 - **A guardian for the crypt**: the Vesper Wraith rises from between the tombs when you come near the cathedral's

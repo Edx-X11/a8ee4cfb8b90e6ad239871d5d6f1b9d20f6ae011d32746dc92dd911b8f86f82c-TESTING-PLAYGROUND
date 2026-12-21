@@ -230,16 +230,117 @@ public final class MarshintineBooks {
                     "A Master Runestone wants three things: corundum fired true, a steady altar, and patience. We had all three, once.",
                     "The runic slate along the halls glows because each block was cut with a working in it. It will glow long after the last of us.",
                     "I hid the finest of my stones in the treasury. The map is on the next page; the guards are not."},
+            // ---- v0.1.39: books of lore and riddles, each family found only in its own kind of place (see FAMILY) ----
+            // the Hollow Cathedral
+            {"Vespers, the Last Office", "The Sexton", "none",
+                    "Ring once for the living. Ring twice for the drowned. Ring three times, and something in the crypt sits up to listen.",
+                    "I have stopped the bell's tongue with cloth. It rings anyway. You will hear it from far across the dark before you see a single spire.",
+                    "Do not open the box at the east end of the undercroft. Or open it, and do not stop to read what is written on the tombs."},
+            {"Hymnal, Water-Stained", "No name on the flyleaf", "none",
+                    "Glass of ember, glass of night, glass of the honey lamp: three colours, and none of them day.",
+                    "Two of the night make violet. The red is ground from roses. The gold is carried up from under the isles, where the shards grow.",
+                    "The last verse has been scratched out so hard the page is torn. Only one line is left: and the choir sang on without us."},
+            {"The Mason's Tally", "Cuthbert Lyle, Master Mason", "none",
+                    "Four hollow bricks, dressed square, make the pale stone. Four pale stones, carved, make the lace that hangs in the windows.",
+                    "Pale stone and bone, laid crosswise, make the floor the priests walked. Three slates in a row make the scales of the roof.",
+                    "We built it upside down first, in the rock, and only then the right way up. The crypt is the first cathedral. The rest is its shadow."},
+            {"Choirmaster's Complaint", "Brother Anselm", "none",
+                    "He would not let the singing stop. When the living stopped coming he taught the dead to keep time instead.",
+                    "Four voices, never more; the fifth always falls apart. He holds his lantern out as if the dark owed him something.",
+                    "If you mean to end him, end him quickly. He grows no stronger, but the choir grows no smaller while he stands."},
+            {"A Letter Never Sent", "Elinor", "none",
+                    "My dear, the north spire fell in the night, and there was no wind. In the morning the stones lay in a line, as if they had walked.",
+                    "I count the stars through the hole in the nave roof. There are fewer every year, or the hole is getting smaller. I cannot tell which.",
+                    "I will come home when the bell stops. Do not wait up."},
+            {"Psalm Without Numbers", "Unsigned", "none",
+                    "Who keeps the gate keeps nothing. Who keeps the nothing keeps the gate.",
+                    "The rose has twelve petals and a heart that burns. The rose has sixteen petals and a heart that burns. Both roses are the same rose.",
+                    "Turn the page.",
+                    "The page has turned you."},
+            // the Hollow's ruins and derelict airships
+            {"Log of the Gloaming Wren", "Captain Isa Calder", "none",
+                    "Lost the north on the second day. There is no north in the Hollow, only the bell. Steer by the bell.",
+                    "The hull groans near the basalt; the spires are warm to the touch. Took on gloamite from under an isle. It lights the hold like a hearth.",
+                    "If this book is found and I am not: the Wright's Bench still works. Two blueprints and the will to leave."},
+            {"Spore Notes", "Dr Alasdair Rennie", "none",
+                    "The grey veins in the mould are listening. Break stone near them, or run, and the crawlers come. Walk softly. Dig softer.",
+                    "Voidglass over a torch makes a lamp that never asks for oil. Three hanging roots, one above another, will hold a careful climber.",
+                    "Specimen 14 is still moving in its jar. I have stopped labelling them."},
+            {"The Warden's Riddle", "Unknown", "none",
+                    "I have a crown and no head. I have an eye and no face. I stand where you arrive and I do not let you leave.",
+                    "Answer: you already know. Everyone who comes through the gate meets me first.",
+                    "Strike low when I lunge. I am slow to turn."},
+            {"Ashen Hymn", "No name", "none",
+                    "In the grey place nothing sings. Even the crackle holds its breath.",
+                    "Count the isles of the Hollow by their colours: mould, spore, cap, bone, spire, crystal, ash, root and moss. Walk all nine and the Hollow will know your name."},
+            // the Old Keeps
+            {"The Gatekeeper's Primer", "Librarian of the Keep", "none",
+                    "A void eye in every socket of the frame. When the twelfth is seated, the dark opens, and the air that comes through smells of mould.",
+                    "Beyond the gate lies the Hollow: isles in the void and no sky at all. Far out from the gate, at {CATHEDRAL}, a bell still rings.",
+                    "A Wayfinder will find what the Hollow hides. Make it from a void eye ringed with cobalt."},
+            {"Scratched on a Cell Wall", "A prisoner", "none",
+                    "Day 40. The pale ones walk when the lamps go out.",
+                    "Day 41. The lamps went out.",
+                    "Day 4"},
+            {"Unwise Stars", "Keeper Moira Lindsay", "none",
+                    "The keeps were not built to keep anyone out. Read the walls again: every arrow slit points inward.",
+                    "Below the store there is a stair below the stair. I have not gone down it. I have heard it come up."},
+            // the abandoned villages
+            {"Kirk Register", "The Minister", "none",
+                    "No births this year. No deaths either. Only leavings: the Frasers, the Munros, the widow at the ford.",
+                    "On still nights we hear a bell that is not ours. Ours has no tongue; we took it out when the trouble began.",
+                    "Whoever reads this, the last door on the left was never ours to lock."},
+            {"The Housekeeper's Book", "Agnes Rait", "none",
+                    "For the ceilidh cake: milk, sugar, an egg and wheat. For the guest who will not leave: salt on the sill.",
+                    "Whoever lives here next: the cellar stays shut. It is not empty, and it is not hungry, and those are not the same thing."},
+            // the deep mines and the complex
+            {"Shift Notes", "Foreman Dougal Bain", "none",
+                    "Mind the pale miner. He hears your boots within sixteen paces and your pick within twenty-four. Creep, and he hears nothing at all.",
+                    "Lost two lamps and a pony in the spider gallery. Bring a sword and leave the lamps.",
+                    "The deeper levels are warmer than they ought to be. The stone hums. Nobody is down there. Somebody is down there."},
+            {"Chalk on a Slate", "No name", "none",
+                    "Down twenty. Down forty. Down sixty. The stone goes on.",
+                    "Down a hundred. Water. Down two hundred. Light, where no light should be. The dwarves were here first.",
+                    "I am going back up."},
+            // the sky islands and watchtowers
+            {"Weather Book, High Pass", "Fearghas of the High Pass", "none",
+                    "Lightning loves the tallest thing on the hill. Put up a rod and keep your own head lower than it.",
+                    "Above the clouds the wind is honest. A glider will hold you for a long while; a skiff will hold you for longer, if you can bear the noise.",
+                    "The citadels in the sky were built by someone who expected to be attacked from below."},
     };
+
+    /** v0.1.39: which family each book belongs to, index-aligned with JOURNALS (chests pick from their own family). */
+    static final String[] FAMILY = {"classic", "classic", "classic", "classic", "classic", "dwarven", "dwarven", "dwarven",
+            "cathedral", "cathedral", "cathedral", "cathedral", "cathedral", "cathedral",
+            "hollow", "hollow", "hollow", "hollow",
+            "keep", "keep", "keep",
+            "village", "village",
+            "deep", "deep",
+            "sky"};
+
+    /** v0.1.39: the family of books a chest of this loot table holds. */
+    public static String familyOf(String lootTable) {
+        String t = lootTable == null ? "" : lootTable;
+        if (t.startsWith("marshintine:dwarven")) return "dwarven";
+        if (t.startsWith("marshintine:hollow_cathedral")) return "cathedral";
+        if (t.startsWith("marshintine:hollow")) return "hollow";
+        if (t.startsWith("marshintine:old_keep")) return "keep";
+        if (t.contains("village")) return "village";
+        if (t.startsWith("marshintine:complex") || t.contains("mineshaft") || t.contains("ore_heading") || t.contains("spider_gallery") || t.contains("slate_dungeon")) return "deep";
+        if (t.contains("sky_island") || t.contains("watchtower")) return "sky";
+        return "classic";
+    }
 
     /** How many of {@link #JOURNALS} are the classic explorer journals (the rest are Dwarven City journals, v0.1.14). */
     static final int CLASSIC_JOURNALS = 5;
 
     /** A 1-based journal number for a chest of the given loot table: Dwarven City chests get Dwarven journals. */
     public static int pickJournal(String lootTable, java.util.Random rng) {
-        boolean dwarven = lootTable != null && lootTable.startsWith("marshintine:dwarven");
-        int n = dwarven ? JOURNALS.length - CLASSIC_JOURNALS : CLASSIC_JOURNALS;
-        return (dwarven ? CLASSIC_JOURNALS : 0) + 1 + rng.nextInt(Math.max(1, n));
+        String fam = familyOf(lootTable);
+        java.util.List<Integer> pool = new java.util.ArrayList<>();
+        for (int i = 0; i < FAMILY.length; i++) if (FAMILY[i].equals(fam)) pool.add(i + 1);
+        if (pool.isEmpty()) for (int i = 0; i < CLASSIC_JOURNALS; i++) pool.add(i + 1);
+        return pool.get(rng.nextInt(pool.size()));   // v0.1.39: each kind of place has its own books
     }
 
     public static int journalCount() { return JOURNALS.length; }
@@ -262,9 +363,17 @@ public final class MarshintineBooks {
      * (x, z). Returns the new book (already saved).
      */
     public static Book resolve(int tag, long worldSeed, int x, int z, MarshintineWorldgenSettings s) {
+        if (MarshintineLoreGen.isGenerated(tag)) {   // v0.1.39: a book written for this one chest
+            Book g = MarshintineLoreGen.generate(MarshintineLoreGen.loreNumberOf(tag));
+            g.id = newId(); maxIssued = g.id;
+            for (int i = 0; i < g.pages.size(); i++) g.pages.set(i, fillIn(g.pages.get(i), worldSeed));
+            save(g);
+            return g;
+        }
         int k = -tag;
         Book b = prewritten(k);
         b.id = newId(); maxIssued = b.id;
+        for (int i = 0; i < b.pages.size(); i++) b.pages.set(i, fillIn(b.pages.get(i), worldSeed));   // v0.1.39: this world's places
         String kind = treasure(k);
         int[] target = kind.equals("sky_island") ? nearestSkyIsland(worldSeed, x, z) : kind.equals("sea_temple") ? nearestSeaTemple(worldSeed, x, z, s)
                 : kind.equals("dwarven_city") ? MarshintineDwarvenCity.nearestTreasury(worldSeed, x, z) : null;
@@ -279,6 +388,17 @@ public final class MarshintineBooks {
         }
         save(b);
         return b;
+    }
+
+    /** v0.1.39: fills a book's place-holders with this world's places ({CATHEDRAL}: the Hollow Cathedral's X and Z). */
+    public static String fillIn(String page, long worldSeed) {
+        if (!page.contains("{CATHEDRAL}")) return page;
+        String where = "the far edge of the isles";
+        if (MarshintineHollowCathedral.on(MarshintineTerrainGen.active)) {
+            MarshintineHollowCathedral.Site c = MarshintineHollowCathedral.site(worldSeed);
+            where = "X " + MarshintineHollowCathedral.wx(c, 26, 0) + ", Z " + MarshintineHollowCathedral.wz(c, 26, 0);
+        }
+        return page.replace("{CATHEDRAL}", where);
     }
 
     public static int[] nearestSkyIsland(long seed, int x, int z) {

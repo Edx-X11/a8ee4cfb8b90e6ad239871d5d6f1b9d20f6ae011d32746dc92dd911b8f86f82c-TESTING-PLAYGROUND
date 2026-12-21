@@ -2792,7 +2792,9 @@ public final class MarshintineGameApp {
             ids[slot] = st[0]; cnts[slot] = st[1];
             if (BetaMenuSystem.tagged(st[0])) {   // explorer journals: one per slot, each a pre-written text (v0.1.5)
                 cnts[slot] = 1;
-                menu.chestTags.computeIfAbsent(key, k -> new int[27])[slot] = -MarshintineBooks.pickJournal(table, worldRng);
+                // v0.1.39: two in three are written for this chest alone (unique to the world and the place); the rest are the handwritten books of its kind
+                menu.chestTags.computeIfAbsent(key, k -> new int[27])[slot] = worldRng.nextInt(3) == 0 ? -MarshintineBooks.pickJournal(table, worldRng)
+                        : MarshintineLoreGen.tagFor(MarshintineLoreGen.loreNumber(MarshintineBooks.familyOf(table), activeRealmSeed, wx, wy, wz, slot));
             }
             slot++;
         }

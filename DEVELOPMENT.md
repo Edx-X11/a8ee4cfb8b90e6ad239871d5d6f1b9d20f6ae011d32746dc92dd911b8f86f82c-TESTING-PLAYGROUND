@@ -154,7 +154,12 @@ and adventure mod, a sky dimension, a giant-creature mod); everything we make is
 - v0.1.38 (DONE, test `V0138VesperWraithTest`): mob kind 28 `vesper_wraith` (MobTuning 220 hp / 0.85 speed,
   Hostiles damage/deathCause/sees/speed/model, PassiveMobs lantern light), `WRAITH_BIT` 8 (PlayerData mask & 15),
   `wraithSpawn`/`nearTreasury`/`inCrypt`, VeilGlue spawn + boss bar + skeleton choir (`MAX_RISEN` 4), loot table.
-- Next: v0.1.39 audits from the daily runs (stack limits per item, item drops despawning); then more Hollow ideas.
+- v0.1.39 (DONE, test `V0139LoreBooksTest`): `MarshintineLoreGen` (generated books; tag `-(PROC_BASE + lore)`,
+  `PROC_BASE` 2^30, lore = 26-bit seed from `OldKeeps.hash(world, x, z*4096+y, 0x10E0+slot)` << 3 | family; word lists
+  per family; `MarshintineBooks.resolve` writes and saves it on opening); `MarshintineBooks` gains 18 handwritten
+  books (indices 9..26), `FAMILY`, `familyOf(table)`, family-aware `pickJournal`, `fillIn` (`{CATHEDRAL}`). GameApp chest
+  fill: 1 in 3 handwritten, else generated. Cathedral chest journal chance 0.8, treasury 1.0.
+- Next: v0.1.40 audits from the daily runs (stack limits per item, item drops despawning); then more Hollow ideas.
 
 ### Later (after everything above) - the Hollow Cathedral
 - A very rare (about one per 5,000 chunks) ruined cathedral in the Hollow, very detailed: a vaulted nave with

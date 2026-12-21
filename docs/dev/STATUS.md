@@ -1,6 +1,7 @@
 # Development status (newest first)
 
 ## 2026-12-21 (morning, 11)
+- v0.1.39 DONE: books of lore. MarshintineLoreGen writes a unique book per chest slot (tag -(2^30+lore), lore = 26-bit seed<<3|family); 18 new handwritten books in families (FAMILY, familyOf, pickJournal); {CATHEDRAL} fill-in. Test V0139 (21).
 - v0.1.38 DONE: the Vesper Wraith (kind 28) with its skeleton choir, loot, advancement; boss mask bit 8 (PlayerData & 15).
   Found in the render: hostiles in the dark Hollow were lit by the day value; the Wraith now has its own lantern light.
 
