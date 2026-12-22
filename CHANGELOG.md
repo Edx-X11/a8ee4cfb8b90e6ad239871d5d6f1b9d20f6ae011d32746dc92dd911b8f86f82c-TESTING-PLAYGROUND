@@ -18,6 +18,19 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.68: The Lowlands
+
+- **A new biome: the Lowlands.** Wide, near-flat grassland a few blocks above the sea, made for building on (thanks,
+  Maddie). The ground rolls only a block or two, and the edges fade into the land round them with no cliff.
+  - Lone oaks and the odd birch stand far apart.
+  - Flowers grow in drifts: gold gorse, bluebells, roses and thistles, each drift mostly one kind, with a mixed meadow
+    and a little heather between.
+  - Shallow ponds lie here and there.
+  - Sheep and cattle graze it more than anywhere else.
+- New realms only, so existing worlds have no seams.
+- Tests: V0168LowlandsTest (14 checks).
+- Removed Attam.
+
 ## Alpha v0.1.67: Things That Hunt
 
 - **Monsters rebuilt.** Every creature of the night now has a model of the same care as the farm animals, all of them

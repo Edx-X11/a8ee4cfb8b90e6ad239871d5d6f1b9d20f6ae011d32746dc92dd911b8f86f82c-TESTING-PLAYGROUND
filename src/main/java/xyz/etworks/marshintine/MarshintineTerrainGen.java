@@ -228,6 +228,7 @@ public final class MarshintineTerrainGen {
             h = MarshintineWorld114.biomeHeights(seed, wx, wz, h, inland, c, s, moorW, birchW, springW, basaltW);
         if (bogW > 0) h = lerp(h, bogHeight(seed, wx, wz), smoothstep(0.0, 0.75, bogW) * smoothstep(s.coastThreshold, s.coastThreshold + 0.06, c));   // visual polish: channels and hummocks, flat right to the coast
         if (MarshintineBiomes157.on(s)) h = MarshintineBiomes157.heights(seed, wx, wz, h, inland);   // v0.1.57 Extreme Hills
+        if (MarshintineBiomes168.on(s)) h = MarshintineBiomes168.heights(seed, wx, wz, h, inland);   // v0.1.68 the Lowlands lie flat
         // Soft ceiling: compress anything above 600 so peaks never reach the build limit
         double soft = s.peakLimit - 60;
         if (h > soft) h = soft + (h - soft) * 60.0 / (60.0 + (h - soft));
@@ -1043,6 +1044,7 @@ public final class MarshintineTerrainGen {
                 continue;
             }
             if (snowy || worldType == 2) continue;
+            if (MarshintineBiomes168.decor(c, seed, b, bx + lx, surf, bz + lz, lx, lz, rng)) continue;   // v0.1.68 Lowland flowers
             double p = rng.nextDouble();
             double heather = cfg.heather[i], berries = cfg.berries[i];
             double rose = (b == BiomeProvider.Biome.SLEEPY_VALLEY || b == BiomeProvider.Biome.HIGHLAND_MEADOWS) ? 0.05 : 0.02;
@@ -1260,6 +1262,7 @@ public final class MarshintineTerrainGen {
 
     private static void biomeTree(Chunk c, BiomeProvider.Biome b, int lx, int surf, int lz, Random rng) {
         if (MarshintineBiomes157.tree(c, b, lx, surf, lz, rng, TREES)) return;   // v0.1.57
+        if (MarshintineBiomes168.tree(c, b, lx, surf, lz, rng, TREES)) return;   // v0.1.68
         switch (b) {
             case OLD_GROWTH_WOODLAND -> { if (rng.nextInt(3) != 0) bigConifer(c, lx, surf, lz, rng); else pine(c, lx, surf, lz, 8 + rng.nextInt(4), false, rng); }
             case SNOWY_WOODLAND -> { if (rng.nextInt(3) == 0) { tree(c, lx, surf, lz, rng); snowCap(c, lx, surf + 8, lz, 2); } else pine(c, lx, surf, lz, 6 + rng.nextInt(4), true, rng); }

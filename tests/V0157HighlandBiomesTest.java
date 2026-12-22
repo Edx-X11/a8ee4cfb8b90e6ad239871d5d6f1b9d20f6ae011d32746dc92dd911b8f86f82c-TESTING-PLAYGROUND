@@ -24,8 +24,9 @@ public class V0157HighlandBiomesTest {
             MarshintineWorldgenSettings s = MarshintineWorldgenSettings.defaults(); s.genVersion = MarshintineWorld114.GEN_VERSION; MarshintineTerrainGen.active = s;
             check(MarshintineWorld114.GEN_VERSION >= 133 && MarshintineBiomes157.on(s), "new realms get the v0.1.57 biomes (generation version " + MarshintineWorld114.GEN_VERSION + ")");
             var B = BiomeProvider.Biome.values(); int n = B.length;
-            check(B[n - 3] == BiomeProvider.Biome.SNOWY_SPRUCE_FOREST && B[n - 2] == BiomeProvider.Biome.MOUNTAIN_FOREST_EDGE && B[n - 1] == BiomeProvider.Biome.EXTREME_HILLS
-                    && B[n - 4] == BiomeProvider.Biome.SKYWARD_ARCHIPELAGO, "the three biomes are appended after every older one (saved ids stay the same)");
+            int sk = BiomeProvider.Biome.SKYWARD_ARCHIPELAGO.ordinal();   // v0.1.68: later biomes are appended after these, so check the positions themselves
+            check(BiomeProvider.Biome.SNOWY_SPRUCE_FOREST.ordinal() == sk + 1 && BiomeProvider.Biome.MOUNTAIN_FOREST_EDGE.ordinal() == sk + 2 && BiomeProvider.Biome.EXTREME_HILLS.ordinal() == sk + 3
+                    && n > sk + 3, "the three biomes are appended after every older one (saved ids stay the same)");
             check(BiomeProvider.Biome.SNOWY_SPRUCE_FOREST.cold() && !BiomeProvider.Biome.EXTREME_HILLS.cold(), "Snowy Spruce Forest is a cold biome (snow, frozen water)");
             // how much of the world, and where
             var ci = new MarshintineTerrainGen.ColumnInfo(); int land = 0; Map<BiomeProvider.Biome, Integer> cnt = new EnumMap<>(BiomeProvider.Biome.class); Map<BiomeProvider.Biome, int[]> at = new EnumMap<>(BiomeProvider.Biome.class);
