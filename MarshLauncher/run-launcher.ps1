@@ -13,6 +13,7 @@ if (-not (Test-Path $jar) -or (Get-Item $jar).LastWriteTime -lt $newest) {
     New-Item -ItemType Directory -Force -Path "build\launcher-classes", "build\libs" | Out-Null
     & (Tool "javac") --release 21 -encoding UTF-8 -nowarn -d "build\launcher-classes" ($src | ForEach-Object { $_.FullName })
     if ($LASTEXITCODE -ne 0) { Write-Host "[LAUNCHER] Compile failed" -ForegroundColor Red; exit 1 }
+    if (Test-Path "src\main\resources") { Copy-Item -Recurse -Force "src\main\resources\*" "build\launcher-classes\" }   # the hero art
     & (Tool "jar") --create --file $jar --main-class xyz.etworks.marshlauncher.MarshLauncherApp -C "build\launcher-classes" .
 }
 $cp = $jar

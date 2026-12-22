@@ -27,11 +27,13 @@ import java.util.List;
  * look.
  */
 public final class MarshLauncherApp {
-    static final String VERSION = "0.1.16";
+    static final String VERSION = "0.1.64";
     static final Color BG = new Color(0x18, 0x13, 0x1D), SURFACE = new Color(0x22, 0x1A, 0x29), CARD = new Color(0x2A, 0x20, 0x33), LINE = new Color(0x3A, 0x2C, 0x47),
             ROSE = new Color(0xF4, 0x72, 0xB6), PLUM = new Color(0x8B, 0x5C, 0xF6), TEXT = new Color(0xFD, 0xF7, 0xFA), MUTED = new Color(0xB8, 0xA6, 0xC4),
             GOOD = new Color(0x5E, 0xD3, 0x9A), WARN = new Color(0xF5, 0xB9, 0x4A), BAD = new Color(0xF8, 0x71, 0x71), DISCORD = new Color(0x58, 0x65, 0xF2);
     static final float BODY_PT = 15f, HEAD_PT = 22f;
+    /** True when FlatLaf drew the look; without it the launcher restyles the plain Swing parts itself. */
+    static boolean FLAT;
 
     private final DiscordIpcBridge discord = new DiscordIpcBridge();
     final String[] args;
@@ -104,6 +106,7 @@ public final class MarshLauncherApp {
             Class.forName("com.formdev.flatlaf.FlatDarkLaf").getMethod("setup").invoke(null);
             flat = true;
         } catch (Throwable ignored) { }
+        FLAT = flat;
         Font base = UIManager.getFont("defaultFont");
         if (flat && base != null) UIManager.put("defaultFont", base.deriveFont(BODY_PT));
         if (!flat) {
@@ -253,8 +256,63 @@ public final class MarshLauncherApp {
         new javax.swing.Timer(15_000, e -> { MarshintineIrcMesh m = mesh; if (m != null && m.mode != MarshintineIrcMesh.Mode.OFFLINE) m.ping(); }).start();
         show("Play");
         if (discord.connect(DiscordOAuth.CLIENT_ID)) discord.setActivity("In MarshLauncher", "Marshintine " + liveVersion());
+        if (!FLAT) modernize(frame.getContentPane());
         frame.setVisible(true);
+        startUpdateChecks();
     }
+
+    // ---- Automatic update check (GitHub releases) ------------------------------------------------
+
+    JPanel updateBanner;
+    String bannerShownFor = "";
+
+    /** The same switch as the Updates page's "Check when the launcher starts" box. */
+    boolean updateChecksOn() { return MarshintineUpdater.Config.load(dataRoot).autoCheck; }
+
+    String skippedVersion() {
+        try { return Files.readString(dataRoot.resolve("update_skip.txt"), StandardCharsets.UTF_8).trim(); } catch (IOException e) { return ""; }
+    }
+
+    /** Checks the GitHub releases when the launcher opens and every 6 hours while it stays open. */
+    void startUpdateChecks() {
+        Runnable check = () -> { if (updateChecksOn()) new Thread(this::checkForUpdate, "update-check").start(); };
+        check.run();
+        javax.swing.Timer t = new javax.swing.Timer(6 * 60 * 60 * 1000, e -> check.run()); t.setRepeats(true); t.start();
+    }
+
+    /** Off the UI thread: finds a newer full release and, unless it was skipped, shows the banner. */
+    void checkForUpdate() {
+        String installed = MarshintineUpdater.currentVersion(gameDir);
+        LauncherContent.Release r = LauncherContent.newerRelease(LauncherContent.fetchReleases(), installed);
+        if (r == null) { SwingUtilities.invokeLater(() -> ulog("GitHub: Marshintine " + installed + " is the newest release (or GitHub could not be reached).")); return; }
+        if (r.tag().equals(skippedVersion())) return;
+        SwingUtilities.invokeLater(() -> showUpdateBanner(r, installed));
+    }
+
+    void showUpdateBanner(LauncherContent.Release r, String installed) {
+        if (r.tag().equals(bannerShownFor)) return;
+        bannerShownFor = r.tag();
+        if (updateBanner != null) frame.remove(updateBanner);
+        console.append("[UPDATE] " + r.name() + " is out (installed: " + installed + "): " + r.url() + "\n");
+        RoundPanel b = new RoundPanel(new Color(0x33, 0x22, 0x3D), ROSE); b.setLayout(new BorderLayout(12, 0)); b.setBorder(new EmptyBorder(10, 16, 10, 16));
+        JLabel msg = new JLabel("<html><b>" + r.name() + "</b> is out" + (r.date().isEmpty() ? "" : " (" + r.date() + ")") + ". You have " + installed
+                + ". Download the installer for your system from the release page; your worlds and settings are kept.</html>");
+        msg.setForeground(TEXT);
+        JPanel btns = row();
+        JButton dl = button("Download update", () -> { try { Desktop.getDesktop().browse(URI.create(r.url())); } catch (Exception e) { error("Open " + r.url() + " in a browser."); } });
+        dl.setBackground(ROSE); dl.setForeground(Color.WHITE); dl.putClientProperty("marsh.gradient", Boolean.TRUE); btns.add(dl);
+        btns.add(button("Skip this version", () -> {
+            try { Files.createDirectories(dataRoot); Files.writeString(dataRoot.resolve("update_skip.txt"), r.tag() + "\n", StandardCharsets.UTF_8); } catch (IOException ignored) { }
+            setUpdateBadge(false); hideUpdateBanner(); }));
+        btns.add(button("Later", this::hideUpdateBanner));
+        b.add(msg, BorderLayout.CENTER); b.add(btns, BorderLayout.EAST);
+        JPanel wrap = new JPanel(new BorderLayout()); wrap.setBackground(BG); wrap.setBorder(new EmptyBorder(10, 12, 0, 12)); wrap.add(b);
+        updateBanner = wrap; frame.add(wrap, BorderLayout.NORTH); setUpdateBadge(true); frame.revalidate(); frame.repaint();
+    }
+
+    void setUpdateBadge(boolean on) { JToggleButton u = nav.get("Updates"); if (u != null) { u.putClientProperty("marsh.badge", on); u.repaint(); } }
+
+    void hideUpdateBanner() { if (updateBanner != null) { frame.remove(updateBanner); updateBanner = null; frame.revalidate(); frame.repaint(); } }
 
     String liveVersion() { return "Alpha v" + MarshintineUpdater.currentVersion(gameDir); }
 
@@ -343,9 +401,10 @@ public final class MarshLauncherApp {
         for (LauncherContent.Notes n : notes) titles.addElement(n.title().replace("Alpha ", ""));
         JList<String> list = new JList<>(titles); list.setBackground(SURFACE); list.setForeground(TEXT); list.setFixedCellHeight(34); list.setBorder(new EmptyBorder(4, 6, 4, 6));
         list.addListSelectionListener(e -> { int i = list.getSelectedIndex(); if (i >= 0) { view.setText(notesHtml(notes.get(i).title(), notes.get(i).body())); view.setCaretPosition(0); } });
-        JTabbedPane tabs = new JTabbedPane();
         JScrollPane ls = scroll(list); ls.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
         JSplitPane split = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, ls, scroll(view)); split.setDividerLocation(250); split.setBorder(null);
+        thinDivider(split);
+        Segmented tabs = new Segmented();
         tabs.addTab("Patch notes", split);
         JEditorPane dev = htmlView();
         Path devlog = LauncherContent.devlog(gameDir);
@@ -364,14 +423,19 @@ public final class MarshLauncherApp {
         playStatus.setForeground(MUTED);
         left.add(r1); left.add(r2); left.add(playStatus);
         playButton = new PillButton("PLAY"); playButton.setFont(playButton.getFont().deriveFont(Font.BOLD, 20f)); playButton.setPreferredSize(new Dimension(190, 54));
-        playButton.setBackground(ROSE); playButton.setForeground(BG); playButton.putClientProperty("JButton.buttonType", "roundRect");
+        playButton.setBackground(ROSE); playButton.setForeground(Color.WHITE); playButton.putClientProperty("JButton.buttonType", "roundRect");
+        playButton.putClientProperty("marsh.gradient", Boolean.TRUE);
         playButton.addActionListener(e -> play());
         bar.add(left, BorderLayout.CENTER); bar.add(playButton, BorderLayout.EAST);
         refreshPlayReady();
 
         JPanel body = new JPanel(new BorderLayout(0, 14)); body.setOpaque(false);
         body.add(tabs, BorderLayout.CENTER); body.add(bar, BorderLayout.SOUTH);
-        return page("Marshintine " + liveVersion(), "Patch notes and devlog are read from the game folder.", body);
+        // a hero card of in-game shots with the installed version and the newest patch title over it
+        HeroPanel hero = new HeroPanel("Marshintine " + liveVersion(), notes.isEmpty() ? "Old Valley" : "Latest: " + notes.get(0).title().replace("Alpha ", ""));
+        JPanel p = new JPanel(new BorderLayout(0, 16)); p.setBackground(BG); p.setBorder(new EmptyBorder(22, 26, 22, 26));
+        p.add(hero, BorderLayout.NORTH); p.add(body, BorderLayout.CENTER);
+        return p;
     }
 
     /**
@@ -825,7 +889,7 @@ public final class MarshLauncherApp {
         JPanel r3 = row();
         r3.add(button("Save", () -> { cfg.updateUrl = url.getText(); cfg.channel = chan.getText().isBlank() ? "stable" : chan.getText(); cfg.trustedKey = key.getText(); cfg.autoCheck = auto.isSelected();
             try { cfg.save(dataRoot); ulog("Saved " + dataRoot.resolve(MarshintineUpdater.CONFIG_FILE)); } catch (IOException e) { error("Could not save: " + e.getMessage()); } }));
-        r3.add(button("Check for updates", () -> checkForUpdates(cfg, true)));
+        r3.add(button("Check for updates", () -> { bannerShownFor = ""; new Thread(this::checkForUpdate, "update-check").start(); if (!cfg.updateUrl.isBlank()) checkForUpdates(cfg, true); }));
         r3.add(button("Install patch file...", this::installLocalPatch));
         r3.add(button("Roll back last update", this::rollbackUpdate));
         r3.add(auto);
@@ -1070,7 +1134,13 @@ public final class MarshLauncherApp {
             if (!isEnabled()) base = new Color(base.getRed(), base.getGreen(), base.getBlue(), 110);
             else if (getModel().isPressed()) base = base.darker();
             else if (getModel().isRollover()) base = fill != null ? base.brighter() : new Color(0x36, 0x2A, 0x42);
-            g.setColor(base); g.fill(new RoundRectangle2D.Float(0, 0, getWidth() - 1, getHeight() - 1, 14, 14));
+            if (Boolean.TRUE.equals(getClientProperty("marsh.gradient")) && isEnabled()) {
+                boolean hot = getModel().isRollover() && !getModel().isPressed();
+                Color a = hot ? ROSE.brighter() : ROSE, b = hot ? PLUM.brighter() : PLUM;
+                if (getModel().isPressed()) { a = a.darker(); b = b.darker(); }
+                g.setPaint(new GradientPaint(0, 0, a, getWidth(), getHeight(), b));
+            } else g.setColor(base);
+            g.fill(new RoundRectangle2D.Float(0, 0, getWidth() - 1, getHeight() - 1, 14, 14));
             if (fill == null) { g.setColor(LINE); g.draw(new RoundRectangle2D.Float(0, 0, getWidth() - 1, getHeight() - 1, 14, 14)); }
             g.dispose();
             super.paintComponent(g0);
@@ -1090,6 +1160,7 @@ public final class MarshLauncherApp {
             g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
             if (isSelected() || getModel().isRollover()) { g.setColor(isSelected() ? CARD : new Color(0x26, 0x1E, 0x2E)); g.fill(new RoundRectangle2D.Float(0, 0, getWidth() - 1, getHeight() - 1, 12, 12)); }
             if (isSelected()) { g.setColor(ROSE); g.fill(new RoundRectangle2D.Float(0, 8, 4, getHeight() - 16, 4, 4)); }
+            if (Boolean.TRUE.equals(getClientProperty("marsh.badge"))) { g.setColor(ROSE); int d = 9; g.fillOval(getWidth() - 22, (getHeight() - d) / 2, d, d); }
             g.dispose();
             super.paintComponent(g0);
         }
@@ -1098,15 +1169,181 @@ public final class MarshLauncherApp {
     /** A panel with rounded corners. */
     static final class RoundPanel extends JPanel {
         private static final long serialVersionUID = 1L;
-        final Color fill;
-        RoundPanel(Color fill) { this.fill = fill; setOpaque(false); }
+        final Color fill, edge;
+        RoundPanel(Color fill) { this(fill, LINE); }
+        RoundPanel(Color fill, Color edge) { this.fill = fill; this.edge = edge; setOpaque(false); }
         @Override protected void paintComponent(Graphics g0) {
             Graphics2D g = (Graphics2D) g0.create();
             g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
             g.setColor(fill); g.fill(new RoundRectangle2D.Float(0, 0, getWidth() - 1, getHeight() - 1, 18, 18));
-            g.setColor(LINE); g.draw(new RoundRectangle2D.Float(0, 0, getWidth() - 1, getHeight() - 1, 18, 18));
+            g.setColor(edge); g.draw(new RoundRectangle2D.Float(0, 0, getWidth() - 1, getHeight() - 1, 18, 18));
             g.dispose();
             super.paintComponent(g0);
+        }
+    }
+
+    // ---- Modern look (v0.1.64) ------------------------------------------------------------------
+
+    /** A thin split-pane divider with no grip, the same with or without FlatLaf. */
+    static void thinDivider(JSplitPane sp) {
+        sp.setContinuousLayout(true); sp.setDividerSize(6);
+        sp.setUI(new javax.swing.plaf.basic.BasicSplitPaneUI() {
+            @Override public javax.swing.plaf.basic.BasicSplitPaneDivider createDefaultDivider() {
+                return new javax.swing.plaf.basic.BasicSplitPaneDivider(this) {
+                    private static final long serialVersionUID = 1L;
+                    @Override public void paint(Graphics g) { g.setColor(BG); g.fillRect(0, 0, getWidth(), getHeight()); }
+                };
+            }
+        });
+        sp.setBorder(null);
+    }
+
+    /** Without FlatLaf: thin rounded scroll bars and flat drop-downs everywhere under {@code c}. */
+    static void modernize(Component c) {
+        if (c instanceof JScrollBar sb) {
+            sb.setUI(new ThinScrollBarUI());
+            sb.setPreferredSize(sb.getOrientation() == JScrollBar.VERTICAL ? new Dimension(10, 10) : new Dimension(10, 10));
+        } else if (c instanceof JComboBox<?> cb) {
+            cb.setUI(new javax.swing.plaf.basic.BasicComboBoxUI() {
+                // the closed box shows its value plainly, never in the bright selection colour
+                @Override public void paintCurrentValue(Graphics g, Rectangle bounds, boolean hasFocus) { super.paintCurrentValue(g, bounds, false); }
+                @Override public void paintCurrentValueBackground(Graphics g, Rectangle bounds, boolean hasFocus) { g.setColor(comboBox.getBackground()); g.fillRect(bounds.x, bounds.y, bounds.width, bounds.height); }
+                @Override protected JButton createArrowButton() {
+                    JButton b = new JButton() {
+                        private static final long serialVersionUID = 1L;
+                        @Override protected void paintComponent(Graphics g0) {
+                            Graphics2D g = (Graphics2D) g0.create(); g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                            g.setColor(MUTED); int x = getWidth() / 2, y = getHeight() / 2;
+                            g.fillPolygon(new int[]{x - 5, x + 5, x}, new int[]{y - 2, y - 2, y + 4}, 3); g.dispose();
+                        }
+                    };
+                    b.setBorder(new EmptyBorder(0, 0, 0, 0)); b.setContentAreaFilled(false); b.setFocusPainted(false); b.setOpaque(false);
+                    return b;
+                }
+            });
+            cb.setBackground(new Color(0x11, 0x0D, 0x15)); cb.setForeground(TEXT);
+            cb.setBorder(BorderFactory.createCompoundBorder(new RoundLine(LINE, 10), new EmptyBorder(2, 6, 2, 2)));
+        }
+        if (c instanceof Container k) for (Component ch : k.getComponents()) modernize(ch);
+        if (c instanceof JScrollPane sp) { modernize(sp.getVerticalScrollBar()); modernize(sp.getHorizontalScrollBar()); }
+    }
+
+    /** A rounded one-pixel border. */
+    static final class RoundLine extends javax.swing.border.AbstractBorder {
+        private static final long serialVersionUID = 1L;
+        final Color c; final int arc;
+        RoundLine(Color c, int arc) { this.c = c; this.arc = arc; }
+        @Override public void paintBorder(Component comp, Graphics g0, int x, int y, int w, int h) {
+            Graphics2D g = (Graphics2D) g0.create(); g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            g.setColor(c); g.draw(new RoundRectangle2D.Float(x, y, w - 1, h - 1, arc, arc)); g.dispose();
+        }
+        @Override public Insets getBorderInsets(Component comp) { return new Insets(3, 3, 3, 3); }
+    }
+
+    /** A scroll bar with a rounded thumb and no arrow buttons. */
+    static final class ThinScrollBarUI extends javax.swing.plaf.basic.BasicScrollBarUI {
+        @Override protected JButton createDecreaseButton(int o) { return zero(); }
+        @Override protected JButton createIncreaseButton(int o) { return zero(); }
+        static JButton zero() { JButton b = new JButton(); b.setPreferredSize(new Dimension(0, 0)); b.setMinimumSize(new Dimension(0, 0)); b.setMaximumSize(new Dimension(0, 0)); return b; }
+        @Override protected void paintTrack(Graphics g, JComponent c, Rectangle r) { g.setColor(SURFACE); g.fillRect(r.x, r.y, r.width, r.height); }
+        @Override protected void paintThumb(Graphics g0, JComponent c, Rectangle r) {
+            if (r.isEmpty()) return;
+            Graphics2D g = (Graphics2D) g0.create(); g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            g.setColor(isThumbRollover() ? MUTED : LINE.brighter());
+            g.fill(new RoundRectangle2D.Float(r.x + 2, r.y + 2, r.width - 4, r.height - 4, 8, 8)); g.dispose();
+        }
+    }
+
+    /** Pill-shaped tabs over a card stack: a modern stand-in for JTabbedPane. */
+    static final class Segmented extends JPanel {
+        private static final long serialVersionUID = 1L;
+        final CardLayout cards = new CardLayout(); final JPanel stack = new JPanel(cards); final JPanel strip = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 0));
+        final ButtonGroup group = new ButtonGroup();
+        Segmented() {
+            super(new BorderLayout(0, 10)); setOpaque(false); stack.setOpaque(false); strip.setOpaque(false);
+            add(strip, BorderLayout.NORTH); add(stack, BorderLayout.CENTER);
+        }
+        void addTab(String name, JComponent c) {
+            JToggleButton b = new JToggleButton(name) {
+                private static final long serialVersionUID = 1L;
+                @Override protected void paintComponent(Graphics g0) {
+                    Graphics2D g = (Graphics2D) g0.create(); g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                    if (isSelected()) { g.setColor(CARD); g.fill(new RoundRectangle2D.Float(0, 0, getWidth() - 1, getHeight() - 1, getHeight(), getHeight())); g.setColor(ROSE); g.draw(new RoundRectangle2D.Float(0, 0, getWidth() - 1, getHeight() - 1, getHeight(), getHeight())); }
+                    else if (getModel().isRollover()) { g.setColor(new Color(0x26, 0x1E, 0x2E)); g.fill(new RoundRectangle2D.Float(0, 0, getWidth() - 1, getHeight() - 1, getHeight(), getHeight())); }
+                    g.dispose(); super.paintComponent(g0);
+                }
+            };
+            b.setContentAreaFilled(false); b.setFocusPainted(false); b.setBorderPainted(false); b.setOpaque(false);
+            b.setBorder(new EmptyBorder(7, 18, 7, 18)); b.setForeground(MUTED); b.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+            b.addChangeListener(e -> b.setForeground(b.isSelected() ? TEXT : MUTED));
+            b.addActionListener(e -> cards.show(stack, name));
+            group.add(b); strip.add(b); stack.add(c, name);
+            if (group.getButtonCount() == 1) b.setSelected(true);
+        }
+    }
+
+    /** The Play page's hero: in-game shots that cross-fade every few seconds, with a title over a soft shade. */
+    static final class HeroPanel extends JComponent {
+        private static final long serialVersionUID = 1L;
+        final List<java.awt.image.BufferedImage> shots = new ArrayList<>();
+        final String title, sub;
+        int cur; float fade = 1f;
+        HeroPanel(String title, String sub) {
+            this.title = title; this.sub = sub;
+            for (int i = 1; i <= 12; i++) {
+                try (java.io.InputStream in = MarshLauncherApp.class.getResourceAsStream(String.format("hero/%02d.jpg", i))) {
+                    if (in == null) break;
+                    java.awt.image.BufferedImage im = ImageIO.read(in); if (im != null) shots.add(im);
+                } catch (IOException ignored) { }
+            }
+            cur = shots.isEmpty() ? 0 : (int) (System.currentTimeMillis() / 1000 % shots.size());
+            setPreferredSize(new Dimension(10, 210));
+            if (shots.size() > 1) {
+                javax.swing.Timer next = new javax.swing.Timer(9000, e -> { fade = 0f; cur = (cur + 1) % shots.size(); });
+                javax.swing.Timer anim = new javax.swing.Timer(30, e -> { if (fade < 1f) { fade = Math.min(1f, fade + 0.04f); repaint(); } });
+                next.start(); anim.start();
+            }
+        }
+        void cover(Graphics2D g, java.awt.image.BufferedImage im, int w, int h) {
+            double s = Math.max(w / (double) im.getWidth(), h / (double) im.getHeight());
+            int dw = (int) Math.ceil(im.getWidth() * s), dh = (int) Math.ceil(im.getHeight() * s);
+            g.drawImage(im, (w - dw) / 2, (h - dh) / 2, dw, dh, null);
+        }
+        @Override protected void paintComponent(Graphics g0) {
+            int w = getWidth(), h = getHeight();
+            Graphics2D g = (Graphics2D) g0.create();
+            g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+            g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+            Shape clip = new RoundRectangle2D.Float(0, 0, w - 1, h - 1, 22, 22);
+            g.setClip(clip);
+            g.setColor(CARD); g.fillRect(0, 0, w, h);
+            if (!shots.isEmpty()) {
+                if (fade < 1f && shots.size() > 1) cover(g, shots.get((cur - 1 + shots.size()) % shots.size()), w, h);
+                g.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, fade));
+                cover(g, shots.get(cur), w, h);
+                g.setComposite(AlphaComposite.SrcOver);
+            }
+            g.setPaint(new GradientPaint(0, h * 0.25f, new Color(0x18, 0x13, 0x1D, 0), 0, h, new Color(0x18, 0x13, 0x1D, 235)));
+            g.fillRect(0, 0, w, h);
+            g.setPaint(new GradientPaint(0, 0, new Color(0x18, 0x13, 0x1D, 170), w * 0.6f, 0, new Color(0x18, 0x13, 0x1D, 0)));
+            g.fillRect(0, 0, w, h);
+            Font f = getFont() != null ? getFont() : new Font(Font.SANS_SERIF, Font.PLAIN, 15);
+            g.setFont(f.deriveFont(Font.BOLD, HEAD_PT * 1.5f)); g.setColor(TEXT);
+            g.drawString(title, 26, h - 52);
+            g.setFont(f.deriveFont(Font.PLAIN, BODY_PT)); g.setColor(new Color(0xF2, 0xE6, 0xF0));
+            g.drawString(sub, 28, h - 26);
+            if (shots.size() > 1) {   // page dots, the current one a longer rose pill
+                int x = w - 26 - (shots.size() - 1) * 13 - 18;
+                for (int i = 0; i < shots.size(); i++) {
+                    int dw = i == cur ? 18 : 7;
+                    g.setColor(i == cur ? ROSE : new Color(255, 255, 255, 110));
+                    g.fill(new RoundRectangle2D.Float(x, h - 26, dw, 7, 7, 7));
+                    x += dw + 6;
+                }
+            }
+            g.setClip(null); g.setColor(LINE); g.draw(clip);
+            g.dispose();
         }
     }
 }

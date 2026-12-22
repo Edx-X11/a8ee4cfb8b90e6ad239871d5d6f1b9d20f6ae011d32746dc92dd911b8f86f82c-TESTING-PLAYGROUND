@@ -9,6 +9,7 @@ if [ ! -f "$JAR" ] || [ -n "$(find src/main/java -name '*.java' -newer "$JAR" | 
   echo "[LAUNCHER] Compiling MarshLauncher..."
   rm -rf build/launcher-classes; mkdir -p build/launcher-classes build/libs
   "${BIN}javac" --release 21 -encoding UTF-8 -nowarn -d build/launcher-classes $(find src/main/java -name '*.java')
+  [ -d src/main/resources ] && cp -r src/main/resources/. build/launcher-classes/   # the hero art
   "${BIN}jar" --create --file "$JAR" --main-class xyz.etworks.marshlauncher.MarshLauncherApp -C build/launcher-classes .
 fi
 CP="$JAR"

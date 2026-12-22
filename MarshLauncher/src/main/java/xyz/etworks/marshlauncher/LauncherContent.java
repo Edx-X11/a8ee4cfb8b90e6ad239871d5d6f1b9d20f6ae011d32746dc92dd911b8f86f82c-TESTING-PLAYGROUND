@@ -30,6 +30,20 @@ public final class LauncherContent {
     /** One published release: tag, title, web page, date (yyyy-mm-dd) and whether it is a pre-release. */
     public record Release(String tag, String name, String url, String date, boolean prerelease) {}
 
+    /**
+     * The newest full (not pre-release) release whose tag is a version newer than {@code installed}, or null.
+     * Tags look like "v0.1.64"; the nightly pre-release and tags that are not versions are ignored.
+     */
+    public static Release newerRelease(List<Release> releases, String installed) {
+        Release best = null;
+        for (Release r : releases) {
+            if (r.prerelease() || !r.tag().matches("v?\\d+(\\.\\d+)*")) continue;
+            if (MarshintineUpdater.compareVersions(r.tag().replaceFirst("^v", ""), installed) <= 0) continue;
+            if (best == null || MarshintineUpdater.compareVersions(r.tag().replaceFirst("^v", ""), best.tag().replaceFirst("^v", "")) > 0) best = r;
+        }
+        return best;
+    }
+
     /** Reads the GitHub releases JSON (a list, newest first) without a JSON library; malformed entries are skipped. */
     public static List<Release> parseReleases(String json) {
         List<Release> out = new ArrayList<>();
@@ -91,7 +105,11 @@ public final class LauncherContent {
             } else if (title != null) body.append(l).append('\n');
         }
         if (title != null) out.add(new Notes(title, body.toString().strip()));
-        return out;
+        // summaries of old versions go after the releases, so the list opens on the newest version
+        List<Notes> sorted = new ArrayList<>();
+        for (Notes n : out) if (!n.title().startsWith("Summary")) sorted.add(n);
+        for (Notes n : out) if (n.title().startsWith("Summary")) sorted.add(n);
+        return sorted;
     }
 
     /** The newest DEVLOG_v*.md in the game folder (for example DEVLOG_v0_1_20.md), or null. */

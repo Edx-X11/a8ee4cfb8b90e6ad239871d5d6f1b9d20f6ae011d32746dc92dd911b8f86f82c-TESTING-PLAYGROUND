@@ -29,6 +29,15 @@
 - **No more seams beside deep sections.** When a deep section is made, the chunks beside it now mesh again, so they
   no longer show stray water walls or shading lines along the border.
 - New realms only, so existing worlds have no seams.
+- **The launcher checks for updates.** When MarshLauncher opens, and every 6 hours while it stays open, it looks at
+  the GitHub releases. If a newer full release is out it shows a banner with **Download update** (the release page,
+  with the installer for each system), **Skip this version** and **Later**, and puts a dot on the Updates page.
+  The nightly pre-release is never offered. The Updates page's "Check when the launcher starts" box turns it off,
+  and its **Check for updates** button checks at once.
+- **A more modern launcher.** The Play page opens on a hero card of in-game shots that cross-fade, with the installed
+  version and the newest patch over them; pill tabs replace the old tab strip; PLAY and Download update are rose-to-
+  violet gradient buttons; the split divider is thin, and without FlatLaf the scroll bars are slim and the drop-downs
+  flat. The patch notes now open on the newest version, and the sidebar shows the right launcher version.
 - Tests: V0164LevelWaterTest (8 checks).
 
 Maintenance fixes added to v0.1.64 on 22 December (an audit of the Void Storage Network):
