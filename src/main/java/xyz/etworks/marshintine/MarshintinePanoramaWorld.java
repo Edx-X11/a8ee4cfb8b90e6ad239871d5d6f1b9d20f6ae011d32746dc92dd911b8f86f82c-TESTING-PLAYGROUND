@@ -19,8 +19,10 @@ import static org.lwjgl.opengl.GL11.*;
  * </ul>
  */
 public final class MarshintinePanoramaWorld {
-    public static final int RADIUS_CHUNKS = 6, SPAN = (RADIUS_CHUNKS * 2 + 1) * 16;
+    public static final int RADIUS_CHUNKS = 9, SPAN = (RADIUS_CHUNKS * 2 + 1) * 16;
     public static final long SHOWCASE_SEED = 20261220L;
+    /** v0.1.65: how far the camera looks down (degrees); the sky's horizon band is drawn to match it. */
+    public static final float PITCH = 10f;
 
     InfiniteChunkWorld world;
     int cx, cz, eyeY, list, faces;
@@ -28,23 +30,39 @@ public final class MarshintinePanoramaWorld {
     String source = "";
 
     /** Picks a showcase spot near the origin: dry ground in the middle, water and high ground nearby (pure). */
-    static int[] pickSite(long seed, MarshintineWorldgenSettings s) {
+    static int[] pickSite(long seed, MarshintineWorldgenSettings s) { return pickSite(seed, s, 0, 0, 1600); }
+
+    /** v0.1.65: test hook: a seed and spot to build the panorama round instead of the first realm. */
+    static long[] OVERRIDE;
+
+    /**
+     * The best spot within maxR of (ox, oz): dry ground a little above the valley floor, water and high ground around.
+     * v0.1.65: a peak is marked down, so the camera looks across a glen instead of down from a summit into empty sky.
+     */
+    static int[] pickSite(long seed, MarshintineWorldgenSettings s, int ox, int oz, int maxR) {
         MarshintineTerrainGen.ColumnInfo ci = new MarshintineTerrainGen.ColumnInfo();
-        int[] best = {0, 0}; double bestScore = -1e9;
-        for (int r = 0; r <= 1600; r += 64) for (int a = 0; a < 360; a += 30) {
-            int x = (int) (Math.cos(Math.toRadians(a)) * r), z = (int) (Math.sin(Math.toRadians(a)) * r);
+        int[] best = {ox, oz}; double bestScore = -1e9;
+        for (int r = 0; r <= maxR; r += maxR > 600 ? 64 : 32) for (int a = 0; a < 360; a += r == 0 ? 360 : 30) {
+            int x = ox + (int) (Math.cos(Math.toRadians(a)) * r), z = oz + (int) (Math.sin(Math.toRadians(a)) * r);
             MarshintineTerrainGen.column(seed, x, z, s, ci);
             if (ci.ocean || ci.surface < InfiniteChunkWorld.SEA_LEVEL + 2 || ci.surface > InfiniteChunkWorld.SEA_LEVEL + 50) continue;
-            int water = 0, lo = Integer.MAX_VALUE, hi = Integer.MIN_VALUE;
-            for (int k = 0; k < 12; k++) {
-                double ang = k * Math.PI / 6;
-                for (int d : new int[]{40, 80}) {
+            int centre = ci.surface;
+            // v0.1.65: an open view. Nothing near the camera much higher than it (a slope beside it filled half the
+            // turn), hills and water further out to look at.
+            int water = 0, blocked = 0, lo = Integer.MAX_VALUE, hi = Integer.MIN_VALUE;
+            for (int k = 0; k < 16; k++) {
+                double ang = k * Math.PI / 8;
+                for (int d : new int[]{16, 32, 48}) {
+                    MarshintineTerrainGen.column(seed, x + (int) (Math.cos(ang) * d), z + (int) (Math.sin(ang) * d), s, ci);
+                    if (ci.surface > centre + 6) blocked++;
+                }
+                for (int d : new int[]{80, 120}) {
                     MarshintineTerrainGen.column(seed, x + (int) (Math.cos(ang) * d), z + (int) (Math.sin(ang) * d), s, ci);
                     if (ci.ocean || ci.surface <= InfiniteChunkWorld.SEA_LEVEL) water++;
                     lo = Math.min(lo, ci.surface); hi = Math.max(hi, ci.surface);
                 }
             }
-            double score = Math.min(hi - lo, 90) + (water > 0 && water < 12 ? 40 : 0) - (water >= 12 ? 60 : 0) - r / 200.0;
+            double score = Math.min(hi - centre, 70) + (water > 0 && water < 20 ? 40 : 0) - (water >= 20 ? 50 : 0) - blocked * 14 - r / 200.0;
             if (score > bestScore) { bestScore = score; best = new int[]{x, z}; }
         }
         return best;
@@ -55,7 +73,8 @@ public final class MarshintinePanoramaWorld {
         MarshintineWorldgenSettings before = MarshintineTerrainGen.active;
         try {
             long seed = SHOWCASE_SEED; int genVersion = MarshintineWorld114.GEN_VERSION; double sx = Double.NaN, sz = Double.NaN;
-            if (realms != null) for (BetaMenuSystem.RealmEntry r : realms) {
+            if (OVERRIDE != null) { seed = OVERRIDE[0]; sx = OVERRIDE[1]; sz = OVERRIDE[2]; source = "override"; }
+            else if (realms != null) for (BetaMenuSystem.RealmEntry r : realms) {
                 if (r.isLegacy()) continue;
                 MarshintinePlayerData.World w = MarshintinePlayerData.readWorld(MarshintineRealmStorage.getRealmFolder(r.name, r.numericSeed));
                 if (w == null) continue;
@@ -66,18 +85,19 @@ public final class MarshintinePanoramaWorld {
             world = new InfiniteChunkWorld(); world.init(lp);
             world.settings().genVersion = genVersion;
             MarshintineTerrainGen.active = world.settings();
-            int[] site = Double.isNaN(sx) ? pickSite(seed, world.settings()) : new int[]{(int) Math.floor(sx), (int) Math.floor(sz)};
+            // v0.1.65: near the realm's spawn, not on it: a spawn on a summit or a hillside gave a view of mostly sky
+            int[] site = Double.isNaN(sx) ? pickSite(seed, world.settings()) : pickSite(seed, world.settings(), (int) Math.floor(sx), (int) Math.floor(sz), 384);
             if (source.isEmpty()) source = "showcase seed " + seed;
             cx = Math.floorDiv(site[0], 16); cz = Math.floorDiv(site[1], 16);
             for (int x = -RADIUS_CHUNKS; x <= RADIUS_CHUNKS; x++) for (int z = -RADIUS_CHUNKS; z <= RADIUS_CHUNKS; z++) world.getOrCreateChunk(cx + x, cz + z);
             int top = world.highestBlockIfLoaded(cx * 16 + 8, cz * 16 + 8);
-            eyeY = Math.max(InfiniteChunkWorld.SEA_LEVEL, top) + 22;
+            eyeY = Math.max(InfiniteChunkWorld.SEA_LEVEL, top) + 14;
             // v0.1.17 follow-up: a spawn on a hillside put the camera inside the slope as it turned; rise clear of
             // everything within 30 blocks so the turn always looks out over the land
             int near = 0;
-            for (int dx = -30; dx <= 30; dx += 2) for (int dz = -30; dz <= 30; dz += 2)
-                if (dx * dx + dz * dz <= 900) near = Math.max(near, world.highestBlockIfLoaded(cx * 16 + 8 + dx, cz * 16 + 8 + dz));
-            eyeY = Math.min(InfiniteChunkWorld.MAX_Y - 8, Math.max(eyeY, near + 7));
+            for (int dx = -14; dx <= 14; dx += 2) for (int dz = -14; dz <= 14; dz += 2)
+                if (dx * dx + dz * dz <= 196) near = Math.max(near, world.highestBlockIfLoaded(cx * 16 + 8 + dx, cz * 16 + 8 + dz));
+            eyeY = Math.min(InfiniteChunkWorld.MAX_Y - 8, Math.max(eyeY, near + 5));
         } catch (RuntimeException e) {
             failed = true; world = null;
             System.err.println("[PANORAMA] could not build the world panorama: " + e);
@@ -164,7 +184,7 @@ public final class MarshintinePanoramaWorld {
             world = keepWorld ? world : null;   // the blocks are in the list now
         }
         glMatrixMode(GL_MODELVIEW); glPushMatrix(); glLoadIdentity();
-        glRotatef(12f, 1, 0, 0);
+        glRotatef(PITCH, 1, 0, 0);
         glRotatef(angle, 0, 1, 0);
         glTranslatef(-(cx * 16 + 8f), -eyeY, -(cz * 16 + 8f));
         glEnable(GL_TEXTURE_2D); glBindTexture(GL_TEXTURE_2D, terrainTex);

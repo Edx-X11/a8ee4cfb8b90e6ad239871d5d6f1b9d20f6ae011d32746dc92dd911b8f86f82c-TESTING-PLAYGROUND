@@ -1414,6 +1414,7 @@ public final class MarshintineGameApp {
         double jukebox = inGame && chunkWorld != null ? MarshintineJukebox.updateSpatial(this) : 0;
         boolean boss = false;
         if (inGame) for (MobEntity m : mobs) if (MarshintineBosses.isBoss(m.kind) && m.hp > 0 && Math.abs(m.x - px) < 64 && Math.abs(m.z - pz) < 64 && Math.abs(m.y - py) < 48) { boss = true; break; }
+        MarshintineMusicDirector.menus = !inGame && menu != null && !MarshintineLoadingScreen.active && !MarshintineShowcase.ON;   // v0.1.65: menu music
         MarshintineMusicDirector.hollow = veil != null && veil.dimension == MarshintineOldKeeps.HOLLOW ? hollowMusicTag() : null;   // v0.1.23
         MarshintineMusicDirector.tick(dt, new MarshintineMusicDirector.Ctx(inGame, currentBiome, py, worldTime,
                 HighlandWeatherEngine.weatherState == 1 || HighlandWeatherEngine.weatherState == 2, veil != null && veil.dimension == MarshintineMistyVeil.VEIL,

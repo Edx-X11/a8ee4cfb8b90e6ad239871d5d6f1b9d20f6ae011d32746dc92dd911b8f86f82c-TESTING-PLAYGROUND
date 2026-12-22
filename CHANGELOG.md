@@ -18,6 +18,19 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.65: The Title Screen
+
+- **The title panorama looks across a glen.** It used to sit wherever your first realm's spawn was. On a hilltop that
+  meant a camera high in the air over a small square of land, with fog the same orange as the sky, so the title was
+  mostly empty haze with a corner of hill (thanks, Maddie, for the photo). Now it finds an open spot near the spawn,
+  low on the land with nothing close blocking the view and hills and water further off, and shows half as much land
+  again, fading into the horizon only at its very edge. The sky's glow now sits on the real horizon.
+- **Music on the title screen.** The menus were silent. Now, a few seconds after the game opens, a calm golden-hour
+  piece plays on the title screen and in the realm list and options, with a short pause between pieces. Entering a
+  realm stops it and the world's own music follows; it is quiet while a realm loads. The music volume slider sets it.
+- Tests: V0165TitleScreenTest (26 checks).
+- Removed Attam.
+
 ## Alpha v0.1.64: Still Water
 
 - **Biosphere lochs lie level.** The loch inside a biosphere used to follow the gentle roll of the grass around it,

@@ -148,15 +148,17 @@ public final class MarshintinePanorama {
         boolean useReal = real != null && real.ready() && terrainTex != 0;
         if (!useReal && list == 0) { list = glGenLists(1); glNewList(list, GL_COMPILE); glBegin(GL_QUADS); faces = emit(true); glEnd(); glEndList(); }
         float aspect = Math.max(0.1f, fbW / (float) Math.max(1, fbH));
-        // sky: a golden-hour gradient that breathes slowly
+        // sky: a golden-hour gradient that breathes slowly. v0.1.65: its bright band sits on the real horizon for the
+        // camera's pitch (it was at 62% down the screen, so the fogged land and the sky above it did not meet)
         float t = (float) (0.5 + 0.5 * Math.sin(clock * 0.03));
+        float hz = useReal ? 0.5f - 0.5f * (float) (Math.tan(Math.toRadians(MarshintinePanoramaWorld.PITCH)) / Math.tan(Math.toRadians(35))) : 0.62f;
         glMatrixMode(GL_PROJECTION); glPushMatrix(); glLoadIdentity(); glOrtho(0, 1, 1, 0, -1, 1);
         glMatrixMode(GL_MODELVIEW); glPushMatrix(); glLoadIdentity();
         glDisable(GL_TEXTURE_2D); glDisable(GL_DEPTH_TEST); glDisable(GL_FOG); glDisable(GL_CULL_FACE);
         glBegin(GL_QUADS);
         glColor3f(0.33f - 0.06f * t, 0.45f - 0.05f * t, 0.70f); glVertex2f(0, 0); glVertex2f(1, 0);
-        glColor3f(0.98f, 0.72f + 0.06f * t, 0.52f); glVertex2f(1, 0.62f); glVertex2f(0, 0.62f);
-        glVertex2f(0, 0.62f); glVertex2f(1, 0.62f); glColor3f(0.55f, 0.48f, 0.52f); glVertex2f(1, 1); glVertex2f(0, 1);
+        glColor3f(0.98f, 0.72f + 0.06f * t, 0.52f); glVertex2f(1, hz); glVertex2f(0, hz);
+        glVertex2f(0, hz); glVertex2f(1, hz); glColor3f(0.55f, 0.48f, 0.52f); glVertex2f(1, 1); glVertex2f(0, 1);
         glEnd();
         glPopMatrix(); glMatrixMode(GL_PROJECTION); glPopMatrix();
         // the glen
@@ -165,8 +167,10 @@ public final class MarshintinePanorama {
         glFrustum(-top * aspect, top * aspect, -top, top, near, far);
         if (useReal) {
             glEnable(GL_DEPTH_TEST); glClear(GL_DEPTH_BUFFER_BIT); glEnable(GL_BLEND); glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-            glEnable(GL_FOG); glFogi(GL_FOG_MODE, GL_LINEAR); glFogf(GL_FOG_START, 70f); glFogf(GL_FOG_END, 150f);
-            float[] fogR = {0.92f, 0.72f, 0.60f, 1f};
+            // v0.1.65: clear land out to most of the patch, fading only at its edge into the horizon's own colour
+            float edge = MarshintinePanoramaWorld.SPAN / 2f;
+            glEnable(GL_FOG); glFogi(GL_FOG_MODE, GL_LINEAR); glFogf(GL_FOG_START, edge * 0.55f); glFogf(GL_FOG_END, edge - 4f);
+            float[] fogR = {0.96f, 0.73f + 0.05f * t, 0.55f, 1f};
             glFogfv(GL_FOG_COLOR, fogR);
             real.draw(terrainTex, angle);
             glDisable(GL_FOG); glDisable(GL_DEPTH_TEST);

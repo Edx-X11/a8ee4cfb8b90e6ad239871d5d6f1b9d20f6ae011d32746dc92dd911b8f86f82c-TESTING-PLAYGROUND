@@ -52,6 +52,17 @@ public final class MarshintineMusicDirector {
         @Override protected boolean removeEldestEntry(Map.Entry<String, float[][]> e) { return size() > 3; }
     };
 
+    /** v0.1.65: set by the game each frame: a menu (the title, realm list, options) is open and no realm is loading. */
+    public static volatile boolean menus;
+    static boolean inMenus;
+    /** What the menus play: the title's golden hour over a loch. */
+    static final java.util.Set<String> MENU_TAGS = java.util.Set.of("dawn", "water", "moor", "calm");
+
+    static void stopAll() {
+        for (int s = 0; s < 2; s++) MarshintineAudioMixer.stop(s);
+        current = ""; loading = null; loadingPlan = null; fade = -1;
+    }
+
     public static void reset() { silence = 45 + RNG.nextDouble() * 20; current = ""; last = ""; moodOverride = null; fade = -1; loading = null; loadingPlan = null; for (int s = 0; s < 2; s++) MarshintineAudioMixer.stop(s); }
 
     /** The current piece's id, or "" in silence. */
@@ -162,15 +173,23 @@ public final class MarshintineMusicDirector {
         float base = MUSIC_LEVEL * GameOptions.masterVolume * GameOptions.musicVolume;
         float duckTarget = (c.boss() ? BOSS_DUCK : 1f) * (float) (1.0 - 0.85 * Math.max(0, Math.min(1, c.jukebox())));
         duck += (duckTarget - duck) * Math.min(1f, dt * 1.5f);
-        if (!c.inGame()) {   // the title screen and menus: let any piece fade away quietly
-            for (int s = 0; s < 2; s++) { MarshintineAudioMixer.Voice v = MarshintineAudioMixer.voice(s); if (v != null) v.gain = 0f; }
-            if (wasInGame) { current = ""; silence = 20 + RNG.nextDouble() * 20; }
+        if (!c.inGame()) {
+            // v0.1.65: the title screen and menus have music of their own, a calm golden-hour piece after a short pause
+            // (leaving a realm stops its piece first); while a realm loads it is quiet
+            if (wasInGame) { stopAll(); silence = 2.5 + RNG.nextDouble() * 2; }
             wasInGame = false; lastVeil = c.veil();
-            return;
+            if (!menus) {
+                for (int s = 0; s < 2; s++) { MarshintineAudioMixer.Voice v = MarshintineAudioMixer.voice(s); if (v != null) v.gain = 0f; }
+                return;
+            }
+            if (!inMenus && current.isEmpty()) silence = Math.min(silence, 2.5 + RNG.nextDouble() * 2);   // the game just opened
+            inMenus = true;
+        } else {
+            if (inMenus) { stopAll(); silence = 20 + RNG.nextDouble() * 20; inMenus = false; }   // into a realm: the world's music takes over
+            wasInGame = true;
         }
-        wasInGame = true;
         // the realm or dimension changed while a piece plays: cross-fade into the fitting one
-        if (c.veil() != lastVeil) { lastVeil = c.veil(); if (!current.isEmpty()) begin(choose(tags(c), current, RNG), "realm"); }
+        if (c.inGame() && c.veil() != lastVeil) { lastVeil = c.veil(); if (!current.isEmpty()) begin(choose(tags(c), current, RNG), "realm"); }
         // a piece finished rendering: start it (cross-fading if another is playing)
         if (loading != null && loading.isDone()) {
             float[][] pcm = loading.getNow(null);
@@ -189,12 +208,12 @@ public final class MarshintineMusicDirector {
         if (cur != null && (cur.done || cur.secondsLeft() <= 0)) {   // finished: silence, then the next
             MarshintineAudioMixer.stop(slot);
             last = current; current = "";
-            silence = SILENCE_MIN + RNG.nextDouble() * (SILENCE_MAX - SILENCE_MIN);
+            silence = inMenus ? 15 + RNG.nextDouble() * 15 : SILENCE_MIN + RNG.nextDouble() * (SILENCE_MAX - SILENCE_MIN);
         }
         if (current.isEmpty() && loading == null) {
             silence -= dt;
             if (silence <= 0 && GameOptions.musicVolume > 0f && GameOptions.masterVolume > 0f && c.jukebox() < 0.2) {
-                begin(choose(moodOverride != null ? moodTags(moodOverride) : tags(c), last, RNG), "world");
+                begin(choose(inMenus ? MENU_TAGS : moodOverride != null ? moodTags(moodOverride) : tags(c), last, RNG), inMenus ? "menu" : "world");
                 silence = SILENCE_MIN;   // if it never arrives, try again later
             }
         }

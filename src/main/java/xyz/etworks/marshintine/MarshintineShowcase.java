@@ -44,6 +44,7 @@ public final class MarshintineShowcase {
                     case "booktext" -> bookText = l.substring(8).trim().replace("\\n", "\n");   // v0.1.39: a _lore shot shows this page instead
                     case "booktitle" -> bookTitle = l.substring(9).trim();
                     case "distance" -> SodiumRendererOpt.renderDistance = Integer.parseInt(p[1]);
+                    case "title" -> { TITLE = p[1]; MarshintinePanoramaWorld.OVERRIDE = new long[]{Long.parseLong(p[2]), Long.parseLong(p[3]), Long.parseLong(p[4])}; }   // v0.1.65: the title screen over a seed and spot
                     case "nerodemo" -> NERO_DEMO = new int[]{Integer.parseInt(p[1]), Integer.parseInt(p[2]), Integer.parseInt(p[3])};   // v0.1.62: an underground garden lit by NeroStone
                     case "brightness" -> { GameOptions.brightness = Float.parseFloat(p[1]); MarshintineSettingsScreen.gammaBrightness = GameOptions.brightness; }   // v0.1.59: the brightness slider, for cave shots
                     case "bloom" -> GameOptions.bloom = !p[1].equals("off");   // v0.1.29: compare a shot with and without bloom
@@ -57,8 +58,10 @@ public final class MarshintineShowcase {
 
     /** Called once a frame before anything else. */
     static void beforeFrame(MarshintineGameApp g, long window) {
+        if (!started && TITLE == null) { load(); if (TITLE != null) { shotStart = glfwGetTime(); return; } }
+        if (TITLE != null) return;   // v0.1.65: stay on the title screen; afterRender takes the picture
         if (!started) {
-            started = true; load();
+            started = true; if (SHOTS.isEmpty()) load();
             System.out.println("[SHOWCASE] " + SHOTS.size() + " shots, seed " + seed + " -> " + out.toAbsolutePath());
             g.activeRealmName = "showcase_" + seed; g.activeRealmSeed = seed;
             g.worldLifecycle.initRealm(g.worldLifecycle.projectFor(seed));
@@ -254,7 +257,30 @@ public final class MarshintineShowcase {
     }
 
     /** Called after the frame is drawn, before the buffers swap. */
+    static String TITLE;
+
+    static void save(long window, Path f) {
+        int[] w = new int[1], h = new int[1]; glfwGetFramebufferSize(window, w, h);
+        try {
+            Files.createDirectories(f.getParent());
+            ByteBuffer buf = BufferUtils.createByteBuffer(w[0] * h[0] * 4);
+            glReadBuffer(GL_BACK);
+            glReadPixels(0, 0, w[0], h[0], GL_RGBA, GL_UNSIGNED_BYTE, buf);
+            BufferedImage img = new BufferedImage(w[0], h[0], BufferedImage.TYPE_INT_RGB);
+            for (int y = 0; y < h[0]; y++) for (int x = 0; x < w[0]; x++) {
+                int i = ((h[0] - 1 - y) * w[0] + x) * 4;
+                img.setRGB(x, y, ((buf.get(i) & 0xFF) << 16) | ((buf.get(i + 1) & 0xFF) << 8) | (buf.get(i + 2) & 0xFF));
+            }
+            ImageIO.write(img, "PNG", f.toFile());
+            System.out.println("[SHOWCASE] saved " + f);
+        } catch (Exception e) { System.out.println("[SHOWCASE] capture failed: " + e); }
+    }
+
     static void afterRender(MarshintineGameApp g, long window) {
+        if (TITLE != null) {
+            if (++frames < 30 || glfwGetTime() - shotStart < settle) return;
+            save(window, out.resolve(TITLE + ".png")); System.exit(0);
+        }
         if (index < 0 || index >= SHOTS.size()) return;
         frames++;
         if (frames < 30 || glfwGetTime() - shotStart < settle) return;
