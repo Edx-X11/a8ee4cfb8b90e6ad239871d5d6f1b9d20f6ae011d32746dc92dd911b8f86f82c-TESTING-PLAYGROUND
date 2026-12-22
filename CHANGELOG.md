@@ -31,6 +31,19 @@
 - New realms only, so existing worlds have no seams.
 - Tests: V0164LevelWaterTest (8 checks).
 
+Maintenance fixes added to v0.1.64 on 22 December (an audit of the Void Storage Network):
+- **Breaking a full Void Drive in Creative lost everything in it.** Instant breaking skipped the "empty the drive
+  first" guard. A drive holding items now can't be broken in Creative either.
+- **The Pickarang could break a full Void Drive**, losing its items, and could also break blocks that can't be
+  broken at all. It now bounces off both.
+- **Items from a mod you have switched off are kept in the network.** They used to be dropped when the realm loaded,
+  so the next save deleted them. They stay hidden at the terminal until the mod is back on.
+- **Breaking a block on the same spot as a drive in another dimension** (or anywhere a drive was remembered) no
+  longer deletes that drive. Only breaking a network part does, and never a drive that still holds items.
+- A damaged network file with too many cells listed for a drive is now read correctly instead of garbling the
+  rest of the file.
+- Tests: MaintenanceTest (voidNetAudit, 10 new checks).
+
 ## Alpha v0.1.63: The Kept Gardens
 
 - **The Kept Gardens.** Far below the world, around Y -1000 in the Basalt Deeps, lie great glass biospheres,

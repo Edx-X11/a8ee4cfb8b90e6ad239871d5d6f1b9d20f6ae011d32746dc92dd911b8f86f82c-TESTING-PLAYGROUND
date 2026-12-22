@@ -6,7 +6,7 @@ import java.util.*;
 import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicBoolean;
 
-/** Daily maintenance checks that belong to no single version: full inventories, joining co-op, scrolling and small windows. */
+/** Daily maintenance checks that belong to no single version: full inventories, the Void Storage Network, joining co-op, scrolling and small windows. */
 public class MaintenanceTest {
     static int fails = 0;
     static void check(boolean ok, String what) { System.out.println((ok ? "PASS " : "FAIL ") + what); if (!ok) fails++; }
@@ -14,7 +14,7 @@ public class MaintenanceTest {
     static String src(String f) throws Exception { return Files.readString(ROOT.resolve("src/main/java/xyz/etworks/marshintine/" + f), StandardCharsets.UTF_8); }
 
     public static void main(String[] a) throws Exception {
-        inventory(); terminal(); joining(); scrolling(); smallWindows();
+        inventory(); terminal(); voidNetAudit(); joining(); scrolling(); smallWindows();
         System.out.println(fails == 0 ? "ALL MAINTENANCE CHECKS PASSED" : fails + " CHECK(S) FAILED");
         System.exit(fails > 0 ? 1 : 0);
     }
@@ -79,6 +79,53 @@ public class MaintenanceTest {
             MarshintineVoidNet.click(m, x, y, W, H, false);
             check(total(m, 86) + MarshintineVoidNet.contents(s, n).get(86) == 160, "and with no room at all nothing is made or lost");
         } finally { MarshintineVoidNet.state = keep; MarshintineVoidNet.blocks = null; MarshintineVoidNet.terminalAt = null; }
+    }
+
+    /** 2026-12-22 audit of the Void Storage Network: ways a drive's items could be lost. */
+    static void voidNetAudit() throws Exception {
+        int sh = MarshintineStates114.STONE_HOST;
+        Path dir = Files.createTempDirectory("vnaudit"), f = dir.resolve("voidnet.dat");
+        MarshintineVoidNet.State s = new MarshintineVoidNet.State();
+        MarshintineVoidNet.Drive d = new MarshintineVoidNet.Drive(); d.cells.add(1); d.items.put(86, 40L); d.items.put(987654, 12L); s.drives.put("3,4,5", d);
+        check(MarshintineItemRegistry.get(987654) == null, "the test id 987654 is unknown to the game (stands for an item of a mod switched off)");
+        MarshintineVoidNet.save(f, s);
+        MarshintineVoidNet.State r = MarshintineVoidNet.load(f);
+        MarshintineVoidNet.Drive rd = r.drives.get("3,4,5");
+        check(rd != null && rd.items.getOrDefault(987654, 0L) == 12L && rd.items.getOrDefault(86, 0L) == 40L, "items of an unknown id survive loading (they were dropped, then gone at the next save)");
+        MarshintineVoidNet.save(f, r);
+        check(MarshintineVoidNet.load(f).drives.get("3,4,5").items.getOrDefault(987654, 0L) == 12L, "and survive the next save too");
+        // a drive written with 6 cells (an old or damaged file): the reader must stay in step and still find the items and the next drive
+        java.io.ByteArrayOutputStream bo = new java.io.ByteArrayOutputStream();
+        try (java.io.DataOutputStream o = new java.io.DataOutputStream(bo)) {
+            o.writeInt(0x564E4554); o.writeInt(1); o.writeInt(2);
+            o.writeUTF("1,0,0"); o.writeInt(6); for (int i = 0; i < 6; i++) o.writeByte(0); o.writeInt(1); o.writeInt(86); o.writeLong(7);
+            o.writeUTF("2,0,0"); o.writeInt(1); o.writeByte(2); o.writeInt(1); o.writeInt(86); o.writeLong(9);
+            o.writeInt(1); o.writeUTF("9,9,9"); o.writeInt(0);
+        }
+        Files.write(f, bo.toByteArray());
+        r = MarshintineVoidNet.load(f);
+        MarshintineVoidNet.Drive a = r.drives.get("1,0,0"), b2 = r.drives.get("2,0,0");
+        check(a != null && a.cells.size() == 4 && a.items.getOrDefault(86, 0L) == 7L && b2 != null && b2.items.getOrDefault(86, 0L) == 9L && r.buses.containsKey("9,9,9"),
+                "a drive listing more than 4 cells keeps 4 and the rest of the file still reads right");
+        // block events: only a broken network part forgets its drive, and never one holding items
+        MarshintineVoidNet.State keep = MarshintineVoidNet.state; MarshintineVoidNet.state = s = new MarshintineVoidNet.State();
+        try {
+            MarshintineMistyVeil.Blocks air = new MarshintineMistyVeil.Blocks() { public int id(int x, int y, int z) { return 0; } public int meta(int x, int y, int z) { return 0; } };
+            MarshintineVoidNet.Drive full = new MarshintineVoidNet.Drive(); full.cells.add(0); full.items.put(86, 5L); s.drives.put("1,2,3", full);
+            MarshintineVoidNet.Drive empty = new MarshintineVoidNet.Drive(); empty.cells.add(0); s.drives.put("4,5,6", empty); s.buses.put("4,5,6", 0);
+            MarshintineVoidNet.blockEvent(null, air, "block_broken", 1, 1, 2, 3);
+            MarshintineVoidNet.blockEvent(null, air, "block_broken", 1, 4, 5, 6);
+            check(s.drives.get("1,2,3") == full && s.drives.get("4,5,6") == empty && s.buses.containsKey("4,5,6"), "breaking stone (or anything not a network part) on a drive's x,y,z, e.g. in another dimension, leaves the drive alone");
+            MarshintineVoidNet.blockEvent(null, air, "block_broken", sh, 1, 2, 3);
+            check(s.drives.get("1,2,3") == full && full.items.get(86) == 5L, "a drive holding items is never forgotten, whatever broke it");
+            MarshintineVoidNet.blockEvent(null, air, "block_broken", sh, 4, 5, 6);
+            check(!s.drives.containsKey("4,5,6") && !s.buses.containsKey("4,5,6"), "an empty drive or bus that is broken is forgotten as before");
+        } finally { MarshintineVoidNet.state = keep; }
+        String app = src("MarshintineGameApp.java");
+        check(app.contains("MarshintineVoidNet.blockEvent(this, veil.blocks, event, id, x, y, z)"), "block events tell the network which block broke");
+        check(app.contains("hardness(tid & 0xFF) >= 0 && !guardedDrive) breakProgress = 1.0f"), "Creative's instant breaking no longer breaks a drive holding items (all its items were lost)");
+        int pk = app.indexOf("if (pickarangActive)"), hit = app.indexOf("chunkWorld.setBlock(bx, by, bz, AIR)", pk), guard = app.indexOf("!MarshintineVoidNet.protectedDrive(veil.blocks, bx, by, bz)", pk);
+        check(pk > 0 && guard > pk && guard < hit && app.substring(pk, hit).contains("MarshintineBlockData.hardness(hitB & 0xFF) >= 0"), "the Pickarang breaks neither unbreakable blocks nor a drive holding items");
     }
 
     static class G implements MarshintineCoop.Game {

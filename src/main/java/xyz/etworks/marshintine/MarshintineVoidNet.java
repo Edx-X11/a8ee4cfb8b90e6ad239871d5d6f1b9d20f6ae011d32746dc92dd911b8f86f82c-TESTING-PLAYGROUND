@@ -80,8 +80,12 @@ public final class MarshintineVoidNet {
             int nd = in.readInt();
             for (int i = 0; i < nd && i < 100000; i++) {
                 Drive d = new Drive(); String k = in.readUTF();
-                int nc = in.readInt(); for (int c = 0; c < nc && c < CELLS_PER_DRIVE; c++) { int t = in.readByte(); if (t >= 0 && t < 3) d.cells.add(t); }
-                int ni = in.readInt(); for (int c = 0; c < ni && c < 100000; c++) { int id = in.readInt(); long n = in.readLong(); if (n > 0 && MarshintineItemRegistry.get(id) != null) d.items.put(id, n); }
+                // every byte written is read (a long cell list used to leave the stream out of step); only 4 cells are kept
+                int nc = in.readInt(); if (nc < 0 || nc > 4096) throw new IOException("bad cell count " + nc);
+                for (int c = 0; c < nc; c++) { int t = in.readByte(); if (t >= 0 && t < 3 && d.cells.size() < CELLS_PER_DRIVE) d.cells.add(t); }
+                // maintenance 2026-12-22: items whose id is unknown right now (a mod switched off) are kept, not dropped,
+                // so the next save does not delete them; the terminal hides them until the mod is back
+                int ni = in.readInt(); for (int c = 0; c < ni && c < 100000; c++) { int id = in.readInt(); long n = in.readLong(); if (n > 0 && id > 0) d.items.merge(id, n, Long::sum); }
                 s.drives.put(k, d);
             }
             int nb = in.readInt();
@@ -189,15 +193,21 @@ public final class MarshintineVoidNet {
     }
 
     /** A part was placed or broken (from the game's block events). Placing a bus registers it; breaking a drive spills its cells. */
-    public static void blockEvent(MarshintineGameApp app, MarshintineMistyVeil.Blocks b, String event, int x, int y, int z) {
+    public static void blockEvent(MarshintineGameApp app, MarshintineMistyVeil.Blocks b, String event, int id, int x, int y, int z) {
         String k = key(x, y, z);
         if (event.equals("block_placed")) {
             int m = b.meta(x, y, z);
             if (isPart(b.id(x, y, z), m)) { if (m == S_IMPORT) state.buses.put(k, 0); if (m == S_EXPORT) state.buses.putIfAbsent(k, -1); if (m == S_DRIVE) state.drives.putIfAbsent(k, new Drive()); }
         } else if (event.equals("block_broken")) {
+            // maintenance 2026-12-22: only a broken network part forgets its place. Breaking any other block on the same
+            // x,y,z (for instance in another dimension, whose positions share these keys) used to delete the drive there,
+            // items and all.
+            if ((id & 0xFF) != STONE_HOST) return;
+            Drive held = state.drives.get(k);
+            if (held != null && held.used() > 0) return;   // a drive with items is never forgotten (nothing is lost)
             state.buses.remove(k);
             Drive d = state.drives.remove(k);
-            if (d != null) for (int t : d.cells) app.drops.add(new MarshintineGameApp.ItemDrop(CELL_1K + t, x + 0.5, y + 0.5, z + 0.5));
+            if (d != null && app != null) for (int t : d.cells) app.drops.add(new MarshintineGameApp.ItemDrop(CELL_1K + t, x + 0.5, y + 0.5, z + 0.5));
         }
     }
 

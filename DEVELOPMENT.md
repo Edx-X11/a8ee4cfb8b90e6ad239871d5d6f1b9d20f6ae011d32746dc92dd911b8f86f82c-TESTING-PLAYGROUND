@@ -257,8 +257,9 @@ and adventure mod, a sky dimension, a giant-creature mod); everything we make is
   and a broken roof open to the haze. Our own design, inspired by great Gothic cathedrals.
 
 ### Still to audit
-- Stack sizes: moving items in the inventory ignores `ItemDef.maxStack` (everything stacks to 64).
 - Done 2026-12-21 (`MaintenanceTest`): scrolling lists and window resize; items handed to a full inventory.
+- Done 2026-12-22 (`MaintenanceTest.voidNetAudit`): the Void Storage Network (break paths, unknown ids, file reading).
+  Still open: network keys have no dimension. Not yet audited: airships, mechanisms, farming, Marshdust.
 
 ### After v0.1.20
 Daily maintenance: audit, bug fixes and small improvements, each covered by a check, released through the workflow.

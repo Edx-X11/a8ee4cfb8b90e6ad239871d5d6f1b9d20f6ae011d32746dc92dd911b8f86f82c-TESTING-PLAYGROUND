@@ -408,7 +408,7 @@ public final class MarshintineGameApp {
                 prX += prVx * dt; prY += prVy * dt; prZ += prVz * dt;
                 int bx = (int) Math.floor(prX), by = (int) Math.floor(prY), bz = (int) Math.floor(prZ);
                 byte hitB = (by > InfiniteChunkWorld.MIN_Y && by < InfiniteChunkWorld.MAX_Y) ? chunkWorld.getBlock(bx, by, bz) : 0;
-                if (hitB != 0 && hitB != 6 && hitB != 14 && (hitB & 0xFF) != MarshintineItemRegistry.BEDROCK) {
+                if (hitB != 0 && hitB != 6 && hitB != 14 && (hitB & 0xFF) != MarshintineItemRegistry.BEDROCK && MarshintineBlockData.hardness(hitB & 0xFF) >= 0 && !MarshintineVoidNet.protectedDrive(veil.blocks, bx, by, bz)) {   // maintenance 2026-12-22: not unbreakable blocks or a drive holding items
                     if (MarshintineWaterlogging.isWaterlogged(hitB)) chunkWorld.setWater(bx, by, bz, 0); else chunkWorld.setBlock(bx, by, bz, AIR);
                     spawnBlockDrops(hitB & 0xFF, bx, by, bz, 1); fireBlockEvent("block_broken", hitB & 0xFF, bx, by, bz, 56);
                     SoundEngine.playBlock(hitB, true); BetterStatsTracker.blocksMined++; MarshintineParticles.WORLD.blockBreak(bx, by, bz, debrisColor(hitB));
@@ -772,9 +772,10 @@ public final class MarshintineGameApp {
             // Hardness and the right tool come from data/marshintine_blocks.rbis (v0.1.4); hardness -1 cannot be broken
             float mult = MarshintineBlockData.breakRate(tid & 0xFF) * MarshintineBlockData.toolMultiplier(tid & 0xFF, tool);
             if (!MarshintineTools121.canHarvest(tool, tid & 0xFF, chunkWorld.getMeta(targetBlock[0], targetBlock[1], targetBlock[2]))) mult *= 0.3f;   // v0.1.21: the wrong tool is slow
-            if (MarshintineVoidNet.protectedDrive(veil.blocks, targetBlock[0], targetBlock[1], targetBlock[2])) { mult = 0f; if (breakProgress == 0f) chat.addMessage("EMPTY THE VOID DRIVE FIRST (TAKE ITS ITEMS OUT AT A TERMINAL)"); breakProgress = 0.001f; }   // v0.1.25
+            boolean guardedDrive = MarshintineVoidNet.protectedDrive(veil.blocks, targetBlock[0], targetBlock[1], targetBlock[2]);
+            if (guardedDrive) { mult = 0f; if (breakProgress == 0f) chat.addMessage("EMPTY THE VOID DRIVE FIRST (TAKE ITS ITEMS OUT AT A TERMINAL)"); breakProgress = 0.001f; }   // v0.1.25
             breakProgress += dt * 2.2f * mult * ToolAttributeSystem.getMiningBonus(selectedSlot) * gear.miningMultiplier(MarshintineBlockData.tool(tid & 0xFF));
-            if (creative && MarshintineBlockData.hardness(tid & 0xFF) >= 0) breakProgress = 1.0f;   // v0.1.6: instant breaking
+            if (creative && MarshintineBlockData.hardness(tid & 0xFF) >= 0 && !guardedDrive) breakProgress = 1.0f;   // v0.1.6: instant breaking (maintenance 2026-12-22: never a drive holding items, which lost them all)
             if (breakProgress >= 1.0f && isOre(tid & 0xFF)) { MarshintineHostiles.oreX = targetBlock[0]; MarshintineHostiles.oreY = targetBlock[1]; MarshintineHostiles.oreZ = targetBlock[2]; MarshintineHostiles.oreTime = MarshintineHostiles.now; }
             if (breakProgress >= 1.0f) { MarshintineHollowRuins.heardAt = MarshintineHostiles.now; hungerState.addExhaustion(MarshintineHunger.EX_MINE); lastBrokenMeta = chunkWorld.getMeta(targetBlock[0], targetBlock[1], targetBlock[2]);
                 if (MarshintineWaterlogging.isWaterlogged(tid)) { chunkWorld.setWater(targetBlock[0], targetBlock[1], targetBlock[2], 0); net.sendBlock(targetBlock[0], targetBlock[1], targetBlock[2], WATER); } else { chunkWorld.setBlock(targetBlock[0], targetBlock[1], targetBlock[2], AIR); net.sendBlock(targetBlock[0], targetBlock[1], targetBlock[2], AIR); } // waterlogged blocks leave their water behind
@@ -1876,7 +1877,7 @@ public final class MarshintineGameApp {
 
     /** Sends a block event (block_broken / block_placed) to the RBIScript behaviour scripts. */
     void fireBlockEvent(String event, int id, int x, int y, int z, int tool) {
-        MarshintineVoidNet.blockEvent(this, veil.blocks, event, x, y, z);   // v0.1.25 buses and drives
+        MarshintineVoidNet.blockEvent(this, veil.blocks, event, id, x, y, z);   // v0.1.25 buses and drives
         if (!MarshintineScripting.available()) return;
         java.util.Map<String, Object> ev = new java.util.LinkedHashMap<>();
         ev.put("id", id); ev.put("key", String.valueOf(MarshintineBlockData.key(id)));
