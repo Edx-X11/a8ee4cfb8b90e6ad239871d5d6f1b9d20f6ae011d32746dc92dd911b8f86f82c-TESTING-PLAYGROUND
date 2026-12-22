@@ -303,6 +303,11 @@ public final class MarshintineShowcase {
             if (s.yaw() == 999) g.yaw = (float) Math.toDegrees(Math.atan2(tx, -tz));
             if (s.pitch() == 999) g.pitch = (float) -Math.toDegrees(Math.atan2(ty, Math.hypot(tx, tz)));
         }
+        if (s.name().contains("_rift") && spawned.add(s.name() + "#rift")) {   // v0.1.79: "..._rift" opens a void rift ten blocks ahead
+            double yr = Math.toRadians(g.yaw);
+            MarshintineVoidRifts.reset();
+            MarshintineVoidRifts.openAt((int) Math.floor(g.px + Math.sin(yr) * 10), (int) Math.floor(g.pz - Math.cos(yr) * 10), new java.util.Random(3), g.riftWorld);
+        }
         java.util.regex.Matcher mm = java.util.regex.Pattern.compile("_mob(\\d+)").matcher(s.name());   // v0.1.38: "..._mob28" stands that creature 5 blocks ahead
         if (mm.find() && !spawned.contains(s.name())) {
             spawned.add(s.name());

@@ -18,6 +18,28 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.79: The Void Awakens: Rifts
+
+Since the Void Gates were opened, the void has been pressing at the world from the other side.
+
+- **Void rifts.** On dark nights, out under the open sky, the air can tear. A rift opens 20 to 36 blocks away: a
+  ragged violet seam standing upright above a scorch of void scar, glowing and pouring out light. You're told which
+  way it lies. It stays open for two minutes.
+  - A rift tries to open about every 30 seconds of deep night, one time in ten, and only one is open at a time.
+  - Rifts never open by day, in the Misty Veil or the Hollow, under cover, on Peaceful, with mob spawning off, in
+    Creative or for a spectator.
+- **Riftlings** come through an open rift: up to six from each rift, no more than four at once. A Riftling is a small,
+  jagged thing of violet shard and light with one white eye, ringed by orbiting shards that splay out when it strikes.
+  It hunts anyone within 24 blocks and flickers from place to place as it does, vanishing and reappearing a few blocks
+  to one side. It has 10 health and hits for 3, and the ones left behind fade at dawn. A fallen Riftling may drop a
+  rift shard or glow dust.
+- **Rift shards.** When a rift closes it leaves two to four rift shards in its scar. They are the first of the void's
+  own materials; what they make comes in the next versions.
+- **Void scar.** The dark, cracked stone a rift leaves behind, with faint violet light in its cracks. You can mine it
+  and build with it.
+- Tests: V0179VoidRiftsTest (29 checks).
+- Removed Attam.
+
 ## Alpha v0.1.78: The Audit
 
 A bug-fix and clean-up release.

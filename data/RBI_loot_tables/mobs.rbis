@@ -152,6 +152,11 @@ game.loot_table("marshintine:mobs/fog_wraith", rolls: 0, entries: [   // v0.1.72
     { item: "marshintine:glow_dust",   chance: 0.25, count: [1, 1] },
 ])
 
+game.loot_table("marshintine:mobs/riftling", rolls: 0, entries: [   // v0.1.79
+    { item: "marshintine:rift_shard",  chance: 0.5, count: [1, 1] },
+    { item: "marshintine:glow_dust",   chance: 0.3, count: [1, 2] },
+])
+
 game.loot_table("marshintine:mobs/hollow_warden", rolls: 0, entries: [
     { item: "marshintine:hollow_shard", chance: 1.0, count: [4, 6] },
     { item: "marshintine:void_eye",     chance: 1.0, count: [1, 2] },

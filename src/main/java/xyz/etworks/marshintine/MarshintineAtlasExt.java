@@ -54,6 +54,7 @@ public final class MarshintineAtlasExt {
         MarshintineShrines.paintTerrain(out, w, cell);   // v0.1.75
         MarshintineEmberForge.paintTerrain(out, w, cell);   // v0.1.76
         MarshintineHollowBelow.paintTerrain(out, w, cell);   // v0.1.77
+        MarshintineVoidRifts.paintTerrain(out, w, cell);   // v0.1.79
         return out;
     }
 

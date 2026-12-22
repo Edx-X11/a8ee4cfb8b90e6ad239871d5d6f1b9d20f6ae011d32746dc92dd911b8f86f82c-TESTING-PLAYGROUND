@@ -1806,6 +1806,12 @@ public final class MarshintineGameApp {
         sunBurnTimer += dt;
         boolean burnTick = sunBurnTimer >= 1f;
         if (burnTick) sunBurnTimer = 0f;
+        {   // v0.1.79: rifts tear open on dark nights under the open sky
+            boolean riftNight = Math.cos(worldTime * Math.PI * 2.0) < -0.35;
+            boolean ok = MarshintineVoidRifts.allowed(riftNight, veil.dimension == MarshintineMistyVeil.OVERWORLD, skyExposure > 0.5f, RbiScriptDatapackEngine.mobSpawning, GameOptions.effectiveDifficulty()) && !creative && !spectator;
+            MarshintineVoidRifts.tick(dt, ok, px, py, pz, worldRng, riftWorld);
+            for (MarshintineVoidRifts.Rift r : MarshintineVoidRifts.RIFTS) MarshintineParticles.WORLD.rift(r.x, r.y, r.z, dt, r.age);
+        }
         if (burnTick) for (MobEntity m : new java.util.ArrayList<>(mobs)) if (m.smoulder > 0f) {   // v0.1.76: struck by a garnet sword
             m.smoulder = Math.max(0f, m.smoulder - 1f);
             MarshintineParticles.WORLD.campfire((int) Math.floor(m.x), (int) Math.floor(m.y), (int) Math.floor(m.z), 0.5f);
@@ -1819,6 +1825,7 @@ public final class MarshintineGameApp {
             boolean sky = MarshintineHostiles.skyAbove(chunkWorld, m.x, m.y, m.z);
             boolean wet = MarshintinePassiveMobs.wetAt(chunkWorld, m.x, m.y + 0.5, m.z);
             if (MarshintineHostiles.burnsInSun(m.kind) && sky && day > 0.6f && !wet && !MarshintineHostiles.raining) damageMob(m, 1f, false);
+            if (m.kind == MarshintineVoidRifts.RIFTLING && MarshintineVoidRifts.fades(day)) { MarshintineParticles.WORLD.portal((int) Math.floor(m.x), (int) Math.floor(m.y), (int) Math.floor(m.z), true, 1f); mobs.remove(m); continue; }   // v0.1.79: gone at dawn
             if (m.kind == MarshintineDelta.FOG_WRAITH && MarshintineDelta.fades(MarshintineAtmosphere.haar, day)) { MarshintineParticles.WORLD.splash(m.x, m.y + 1, m.z, 8); mobs.remove(m); continue; }   // v0.1.72: gone with the fog
             if (m.kind == MarshintineHostiles.PALESKEER && (wet || (sky && MarshintineHostiles.raining))) {
                 damageMob(m, 1f, false);
@@ -1930,6 +1937,16 @@ public final class MarshintineGameApp {
 
     /** State of the block broken last (read before it turned to air), for drops that depend on it (v0.1.6). */
     int lastBrokenMeta = 0;
+    /** v0.1.79: what the rifts may do to the world. */
+    final MarshintineVoidRifts.World riftWorld = new MarshintineVoidRifts.World() {
+        public int surfaceY(int x, int z) { return chunkWorld.isAreaLoaded(x, z, 0) ? chunkWorld.findSurfaceY(x, z) : -1; }
+        public byte block(int x, int y, int z) { return chunkWorld.getBlockIfLoaded(x, y, z); }
+        public void scar(int x, int y, int z) { chunkWorld.setBlock(x, y, z, (byte) MarshintineStates114.STONE_HOST); chunkWorld.setMeta(x, y, z, MarshintineVoidRifts.S_VOID_SCAR); net.sendBlock(x, y, z, MarshintineStates114.STONE_HOST); }
+        public void spawn(int kind, double x, double y, double z) { mobs.add(MarshintineHostiles.create(kind, x, y, z, worldRng)); MarshintineParticles.WORLD.portal((int) Math.floor(x), (int) Math.floor(y), (int) Math.floor(z), true, 1f); }
+        public int alive(int kind) { int n = 0; for (MobEntity m : mobs) if (m.kind == kind) n++; return n; }
+        public void drop(int item, double x, double y, double z) { drops.add(new ItemDrop(item, x, y, z)); }
+        public void say(String line) { chat.addMessage(line); SoundEngine.playChime(0.45, 0.8f); }
+    };
 
     /** A heavy slate door is two blocks: breaking one half removes the other (v0.1.6). */
     void breakOtherDoorHalf(int id, int x, int y, int z) {
@@ -2144,6 +2161,7 @@ public final class MarshintineGameApp {
         }
         { int[] hl = spectator ? null : MarshintineHollowBelow.heldLight(menu.invIds[selectedSlot] & 0xFFFF);   // v0.1.77: light in hand
           if (hl != null) lights.add(new MarshintineDynamicLights.Light(px, py + 1.2, pz, hl[0], hl[1] / 100f)); }
+        for (MarshintineVoidRifts.Rift r : MarshintineVoidRifts.RIFTS) lights.add(new MarshintineDynamicLights.Light(r.x + 0.5, r.y + 2.0, r.z + 0.5, 11, 0.85f));   // v0.1.79: a rift glows
         for (ItemDrop d : drops) {   // v0.1.21: a dropped torch, lantern or lamp lights the ground around it
             int[] il = MarshintineDynamicLights.itemLight(d.blockId);
             if (il != null) lights.add(new MarshintineDynamicLights.Light(d.x, d.y + 0.3, d.z, il[0], il[1] / 100f));

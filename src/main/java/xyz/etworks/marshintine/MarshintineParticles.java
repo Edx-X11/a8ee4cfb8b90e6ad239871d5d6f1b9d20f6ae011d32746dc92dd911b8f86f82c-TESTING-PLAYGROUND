@@ -296,6 +296,24 @@ public final class MarshintineParticles {
         }
     }
 
+    /**
+     * v0.1.79: a void rift. A ragged vertical seam about four blocks tall, its edge zig-zagging with height,
+     * pouring out violet and magenta motes that drift away from it and fall slowly.
+     */
+    public void rift(int rx, int ry, int rz, float dt, float age) {
+        int n = (int) (dt * 70f) + (jit(effectSeed++) < (dt * 70f) % 1f ? 1 : 0);
+        for (int i = 0; i < n; i++) {
+            double up = jit(effectSeed++) * 4.2;
+            double zig = Math.sin(up * 2.7 + age * 1.3) * 0.35 + Math.sin(up * 6.1) * 0.12;   // the seam's ragged line
+            double width = 0.15 + Math.sin(up / 4.2 * Math.PI) * 0.45;                          // widest in the middle
+            double across = (jit(effectSeed++) - 0.5) * width;
+            double sx = rx + 0.5 + zig + across, sz = rz + 0.5 + (jit(effectSeed++) - 0.5) * 0.25;
+            double out = (jit(effectSeed++) - 0.5) * 0.9;
+            int rgb = jit(effectSeed++) < 0.7f ? 0xB070F0 : (jit(effectSeed++) < 0.6f ? 0xF070D0 : 0xF4E6FF);
+            spawn(Kind.RUNE, sx, ry + 1.0 + up, sz, out * 0.4, -0.05, out, rgb, 0.8f + jit(effectSeed++) * 0.6f, 1.2f);
+        }
+    }
+
     /** Glints on a crystal cluster or budding block. */
     public void crystal(int cx, int cy, int cz, float dt, int rgb) {
         if (jit(effectSeed++) < dt * 0.7f) spawn(Kind.SPARKLE, cx + 0.15 + jit(effectSeed++) * 0.7, cy + 0.1 + jit(effectSeed++) * 0.8, cz + 0.15 + jit(effectSeed++) * 0.7, 0, 0.05, 0, rgb, 0.9f + jit(effectSeed++) * 0.6f, 0f);

@@ -178,6 +178,7 @@ public final class MarshintineWorldLifecycle {
             app.display.data.putAll(w.display);   // v0.1.13 frames, racks and armor stands
             for (double[] d : w.drops) { MarshintineGameApp.ItemDrop it = new MarshintineGameApp.ItemDrop(MarshintineIdPalette.map(remap, (int) d[0]), d[2], d[3], d[4]); it.tag = (int) d[1]; it.vy = 0; app.drops.add(it); }   // v0.1.17
             app.worldGameMode = w.gameMode;
+            MarshintineVoidRifts.reset();   // v0.1.79: no rift follows you between realms
             MarshintineShrines.load(w.favour);   // v0.1.75: blessings belong to their realm
             MarshintineFarm.load(w.farm); MarshintineFarmingEngine.reset(); MarshintineFarmingEngine.loadCrops(w.oldCrops, w.oldTilled);   // v0.1.71: farms belong to their realm and come back with it
             if (!remap.isEmpty()) {   // v0.1.17
@@ -186,7 +187,7 @@ public final class MarshintineWorldLifecycle {
                 java.util.Map<String, float[]> fires = app.campfires.saveState(); MarshintineIdPalette.applyFires(remap, fires); app.campfires.loadState(fires);
             }
         } else {   // a brand-new realm: the mode chosen on the Create Realm screen
-            MarshintineFarm.reset(); MarshintineFarmingEngine.reset(); MarshintineShrines.reset();   // v0.1.71: no farms carried over from another realm
+            MarshintineFarm.reset(); MarshintineFarmingEngine.reset(); MarshintineShrines.reset(); MarshintineVoidRifts.reset();   // v0.1.71: no farms carried over from another realm
             app.worldGameMode = MarshintineGameApp.newRealmCreative ? 1 : 0; MarshintineGameApp.newRealmCreative = false;
         }
         app.setGameMode(app.worldGameMode);

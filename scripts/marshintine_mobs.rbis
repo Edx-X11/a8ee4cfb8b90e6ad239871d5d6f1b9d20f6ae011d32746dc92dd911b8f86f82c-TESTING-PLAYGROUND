@@ -190,6 +190,13 @@ game.mob("marshintine:fog_wraith", {   // v0.1.72
     loot_table: "marshintine:mobs/fog_wraith",
 })
 
+game.mob("marshintine:riftling", {   // v0.1.79
+    name: "Riftling", max_hp: 10, speed: 1.2, hostile: true,
+    goals: [:hover, :flicker, :melee],
+    note: "A jagged thing of shard and light that comes through a void rift on dark nights. It flickers from place to place as it hunts, and fades at dawn.",
+    loot_table: "marshintine:mobs/riftling",
+})
+
 game.mob("marshintine:hollow_warden", {
     name: "Hollow Warden", max_hp: 160, speed: 0.9, hostile: true,
     goals: [:heavy_melee, :leap],

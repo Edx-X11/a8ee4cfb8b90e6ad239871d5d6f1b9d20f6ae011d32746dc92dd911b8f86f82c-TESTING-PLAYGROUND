@@ -30,7 +30,7 @@ pre-release is rebuilt from `main`. MarshLauncher's **Releases** tab reads the l
 - **Never overwrite the atlases** (`textures/terrain_atlas.png`, `items_atlas.png`, `gui_atlas.png`,
   `terrain_atlas_master.png`). New faces and icons are painted in memory (`MarshintineAtlasExt*`, `MarshintineTextureFixups`).
 - **Ids are append-only.** Block ids 0..255 are all taken: new blocks are *states* of existing ids (see
-  `MarshintineStates114`, `IDS.md`). Next free built-in item id: **489** (dynamic ids start at 1024); next free Smooth Stone state **83**, terrain tile **154**, generation version **149** (v0.1.77). Tool shapes in the crafting grid go through `MarshintineToolShapes` (trimmed 3 x 2 and 3 x 1 patterns). Biome enum
+  `MarshintineStates114`, `IDS.md`). Next free built-in item id: **491** (dynamic ids start at 1024); next free Smooth Stone state **84**, terrain tile **155**, generation version **149**, mob kind **32**, mob sheet tile **121** (v0.1.79). Tool shapes in the crafting grid go through `MarshintineToolShapes` (trimmed 3 x 2 and 3 x 1 patterns). Biome enum
   entries are appended only (ordinals are saved).
 - **Saves**: never discard player data; never reset or overwrite saved realms; old formats migrate (read once, write
   the new format beside, leave the old file). `MarshintinePlayerData.VERSION` stays 3: add trailing tags instead.
@@ -263,6 +263,7 @@ and adventure mod, a sky dimension, a giant-creature mod); everything we make is
 - v0.1.76 (DONE, test `V0176EmberForgeTest`): MarshintineEmberForge, items 476..482, states 80..81, tiles 151..152, GEN 147; grid tool-shape fix (MarshintineToolShapes). Next: v0.1.77 the Hollow's lower depths, more tool sets, monster polish.
 - v0.1.77 (DONE, test `V0177HollowBelowTest`): MarshintineHollowBelow, items 483..488, state 82, tile 153, GEN 148; held light. Next: v0.1.78 bug fixes and a full audit.
 - v0.1.78 (DONE, test `V0178AuditTest`): LAN block states, dead code removed, data references checked. Next: v0.1.79 onwards, The Void Awakens / Depths Awakens.
+- v0.1.79 (DONE, test `V0179VoidRiftsTest`): MarshintineVoidRifts, Riftling (kind 31), items 489..490, state 83, tile 154. Next: v0.1.80 rift tools and the Rift Anchor.
 - Next: v0.1.40 audits from the daily runs (stack limits per item, item drops despawning); then more Hollow ideas.
 
 ### Later (after everything above) - the Hollow Cathedral
