@@ -1290,13 +1290,15 @@ public final class MarshLauncherApp {
         int cur; float fade = 1f;
         HeroPanel(String title, String sub) {
             this.title = title; this.sub = sub;
-            for (int i = 1; i <= 12; i++) {
+            // hero/01.jpg, 02.jpg, ...: each release adds its best shot as the next number; the 12 newest are shown
+            for (int i = 1; i <= 99; i++) {
                 try (java.io.InputStream in = MarshLauncherApp.class.getResourceAsStream(String.format("hero/%02d.jpg", i))) {
                     if (in == null) break;
                     java.awt.image.BufferedImage im = ImageIO.read(in); if (im != null) shots.add(im);
                 } catch (IOException ignored) { }
             }
-            cur = shots.isEmpty() ? 0 : (int) (System.currentTimeMillis() / 1000 % shots.size());
+            while (shots.size() > 12) shots.remove(0);
+            cur = shots.isEmpty() ? 0 : shots.size() - 1;   // open on the newest release's shot
             setPreferredSize(new Dimension(10, 210));
             if (shots.size() > 1) {
                 javax.swing.Timer next = new javax.swing.Timer(9000, e -> { fade = 0f; cur = (cur + 1) % shots.size(); });
