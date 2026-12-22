@@ -152,6 +152,7 @@ public final class MarshintineGameApp {
         boolean tamed, sitting, stag, driven; float anger; int collar; MobEntity target;   // v0.1.5 wildlife (wolves, deer)
         String name;                 // v0.1.7: given with a Name Tag (named creatures never wander off)
         float yaw, timer, bodyYaw, headYaw, graze, walkPhase, walkAmount, stateTimer, growTimer;
+        float headPitch, swingAnim, pathTimer; int[][] path; int pathIdx; boolean pathDrop, pathActive;   // v0.1.67 monsters: head tilt, strike, route
         /** Legacy constructor: a wisp, or a random Baa / Coo. */
         MobEntity(boolean isWisp, double x, double y, double z) { this(isWisp ? MarshintinePassiveMobs.WISP : (java.util.concurrent.ThreadLocalRandom.current().nextInt(10) < 6 ? MarshintinePassiveMobs.BAA : MarshintinePassiveMobs.COO), x, y, z); }
         MobEntity(int kind, double x, double y, double z) {

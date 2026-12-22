@@ -84,7 +84,7 @@ public final class MarshintinePassiveMobs {
         double speed = 0;
         if (m.state == WANDER || m.state == FOLLOW) {
             double tx = m.targetX - m.x, tz = m.targetZ - m.z, td = Math.hypot(tx, tz);
-            double stopAt = m.state == FOLLOW ? 2.0 : 0.4;
+            double stopAt = m.state == FOLLOW ? (m.pathActive ? 0.12 : 2.0) : 0.4;   // v0.1.67: a waypoint is walked right up to
             if (td > stopAt) {
                 float want = (float) Math.toDegrees(Math.atan2(tx, -tz));
                 m.yaw = approachAngle(m.yaw, want, 270f * dt);
@@ -97,16 +97,19 @@ public final class MarshintinePassiveMobs {
         } else m.graze = Math.max(0f, m.graze - dt * 3f);
 
         // Head looks at a nearby player
-        float lookTarget = 0f;
-        if (dist < 6) lookTarget = clampAngle(wrap((float) Math.toDegrees(Math.atan2(dpx, -dpz)) - m.yaw), 45f);
-        m.headYaw = approachAngle(m.headYaw, lookTarget, 180f * dt);
+        if (!MarshintineHostiles.isHostile(m.kind)) {   // v0.1.67: monsters turn their own heads (MarshintineHostiles.look)
+            float lookTarget = 0f;
+            if (dist < 6) lookTarget = clampAngle(wrap((float) Math.toDegrees(Math.atan2(dpx, -dpz)) - m.yaw), 45f);
+            m.headYaw = approachAngle(m.headYaw, lookTarget, 180f * dt);
+        }
 
         // Movement with collision, step-up and edge avoidance
         double rad = Math.toRadians(m.yaw);
         double mx = Math.sin(rad) * speed * dt, mz = -Math.cos(rad) * speed * dt;
         if (speed > 0) {
-            if (!MarshintineWildlife.surfaceSwimmer(m.kind) && unsafeAhead(w, m.x + Math.sin(rad) * 0.8, m.y, m.z - Math.cos(rad) * 0.8)) {
-                m.yaw += 90f + rng.nextFloat() * 90f; m.state = IDLE; m.stateTimer = 0.5f; mx = mz = 0;
+            if (!MarshintineWildlife.surfaceSwimmer(m.kind) && !(m.driven && m.pathDrop) && unsafeAhead(w, m.x + Math.sin(rad) * 0.8, m.y, m.z - Math.cos(rad) * 0.8)) {
+                if (m.driven) { mx = mz = 0; m.pathTimer = 0f; }   // v0.1.67: a hunter stops at the edge and plans a way down, no spinning
+                else { m.yaw += 90f + rng.nextFloat() * 90f; m.state = IDLE; m.stateTimer = 0.5f; mx = mz = 0; }
             }
         }
         // Knockback from a hit (v0.1.4): slides with collision and dies away quickly
@@ -121,6 +124,7 @@ public final class MarshintinePassiveMobs {
         // never let the body centre step out over water, magma or a deep drop (also stops edge sliding)
         boolean guard = m.onGround;
         guard &= !MarshintineWildlife.surfaceSwimmer(m.kind);   // ducks, puffins and seals happily walk into water
+        guard &= !(m.driven && m.pathDrop);                      // v0.1.67: a planned drop of up to three blocks
         if (mx != 0 && !collides(w, m.x + mx, m.y, m.z) && !(guard && unsafeStep(w, m.x, m.x + mx, m.y, m.z, m.z))) m.x += mx;
         if (mz != 0 && !collides(w, m.x, m.y, m.z + mz) && !(guard && unsafeStep(w, m.x, m.x, m.y, m.z, m.z + mz))) m.z += mz;
         double wanted = Math.hypot(mx, mz), got = Math.hypot(m.x - sx, m.z - sz);
@@ -136,6 +140,7 @@ public final class MarshintinePassiveMobs {
             double lx = Math.sin(rad) * 0.6, lz = -Math.cos(rad) * 0.6;
             if (!collides(w, m.x + lx, m.y + 1.05, m.z + lz) && collides(w, m.x + lx, m.y, m.z + lz)) m.vy = 8.4;   // v0.1.5: 7.0 only reached 0.875 blocks
             else if (m.state != FOLLOW) { m.yaw += 90f + rng.nextFloat() * 90f; m.state = IDLE; m.stateTimer = 0.6f + rng.nextFloat(); }
+            else if (m.driven) m.pathTimer = 0f;   // v0.1.67: blocked on the way: plan again now
         }
 
         // Gravity, or classic swimming in water (v0.1.5): mobs paddle up to keep their head out and hop onto shores
@@ -268,9 +273,9 @@ public final class MarshintinePassiveMobs {
 
     static int ensureTexture() {
         if (texId != 0) return texId;
-        int S = 128;
-        ByteBuffer buf = BufferUtils.createByteBuffer(S * S * 4);
-        int[] px = new int[S * S];
+        int S = 128, H = S * ROWS / 8;   // v0.1.67: 8 x 16 tiles (the monsters' detailed tiles are 64..127)
+        ByteBuffer buf = BufferUtils.createByteBuffer(S * H * 4);
+        int[] px = new int[S * H];
         Random r = new Random(7331);
         for (int t = 0; t < 32; t++) {
             int ox = (t % 8) * 16, oy = (t / 8) * 16;
@@ -328,13 +333,18 @@ public final class MarshintinePassiveMobs {
             int ox = (t % 8) * 16, oy = (t / 8) * 16;
             for (int y = 0; y < 16; y++) for (int x = 0; x < 16; x++) px[(oy + y) * S + ox + x] = MarshintineHostiles.texel(t, x, y, r.nextDouble());
         }
+        for (int t = 64; t < 128; t++) {   // v0.1.67 the monsters' detailed tiles
+            int ox = (t % 8) * 16, oy = (t / 8) * 16;
+            Random rt = new Random(9000 + t);
+            for (int y = 0; y < 16; y++) for (int x = 0; x < 16; x++) px[(oy + y) * S + ox + x] = MarshintineHostileModels.texel(t, x, y, rt.nextDouble());
+        }
         for (int p : px) { buf.put((byte) (p >> 16)); buf.put((byte) (p >> 8)); buf.put((byte) p); buf.put((byte) (p >>> 24)); }
         buf.flip();
         texId = glGenTextures();
         glBindTexture(GL_TEXTURE_2D, texId);
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
-        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, S, S, 0, GL_RGBA, GL_UNSIGNED_BYTE, buf);
+        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, S, H, 0, GL_RGBA, GL_UNSIGNED_BYTE, buf);
         return texId;
     }
 
@@ -346,8 +356,10 @@ public final class MarshintinePassiveMobs {
 
     // ------------------------------------------------------------------ rendering
 
-    private static float light = 1f;
-    private static float hurt = 0f;
+    static float light = 1f;
+    static float hurt = 0f;
+    /** Rows of 16 px tiles in the sheet (8 per row). */
+    static final int ROWS = 16;
 
     /** Draws every mob. Call with the world modelview matrix current. */
     public static void render(List<MarshintineGameApp.MobEntity> mobs, InfiniteChunkWorld w, double camX, double camZ, float day) {
@@ -645,7 +657,7 @@ public final class MarshintinePassiveMobs {
         float s = 0.35f * pulse;
         light = 1f;
         // three crossed glowing quads
-        float u0 = (T_WISP % 8) / 8f, v0 = (T_WISP / 8) / 8f, u1 = u0 + 1 / 8f, v1 = v0 + 1 / 8f;
+        float u0 = (T_WISP % 8) / 8f, v0 = (T_WISP / 8) / (float) ROWS, u1 = u0 + 1 / 8f, v1 = v0 + 1f / ROWS;
         glColor4f(1f, 1f, 1f, 0.9f);
         glBegin(GL_QUADS);
         float c = 0.4f;
@@ -659,20 +671,29 @@ public final class MarshintinePassiveMobs {
     }
 
     /** Textured box, each face shaded like terrain (top bright, bottom dark, sides in between). */
-    static void box(float x0, float y0, float z0, float x1, float y1, float z1, int tile) {
-        float u0 = (tile % 8) / 8f, v0 = (tile / 8) / 8f, u1 = u0 + 1 / 8f, v1 = v0 + 1 / 8f;
+    static void box(float x0, float y0, float z0, float x1, float y1, float z1, int tile) { boxT(x0, y0, z0, x1, y1, z1, tile, tile, tile, tile, tile); }
+
+    /**
+     * v0.1.67: a box with its own tile on the top, bottom, front (-Z, the way the creature faces), back and sides, so a
+     * head can have a painted face and a body a painted front. Shaded per face, with the red flash while hurt.
+     */
+    static void boxT(float x0, float y0, float z0, float x1, float y1, float z1, int top, int bottom, int front, int back, int side) {
         float L = light, gb = 1f - 0.65f * hurt;   // red flash while hurt
         glBegin(GL_QUADS);
-        glColor3f(L, L * gb, L * gb);
-        glTexCoord2f(u0, v0); glVertex3f(x0, y1, z0); glTexCoord2f(u0, v1); glVertex3f(x0, y1, z1); glTexCoord2f(u1, v1); glVertex3f(x1, y1, z1); glTexCoord2f(u1, v0); glVertex3f(x1, y1, z0);
-        float b = L * 0.5f; glColor3f(b, b * gb, b * gb);
-        glTexCoord2f(u0, v0); glVertex3f(x0, y0, z0); glTexCoord2f(u1, v0); glVertex3f(x1, y0, z0); glTexCoord2f(u1, v1); glVertex3f(x1, y0, z1); glTexCoord2f(u0, v1); glVertex3f(x0, y0, z1);
+        float[] t = uv(top); glColor3f(L, L * gb, L * gb);
+        glTexCoord2f(t[0], t[1]); glVertex3f(x0, y1, z0); glTexCoord2f(t[0], t[3]); glVertex3f(x0, y1, z1); glTexCoord2f(t[2], t[3]); glVertex3f(x1, y1, z1); glTexCoord2f(t[2], t[1]); glVertex3f(x1, y1, z0);
+        t = uv(bottom); float b = L * 0.5f; glColor3f(b, b * gb, b * gb);
+        glTexCoord2f(t[0], t[1]); glVertex3f(x0, y0, z0); glTexCoord2f(t[2], t[1]); glVertex3f(x1, y0, z0); glTexCoord2f(t[2], t[3]); glVertex3f(x1, y0, z1); glTexCoord2f(t[0], t[3]); glVertex3f(x0, y0, z1);
         float zs = L * 0.86f; glColor3f(zs, zs * gb, zs * gb);
-        glTexCoord2f(u0, v1); glVertex3f(x0, y0, z0); glTexCoord2f(u1, v1); glVertex3f(x1, y0, z0); glTexCoord2f(u1, v0); glVertex3f(x1, y1, z0); glTexCoord2f(u0, v0); glVertex3f(x0, y1, z0);
-        glTexCoord2f(u0, v1); glVertex3f(x1, y0, z1); glTexCoord2f(u1, v1); glVertex3f(x0, y0, z1); glTexCoord2f(u1, v0); glVertex3f(x0, y1, z1); glTexCoord2f(u0, v0); glVertex3f(x1, y1, z1);
-        float xs = L * 0.72f; glColor3f(xs, xs * gb, xs * gb);
-        glTexCoord2f(u0, v1); glVertex3f(x0, y0, z1); glTexCoord2f(u1, v1); glVertex3f(x0, y0, z0); glTexCoord2f(u1, v0); glVertex3f(x0, y1, z0); glTexCoord2f(u0, v0); glVertex3f(x0, y1, z1);
-        glTexCoord2f(u0, v1); glVertex3f(x1, y0, z0); glTexCoord2f(u1, v1); glVertex3f(x1, y0, z1); glTexCoord2f(u1, v0); glVertex3f(x1, y1, z1); glTexCoord2f(u0, v0); glVertex3f(x1, y1, z0);
+        t = uv(front);   // -Z: u runs from x1 to x0, so the painted face reads the right way round from in front
+        glTexCoord2f(t[2], t[3]); glVertex3f(x0, y0, z0); glTexCoord2f(t[0], t[3]); glVertex3f(x1, y0, z0); glTexCoord2f(t[0], t[1]); glVertex3f(x1, y1, z0); glTexCoord2f(t[2], t[1]); glVertex3f(x0, y1, z0);
+        t = uv(back);
+        glTexCoord2f(t[0], t[3]); glVertex3f(x1, y0, z1); glTexCoord2f(t[2], t[3]); glVertex3f(x0, y0, z1); glTexCoord2f(t[2], t[1]); glVertex3f(x0, y1, z1); glTexCoord2f(t[0], t[1]); glVertex3f(x1, y1, z1);
+        t = uv(side); float xs = L * 0.72f; glColor3f(xs, xs * gb, xs * gb);
+        glTexCoord2f(t[0], t[3]); glVertex3f(x0, y0, z1); glTexCoord2f(t[2], t[3]); glVertex3f(x0, y0, z0); glTexCoord2f(t[2], t[1]); glVertex3f(x0, y1, z0); glTexCoord2f(t[0], t[1]); glVertex3f(x0, y1, z1);
+        glTexCoord2f(t[0], t[3]); glVertex3f(x1, y0, z0); glTexCoord2f(t[2], t[3]); glVertex3f(x1, y0, z1); glTexCoord2f(t[2], t[1]); glVertex3f(x1, y1, z1); glTexCoord2f(t[0], t[1]); glVertex3f(x1, y1, z0);
         glEnd();
     }
+
+    static float[] uv(int tile) { float u0 = (tile % 8) / 8f, v0 = (tile / 8) / (float) ROWS; return new float[]{u0, v0, u0 + 1 / 8f, v0 + 1f / ROWS}; }
 }

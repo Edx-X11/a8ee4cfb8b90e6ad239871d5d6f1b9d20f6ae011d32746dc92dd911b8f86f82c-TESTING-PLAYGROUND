@@ -45,6 +45,7 @@ public final class MarshintineShowcase {
                     case "booktitle" -> bookTitle = l.substring(9).trim();
                     case "distance" -> SodiumRendererOpt.renderDistance = Integer.parseInt(p[1]);
                     case "title" -> { TITLE = p[1]; MarshintinePanoramaWorld.OVERRIDE = new long[]{Long.parseLong(p[2]), Long.parseLong(p[3]), Long.parseLong(p[4])}; }   // v0.1.65: the title screen over a seed and spot
+                    case "stage" -> STAGE = new int[]{Integer.parseInt(p[1]), Integer.parseInt(p[2]), Integer.parseInt(p[3])};   // v0.1.67: an open grass yard (x y z = its centre floor)
                     case "nerodemo" -> NERO_DEMO = new int[]{Integer.parseInt(p[1]), Integer.parseInt(p[2]), Integer.parseInt(p[3])};   // v0.1.62: an underground garden lit by NeroStone
                     case "brightness" -> { GameOptions.brightness = Float.parseFloat(p[1]); MarshintineSettingsScreen.gammaBrightness = GameOptions.brightness; }   // v0.1.59: the brightness slider, for cave shots
                     case "bloom" -> GameOptions.bloom = !p[1].equals("off");   // v0.1.29: compare a shot with and without bloom
@@ -73,6 +74,12 @@ public final class MarshintineShowcase {
         }
         if (index < 0 || index >= SHOTS.size()) return;
         if (NERO_DEMO != null && !neroBuilt) buildNeroDemo(g);
+        if (STAGE != null && !stageBuilt) buildStage(g);
+        for (int i = 0; i < POSED_MOBS.size(); i++) {   // v0.1.67: creatures placed for a portrait hold their spot, mid-stride
+            MarshintineGameApp.MobEntity pm = POSED_MOBS.get(i); double[] p0 = POSED.get(i);
+            pm.x = p0[0]; pm.z = p0[1]; pm.yaw = pm.bodyYaw = (float) p0[2]; pm.headYaw = 0; pm.headPitch = -6f;
+            pm.state = 0; pm.stateTimer = 5f; pm.walkAmount = 0.8f; pm.walkPhase = 1.1f + i * 0.7f; pm.vx = pm.vz = 0;
+        }
         Shot s = SHOTS.get(index);
         place(g, s);   // hold the camera still while the land loads in
         g.worldTicks = MarshintineDayCycle.ticksForPhase(s.time()); g.worldTime = MarshintineDayCycle.sunPhase(g.worldTicks);
@@ -102,6 +109,24 @@ public final class MarshintineShowcase {
     static boolean neroBuilt = false;
 
     /** v0.1.62: a sealed room deep underground, a meadow inside, its ceiling studded with NeroStone. */
+    static int[] STAGE = null;
+    static final java.util.List<double[]> POSED = new java.util.ArrayList<>();
+    static final java.util.List<MarshintineGameApp.MobEntity> POSED_MOBS = new java.util.ArrayList<>();
+    static boolean stageBuilt = false;
+
+    /** v0.1.67: clears a 40 x 40 yard of grass in the open (no trees, nothing above) for portraits of creatures. */
+    static void buildStage(MarshintineGameApp g) {
+        int x0 = STAGE[0] - 20, y0 = STAGE[1], z0 = STAGE[2] - 20, W = 40;
+        for (int cx = Math.floorDiv(x0, 16); cx <= Math.floorDiv(x0 + W, 16); cx++) for (int cz = Math.floorDiv(z0, 16); cz <= Math.floorDiv(z0 + W, 16); cz++)
+            if (!g.chunkWorld.chunks.containsKey(InfiniteChunkWorld.key(cx, cz))) return;
+        stageBuilt = true;
+        for (int x = x0; x < x0 + W; x++) for (int z = z0; z < z0 + W; z++) {
+            for (int y = y0 - 3; y < y0; y++) g.chunkWorld.setBlock(x, y, z, (byte) 2);
+            g.chunkWorld.setBlock(x, y0, z, (byte) 1);
+            for (int y = y0 + 1; y < y0 + 40; y++) g.chunkWorld.setBlock(x, y, z, (byte) 0);
+        }
+    }
+
     static void buildNeroDemo(MarshintineGameApp g) {
         int x0 = NERO_DEMO[0], y0 = NERO_DEMO[1], z0 = NERO_DEMO[2], W = 28, H = 12;
         for (int cx = Math.floorDiv(x0 - 2, 16); cx <= Math.floorDiv(x0 + W + 2, 16); cx++) for (int cz = Math.floorDiv(z0 - 2, 16); cz <= Math.floorDiv(z0 + W + 2, 16); cz++)
@@ -253,7 +278,16 @@ public final class MarshintineShowcase {
         if (mm.find() && !spawned.contains(s.name())) {
             spawned.add(s.name());
             double yr = Math.toRadians(g.yaw);
-            g.mobs.add(MarshintineHostiles.create(Integer.parseInt(mm.group(1)), g.px + Math.sin(yr) * 5, g.py, g.pz - Math.cos(yr) * 5, new java.util.Random(1)));
+            g.mobs.removeAll(POSED_MOBS); POSED.clear(); POSED_MOBS.clear();   // only this shot's creatures
+            java.util.List<Integer> kinds = new java.util.ArrayList<>();
+            do kinds.add(Integer.parseInt(mm.group(1))); while (mm.find());   // v0.1.67: several in a row, side by side
+            for (int i = 0; i < kinds.size(); i++) {
+                double side = (i - (kinds.size() - 1) / 2.0) * 1.9, ahead = kinds.size() > 1 ? 6 : 5;
+                double x = g.px + Math.sin(yr) * ahead + Math.cos(yr) * side, z = g.pz - Math.cos(yr) * ahead + Math.sin(yr) * side;
+                MarshintineGameApp.MobEntity mob = MarshintineHostiles.create(kinds.get(i), x, g.py, z, new java.util.Random(1));
+                mob.yaw = mob.bodyYaw = (float) (g.yaw + 180);   // facing the camera
+                g.mobs.add(mob); POSED.add(new double[]{x, z, mob.yaw}); POSED_MOBS.add(mob);
+            }
         }
     }
 

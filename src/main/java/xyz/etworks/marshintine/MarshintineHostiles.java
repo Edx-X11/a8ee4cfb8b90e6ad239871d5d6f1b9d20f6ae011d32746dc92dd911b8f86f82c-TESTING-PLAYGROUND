@@ -144,15 +144,22 @@ public final class MarshintineHostiles {
      * the creature moved itself (swimming Dreeks).
      */
     public static double steer(MarshintineGameApp.MobEntity m, InfiniteChunkWorld w, Random rng, double px, double py, double pz, float dt) {
-        m.driven = false;
+        m.driven = false; m.pathActive = false; m.pathDrop = false;
+        m.swingAnim = Math.max(0f, m.swingAnim - dt * 2.6f);
         m.attackCooldown = Math.max(0f, m.attackCooldown - dt);
         m.timer = Math.max(0f, m.timer - dt);
         double dx = px - m.x, dz = pz - m.z, dist = Math.hypot(dx, dz);
         boolean hunt = hunting(m, w, px, py, pz, dist, dt);
         if (m.kind == DREEK && MarshintinePassiveMobs.wetAt(w, m.x, m.y + 0.5, m.z)) { swim(m, w, rng, px, py, pz, hunt, dt); return -1; }
         if (m.kind == MarshintineStratosphere.WISP || m.kind == MarshintineHollowBiomes.DRIFTER) { hover(m, w, rng, px, py, pz, hunt, dt); return -1; }   // v0.1.19 wisps fly; v0.1.23 so do Spore Drifters
-        if (!hunt) return 0.8;
+        look(m, px, py, pz, dist, hunt, dt);
+        if (!hunt) {
+            if (seekShade(m, w, rng, dt)) return 1.1;   // v0.1.67: sun-burnt creatures walk into the shade
+            m.path = null;
+            return 0.8;
+        }
         m.driven = true; m.state = 3; m.targetX = px; m.targetZ = pz;
+        route(m, w, rng, px, py, pz, dist, dt);   // v0.1.67: plan a way round walls, trees and drops
         double reach = m.kind == GAUNT_MINER ? 2.7 : m.kind == BOG_SLIME ? 1.3 + 0.6 * (2 - m.collar) * 0.5 : 2.3;   // walkers stop 2 blocks short
         boolean close = dist < reach && Math.abs(py - m.y) < 2.0;
         switch (m.kind) {
@@ -210,11 +217,87 @@ public final class MarshintineHostiles {
         };
     }
 
+    // ---- v0.1.67: smarter hunting ---------------------------------------------------------------------------------
+
+    /** Room a creature needs: spiders, slimes and crawlers fit through one-block gaps. */
+    static int bodyHeight(int kind) { return kind == CRAG_SPIDER || kind == BOG_SLIME || kind == MarshintineHollowBiomes.CRAWLER ? 1 : kind == PALESKEER ? 3 : 2; }
+
+    /** The head turns and tilts to follow the player while it hunts or the player is near. */
+    static void look(MarshintineGameApp.MobEntity m, double px, double py, double pz, double dist, boolean hunt, float dt) {
+        if (!hunt && dist > 10) { m.headPitch *= Math.max(0f, 1f - dt * 3f); return; }
+        float want = (float) Math.toDegrees(Math.atan2(px - m.x, -(pz - m.z)));
+        m.headYaw = MarshintinePassiveMobs.approachAngle(m.headYaw, MarshintinePassiveMobs.wrap(want - m.bodyYaw), 240f * dt);
+        float pitch = (float) Math.toDegrees(Math.atan2((py + 1.5) - (m.y + 1.6), Math.max(0.5, dist)));
+        m.headPitch += (-pitch - m.headPitch) * Math.min(1f, dt * 6f);
+    }
+
+    /**
+     * Sets the creature's next target on the way to the player: straight at them when the way is open, otherwise along a
+     * route planned with {@link MarshintineMobPath} (re-planned about twice a second). Hunters coming from a distance
+     * also spread out to either side instead of queuing in a line, and nudge apart rather than standing in each other.
+     */
+    static void route(MarshintineGameApp.MobEntity m, InfiniteChunkWorld w, Random rng, double px, double py, double pz, double dist, float dt) {
+        int height = bodyHeight(m.kind);
+        double gx = px, gz = pz;
+        if (dist > 3.5 && dist < 12 && m.kind != DRAGGS) {   // flank: a side chosen per creature
+            double side = ((System.identityHashCode(m) & 1) == 0 ? -1 : 1) * Math.min(2.5, (dist - 3.5) * 0.45);
+            double ux = (px - m.x) / dist, uz = (pz - m.z) / dist;
+            gx += -uz * side; gz += ux * side;
+        }
+        for (MarshintineGameApp.MobEntity o : MarshintinePassiveMobs.worldMobs) {   // do not stand inside each other
+            if (o == m || !isHostile(o.kind)) continue;
+            double ox = m.x - o.x, oz = m.z - o.z, od = Math.hypot(ox, oz);
+            if (od > 0.01 && od < 0.9 && Math.abs(o.y - m.y) < 1.5) { m.vx += ox / od * 2.2 * dt * 10; m.vz += oz / od * 2.2 * dt * 10; }
+        }
+        m.pathTimer -= dt;
+        if (Math.abs(py - m.y) < 1.6 && MarshintineMobPath.straightLine(w, m.x, m.y, m.z, gx, gz, height)) {
+            m.path = null; m.targetX = gx; m.targetZ = gz; return;
+        }
+        int fx = (int) Math.floor(m.x), fy = (int) Math.floor(m.y + 0.01), fz = (int) Math.floor(m.z);
+        if (m.path == null || m.pathIdx >= m.path.length || m.pathTimer <= 0f) {
+            MarshintineMobPath.Path p = MarshintineMobPath.find(w, fx, fy, fz, (int) Math.floor(gx), (int) Math.floor(py + 0.01), (int) Math.floor(gz), height, m.kind == CRAG_SPIDER);
+            m.path = p == null || p.size() == 0 ? null : p.steps(); m.pathIdx = 0;
+            m.pathTimer = 0.45f + rng.nextFloat() * 0.3f;
+        }
+        if (m.path == null) return;   // nowhere to go: stay put rather than walk into the wall
+        int[] st = m.path[m.pathIdx];
+        double cx = st[0] + 0.5, cz = st[2] + 0.5;
+        if (Math.hypot(cx - m.x, cz - m.z) < 0.4 && Math.abs(st[1] - m.y) < 1.2) {
+            m.pathIdx++;
+            if (m.pathIdx >= m.path.length) { m.path = null; return; }
+            st = m.path[m.pathIdx]; cx = st[0] + 0.5; cz = st[2] + 0.5;
+        }
+        m.targetX = cx; m.targetZ = cz; m.pathActive = true;
+        m.pathDrop = st[1] < Math.floor(m.y + 0.01);
+        if (st[1] > Math.floor(m.y + 0.01) + 1 && m.kind == CRAG_SPIDER) m.vy = Math.max(m.vy, 3.4);   // climb the wall on the route
+    }
+
+    /** Drovi and Skeleton Swordsmen caught in daylight walk to the nearest shade (under trees, overhangs, roofs). */
+    static boolean seekShade(MarshintineGameApp.MobEntity m, InfiniteChunkWorld w, Random rng, float dt) {
+        if (!burnsInSun(m.kind) || daylight < 0.6f || !skyAbove(w, m.x, m.y, m.z)) return false;
+        if (m.path == null || m.pathTimer <= -5f) {
+            for (int k = 0; k < 14; k++) {
+                int tx = (int) Math.floor(m.x) + rng.nextInt(21) - 10, tz = (int) Math.floor(m.z) + rng.nextInt(21) - 10;
+                if (skyAbove(w, tx + 0.5, m.y, tz + 0.5)) continue;
+                MarshintineMobPath.Path p = MarshintineMobPath.find(w, (int) Math.floor(m.x), (int) Math.floor(m.y + 0.01), (int) Math.floor(m.z), tx, (int) Math.floor(m.y), tz, 2, false);
+                if (p != null && p.complete() && p.size() > 0) { m.path = p.steps(); m.pathIdx = 0; m.pathTimer = 0f; break; }
+            }
+            if (m.path == null) { m.pathTimer = 0f; return false; }
+        }
+        m.pathTimer -= dt;
+        if (m.pathIdx >= m.path.length) { m.path = null; return false; }
+        int[] st = m.path[m.pathIdx];
+        if (Math.hypot(st[0] + 0.5 - m.x, st[2] + 0.5 - m.z) < 0.4) { m.pathIdx++; if (m.pathIdx >= m.path.length) { m.path = null; return false; } st = m.path[m.pathIdx]; }
+        m.driven = true; m.state = 3; m.targetX = st[0] + 0.5; m.targetZ = st[2] + 0.5; m.pathActive = true; m.pathDrop = st[1] < Math.floor(m.y + 0.01);
+        return true;
+    }
+
     static void attack(MarshintineGameApp.MobEntity m, float cooldown) {
         if (m.attackCooldown > 0f) return;
         int d = damage(m);
         if (d <= 0) return;
         m.attackCooldown = cooldown;
+        m.swingAnim = 1f;   // v0.1.67: the strike animation
         MarshintinePassiveMobs.pendingPlayerDamage += d;
         MarshintinePassiveMobs.lastAttacker = m;
     }
@@ -384,6 +467,7 @@ public final class MarshintineHostiles {
 
     /** Draws a hostile creature (model space: feet at 0, facing -Z). */
     public static void draw(MarshintineGameApp.MobEntity m) {
+        if (MarshintineHostileModels.handles(m.kind)) { MarshintineHostileModels.draw(m); return; }   // v0.1.67
         float swing = (float) Math.sin(m.walkPhase) * 38f * m.walkAmount;
         switch (m.kind) {
             case PALESKEER -> humanoid(swing, 2.9f, 0.16f, T_SKEER, T_SKEER, T_SKEER, T_SKEER_EYE, true, m.anger > 0 ? 70f : 0f, -1);

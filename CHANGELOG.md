@@ -18,6 +18,33 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.67: Things That Hunt
+
+- **Monsters rebuilt.** Every creature of the night now has a model of the same care as the farm animals, all of them
+  original designs. Knees and elbows bend as they walk, heads turn and tilt to watch you, chests breathe, arms wind up
+  and strike, and they flinch when hit (thanks, Maddie).
+  - **Skeleton Swordsman**: a skull with ember-lit sockets and a jaw that drops as it swings, an open ribcage round its
+    spine, a scrap of tartan and a fullered broadsword.
+  - **Drovi**: a hunched bog-body with a heavy brow, a slack mouth of broken teeth, arms reaching out, a frayed kilt
+    and a matted, mossy scalp.
+  - **Dreek**: drowned and teal, with gills, pearl eyes, barnacles and kelp swaying from its shoulders.
+  - **Crag Spider**: eight red eyes, fangs that open as it bites, a mossy patterned abdomen, and eight two-jointed
+    banded legs that step in a spider's alternating gait.
+  - **Bog Slime**: a clear jelly round a glowing core with a face, squashing as it lands and stretching as it leaps.
+  - **Lost, Pale and Gaunt Miners**: a bearded miner with a lit helmet lamp and satchel, a blind chalk-white one bent
+    to listen, and a hulking cracked-stone one with crystals grown through its skull.
+  - **PaleSkeer**: very tall and thin, violet eye-slits, trembling once it has been seen.
+  - **Draggs**: a moss-grown skeleton archer with a heather sprig, drawing its bow back before it shoots.
+- **They hunt properly.** Monsters now plan a way to you: round walls and trees, up steps, down drops of up to three
+  blocks, through water if they must, never through lava. Crag Spiders climb straight up and over walls. Hunters
+  coming from a distance spread out to either side instead of queueing, and they don't stand inside each other.
+- **No more spinning.** A hunter at a ledge stops and looks for a way down instead of turning a random way, and a blocked
+  one plans again at once instead of pressing into the wall.
+- **Shade-seekers.** Drovi and Skeleton Swordsmen caught out at sunrise walk to the nearest shade under trees, overhangs
+  or roofs.
+- Tests: V0167MonstersTest (29 checks).
+- Removed Attam.
+
 ## Alpha v0.1.66: Tidy Pockets
 
 - **A Highland Apple is eaten, not placed.** Right-clicking with an apple when you weren't hungry put it down as a
