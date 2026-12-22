@@ -15,6 +15,8 @@ public class V0166FixesTest {
         for (int id : new int[]{1, 2, 3, 4, 5, 6 + 1, 9, 35, 102})
             check(MarshintineInputHandler.placesAsBlock(id), "block " + id + " still places");
         check(!MarshintineInputHandler.placesAsBlock(0) && !MarshintineInputHandler.placesAsBlock(400), "nothing and high item ids never place");
+        check(MarshintineInputHandler.berryGround(1) && MarshintineInputHandler.berryGround(2) && !MarshintineInputHandler.berryGround(3) && !MarshintineInputHandler.berryGround(0),
+                "roseberries plant a berry bush on grass or dirt, never on stone or in the air");
 
         // ---- leaf decay ----
         InfiniteChunkWorld w = new InfiniteChunkWorld(); w.init(null);

@@ -29,7 +29,9 @@
 - **A tidier inventory.** Armour, the 2x2 crafting grid and its result now sit on the same columns as the slots
   below, all the same size, with an arrow to the result and a line under them. The screen is called Inventory, the
   recipe guide only shows when the window has room for it, and the item list is no longer drawn twice.
-- Tests: V0166FixesTest (32 checks).
+- **Roseberries plant a bush.** Placing Sweet Roseberries on grass or dirt now plants a Highland Berry Bush (which
+  gives berries back when picked); before, they were set down as a block with no look of its own, which showed as stone.
+- Tests: V0166FixesTest (33 checks).
 - Removed Attam.
 
 ## Alpha v0.1.65: The Title Screen

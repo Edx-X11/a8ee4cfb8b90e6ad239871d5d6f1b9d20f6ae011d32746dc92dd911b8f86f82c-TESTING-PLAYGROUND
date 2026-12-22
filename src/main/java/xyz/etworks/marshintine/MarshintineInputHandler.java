@@ -19,6 +19,9 @@ public final class MarshintineInputHandler {
      * Now only real blocks are: the registry's block items, Rose Dust (35, laid as a trail) and Sweet Roseberries
      * (102, planted as a bush).
      */
+    /** Ground a berry bush grows in: grass, dirt (tilled soil included) and moss (v0.1.66). */
+    static boolean berryGround(int id) { return id == GRASS || id == DIRT || id == LUSH_MOSS; }
+
     static boolean placesAsBlock(int id) {
         if (id <= 0 || id > 255) return false;
         if (id == 35 || id == 102) return true;
@@ -440,6 +443,13 @@ public final class MarshintineInputHandler {
                             } else {
                                 // Placed into a water source, a slab / fence / stairs / wall / lantern becomes its waterlogged variant
                                 int placed = heldItem;
+                                // v0.1.66: Sweet Roseberries plant a Highland Berry Bush (101) on grass or dirt; they were set
+                                // down as block 102, which has no block of its own and showed as stone
+                                if (heldItem == 102) {
+                                    int below = by > InfiniteChunkWorld.MIN_Y ? app.chunkWorld.getBlock(bx, by - 1, bz) & 0xFF : 0;
+                                    if (!berryGround(below) || app.chunkWorld.getBlock(bx, by, bz) != AIR) return;
+                                    placed = 101;
+                                }
                                 if (MarshintineWaterlogging.isWaterloggable(heldItem) && app.chunkWorld.getBlock(bx, by, bz) == WATER
                                         && app.chunkWorld.getFluidLevel(bx, by, bz) == 0) placed = MarshintineWaterlogging.wetOf(heldItem);
                                 app.chunkWorld.setBlock(bx, by, bz, placed); app.net.sendBlock(bx, by, bz, placed);
