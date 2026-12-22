@@ -597,6 +597,7 @@ public final class MarshintineGameApp {
         skyExposure += (sampleSkyExposure() - skyExposure) * Math.min(1f, dt * 1.6f);
         weather.tickAudio(dt, skyExposure < 0.2f);
         MarshintineLeafDecay.tick(chunkWorld, dt, this::spawnLeafDrop);   // v0.1.66
+        tickHotSprings(dt);   // v0.1.73
         farmTimer += dt;
         if (farmTimer >= 0.5f) {   // v0.1.71 the farm: hydration, growth, pumpkins, crops popping off
             MarshintineFarm.tick(chunkWorld, farmTimer, px, pz, weather.current == WeatherSystem.Weather.RAIN, season(), worldRng, this::dropItem);
@@ -1923,7 +1924,45 @@ public final class MarshintineGameApp {
 
     /** The tool that broke the block being dropped (-1 = not a player's hand, e.g. explosions). */
     int breakingTool = -1;
-    float farmTimer = 0f;
+    float farmTimer = 0f, springTimer = 0f; boolean springToldOnce = false;
+
+    /** v0.1.73: bathing in a hot spring (in water within three blocks of a vent) heals a point every two seconds. */
+    void tickHotSprings(float dt) {
+        boolean soaking = false;
+        if (!spectator && wet(chunkWorld.getBlockIfLoaded((int) Math.floor(px), (int) Math.floor(py + 0.4), (int) Math.floor(pz))))
+            for (int[] s : particleSources) if (s[0] == 5 && Math.abs(s[1] + 0.5 - px) < 3.5 && Math.abs(s[3] + 0.5 - pz) < 3.5 && py > s[2] && py < s[2] + 4) { soaking = true; break; }
+        if (!soaking) { springTimer = 0f; return; }
+        if (!springToldOnce) { springToldOnce = true; chat.addMessage("THE SPRING'S WARMTH SOAKS INTO YOU"); }
+        springTimer += dt;
+        if (springTimer >= MarshintineLopan.SPRING_HEAL_SECONDS) { springTimer = 0f; if (playerHealth < ToolAttributeSystem.maxPlayerHealth) playerHealth++; poisonTimer = Math.max(0f, poisonTimer - 2f); }
+    }
+
+    /**
+     * v0.1.73: a Glass Vial dipped in a Fountain of Elders' water fills with Purified Water; drinking it heals you fully
+     * and clears poison, and gives the vial back. True when something happened.
+     */
+    boolean lopanRightClick() {
+        if (spectator) return false;
+        int held = menu.invIds[selectedSlot] & 0xFFFF;
+        if (held == MarshintineLopan.PURIFIED_WATER) {
+            playerHealth = ToolAttributeSystem.maxPlayerHealth; poisonTimer = 0f;
+            consumeHeld(); if (!creative) menu.giveOrDrop(MarshintineLopan.GLASS_VIAL, 1);
+            SoundEngine.playChime(1.4, 0.6f); chat.addMessage("PURIFIED WATER: YOU FEEL THE ELDERS' CALM"); swingTimer = 1f; return true;
+        }
+        if (held != MarshintineLopan.GLASS_VIAL) return false;
+        double eyeY = py + eyeHeight(), yR = Math.toRadians(yaw), pR = Math.toRadians(pitch);
+        double dx = Math.sin(yR) * Math.cos(pR), dy = -Math.sin(pR), dz = -Math.cos(yR) * Math.cos(pR);
+        for (double t = 0.2; t <= 5.0; t += 0.1) {
+            int bx = (int) Math.floor(px + dx * t), by = (int) Math.floor(eyeY + dy * t), bz = (int) Math.floor(pz + dz * t);
+            if (MarshintineLopan.fountainWater(chunkWorld, bx, by, bz)) {
+                consumeHeld(); menu.giveOrDrop(MarshintineLopan.PURIFIED_WATER, 1);
+                SoundEngine.playSplash(); chat.addMessage("YOU FILL THE VIAL FROM THE FOUNTAIN OF ELDERS"); swingTimer = 1f; return true;
+            }
+            byte b = chunkWorld.getBlockIfLoaded(bx, by, bz);
+            if (b != AIR && b != WATER) break;
+        }
+        return false;
+    }
 
     /** v0.1.71: drops count of an item at the middle of a block. */
     void dropItem(int x, int y, int z, int item, int count) {
@@ -2139,6 +2178,7 @@ public final class MarshintineGameApp {
                 int b = chunkWorld.getBlockIfLoaded(x, y, z) & 0xFF;
                 int kind = b == 13 || b == MarshintineNewBlocks.MARSHDUST_TORCH ? 0 : b == 8 ? 1 : b == 38 ? 2 : b == 48 ? 3 : -1;
                 if (b == MarshintineStates114.STONE_HOST && veil.dimension == MarshintineOldKeeps.HOLLOW && chunkWorld.getMeta(x, y, z) == MarshintineHollowRuins.S_VENT) kind = 4;   // v0.1.24 ember vents
+                if (b == MarshintineStates114.STONE_HOST && veil.dimension == MarshintineMistyVeil.OVERWORLD && chunkWorld.getMeta(x, y, z) == MarshintineLopan.S_VENT) kind = 5;   // v0.1.73 hot spring vents
                 if (kind >= 0 && particleSources.size() < 96) particleSources.add(new int[]{kind, x, y, z});
             }
         }
@@ -2147,6 +2187,7 @@ public final class MarshintineGameApp {
             case 1 -> P.kiln(s[1], s[2], s[3], dt);
             case 2 -> P.altar(s[1], s[2], s[3], dt);
             case 4 -> P.campfire(s[1], s[2], s[3], dt);   // v0.1.24 an ember vent breathes smoke and sparks
+            case 5 -> P.steam(s[1], s[2], s[3], dt);   // v0.1.73 a hot spring steams
             default -> P.crystal(s[1], s[2], s[3], dt, 0xFFB8EE);
         }
         for (int[] f : nearFires) P.campfire(f[0], f[1], f[2], dt);

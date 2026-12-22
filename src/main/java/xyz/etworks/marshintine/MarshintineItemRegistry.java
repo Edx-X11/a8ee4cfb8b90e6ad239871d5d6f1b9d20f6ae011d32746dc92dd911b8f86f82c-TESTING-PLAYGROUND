@@ -19,7 +19,7 @@ public final class MarshintineItemRegistry {
 
     public static final int MAX_ID = 255;
     /** Highest item id above 255 (v0.1.6 items that are never blocks; 255 = none yet). Ids 245..255 stay free for blocks. */
-    public static final int LAST_EXTRA = 464;   // v0.1.71: 453..464 pumpkins and the farm; v0.1.69: 452 Lava Bucket; v0.1.62: 451 NeroStone; v0.1.52: 448..450 the Hollow's music discs; v0.1.36: 440..447 the Hollow Cathedral's blocks; v0.1.29: 436..439 the new Hollow biomes' blocks; v0.1.21: 383..389 corundum tools and two broadswords; v0.1.22: 390..396 Old Keeps and the Hollow; v0.1.23: 397..403 the Hollow's biomes; v0.1.24: 404..422 ruins, ores and voidsilver gear; v0.1.25: 423..431 the Void Storage Network, 432..433 airship blueprint and bench; v0.1.26: 434..435 airships
+    public static final int LAST_EXTRA = 466;   // v0.1.73: 465 Purified Water, 466 Elder Stone; v0.1.71: 453..464 pumpkins and the farm; v0.1.69: 452 Lava Bucket; v0.1.62: 451 NeroStone; v0.1.52: 448..450 the Hollow's music discs; v0.1.36: 440..447 the Hollow Cathedral's blocks; v0.1.29: 436..439 the new Hollow biomes' blocks; v0.1.21: 383..389 corundum tools and two broadswords; v0.1.22: 390..396 Old Keeps and the Hollow; v0.1.23: 397..403 the Hollow's biomes; v0.1.24: 404..422 ruins, ores and voidsilver gear; v0.1.25: 423..431 the Void Storage Network, 432..433 airship blueprint and bench; v0.1.26: 434..435 airships
     static final int LAST_EXTRA_V119 = 382;   // v0.1.13: 324..348 architecture, display and storage; v0.1.14: 349..364; v0.1.16: 365..370 discs; v0.1.18: 371..376; v0.1.19: 377..382
     /** Highest registered id of all. */
     public static int lastId() { return LAST_EXTRA > 255 ? LAST_EXTRA : MAX_ID; }
@@ -652,6 +652,8 @@ public final class MarshintineItemRegistry {
         add(item(462, "clapshot", "CLAPSHOT", Category.FOOD, "Craft: a Neep and a Baked Tattie, mashed together", "FOOD").food(10));
         add(item(463, "bone_meal", "BONE MEAL", Category.FARMING, "Craft: a Bone -> 3. Hurries a crop on, or sprinkles flowers on grass", "FARMING"));
         add(item(464, "compost", "COMPOST", Category.FARMING, "Craft: any 4 leaves, saplings, ferns or flowers. Makes farmland rich for good", "FARMING"));
+        add(item(465, "purified_water", "PURIFIED WATER", Category.FOOD, "Fill a Glass Vial at a Fountain of Elders on the Lopan Isles. Drink: heals you fully and clears poison", "FOOD").stack(16));   // v0.1.73
+        add(item(466, "elder_stone", "ELDER STONE", Category.BUILDING_MATERIALS, "Carved stone of the Fountains of Elders on the Lopan Isles", "BUILDING").place(MarshintineStates114.STONE_HOST).placeMeta(MarshintineLopan.S_ELDER));
         add(item(452, "lava_bucket", "LAVA BUCKET", Category.TOOLS, "Scoop a lava source with an empty bucket; pour it out again. Lava meeting water makes cobblestone or obsidian", "TOOLS").stack(1));   // v0.1.69
         add(item(447, "cracked_cathedral_stone", "CRACKED CATHEDRAL STONE", Category.BUILDING_MATERIALS, "Cathedral stone split by age. Found only in the ruin", "BUILDING").place(MarshintineStates114.STONE_HOST).placeMeta(MarshintineHollowCathedral.S_CRACKED));   // v0.1.36
         add(item(382, "wisp_mote", "WISP MOTE", Category.MISCELLANEOUS, "A mote of light shed by a Sky Wisp", "MATERIALS").stack(64));

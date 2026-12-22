@@ -18,6 +18,23 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.73: The Lopan Isles
+
+- **A new biome from the original handbook.** The Lopan Isles were "a quiet kingdom" with "relaxing hot
+  springs". Out in the temperate and warm seas lie small archipelagos of three to five green isles, with soft
+  hills, pale beaches and shallow turquoise water between them. Wild roses, bluebells and gorse grow in the grass
+  under lone trees.
+- **Hot springs.** Round pools rimmed with white calcite steam on the isles' slopes, with bubbles rising from a
+  vent at the bottom. Bathe in one to heal a point of health every two seconds. A soak also eases poison.
+- **The Fountain of Elders.** On the largest isle of each archipelago stands a fountain of carved elder stone: a
+  basin round a lit pillar with lanterns at its corners, on a level terrace with a chequered path. Dip a Glass
+  Vial in its water for **Purified Water**, which the handbook calls rare and valuable. Drinking it heals you
+  fully and clears poison, and you keep the vial.
+- **New blocks:** Elder Stone, and the springs' vents.
+- New realms only.
+- Tests: V0173LopanTest (21 checks).
+- Removed Attam.
+
 ## Alpha v0.1.72: The BurTINAIN Delta
 
 - **A new biome from Marshintine's beginnings.** The BurTINAIN Delta comes from Maddie's original *Traveler's

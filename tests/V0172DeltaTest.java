@@ -12,7 +12,7 @@ public class V0172DeltaTest {
     public static void main(String[] a) throws Exception {
         long seed = 20261220L;
         BiomeProvider.Biome[] all = BiomeProvider.Biome.values();
-        check(all[all.length - 1] == BiomeProvider.Biome.BURTINAIN_DELTA && all[all.length - 2] == BiomeProvider.Biome.LOWLANDS, "the Delta is appended after the Lowlands (saved ordinals keep their meaning)");
+        check(BiomeProvider.Biome.BURTINAIN_DELTA.ordinal() == BiomeProvider.Biome.LOWLANDS.ordinal() + 1 && all[all.length - 1].ordinal() >= BiomeProvider.Biome.BURTINAIN_DELTA.ordinal(), "the Delta is appended after the Lowlands (saved ordinals keep their meaning)");
         check(MarshintineWorld114.GEN_VERSION >= MarshintineDelta.GEN_VERSION, "generation version " + MarshintineWorld114.GEN_VERSION);
 
         // ---- where it is ----

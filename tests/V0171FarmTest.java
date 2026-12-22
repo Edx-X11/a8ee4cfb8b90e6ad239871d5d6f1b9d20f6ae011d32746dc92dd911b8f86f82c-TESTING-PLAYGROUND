@@ -27,7 +27,7 @@ public class V0171FarmTest {
         String[] names = {"PUMPKIN", "CARVED PUMPKIN", "JACK O'LANTERN", "PUMPKIN SEEDS", "PUMPKIN PIE", "BARLEY SEEDS", "NEEP", "TATTIE", "BAKED TATTIE", "CLAPSHOT", "BONE MEAL", "COMPOST"};
         boolean allNamed = true;
         for (int i = 0; i < names.length; i++) { var d = MarshintineItemRegistry.get(453 + i); if (d == null || !names[i].equals(d.displayName)) { allNamed = false; System.out.println("  item " + (453 + i) + " = " + (d == null ? null : d.displayName)); } }
-        check(allNamed && MarshintineItemRegistry.LAST_EXTRA == 464, "items 453..464 are registered in order");
+        check(allNamed && MarshintineItemRegistry.LAST_EXTRA >= 464, "items 453..464 are registered in order");
         check(MarshintineFood.hunger(457) == 8 && MarshintineFood.hunger(462) == 10 && MarshintineFood.hunger(461) == 6 && MarshintineFood.isFood(459), "pie, clapshot, baked tattie and neeps are food");
         for (int i = 453; i <= 464; i++) if (MarshintineAtlasExt2.icon16(i) == null) { check(false, "icon for " + i); }
         check(true, "every new item has its own icon");

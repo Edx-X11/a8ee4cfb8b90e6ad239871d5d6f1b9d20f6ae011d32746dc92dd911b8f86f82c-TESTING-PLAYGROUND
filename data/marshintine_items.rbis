@@ -338,4 +338,6 @@ game.register_items([
     { id: 462, key: "clapshot", name: "CLAPSHOT", icon: [5, 24], stack: 64, category: :food, food: 10, saturation: 0.8 },   // v0.1.71
     { id: 463, key: "bone_meal", name: "BONE MEAL", icon: [6, 24], stack: 64, category: :farming },   // v0.1.71
     { id: 464, key: "compost", name: "COMPOST", icon: [7, 24], stack: 64, category: :farming },   // v0.1.71
+    { id: 465, key: "purified_water", name: "PURIFIED WATER", icon: [8, 24], stack: 16, category: :food },   // v0.1.73
+    { id: 466, key: "elder_stone", name: "ELDER STONE", icon: [9, 24], stack: 64, category: :building_materials },   // v0.1.73
 ])

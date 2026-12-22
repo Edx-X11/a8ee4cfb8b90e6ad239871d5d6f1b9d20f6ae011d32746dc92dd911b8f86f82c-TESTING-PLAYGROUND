@@ -2,6 +2,7 @@
 
 | Version | Headline |
 |---|---|
+| 0.1.73 | The Lopan Isles, hot springs and the Fountain of Elders |
 | 0.1.72 | The BurTINAIN Delta and Fog Wraiths |
 | 0.1.71 | The Farm: farmland, crops, pumpkins and jack o'lanterns |
 | 0.1.70 | Spectator mode |

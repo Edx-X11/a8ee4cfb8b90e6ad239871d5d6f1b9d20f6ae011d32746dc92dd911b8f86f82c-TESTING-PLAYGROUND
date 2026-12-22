@@ -55,7 +55,9 @@ public final class BiomeProvider {
         // v0.1.68 (appended; realms made with v0.1.68 or later, see MarshintineBiomes168)
         LOWLANDS("LOWLANDS", 0.50f, 0.82f, 0.36f, 0.6, 340, 0.0, 0.004, NO_SNOW, 1.5, 1.4),
         // v0.1.72 (appended; realms made with v0.1.72 or later, see MarshintineDelta)
-        BURTINAIN_DELTA("BURTINAIN DELTA", 0.40f, 0.60f, 0.30f, 0.3, 90, 0.0, 0.0, NO_SNOW, 0.2, 0.4, 0.30f, 0.46f, 0.38f, false, false);
+        BURTINAIN_DELTA("BURTINAIN DELTA", 0.40f, 0.60f, 0.30f, 0.3, 90, 0.0, 0.0, NO_SNOW, 0.2, 0.4, 0.30f, 0.46f, 0.38f, false, false),
+        // v0.1.73 (appended; realms made with v0.1.73 or later, see MarshintineLopan)
+        LOPAN_ISLES("LOPAN ISLES", 0.38f, 0.84f, 0.34f, 0.5, 0, 0.0, 0.004, NO_SNOW, 0.6, 0.3, 0.20f, 0.78f, 0.86f, false, false);
 
         public final String displayName;
         public final float grassR, grassG, grassB;

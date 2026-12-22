@@ -258,6 +258,15 @@ public final class MarshintineParticles {
         if (jit(effectSeed++) < dt * 3f) spawn(Kind.SMOKE, fx + 0.4 + jit(effectSeed++) * 0.2, fy + 0.7, fz + 0.4 + jit(effectSeed++) * 0.2, (jit(effectSeed++) - 0.5) * 0.3, 0.8, (jit(effectSeed++) - 0.5) * 0.3);
     }
 
+    /** v0.1.73: steam curling off a hot spring (vent at kx, ky, kz; the water's surface two blocks up). */
+    public void steam(int kx, int ky, int kz, float dt) {
+        if (jit(effectSeed++) < dt * 4f) {
+            double a = jit(effectSeed++) * Math.PI * 2, r = jit(effectSeed++) * 2.2;
+            spawn(Kind.SMOKE, kx + 0.5 + Math.cos(a) * r, ky + 3.05, kz + 0.5 + Math.sin(a) * r, (jit(effectSeed++) - 0.5) * 0.2, 0.45 + jit(effectSeed++) * 0.3, (jit(effectSeed++) - 0.5) * 0.2, 0xE9EEF0, 1.1f, 2.6f);
+        }
+        if (jit(effectSeed++) < dt * 1.5f) spawn(Kind.BUBBLE, kx + 0.3 + jit(effectSeed++) * 0.4, ky + 1.1, kz + 0.3 + jit(effectSeed++) * 0.4, 0, 1.2, 0);
+    }
+
     public void kiln(int kx, int ky, int kz, float dt) {
         if (jit(effectSeed++) < dt * 1.6f) spawn(Kind.EMBER, kx + 0.2 + jit(effectSeed++) * 0.6, ky + 1.02, kz + 0.2 + jit(effectSeed++) * 0.6, 0, 0.9, 0, 0xFF7A2A, 0.8f, 0f);
         if (jit(effectSeed++) < dt * 0.9f) spawn(Kind.SMOKE, kx + 0.5, ky + 1.05, kz + 0.5, 0, 0.6, 0, 0x5E5A58, 0.8f, 0f);

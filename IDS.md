@@ -74,10 +74,12 @@ Creature kinds 23 (Storm Sentinel) and 24 (Sky Wisp) are the citadel guardians (
 | 462 | clapshot | Clapshot | food 10: neep + baked tattie (v0.1.71) |
 | 463 | bone_meal | Bone Meal | a bone makes 3; grows crops 2..5 ages, flowers on grass (v0.1.71) |
 | 464 | compost | Compost | 4 leaves/saplings/ferns/flowers; makes farmland rich (v0.1.71) |
+| 465 | purified_water | Purified Water | item; a Glass Vial filled at a Fountain of Elders; drink: full health, clears poison (v0.1.73) |
+| 466 | elder_stone | Elder Stone | Smooth Stone (25) state 63, terrain tile 133; the Fountains of Elders (v0.1.73) |
 
 Farmland (v0.1.71) is Dirt (2) with states 40..43 (bit 0 wet, bit 1 rich), top tiles 113..116. Crops are the flower
 host (9) with state 64 + kind * 8 + age (kinds 0 barley, 1 neeps, 2 tatties, 3 pumpkin stem; ages 0..7), sprite tiles
-117 + kind * 4 + stage (117..132).
+117 + kind * 4 + stage (117..132). Hot spring vents (v0.1.73) are Smooth Stone state 64 (top tile 134, calcite sides; they drop calcite).
 
 ## Added in Alpha v0.1.25: The Hollow Awakens (the Void Storage Network and derelict airships)
 

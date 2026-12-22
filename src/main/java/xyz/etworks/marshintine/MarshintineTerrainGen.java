@@ -82,6 +82,7 @@ public final class MarshintineTerrainGen {
         public boolean islandSkirt;     // sea floor raised by an island's underwater slopes (a seamount)
         public double river;            // river noise 0..1 where a river carves this column (v0.1.4)
         public boolean fungal;          // part of a Fungal Isle (v0.1.6)
+        public boolean lopan;           // part of the Lopan Isles or their shallows (v0.1.73)
     }
 
     public static ColumnInfo column(long seed, int wx, int wz, MarshintineWorldgenSettings s, ColumnInfo out) {
@@ -89,7 +90,7 @@ public final class MarshintineTerrainGen {
         double c = continentalness(seed, wx, wz, s);
         out.cont = c;
         out.bergTop = Integer.MIN_VALUE; out.islandDist = -1; out.bergSpire = false; out.bergRim = false; out.islandSkirt = false;
-        out.river = 0; out.fungal = false;
+        out.river = 0; out.fungal = false; out.lopan = false;
 
         double h;
         double oceanFloor = oceanFloor(seed, wx, wz, c, s);
@@ -104,6 +105,8 @@ public final class MarshintineTerrainGen {
         // Survival islands rise out of open sea
         double isle = islandHeight(seed, wx, wz, s, out);
         if (isle > h) { h = isle; out.islandSkirt = out.islandDist < 0; }
+        // v0.1.73: the Lopan Isles, archipelagos in the warmer open seas
+        if (c < s.coastThreshold) { double lop = MarshintineLopan.height(seed, wx, wz, s); if (lop > h) { h = lop; out.lopan = true; out.islandDist = -1; out.islandSkirt = false; } }
 
         // Rivers wind through the lowlands down to sea level (v0.1.4)
         if (c >= s.coastThreshold && out.islandDist < 0) {
@@ -123,6 +126,7 @@ public final class MarshintineTerrainGen {
         out.beach = !out.ocean && surf <= SEA_LEVEL + 2 && c < s.coastThreshold + 0.11;
         out.biome = BiomeProvider.biomeFor(seed, wx, wz, c, out.ocean || (c < s.coastThreshold && out.islandDist < 0), out.deep);
         if (out.fungal && out.islandDist >= 0) out.biome = BiomeProvider.Biome.FUNGAL_ISLE;
+        if (out.lopan && surf >= SEA_LEVEL) out.biome = BiomeProvider.Biome.LOPAN_ISLES;   // v0.1.73
         // Peat Bog pools sit below sea level inland: still the bog, not a sea (v0.1.6)
         if (c >= s.coastThreshold && out.islandDist < 0 && out.river < 0.35 && surf >= SEA_LEVEL - 3
                 && BiomeProvider.landBiome(seed, wx, wz) == BiomeProvider.Biome.PEAT_BOG) { out.biome = BiomeProvider.Biome.PEAT_BOG; out.ocean = false; out.deep = false; out.beach = false; }
@@ -1075,6 +1079,7 @@ public final class MarshintineTerrainGen {
     /** Handles the columns of the new biomes that are not plain grass. Returns true when the column is done. */
     private static boolean newBiomeDecor(Chunk c, long seed, ColumnInfo ci, int lx, int surf, int lz, byte ground, Random rng, int worldType) {
         BiomeProvider.Biome b = ci.biome;
+        if (MarshintineLopan.decor(c, seed, b, c.cx * 16 + lx, surf, c.cz * 16 + lz, lx, lz, rng, active)) return true;   // v0.1.73 springs, the Fountain of Elders, rose trees
         if (MarshintineDelta.decor(c, b, surf, lx, lz, rng)) return true;   // v0.1.72 reeds, lily pads, willows
         if (b == BiomeProvider.Biome.GOLDEN_DUNES) {
             if (ground == SAND && c.get(lx, surf + 1, lz) == AIR && rng.nextInt(55) == 0) c.set(lx, surf + 1, lz, SCRUB_BUSH);

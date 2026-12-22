@@ -228,6 +228,7 @@ public final class MarshintineAtlasExt2 {
         if (id == MarshintineWorldStart.LAVA_BUCKET) return MarshintineWorldStart.icon16();   // v0.1.69
         if (id >= MarshintinePumpkins.PUMPKIN && id <= MarshintinePumpkins.PUMPKIN_PIE) return MarshintinePumpkins.icon16(id);   // v0.1.71
         if (id >= MarshintineFarm.BARLEY_SEEDS && id <= MarshintineFarm.COMPOST) return MarshintineFarm.icon16(id);
+        if (id == MarshintineLopan.PURIFIED_WATER || id == MarshintineLopan.ELDER_STONE) return MarshintineLopan.icon16(id);   // v0.1.73
         if (id == MarshintineStratosphere.LIGHTNING_ROD || id == MarshintineStratosphere.CITADEL_BRICK) {   // v0.1.19 blocks
             int[] c = new int[256];
             boolean rod = id == MarshintineStratosphere.LIGHTNING_ROD;
