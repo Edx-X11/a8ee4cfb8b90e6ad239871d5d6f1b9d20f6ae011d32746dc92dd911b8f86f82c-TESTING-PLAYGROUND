@@ -68,7 +68,7 @@ public class V0121ToolsAndLightTest {
         check(r3 != null && r3[0] == MarshintineTools121.ROSE_GOLD_BROADSWORD && r4 != null && r4[0] == MarshintineTools121.ROSE_CRYSTAL_BROADSWORD, "rose gold and rose crystal broadswords");
         check(Files.readString(ROOT.resolve("data/marshintine_items.rbis")).contains("id: 389") && Files.readString(ROOT.resolve("data/marshintine_recipes.rbis")).contains("marshintine:corundum_pickaxe"), "the RBIScript data lists them");
         String g = src("MarshintineGameApp.java");
-        check(g.contains("mult *= 0.3f;   // v0.1.21") && g.contains("breakingTool = tool; spawnBlockDrops(") && g.contains("!MarshintineTools121.canHarvest(breakingTool, id, lastBrokenMeta)"), "the wrong tool is slow and drops nothing; the game applies it");
+        check((g.contains("mult *= 0.3f;   // v0.1.21") || g.contains("MarshintineMining.perSecond(tid & 0xFF, tool, harvest")) && g.contains("breakingTool = tool; spawnBlockDrops(") && g.contains("!MarshintineTools121.canHarvest(breakingTool, id, lastBrokenMeta)"), "the wrong tool is slow and drops nothing; the game applies it");
     }
 
     static void lights() throws Exception {

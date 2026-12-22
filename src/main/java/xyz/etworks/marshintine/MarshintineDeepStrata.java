@@ -147,8 +147,10 @@ public final class MarshintineDeepStrata {
                 if (state != 0) { if (meta == null) meta = new byte[4096]; meta[i] = (byte) state; }
             }
         }
-        meta = MarshintineShatteredEcho.fill(seed, cx, cz, baseY, out, meta);   // v0.1.61 the Shattered Echo
-        meta = MarshintineDeepSpheres.fill(seed, cx, cz, baseY, out, meta);     // v0.1.63 the Kept Gardens
+        if (MarshintineWorldStart.structures(MarshintineTerrainGen.active)) {   // v0.1.69: STRUCTURES: OFF leaves the deep bare
+            meta = MarshintineShatteredEcho.fill(seed, cx, cz, baseY, out, meta);   // v0.1.61 the Shattered Echo
+            meta = MarshintineDeepSpheres.fill(seed, cx, cz, baseY, out, meta);     // v0.1.63 the Kept Gardens
+        }
         return meta;
     }
 

@@ -255,6 +255,14 @@ public final class MarshintineInputHandler {
                             app.chat.addMessage("LOOT BAG OPENED: +3 " + BetaMenuSystem.blockFullName(r1) + " & +2 " + BetaMenuSystem.blockFullName(r2));
                             return;
                         }
+                        if (heldItem == MarshintineWorldStart.LAVA_BUCKET && app.placeBlock != null) {   // v0.1.69: pour the lava out
+                            int lx = app.placeBlock[0], ly = app.placeBlock[1], lz = app.placeBlock[2];
+                            if (MarshintineWorldStart.pourLava(app.chunkWorld, lx, ly, lz)) {
+                                app.net.sendBlock(lx, ly, lz, WATER); app.menu.invIds[app.selectedSlot] = BUCKET_EMPTY;
+                                SoundEngine.playFizz(); app.swingTimer = 1.0f;
+                            }
+                            return;
+                        }
                         if (heldItem == BUCKET_EMPTY) {
                             double radY = Math.toRadians(app.yaw), radP = Math.toRadians(app.pitch);
                             for (double d = 0.5; d <= 4.5; d += 0.35) {
@@ -269,7 +277,13 @@ public final class MarshintineInputHandler {
                                     SoundEngine.playBlock(WATER, false); app.swingTimer = 1.0f; return;
                                 }
                                 if (scoop != WATER && scoop != AIR && !MarshintineBlockProps.letsFallingBlockThrough(scoop)) break; // the view ray hit something solid
-                                if (scoop == WATER && MarshintineLava.isLava(app.chunkWorld, wx, wy, wz)) { app.chat.addMessage("THE BUCKET WOULD MELT"); break; }   // v0.1.60
+                                if (scoop == WATER && MarshintineLava.isLava(app.chunkWorld, wx, wy, wz)) {   // v0.1.69: buckets scoop lava sources
+                                    if (MarshintineWorldStart.scoopLava(app.chunkWorld, wx, wy, wz)) {
+                                        app.net.sendBlock(wx, wy, wz, AIR); app.menu.invIds[app.selectedSlot] = MarshintineWorldStart.LAVA_BUCKET;
+                                        SoundEngine.playFizz(); app.swingTimer = 1.0f; return;
+                                    }
+                                    break;   // flowing lava cannot be scooped
+                                }
                                 if (scoop == WATER && app.chunkWorld.getFluidLevel(wx, wy, wz) == 0) { // sources only
                                     app.chunkWorld.setBlock(wx, wy, wz, AIR); app.net.sendBlock(wx, wy, wz, AIR);
                                     app.menu.invIds[app.selectedSlot] = BUCKET_WATER;
@@ -302,6 +316,14 @@ public final class MarshintineInputHandler {
                             app.chat.addMessage("LOOT BAG OPENED: +3 " + BetaMenuSystem.blockFullName(r1) + " & +2 " + BetaMenuSystem.blockFullName(r2));
                             return;
                         }
+                        if (heldItem == MarshintineWorldStart.LAVA_BUCKET && app.placeBlock != null) {   // v0.1.69: pour the lava out
+                            int lx = app.placeBlock[0], ly = app.placeBlock[1], lz = app.placeBlock[2];
+                            if (MarshintineWorldStart.pourLava(app.chunkWorld, lx, ly, lz)) {
+                                app.net.sendBlock(lx, ly, lz, WATER); app.menu.invIds[app.selectedSlot] = BUCKET_EMPTY;
+                                SoundEngine.playFizz(); app.swingTimer = 1.0f;
+                            }
+                            return;
+                        }
                         if (heldItem == BUCKET_EMPTY) {
                             double radY = Math.toRadians(app.yaw), radP = Math.toRadians(app.pitch);
                             for (double d = 0.5; d <= 4.5; d += 0.35) {
@@ -316,7 +338,13 @@ public final class MarshintineInputHandler {
                                     SoundEngine.playBlock(WATER, false); app.swingTimer = 1.0f; return;
                                 }
                                 if (scoop != WATER && scoop != AIR && !MarshintineBlockProps.letsFallingBlockThrough(scoop)) break; // the view ray hit something solid
-                                if (scoop == WATER && MarshintineLava.isLava(app.chunkWorld, wx, wy, wz)) { app.chat.addMessage("THE BUCKET WOULD MELT"); break; }   // v0.1.60
+                                if (scoop == WATER && MarshintineLava.isLava(app.chunkWorld, wx, wy, wz)) {   // v0.1.69: buckets scoop lava sources
+                                    if (MarshintineWorldStart.scoopLava(app.chunkWorld, wx, wy, wz)) {
+                                        app.net.sendBlock(wx, wy, wz, AIR); app.menu.invIds[app.selectedSlot] = MarshintineWorldStart.LAVA_BUCKET;
+                                        SoundEngine.playFizz(); app.swingTimer = 1.0f; return;
+                                    }
+                                    break;   // flowing lava cannot be scooped
+                                }
                                 if (scoop == WATER && app.chunkWorld.getFluidLevel(wx, wy, wz) == 0) { // sources only
                                     app.chunkWorld.setBlock(wx, wy, wz, AIR); app.net.sendBlock(wx, wy, wz, AIR);
                                     app.menu.invIds[app.selectedSlot] = BUCKET_WATER;

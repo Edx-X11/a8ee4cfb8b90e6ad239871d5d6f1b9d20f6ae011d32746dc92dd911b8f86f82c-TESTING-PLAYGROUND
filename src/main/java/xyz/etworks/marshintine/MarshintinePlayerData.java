@@ -50,6 +50,7 @@ public final class MarshintinePlayerData {
     public static final int DISP_TAG = 0x44495350;
     /** v0.1.14: "GENV" world.dat trailing tag, the terrain generation version (absent: 113, a realm from before v0.1.14). */
     public static final int GENV_TAG = 0x47454E56;
+    public static final int WFLAG_TAG = 0x57464C47;   // "WFLG" (v0.1.69 realm flags: bit 0 = made with structures off)
     /** "DROP" (v0.1.17 trailing tag in world.dat): items lying on the ground {id, tag, x, y, z} survive a save. */
     public static final int DROP_TAG = 0x44524F50;
     public static final int MAX_SAVED_DROPS = 2048;
@@ -94,6 +95,7 @@ public final class MarshintinePlayerData {
         /** v0.1.14: terrain generation version (GENV tag); a world.dat without the tag is from before v0.1.14. */
         public int genVersion = MarshintineWorld114.GEN_VERSION;
         public int preset;   // v0.1.20 world type
+        public int flags;    // v0.1.69: bit 0 = structures off
         /** v0.1.7 minecarts: {x, y, z, chest 0/1, id} each (trailing CART tag; chest carts keep their load under "cart:id"). */
         public final java.util.List<double[]> carts = new java.util.ArrayList<>();
         /** v0.1.5 stack tags of chest slots (trailing CTAG tag). */
@@ -261,6 +263,7 @@ public final class MarshintinePlayerData {
         }
         out.writeInt(GENV_TAG); out.writeInt(w.genVersion);   // v0.1.14
         if (w.preset != 0) { out.writeInt(PRESET_TAG); out.writeInt(w.preset); }   // v0.1.20 (older versions stop reading here, harmlessly)
+        if (w.flags != 0) { out.writeInt(WFLAG_TAG); out.writeInt(w.flags); }   // v0.1.69
         writeChecked(worldFile(worldDir), buf.toByteArray());
     }
 
@@ -314,6 +317,7 @@ public final class MarshintinePlayerData {
                         if (Double.isFinite(x) && Double.isFinite(y) && Double.isFinite(z)) w.carts.add(new double[]{x, y, z, chest, id});
                     }
                 } else if (tag == GENV_TAG) { w.genVersion = in.readInt();   // v0.1.14
+                } else if (tag == WFLAG_TAG) { w.flags = in.readInt();   // v0.1.69
                 } else if (tag == PRESET_TAG) { int p = in.readInt(); w.preset = p >= 0 && p < MarshintinePresets.IDS.length ? p : 0;   // v0.1.20
                 } else if (tag == DROP_TAG) {   // v0.1.17
                     int n = in.readInt();

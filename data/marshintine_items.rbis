@@ -325,4 +325,5 @@ game.register_items([
     { id: 449, key: "music_disc_glass_gardens", name: "MUSIC DISC: GLASS GARDENS", icon: [8, 23], stack: 1, category: :miscellaneous },
     { id: 450, key: "music_disc_voidsilver", name: "MUSIC DISC: VOIDSILVER", icon: [9, 23], stack: 1, category: :miscellaneous },
     { id: 451, key: "nerostone", name: "NEROSTONE", icon: [10, 23], stack: 64, category: :building_materials },   // v0.1.62
+    { id: 452, key: "lava_bucket", name: "LAVA BUCKET", icon: [11, 23], stack: 1, category: :tools },   // v0.1.69
 ])

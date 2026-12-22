@@ -2,6 +2,7 @@
 
 | Version | Headline |
 |---|---|
+| 0.1.69 | Classic mining times, world start options, Lava Bucket |
 | 0.1.68 | The Lowlands: flat grassland for building |
 | 0.1.67 | Monsters rebuilt: new models, smarter hunting |
 | 0.1.66 | Food stays food, leaves fall, a tidier inventory |

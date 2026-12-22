@@ -18,6 +18,30 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.69: A Fair Start
+
+- **Mining takes time again.** Pickaxes no longer clear stone in an instant. Breaking now follows the classic timings
+  (thanks, Maddie): Highland Slate takes about 1.1 s with a wooden pickaxe, 0.6 s with stone, 0.4 s with iron and
+  7.5 s by hand. Soil takes under a second by hand and half that with a shovel. An axe is the quick way through
+  logs, and flowers still break at once. Efficiency enchantments speed tools up the classic way.
+- **A proper starter kit.** A new realm starts you with a wooden pickaxe and a wooden axe (it was two pickaxes),
+  plus slate, planks, torches and apples.
+- **Bonus Chest.** A new **BONUS CHEST** button on Create New Realm puts a chest beside your spawn with logs,
+  planks, sticks, a stone axe and pickaxe, food, saplings and torches.
+- **Structures on or off.** A new **STRUCTURES** button on Create New Realm. Off makes a realm with no villages,
+  ruins, dungeons, mineshafts, sea temples, sky citadels, dwarven cities or buried halls of the deep. The Old Keeps
+  stay, as they hold the way to the Hollow. The realm remembers it.
+- **Skyblock starts with a chest.** It holds a lava bucket and two water buckets for a cobblestone generator, plus
+  saplings, sugar reeds, berries, seeds, dirt, bones, food and torches.
+- **The Lava Bucket.** An empty bucket now scoops a lava source (it used to refuse) and pours it out again. Lava
+  meeting water makes cobblestone or obsidian.
+- **Rougher Lowlands.** In realms made from now on, the Lowlands roll more, rise into low knolls and have mossy
+  boulders in the grass, so the skyline is no longer a straight line. There's still plenty of flat ground to
+  build on.
+- MarshLauncher and the command line accept `--bonus-chest` and `--no-structures`.
+- Tests: V0169WorldStartTest (26 checks).
+- Removed Attam.
+
 ## Alpha v0.1.68: The Lowlands
 
 - **A new biome: the Lowlands.** Wide, near-flat grassland a few blocks above the sea, made for building on (thanks,

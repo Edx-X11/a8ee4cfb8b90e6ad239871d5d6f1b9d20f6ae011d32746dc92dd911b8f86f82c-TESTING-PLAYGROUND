@@ -17,6 +17,9 @@ public final class MarshintineBiomes168 {
     private MarshintineBiomes168() {}
 
     public static final int GEN_VERSION = 140;
+    /** v0.1.69: rougher Lowlands (Māddie: "the sides look a little flat"): bigger rolls, low knolls and mossy boulders. */
+    public static final int RUGGED_VERSION = 141;
+    static final long S_KNOLL = 0x4B4E4F31L, S_BOULDER = 0x424F5531L;
     static final long S_LOW = 0x4C4F5731L, S_ROLL = 0x524F4C31L, S_POND = 0x504F4E31L, S_DRIFT = 0x44524931L, S_KIND = 0x4B494E31L;
 
     public static boolean on() { return on(MarshintineTerrainGen.active); }
@@ -43,18 +46,37 @@ public final class MarshintineBiomes168 {
     }
 
     /** The near-flat ground: 4..8 blocks above the sea with long, low rises, and shallow ponds where the pond noise dips. */
-    public static double ground(long seed, int wx, int wz) {
-        double base = InfiniteChunkWorld.SEA_LEVEL + 5.5 + fbm2(seed ^ S_ROLL, wx, wz, 260, 2) * 2.4 + fbm2(seed ^ S_ROLL, wx, wz, 70, 2) * 0.9;
+    public static double ground(long seed, int wx, int wz) { return ground(seed, wx, wz, false); }
+
+    public static double ground(long seed, int wx, int wz, boolean rugged) {
+        double base = InfiniteChunkWorld.SEA_LEVEL + 5.5 + fbm2(seed ^ S_ROLL, wx, wz, 260, 2) * (rugged ? 4.2 : 2.4) + fbm2(seed ^ S_ROLL, wx, wz, 70, 2) * (rugged ? 1.6 : 0.9);
+        if (rugged) {   // low knolls: rounded rises up to ~8 blocks where the knoll field is high, so the skyline is never a ruler
+            double k = noise2(seed ^ S_KNOLL, wx / 120.0, wz / 120.0);
+            if (k > 0.18) base += Math.pow(smooth((k - 0.18) / 0.32), 1.4) * (6 + fbm2(seed ^ S_KNOLL, wx, wz, 30, 2) * 3);
+        }
         double pond = noise2(seed ^ S_POND, wx / 46.0, wz / 46.0);
         if (pond > 0.47) base += (InfiniteChunkWorld.SEA_LEVEL - 2 - base) * smooth((pond - 0.47) / 0.10);   // a bowl sinking below the sea: a pond fills it
         return base;
     }
 
-    public static double heights(long seed, int wx, int wz, double h, double inland) {
+    public static double heights(long seed, int wx, int wz, double h, double inland) { return heights(seed, wx, wz, h, inland, null); }
+
+    public static double heights(long seed, int wx, int wz, double h, double inland, MarshintineWorldgenSettings s) {
         if (inland <= 0.05) return h;
         double w = weight(seed, wx, wz);
         if (w <= 0) return h;
-        return h + (ground(seed, wx, wz) - h) * w * Math.min(1, inland * 1.4);
+        boolean rugged = s != null && s.genVersion >= RUGGED_VERSION;
+        return h + (ground(seed, wx, wz, rugged) - h) * w * Math.min(1, inland * 1.4);
+    }
+
+    /** A rounded boulder of mossy and plain cobblestone, sunk a block into the ground. */
+    static void boulder(InfiniteChunkWorld.Chunk c, int lx, int surf, int lz, Random rng) {
+        int r = rng.nextInt(3) == 0 ? 2 : 1;
+        for (int dx = -r; dx <= r; dx++) for (int dz = -r; dz <= r; dz++) for (int dy = 0; dy <= r; dy++) {
+            if (dx * dx + dz * dz + dy * dy * 1.6 > r * r + 0.8) continue;
+            int x = lx + dx, z = lz + dz; if (x < 0 || x > 15 || z < 0 || z > 15) continue;
+            c.set(x, surf + dy, z, (byte) (rng.nextInt(3) == 0 ? 172 : 171));
+        }
     }
 
     static double smooth(double t) { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); }
@@ -73,6 +95,11 @@ public final class MarshintineBiomes168 {
      */
     static boolean decor(InfiniteChunkWorld.Chunk c, long seed, BiomeProvider.Biome b, int wx, int surf, int wz, int lx, int lz, Random rng) {
         if (b != BiomeProvider.Biome.LOWLANDS) return false;
+        MarshintineWorldgenSettings ws = MarshintineTerrainGen.active;
+        if (ws != null && ws.genVersion >= RUGGED_VERSION && lx >= 1 && lx <= 14 && lz >= 1 && lz <= 14 && noise2(seed ^ S_BOULDER, wx * 0.9, wz * 0.9) > 0.55 && rng.nextInt(60) == 0) {
+            boulder(c, lx, surf, lz, rng);   // a mossy boulder in the grass
+            return true;
+        }
         double drift = noise2(seed ^ S_DRIFT, wx / 22.0, wz / 22.0);
         double p = rng.nextDouble();
         int kind = -1;

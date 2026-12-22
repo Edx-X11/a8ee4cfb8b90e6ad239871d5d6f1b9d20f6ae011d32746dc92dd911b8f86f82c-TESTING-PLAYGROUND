@@ -413,6 +413,8 @@ public final class BetaMenuSystem {
             if (hit(mx, my, cx - 180, 225, 360, 34)) { activeInputField = 1; return true; }
             if (hit(mx, my, cx - 180, 300, 360, 34)) { MarshintineGameApp.newRealmCreative = !MarshintineGameApp.newRealmCreative; return true; }
             if (hit(mx, my, cx - 180, 342, 360, 34)) { MarshintineGameApp.newRealmPreset = (MarshintineGameApp.newRealmPreset + 1) % MarshintinePresets.IDS.length; return true; }   // v0.1.20
+            if (hit(mx, my, cx - 180, 384, 176, 34)) { MarshintineWorldStart.newRealmStructures = !MarshintineWorldStart.newRealmStructures; return true; }   // v0.1.69
+            if (hit(mx, my, cx + 4, 384, 176, 34)) { MarshintineWorldStart.newRealmBonusChest = !MarshintineWorldStart.newRealmBonusChest; return true; }
             if (hit(mx, my, cx - 180, h - 110, 360, 36)) { String name = newRealmName.isBlank() ? "Unnamed Realm" : newRealmName.trim(); RealmEntry created = new RealmEntry(name, newRealmSeed.trim(), RbiContentLoader.resolveSeed(newRealmSeed), false); realms.add(0, created); sortRealms(); selectedRealmIdx = realms.indexOf(created); saveRealms(); cb.launchRealm(created); return true; }
             if (hit(mx, my, cx - 180, h - 64, 360, 36)) { screen = Screen.SELECT_REALM; return true; }
         } else if (screen == Screen.INVENTORY || screen == Screen.CRAFTING_TABLE || screen == Screen.CHEST_UI || screen == Screen.KILN_UI) {
@@ -626,8 +628,7 @@ return true;
     /** Clean slate for a world without a player.dat: empty inventory, backpack, grids, cursor and chests, then the starter kit. */
     public void resetForNewRealm() {
         clearAllItems();
-        invIds[0] = 3; invCounts[0] = 16; invIds[1] = 10; invCounts[1] = 16; invIds[2] = 13; invCounts[2] = 8;
-        invIds[3] = 15; invCounts[3] = 1; invIds[4] = 16; invCounts[4] = 1; invIds[5] = 24; invCounts[5] = 4;
+        MarshintineWorldStart.giveKit(invIds, invCounts);   // v0.1.69: a wooden pickaxe and a wooden axe (it was two pickaxes)
     }
     /** Empties every item container (used when a world is unloaded so nothing leaks into the next world). */
     public void clearAllItems() { java.util.Arrays.fill(armorIds, 0);
@@ -820,6 +821,8 @@ return true;
             drawText(cx - 180, 268, "LEAVE BLANK FOR A RANDOM REALM", 1.5f, 0.96f, 0.45f, 0.71f);
             drawButton(cx - 180, 300, 360, 34, "GAME MODE: " + (MarshintineGameApp.newRealmCreative ? "CREATIVE" : "SURVIVAL"), true);   // v0.1.6
             drawButton(cx - 180, 342, 360, 34, "WORLD TYPE: " + MarshintinePresets.NAMES[MarshintineGameApp.newRealmPreset], true);   // v0.1.20
+            drawButton(cx - 180, 384, 176, 34, "STRUCTURES: " + (MarshintineWorldStart.newRealmStructures ? "ON" : "OFF"), true);   // v0.1.69
+            drawButton(cx + 4, 384, 176, 34, "BONUS CHEST: " + (MarshintineWorldStart.newRealmBonusChest ? "ON" : "OFF"), true);
             drawButton(cx - 180, h - 110, 360, 36, "CREATE NEW REALM", true); drawButton(cx - 180, h - 64, 360, 36, "CANCEL", true);
         } else if (screen == Screen.INVENTORY || screen == Screen.CRAFTING_TABLE || screen == Screen.CHEST_UI || screen == Screen.KILN_UI) {
             int px0 = cx - 190, py0 = h / 2 - 145;

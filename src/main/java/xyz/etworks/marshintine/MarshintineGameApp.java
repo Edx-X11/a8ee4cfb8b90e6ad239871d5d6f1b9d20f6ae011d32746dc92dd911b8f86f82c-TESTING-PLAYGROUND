@@ -332,6 +332,8 @@ public final class MarshintineGameApp {
             if ("--user".equals(args[i]) && i + 1 != args.length) playerName = args[++i];
             if ("--seed".equals(args[i]) && i + 1 != args.length) seedArg = args[++i];
             if ("--preset".equals(args[i]) && i + 1 != args.length) newRealmPreset = MarshintinePresets.of(args[++i]);   // v0.1.20
+            if ("--bonus-chest".equals(args[i])) MarshintineWorldStart.newRealmBonusChest = true;      // v0.1.69
+            if ("--no-structures".equals(args[i])) MarshintineWorldStart.newRealmStructures = false;   // v0.1.69
         }
         // v0.1.8: the signed profile the launcher started us with (or an unverified guest)
         MarshintineSession.current = MarshintineSession.fromArgs(args, System.getenv(), System.currentTimeMillis() / 1000);
@@ -772,11 +774,13 @@ public final class MarshintineGameApp {
         if (cursorLocked && menu.screen == BetaMenuSystem.Screen.IN_GAME && MarshintineControls.attackHeld(window) && targetBlock != null && aimedMob(3.5) == null) {
             byte tid = chunkWorld.getBlock(targetBlock[0], targetBlock[1], targetBlock[2]); int tool = menu.invIds[selectedSlot];
             // Hardness and the right tool come from data/marshintine_blocks.rbis (v0.1.4); hardness -1 cannot be broken
-            float mult = MarshintineBlockData.breakRate(tid & 0xFF) * MarshintineBlockData.toolMultiplier(tid & 0xFF, tool);
-            if (!MarshintineTools121.canHarvest(tool, tid & 0xFF, chunkWorld.getMeta(targetBlock[0], targetBlock[1], targetBlock[2]))) mult *= 0.3f;   // v0.1.21: the wrong tool is slow
+            // v0.1.69: the classic timings (MarshintineMining): speed / hardness / 30 a tick, / 100 without a good enough tool
+            boolean harvest = MarshintineTools121.canHarvest(tool, tid & 0xFF, chunkWorld.getMeta(targetBlock[0], targetBlock[1], targetBlock[2]));
+            int effLvl = "EFFICIENCY".equals(ToolAttributeSystem.slotEnchantName.get(selectedSlot)) ? ToolAttributeSystem.slotEnchantLevel.getOrDefault(selectedSlot, 1) : 0;
+            float mult = MarshintineMining.perSecond(tid & 0xFF, tool, harvest, effLvl, gear.miningMultiplier(MarshintineBlockData.tool(tid & 0xFF)));
             boolean guardedDrive = MarshintineVoidNet.protectedDrive(veil.blocks, targetBlock[0], targetBlock[1], targetBlock[2]);
             if (guardedDrive) { mult = 0f; if (breakProgress == 0f) chat.addMessage("EMPTY THE VOID DRIVE FIRST (TAKE ITS ITEMS OUT AT A TERMINAL)"); breakProgress = 0.001f; }   // v0.1.25
-            breakProgress += dt * 2.2f * mult * ToolAttributeSystem.getMiningBonus(selectedSlot) * gear.miningMultiplier(MarshintineBlockData.tool(tid & 0xFF));
+            breakProgress += dt * mult;
             if (creative && MarshintineBlockData.hardness(tid & 0xFF) >= 0 && !guardedDrive) breakProgress = 1.0f;   // v0.1.6: instant breaking (maintenance 2026-12-22: never a drive holding items, which lost them all)
             if (breakProgress >= 1.0f && isOre(tid & 0xFF)) { MarshintineHostiles.oreX = targetBlock[0]; MarshintineHostiles.oreY = targetBlock[1]; MarshintineHostiles.oreZ = targetBlock[2]; MarshintineHostiles.oreTime = MarshintineHostiles.now; }
             if (breakProgress >= 1.0f) { MarshintineHollowRuins.heardAt = MarshintineHostiles.now; hungerState.addExhaustion(MarshintineHunger.EX_MINE); lastBrokenMeta = chunkWorld.getMeta(targetBlock[0], targetBlock[1], targetBlock[2]);

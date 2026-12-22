@@ -36,6 +36,7 @@ public final class MarshintineWorldLifecycle {
         if (!loadActiveRealm()) {
             app.menu.resetForNewRealm();
             chunkWorld.settings().preset = MarshintineGameApp.newRealmPreset; MarshintinePresets.applyTo(chunkWorld.settings()); MarshintineTerrainGen.active = chunkWorld.settings();   // v0.1.20 world type
+            chunkWorld.settings().structures = MarshintineWorldStart.newRealmStructures; MarshintineWorldStart.applyStructures(chunkWorld.settings());   // v0.1.69
             double[] presetSpawn = MarshintinePresets.spawn(chunkWorld.settings().preset);
             int bestSx = 8, bestSz = 8, bestSy = chunkWorld.findSurfaceY(8, 8);
             // Spawn on dry grass: never in water, on a beach or under the sea
@@ -58,8 +59,12 @@ public final class MarshintineWorldLifecycle {
             app.px = bestSx + 0.5; app.pz = bestSz + 0.5; app.py = bestSy + 1.1;
             int cottageY = chunkWorld.findSurfaceY(bestSx + 10, bestSz + 10);
             if (presetSpawn != null) { chunkWorld.getOrCreateChunk(0, 0); chunkWorld.getOrCreateChunk(Math.floorDiv((int) Math.floor(presetSpawn[0]), 16), Math.floorDiv((int) Math.floor(presetSpawn[2]), 16)); app.px = presetSpawn[0]; app.py = presetSpawn[1]; app.pz = presetSpawn[2]; }
-            else if (cottageY > InfiniteChunkWorld.SEA_LEVEL) LandmarkBuilder.buildHighlandCottage(chunkWorld, bestSx + 10, cottageY, bestSz + 10);
+            else if (cottageY > InfiniteChunkWorld.SEA_LEVEL && chunkWorld.settings().structures) LandmarkBuilder.buildHighlandCottage(chunkWorld, bestSx + 10, cottageY, bestSz + 10);
             app.spawnX = app.px; app.spawnY = app.py; app.spawnZ = app.pz;
+            // v0.1.69: the Skyblock chest, and the Bonus Chest when it was asked for
+            if (chunkWorld.settings().preset == MarshintinePresets.SKYBLOCK) MarshintineWorldStart.placeSkyblockChest(chunkWorld, app.menu.chestIds, app.menu.chestCounts);
+            else if (MarshintineWorldStart.newRealmBonusChest && !MarshintinePresets.empty(chunkWorld.settings().preset))
+                MarshintineWorldStart.placeBonusChest(chunkWorld, (int) Math.floor(app.px), (int) Math.floor(app.py) - 1, (int) Math.floor(app.pz), app.menu.chestIds, app.menu.chestCounts);
         }
         for (int i = 0; i != 10; i++) {
             int mx = (int) app.px - 32 + app.worldRng.nextInt(64), mz = (int) app.pz - 32 + app.worldRng.nextInt(64), my = chunkWorld.findSurfaceY(mx, mz);
@@ -98,6 +103,7 @@ public final class MarshintineWorldLifecycle {
         w.walked = BetterStatsTracker.distanceWalked;
         w.genVersion = app.chunkWorld.settings().genVersion;   // v0.1.14
         w.preset = app.chunkWorld.settings().preset;   // v0.1.20
+        w.flags = app.chunkWorld.settings().structures ? 0 : 1;   // v0.1.69
         for (Map.Entry<String, int[]> e : app.menu.chestIds.entrySet()) {
             if (MarshintineStorage.personal(e.getKey())) continue;   // v0.1.13: the Veil Coffer store is saved with the player
             int[] cnts = app.menu.chestCounts.get(e.getKey());
@@ -143,7 +149,8 @@ public final class MarshintineWorldLifecycle {
         if (!remap.isEmpty()) System.out.println("[IDS] " + remap.size() + " item id(s) renumbered for this realm");
         // v0.1.14: an existing realm keeps the terrain it was made with; a brand-new one gets the current generator
         app.chunkWorld.settings().genVersion = w != null ? w.genVersion : MarshintineWorld114.GEN_VERSION;
-        if (w != null) { app.chunkWorld.settings().preset = w.preset; MarshintinePresets.applyTo(app.chunkWorld.settings()); }   // v0.1.20
+        if (w != null) { app.chunkWorld.settings().preset = w.preset; MarshintinePresets.applyTo(app.chunkWorld.settings());   // v0.1.20
+            app.chunkWorld.settings().structures = (w.flags & 1) == 0; MarshintineWorldStart.applyStructures(app.chunkWorld.settings()); }   // v0.1.69
         MarshintineTerrainGen.active = app.chunkWorld.settings();
         if (w != null) {
             app.spawnX = w.spawnX; app.spawnY = w.spawnY; app.spawnZ = w.spawnZ; app.worldTicks = MarshintineDayCycle.ticksFromSaved(w.worldTime); app.worldTime = MarshintineDayCycle.sunPhase(app.worldTicks);

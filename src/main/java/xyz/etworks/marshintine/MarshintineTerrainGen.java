@@ -228,7 +228,7 @@ public final class MarshintineTerrainGen {
             h = MarshintineWorld114.biomeHeights(seed, wx, wz, h, inland, c, s, moorW, birchW, springW, basaltW);
         if (bogW > 0) h = lerp(h, bogHeight(seed, wx, wz), smoothstep(0.0, 0.75, bogW) * smoothstep(s.coastThreshold, s.coastThreshold + 0.06, c));   // visual polish: channels and hummocks, flat right to the coast
         if (MarshintineBiomes157.on(s)) h = MarshintineBiomes157.heights(seed, wx, wz, h, inland);   // v0.1.57 Extreme Hills
-        if (MarshintineBiomes168.on(s)) h = MarshintineBiomes168.heights(seed, wx, wz, h, inland);   // v0.1.68 the Lowlands lie flat
+        if (MarshintineBiomes168.on(s)) h = MarshintineBiomes168.heights(seed, wx, wz, h, inland, s);   // v0.1.68 the Lowlands lie flat (v0.1.69: rougher)
         // Soft ceiling: compress anything above 600 so peaks never reach the build limit
         double soft = s.peakLimit - 60;
         if (h > soft) h = soft + (h - soft) * 60.0 / (60.0 + (h - soft));
@@ -398,7 +398,8 @@ public final class MarshintineTerrainGen {
         // v0.1.7: branching timbered mineshafts replace the old straight shafts; slate rooms, complexes, speleothems
         MarshintineDeepStructures.generate(c, seed, roof, s.useMineShafts, s.useDungeons);
         if (MarshintineWorld114.on(s) && s.useDungeons) MarshintineDwarvenCity.generate(c, seed);   // v0.1.14 Abandoned Dwarven Cities
-        MarshintineUndergroundDungeonGen.carveSubterraneanBossArena(c, seed, roof);
+        boolean structures = MarshintineWorldStart.structures(s);   // v0.1.69: STRUCTURES: OFF
+        if (structures) MarshintineUndergroundDungeonGen.carveSubterraneanBossArena(c, seed, roof);
 
         // 5. Oceans
         decorateSeabed(c, seed, col, rng);
@@ -408,13 +409,15 @@ public final class MarshintineTerrainGen {
         if (s.useWaterLakes) waterLake(c, seed, s, col);
         surfaceDecor(c, seed, s, col, rng, worldType);
         if (MarshintineWorld114.on(s)) MarshintineWorld114.decorate(c, seed, s, col, worldType);   // v0.1.14 biome features and details
-        MarshintineVillages.generate(c, seed, s);   // v0.1.15 abandoned villages (realms made with v0.1.15 or later)
+        if (structures) MarshintineVillages.generate(c, seed, s);   // v0.1.15 abandoned villages (realms made with v0.1.15 or later)
         islandDecor(c, seed, col);
-        landmarks(c, seed, s, col, project, rng);
-        RbiNbtStructureEngine.tryPlaceRbiNbtStructures(c, seed, worldType);
+        if (structures) {
+            landmarks(c, seed, s, col, project, rng);
+            RbiNbtStructureEngine.tryPlaceRbiNbtStructures(c, seed, worldType);
+        }
         if (s.useSkyIslands) MarshintineSkyIslandsGen.generateSkyIslands(c, seed, worldType);
         if (s.preset == MarshintinePresets.DEEP_CAVERN && c.cx == 0 && c.cz == 0) MarshintinePresets.carveDeepRoom(c, seed);   // v0.1.20
-        if (MarshintineStratosphere.on(s)) MarshintineStratosphere.buildCitadel(seed, c.cx, c.cz, (x, y, z, id, meta) -> {   // v0.1.19 Sky Citadels
+        if (structures && MarshintineStratosphere.on(s)) MarshintineStratosphere.buildCitadel(seed, c.cx, c.cz, (x, y, z, id, meta) -> {   // v0.1.19 Sky Citadels
             int lx = x - c.cx * 16, lz = z - c.cz * 16;
             c.set(lx, y, lz, id);
             if (meta != 0) c.setMeta(lx, y, lz, meta);

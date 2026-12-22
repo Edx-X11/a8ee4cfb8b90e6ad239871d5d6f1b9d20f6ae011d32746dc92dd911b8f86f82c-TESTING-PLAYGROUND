@@ -43,6 +43,8 @@ public final class MarshintineWorldgenSettings {
     // Underground and features (mirrors a classic "customized" world)
     public boolean useCaves = true, useRavines = true, useMineShafts = true, useDungeons = true, useTemples = true;
     public boolean useWaterLakes = true, useLavaLakes = true, useSkyIslands = true;
+    /** v0.1.69: false for a realm made with STRUCTURES: OFF (saved in world.dat, see MarshintineWorldStart). */
+    public boolean structures = true;
     public int dungeonChance = 8, waterLakeChance = 4, lavaLakeChance = 80, ravineChance = 50;
     public int caveMinY = -95;
 

@@ -31,7 +31,7 @@ public class V0162NeroStoneTest {
 
     public static void main(String[] a) {
         // the item
-        check(MarshintineItemRegistry.idOf("marshintine:nerostone") == 451 && MarshintineItemRegistry.LAST_EXTRA == 451, "NeroStone is item 451");
+        check(MarshintineItemRegistry.idOf("marshintine:nerostone") == 451 && MarshintineItemRegistry.LAST_EXTRA >= 451, "NeroStone is item 451");
         int crystal = MarshintineGameApp.CRYSTAL_LAMP & 0xFF, gold = 87;
         int[] r = MarshintineNeroStone.recipe(new int[]{0, gold, 0, gold, crystal, gold, 0, gold, 0}, 3, 3);
         check(r != null && r[0] == 451 && r[1] == 1, "craft: a Crystal Lamp ringed by four Rose Gold Ingots");

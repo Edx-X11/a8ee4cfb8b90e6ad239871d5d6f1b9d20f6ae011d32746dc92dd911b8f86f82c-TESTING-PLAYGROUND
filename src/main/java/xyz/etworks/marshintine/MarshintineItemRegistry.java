@@ -19,7 +19,7 @@ public final class MarshintineItemRegistry {
 
     public static final int MAX_ID = 255;
     /** Highest item id above 255 (v0.1.6 items that are never blocks; 255 = none yet). Ids 245..255 stay free for blocks. */
-    public static final int LAST_EXTRA = 451;   // v0.1.62: 451 NeroStone; v0.1.52: 448..450 the Hollow's music discs; v0.1.36: 440..447 the Hollow Cathedral's blocks; v0.1.29: 436..439 the new Hollow biomes' blocks; v0.1.21: 383..389 corundum tools and two broadswords; v0.1.22: 390..396 Old Keeps and the Hollow; v0.1.23: 397..403 the Hollow's biomes; v0.1.24: 404..422 ruins, ores and voidsilver gear; v0.1.25: 423..431 the Void Storage Network, 432..433 airship blueprint and bench; v0.1.26: 434..435 airships
+    public static final int LAST_EXTRA = 452;   // v0.1.69: 452 Lava Bucket; v0.1.62: 451 NeroStone; v0.1.52: 448..450 the Hollow's music discs; v0.1.36: 440..447 the Hollow Cathedral's blocks; v0.1.29: 436..439 the new Hollow biomes' blocks; v0.1.21: 383..389 corundum tools and two broadswords; v0.1.22: 390..396 Old Keeps and the Hollow; v0.1.23: 397..403 the Hollow's biomes; v0.1.24: 404..422 ruins, ores and voidsilver gear; v0.1.25: 423..431 the Void Storage Network, 432..433 airship blueprint and bench; v0.1.26: 434..435 airships
     static final int LAST_EXTRA_V119 = 382;   // v0.1.13: 324..348 architecture, display and storage; v0.1.14: 349..364; v0.1.16: 365..370 discs; v0.1.18: 371..376; v0.1.19: 377..382
     /** Highest registered id of all. */
     public static int lastId() { return LAST_EXTRA > 255 ? LAST_EXTRA : MAX_ID; }
@@ -639,6 +639,7 @@ public final class MarshintineItemRegistry {
         add(item(449, "music_disc_glass_gardens", "MUSIC DISC: GLASS GARDENS", Category.MISCELLANEOUS, "Hollow ruins and airships. Celesta in a Lydian drift, like light through a dome. Right-click a Highland Jukebox", "MISC").stack(1));   // v0.1.52
         add(item(450, "music_disc_voidsilver", "MUSIC DISC: VOIDSILVER", Category.MISCELLANEOUS, "The Hollow Cathedral. A driving Phrygian pulse in low octaves. Right-click a Highland Jukebox", "MISC").stack(1));   // v0.1.52
         add(item(451, "nerostone", "NEROSTONE", Category.BUILDING_MATERIALS, "A synthetic sun: shines down like open daylight. Craft: a Crystal Lamp ringed by four Rose Gold Ingots", "BUILDING").place(MarshintineStates114.STONE_HOST).placeMeta(MarshintineNeroStone.S_NEROSTONE));   // v0.1.62
+        add(item(452, "lava_bucket", "LAVA BUCKET", Category.TOOLS, "Scoop a lava source with an empty bucket; pour it out again. Lava meeting water makes cobblestone or obsidian", "TOOLS").stack(1));   // v0.1.69
         add(item(447, "cracked_cathedral_stone", "CRACKED CATHEDRAL STONE", Category.BUILDING_MATERIALS, "Cathedral stone split by age. Found only in the ruin", "BUILDING").place(MarshintineStates114.STONE_HOST).placeMeta(MarshintineHollowCathedral.S_CRACKED));   // v0.1.36
         add(item(382, "wisp_mote", "WISP MOTE", Category.MISCELLANEOUS, "A mote of light shed by a Sky Wisp", "MATERIALS").stack(64));
         add(item(348, "veil_coffer", "VEIL COFFER", Category.DECORATION, "Craft: 8 Smooth Stone round a Skeer Shard. Every Veil Coffer opens the same store: your own 27 slots, wherever you are", "DECORATION").place(MarshintineDecor.SHAPE_HOST).placeMeta(MarshintineDecor.SHAPE_COFFER));

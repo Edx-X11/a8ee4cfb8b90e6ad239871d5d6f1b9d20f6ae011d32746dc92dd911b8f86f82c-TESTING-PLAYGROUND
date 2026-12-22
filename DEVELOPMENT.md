@@ -253,6 +253,7 @@ and adventure mod, a sky dimension, a giant-creature mod); everything we make is
 - v0.1.66 (DONE, test `V0166FixesTest`): placesAsBlock, MarshintineLeafDecay, inventory layout. Next: v0.1.67 better-looking monsters with smarter AI, then the Keepers' lab.
 - v0.1.67 (DONE, test `V0167MonstersTest`): MarshintineHostileModels, MarshintineMobPath, hostile routing. Next: v0.1.68 the Lowlands biome.
 - v0.1.68 (DONE, test `V0168LowlandsTest`): MarshintineBiomes168, GEN 140. Next: v0.1.69 mining speeds, starter kit, bonus chest, structures toggle, Skyblock starter chest.
+- v0.1.69 (DONE, test `V0169WorldStartTest`): MarshintineMining, MarshintineWorldStart, Lava Bucket 452, GEN 141. Next: v0.1.70 spectator mode.
 - Next: v0.1.40 audits from the daily runs (stack limits per item, item drops despawning); then more Hollow ideas.
 
 ### Later (after everything above) - the Hollow Cathedral
