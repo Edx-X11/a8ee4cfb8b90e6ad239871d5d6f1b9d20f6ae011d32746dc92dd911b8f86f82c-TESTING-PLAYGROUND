@@ -53,7 +53,9 @@ public final class BiomeProvider {
         MOUNTAIN_FOREST_EDGE("MOUNTAIN FOREST EDGE", 0.34f, 0.60f, 0.36f, 1.75, 6, 0.03, 0.008, 150, 0.5, 0.3),
         EXTREME_HILLS("EXTREME HILLS", 0.44f, 0.66f, 0.42f, 3.1, 70, 0.02, 0.0, 175, 0.9, 0.2),
         // v0.1.68 (appended; realms made with v0.1.68 or later, see MarshintineBiomes168)
-        LOWLANDS("LOWLANDS", 0.50f, 0.82f, 0.36f, 0.6, 340, 0.0, 0.004, NO_SNOW, 1.5, 1.4);
+        LOWLANDS("LOWLANDS", 0.50f, 0.82f, 0.36f, 0.6, 340, 0.0, 0.004, NO_SNOW, 1.5, 1.4),
+        // v0.1.72 (appended; realms made with v0.1.72 or later, see MarshintineDelta)
+        BURTINAIN_DELTA("BURTINAIN DELTA", 0.40f, 0.60f, 0.30f, 0.3, 90, 0.0, 0.0, NO_SNOW, 0.2, 0.4, 0.30f, 0.46f, 0.38f, false, false);
 
         public final String displayName;
         public final float grassR, grassG, grassB;
@@ -142,6 +144,7 @@ public final class BiomeProvider {
     public static Biome landBiome(long seed, int wx, int wz) {
         double temp = temperature(seed, wx, wz), humid = humidity(seed, wx, wz);
         if (MarshintineBiomes157.on()) { Biome nb = MarshintineBiomes157.landBiome(seed, wx, wz, temp, humid); if (nb != null) return nb; }   // v0.1.57
+        if (MarshintineDelta.on()) { Biome nb = MarshintineDelta.landBiome(seed, wx, wz, temp, humid); if (nb != null) return nb; }   // v0.1.72 the BurTINAIN Delta
         if (MarshintineBiomes168.on()) { Biome nb = MarshintineBiomes168.landBiome(seed, wx, wz, temp, humid); if (nb != null) return nb; }   // v0.1.68 the Lowlands
         if (MarshintineBiomes118.on()) { Biome nb = MarshintineBiomes118.landBiome(seed, wx, wz, temp, humid); if (nb != null) return nb; }   // v0.1.18
         if (MarshintineWorld114.on()) { Biome nb = MarshintineWorld114.newLandBiome(seed, wx, wz, temp, humid); if (nb != null) return nb; }   // v0.1.14

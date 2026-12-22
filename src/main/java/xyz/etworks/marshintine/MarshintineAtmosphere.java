@@ -89,9 +89,13 @@ public final class MarshintineAtmosphere {
         if (lastTicks >= 0 && ticks + 6000 < lastTicks) day++;   // the clock wrapped round to a new day
         lastTicks = ticks;
         haarTarget = GameOptions.seaHaar ? target(seed, day + (int) Math.floor(ticks / 24000.0), ticks, y, raining, veil) : 0f;
+        if (!veil) haarTarget = Math.max(haarTarget, biomeHaar);   // v0.1.72: the Delta keeps its fog even with the sea haar off
         haar += (haarTarget - haar) * Math.min(1f, dt * 0.25f);
         if (Math.abs(haar - haarTarget) < 0.002f) haar = haarTarget;
     }
+
+    /** v0.1.72: a biome's own fog (the BurTINAIN Delta), set by the game each frame; the haar never falls below it. */
+    public static float biomeHaar = 0f;
 
     /** How much the fog distance shrinks (1 = none). */
     public static float fogScale() { return 1f - 0.72f * haar; }

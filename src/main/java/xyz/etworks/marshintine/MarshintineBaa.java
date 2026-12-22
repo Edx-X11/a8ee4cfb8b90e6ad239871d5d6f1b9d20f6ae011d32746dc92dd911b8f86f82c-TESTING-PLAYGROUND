@@ -81,7 +81,8 @@ public final class MarshintineBaa {
         Map.entry("SNOWY_SPRUCE_FOREST", "Hush. The snow is listening"),
         Map.entry("MOUNTAIN_FOREST_EDGE", "The trees give up the climb here"),
         Map.entry("EXTREME_HILLS", "Mind the edge. All of them"),
-        Map.entry("LOWLANDS", "Room to build. Room to breathe"));
+        Map.entry("LOWLANDS", "Room to build. Room to breathe"),
+        Map.entry("BURTINAIN_DELTA", "Mind the fog. Carry something green"));
 
     /** Title and subtitle for a biome (pure, for tests). */
     public static String[] biomeTitle(BiomeProvider.Biome b) {

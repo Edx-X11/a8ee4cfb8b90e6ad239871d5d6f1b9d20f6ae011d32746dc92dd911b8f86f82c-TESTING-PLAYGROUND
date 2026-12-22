@@ -126,6 +126,9 @@ public final class MarshintineTerrainGen {
         // Peat Bog pools sit below sea level inland: still the bog, not a sea (v0.1.6)
         if (c >= s.coastThreshold && out.islandDist < 0 && out.river < 0.35 && surf >= SEA_LEVEL - 3
                 && BiomeProvider.landBiome(seed, wx, wz) == BiomeProvider.Biome.PEAT_BOG) { out.biome = BiomeProvider.Biome.PEAT_BOG; out.ocean = false; out.deep = false; out.beach = false; }
+        // v0.1.72: the Delta's channels and pools are the Delta, not the sea (and no sand beaches along them)
+        if (MarshintineDelta.on(s) && c >= s.coastThreshold && out.islandDist < 0 && out.river < 0.35 && surf >= SEA_LEVEL - 4
+                && BiomeProvider.landBiome(seed, wx, wz) == BiomeProvider.Biome.BURTINAIN_DELTA) { out.biome = BiomeProvider.Biome.BURTINAIN_DELTA; out.ocean = false; out.deep = false; out.beach = false; }
         if (out.river > 0.35 && surf <= SEA_LEVEL) { out.biome = BiomeProvider.riverBiome(seed, wx, wz); out.deep = false; out.beach = false; }
         else if (out.beach && BiomeProvider.coldShore(seed, wx, wz)) out.biome = BiomeProvider.Biome.SNOWY_SHORE;
         if (out.ocean && out.islandDist < 0) icebergAt(seed, wx, wz, s, out);
@@ -229,6 +232,7 @@ public final class MarshintineTerrainGen {
         if (bogW > 0) h = lerp(h, bogHeight(seed, wx, wz), smoothstep(0.0, 0.75, bogW) * smoothstep(s.coastThreshold, s.coastThreshold + 0.06, c));   // visual polish: channels and hummocks, flat right to the coast
         if (MarshintineBiomes157.on(s)) h = MarshintineBiomes157.heights(seed, wx, wz, h, inland);   // v0.1.57 Extreme Hills
         if (MarshintineBiomes168.on(s)) h = MarshintineBiomes168.heights(seed, wx, wz, h, inland, s);   // v0.1.68 the Lowlands lie flat (v0.1.69: rougher)
+        if (MarshintineDelta.on(s)) h = MarshintineDelta.heights(seed, wx, wz, h, inland);   // v0.1.72 the BurTINAIN Delta: banks and braided channels
         // Soft ceiling: compress anything above 600 so peaks never reach the build limit
         double soft = s.peakLimit - 60;
         if (h > soft) h = soft + (h - soft) * 60.0 / (60.0 + (h - soft));
@@ -466,6 +470,8 @@ public final class MarshintineTerrainGen {
             else if (surf >= SEA_LEVEL + 1) top = patch > -0.35 ? LUSH_MOSS : PEAT; // mossy peat hummocks
             else top = patch > 0.45 ? PEAT : (patch < -0.55 ? CLAY : GRASS);
             filler = PEAT; fillerDepth = 3;
+        } else if (b == BiomeProvider.Biome.BURTINAIN_DELTA) {   // v0.1.72: mud flats, grass and moss banks
+            byte[] tf = MarshintineDelta.surface(seed, wx, wz, surf); top = tf[0]; filler = tf[1]; fillerDepth = 3;
         } else if (ci.beach || (ci.islandDist >= 0 && surf <= SEA_LEVEL + 2)) {
             top = SAND; filler = SAND; fillerDepth = 4;
         } else if (biomeSnow != BiomeProvider.NO_SNOW && surf >= biomeSnow && surf < snowLine) {
@@ -1069,6 +1075,7 @@ public final class MarshintineTerrainGen {
     /** Handles the columns of the new biomes that are not plain grass. Returns true when the column is done. */
     private static boolean newBiomeDecor(Chunk c, long seed, ColumnInfo ci, int lx, int surf, int lz, byte ground, Random rng, int worldType) {
         BiomeProvider.Biome b = ci.biome;
+        if (MarshintineDelta.decor(c, b, surf, lx, lz, rng)) return true;   // v0.1.72 reeds, lily pads, willows
         if (b == BiomeProvider.Biome.GOLDEN_DUNES) {
             if (ground == SAND && c.get(lx, surf + 1, lz) == AIR && rng.nextInt(55) == 0) c.set(lx, surf + 1, lz, SCRUB_BUSH);
             return true;

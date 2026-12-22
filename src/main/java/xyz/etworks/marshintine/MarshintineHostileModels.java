@@ -192,6 +192,7 @@ public final class MarshintineHostileModels {
             }
             case T_SKEER_HEAD -> texel(T_SKEER_SKIN, x, y, n);
             case T_STRING -> rgb(230, 224, 210);
+            case MarshintineDelta.T_HOOD_FACE, MarshintineDelta.T_SHROUD, MarshintineDelta.T_TATTER, MarshintineDelta.T_CLAW -> MarshintineDelta.texel(t, x, y, n);   // v0.1.72
             default -> rgb((int) (90 + n * 20), (int) (40 + n * 10), (int) (90 + n * 20));
         };
     }
@@ -304,7 +305,7 @@ public final class MarshintineHostileModels {
         return switch (kind) {
             case MarshintineHostiles.SKELETON, MarshintineHostiles.DRAGGS, MarshintineHostiles.DROVI, MarshintineHostiles.DREEK, MarshintineHostiles.CRAG_SPIDER,
                     MarshintineHostiles.BOG_SLIME, MarshintineHostiles.LOST_MINER, MarshintineHostiles.PALE_MINER, MarshintineHostiles.GAUNT_MINER,
-                    MarshintineHostiles.PALESKEER -> true;
+                    MarshintineHostiles.PALESKEER, MarshintineDelta.FOG_WRAITH -> true;
             default -> false;
         };
     }
@@ -378,6 +379,7 @@ public final class MarshintineHostileModels {
                 glPopMatrix();
             }
             case MarshintineHostiles.CRAG_SPIDER -> spider(m);
+            case MarshintineDelta.FOG_WRAITH -> MarshintineDelta.draw(m);   // v0.1.72
             case MarshintineHostiles.BOG_SLIME -> slime(m);
             default -> { }
         }

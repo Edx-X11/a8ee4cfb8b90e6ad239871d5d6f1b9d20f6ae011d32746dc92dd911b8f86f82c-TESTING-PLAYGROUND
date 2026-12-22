@@ -854,6 +854,7 @@ public final class MarshintineGameApp {
         float fogR = caveR + (0.68f * day - caveR) * ex, fogG = caveG + (0.78f * day - caveG) * ex, fogB = caveB + (0.92f * day - caveB) * ex;
         if (veil.dimension == MarshintineMistyVeil.VEIL) { fogR = 0.80f * Math.max(0.35f, day); fogG = 0.78f * Math.max(0.35f, day); fogB = 0.86f * Math.max(0.35f, day); }   // v0.1.9 the white haar
         else if (veil.dimension == MarshintineOldKeeps.HOLLOW) { float[] hz = MarshintineHollowBiomes.haze(activeRealmSeed, px, py, pz); fogR = hz[0]; fogG = hz[1]; fogB = hz[2]; }   // v0.1.22 the Hollow's dark; v0.1.23 its haze, by biome
+        { int bxp = (int) Math.floor(px), bzp = (int) Math.floor(pz); MarshintineAtmosphere.biomeHaar = veil.dimension == MarshintineMistyVeil.OVERWORLD && MarshintineDelta.on(chunkWorld.settings()) ? MarshintineDelta.fog(BiomeProvider.getBiomeAt(activeRealmSeed, bxp, bzp), py) : 0f; }   // v0.1.72
         MarshintineAtmosphere.update(lastFrameDt, activeRealmSeed, worldTicks, py, weather.current == WeatherSystem.Weather.RAIN, veil.dimension == MarshintineMistyVeil.VEIL);   // v0.1.12 sea haar
         if (MarshintineAtmosphere.haar > 0f) { float[] hf = MarshintineAtmosphere.fogColour(fogR, fogG, fogB, day); fogR = hf[0]; fogG = hf[1]; fogB = hf[2]; }
         float waterMurk = 1f;   // visual polish: under water the view closes in and darkens with depth
@@ -1789,6 +1790,7 @@ public final class MarshintineGameApp {
         MarshintineHostiles.raining = weather.current == WeatherSystem.Weather.RAIN;
         MarshintineHostiles.playerCreative = creative;
         MarshintineHostiles.now += dt;
+        MarshintineDelta.playerPlants = MarshintineDelta.carriesPlants(menu.invIds); MarshintineDelta.haar = MarshintineAtmosphere.haar;   // v0.1.72
         // sunlight, rain and water
         sunBurnTimer += dt;
         boolean burnTick = sunBurnTimer >= 1f;
@@ -1801,6 +1803,7 @@ public final class MarshintineGameApp {
             boolean sky = MarshintineHostiles.skyAbove(chunkWorld, m.x, m.y, m.z);
             boolean wet = MarshintinePassiveMobs.wetAt(chunkWorld, m.x, m.y + 0.5, m.z);
             if (MarshintineHostiles.burnsInSun(m.kind) && sky && day > 0.6f && !wet && !MarshintineHostiles.raining) damageMob(m, 1f, false);
+            if (m.kind == MarshintineDelta.FOG_WRAITH && MarshintineDelta.fades(MarshintineAtmosphere.haar, day)) { MarshintineParticles.WORLD.splash(m.x, m.y + 1, m.z, 8); mobs.remove(m); continue; }   // v0.1.72: gone with the fog
             if (m.kind == MarshintineHostiles.PALESKEER && (wet || (sky && MarshintineHostiles.raining))) {
                 damageMob(m, 1f, false);
                 if (mobs.contains(m)) MarshintineHostiles.teleportNear(m, chunkWorld, worldRng, m.x, m.y, m.z, 8 + worldRng.nextInt(8));
@@ -1894,6 +1897,11 @@ public final class MarshintineGameApp {
             y = surf + 1 + worldRng.nextInt(3);
             if (!wet(chunkWorld.getBlockIfLoaded(x, y, z))) return;
         } else if (at != AIR || chunkWorld.getBlockIfLoaded(x, y + 1, z) != AIR) return;
+        if (!water && surface && MarshintineDelta.spawnHere(b, MarshintineAtmosphere.haar, worldRng) && Math.hypot(x + 0.5 - px, z + 0.5 - pz) >= 18) {   // v0.1.72: Fog Wraiths, day or night, while the fog lies
+            int wraiths = 0; for (MobEntity m : mobs) if (m.kind == MarshintineDelta.FOG_WRAITH) wraiths++;
+            if (wraiths < 5) mobs.add(MarshintineHostiles.create(MarshintineDelta.FOG_WRAITH, x + 0.5, y + 0.6, z + 0.5, worldRng));
+            return;
+        }
         int light = MarshintineHostiles.lightAt(chunkWorld, x, y, z, day);
         if (!water && light > 7) return;
         if (water && day > 0.6f && y > InfiniteChunkWorld.SEA_LEVEL - 20) return;

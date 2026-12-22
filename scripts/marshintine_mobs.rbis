@@ -183,6 +183,13 @@ game.mob("marshintine:spore_drifter", {
     loot_table: "marshintine:mobs/spore_drifter",
 })
 
+game.mob("marshintine:fog_wraith", {   // v0.1.72
+    name: "Fog Wraith", max_hp: 12, speed: 1.0, hostile: true,
+    goals: [:drift, :shun_plants, :melee],
+    note: "A pale hooded shape in the BurTINAIN Delta's fog. It shuns anyone carrying living plants, and fades when the fog lifts.",
+    loot_table: "marshintine:mobs/fog_wraith",
+})
+
 game.mob("marshintine:hollow_warden", {
     name: "Hollow Warden", max_hp: 160, speed: 0.9, hostile: true,
     goals: [:heavy_melee, :leap],

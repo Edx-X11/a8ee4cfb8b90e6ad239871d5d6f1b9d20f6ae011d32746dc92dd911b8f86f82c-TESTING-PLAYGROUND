@@ -18,6 +18,25 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.72: The BurTINAIN Delta
+
+- **A new biome from Marshintine's beginnings.** The BurTINAIN Delta comes from Maddie's original *Traveler's
+  Handbook for Marshintine*, from the D&D campaign the game grew out of. It's a wide, low river delta, a block or
+  two above the sea, criss-crossed by a braid of shallow channels and still pools:
+  - grass and moss banks with mud flats of peat and clay at the water's edge;
+  - tall reed beds along every bank, and lily pads on the still water;
+  - weeping willows with leaning trunks and long curtains of vines hanging almost to the water;
+  - bog myrtle, bluebells and toadstools in the wet grass.
+- **The fog.** A thick fog lies on the Delta day and night, even with the sea haar turned off. It thins as you
+  climb out of it.
+- **Fog Wraiths.** Pale hooded shapes with cold lantern eyes, trailing tattered shrouds. They drift low through
+  the fog by day as well as by night and hunt anyone who wanders the Delta empty-handed. As the handbook warns,
+  they **shun living plants**: carry a sapling, leaves, a fern, flowers, moss or reeds in your hotbar and they
+  keep their distance and circle. They fade away when the fog lifts in daylight, and drop wisp motes.
+- New realms only, as always for new land.
+- Tests: V0172DeltaTest (27 checks).
+- Removed Attam.
+
 ## Alpha v0.1.71: The Farm
 
 - **Farming, rebuilt from the ground up** (thanks, Maddie). It now works the classic way, with a few Highland
