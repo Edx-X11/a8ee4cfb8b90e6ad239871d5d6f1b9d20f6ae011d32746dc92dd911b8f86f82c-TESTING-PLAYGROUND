@@ -261,7 +261,7 @@ public class V0119StratosphereAndWeatherTest {
         check(g.contains("drawCirrus(time, day)") && g.contains("drawBolt();"), "the cirrus veil and the bolt are drawn");
         check(g.contains("MarshintineMeshBuilder.seasonTint = ") && src("MarshintineMeshBuilder.java").contains("seasonTint[0]"), "seasons tint grass and leaves (the land re-meshes when the season turns)");
         check(!MarshintineLightColours.glsl().matches("(?s).*\\bpacked\\b.*"), "audit: the terrain shader no longer uses the GLSL reserved word 'packed' (Mesa, AMD and Intel rejected it)");
-        check(g.contains("if (hideHud) { glDisable(GL_TEXTURE_2D); return; }") && (g.contains("!sleeping && !hideHud) drawHand()") || g.contains("!sleeping && !hideHud && GameOptions.showHand) drawHand()")), "audit: F1 hides the HUD and hand (the key toggled a flag nothing read)");
+        check(g.contains("if (hideHud) { glDisable(GL_TEXTURE_2D); return; }") && (g.contains("!sleeping && !hideHud) drawHand()") || g.contains("!sleeping && !hideHud && GameOptions.showHand) drawHand()") || g.contains("!sleeping && !hideHud && !spectator && GameOptions.showHand) drawHand()")), "audit: F1 hides the HUD and hand (the key toggled a flag nothing read)");
     }
 
     static void audit() throws Exception {
