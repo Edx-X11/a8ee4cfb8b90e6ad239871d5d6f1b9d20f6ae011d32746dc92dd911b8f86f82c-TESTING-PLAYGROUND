@@ -299,6 +299,8 @@ public final class BetaMenuSystem {
         if (v171 != null) return v171;
         int[] v171f = MarshintineFarm.recipe(p, h, w);   // v0.1.71 bone meal, compost, clapshot
         if (v171f != null) return v171f;
+        int[] v175 = MarshintineShrines.recipe(p, h, w);   // v0.1.75 changing coins
+        if (v175 != null) return v175;
         int[] v162 = MarshintineNeroStone.recipe(p, h, w);   // v0.1.62 NeroStone
         if (v162 != null) return v162;
         int[] v125 = MarshintineVoidNet.recipe(p, h, w);   // v0.1.25 the Void Storage Network

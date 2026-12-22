@@ -315,7 +315,7 @@ public final class MarshintineFarm {
                 if (!isFarmland(w.getBlockIfLoaded(x, y - 1, z), below)) { popCrop(w, x, y, z, out); gone.add(k); continue; }
                 int kind = kind(m), age = age(m);
                 if (age < RIPE) {
-                    double p = growthRate(kind, isWet(below), isRich(below), raining && skyOpen(w, x, y, z), season) * dt;
+                    double p = growthRate(kind, isWet(below), isRich(below), raining && skyOpen(w, x, y, z), season) * dt * MarshintineShrines.growthScale();   // v0.1.75: Brigh of the Furrow
                     if (rng.nextDouble() < p && lit(w, x, y, z)) w.setMeta(x, y, z, cropMeta(kind, age + 1));
                 } else if (kind == PUMPKIN_STEM && rng.nextDouble() < dt * seasonFactor(kind, season) / 90.0 && lit(w, x, y, z)) fruit(w, x, y, z, rng);
                 continue;

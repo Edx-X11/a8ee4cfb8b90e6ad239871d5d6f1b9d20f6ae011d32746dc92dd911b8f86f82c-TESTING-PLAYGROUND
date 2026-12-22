@@ -51,6 +51,7 @@ public final class MarshintineAtlasExt {
         MarshintineFarm.paintTerrain(out, w, cell);
         MarshintineLopan.paintTerrain(out, w, cell);   // v0.1.73
         MarshintineBiomes174.paintTerrain(out, w, cell);   // v0.1.74
+        MarshintineShrines.paintTerrain(out, w, cell);   // v0.1.75
         return out;
     }
 

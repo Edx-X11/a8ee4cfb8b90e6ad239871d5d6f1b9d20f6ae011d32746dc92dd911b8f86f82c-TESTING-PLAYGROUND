@@ -453,7 +453,7 @@ public final class MarshintineGameApp {
             wasAirborne = false;
             if (!spectator) { int fx = (int) Math.floor(px), fy = (int) Math.floor(py - 0.1), fz = (int) Math.floor(pz);   // v0.1.71: landing hard tramples farmland (sneak to step lightly)
                 if (MarshintineFarm.trample(chunkWorld, fx, fy, fz, dropDist, GameOptions.isDown(window, GameOptions.Key.SNEAK), worldRng, this::dropItem)) SoundEngine.playBlock(DIRT, true); }
-            if (RbiScriptDatapackEngine.fallDamage && dropDist > 3.6) {
+            if (RbiScriptDatapackEngine.fallDamage && dropDist > 3.6 && !MarshintineShrines.blessed(MarshintineShrines.LUTH)) {   // v0.1.75: Luth of the Wind
                 int dmg = gear.fallDamage(dropDist);   // v0.1.5: Feather Fall runestone
                 for (int s = 0; s < 9; s++) {
                     if ("FEATHER_FALLING".equals(ToolAttributeSystem.slotEnchantName.get(s))) {
@@ -470,6 +470,7 @@ public final class MarshintineGameApp {
         if (hungerHp > 0) playerHealth = Math.min(ToolAttributeSystem.maxPlayerHealth, playerHealth + hungerHp);
         else if (hungerHp < 0) hurtPlayer(-hungerHp, "STARVED IN THE HIGHLANDS");
         playerHunger = hungerState.hunger;
+        { int mend = MarshintineShrines.tick(dt); if (mend > 0 && playerHealth > 0) playerHealth = Math.min(ToolAttributeSystem.maxPlayerHealth, playerHealth + mend); }   // v0.1.75 blessings
         hurtFlash = Math.max(0f, hurtFlash - dt);
         passiveSpawnTimer += dt;
         if (passiveSpawnTimer >= 4.5f) {
@@ -640,7 +641,7 @@ public final class MarshintineGameApp {
         gear.refresh(menu.invIds, menu.invCounts);
         boolean aboveHeadWet = wet(chunkWorld.getBlock((int) Math.floor(px), (int) Math.floor(py + 2.5), (int) Math.floor(pz)));
         if (wet(headBlk) && gear.snorkelBreathes(true, aboveHeadWet)) { airTimer = 0f; drownDamageTimer = 0f; playerAir = 20; }
-        else if (wet(headBlk)) { airTimer += dt; if (airTimer >= gear.airInterval()) { airTimer = 0f; if (playerAir > 0) playerAir--; }
+        else if (wet(headBlk) && !MarshintineShrines.blessed(MarshintineShrines.CAOL)) { airTimer += dt; if (airTimer >= gear.airInterval()) { airTimer = 0f; if (playerAir > 0) playerAir--; }
             if (playerAir == 0) { drownDamageTimer += dt; if (drownDamageTimer >= 1.0f) { drownDamageTimer -= 1.0f; SoundEngine.playBlock(WATER, true); hurtPlayer(2, "DROWNED IN A HIGHLAND LOCH"); } } else drownDamageTimer = 0f; }
         else { airTimer = 0f; drownDamageTimer = 0f; playerAir = 20; }
         tickBoats(dt, fwd, bck, lft, rgt, snk);
@@ -682,7 +683,7 @@ public final class MarshintineGameApp {
                 default -> SoundEngine.playCaveAmbience();
             }
         } }
-        double spd = (snk ? 1.8 : (spr ? 5.612 : 4.317)) * veil.speedMult(), rad = Math.toRadians(yaw), sin = Math.sin(rad), cos = Math.cos(rad);
+        double spd = (snk ? 1.8 : (spr ? 5.612 : 4.317)) * veil.speedMult() * MarshintineShrines.speedScale(), rad = Math.toRadians(yaw), sin = Math.sin(rad), cos = Math.cos(rad);
         boolean swimming = inWater && !inQuicksand;
         if (swimming) spd *= gear.swimFactor();
         if (flying) spd = spr ? 21.0 : 10.9;                     // v0.1.6 creative flight
@@ -787,13 +788,14 @@ public final class MarshintineGameApp {
             boolean harvest = MarshintineTools121.canHarvest(tool, tid & 0xFF, chunkWorld.getMeta(targetBlock[0], targetBlock[1], targetBlock[2]));
             int mineId = MarshintinePumpkins.mineAs(tid, chunkWorld.getMeta(targetBlock[0], targetBlock[1], targetBlock[2]));   // v0.1.71: pumpkins cut like wood
             int effLvl = "EFFICIENCY".equals(ToolAttributeSystem.slotEnchantName.get(selectedSlot)) ? ToolAttributeSystem.slotEnchantLevel.getOrDefault(selectedSlot, 1) : 0;
-            float mult = MarshintineMining.perSecond(mineId, tool, harvest, effLvl, gear.miningMultiplier(MarshintineBlockData.tool(mineId)));
+            float mult = MarshintineMining.perSecond(mineId, tool, harvest, effLvl, gear.miningMultiplier(MarshintineBlockData.tool(mineId))) * MarshintineShrines.miningScale();   // v0.1.75: Gormal, or the gods' anger
             boolean guardedDrive = MarshintineVoidNet.protectedDrive(veil.blocks, targetBlock[0], targetBlock[1], targetBlock[2]);
             if (guardedDrive) { mult = 0f; if (breakProgress == 0f) chat.addMessage("EMPTY THE VOID DRIVE FIRST (TAKE ITS ITEMS OUT AT A TERMINAL)"); breakProgress = 0.001f; }   // v0.1.25
             breakProgress += dt * mult;
             if (creative && MarshintineBlockData.hardness(tid & 0xFF) >= 0 && !guardedDrive) breakProgress = 1.0f;   // v0.1.6: instant breaking (maintenance 2026-12-22: never a drive holding items, which lost them all)
             if (breakProgress >= 1.0f && isOre(tid & 0xFF)) { MarshintineHostiles.oreX = targetBlock[0]; MarshintineHostiles.oreY = targetBlock[1]; MarshintineHostiles.oreZ = targetBlock[2]; MarshintineHostiles.oreTime = MarshintineHostiles.now; }
             if (breakProgress >= 1.0f) { MarshintineHollowRuins.heardAt = MarshintineHostiles.now; hungerState.addExhaustion(MarshintineHunger.EX_MINE); lastBrokenMeta = chunkWorld.getMeta(targetBlock[0], targetBlock[1], targetBlock[2]);
+                if (!creative && (tid & 0xFF) == MarshintineStates114.STONE_HOST && MarshintineShrines.isShrine(lastBrokenMeta)) { chat.addMessage(MarshintineShrines.desecrate()); SoundEngine.playChime(0.5, 0.8f); }   // v0.1.75: the gods are offended
                 if (MarshintineWaterlogging.isWaterlogged(tid)) { chunkWorld.setWater(targetBlock[0], targetBlock[1], targetBlock[2], 0); net.sendBlock(targetBlock[0], targetBlock[1], targetBlock[2], WATER); } else { chunkWorld.setBlock(targetBlock[0], targetBlock[1], targetBlock[2], AIR); net.sendBlock(targetBlock[0], targetBlock[1], targetBlock[2], AIR); } // waterlogged blocks leave their water behind
                 if (tid == BED || tid == BED_HEAD) { int[] pt = bedPartner(targetBlock[0], targetBlock[1], targetBlock[2], tid == BED_HEAD, lastBrokenMeta); if (pt != null) chunkWorld.setBlock(pt[0], pt[1], pt[2], AIR); /* visual polish: only this bed's other half */ drops.add(new ItemDrop(BED, targetBlock[0]+0.5, targetBlock[1]+0.4, targetBlock[2]+0.5)); } else if (tid == LEAVES) spawnLeafDrop(targetBlock[0], targetBlock[1], targetBlock[2]);
                 else if (tid == LEAVES && tool == SHEARS) { drops.add(new ItemDrop(LEAVES, targetBlock[0] + 0.5, targetBlock[1] + 0.4, targetBlock[2] + 0.5)); } else { int fortune = (tid == ROSE_CRYSTAL || tid == AMETHYST_ORE) ? ToolAttributeSystem.getFortuneBonus(selectedSlot) : 1; breakingTool = tool; spawnBlockDrops(tid & 0xFF, targetBlock[0], targetBlock[1], targetBlock[2], fortune); } fireBlockEvent("block_broken", tid & 0xFF, targetBlock[0], targetBlock[1], targetBlock[2], tool); BetterStatsTracker.blocksMined++; if (tid == ROSE_CRYSTAL || tid == AMETHYST_ORE) BetterStatsTracker.crystalsHarvested++; if (ToolAttributeSystem.damageTool(selectedSlot, tool)) {
@@ -1158,6 +1160,18 @@ public final class MarshintineGameApp {
     }
 
     /** v0.1.70: a small SPECTATOR tag at the bottom, and the fly speed for a moment after it changes. */
+    /** v0.1.75: the god's blessing (or the gods' anger) and the time left, at the top left. */
+    private void drawFavourHud() {
+        String s = MarshintineShrines.hudLine();
+        if (s == null) return;
+        int c = MarshintineShrines.hudColour();
+        float tw = s.length() * 8f * 1.1f;
+        glDisable(GL_TEXTURE_2D); glEnable(GL_BLEND); glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+        glColor4f(0.08f, 0.06f, 0.10f, 0.5f); glBegin(GL_QUADS); glVertex2f(8, 8); glVertex2f(22 + tw, 8); glVertex2f(22 + tw, 30); glVertex2f(8, 30); glEnd();
+        menu.drawText(15, 13, s, 1.1f, ((c >> 16) & 255) / 255f, ((c >> 8) & 255) / 255f, (c & 255) / 255f);
+        glColor4f(1f, 1f, 1f, 1f);
+    }
+
     private void drawSpectatorHud(int w, int h) {
         String tag = "SPECTATOR";
         float tw = tag.length() * 8f * 1.3f;
@@ -1239,6 +1253,7 @@ public final class MarshintineGameApp {
         if (spectator) { drawSpectatorHud(w, h); glDisable(GL_TEXTURE_2D); return; }   // v0.1.70: no hotbar, hearts or hunger
         int slotSize = 44, startX = (w - slotSize * 9) / 2, startY = h - slotSize - 16;
         drawArmorBar(startX, startY - 38);   // v0.1.6
+        drawFavourHud();   // v0.1.75 blessing or anger
         // Hearts from the GUI atlas (10 hearts = 20 health); Creative has no health or hunger bar
         if (!creative) for (int hIdx = 0; hIdx != 10; hIdx++) {
             int hx = startX + hIdx * 17, hy = startY - 20;
@@ -1377,7 +1392,7 @@ public final class MarshintineGameApp {
     /** Hits a mob with the held item; at 0 health it drops its loot table (data/RBI_loot_tables/mobs.rbis). */
     void attackMob(MobEntity m, int held) { hungerState.addExhaustion(MarshintineHunger.EX_ATTACK);
         MarshintineItemRegistry.ItemDef d = MarshintineItemRegistry.get(held);
-        float dmg = d != null && d.isTool() ? Math.max(1f, d.attackDamage) : 1f;
+        float dmg = (d != null && d.isTool() ? Math.max(1f, d.attackDamage) : 1f) * MarshintineShrines.damageScale();   // v0.1.75: Fearghal of the Blade
         if (d != null && d.isTool()) ToolAttributeSystem.damageTool(selectedSlot, held);
         // v0.1.5: a struck wild wolf calls its pack; tamed wolves join the player's fight
         if (m.kind == MarshintineWildlife.WOLF && !m.tamed) MarshintineWildlife.angerPack(m, mobs);
@@ -1791,7 +1806,7 @@ public final class MarshintineGameApp {
         MarshintineHostiles.raining = weather.current == WeatherSystem.Weather.RAIN;
         MarshintineHostiles.playerCreative = creative;
         MarshintineHostiles.now += dt;
-        MarshintineDelta.playerPlants = MarshintineDelta.carriesPlants(menu.invIds); MarshintineDelta.haar = MarshintineAtmosphere.haar;   // v0.1.72
+        MarshintineDelta.playerPlants = MarshintineDelta.carriesPlants(menu.invIds) || MarshintineShrines.blessed(MarshintineShrines.MORAG);   // v0.1.75: the Mist-Mother's children MarshintineDelta.haar = MarshintineAtmosphere.haar;   // v0.1.72
         // sunlight, rain and water
         sunBurnTimer += dt;
         boolean burnTick = sunBurnTimer >= 1f;
@@ -1936,6 +1951,28 @@ public final class MarshintineGameApp {
         springTimer += dt;
         if (springTimer >= MarshintineLopan.SPRING_HEAL_SECONDS) { springTimer = 0f; if (playerHealth < ToolAttributeSystem.maxPlayerHealth) playerHealth++; poisonTimer = Math.max(0f, poisonTimer - 2f); }
     }
+
+    /**
+     * v0.1.75: a coin laid in a shrine's offering bowl asks its god for a blessing (see MarshintineShrines); with an empty
+     * hand the shrine tells you whose it is. True when something happened.
+     */
+    boolean shrineRightClick() {
+        if (spectator || targetBlock == null) return false;
+        if ((chunkWorld.getBlockIfLoaded(targetBlock[0], targetBlock[1], targetBlock[2]) & 0xFF) != MarshintineStates114.STONE_HOST) return false;
+        int god = MarshintineShrines.godOf(chunkWorld.getMeta(targetBlock[0], targetBlock[1], targetBlock[2]));
+        if (god < 0) return false;
+        int held = menu.invIds[selectedSlot] & 0xFFFF;
+        if (!MarshintineShrines.isCoin(held)) {
+            if (held != 0) return false;
+            chat.addMessage("A SHRINE TO " + MarshintineShrines.TITLES[god] + ". LAY A COIN IN THE BOWL TO ASK A BLESSING"); swingTimer = 1f; return true;
+        }
+        boolean[] spent = new boolean[1];
+        String msg = MarshintineShrines.offer(god, held, spent);
+        if (spent[0]) consumeHeld();
+        chat.addMessage(msg); SoundEngine.playChime(spent[0] ? 1.2 : 0.6, 0.7f); swingTimer = 1f;
+        return true;
+    }
+
 
     /**
      * v0.1.73: a Glass Vial dipped in a Fountain of Elders' water fills with Purified Water; drinking it heals you fully
@@ -2113,7 +2150,7 @@ public final class MarshintineGameApp {
         }
         MarshintineDynamicLights.pick(lights, px, py, pz, MarshintineTerrainRenderer.FIRES);
         boolean night = Math.cos(worldTime * Math.PI * 2.0) < -0.2;
-        boolean warm = false;
+        boolean warm = MarshintineShrines.blessed(MarshintineShrines.AODH);   // v0.1.75: Aodh of the Hearth
         for (int[] f : nearFires) if (Math.hypot(f[0] + 0.5 - px, f[2] + 0.5 - pz) <= MarshintineCampfires.WARM_RADIUS && Math.abs(f[1] - py) < 4) warm = true;
         chilled = !warm && veil.dimension == MarshintineMistyVeil.OVERWORLD && skyExposure > 0.25f && currentBiome != null && MarshintineCampfires.chilly(currentBiome, night, weather.current == WeatherSystem.Weather.SNOW) && !wet(chunkWorld.getBlock((int) Math.floor(px), (int) Math.floor(py + 0.5), (int) Math.floor(pz)));   // v0.1.29: overworld only (the Veil and the Hollow had its frost); v0.1.30: and only with some open sky (not deep in a cave)
         if (chilled) hungerState.addExhaustion(MarshintineCampfires.CHILL_EXHAUSTION_PER_S * dt);

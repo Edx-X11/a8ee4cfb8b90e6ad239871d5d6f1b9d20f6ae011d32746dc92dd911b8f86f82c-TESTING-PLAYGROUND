@@ -346,6 +346,18 @@ public final class MarshintineBooks {
                     "The others have gone up. The work is done, they said: the gardens will keep themselves now.",
                     "I stayed for the lambing. Then for the heather. Then because the loch was so still that I could see the false sun in it.",
                     "If you are reading this, I went up at last. Mind the bridge. Close the door. Count the sheep."},
+            {"A Traveler's Handbook", "Lady A", "none",   // v0.1.75: from the original Marshintine campaign
+                    "Welcome to Marshintine. Whether you are here to explore, to trade or only passing through, this little book covers what you will want to know to get by.",
+                    "THE LANDS. The mainland holds everything from glens and forests to bogs and mountains. Off the warm coasts lie the Lopan Isles: quiet, kindly people, and hot springs that mend you while you soak.",
+                    "Seek the Fountain of Elders on Lopan. A vial of its water is rare and dear, a couple of silver coins a bottle, and it heals you whole.",
+                    "The BurTINAIN Delta is foggy and full of strange creatures. Ghostly things rise in the haar, but they shun living plants: carry some flowers or saplings and they will keep their distance.",
+                    "The Badlands are a wasteland of banded mesas, with magic left over from the war and monsters that walk even by day. Best avoided unless you are experienced.",
+                    "MONEY. Four kinds of coin are used. Platinum Crowns are very rare. Then Gold Plated and Silver Plated Copper, then Copper Coins and Half Coppers for every day. Always carry some copper: many small places take nothing bigger.",
+                    "Coins change at any crafting table: two Half Coppers to a Copper, nine of a coin to one of the next. The economy is still shaky after the last big war, so prices change fast.",
+                    "GODS. Ten gods are worshipped everywhere, and their shrines stand by the roads: a paved court, four lanterns and a bowl on a carved stone. Farmers, mages and warriors each have their patrons.",
+                    "Aodh keeps the hearth, Brigh the furrow, Caol the tides, Daire the deer. Eilid weaves, Fearghal guards the blade, Gormal the stone, Luth the wind. Morag is mother of the mist; Sith is the quiet.",
+                    "Lay a coin in a shrine's bowl and its god may bless you, the longer the dearer the coin. Respect the shrines: breaking one offends the gods, and only silver or better will make amends.",
+                    "Forbidden magic and items are banned in most places. Old stories tell of hidden gods beyond the ten, and of powers best left sleeping. Safe travels.\n\nWritten and distributed by Lady A."},
     };
 
     /** v0.1.39: which family each book belongs to, index-aligned with JOURNALS (chests pick from their own family). */
@@ -358,7 +370,8 @@ public final class MarshintineBooks {
             "sky",
             "capital", "capital", "capital",
             "echo", "echo", "echo",
-            "keepers", "keepers", "keepers"};
+            "keepers", "keepers", "keepers",
+            "classic"};   // v0.1.75 Lady A's handbook travels with the classic journals
 
     /** v0.1.39: the family of books a chest of this loot table holds. */
     public static String familyOf(String lootTable) {

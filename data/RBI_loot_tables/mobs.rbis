@@ -76,6 +76,8 @@ game.loot_table("marshintine:mobs/dreek", rolls: 0, entries: [
 game.loot_table("marshintine:mobs/skeleton_swordsman", rolls: 0, entries: [
     { item: "marshintine:bone",        chance: 1.0, count: [1, 2] },
     { item: "marshintine:iron_scraps", chance: 1.0, count: [0, 2] },
+    { item: "marshintine:half_copper", chance: 0.25, count: [1, 3] },   // v0.1.75: a dead man's purse
+    { item: "marshintine:copper_coin", chance: 0.08, count: [1, 2] },
 ])
 
 game.loot_table("marshintine:mobs/bog_slime", rolls: 0, entries: [
@@ -101,6 +103,8 @@ game.loot_table("marshintine:mobs/lost_miner", rolls: 0, entries: [
     { item: "marshintine:iron_scraps", chance: 0.5, count: [1, 1] },
     { item: "marshintine:paper",       chance: 0.3, count: [1, 1] },
     { item: "marshintine:marshdust",   chance: 0.4, count: [1, 2] },
+    { item: "marshintine:half_copper", chance: 0.25, count: [1, 3] },   // v0.1.75: a dead man's purse
+    { item: "marshintine:copper_coin", chance: 0.08, count: [1, 2] },
 ])
 
 game.loot_table("marshintine:mobs/pale_miner", rolls: 0, entries: [
@@ -109,12 +113,16 @@ game.loot_table("marshintine:mobs/pale_miner", rolls: 0, entries: [
     { item: "marshintine:cobalt_ingot",        chance: 0.3,  count: [1, 1] },
     { item: "marshintine:marshdust",           chance: 0.5,  count: [1, 2] },
     { item: "marshintine:miners_lantern_helm", chance: 0.03, count: [1, 1] },
+    { item: "marshintine:half_copper", chance: 0.25, count: [1, 3] },   // v0.1.75: a dead man's purse
+    { item: "marshintine:copper_coin", chance: 0.08, count: [1, 2] },
 ])
 
 game.loot_table("marshintine:mobs/gaunt_miner", rolls: 0, entries: [
     { item: "marshintine:rose_crystal_shard", chance: 1.0,  count: [1, 3] },
     { item: "marshintine:corundum_cluster",   chance: 1.0,  count: [0, 2] },
     { item: "marshintine:blank_runestone",    chance: 0.25, count: [1, 1] },
+    { item: "marshintine:half_copper", chance: 0.25, count: [1, 3] },   // v0.1.75: a dead man's purse
+    { item: "marshintine:copper_coin", chance: 0.08, count: [1, 2] },
 ])
 
 // ---- v0.1.19: the Sky Citadel guardians ----

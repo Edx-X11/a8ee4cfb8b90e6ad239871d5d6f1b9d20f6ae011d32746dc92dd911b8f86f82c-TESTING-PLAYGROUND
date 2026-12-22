@@ -18,6 +18,44 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.75: Coin and Shrine
+
+From Lady A's *Traveler's Handbook* (the original Marshintine campaign): "Marshintine has 10 main gods worshipped
+everywhere. Temples and shrines are common", and "Respect local gods and shrines, offending them can bring serious
+trouble."
+
+- **The coins of Marshintine.** Half Copper, Copper Coin, Silver Plated Copper, Gold Plated Copper and the very rare
+  Platinum Crown. They turn up in chests all over the world (richer places hold richer coin, and treasuries can hold
+  Platinum Crowns), and fallen skeletons and miners sometimes carry a purse.
+  - Change money at a crafting grid: two Half Coppers make a Copper, nine of a coin make one of the next, and one
+    coin breaks back down into the smaller ones.
+- **Shrines to the ten gods.** Wayside shrines now stand on level, dry ground, roughly one every 650 blocks: a paved
+  court with four lantern posts, a carved shrine stone and an offering bowl bearing its god's sign. Different lands
+  favour different gods: Aodh in the cold, Brigh in the fields, Gormal in the hills, Daire in the woods, Fearghal in
+  the Badlands.
+- **Offerings and blessings.** Use a coin on a shrine's bowl to ask its god for a blessing. Dearer coins last longer:
+  45 seconds for a Half Copper, up to 25 minutes for a Platinum Crown. More offerings to the same god add time (up to
+  an hour); another god's blessing replaces it. The blessing and its time left show at the top left of the screen.
+  - **Aodh of the Hearth:** the cold cannot touch you.
+  - **Brigh of the Furrow:** your crops grow twice as fast.
+  - **Caol the Tidewalker:** you breathe under water.
+  - **Daire the Stag:** you run faster.
+  - **Eilid the Weaver:** you get hungry half as fast.
+  - **Fearghal of the Blade:** your blows strike half again as hard.
+  - **Gormal the Stone-Father:** you dig half again as fast.
+  - **Luth of the Wind:** you take no fall damage.
+  - **Morag the Mist-Mother:** the fog wraiths shun you.
+  - **Sith the Quiet:** your wounds mend.
+  - With an empty hand, a shrine tells you whose it is.
+- **Offending the gods.** Breaking a shrine stone or bowl in Survival angers the gods for ten minutes: you get
+  hungrier, you dig slower, any blessing ends, and small coins are refused. An offering of silver or better atones.
+- **Lady A's Traveler's Handbook** is now one of the books you can find in chests: the lands, the money, the gods
+  and the dangers of Marshintine, in her words.
+- Blessings and the gods' anger are saved with the realm.
+- Shrines appear in new realms only, and not with STRUCTURES: OFF.
+- Tests: V0175ShrinesTest (49 checks).
+- Removed Attam.
+
 ## Alpha v0.1.74: The Badlands and the Stone Spires
 
 - **The Badlands.** From the handbook: "a dangerous wasteland with leftover magic and monsters ... best avoided

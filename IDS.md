@@ -80,6 +80,13 @@ Creature kinds 23 (Storm Sentinel) and 24 (Sky Wisp) are the citadel guardians (
 | 468 | ochre_stone | Ochre Stone | Smooth Stone state 66, tile 136 (v0.1.74) |
 | 469 | umber_stone | Umber Stone | Smooth Stone state 67, tile 137 (v0.1.74) |
 | 470 | bleached_stone | Bleached Stone | Smooth Stone state 68, tile 138; also the Stone Spires (v0.1.74) |
+| 471 | half_copper | Half Copper | item (icon 14,24); coin worth 45 s at a shrine; 2 make a Copper Coin (v0.1.75) |
+| 472 | copper_coin | Copper Coin | item (icon 15,24); 90 s; 9 make a Silver Plated Copper, 1 breaks into 2 Half Coppers (v0.1.75) |
+| 473 | silver_plated_copper | Silver Plated Copper | item (icon 0,25); 240 s; atones for an offended shrine (v0.1.75) |
+| 474 | gold_plated_copper | Gold Plated Copper | item (icon 1,25); 600 s (v0.1.75) |
+| 475 | platinum_crown | Platinum Crown | item (icon 2,25); 1500 s; very rare (v0.1.75) |
+| (state) | shrine stone | Shrine Stone | Smooth Stone (25) state 69, terrain tile 139; breaks to cobblestone; breaking it offends the gods (v0.1.75) |
+| (state) | offering bowl | Offering Bowl | Smooth Stone states 70..79 (god 0..9: Aodh, Brigh, Caol, Daire, Eilid, Fearghal, Gormal, Luth, Morag, Sith); tiles 140 (top), 141..150 (signs) (v0.1.75) |
 
 Farmland (v0.1.71) is Dirt (2) with states 40..43 (bit 0 wet, bit 1 rich), top tiles 113..116. Crops are the flower
 host (9) with state 64 + kind * 8 + age (kinds 0 barley, 1 neeps, 2 tatties, 3 pumpkin stem; ages 0..7), sprite tiles

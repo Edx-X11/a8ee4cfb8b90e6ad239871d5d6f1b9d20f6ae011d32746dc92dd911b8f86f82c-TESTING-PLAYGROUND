@@ -344,4 +344,9 @@ game.register_items([
     { id: 468, key: "ochre_stone", name: "OCHRE STONE", icon: [11, 24], stack: 64, category: :building_materials },   // v0.1.74
     { id: 469, key: "umber_stone", name: "UMBER STONE", icon: [12, 24], stack: 64, category: :building_materials },   // v0.1.74
     { id: 470, key: "bleached_stone", name: "BLEACHED STONE", icon: [13, 24], stack: 64, category: :building_materials },   // v0.1.74
+    { id: 471, key: "half_copper", name: "HALF COPPER", icon: [14, 24], stack: 64, category: :miscellaneous },   // v0.1.75
+    { id: 472, key: "copper_coin", name: "COPPER COIN", icon: [15, 24], stack: 64, category: :miscellaneous },   // v0.1.75
+    { id: 473, key: "silver_plated_copper", name: "SILVER PLATED COPPER", icon: [0, 25], stack: 64, category: :miscellaneous },   // v0.1.75
+    { id: 474, key: "gold_plated_copper", name: "GOLD PLATED COPPER", icon: [1, 25], stack: 64, category: :miscellaneous },   // v0.1.75
+    { id: 475, key: "platinum_crown", name: "PLATINUM CROWN", icon: [2, 25], stack: 64, category: :miscellaneous },   // v0.1.75
 ])

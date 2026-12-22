@@ -234,6 +234,7 @@ public final class MarshintineInputHandler {
                     if (app.machines.rightClick(win)) return;
                     if (MarshintineBaa.rightClick(app)) return;   // [[Baa Added Ideas]]: stew pots and lifts
                     if (app.veil.rightClick()) return;   // v0.1.9: portals, cauldrons, potions, splash vials, master runestones   // v0.1.7: minecarts, rockets, name tags, charges, sensors, machines
+                    if (app.shrineRightClick()) return;   // v0.1.75 an offering at a shrine
                     if (app.lopanRightClick()) return;   // v0.1.73 Purified Water from a Fountain of Elders
                     if (app.farmRightClick()) return;   // v0.1.71 the farm (before eating, so neeps and tatties plant)
                     if (app.phaseCRightClick(win)) return;   // v0.1.5: throw eggs, read books, pin the map, eat or place cake

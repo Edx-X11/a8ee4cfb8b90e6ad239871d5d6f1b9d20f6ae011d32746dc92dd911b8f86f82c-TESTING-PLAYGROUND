@@ -2,6 +2,7 @@
 
 | Version | Headline |
 |---|---|
+| 0.1.75 | Coin and Shrine |
 | 0.1.74 | The Badlands and the Stone Spires |
 | 0.1.73 | The Lopan Isles, hot springs and the Fountain of Elders |
 | 0.1.72 | The BurTINAIN Delta and Fog Wraiths |
