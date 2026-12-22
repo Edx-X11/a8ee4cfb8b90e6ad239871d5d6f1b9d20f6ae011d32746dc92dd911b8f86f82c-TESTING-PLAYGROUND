@@ -268,6 +268,7 @@ and adventure mod, a sky dimension, a giant-creature mod); everything we make is
 - v0.1.81 (DONE, test `V0181RiftWardenTest`): Great Rifts, Rift Warden (kind 32), Void Heart 497, world.dat RIFT tag. Next: v0.1.82 the Depths Awaken, a deeper layer under the Hollow Below.
 - v0.1.82 (DONE, test `V0182AbyssTest`): MarshintineAbyss, GEN 149, state 85, tile 157, items 498..503. Next: v0.1.83 a creature of the abyss and its hunting grounds.
 - v0.1.83 (DONE, test `V0183GloomraysTest`): Gloomray kind 33, items 504..505. Next: v0.1.84 a deep structure among the spires.
+- v0.1.84 (DONE, test `V0184ClimbersRestTest`): Climbers' Rests, GEN 150, loot abyss_rest, book family abyss. Next: v0.1.85 the roots below the spires.
 - Next: v0.1.40 audits from the daily runs (stack limits per item, item drops despawning); then more Hollow ideas.
 
 ### Later (after everything above) - the Hollow Cathedral

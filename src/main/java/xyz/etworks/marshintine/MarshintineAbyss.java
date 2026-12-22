@@ -20,7 +20,7 @@ package xyz.etworks.marshintine;
 public final class MarshintineAbyss {
     private MarshintineAbyss() {}
 
-    public static final int GEN_VERSION = 149;
+    public static final int GEN_VERSION = 149, REST_GEN_VERSION = 150;   // v0.1.84: the Climbers' Rests
     public static final int S_ABYSSITE_ORE = 85, T_ABYSSITE_ORE = 157;
     public static final int ABYSSITE = 498, ABYSSITE_PICKAXE = 499, ABYSSITE_AXE = 500, ABYSSITE_SHOVEL = 501, ABYSSITE_HOE = 502, ABYSSITE_SWORD = 503;
     public static final int CELL = 240, BASE_Y = -760;
@@ -29,6 +29,7 @@ public final class MarshintineAbyss {
 
     static boolean on(MarshintineWorldgenSettings s) { return s != null && s.genVersion >= GEN_VERSION; }
     static boolean active() { return on(MarshintineTerrainGen.active); }
+    static boolean restsOn() { MarshintineWorldgenSettings s = MarshintineTerrainGen.active; return s != null && s.genVersion >= REST_GEN_VERSION; }
 
     public static boolean isAbyssTool(int id) { return id >= ABYSSITE_PICKAXE && id <= ABYSSITE_SWORD; }
     public static boolean isTunnelTool(int id) { return id == ABYSSITE_PICKAXE || id == ABYSSITE_SHOVEL; }
@@ -88,16 +89,69 @@ public final class MarshintineAbyss {
     }
 
     static void write(InfiniteChunkWorld.Chunk c, long seed, Spire s) {
+        Rest rest = restsOn() ? rest(seed, s) : null;
         for (int lx = 0; lx < 16; lx++) for (int lz = 0; lz < 16; lz++) {
             int x = c.cx * 16 + lx, z = c.cz * 16 + lz;
-            if (Math.hypot(x - s.x, z - s.z) > s.r + 6) continue;
+            if (Math.hypot(x - s.x, z - s.z) > s.r + 10) continue;
             for (int y = BASE_Y; y <= s.tip(); y++) {
                 int k = at(seed, s, x, y, z);
+                if (rest != null && Math.abs(y - rest.floor() - 2) <= 4) k = restAt(rest, x, y, z, k);
                 if (k == 0) continue;
-                MarshintineHollowBelow.put(c, lx, y, lz, HOST, k == 2 ? S_ABYSSITE_ORE : k == 3 ? MarshintineHollowBelow.S_LUMEN_MOSS : MarshintineOldKeeps.S_HOLLOWSTONE);
+                if (k == 4) { c.set(lx, y, lz, (byte) 0); c.setMeta(lx, y, lz, 0); continue; }   // carved out
+                MarshintineHollowBelow.put(c, lx, y, lz, HOST, k == 2 ? S_ABYSSITE_ORE : k == 3 ? MarshintineHollowBelow.S_LUMEN_MOSS : k == 5 ? MarshintineHollowRuins.S_BRICK : MarshintineOldKeeps.S_HOLLOWSTONE);
+            }
+        }
+        if (rest != null) {   // the chest in the middle of the floor
+            int lx = rest.cx() - c.cx * 16, lz = rest.cz() - c.cz * 16;
+            if (lx >= 0 && lx <= 15 && lz >= 0 && lz <= 15) {
+                c.set(lx, rest.floor() + 1, lz, (byte) MarshintineHollowBelow.CHEST); c.setMeta(lx, rest.floor() + 1, lz, 0);
+                MarshintineLootEngine.registerLootChest(rest.cx(), rest.floor() + 1, rest.cz(), REST_LOOT);
             }
         }
     }
+
+    // ---- v0.1.84: the Climbers' Rests -----------------------------------------------------------------------------------
+    public static final String REST_LOOT = "marshintine:abyss_rest";
+    /** A round room carved into a spire: centre, floor height, radius, and the way its doorway faces. */
+    public record Rest(int cx, int floor, int cz, int r, double face, double wall) {}
+
+    /** One spire in three, where it is still thick enough, has a Climbers' Rest carved into it about halfway up. */
+    public static Rest rest(long seed, Spire s) {
+        long h = MarshintineOldKeeps.hash(seed, s.x, s.z, 0x52455354L);   // "REST"
+        if (Math.floorMod(h, 3L) != 0) return null;
+        int up = (int) (s.height * (0.3 + Long.remainderUnsigned(h >>> 8, 20) / 100.0));
+        double[] sl = slice(s, up), top = slice(s, up + 6);
+        if (top[0] < 7.5) return null;   // too thin to hollow
+        int r = Math.min(5, (int) Math.floor(top[0]) - 3);
+        double face = Long.remainderUnsigned(h >>> 20, 360) * Math.PI / 180.0;
+        return new Rest((int) Math.round(s.x + sl[1]), BASE_Y + up, (int) Math.round(s.z + sl[2]), r, face, sl[0] + 1.0);
+    }
+
+    /**
+     * What the rest makes of a point, given what the spire had there (k): 4 carved air, 5 hollow brick, 3 lumen moss,
+     * or k unchanged. The room is five high with a brick floor and a ring of moss round its ceiling; a doorway two wide
+     * and three high runs out through the wall; a brick landing juts out beyond it.
+     */
+    public static int restAt(Rest t, int x, int y, int z, int k) {
+        int dy = y - t.floor();
+        double dx = x - t.cx(), dz = z - t.cz(), d = Math.hypot(dx, dz);
+        double along = dx * Math.cos(t.face()) + dz * Math.sin(t.face()), across = -dx * Math.sin(t.face()) + dz * Math.cos(t.face());
+        if (d <= t.r()) {
+            if (dy == 0) return 5;
+            if (dy >= 1 && dy <= 5) return 4;
+            if (dy == 6 && d > t.r() - 1.2) return 3;
+            return k;
+        }
+        if (along > 0 && Math.abs(across) <= 1.0) {   // the doorway, out through the wall
+            if (k != 0 && dy >= 1 && dy <= 3) return 4;
+            if (k != 0 && dy == 0) return 5;
+            if (k == 0 && dy == 0 && along > t.wall() - 2 && along <= t.wall() + 3) return 5;   // the landing
+            if (k != 0 && dy == 4 && along > t.wall() - 2.5) return 3;                         // a lamp of moss over the door
+        }
+        return k;
+    }
+
+    static int outsideRun(Rest t, double along) { return (int) Math.max(0, Math.floor(along - (t.r() + 4))); }
 
     // ---- tunnelling ------------------------------------------------------------------------------------------------
     /** Which neighbour a tunnelling tool also digs: the one below a block at head height, otherwise the one above. */

@@ -18,6 +18,22 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.84: The Depths Awaken: The Climbers' Rests
+
+Someone climbed the spires before you.
+
+- **Climbers' Rests.** About one Abyssal Spire in four (new realms) has a round room carved into it, partway up where
+  the rock is thick enough.
+  - The room is five blocks high, with a floor of hollow brick and a ring of lumen moss round its ceiling.
+  - A doorway two blocks wide runs straight out through the wall, with a lamp of moss over it and a brick landing
+    beyond. You can spot it from the air and land a glider on it.
+  - In the middle of the floor stands the climbers' chest: abyssite, gloom membrane, lumen moss and gloamite, sometimes
+    an Abyss Lantern or an abyssite pickaxe or shovel, voidsilver, bread for the climb down, and often a book.
+- **A Climber's Notes.** The book is Ishbel Rennie's diary of her party's climb below the Underhangs: the rays, the
+  ringing indigo stone, the pick that dug two blocks at a time, and the roots far below. It is only found in these
+  chests.
+- Removed Attam.
+
 ## Alpha v0.1.83: The Depths Awaken: The Gloomrays
 
 The Abyssal Spires are not empty any more.

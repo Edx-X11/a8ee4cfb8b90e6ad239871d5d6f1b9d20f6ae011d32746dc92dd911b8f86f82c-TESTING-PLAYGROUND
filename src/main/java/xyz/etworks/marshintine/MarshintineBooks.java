@@ -364,6 +364,12 @@ public final class MarshintineBooks {
                     "A garnet pick does not only break the stone. It leaves the ore already run, the sand already glass. The apprentices think it a trick. It is only patience, folded into the edge.",
                     "Mind the lake. The bridges were laid true, but the lava rises in the dry years and falls in the wet. Count the lamps along the parapet as you cross; there should be six on every side.",
                     "When the gardens are sealed we will bank the hearths and climb. Leave the doors open. Whoever comes after may need the warmth more than we did.\n\n- Warden Eithne, the Forge-Book"},
+            {"A Climber's Notes", "Ishbel Rennie", "none",   // v0.1.84: the Climbers' Rests in the Abyssal Spires
+                    "Day nine below the Underhangs. The spires go down further than the rope does. We cut this room into the rock halfway up so there would be somewhere to sleep that the rays could not reach.",
+                    "The rays circle and circle, and when you look away they come. Face them and they pull off and climb. They hate a light held steady; Calum swears they will not come near the blue lamps at all.",
+                    "The indigo stone in the skin of the spire rings when you strike it, like a glass with water in. Only the voidsilver picks will bite it. It is lighter than it looks and it does not dull.",
+                    "Calum made a pick of it today, and it took two blocks with every swing, as if the rock wanted to be a doorway. We have tunnelled more in an afternoon than in the whole of last week.",
+                    "We are going down to the roots tomorrow. If we are not back, the room is yours. Leave a lamp lit on the ledge for whoever climbs up after.\n\n- Ishbel Rennie"},
     };
 
     /** v0.1.39: which family each book belongs to, index-aligned with JOURNALS (chests pick from their own family). */
@@ -378,7 +384,8 @@ public final class MarshintineBooks {
             "echo", "echo", "echo",
             "keepers", "keepers", "keepers",
             "classic",   // v0.1.75 Lady A's handbook travels with the classic journals
-            "keepers"};  // v0.1.76 the Forge-Book
+            "keepers",   // v0.1.76 the Forge-Book
+            "abyss"};    // v0.1.84 A Climber's Notes
 
     /** v0.1.39: the family of books a chest of this loot table holds. */
     public static String familyOf(String lootTable) {
@@ -389,6 +396,7 @@ public final class MarshintineBooks {
         if (t.startsWith("marshintine:shattered_echo")) return "echo";      // v0.1.61
         if (t.startsWith("marshintine:deep_sphere")) return "keepers";      // v0.1.63
         if (t.startsWith("marshintine:ember_forge")) return "keepers";      // v0.1.76
+        if (t.startsWith("marshintine:abyss")) return "abyss";              // v0.1.84
         if (t.startsWith("marshintine:hollow")) return "hollow";
         if (t.startsWith("marshintine:old_keep")) return "keep";
         if (t.contains("village")) return "village";

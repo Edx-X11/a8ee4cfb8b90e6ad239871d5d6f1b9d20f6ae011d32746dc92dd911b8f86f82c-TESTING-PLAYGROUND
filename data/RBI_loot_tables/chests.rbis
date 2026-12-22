@@ -680,6 +680,19 @@ game.loot_table("marshintine:ember_forge_chest", rolls: [4, 7], entries: [   // 
     { item: "marshintine:nerostone",            chance: 0.20, count: [1, 2] },
 ])
 
+game.loot_table("marshintine:abyss_rest", rolls: [4, 6], entries: [   // v0.1.84 the Climbers' Rests in the Abyssal Spires
+    { item: "marshintine:signed_journal",       chance: 0.45, count: [1, 1] },
+    { item: "marshintine:abyssite",             weight: 24, count: [2, 6] },
+    { item: "marshintine:gloom_membrane",       weight: 18, count: [1, 4] },
+    { item: "marshintine:lumen_moss",           weight: 16, count: [4, 10] },
+    { item: "marshintine:abyss_lantern",        weight: 4,  count: [1, 1] },
+    { item: "marshintine:abyssite_pickaxe",     weight: 3,  count: [1, 1] },
+    { item: "marshintine:abyssite_shovel",      weight: 3,  count: [1, 1] },
+    { item: "marshintine:voidsilver_ingot",     weight: 10, count: [1, 3] },
+    { item: "marshintine:gloamite_shard",       weight: 12, count: [2, 6] },
+    { item: "marshintine:bread",                weight: 10, count: [1, 3] },
+])
+
 game.loot_table("marshintine:hollow_reliquary", rolls: [4, 6], entries: [   // v0.1.77 the stone rings on the Underhangs
     { item: "marshintine:signed_journal",       chance: 0.30, count: [1, 1] },
     { item: "marshintine:gloamite_shard",       weight: 26, count: [3, 8] },
