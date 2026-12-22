@@ -18,6 +18,20 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.85: The Depths Awaken: The Roots
+
+The spires don't just stop at the bottom.
+
+- **The roots.** In new realms, four to six great roots hang from the underside of every Abyssal Spire. Each spreads up
+  to twenty blocks outward as it falls, curls a little, and drops 40 to 100 blocks towards the void, thinning as it
+  goes. They're made of **abyss root**, a dark, fibrous root-stone flecked with moss-light, which you can mine and
+  build with.
+- **Roothearts.** Every root ends in a rootheart: a glowing ball of warm, soft pith hanging over the drop. You can pick
+  it by hand. The **rootheart** it gives is the most filling food in the Hollow (9 hunger).
+- Abyssite pickaxes and shovels tunnel through root as easily as through stone.
+- **Fix:** abyssite ore was meant to glint in the dark but never gave off any light. Its seams now glow faintly.
+- Removed Attam.
+
 ## Alpha v0.1.84: The Depths Awaken: The Climbers' Rests
 
 Someone climbed the spires before you.

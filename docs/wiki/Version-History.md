@@ -2,6 +2,7 @@
 
 | Version | Headline |
 |---|---|
+| 0.1.85 | The Depths Awaken: The Roots |
 | 0.1.84 | The Depths Awaken: The Climbers' Rests |
 | 0.1.83 | The Depths Awaken: The Gloomrays |
 | 0.1.82 | The Depths Awaken: The Abyssal Spires |

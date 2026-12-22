@@ -20,7 +20,7 @@ package xyz.etworks.marshintine;
 public final class MarshintineAbyss {
     private MarshintineAbyss() {}
 
-    public static final int GEN_VERSION = 149, REST_GEN_VERSION = 150;   // v0.1.84: the Climbers' Rests
+    public static final int GEN_VERSION = 149, REST_GEN_VERSION = 150, ROOT_GEN_VERSION = 151;   // v0.1.85: the roots   // v0.1.84: the Climbers' Rests
     public static final int S_ABYSSITE_ORE = 85, T_ABYSSITE_ORE = 157;
     public static final int ABYSSITE = 498, ABYSSITE_PICKAXE = 499, ABYSSITE_AXE = 500, ABYSSITE_SHOVEL = 501, ABYSSITE_HOE = 502, ABYSSITE_SWORD = 503;
     public static final int CELL = 240, BASE_Y = -760;
@@ -29,6 +29,7 @@ public final class MarshintineAbyss {
 
     static boolean on(MarshintineWorldgenSettings s) { return s != null && s.genVersion >= GEN_VERSION; }
     static boolean active() { return on(MarshintineTerrainGen.active); }
+    static boolean rootsOn() { MarshintineWorldgenSettings s = MarshintineTerrainGen.active; return s != null && s.genVersion >= ROOT_GEN_VERSION; }
     static boolean restsOn() { MarshintineWorldgenSettings s = MarshintineTerrainGen.active; return s != null && s.genVersion >= REST_GEN_VERSION; }
 
     public static boolean isAbyssTool(int id) { return id >= ABYSSITE_PICKAXE && id <= ABYSSITE_SWORD; }
@@ -67,7 +68,98 @@ public final class MarshintineAbyss {
             for (int gz = Math.floorDiv(z0 - 24, CELL); gz <= Math.floorDiv(z0 + 39, CELL); gz++) {
                 Spire s = of(seed, gx, gz);
                 if (s != null && s.x + s.r + 6 >= x0 && s.x - s.r - 6 <= x0 + 15 && s.z + s.r + 6 >= z0 && s.z - s.r - 6 <= z0 + 15) write(c, seed, s);
+                if (s != null && rootsOn() && s.x + ROOT_REACH >= x0 && s.x - ROOT_REACH <= x0 + 15 && s.z + ROOT_REACH >= z0 && s.z - ROOT_REACH <= z0 + 15) writeRoots(c, seed, s);
             }
+    }
+
+    // ---- v0.1.85: the roots ----------------------------------------------------------------------------------------------
+    public static final int S_ABYSS_ROOT = 86, S_ROOTHEART = 87, T_ABYSS_ROOT = 158, T_ROOTHEART = 159;
+    public static final int ABYSS_ROOT = 507, ROOTHEART = 506;
+    public static final int ROOT_REACH = 40;
+    /** A root: where it leaves the spire's base, which way it heads, how far it drops, and its points. */
+    public record Root(double a, double drop, double[][] path) {}
+
+    /**
+     * Four to six roots hang from each spire's base. Each leaves the underside, spreads out up to twenty blocks as it
+     * falls, curls a little, and drops 40 to 100 blocks towards the void, thinning as it goes. Each ends in a
+     * rootheart: a ball of soft, glowing pith.
+     */
+    public static Root[] roots(long seed, Spire s) {
+        long h = MarshintineOldKeeps.hash(seed, s.x, s.z, 0x524F4F54L);   // "ROOT"
+        int n = 4 + (int) Long.remainderUnsigned(h, 3);
+        Root[] out = new Root[n];
+        double a0 = Long.remainderUnsigned(h >>> 4, 360) * Math.PI / 180.0;
+        for (int i = 0; i < n; i++) {
+            long hi = MarshintineHollowBelow.mix(h + i * 0x9E3779B97F4A7C15L);
+            double a = a0 + i * Math.PI * 2 / n + (Long.remainderUnsigned(hi, 100) - 50) / 160.0;
+            double drop = 40 + Long.remainderUnsigned(hi >>> 8, 61), spread = 10 + Long.remainderUnsigned(hi >>> 16, 11), curl = (Long.remainderUnsigned(hi >>> 24, 100) - 50) / 70.0;
+            int steps = (int) (drop * 1.2);
+            double[][] p = new double[steps + 1][];
+            for (int k = 0; k <= steps; k++) {
+                double t = k / (double) steps, ang = a + curl * Math.sin(t * 3.0);
+                double out0 = s.r * 0.55 + spread * Math.sin(t * Math.PI / 2);
+                p[k] = new double[]{s.x + Math.cos(ang) * out0, BASE_Y + 1 - drop * t, s.z + Math.sin(ang) * out0, 2.6 * (1 - t) + 1.0};
+            }
+            out[i] = new Root(a, drop, p);
+        }
+        return out;
+    }
+
+    /** The rootheart at the end of a root: its centre. */
+    public static double[] heart(Root r) { double[] e = r.path()[r.path().length - 1]; return new double[]{e[0], e[1] - 1.5, e[2]}; }
+    public static final double HEART_R = 2.3;
+
+    static void writeRoots(InfiniteChunkWorld.Chunk c, long seed, Spire s) {
+        int x0 = c.cx * 16, z0 = c.cz * 16;
+        for (Root r : roots(seed, s)) {
+            for (double[] p : r.path()) {
+                double rad = p[3];
+                if (p[0] + rad < x0 || p[0] - rad > x0 + 15 || p[2] + rad < z0 || p[2] - rad > z0 + 15) continue;
+                ball(c, p[0], p[1], p[2], rad, S_ABYSS_ROOT, false);
+            }
+            double[] hc = heart(r);
+            if (hc[0] + HEART_R >= x0 && hc[0] - HEART_R <= x0 + 15 && hc[2] + HEART_R >= z0 && hc[2] - HEART_R <= z0 + 15) ball(c, hc[0], hc[1], hc[2], HEART_R, S_ROOTHEART, true);
+        }
+    }
+
+    /** Fills a ball with a stone-host state: roots only into air (never over the spire); roothearts over their root. */
+    static void ball(InfiniteChunkWorld.Chunk c, double cx, double cy, double cz, double rad, int meta, boolean over) {
+        for (int x = (int) Math.floor(cx - rad); x <= (int) Math.ceil(cx + rad); x++) {
+            int lx = x - c.cx * 16; if (lx < 0 || lx > 15) continue;
+            for (int z = (int) Math.floor(cz - rad); z <= (int) Math.ceil(cz + rad); z++) {
+                int lz = z - c.cz * 16; if (lz < 0 || lz > 15) continue;
+                for (int y = (int) Math.floor(cy - rad); y <= (int) Math.ceil(cy + rad); y++) {
+                    double dx = x + 0.5 - cx, dy = y + 0.5 - cy, dz = z + 0.5 - cz;
+                    if (dx * dx + dy * dy + dz * dz > rad * rad) continue;
+                    if (!over && c.get(lx, y, lz) != 0) continue;
+                    MarshintineHollowBelow.put(c, lx, y, lz, HOST, meta);
+                }
+            }
+        }
+    }
+
+    public static int[] root16() {
+        int[] t = new int[256];
+        for (int y = 0; y < 16; y++) for (int x = 0; x < 16; x++) {
+            int g = MarshintineOldKeeps.grain(x, y * 3, 0x3A1);
+            boolean streak = ((x + (y / 4)) % 5) == 0;                          // long fibres running down it
+            int base = MarshintineOldKeeps.shade(0xFF2C2430, 0.8f + g / 90f);
+            if (streak) base = MarshintineOldKeeps.shade(0xFF433548, 0.9f + g / 120f);
+            if (MarshintineOldKeeps.grain(x, y, 0x3A7) > 27) base = 0xFF3AB896;  // a fleck of moss-light in the bark
+            t[y * 16 + x] = base;
+        }
+        return t;
+    }
+
+    public static int[] heart16() {
+        int[] t = new int[256];
+        for (int y = 0; y < 16; y++) for (int x = 0; x < 16; x++) {
+            int g = MarshintineOldKeeps.grain(x, y, 0x3B3);
+            double d = Math.hypot((x % 8) - 3.5, (y % 8) - 3.5);   // soft cells of pith
+            int c = d < 2.0 ? 0xFFFFE0B8 : d < 3.2 ? 0xFFF2A868 : 0xFFB0603A;
+            t[y * 16 + x] = MarshintineOldKeeps.shade(c, 0.9f + g / 200f);
+        }
+        return t;
     }
 
     /** What the spire holds at a point: 0 nothing, 1 hollowstone, 2 abyssite ore, 3 lumen moss. */
@@ -187,15 +279,32 @@ public final class MarshintineAbyss {
         return t;
     }
 
-    static void paintTerrain(int[] sheet, int w, int cell) { MarshintinePumpkins.put(sheet, w, cell, T_ABYSSITE_ORE, ore16()); }
-    public static int[] cubeTile(int meta, int dir) { return meta == S_ABYSSITE_ORE ? MarshintineAtlasExt.tile(T_ABYSSITE_ORE) : null; }
-    public static int dropFor(int meta) { return meta == S_ABYSSITE_ORE ? ABYSSITE : 0; }
-    /** The faintest glint, so seams catch the eye in the dark. */
-    public static int lightAs(int meta) { return meta == S_ABYSSITE_ORE ? 40 : 0; }
+    static void paintTerrain(int[] sheet, int w, int cell) {
+        MarshintinePumpkins.put(sheet, w, cell, T_ABYSSITE_ORE, ore16());
+        MarshintinePumpkins.put(sheet, w, cell, T_ABYSS_ROOT, root16());   // v0.1.85
+        MarshintinePumpkins.put(sheet, w, cell, T_ROOTHEART, heart16());
+    }
+    public static int[] cubeTile(int meta, int dir) { return meta == S_ABYSSITE_ORE ? MarshintineAtlasExt.tile(T_ABYSSITE_ORE) : meta == S_ABYSS_ROOT ? MarshintineAtlasExt.tile(T_ABYSS_ROOT) : meta == S_ROOTHEART ? MarshintineAtlasExt.tile(T_ROOTHEART) : null; }
+    public static int dropFor(int meta) { return meta == S_ABYSSITE_ORE ? ABYSSITE : meta == S_ABYSS_ROOT ? ABYSS_ROOT : meta == S_ROOTHEART ? ROOTHEART : 0; }
+    /**
+     * The block whose light each state borrows (the mesher takes a block id here, not a level): abyssite seams glint like
+     * a corundum cluster, roothearts glow warm like a torch. v0.1.85 fix: abyssite said 40, a bookshelf, so it never lit.
+     */
+    public static int lightAs(int meta) { return meta == S_ABYSSITE_ORE ? 48 : meta == S_ROOTHEART ? MarshintineGameApp.TORCH : 0; }
 
     public static int[] icon16(int id) {
         int[] t = new int[256];
         int head = 0xFF4A46C0, dark = 0xFF1C1A52, glow = 0xFFE8ECFF, wood = 0xFF7A6650;
+        if (id == ROOTHEART) {   // a round warm pith-fruit with a pale core
+            for (int y = 2; y < 15; y++) for (int x = 2; x < 14; x++) {
+                double d = Math.hypot(x - 7.5, y - 8.5);
+                if (d > 5.6) continue;
+                t[y * 16 + x] = d < 1.8 ? 0xFFFFF0D0 : d < 3.4 ? 0xFFF2A868 : d > 4.8 ? 0xFF6A3A28 : 0xFFB0603A;
+            }
+            t[2 * 16 + 8] = t[1 * 16 + 9] = 0xFF2C2430;   // its stalk
+            return t;
+        }
+        if (id == ABYSS_ROOT) { MarshintineAtlasExt.cube(t, root16(), root16()); return t; }
         if (id == ABYSSITE) {   // a cut indigo gem
             for (int y = 3; y < 14; y++) for (int x = 3; x < 13; x++) {
                 double dx = Math.abs(x - 7.5), dy = y - 8.0;
