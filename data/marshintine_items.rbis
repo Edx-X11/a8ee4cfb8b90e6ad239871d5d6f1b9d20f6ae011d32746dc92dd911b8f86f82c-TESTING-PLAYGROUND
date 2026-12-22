@@ -356,4 +356,10 @@ game.register_items([
     { id: 480, key: "garnet_hoe", name: "GARNET HOE", icon: [7, 25], stack: 1, category: :tools },   // v0.1.76
     { id: 481, key: "garnet_sword", name: "GARNET SWORD", icon: [8, 25], stack: 1, category: :weapons },   // v0.1.76
     { id: 482, key: "ember_brick", name: "EMBER BRICK", icon: [9, 25], stack: 64, category: :building_materials },   // v0.1.76
+    { id: 483, key: "gloamite_pickaxe", name: "GLOAMITE PICKAXE", icon: [10, 25], stack: 1, category: :tools },   // v0.1.77
+    { id: 484, key: "gloamite_axe", name: "GLOAMITE AXE", icon: [11, 25], stack: 1, category: :tools },   // v0.1.77
+    { id: 485, key: "gloamite_shovel", name: "GLOAMITE SHOVEL", icon: [12, 25], stack: 1, category: :tools },   // v0.1.77
+    { id: 486, key: "gloamite_hoe", name: "GLOAMITE HOE", icon: [13, 25], stack: 1, category: :tools },   // v0.1.77
+    { id: 487, key: "gloamite_sword", name: "GLOAMITE SWORD", icon: [14, 25], stack: 1, category: :weapons },   // v0.1.77
+    { id: 488, key: "lumen_moss", name: "LUMEN MOSS", icon: [15, 25], stack: 64, category: :decoration },   // v0.1.77
 ])

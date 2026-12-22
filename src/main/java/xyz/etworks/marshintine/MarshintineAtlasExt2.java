@@ -231,6 +231,7 @@ public final class MarshintineAtlasExt2 {
         if (id == MarshintineLopan.PURIFIED_WATER || id == MarshintineLopan.ELDER_STONE) return MarshintineLopan.icon16(id);   // v0.1.73
         if (MarshintineShrines.isCoin(id)) return MarshintineShrines.icon16(id);   // v0.1.75
         if (id >= MarshintineEmberForge.EMBER_GARNET && id <= MarshintineEmberForge.EMBER_BRICK) return MarshintineEmberForge.icon16(id);   // v0.1.76
+        if (id >= MarshintineHollowBelow.GLOAMITE_PICKAXE && id <= MarshintineHollowBelow.LUMEN_MOSS) return MarshintineHollowBelow.icon16(id);   // v0.1.77
         if (id >= MarshintineBiomes174.RUST_STONE && id <= MarshintineBiomes174.BLEACHED_STONE) return MarshintineBiomes174.icon16(id);   // v0.1.74
         if (id == MarshintineStratosphere.LIGHTNING_ROD || id == MarshintineStratosphere.CITADEL_BRICK) {   // v0.1.19 blocks
             int[] c = new int[256];

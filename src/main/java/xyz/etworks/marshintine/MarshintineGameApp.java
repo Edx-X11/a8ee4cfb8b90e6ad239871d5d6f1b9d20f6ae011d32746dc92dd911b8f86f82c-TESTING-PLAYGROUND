@@ -2149,6 +2149,8 @@ public final class MarshintineGameApp {
             float flick = 0.78f + 0.12f * (float) Math.sin(t * 9.3 + f[0] * 1.7) + 0.07f * (float) Math.sin(t * 23.1 + f[2] * 2.9) + 0.03f * (float) Math.sin(t * 41.0);
             lights.add(new MarshintineDynamicLights.Light(f[0] + 0.5, f[1] + 0.6, f[2] + 0.5, 9, flick));
         }
+        { int[] hl = spectator ? null : MarshintineHollowBelow.heldLight(menu.invIds[selectedSlot] & 0xFFFF);   // v0.1.77: light in hand
+          if (hl != null) lights.add(new MarshintineDynamicLights.Light(px, py + 1.2, pz, hl[0], hl[1] / 100f)); }
         for (ItemDrop d : drops) {   // v0.1.21: a dropped torch, lantern or lamp lights the ground around it
             int[] il = MarshintineDynamicLights.itemLight(d.blockId);
             if (il != null) lights.add(new MarshintineDynamicLights.Light(d.x, d.y + 0.3, d.z, il[0], il[1] / 100f));

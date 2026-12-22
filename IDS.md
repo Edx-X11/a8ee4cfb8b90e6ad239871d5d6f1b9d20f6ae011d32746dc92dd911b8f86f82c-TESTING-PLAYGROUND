@@ -94,6 +94,12 @@ Creature kinds 23 (Storm Sentinel) and 24 (Sky Wisp) are the citadel guardians (
 | 480 | garnet_hoe | Garnet Hoe | tier 5 (v0.1.76) |
 | 481 | garnet_sword | Garnet Sword | 8 damage; struck creatures smoulder 4 s (v0.1.76) |
 | 482 | ember_brick | Ember Brick | Smooth Stone state 81, tile 152; the Keepers' forges; 4 basalt round a garnet -> 4 (v0.1.76) |
+| 483 | gloamite_pickaxe | Gloamite Pickaxe | tier 5, speed 14, 1600 uses; glows when held (v0.1.77) |
+| 484 | gloamite_axe | Gloamite Axe | tier 5; glows when held (v0.1.77) |
+| 485 | gloamite_shovel | Gloamite Shovel | tier 5; glows when held (v0.1.77) |
+| 486 | gloamite_hoe | Gloamite Hoe | tier 5; glows when held (v0.1.77) |
+| 487 | gloamite_sword | Gloamite Sword | 8 damage; glows when held (v0.1.77) |
+| 488 | lumen_moss | Lumen Moss | Smooth Stone state 82, tile 153; glows (lights as the gloomcaps); the Underhangs below the Hollow (v0.1.77) |
 
 Farmland (v0.1.71) is Dirt (2) with states 40..43 (bit 0 wet, bit 1 rich), top tiles 113..116. Crops are the flower
 host (9) with state 64 + kind * 8 + age (kinds 0 barley, 1 neeps, 2 tatties, 3 pumpkin stem; ages 0..7), sprite tiles

@@ -18,6 +18,26 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.77: The Hollow Below
+
+- **The Underhangs.** Far beneath the Hollow's isles, between Y -140 and -300, rocks hang in the dark like upturned
+  mountains. Each has a flat crown of mould on top and a long hollowstone keel tapering to a point below. The whole
+  underside is furred with glowing blue-green lumen moss, with drips of it hanging down, so you can see them shining
+  far below when you look over the edge of an isle. About half the 160-block cells hold one.
+  - The bigger Underhangs carry a ring of six standing stones of hollow brick, with every other stone capped in lumen
+    moss. In the middle of the ring is a reliquary chest holding gloamite, lumen moss, voidsilver, coins and the
+    Hollow's books.
+- **Lumen moss.** A glowing block you can mine and place. It gives a cool light like the gloomcaps.
+- **Gloamite tools.** A pickaxe, axe, shovel, hoe and sword, made from gloamite shards in the classic shapes. They are
+  tier 5 and the quickest tools in the Old Valley (speed 14), but not as long-lived as voidsilver (1600 uses). They
+  glow in your hand.
+- **Light in hand.** Holding anything that gives light now lights the way round you: a torch, a lantern, a crystal
+  lamp, a jack o'lantern, NeroStone, lumen moss, a gloamite shard or a gloamite tool. NeroStone shines widest. Spectators
+  carry no light.
+- The Underhangs appear in new realms only.
+- Tests: V0177HollowBelowTest (24 checks).
+- Removed Attam.
+
 ## Alpha v0.1.76: The Ember Forges
 
 - **The Keepers' forges.** Long before the Keepers of the Glass set their gardens adrift, they worked their metal far
