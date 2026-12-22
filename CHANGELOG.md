@@ -18,6 +18,20 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.66: Tidy Pockets
+
+- **A Highland Apple is eaten, not placed.** Right-clicking with an apple when you weren't hungry put it down as a
+  broken block, and the same happened with bread, sticks, ingots, tools and armour. Now only real blocks are placed
+  (thanks, Maddie).
+- **Leaves fall when you fell a tree.** Cutting a trunk now makes its leaves drop over a few seconds, with their
+  usual saplings and apples, and works for every kind of tree, cherry included. A tree standing next to it keeps
+  its leaves.
+- **A tidier inventory.** Armour, the 2x2 crafting grid and its result now sit on the same columns as the slots
+  below, all the same size, with an arrow to the result and a line under them. The screen is called Inventory, the
+  recipe guide only shows when the window has room for it, and the item list is no longer drawn twice.
+- Tests: V0166FixesTest (32 checks).
+- Removed Attam.
+
 ## Alpha v0.1.65: The Title Screen
 
 - **The title panorama looks across a glen.** It used to sit wherever your first realm's spawn was. On a hilltop that

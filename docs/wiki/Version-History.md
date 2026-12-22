@@ -2,6 +2,7 @@
 
 | Version | Headline |
 |---|---|
+| 0.1.66 | Food stays food, leaves fall, a tidier inventory |
 | 0.1.65 | A title screen that looks across a glen, with music |
 | 0.1.64 | Level water in every biosphere |
 | 0.1.63 | The Kept Gardens: biospheres far below the world, made by the Hollow's own Keepers |

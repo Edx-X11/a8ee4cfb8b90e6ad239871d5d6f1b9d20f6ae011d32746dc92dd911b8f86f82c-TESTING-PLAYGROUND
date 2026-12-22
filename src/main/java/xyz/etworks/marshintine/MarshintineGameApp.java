@@ -595,6 +595,7 @@ public final class MarshintineGameApp {
         leafDecayTimer += dt; // (held torches light the world in the terrain shader now; no re-meshing while one is held)
         skyExposure += (sampleSkyExposure() - skyExposure) * Math.min(1f, dt * 1.6f);
         weather.tickAudio(dt, skyExposure < 0.2f);
+        MarshintineLeafDecay.tick(chunkWorld, dt, this::spawnLeafDrop);   // v0.1.66
         if (leafDecayTimer > 0.5f) {
             leafDecayTimer = 0f;
             for (int a = 0; a != 48; a++) {
@@ -1878,6 +1879,7 @@ public final class MarshintineGameApp {
 
     /** Sends a block event (block_broken / block_placed) to the RBIScript behaviour scripts. */
     void fireBlockEvent(String event, int id, int x, int y, int z, int tool) {
+        if ("block_broken".equals(event)) MarshintineLeafDecay.blockBroken(chunkWorld, id, x, y, z, worldRng);   // v0.1.66: the tree's leaves fall
         MarshintineVoidNet.blockEvent(this, veil.blocks, event, id, x, y, z);   // v0.1.25 buses and drives
         if (!MarshintineScripting.available()) return;
         java.util.Map<String, Object> ev = new java.util.LinkedHashMap<>();

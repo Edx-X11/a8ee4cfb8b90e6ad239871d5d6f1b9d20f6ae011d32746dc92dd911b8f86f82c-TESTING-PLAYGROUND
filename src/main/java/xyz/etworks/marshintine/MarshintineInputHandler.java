@@ -13,6 +13,19 @@ import static xyz.etworks.marshintine.MarshintineGameApp.*;
  * world persistence on {@link MarshintineWorldLifecycle}.
  */
 public final class MarshintineInputHandler {
+    /**
+     * v0.1.66: whether right-clicking with this item puts it in the world as a block. Every id below 156 used to count,
+     * so a Highland Apple (24) held when not hungry, a stick, an ingot, bread or a sword was placed as a broken block.
+     * Now only real blocks are: the registry's block items, Rose Dust (35, laid as a trail) and Sweet Roseberries
+     * (102, planted as a bush).
+     */
+    static boolean placesAsBlock(int id) {
+        if (id <= 0 || id > 255) return false;
+        if (id == 35 || id == 102) return true;
+        MarshintineItemRegistry.ItemDef d = MarshintineItemRegistry.get(id);
+        return d == null ? id < 156 : d.block;
+    }
+
 
     private MarshintineInputHandler() {}
 
@@ -412,7 +425,7 @@ public final class MarshintineInputHandler {
                     // Ids 156+ are only placed when the registry says they are blocks (and must fit an unsigned byte)
                     if (heldItem == SIGNPOST && app.signPlace()) return;
                     if (app.placeLogic(heldItem)) return;   // v0.1.6 Marshdust parts, doors, trapdoors, lily pads   // v0.1.5: signpost on top, wall sign on a side, then edit
-                    boolean placeable = heldItem < 156 || (heldItem <= 255 && MarshintineItemRegistry.get(heldItem) != null && MarshintineItemRegistry.get(heldItem).block);
+                    boolean placeable = placesAsBlock(heldItem);
                     if (app.placeBlock != null && heldItem != 0 && placeable && app.menu.invCounts[app.selectedSlot] != 0) {
                         int bx = app.placeBlock[0], by = app.placeBlock[1], bz = app.placeBlock[2];
                         if (by > InfiniteChunkWorld.MIN_Y && by < InfiniteChunkWorld.MAX_Y && !app.collidesBoxAt(bx, by, bz)) {

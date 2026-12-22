@@ -80,6 +80,12 @@ public final class MarshintineShowcase {
         g.hideHud = !s.hud();
         if (s.page() != null) { MarshintineSettingsScreen.open = true; MarshintineSettingsScreen.page = MarshintineSettingsScreen.Page.valueOf(s.page()); g.menu.screen = BetaMenuSystem.Screen.PAUSED; }
         else if (MarshintineSettingsScreen.open) { MarshintineSettingsScreen.open = false; g.menu.screen = BetaMenuSystem.Screen.IN_GAME; }
+        if (s.name().contains("_inv") && g.menu.screen != BetaMenuSystem.Screen.INVENTORY) {   // v0.1.66: the inventory open over the view
+            int[] ids = {24, 147, 12, 108, 85, 35, 102, 87, 41}, n = {2, 3, 8, 1, 6, 17, 5, 2, 1};
+            for (int i = 0; i < ids.length; i++) { g.menu.invIds[i] = ids[i]; g.menu.invCounts[i] = n[i]; }
+            g.menu.invIds[9] = 122; g.menu.invCounts[9] = 1; g.menu.invIds[12] = 147; g.menu.invCounts[12] = 12;
+            g.menu.screen = BetaMenuSystem.Screen.INVENTORY;
+        }
         java.util.regex.Matcher bm = java.util.regex.Pattern.compile("_lore(\\d+)").matcher(s.name());   // v0.1.39: "..._lore<n>" opens that generated book over the view
         if (bm.find() && g.menu.screen != BetaMenuSystem.Screen.BOOK_UI) {
             MarshintineBooks.Book b = MarshintineLoreGen.generate(Integer.parseInt(bm.group(1)));

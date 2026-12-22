@@ -434,7 +434,7 @@ public final class BetaMenuSystem {
                     SoundEngine.playPop(); return true;
                 }
             }
-            if (screen == Screen.INVENTORY) for (int a = 0; a < 4; a++) if (hit(mx, my, px0 + 16 + a * 40, py0 + 36, 36, 36)) {   // v0.1.6 armour slots
+            if (screen == Screen.INVENTORY) for (int a = 0; a < 4; a++) if (hit(mx, my, px0 + INV_ARMOR_X + a * 40, py0 + INV_TOP_Y, 36, 36)) {   // v0.1.6 armour slots
                 if (cursorId == 0 || MarshintineCombatGear.slotOf(cursorId) == a) { int o = armorIds[a]; armorIds[a] = cursorId; cursorId = o; cursorCount = o == 0 ? 0 : 1; cursorTag = 0; SoundEngine.playPop(); }
                 return true;
             }
@@ -446,8 +446,8 @@ public final class BetaMenuSystem {
                     return true;
                 }
             }
-                for (int r = 0; r != 2; r++) for (int c = 0; c != 2; c++) if (hit(mx, my, px0 + 180 + c * 42, py0 + 36 + r * 42, 38, 38)) { swapSlot(craftGrid, craftCounts, rightClick, r * 2 + c); return true; }
-                if (hit(mx, my, px0 + 296, py0 + 57, 40, 40)) { takeOutput(getCraftResult(), craftGrid, craftCounts, 4); return true; }
+                for (int r = 0; r != 2; r++) for (int c = 0; c != 2; c++) if (hit(mx, my, px0 + INV_CRAFT_X + c * 40, py0 + INV_CRAFT_Y + r * 40, 36, 36)) { swapSlot(craftGrid, craftCounts, rightClick, r * 2 + c); return true; }
+                if (hit(mx, my, px0 + INV_OUT_X, py0 + INV_TOP_Y, 36, 36)) { takeOutput(getCraftResult(), craftGrid, craftCounts, 4); return true; }
             } else if (screen == Screen.CRAFTING_TABLE) {
                 for (int r = 0; r != 3; r++) for (int c = 0; c != 3; c++) if (hit(mx, my, px0 + 135 + c * 40, py0 + 22 + r * 40, 36, 36)) { swapSlot(tableGrid, tableCounts, rightClick, r * 3 + c); return true; }
                 if (hit(mx, my, px0 + 296, py0 + 60, 40, 40)) { takeOutput(getTableResult(), tableGrid, tableCounts, 9); return true; }
@@ -543,7 +543,7 @@ return true;
         int cx = w / 2, px0 = cx - 190, py0 = h / 2 - 145;
         if (screen == Screen.INVENTORY) {
             
-            for (int r = 0; r != 2; r++) for (int c = 0; c != 2; c++) if (hit(mx, my, px0 + 180 + c * 42, py0 + 36 + r * 42, 38, 38)) { dragSlot(craftGrid, craftCounts, 100 + r * 2 + c, r * 2 + c, rightButton); return; }
+            for (int r = 0; r != 2; r++) for (int c = 0; c != 2; c++) if (hit(mx, my, px0 + INV_CRAFT_X + c * 40, py0 + INV_CRAFT_Y + r * 40, 36, 36)) { dragSlot(craftGrid, craftCounts, 100 + r * 2 + c, r * 2 + c, rightButton); return; }
         } else if (screen == Screen.CRAFTING_TABLE) {
             for (int r = 0; r != 3; r++) for (int c = 0; c != 3; c++) if (hit(mx, my, px0 + 135 + c * 40, py0 + 22 + r * 40, 36, 36)) { dragSlot(tableGrid, tableCounts, 200 + r * 3 + c, r * 3 + c, rightButton); return; }
         } else {
@@ -829,15 +829,20 @@ return true;
                 if (hit(mouseX, mouseY, px0 + 236, py0 + 7, 66, 20)) hoverTip = screen == Screen.CHEST_UI ? "SORT THIS CONTAINER" : "SORT YOUR INVENTORY";
                 if (hit(mouseX, mouseY, px0 + 306, py0 + 7, 66, 20)) hoverTip = "QUICK-STACK INTO NEARBY CHESTS, BARRELS AND CRATES";
             }
-            drawText(px0 + 16, py0 + 10, screen == Screen.CHEST_UI ? chestTitle : (screen == Screen.KILN_UI ? "ROSE KILN" : "CRAFTING"), 1.8f, 0.99f, 0.97f, 0.98f);
+            drawText(px0 + 16, py0 + 10, screen == Screen.CHEST_UI ? chestTitle : (screen == Screen.KILN_UI ? "ROSE KILN" : screen == Screen.INVENTORY ? "INVENTORY" : "CRAFTING"), 1.8f, 0.99f, 0.97f, 0.98f);
             if (screen == Screen.INVENTORY) {
             
-                for (int a = 0; a < 4; a++) drawInvSlot(px0 + 16 + a * 40, py0 + 36, 36, armorIds[a], armorIds[a] == 0 ? 0 : 1);   // v0.1.6 armour
-                drawText(px0 + 16, py0 + 78, "ARMOUR " + (int) MarshintineCombatGear.points(armorIds), 1.2f, 0.72f, 0.65f, 0.77f);
-                for (int r = 0; r != 2; r++) for (int c = 0; c != 2; c++) drawInvSlot(px0 + 180 + c * 42, py0 + 36 + r * 42, 38, craftGrid[r * 2 + c], craftCounts[r * 2 + c]);
-                int[] res = getCraftResult(); drawInvSlot(px0 + 296, py0 + 57, 40, res[0], res[1]);
+                // v0.1.66: one slot size and the grid's own 40-pixel columns: armour under columns 1-4, the 2x2 grid under
+                // 6-7, an arrow, the result under 9 (all lined up with the rows below)
+                for (int a = 0; a < 4; a++) drawInvSlot(px0 + INV_ARMOR_X + a * 40, py0 + INV_TOP_Y, 36, armorIds[a], armorIds[a] == 0 ? 0 : 1);   // v0.1.6 armour
+                drawText(px0 + INV_ARMOR_X, py0 + INV_TOP_Y + 44, "ARMOUR " + (int) MarshintineCombatGear.points(armorIds), 1.2f, 0.72f, 0.65f, 0.77f);
+                for (int r = 0; r != 2; r++) for (int c = 0; c != 2; c++) drawInvSlot(px0 + INV_CRAFT_X + c * 40, py0 + INV_CRAFT_Y + r * 40, 36, craftGrid[r * 2 + c], craftCounts[r * 2 + c]);
+                drawArrow(px0 + INV_CRAFT_X + 82, py0 + INV_TOP_Y + 18, 30);
+                int[] res = getCraftResult(); drawInvSlot(px0 + INV_OUT_X, py0 + INV_TOP_Y, 36, res[0], res[1]);
+                glDisable(GL_TEXTURE_2D); glColor3f(0.30f, 0.22f, 0.36f); fillRect(px0 + 14, py0 + 134, 352, 2);   // a line between the top and the inventory
             } else if (screen == Screen.CRAFTING_TABLE) {
                 for (int r = 0; r != 3; r++) for (int c = 0; c != 3; c++) drawInvSlot(px0 + 135 + c * 40, py0 + 22 + r * 40, 36, tableGrid[r * 3 + c], tableCounts[r * 3 + c]);
+                drawArrow(px0 + 261, py0 + 79, 30);   // v0.1.66
                 int[] res = getTableResult(); drawInvSlot(px0 + 296, py0 + 60, 40, res[0], res[1]);
             } else if (screen == Screen.CHEST_UI) {
                 int[] cIds = chestIds.computeIfAbsent(activeChestKey, k -> new int[27]); int[] cCnts = chestCounts.computeIfAbsent(activeChestKey, k -> new int[27]);
@@ -847,12 +852,13 @@ return true;
             }
             for (int i = 0; i != 27; i++) drawInvSlot(px0 + 14 + (i % 9) * 40, py0 + 148 + (i / 9) * 40, 36, invIds[9 + i], invCounts[9 + i]);
             for (int i = 0; i != 9; i++) drawInvSlot(px0 + 14 + i * 40, py0 + 276, 36, invIds[i], invCounts[i]);
-            if (screen == Screen.INVENTORY || screen == Screen.CRAFTING_TABLE) { jei.render(this, w, h, mouseX, mouseY, 0.016f);
+            if (screen == Screen.INVENTORY || screen == Screen.CRAFTING_TABLE) {
         if (screen == Screen.INVENTORY && hasBackpack()) {
             glDisable(GL_TEXTURE_2D); glColor3f(0.14f, 0.10f, 0.17f); fillRect(px0, py0 + 324, 380, 92); strokeRect(px0, py0 + 324, 380, 92, 0.96f, 0.45f, 0.71f);
             for (int i = 0; i != 18; i++) drawInvSlot(px0 + 14 + (i % 9) * 40, py0 + 332 + (i / 9) * 40, 36, backpackIds[i], backpackCounts[i]);
         } jei.render(this, w, h, mouseX, mouseY, 0.016f);
             int bx = px0 - 208, by = py0;
+            if (bx >= 6) {   // v0.1.66: only when the window has room for it (it was cut off at the left edge)
             glDisable(GL_TEXTURE_2D); glColor3f(0.13f, 0.10f, 0.16f); fillRect(bx, by, 198, 326); strokeRect(bx, by, 198, 326, 0.96f, 0.45f, 0.71f);
             drawText(bx + 10, by + 10, "RECIPE GUIDE", 1.6f, 0.96f, 0.45f, 0.71f);
             String[] guides = {
@@ -870,6 +876,7 @@ return true;
             };
             for (int g = 0; g != guides.length; g++) {
                 drawText(bx + 10, by + 34 + g * 25, guides[g], 1.25f, 0.99f, 0.97f, 0.98f);
+            }
             }
         }
         if (cursorId != 0) drawIsometricBlock((int) mouseX - 12, (int) mouseY - 12, 24, cursorId);
@@ -997,6 +1004,16 @@ return true;
         for (int i = 0; i != 27; i++) if (hit(mx, my, px0 + 14 + (i % 9) * 40, py0 + 148 + (i / 9) * 40, 36, 36)) { swapSlot(invIds, invCounts, rightClick, 9 + i); return true; }
         for (int i = 0; i != 9; i++) if (hit(mx, my, px0 + 14 + i * 40, py0 + 276, 36, 36)) { swapSlot(invIds, invCounts, rightClick, i); return true; }
         return true;
+    }
+
+    /** v0.1.66: the plain inventory's top row, on the same 40-pixel columns as the slots below it. */
+    static final int INV_TOP_Y = 56, INV_ARMOR_X = 14, INV_CRAFT_X = 214, INV_CRAFT_Y = 36, INV_OUT_X = 334;
+
+    /** A small right-pointing arrow, len pixels long, centred on y. */
+    void drawArrow(int x, int y, int len) {
+        glDisable(GL_TEXTURE_2D); glColor3f(0.72f, 0.65f, 0.77f);
+        fillRect(x, y - 2, len - 8, 4);
+        glBegin(GL_TRIANGLES); glVertex2f(x + len - 10, y - 8); glVertex2f(x + len, y); glVertex2f(x + len - 10, y + 8); glEnd();
     }
 
     public void drawInvSlot(int x, int y, int sz, int id, int count) {
