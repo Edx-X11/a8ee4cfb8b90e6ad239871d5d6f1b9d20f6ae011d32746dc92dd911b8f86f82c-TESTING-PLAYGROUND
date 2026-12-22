@@ -258,6 +258,7 @@ and adventure mod, a sky dimension, a giant-creature mod); everything we make is
 - v0.1.71 (DONE, test `V0171FarmTest`): MarshintineFarm, MarshintinePumpkins, items 453..464, GEN 142. Next: v0.1.72 surface and mountain biomes (BurTINAIN Delta, Lopan Isles, Badlands from the handbook).
 - v0.1.72 (DONE, test `V0172DeltaTest`): MarshintineDelta, biome BURTINAIN_DELTA, Fog Wraith kind 30, GEN 143. Next: v0.1.73 Lopan Isles (hot springs, Fountain of Elders).
 - v0.1.73 (DONE, test `V0173LopanTest`): MarshintineLopan, biome LOPAN_ISLES, items 465..466, GEN 144. Next: v0.1.74 the Badlands and mountain biomes.
+- v0.1.74 (DONE, test `V0174BadlandsTest`): MarshintineBiomes174, items 467..470, GEN 145. Next: v0.1.75 coins, shrines to the ten gods, Lady A's handbook.
 - Next: v0.1.40 audits from the daily runs (stack limits per item, item drops despawning); then more Hollow ideas.
 
 ### Later (after everything above) - the Hollow Cathedral

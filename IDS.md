@@ -76,6 +76,10 @@ Creature kinds 23 (Storm Sentinel) and 24 (Sky Wisp) are the citadel guardians (
 | 464 | compost | Compost | 4 leaves/saplings/ferns/flowers; makes farmland rich (v0.1.71) |
 | 465 | purified_water | Purified Water | item; a Glass Vial filled at a Fountain of Elders; drink: full health, clears poison (v0.1.73) |
 | 466 | elder_stone | Elder Stone | Smooth Stone (25) state 63, terrain tile 133; the Fountains of Elders (v0.1.73) |
+| 467 | rust_stone | Rust Stone | Smooth Stone state 65, tile 135; the Badlands' banded cliffs (v0.1.74) |
+| 468 | ochre_stone | Ochre Stone | Smooth Stone state 66, tile 136 (v0.1.74) |
+| 469 | umber_stone | Umber Stone | Smooth Stone state 67, tile 137 (v0.1.74) |
+| 470 | bleached_stone | Bleached Stone | Smooth Stone state 68, tile 138; also the Stone Spires (v0.1.74) |
 
 Farmland (v0.1.71) is Dirt (2) with states 40..43 (bit 0 wet, bit 1 rich), top tiles 113..116. Crops are the flower
 host (9) with state 64 + kind * 8 + age (kinds 0 barley, 1 neeps, 2 tatties, 3 pumpkin stem; ages 0..7), sprite tiles

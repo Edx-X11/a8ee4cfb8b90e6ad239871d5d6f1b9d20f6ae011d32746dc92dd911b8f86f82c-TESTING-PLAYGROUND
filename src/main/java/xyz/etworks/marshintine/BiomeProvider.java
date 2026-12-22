@@ -57,7 +57,10 @@ public final class BiomeProvider {
         // v0.1.72 (appended; realms made with v0.1.72 or later, see MarshintineDelta)
         BURTINAIN_DELTA("BURTINAIN DELTA", 0.40f, 0.60f, 0.30f, 0.3, 90, 0.0, 0.0, NO_SNOW, 0.2, 0.4, 0.30f, 0.46f, 0.38f, false, false),
         // v0.1.73 (appended; realms made with v0.1.73 or later, see MarshintineLopan)
-        LOPAN_ISLES("LOPAN ISLES", 0.38f, 0.84f, 0.34f, 0.5, 0, 0.0, 0.004, NO_SNOW, 0.6, 0.3, 0.20f, 0.78f, 0.86f, false, false);
+        LOPAN_ISLES("LOPAN ISLES", 0.38f, 0.84f, 0.34f, 0.5, 0, 0.0, 0.004, NO_SNOW, 0.6, 0.3, 0.20f, 0.78f, 0.86f, false, false),
+        // v0.1.74 (appended; realms made with v0.1.74 or later, see MarshintineBiomes174)
+        BADLANDS("BADLANDS", 0.72f, 0.60f, 0.34f, 0.8, 0, 0.0, 0.0, NO_SNOW, 0.0, 0.0),
+        STONE_SPIRES("STONE SPIRES", 0.40f, 0.76f, 0.38f, 1.5, 0, 0.0, 0.004, NO_SNOW, 0.6, 0.2);
 
         public final String displayName;
         public final float grassR, grassG, grassB;
@@ -146,6 +149,7 @@ public final class BiomeProvider {
     public static Biome landBiome(long seed, int wx, int wz) {
         double temp = temperature(seed, wx, wz), humid = humidity(seed, wx, wz);
         if (MarshintineBiomes157.on()) { Biome nb = MarshintineBiomes157.landBiome(seed, wx, wz, temp, humid); if (nb != null) return nb; }   // v0.1.57
+        if (MarshintineBiomes174.on(MarshintineTerrainGen.active)) { Biome nb = MarshintineBiomes174.landBiome(seed, wx, wz, temp, humid); if (nb != null) return nb; }   // v0.1.74 the Badlands, the Stone Spires
         if (MarshintineDelta.on()) { Biome nb = MarshintineDelta.landBiome(seed, wx, wz, temp, humid); if (nb != null) return nb; }   // v0.1.72 the BurTINAIN Delta
         if (MarshintineBiomes168.on()) { Biome nb = MarshintineBiomes168.landBiome(seed, wx, wz, temp, humid); if (nb != null) return nb; }   // v0.1.68 the Lowlands
         if (MarshintineBiomes118.on()) { Biome nb = MarshintineBiomes118.landBiome(seed, wx, wz, temp, humid); if (nb != null) return nb; }   // v0.1.18

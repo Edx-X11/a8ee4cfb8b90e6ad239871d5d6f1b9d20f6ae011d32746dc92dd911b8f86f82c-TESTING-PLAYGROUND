@@ -237,6 +237,7 @@ public final class MarshintineTerrainGen {
         if (MarshintineBiomes157.on(s)) h = MarshintineBiomes157.heights(seed, wx, wz, h, inland);   // v0.1.57 Extreme Hills
         if (MarshintineBiomes168.on(s)) h = MarshintineBiomes168.heights(seed, wx, wz, h, inland, s);   // v0.1.68 the Lowlands lie flat (v0.1.69: rougher)
         if (MarshintineDelta.on(s)) h = MarshintineDelta.heights(seed, wx, wz, h, inland);   // v0.1.72 the BurTINAIN Delta: banks and braided channels
+        h = MarshintineBiomes174.heights(seed, wx, wz, h, inland, s);   // v0.1.74 Badlands mesas and hoodoos; the Stone Spires
         // Soft ceiling: compress anything above 600 so peaks never reach the build limit
         double soft = s.peakLimit - 60;
         if (h > soft) h = soft + (h - soft) * 60.0 / (60.0 + (h - soft));
@@ -1079,7 +1080,8 @@ public final class MarshintineTerrainGen {
     /** Handles the columns of the new biomes that are not plain grass. Returns true when the column is done. */
     private static boolean newBiomeDecor(Chunk c, long seed, ColumnInfo ci, int lx, int surf, int lz, byte ground, Random rng, int worldType) {
         BiomeProvider.Biome b = ci.biome;
-        if (MarshintineLopan.decor(c, seed, b, c.cx * 16 + lx, surf, c.cz * 16 + lz, lx, lz, rng, active)) return true;   // v0.1.73 springs, the Fountain of Elders, rose trees
+        if (MarshintineLopan.decor(c, seed, b, c.cx * 16 + lx, surf, c.cz * 16 + lz, lx, lz, rng, active)) return true;
+        if (MarshintineBiomes174.decor(c, seed, b, c.cx * 16 + lx, surf, c.cz * 16 + lz, lx, lz, rng)) return true;   // v0.1.74 banded cliffs, scars, spires   // v0.1.73 springs, the Fountain of Elders, rose trees
         if (MarshintineDelta.decor(c, b, surf, lx, lz, rng)) return true;   // v0.1.72 reeds, lily pads, willows
         if (b == BiomeProvider.Biome.GOLDEN_DUNES) {
             if (ground == SAND && c.get(lx, surf + 1, lz) == AIR && rng.nextInt(55) == 0) c.set(lx, surf + 1, lz, SCRUB_BUSH);

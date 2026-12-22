@@ -18,6 +18,24 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.74: The Badlands and the Stone Spires
+
+- **The Badlands.** From the handbook: "a dangerous wasteland with leftover magic and monsters ... best avoided
+  unless you're experienced." Hot, dry country of scorched ash flats and gravel, broken by flat-topped
+  **mesas** and lone **hoodoos**. Their cliffs are banded in rust, ochre, umber and bleached stone, with layers
+  of sandstone and clay between.
+  - **Wild-magic scars**, the leftovers of an old war of magic, wind across the flats as dark seams glittering
+    with rose crystal and corundum.
+  - Dead trees, bones and scrub in the dust.
+  - **Monsters walk the Badlands even by day.**
+- **The Stone Spires.** A new mountain land: a green valley floor with slender pillars of pale stone rising forty
+  to ninety blocks straight up out of it. Each is crowned with grass and pines, and the valley has pines,
+  ferns and bluebells.
+- **New blocks:** Rust Stone, Ochre Stone, Umber Stone and Bleached Stone, mined from the cliffs and spires.
+- New realms only.
+- Tests: V0174BadlandsTest (17 checks).
+- Removed Attam.
+
 ## Alpha v0.1.73: The Lopan Isles
 
 - **A new biome from the original handbook.** The Lopan Isles were "a quiet kingdom" with "relaxing hot

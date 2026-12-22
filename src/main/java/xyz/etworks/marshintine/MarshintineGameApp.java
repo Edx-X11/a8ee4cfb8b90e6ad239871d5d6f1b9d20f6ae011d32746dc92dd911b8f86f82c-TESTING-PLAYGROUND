@@ -1904,7 +1904,7 @@ public final class MarshintineGameApp {
             return;
         }
         int light = MarshintineHostiles.lightAt(chunkWorld, x, y, z, day);
-        if (!water && light > 7) return;
+        if (!water && light > (surface ? MarshintineBiomes174.spawnLight(b) : 7)) return;   // v0.1.74: the Badlands' scars keep the dark close, even by day
         if (water && day > 0.6f && y > InfiniteChunkWorld.SEA_LEVEL - 20) return;
         int kind = MarshintineHostiles.pickKind(b, y, surface && !MarshintineTerrainRenderer.hasRoofAbove(chunkWorld, x + 0.5, y + 1.5, z + 0.5), water, worldRng);
         if (kind < 0) return;

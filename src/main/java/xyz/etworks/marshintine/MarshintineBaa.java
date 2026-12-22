@@ -83,7 +83,9 @@ public final class MarshintineBaa {
         Map.entry("EXTREME_HILLS", "Mind the edge. All of them"),
         Map.entry("LOWLANDS", "Room to build. Room to breathe"),
         Map.entry("BURTINAIN_DELTA", "Mind the fog. Carry something green"),
-        Map.entry("LOPAN_ISLES", "Warm springs and a slow tide"));
+        Map.entry("LOPAN_ISLES", "Warm springs and a slow tide"),
+        Map.entry("BADLANDS", "Best avoided unless you're experienced"),
+        Map.entry("STONE_SPIRES", "Towers of stone above the mist"));
 
     /** Title and subtitle for a biome (pure, for tests). */
     public static String[] biomeTitle(BiomeProvider.Biome b) {
