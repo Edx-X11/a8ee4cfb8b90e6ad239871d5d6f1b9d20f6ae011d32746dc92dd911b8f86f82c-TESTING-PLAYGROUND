@@ -50,6 +50,7 @@ public final class MarshintinePlayerData {
     public static final int DISP_TAG = 0x44495350;
     /** v0.1.14: "GENV" world.dat trailing tag, the terrain generation version (absent: 113, a realm from before v0.1.14). */
     public static final int GENV_TAG = 0x47454E56;
+    public static final int FARM_TAG = 0x4641524D;    // "FARM" (v0.1.71: farm positions, old-style crops and tilled soil)
     public static final int WFLAG_TAG = 0x57464C47;   // "WFLG" (v0.1.69 realm flags: bit 0 = made with structures off)
     /** "DROP" (v0.1.17 trailing tag in world.dat): items lying on the ground {id, tag, x, y, z} survive a save. */
     public static final int DROP_TAG = 0x44524F50;
@@ -96,6 +97,9 @@ public final class MarshintinePlayerData {
         public int genVersion = MarshintineWorld114.GEN_VERSION;
         public int preset;   // v0.1.20 world type
         public int flags;    // v0.1.69: bit 0 = structures off
+        /** v0.1.71: positions the farm looks after {x, y, z}; old-style crops "x,y,z,TYPE,stage,progress"; old tilled soil "x,y,z". */
+        public final java.util.List<int[]> farm = new java.util.ArrayList<>();
+        public final java.util.List<String> oldCrops = new java.util.ArrayList<>(), oldTilled = new java.util.ArrayList<>();
         /** v0.1.7 minecarts: {x, y, z, chest 0/1, id} each (trailing CART tag; chest carts keep their load under "cart:id"). */
         public final java.util.List<double[]> carts = new java.util.ArrayList<>();
         /** v0.1.5 stack tags of chest slots (trailing CTAG tag). */
@@ -264,6 +268,12 @@ public final class MarshintinePlayerData {
         out.writeInt(GENV_TAG); out.writeInt(w.genVersion);   // v0.1.14
         if (w.preset != 0) { out.writeInt(PRESET_TAG); out.writeInt(w.preset); }   // v0.1.20 (older versions stop reading here, harmlessly)
         if (w.flags != 0) { out.writeInt(WFLAG_TAG); out.writeInt(w.flags); }   // v0.1.69
+        if (!w.farm.isEmpty() || !w.oldCrops.isEmpty() || !w.oldTilled.isEmpty()) {   // v0.1.71
+            out.writeInt(FARM_TAG); out.writeInt(w.farm.size());
+            for (int[] p : w.farm) { out.writeInt(p[0]); out.writeInt(p[1]); out.writeInt(p[2]); }
+            out.writeInt(w.oldCrops.size()); for (String s : w.oldCrops) out.writeUTF(s);
+            out.writeInt(w.oldTilled.size()); for (String s : w.oldTilled) out.writeUTF(s);
+        }
         writeChecked(worldFile(worldDir), buf.toByteArray());
     }
 
@@ -318,6 +328,13 @@ public final class MarshintinePlayerData {
                     }
                 } else if (tag == GENV_TAG) { w.genVersion = in.readInt();   // v0.1.14
                 } else if (tag == WFLAG_TAG) { w.flags = in.readInt();   // v0.1.69
+                } else if (tag == FARM_TAG) {   // v0.1.71
+                    int n = in.readInt();
+                    for (int i = 0; i < n && in.available() >= 12; i++) w.farm.add(new int[]{in.readInt(), in.readInt(), in.readInt()});
+                    int m = in.available() >= 4 ? in.readInt() : 0;
+                    for (int i = 0; i < m && in.available() >= 2; i++) w.oldCrops.add(in.readUTF());
+                    int t = in.available() >= 4 ? in.readInt() : 0;
+                    for (int i = 0; i < t && in.available() >= 2; i++) w.oldTilled.add(in.readUTF());
                 } else if (tag == PRESET_TAG) { int p = in.readInt(); w.preset = p >= 0 && p < MarshintinePresets.IDS.length ? p : 0;   // v0.1.20
                 } else if (tag == DROP_TAG) {   // v0.1.17
                     int n = in.readInt();

@@ -72,6 +72,10 @@ public class GateAudit {
         for (int mat : new int[]{10, 3, 85, 48}) { int[] o = (int[]) mbr.invoke(null, (Object) new int[]{0, mat, 0, 0, mat, 0, mat, 12, mat}); if (o != null) outputs.add(o[0]); }
         int[] star = MarshintineFireworks.craft(new int[]{196, MarshintineFireworks.ROSE_PINK_DYE, 0, 0}, null), rocket = MarshintineFireworks.craft(new int[]{196, 143, 0, 0}, null);
         if (star != null) outputs.add(star[0]); if (rocket != null) outputs.add(rocket[0]);
+        // v0.1.71: the farm's recipes are computed in code (shapeless)
+        for (int[] g : new int[][]{{454, 13}, {453}, {453, 145, 154}, {215}, {5, 5, 5, 5}, {459, 461}}) {
+            int[] o = MarshintinePumpkins.recipe(g, 1, g.length); if (o == null) o = MarshintineFarm.recipe(g, 1, g.length); if (o != null) outputs.add(o[0]);
+        }
         List<String> noRecipe = new ArrayList<>();
         for (int id = 245; id <= last; id++) {
             var d = MarshintineItemRegistry.get(id);

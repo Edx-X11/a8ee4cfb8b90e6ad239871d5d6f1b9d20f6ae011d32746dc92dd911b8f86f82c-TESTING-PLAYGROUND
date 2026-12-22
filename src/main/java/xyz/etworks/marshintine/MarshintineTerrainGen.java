@@ -1047,6 +1047,7 @@ public final class MarshintineTerrainGen {
                 continue;
             }
             if (snowy || worldType == 2) continue;
+            if (MarshintineFarm.wildDecor(c, seed, bx + lx, surf, bz + lz, lx, lz, rng)) continue;   // v0.1.71 wild pumpkin patches, neeps and tatties
             if (MarshintineBiomes168.decor(c, seed, b, bx + lx, surf, bz + lz, lx, lz, rng)) continue;   // v0.1.68 Lowland flowers
             double p = rng.nextDouble();
             double heather = cfg.heather[i], berries = cfg.berries[i];

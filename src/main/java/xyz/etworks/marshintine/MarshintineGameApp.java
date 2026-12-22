@@ -451,6 +451,8 @@ public final class MarshintineGameApp {
         } else if (wasAirborne) {
             double dropDist = peakFallY - py;
             wasAirborne = false;
+            if (!spectator) { int fx = (int) Math.floor(px), fy = (int) Math.floor(py - 0.1), fz = (int) Math.floor(pz);   // v0.1.71: landing hard tramples farmland (sneak to step lightly)
+                if (MarshintineFarm.trample(chunkWorld, fx, fy, fz, dropDist, GameOptions.isDown(window, GameOptions.Key.SNEAK), worldRng, this::dropItem)) SoundEngine.playBlock(DIRT, true); }
             if (RbiScriptDatapackEngine.fallDamage && dropDist > 3.6) {
                 int dmg = gear.fallDamage(dropDist);   // v0.1.5: Feather Fall runestone
                 for (int s = 0; s < 9; s++) {
@@ -595,6 +597,11 @@ public final class MarshintineGameApp {
         skyExposure += (sampleSkyExposure() - skyExposure) * Math.min(1f, dt * 1.6f);
         weather.tickAudio(dt, skyExposure < 0.2f);
         MarshintineLeafDecay.tick(chunkWorld, dt, this::spawnLeafDrop);   // v0.1.66
+        farmTimer += dt;
+        if (farmTimer >= 0.5f) {   // v0.1.71 the farm: hydration, growth, pumpkins, crops popping off
+            MarshintineFarm.tick(chunkWorld, farmTimer, px, pz, weather.current == WeatherSystem.Weather.RAIN, season(), worldRng, this::dropItem);
+            farmTimer = 0f;
+        }
         if (leafDecayTimer > 0.5f) {
             leafDecayTimer = 0f;
             for (int a = 0; a != 48; a++) {
@@ -777,8 +784,9 @@ public final class MarshintineGameApp {
             // Hardness and the right tool come from data/marshintine_blocks.rbis (v0.1.4); hardness -1 cannot be broken
             // v0.1.69: the classic timings (MarshintineMining): speed / hardness / 30 a tick, / 100 without a good enough tool
             boolean harvest = MarshintineTools121.canHarvest(tool, tid & 0xFF, chunkWorld.getMeta(targetBlock[0], targetBlock[1], targetBlock[2]));
+            int mineId = MarshintinePumpkins.mineAs(tid, chunkWorld.getMeta(targetBlock[0], targetBlock[1], targetBlock[2]));   // v0.1.71: pumpkins cut like wood
             int effLvl = "EFFICIENCY".equals(ToolAttributeSystem.slotEnchantName.get(selectedSlot)) ? ToolAttributeSystem.slotEnchantLevel.getOrDefault(selectedSlot, 1) : 0;
-            float mult = MarshintineMining.perSecond(tid & 0xFF, tool, harvest, effLvl, gear.miningMultiplier(MarshintineBlockData.tool(tid & 0xFF)));
+            float mult = MarshintineMining.perSecond(mineId, tool, harvest, effLvl, gear.miningMultiplier(MarshintineBlockData.tool(mineId)));
             boolean guardedDrive = MarshintineVoidNet.protectedDrive(veil.blocks, targetBlock[0], targetBlock[1], targetBlock[2]);
             if (guardedDrive) { mult = 0f; if (breakProgress == 0f) chat.addMessage("EMPTY THE VOID DRIVE FIRST (TAKE ITS ITEMS OUT AT A TERMINAL)"); breakProgress = 0.001f; }   // v0.1.25
             breakProgress += dt * mult;
@@ -1568,6 +1576,7 @@ public final class MarshintineGameApp {
                 meta = def.placeMeta != 0 ? MarshintineDecor.placeState(block, def.placeMeta, facing, dx, dy, dz) : worldRng.nextInt(4);   // v0.1.13 frames and racks
             }
             default -> {
+                if (block == MarshintineStates114.STONE_HOST && (def.placeMeta == MarshintinePumpkins.S_CARVED || def.placeMeta == MarshintinePumpkins.S_JACK)) { meta = MarshintinePumpkins.placeState(def.placeMeta, yaw); break; }   // v0.1.71: the face turns to you
                 meta = machines.placeMeta(block, def.placeMeta, dx, dy, dz, bx, by, bz);   // v0.1.7 rails and machines
                 if (meta == Integer.MIN_VALUE) return false;
                 if (block == MarshintineNewBlocks.RAIL && !MarshintineMeshBuilder.isCutOccluder(chunkWorld.getBlockIfLoaded(bx, by - 1, bz))) return true;
@@ -1906,6 +1915,45 @@ public final class MarshintineGameApp {
 
     /** The tool that broke the block being dropped (-1 = not a player's hand, e.g. explosions). */
     int breakingTool = -1;
+    float farmTimer = 0f;
+
+    /** v0.1.71: drops count of an item at the middle of a block. */
+    void dropItem(int x, int y, int z, int item, int count) {
+        for (int i = 0; i < count; i++) drops.add(new ItemDrop(item, x + 0.3 + worldRng.nextDouble() * 0.4, y + 0.4, z + 0.3 + worldRng.nextDouble() * 0.4));
+    }
+
+    /**
+     * v0.1.71 the farm's right-click: carve a pumpkin with shears, till with a hoe, plant, bone meal, compost, or pick a
+     * ripe crop by hand. True when something happened.
+     */
+    boolean farmRightClick() {
+        if (targetBlock == null || spectator) return false;
+        int x = targetBlock[0], y = targetBlock[1], z = targetBlock[2];
+        int held = menu.invIds[selectedSlot] & 0xFFFF, id = chunkWorld.getBlockIfLoaded(x, y, z) & 0xFF, meta = chunkWorld.getMeta(x, y, z);
+        if (held == SHEARS && MarshintinePumpkins.isPlainPumpkin(id, meta)) {
+            chunkWorld.setMeta(x, y, z, MarshintinePumpkins.placeState(MarshintinePumpkins.S_CARVED, yaw));
+            dropItem(x, y, z, MarshintinePumpkins.PUMPKIN_SEEDS, 4);
+            if (!creative && ToolAttributeSystem.damageTool(selectedSlot, held)) { menu.invIds[selectedSlot] = 0; menu.invCounts[selectedSlot] = 0; }
+            SoundEngine.playBlock(PLANKS, false); swingTimer = 1f; return true;
+        }
+        if (held == MarshintineFarm.BONE_MEAL && MarshintineFarm.boneMeal(chunkWorld, x, y, z, worldRng)) {
+            consumeHeld(); MarshintineParticles.WORLD.splash(x + 0.5, y + 0.8, z + 0.5, 6); SoundEngine.playPop(); swingTimer = 1f; return true;
+        }
+        if (held == MarshintineFarm.COMPOST && MarshintineFarm.compost(chunkWorld, x, y, z)) {
+            consumeHeld(); SoundEngine.playBlock(DIRT, false); chat.addMessage("THE SOIL IS RICH NOW: CROPS GROW FASTER AND GIVE MORE"); swingTimer = 1f; return true;
+        }
+        java.util.List<int[]> picked = MarshintineFarm.handPick(chunkWorld, x, y, z, worldRng, season());
+        if (picked != null) { for (int[] s : picked) dropItem(x, y, z, s[0], s[1]); SoundEngine.playPop(); swingTimer = 1f; return true; }
+        if (MarshintineFarm.kindForItem(held) >= 0 && MarshintineFarm.plant(chunkWorld, x, y, z, held) >= 0) {
+            consumeHeld(); SoundEngine.playBlock(GRASS, false); swingTimer = 1f; return true;
+        }
+        if (MarshintineFarm.till(chunkWorld, x, y, z, held)) {
+            SoundEngine.playBlock(DIRT, false);
+            if (!creative && ToolAttributeSystem.damageTool(selectedSlot, held)) { menu.invIds[selectedSlot] = 0; menu.invCounts[selectedSlot] = 0; }
+            swingTimer = 1f; return true;
+        }
+        return false;
+    }
     void spawnBlockDrops(int id, int x, int y, int z, int fortune) {
         if (creative) { if (MarshintineSigns.isSign(id)) signs.remove(x, y, z); return; }   // Creative breaking drops nothing
         if (breakingTool >= 0 && !MarshintineTools121.canHarvest(breakingTool, id, lastBrokenMeta)) { breakingTool = -1; return; }   // v0.1.21 harvest tiers
@@ -1915,6 +1963,12 @@ public final class MarshintineGameApp {
         if ((id & 0xFF) == MarshintineNewBlocks.BUTTON && (lastBrokenMeta & MarshintineBlockStates.BTN_WOOD) != 0) { drops.add(new ItemDrop(256, x + 0.5, y + 0.4, z + 0.5)); return; }
         if ((id & 0xFF) == MarshintineNewBlocks.PRESSURE_PLATE && (lastBrokenMeta & MarshintineBlockStates.PLATE_WOOD) != 0) { drops.add(new ItemDrop(257, x + 0.5, y + 0.4, z + 0.5)); return; }
         if ((id & 0xFF) == MarshintineNewBlocks.SLATE_DOOR && (lastBrokenMeta & MarshintineBlockStates.DOOR_TOP) != 0) return;   // the lower half drops the door
+        if (MarshintineFarm.isCrop(id, lastBrokenMeta)) {   // v0.1.71: a crop gives its harvest when ripe, its seed back when not
+            int soil = y - 1 >= InfiniteChunkWorld.MIN_Y ? chunkWorld.getMeta(x, y - 1, z) : 0;
+            for (int[] s : MarshintineFarm.drops(MarshintineFarm.kind(lastBrokenMeta), MarshintineFarm.age(lastBrokenMeta), MarshintineFarm.isFarmland(chunkWorld.getBlockIfLoaded(x, y - 1, z), soil) && MarshintineFarm.isRich(soil), season(), worldRng)) dropItem(x, y, z, s[0], s[1]);
+            return;
+        }
+        if ((id & 0xFF) == HEATHER_FERN && worldRng.nextInt(6) == 0) dropItem(x, y, z, MarshintineFarm.BARLEY_SEEDS, 1);   // v0.1.71: seeds in the grass
         int v17 = MarshintineMachinesGlue.dropFor(id & 0xFF, lastBrokenMeta);   // v0.1.7 rails, pistons, droppers, sensors, cages
         if (v17 >= 0) { if (v17 > 0) drops.add(new ItemDrop(v17, x + 0.5, y + 0.4, z + 0.5)); return; }
         java.util.List<int[]> stacks;

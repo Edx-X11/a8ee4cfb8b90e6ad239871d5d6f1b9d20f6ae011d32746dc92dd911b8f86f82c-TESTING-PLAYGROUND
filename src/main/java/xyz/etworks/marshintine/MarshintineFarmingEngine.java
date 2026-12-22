@@ -25,6 +25,13 @@ public class MarshintineFarmingEngine {
     public static int selectedSeedIndex = 0;
     public static void cycleSeedVariety() { selectedSeedIndex = (selectedSeedIndex + 1) % MarshintineCropRegistry.CROP_ORDER.size(); }
     public static String getSelectedCropName() { return MarshintineCropRegistry.get(MarshintineCropRegistry.CROP_ORDER.get(selectedSeedIndex)).displayName; }
+    /** v0.1.71: the old-style crops ("x,y,z,TYPE,stage,progress") and tilled soil, for world.dat. */
+    public static java.util.List<String> saveCrops() { java.util.List<String> o = new java.util.ArrayList<>(); for (FarmPlot p : ACTIVE_CROPS.values()) o.add(p.x + "," + p.y + "," + p.z + "," + p.cropType + "," + p.stage + "," + p.growthProgress); return o; }
+    public static void loadCrops(java.util.List<String> crops, java.util.List<String> tilled) {
+        for (String s : crops) { try { String[] f = s.split(","); FarmPlot p = new FarmPlot(Integer.parseInt(f[0]), Integer.parseInt(f[1]), Integer.parseInt(f[2]), f[3]); p.stage = Math.max(0, Math.min(3, Integer.parseInt(f[4]))); p.growthProgress = Float.parseFloat(f[5]); ACTIVE_CROPS.put(key(p.x, p.y, p.z), p); } catch (RuntimeException e) { /* skip a damaged entry */ } }
+        TILLED_SOIL.addAll(tilled);
+    }
+
     public static void reset() { MarshintineFertilizerAndWatering.reset();
         TILLED_SOIL.clear();
         ACTIVE_CROPS.clear();
@@ -68,7 +75,7 @@ public class MarshintineFarmingEngine {
         if (cropY >= InfiniteChunkWorld.MAX_Y - 1 || world.getBlock(soilX, cropY, soilZ) != 0) return null;
 
         byte soilBlock = world.getBlock(soilX, soilY, soilZ);
-        boolean isTilled = TILLED_SOIL.contains(key(soilX, soilY, soilZ));
+        boolean isTilled = TILLED_SOIL.contains(key(soilX, soilY, soilZ)) || MarshintineFarm.isFarmland(soilBlock, world.getMeta(soilX, soilY, soilZ));   // v0.1.71 farmland
 
         // Sugar Reeds (99) plant directly on Grass/Dirt/Gravel adjacent to Loch Water (6)
         if (heldId == 99 && (soilBlock == 1 || soilBlock == 2 || soilBlock == 98)) {
@@ -171,6 +178,7 @@ public class MarshintineFarmingEngine {
     public static void tick(float dt, InfiniteChunkWorld world) {
         if (world == null || ACTIVE_CROPS.isEmpty()) return;
 
+        ACTIVE_CROPS.values().removeIf(p -> { byte b = world.getBlockIfLoaded(p.x, p.y, p.z); return b == 0 && world.isAreaLoaded(p.x, p.z, 0); });   // v0.1.71: a broken crop no longer grows back from nothing
         for (FarmPlot p : ACTIVE_CROPS.values()) {
             if (p.stage >= 3) continue;
             MarshintineCropRegistry.CropSpec spec = MarshintineCropRegistry.get(p.cropType); boolean moist = isHydrated(world, p.x, p.y - 1, p.z) || MarshintineFertilizerAndWatering.isSoilMoistOrSprinkled(p.x, p.y - 1, p.z); float rate = (moist ? spec.growthSpeed * 1.8f : spec.growthSpeed * 0.75f) * MarshintineFertilizerAndWatering.getGrowthMultiplier(p.x, p.y - 1, p.z);

@@ -386,7 +386,7 @@ public final class MarshintineMeshBuilder {
                         if (emitterCount >= emX.length) break;
                         continue;
                     }
-                    int glowAs = (b & 0xFF) != MarshintineStates114.STONE_HOST ? 0 : s.metaLocal(lx, y, lz) == MarshintineHollowBiomes.S_GLOOMCAP ? MarshintineHollowBiomes.GLOOMCAP_LIGHT_AS : Math.max(Math.max(MarshintineHollowRuins.lightAs(s.metaLocal(lx, y, lz)), MarshintineVoidNet.lightAs(s.metaLocal(lx, y, lz))), Math.max(MarshintineHollowDepths.lightAs(s.metaLocal(lx, y, lz)), Math.max(MarshintineHollowCathedral.lightAs(s.metaLocal(lx, y, lz)), Math.max(MarshintineGreatGate.lightAs(s.metaLocal(lx, y, lz)), Math.max(MarshintineHollowHelix.lightAs(s.metaLocal(lx, y, lz)), MarshintineNeroStone.lightAs(s.metaLocal(lx, y, lz)))))));   // v0.1.62 NeroStone; v0.1.53 strandlight; v0.1.46 gate eyes and runes; v0.1.29 voidglass, glowmire moss; v0.1.36 stained windows
+                    int glowAs = (b & 0xFF) != MarshintineStates114.STONE_HOST ? 0 : s.metaLocal(lx, y, lz) == MarshintineHollowBiomes.S_GLOOMCAP ? MarshintineHollowBiomes.GLOOMCAP_LIGHT_AS : Math.max(Math.max(MarshintineHollowRuins.lightAs(s.metaLocal(lx, y, lz)), MarshintineVoidNet.lightAs(s.metaLocal(lx, y, lz))), Math.max(MarshintineHollowDepths.lightAs(s.metaLocal(lx, y, lz)), Math.max(MarshintineHollowCathedral.lightAs(s.metaLocal(lx, y, lz)), Math.max(MarshintineGreatGate.lightAs(s.metaLocal(lx, y, lz)), Math.max(MarshintineHollowHelix.lightAs(s.metaLocal(lx, y, lz)), Math.max(MarshintineNeroStone.lightAs(s.metaLocal(lx, y, lz)), MarshintinePumpkins.lightAs(s.metaLocal(lx, y, lz))))))));   // v0.1.62 NeroStone; v0.1.53 strandlight; v0.1.46 gate eyes and runes; v0.1.29 voidglass, glowmire moss; v0.1.36 stained windows
                     boolean gloom = glowAs != 0;   // v0.1.23 glowing caps; v0.1.24 gloamite, vents and hush veins
                     if (gloom || (isLightEmitter(b) && MarshintineBlockStates.emitsLight(b & 0xFF, s.metaLocal(lx, y, lz)))) {
                         emX[emitterCount] = baseWx + lx; emY[emitterCount] = y; emZ[emitterCount] = baseWz + lz; emId[emitterCount] = gloom ? (byte) glowAs : b;
@@ -959,7 +959,7 @@ public final class MarshintineMeshBuilder {
         if (!openLocal(b, nx, ny, nz)) return false;
 
         int[] uv = tileUv(b, dir == 0 ? 0 : (dir == 1 ? 2 : 1));
-        int decorMeta = (b == 25 || b == PLANKS || b == ROSE_GLASS_B || b == LOG) ? snap.metaLocal(lx, y, lz) : 0;   // v0.1.13 host cube states (v0.1.14: logs)
+        int decorMeta = (b == 25 || b == PLANKS || b == ROSE_GLASS_B || b == LOG || b == 2) ? snap.metaLocal(lx, y, lz) : 0;   /* v0.1.71: farmland is dirt with a state */   // v0.1.13 host cube states (v0.1.14: logs)
         int[] t114 = decorMeta != 0 ? MarshintineStates114.cubeTile(b, decorMeta, dir) : null;   // v0.1.14 basalt, granite, calcite, bricks, budding crystal, sideways and birch logs
         if (t114 != null) { uv = t114; decorMeta = 0; }
         if (decorMeta != 0) {
@@ -2105,7 +2105,8 @@ public final class MarshintineMeshBuilder {
             int[] t = MarshintineStates114.spriteTile(b, m);
             if (t != null) {
                 col(1f, 1f, 1f);
-                if (b == ROSE_FLOWER) crossSprite(wx + 0.5f, y, wz + 0.5f, 0.36f, 0.92f, t[0], t[1]);
+                if (b == ROSE_FLOWER && MarshintineFarm.isCropMeta(m)) { crossSprite(wx + 0.5f, y, wz + 0.5f, 0.47f, 1.0f, t[0], t[1]); }   // v0.1.71 crops fill their block
+                else if (b == ROSE_FLOWER) crossSprite(wx + 0.5f, y, wz + 0.5f, 0.36f, 0.92f, t[0], t[1]);
                 else {
                     float h = MarshintineStates114.clusterHeight(m), hw = 0.18f + 0.26f * h;
                     if (MarshintineStates114.clusterHanging(m)) crossSpriteHanging(wx + 0.5f, y + 1f, wz + 0.5f, hw, h, t[0], t[1]);

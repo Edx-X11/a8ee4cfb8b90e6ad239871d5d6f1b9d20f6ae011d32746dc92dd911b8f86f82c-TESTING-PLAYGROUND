@@ -27,6 +27,7 @@ public class MarshintineSmeltingEngine {
         register(46, 47, 1, true,  "Fresh Loch Trout -> Golden Highland Roast");
         register(102, 47, 2, true, "Sweet Roseberries -> Warm Berry Compote Roast + Vitality");
         register(24, 47, 1, true,  "Highland Apple -> Baked Highland Apple Roast");
+        register(460, 461, 1, true, "Tattie -> Baked Tattie");   // v0.1.71
         register(4, 13, 2, true,   "Highland Log -> Rose Torch Charcoal");
 
         // Rose Kiln mineral & alloy smelting recipes

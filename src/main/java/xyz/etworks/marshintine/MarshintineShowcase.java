@@ -45,6 +45,7 @@ public final class MarshintineShowcase {
                     case "booktitle" -> bookTitle = l.substring(9).trim();
                     case "distance" -> SodiumRendererOpt.renderDistance = Integer.parseInt(p[1]);
                     case "title" -> { TITLE = p[1]; MarshintinePanoramaWorld.OVERRIDE = new long[]{Long.parseLong(p[2]), Long.parseLong(p[3]), Long.parseLong(p[4])}; }   // v0.1.65: the title screen over a seed and spot
+                    case "farmdemo" -> FARM_DEMO = true;   // v0.1.71: a farm on the stage (needs "stage")
                     case "stage" -> STAGE = new int[]{Integer.parseInt(p[1]), Integer.parseInt(p[2]), Integer.parseInt(p[3])};   // v0.1.67: an open grass yard (x y z = its centre floor)
                     case "nerodemo" -> NERO_DEMO = new int[]{Integer.parseInt(p[1]), Integer.parseInt(p[2]), Integer.parseInt(p[3])};   // v0.1.62: an underground garden lit by NeroStone
                     case "brightness" -> { GameOptions.brightness = Float.parseFloat(p[1]); MarshintineSettingsScreen.gammaBrightness = GameOptions.brightness; }   // v0.1.59: the brightness slider, for cave shots
@@ -109,7 +110,7 @@ public final class MarshintineShowcase {
     static boolean neroBuilt = false;
 
     /** v0.1.62: a sealed room deep underground, a meadow inside, its ceiling studded with NeroStone. */
-    static int[] STAGE = null;
+    static int[] STAGE = null; static boolean FARM_DEMO = false;
     static final java.util.List<double[]> POSED = new java.util.ArrayList<>();
     static final java.util.List<MarshintineGameApp.MobEntity> POSED_MOBS = new java.util.ArrayList<>();
     static boolean stageBuilt = false;
@@ -125,6 +126,33 @@ public final class MarshintineShowcase {
             g.chunkWorld.setBlock(x, y0, z, (byte) 1);
             for (int y = y0 + 1; y < y0 + 40; y++) g.chunkWorld.setBlock(x, y, z, (byte) 0);
         }
+        if (FARM_DEMO) buildFarm(g, STAGE[0], y0, STAGE[2]);
+    }
+
+    /** v0.1.71: four crops in strips with water between, young on the left to ripe on the right, then pumpkins. */
+    static void buildFarm(MarshintineGameApp g, int cx, int y0, int cz) {
+        InfiniteChunkWorld w = g.chunkWorld;
+        int xs = cx - 12, len = 24;
+        int[] kinds = {MarshintineFarm.BARLEY, MarshintineFarm.NEEPS, MarshintineFarm.TATTIES, MarshintineFarm.PUMPKIN_STEM};
+        for (int k = 0; k < 4; k++) {
+            int z = cz - 10 + k * 4;
+            for (int x = xs; x < xs + len; x++) {
+                boolean rich = k == 2 && x >= xs + len / 2;
+                w.setBlock(x, y0, z, 2, MarshintineFarm.farmMeta(true, rich));
+                w.setBlock(x, y0, z + 1, 2, MarshintineFarm.farmMeta(true, rich));
+                if (k < 3) w.setBlock(x, y0, z + 2, MarshintineGameApp.WATER);
+                int age = Math.min(7, (x - xs) * 8 / (len - 4));
+                if (kinds[k] == MarshintineFarm.PUMPKIN_STEM) {
+                    w.setBlock(x, y0 + 1, z, MarshintineFarm.FLOWER_HOST, MarshintineFarm.cropMeta(kinds[k], age));
+                    if (age == 7 && (x & 1) == 0) w.setBlock(x, y0 + 1, z + 1, MarshintinePumpkins.STONE_HOST, MarshintinePumpkins.S_PUMPKIN);
+                } else for (int dz = 0; dz < 2; dz++) w.setBlock(x, y0 + 1, z + dz, MarshintineFarm.FLOWER_HOST, MarshintineFarm.cropMeta(kinds[k], age));
+            }
+        }
+        for (int x = cx - 8; x <= cx + 8; x += 2) {   // a row of carved pumpkins and jack o'lanterns facing south
+            boolean jack = ((x - cx) / 2 & 1) == 0;
+            w.setBlock(x, y0 + 1, cz + 6, MarshintinePumpkins.STONE_HOST, jack ? MarshintinePumpkins.S_JACK : MarshintinePumpkins.S_CARVED);
+        }
+        for (int x = cx - 12; x <= cx + 12; x += 6) w.setBlock(x, y0 + 1, cz + 9, MarshintinePumpkins.STONE_HOST, MarshintinePumpkins.S_PUMPKIN);
     }
 
     static void buildNeroDemo(MarshintineGameApp g) {

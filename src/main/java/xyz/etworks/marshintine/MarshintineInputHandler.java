@@ -234,6 +234,7 @@ public final class MarshintineInputHandler {
                     if (app.machines.rightClick(win)) return;
                     if (MarshintineBaa.rightClick(app)) return;   // [[Baa Added Ideas]]: stew pots and lifts
                     if (app.veil.rightClick()) return;   // v0.1.9: portals, cauldrons, potions, splash vials, master runestones   // v0.1.7: minecarts, rockets, name tags, charges, sensors, machines
+                    if (app.farmRightClick()) return;   // v0.1.71 the farm (before eating, so neeps and tatties plant)
                     if (app.phaseCRightClick(win)) return;   // v0.1.5: throw eggs, read books, pin the map, eat or place cake
                     // v0.1.5: food fills the hunger bar (values from data/marshintine_items.rbis); berries still plant on a block
                     if (MarshintineFood.isFood(heldItem) && !(heldItem == 102 && app.targetBlock != null) && app.eatHeld()) return;

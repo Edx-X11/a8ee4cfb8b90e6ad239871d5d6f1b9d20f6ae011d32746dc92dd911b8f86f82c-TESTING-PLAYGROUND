@@ -104,6 +104,7 @@ public final class MarshintineWorldLifecycle {
         w.genVersion = app.chunkWorld.settings().genVersion;   // v0.1.14
         w.preset = app.chunkWorld.settings().preset;   // v0.1.20
         w.flags = app.chunkWorld.settings().structures ? 0 : 1;   // v0.1.69
+        w.farm.addAll(MarshintineFarm.save()); w.oldCrops.addAll(MarshintineFarmingEngine.saveCrops()); w.oldTilled.addAll(MarshintineFarmingEngine.TILLED_SOIL);   // v0.1.71
         for (Map.Entry<String, int[]> e : app.menu.chestIds.entrySet()) {
             if (MarshintineStorage.personal(e.getKey())) continue;   // v0.1.13: the Veil Coffer store is saved with the player
             int[] cnts = app.menu.chestCounts.get(e.getKey());
@@ -176,12 +177,14 @@ public final class MarshintineWorldLifecycle {
             app.display.data.putAll(w.display);   // v0.1.13 frames, racks and armor stands
             for (double[] d : w.drops) { MarshintineGameApp.ItemDrop it = new MarshintineGameApp.ItemDrop(MarshintineIdPalette.map(remap, (int) d[0]), d[2], d[3], d[4]); it.tag = (int) d[1]; it.vy = 0; app.drops.add(it); }   // v0.1.17
             app.worldGameMode = w.gameMode;
+            MarshintineFarm.load(w.farm); MarshintineFarmingEngine.reset(); MarshintineFarmingEngine.loadCrops(w.oldCrops, w.oldTilled);   // v0.1.71: farms belong to their realm and come back with it
             if (!remap.isEmpty()) {   // v0.1.17
                 for (int[] ids : app.menu.chestIds.values()) MarshintineIdPalette.apply(remap, ids);
                 MarshintineIdPalette.applyDisplay(remap, app.display.data);
                 java.util.Map<String, float[]> fires = app.campfires.saveState(); MarshintineIdPalette.applyFires(remap, fires); app.campfires.loadState(fires);
             }
         } else {   // a brand-new realm: the mode chosen on the Create Realm screen
+            MarshintineFarm.reset(); MarshintineFarmingEngine.reset();   // v0.1.71: no farms carried over from another realm
             app.worldGameMode = MarshintineGameApp.newRealmCreative ? 1 : 0; MarshintineGameApp.newRealmCreative = false;
         }
         app.setGameMode(app.worldGameMode);

@@ -2,6 +2,7 @@
 
 | Version | Headline |
 |---|---|
+| 0.1.71 | The Farm: farmland, crops, pumpkins and jack o'lanterns |
 | 0.1.70 | Spectator mode |
 | 0.1.69 | Classic mining times, world start options, Lava Bucket |
 | 0.1.68 | The Lowlands: flat grassland for building |

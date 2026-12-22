@@ -75,6 +75,8 @@ public final class MarshintineStates114 {
                 case MarshintineGreatGate.S_SOCKET, MarshintineGreatGate.S_SOCKET_EYE, MarshintineGreatGate.S_ARCH, MarshintineGreatGate.S_ARCH_RUNE -> MarshintineGreatGate.cubeTile(meta, dir);   // v0.1.46
                 case MarshintineHollowHelix.S_STRANDLIGHT -> MarshintineHollowHelix.cubeTile(meta, dir);   // v0.1.53
                 case MarshintineNeroStone.S_NEROSTONE -> MarshintineNeroStone.cubeTile(meta, dir);   // v0.1.62
+                case MarshintinePumpkins.S_PUMPKIN, MarshintinePumpkins.S_CARVED, MarshintinePumpkins.S_CARVED + 1, MarshintinePumpkins.S_CARVED + 2, MarshintinePumpkins.S_CARVED + 3,
+                     MarshintinePumpkins.S_JACK, MarshintinePumpkins.S_JACK + 1, MarshintinePumpkins.S_JACK + 2, MarshintinePumpkins.S_JACK + 3 -> MarshintinePumpkins.cubeTile(meta, dir);   // v0.1.71
                 case MarshintineHollowBiomes.S_MOULD -> MarshintineAtlasExt.tile(dir == 0 ? MarshintineHollowBiomes.T_MOULD_TOP : dir == 1 ? MarshintineOldKeeps.T_HOLLOW : MarshintineHollowBiomes.T_MOULD_SIDE);   // v0.1.23
                 case MarshintineHollowBiomes.S_STEM -> MarshintineAtlasExt.tile(MarshintineHollowBiomes.T_STEM);
                 case MarshintineHollowBiomes.S_GREY_CAP -> MarshintineAtlasExt.tile(MarshintineHollowBiomes.T_GREY_CAP);
@@ -93,6 +95,7 @@ public final class MarshintineStates114 {
                 default -> null;
             };
         }
+        if (b == MarshintineFarm.DIRT && MarshintineFarm.isFarmMeta(meta)) return dir == 0 ? MarshintineFarm.farmTop(meta) : null;   // v0.1.71 farmland
         if (b == LOG_HOST && meta != 0) {
             int axis = logAxis(meta);
             boolean birch = (meta & LOG_BIRCH) != 0, mossy = (meta & LOG_MOSSY) != 0;
@@ -116,7 +119,7 @@ public final class MarshintineStates114 {
             case F_THISTLE -> MarshintineAtlasExt2.tile(MarshintineAtlasExt2.T_THISTLE);
             case MarshintineHollowBiomes.F_SHROOM -> MarshintineAtlasExt.tile(MarshintineHollowBiomes.T_SHROOM);   // v0.1.23
             case MarshintineHollowBiomes.F_SPORE_TUFT -> MarshintineAtlasExt.tile(MarshintineHollowBiomes.T_SPORE_TUFT);
-            default -> null;
+            default -> MarshintineFarm.spriteTile(meta);   // v0.1.71 crops
         };
         if (b == CLUSTER_HOST && meta != 0) {
             int kind = clusterKind(meta), stage = clusterStage(meta);
@@ -146,6 +149,8 @@ public final class MarshintineStates114 {
             case MarshintineGreatGate.S_SOCKET, MarshintineGreatGate.S_SOCKET_EYE, MarshintineGreatGate.S_ARCH, MarshintineGreatGate.S_ARCH_RUNE -> MarshintineGreatGate.dropFor(meta);   // v0.1.46
             case MarshintineHollowHelix.S_STRANDLIGHT -> MarshintineHollowHelix.dropFor(meta);   // v0.1.53
             case MarshintineNeroStone.S_NEROSTONE -> MarshintineNeroStone.dropFor(meta);   // v0.1.62
+            case MarshintinePumpkins.S_PUMPKIN, MarshintinePumpkins.S_CARVED, MarshintinePumpkins.S_CARVED + 1, MarshintinePumpkins.S_CARVED + 2, MarshintinePumpkins.S_CARVED + 3,
+                 MarshintinePumpkins.S_JACK, MarshintinePumpkins.S_JACK + 1, MarshintinePumpkins.S_JACK + 2, MarshintinePumpkins.S_JACK + 3 -> MarshintinePumpkins.dropFor(meta);   // v0.1.71
             case MarshintineHollowBiomes.S_MOULD -> MarshintineHollowBiomes.HOLLOW_MOULD; case MarshintineHollowBiomes.S_STEM -> MarshintineHollowBiomes.FUNGAL_STEM;   // v0.1.23
             case MarshintineHollowBiomes.S_GREY_CAP -> MarshintineHollowBiomes.GREY_CAP; case MarshintineHollowBiomes.S_GLOOMCAP -> MarshintineHollowBiomes.GLOOMCAP;
             case MarshintineHollowRuins.S_BONE -> MarshintineHollowRuins.BONE_BLOCK; case MarshintineHollowRuins.S_BRICK -> MarshintineHollowRuins.HOLLOW_BRICK;   // v0.1.24

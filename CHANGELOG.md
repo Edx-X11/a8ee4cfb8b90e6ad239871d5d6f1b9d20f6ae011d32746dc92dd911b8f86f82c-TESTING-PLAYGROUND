@@ -18,6 +18,46 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.71: The Farm
+
+- **Farming, rebuilt from the ground up** (thanks, Maddie). It now works the classic way, with a few Highland
+  touches of our own:
+  - **Farmland.** Right-click grass or dirt with a hoe (or a shovel) to till it into furrowed farmland. Farmland
+    within four blocks of water is wet and darker. Rain wets any farmland under the open sky. Bare farmland that
+    dries out slowly goes back to dirt, and so does farmland with a block set on top of it.
+  - **Crops that really grow.** Plant **Barley Seeds**, **Neeps**, **Tatties** or **Pumpkin Seeds** on farmland.
+    Each crop grows through eight ages, faster on wet soil. It needs daylight, or a torch, lantern, jack o'lantern
+    or NeroStone close by. Break it when it's ripe for the harvest; break it early and you get the seed back.
+    Crops now save with your realm and stay in their own realm (they used to be lost on reload, or turn up in
+    other realms).
+  - **Seeds in the grass.** Breaking a heather fern sometimes drops barley seeds. Wild neeps and tatties grow in
+    patches in grassy country in new worlds.
+  - **Mind your feet.** Landing on farmland from a height tramples it back to dirt, and anything growing on it
+    pops off. Sneak to step lightly; sneaking never tramples.
+  - **Bone Meal.** One bone makes three. It pushes a crop on by two to five ages, and on grass it sprinkles ferns
+    and flowers.
+- **Our own touches:**
+  - **Compost.** Craft it from any four leaves, saplings, ferns or flowers. It makes farmland **rich** for good:
+    crops grow half as fast again, and every ripe harvest gives one more.
+  - **The seasons matter.** Barley, tatties and pumpkins love spring and summer and all but stop in winter.
+    Neeps are hardy, and neeps harvested in winter are **frost-sweet** and give one more.
+  - **Hand-picking.** Right-click a ripe crop to pick it and leave the plant growing (you get one seed fewer than
+    breaking it).
+  - **Highland food.** Bake a tattie at a fire or the kiln for a **Baked Tattie**. A neep and a baked tattie make
+    **Clapshot**, which fills 10 hunger.
+- **Pumpkins.** Wild pumpkin patches grow in grassy country in new worlds. Pumpkin stems grow and put a pumpkin on
+  the ground beside them, then another once it's picked. Pumpkins cut like wood and come away in your hand.
+  - **Carving.** Right-click a pumpkin with shears to carve a face that looks back at you. Four seeds fall out.
+    Placed carved pumpkins face you too.
+  - **Jack o'Lanterns.** Craft a carved pumpkin with a Rose Torch. It glows as bright as a torch, and counts as
+    light for crops.
+  - **Pumpkin Pie.** Craft a pumpkin, sugar and an egg.
+  - A pumpkin on its own crafts into four seeds.
+- **Fixed:** an old-style crop (sugar reeds, apple saplings, roseberries) grew back out of nothing after it was
+  broken.
+- Tests: V0171FarmTest (55 checks).
+- Removed Attam.
+
 ## Alpha v0.1.70: Spectator
 
 - **Spectator mode.** Type `/gamemode spectator` (or `/gm sp` or `/gm 3`) to fly anywhere, straight through

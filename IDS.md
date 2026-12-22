@@ -62,6 +62,22 @@ Creature kinds 23 (Storm Sentinel) and 24 (Sky Wisp) are the citadel guardians (
 | 450 | music_disc_voidsilver | Music Disc: Voidsilver | the Hollow Cathedral's treasury; jukebox state 14 (v0.1.52) |
 | 451 | nerostone | NeroStone | Smooth Stone (25) state 53, terrain tile 108; a synthetic sun: shines down like open daylight (v0.1.62) |
 | 452 | lava_bucket | Lava Bucket | item only (icon 11,23): an empty bucket scoops a lava source, this pours it out (v0.1.69) |
+| 453 | pumpkin | Pumpkin | Smooth Stone (25) state 54, terrain tiles 109 (side), 110 (top); wild patches and pumpkin stems (v0.1.71) |
+| 454 | carved_pumpkin | Carved Pumpkin | Smooth Stone states 55..58 (facing 0..3), face tile 111; shears carve a pumpkin (v0.1.71) |
+| 455 | jack_o_lantern | Jack o'Lantern | Smooth Stone states 59..62 (facing 0..3), lit face tile 112; light as a torch (v0.1.71) |
+| 456 | pumpkin_seeds | Pumpkin Seeds | item; plants a pumpkin stem (crop kind 3) on farmland (v0.1.71) |
+| 457 | pumpkin_pie | Pumpkin Pie | food 8: pumpkin + sugar + egg (v0.1.71) |
+| 458 | barley_seeds | Barley Seeds | item; plants barley (crop kind 0); 1 in 6 from heather ferns (v0.1.71) |
+| 459 | neep | Neep | food 3; plants neeps (crop kind 1) (v0.1.71) |
+| 460 | tattie | Tattie | food 1; plants tatties (crop kind 2); bakes to 461 (v0.1.71) |
+| 461 | baked_tattie | Baked Tattie | food 6 (v0.1.71) |
+| 462 | clapshot | Clapshot | food 10: neep + baked tattie (v0.1.71) |
+| 463 | bone_meal | Bone Meal | a bone makes 3; grows crops 2..5 ages, flowers on grass (v0.1.71) |
+| 464 | compost | Compost | 4 leaves/saplings/ferns/flowers; makes farmland rich (v0.1.71) |
+
+Farmland (v0.1.71) is Dirt (2) with states 40..43 (bit 0 wet, bit 1 rich), top tiles 113..116. Crops are the flower
+host (9) with state 64 + kind * 8 + age (kinds 0 barley, 1 neeps, 2 tatties, 3 pumpkin stem; ages 0..7), sprite tiles
+117 + kind * 4 + stage (117..132).
 
 ## Added in Alpha v0.1.25: The Hollow Awakens (the Void Storage Network and derelict airships)
 

@@ -326,4 +326,16 @@ game.register_items([
     { id: 450, key: "music_disc_voidsilver", name: "MUSIC DISC: VOIDSILVER", icon: [9, 23], stack: 1, category: :miscellaneous },
     { id: 451, key: "nerostone", name: "NEROSTONE", icon: [10, 23], stack: 64, category: :building_materials },   // v0.1.62
     { id: 452, key: "lava_bucket", name: "LAVA BUCKET", icon: [11, 23], stack: 1, category: :tools },   // v0.1.69
+    { id: 453, key: "pumpkin", name: "PUMPKIN", icon: [12, 23], stack: 64, category: :farming },   // v0.1.71
+    { id: 454, key: "carved_pumpkin", name: "CARVED PUMPKIN", icon: [13, 23], stack: 64, category: :decoration },   // v0.1.71
+    { id: 455, key: "jack_o_lantern", name: "JACK O'LANTERN", icon: [14, 23], stack: 64, category: :decoration },   // v0.1.71
+    { id: 456, key: "pumpkin_seeds", name: "PUMPKIN SEEDS", icon: [15, 23], stack: 64, category: :farming },   // v0.1.71
+    { id: 457, key: "pumpkin_pie", name: "PUMPKIN PIE", icon: [0, 24], stack: 64, category: :food, food: 8, saturation: 0.6 },   // v0.1.71
+    { id: 458, key: "barley_seeds", name: "BARLEY SEEDS", icon: [1, 24], stack: 64, category: :farming },   // v0.1.71
+    { id: 459, key: "neep", name: "NEEP", icon: [2, 24], stack: 64, category: :food, food: 3, saturation: 0.4 },   // v0.1.71
+    { id: 460, key: "tattie", name: "TATTIE", icon: [3, 24], stack: 64, category: :food, food: 1, saturation: 0.1 },   // v0.1.71
+    { id: 461, key: "baked_tattie", name: "BAKED TATTIE", icon: [4, 24], stack: 64, category: :food, food: 6, saturation: 0.6 },   // v0.1.71
+    { id: 462, key: "clapshot", name: "CLAPSHOT", icon: [5, 24], stack: 64, category: :food, food: 10, saturation: 0.8 },   // v0.1.71
+    { id: 463, key: "bone_meal", name: "BONE MEAL", icon: [6, 24], stack: 64, category: :farming },   // v0.1.71
+    { id: 464, key: "compost", name: "COMPOST", icon: [7, 24], stack: 64, category: :farming },   // v0.1.71
 ])
