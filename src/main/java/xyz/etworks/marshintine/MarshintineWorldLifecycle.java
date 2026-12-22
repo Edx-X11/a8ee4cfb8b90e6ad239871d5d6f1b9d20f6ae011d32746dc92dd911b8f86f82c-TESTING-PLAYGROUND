@@ -85,7 +85,7 @@ public final class MarshintineWorldLifecycle {
         try { MarshintineAirships.save(MarshintineAirships.file(dir), app.airships); } catch (java.io.IOException e) { System.out.println("[AIRSHIPS] save failed: " + e); }   // v0.1.26
         final MarshintinePlayerData.Player p = new MarshintinePlayerData.Player();
         p.x = app.px; p.y = app.py; p.z = app.pz; p.yaw = app.yaw; p.pitch = app.pitch;
-        System.arraycopy(app.menu.armorIds, 0, p.armor, 0, 4); p.gameMode = app.creative ? 1 : 0;   // v0.1.6
+        System.arraycopy(app.menu.armorIds, 0, p.armor, 0, 4); p.gameMode = app.gameMode();   // v0.1.6 (v0.1.70: 3 is Spectator)
         p.bonuses = app.veil.bonuses;   // v0.1.9
         p.health = app.playerHealth; p.hunger = app.hungerState.hunger; p.saturation = app.hungerState.saturation; p.exhaustion = app.hungerState.exhaustion;
         System.arraycopy(app.menu.invIds, 0, p.invIds, 0, MarshintinePlayerData.INV_SLOTS);
@@ -184,7 +184,7 @@ public final class MarshintineWorldLifecycle {
         } else {   // a brand-new realm: the mode chosen on the Create Realm screen
             app.worldGameMode = MarshintineGameApp.newRealmCreative ? 1 : 0; MarshintineGameApp.newRealmCreative = false;
         }
-        app.setGameMode(app.worldGameMode == 1);
+        app.setGameMode(app.worldGameMode);
         MarshintinePlayerData.Player p = MarshintinePlayerData.readPlayer(dir);
         if (p == null) return false;
         app.px = p.x; app.py = p.y; app.pz = p.z;
@@ -207,7 +207,7 @@ public final class MarshintineWorldLifecycle {
             MarshintineIdPalette.apply(remap, app.menu.invIds); MarshintineIdPalette.apply(remap, app.menu.backpackIds); MarshintineIdPalette.apply(remap, app.menu.armorIds);
             for (java.util.Map.Entry<String, int[]> e : app.menu.chestIds.entrySet()) if (MarshintineStorage.personal(e.getKey())) MarshintineIdPalette.apply(remap, e.getValue());
         }
-        app.setGameMode((p.gameMode >= 0 ? p.gameMode : app.worldGameMode) == 1);
+        app.setGameMode(p.gameMode >= 0 ? p.gameMode : app.worldGameMode);   // v0.1.70: Spectator is kept too
         app.veil.bonuses = p.bonuses;   // v0.1.9
         if (w == null) { app.spawnX = app.px; app.spawnY = app.py; app.spawnZ = app.pz; }
         return true;

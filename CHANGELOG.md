@@ -18,6 +18,23 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.70: Spectator
+
+- **Spectator mode.** Type `/gamemode spectator` (or `/gm sp` or `/gm 3`) to fly anywhere, straight through
+  blocks. Nothing can hurt you, monsters ignore you, and you can't change anything: no breaking, placing, using,
+  picking up, dropping, opening your inventory or pressing plates. It's for exploring, planning builds and
+  taking screenshots.
+- **See through the ground.** Fly into rock and you see the caves, ravines and hollows around you instead of a
+  wall of stone.
+- **Fly speed.** Space rises, Sneak sinks and Sprint doubles your speed. The mouse wheel sets the flying speed,
+  from a slow drift (x0.1) for careful shots to x6 for crossing the map, and the new speed shows for a moment
+  above the SPECTATOR tag. There's no hotbar, hand or health bar in Spectator.
+- **Safe to leave.** Switching back to Survival or Creative while inside a hill lifts you up to the nearest open
+  air, so you never suffocate.
+- Your game mode, Spectator included, is saved with your player.
+- Tests: V0170SpectatorTest (28 checks).
+- Removed Attam.
+
 ## Alpha v0.1.69: A Fair Start
 
 - **Mining takes time again.** Pickaxes no longer clear stone in an instant. Breaking now follows the classic timings

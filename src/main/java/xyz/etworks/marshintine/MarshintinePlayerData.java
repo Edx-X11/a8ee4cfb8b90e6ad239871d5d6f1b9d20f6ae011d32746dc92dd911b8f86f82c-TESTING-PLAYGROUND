@@ -180,7 +180,7 @@ public final class MarshintinePlayerData {
                 } else if (tag == ARMOR_TAG && in.available() >= 16) {
                     for (int i = 0; i < 4; i++) p.armor[i] = in.readInt();
                 } else if (tag == MODE_TAG && in.available() >= 4) {
-                    p.gameMode = Math.max(0, Math.min(1, in.readInt()));
+                    p.gameMode = MarshintineSpectator.clampMode(in.readInt());   // v0.1.70: 3 is Spectator
                 } else if (tag == COFFER_TAG && in.available() >= 27 * 12) {
                     for (int i = 0; i < 27; i++) { p.cofferIds[i] = in.readInt(); p.cofferCounts[i] = in.readInt(); p.cofferTags[i] = in.readInt(); }
                 } else if (tag == BONUS_TAG && in.available() >= 4) {
@@ -286,7 +286,7 @@ public final class MarshintinePlayerData {
             }
             while (in.available() >= 8) {   // optional trailing tags, any order (v0.1.5)
                 int tag = in.readInt();
-                if (tag == MODE_TAG) { w.gameMode = Math.max(0, Math.min(1, in.readInt())); }
+                if (tag == MODE_TAG) { w.gameMode = MarshintineSpectator.clampMode(in.readInt()); }
                 else if (tag == BOAT_TAG) {
                     int n = in.readInt();
                     for (int i = 0; i < n && in.available() >= 28; i++) {

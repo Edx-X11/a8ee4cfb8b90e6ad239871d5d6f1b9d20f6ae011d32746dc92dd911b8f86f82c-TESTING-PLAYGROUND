@@ -263,14 +263,10 @@ public final class MarshintineGameApp {
             @Override public void giveItem(byte id, int count) { g.menu.giveOrDrop(id & 0xFF, count); }
             @Override public void giveItemId(int id, int count) { g.menu.giveOrDrop(id, count); }
             @Override public String setGameMode(String mode) {
-                boolean c;
-                switch (mode) {
-                    case "creative", "c", "1" -> c = true;
-                    case "survival", "s", "0" -> c = false;
-                    default -> { return "USAGE: /GAMEMODE SURVIVAL | CREATIVE"; }
-                }
-                g.setGameMode(c);
-                return "GAME MODE: " + (c ? "CREATIVE (DOUBLE-TAP SPACE TO FLY, E FOR THE CATALOG)" : "SURVIVAL");
+                int m = MarshintineSpectator.parse(mode);   // v0.1.70: spectator too
+                if (m < 0) return "USAGE: /GAMEMODE SURVIVAL | CREATIVE | SPECTATOR";
+                g.setGameMode(m);
+                return MarshintineSpectator.hint(m);
             }
             @Override public void healFull() { g.playerHealth = ToolAttributeSystem.maxPlayerHealth; g.playerHunger = 20; g.playerAir = 20; }
             @Override public void buildStructure(String type) { g.chat.addMessage("STRUCTURES ARE PLACED BY WORLD GENERATION"); }
@@ -587,7 +583,7 @@ public final class MarshintineGameApp {
             if (by >= InfiniteChunkWorld.MIN_Y && by < InfiniteChunkWorld.MAX_Y && isSolid(chunkWorld.getBlock(bx, by, bz))) { d.y = by + 1.14; d.vy = 0; } else d.y = ny;
             double dx = px - d.x, dy = (py + 0.8) - d.y, dz = pz - d.z, dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
             if (dist != 0 && dist <= 1.8 && menu.hasRoom(d.blockId)) { d.x += (dx / dist) * 6.5 * dt; d.y += (dy / dist) * 6.5 * dt; d.z += (dz / dist) * 6.5 * dt; }
-            if (dist <= 0.75 && d.age >= 0.25f && menu.addItem(d.blockId, 1, d.tag)) { SoundEngine.playPop(); it.remove(); }   // full inventory: it stays on the ground
+            if (!spectator && dist <= 0.75 && d.age >= 0.25f && menu.addItem(d.blockId, 1, d.tag)) { SoundEngine.playPop(); it.remove(); }   // full inventory: it stays on the ground
             else if (dropExpired(d)) it.remove();   // v0.1.40: ordinary drops go after 5 minutes, and anything that falls into the void goes at once
         }
         if (drops.size() > MAX_DROPS) trimDrops(drops);
@@ -629,7 +625,7 @@ public final class MarshintineGameApp {
         // Suffocation (v0.1.5): eyes inside a solid opaque block hurt 1 HP every 0.5 s (the overlay hides the inside)
         int eyeCellY = (int) Math.floor(py + eyeHeight());
         byte eyeBlk = (eyeCellY >= InfiniteChunkWorld.MIN_Y && eyeCellY < InfiniteChunkWorld.MAX_Y) ? chunkWorld.getBlock((int) Math.floor(px), eyeCellY, (int) Math.floor(pz)) : 0;
-        buriedBlock = MarshintineSurvival.suffocates(eyeBlk) ? (eyeBlk & 0xFF) : 0;
+        buriedBlock = !spectator && MarshintineSurvival.suffocates(eyeBlk) ? (eyeBlk & 0xFF) : 0;   // v0.1.70: spectators see through rock
         if (buriedBlock != 0) { suffocateTimer += dt; if (suffocateTimer >= 0.5f) { suffocateTimer -= 0.5f; hurtPlayer(1, "SUFFOCATED IN A WALL"); } } else suffocateTimer = 0f;
         boolean inQuicksand = (bodyBlk == QUICKSAND || headBlk == QUICKSAND || chunkWorld.getBlock((int)Math.floor(px), (int)Math.floor(py - 0.1), (int)Math.floor(pz)) == QUICKSAND);
         if (inQuicksand) { vy = jmp ? 2.6 : -0.65; onGround = false; }
@@ -653,7 +649,8 @@ public final class MarshintineGameApp {
         tickHarpoons(dt);
         menu.hotbarSelected = selectedSlot;
         if (!cursorLocked || menu.screen != BetaMenuSystem.Screen.IN_GAME) MarshintineControls.releaseMouseLatches();   // v0.1.27
-        combatRightClick(cursorLocked && menu.screen == BetaMenuSystem.Screen.IN_GAME && MarshintineControls.useHeld(windowHandle));
+        combatRightClick(!spectator && cursorLocked && menu.screen == BetaMenuSystem.Screen.IN_GAME && MarshintineControls.useHeld(windowHandle));
+        if (spectatorToast > 0f) spectatorToast = Math.max(0f, spectatorToast - dt);
         MarshintineWindAudio.update(py);   // high-altitude wind (Weather slider)
         ventScanTimer -= dt; if (ventScanTimer <= 0f) { ventScanTimer = 0.5f; scanVents(); }
         for (int[] v : nearVents) if (Math.abs(px - (v[0] + 0.5)) < 0.7 && Math.abs(pz - (v[2] + 0.5)) < 0.7 && py >= v[1] && py < v[1] + v[3]) { vy = Math.min(vy + 14.0 * dt, 3.5); }   // vent updraft
@@ -662,7 +659,7 @@ public final class MarshintineGameApp {
         if (riding != null || piloting != null) { mf = 0; ms = 0; len = 0; }
         if (len != 0) { BetterStatsTracker.distanceWalked += 4.317 * dt; walkBobPhase += dt * (spr ? 13.5f : 9.5f);
             mf /= len; ms /= len; walkBobTime += dt * (spr ? 12.0 : 9.0); stepTimer += dt;
-            if (inWater && riding == null && stepTimer >= (onGround ? 0.42f : 0.62f)) { stepTimer = 0f; if (onGround) SoundEngine.playSplash(); else SoundEngine.playSwimStroke(); MarshintineParticles.WORLD.splash(px, Math.floor(py) + 0.9, pz, onGround ? 6 : 3); }   // v0.1.5 splashes, visual polish swim strokes
+            if (inWater && riding == null && !spectator && stepTimer >= (onGround ? 0.42f : 0.62f)) { stepTimer = 0f; if (onGround) SoundEngine.playSplash(); else SoundEngine.playSwimStroke(); MarshintineParticles.WORLD.splash(px, Math.floor(py) + 0.9, pz, onGround ? 6 : 3); }   // v0.1.5 splashes, visual polish swim strokes
             if (onGround && !inWater && stepTimer >= 0.42f && wet(feetCell)) { stepTimer = 0f; SoundEngine.playSplash(); }   /* visual polish: paddling in the shallows splashes */
             if (onGround && !inWater && stepTimer >= 0.42f) { stepTimer = 0f; int bx = (int) Math.floor(px), by = (int) Math.floor(py - 0.2), bz = (int) Math.floor(pz); if (by >= InfiniteChunkWorld.MIN_Y && by < InfiniteChunkWorld.MAX_Y && chunkWorld.getBlock(bx, by, bz) != AIR) SoundEngine.playStep(chunkWorld.getBlock(bx, by, bz)); }
         }
@@ -696,6 +693,8 @@ public final class MarshintineGameApp {
             vy -= 28.0 * dt;
         }
         if (spr && len != 0 && !swimming) hungerState.addExhaustion(MarshintineHunger.EX_SPRINT_BLOCK * (float) spd * dt);
+        double[] specPos = null, specVel = null;   // v0.1.70: spectators fly through everything
+        if (spectator && riding == null && piloting == null) { specVel = MarshintineSpectator.velocity(mf, ms, jmp, snk, yaw, spectatorSpeed, GameOptions.isDown(window, GameOptions.Key.SPRINT)); specPos = MarshintineSpectator.move(px, py, pz, specVel, dt); }
         double nx = px + vx * dt; boolean hitX = collidesBox(nx, py, pz); if (!hitX && (!snk || !onGround || hasSupport(nx, py, pz))) px = nx;
         double nz = pz + vz * dt; boolean hitZ = collidesBox(px, py, nz); if (!hitZ && (!snk || !onGround || hasSupport(px, py, nz))) pz = nz;
         // Auto-jump: walking into a one-block step with room above it hops up (Options > Controls)
@@ -721,8 +720,9 @@ public final class MarshintineGameApp {
         if (riding == null && swimming && jmp) for (MarshintineCurrach.Boat b : currachs.boats) if (Math.hypot(b.x - px, b.z - pz) < 1.3 && Math.abs(b.y - py) < 1.2) { riding = b; break; }   // climb into a currach from the water
         if (riding == null && swimming && jmp && (hitX || hitZ) && !wet(headBlk) && !collidesBox(px + vx * 0.12, py + 1.05, pz + vz * 0.12)) vy = MarshintineSurvival.BREACH_HOP_VY;
         double ny = py + vy * dt; if (riding != null || piloting != null) { /* seated: the boat carries the player */ } else if (!collidesBox(px, ny, pz)) { py = ny; onGround = false; } else { if (vy < 0) onGround = true; vy = 0; }
+        if (specPos != null) { px = specPos[0]; py = specPos[1]; pz = specPos[2]; vx = specVel[0]; vy = specVel[1]; vz = specVel[2]; onGround = false; peakFallY = py; grappleTime = 0f; }
 
-        int heldForMobs = menu.invIds[selectedSlot] & 0xFFFF;
+        int heldForMobs = spectator ? 0 : menu.invIds[selectedSlot] & 0xFFFF;   // v0.1.70: animals don't follow a spectator's wheat
         MarshintinePassiveMobs.worldMobs = mobs;
         for (MobEntity m : mobs) {
             if (!chunkWorld.isAreaLoaded((int) Math.floor(m.x), (int) Math.floor(m.z), 1)) continue; // freeze mobs near unloaded chunks
@@ -771,6 +771,7 @@ public final class MarshintineGameApp {
             prevX = bx; prevY = by; prevZ = bz;
         }
 
+        if (spectator) { targetBlock = null; placeBlock = null; breakProgress = 0f; }   // v0.1.70: nothing to aim at
         if (cursorLocked && menu.screen == BetaMenuSystem.Screen.IN_GAME && MarshintineControls.attackHeld(window) && targetBlock != null && aimedMob(3.5) == null) {
             byte tid = chunkWorld.getBlock(targetBlock[0], targetBlock[1], targetBlock[2]); int tool = menu.invIds[selectedSlot];
             // Hardness and the right tool come from data/marshintine_blocks.rbis (v0.1.4); hardness -1 cannot be broken
@@ -821,7 +822,7 @@ public final class MarshintineGameApp {
     boolean collidesBoxAt(int bx, int by, int bz) { return bx >= Math.floor(px - 0.30) && bx <= Math.floor(px + 0.30) && by >= Math.floor(py) && by <= Math.floor(py + 1.80) && bz >= Math.floor(pz - 0.30) && bz <= Math.floor(pz + 0.30); }
     private boolean hasSupport(double x, double y, double z) { int by = (int) Math.floor(y - 0.15); for (double ox : new double[]{-0.28, 0.28}) for (double oz : new double[]{-0.28, 0.28}) { if (by < InfiniteChunkWorld.MIN_Y || by >= InfiniteChunkWorld.MAX_Y) continue; byte b = chunkWorld.getBlock((int) Math.floor(x + ox), by, (int) Math.floor(z + oz)); if (!MarshintineConnectShapes.isShaped(b) && isSolid(b)) return true; } return !collidesBox(x, y, z) && collidesBox(x, y - 0.15, z); }
     /** Player box against blocks: full cells, or the boxes of walls and fences (which stand 1.5 tall, so the cell below counts too). */
-    private boolean collidesBox(double x, double y, double z) { for (int bx = (int) Math.floor(x - 0.30); bx <= (int) Math.floor(x + 0.30); bx++) for (int by = (int) Math.floor(y) - 1; by <= (int) Math.floor(y + 1.80); by++) for (int bz = (int) Math.floor(z - 0.30); bz <= (int) Math.floor(z + 0.30); bz++) { boolean inBody = by >= (int) Math.floor(y); if (by < InfiniteChunkWorld.MIN_Y || by >= InfiniteChunkWorld.MAX_Y) { if (inBody) return true; continue; } byte b = chunkWorld.getBlock(bx, by, bz); if (MarshintineDecor.mayCollide(b)) { int dc = MarshintineDecor.collides(b, chunkWorld.getMeta(bx, by, bz), worldCells, bx, by, bz, x - 0.30, y, z - 0.30, x + 0.30, y + 1.80, z + 0.30); if (dc == 1) return true; if (dc == 0) continue; } if (MarshintineConnectShapes.isShaped(b)) { if (MarshintineConnectShapes.boxHits(b, worldLookup, bx, by, bz, x - 0.30, y, z - 0.30, x + 0.30, y + 1.80, z + 0.30)) return true; } else if (inBody && isSolid(b)) return true; } return false; }
+    boolean collidesBox(double x, double y, double z) { for (int bx = (int) Math.floor(x - 0.30); bx <= (int) Math.floor(x + 0.30); bx++) for (int by = (int) Math.floor(y) - 1; by <= (int) Math.floor(y + 1.80); by++) for (int bz = (int) Math.floor(z - 0.30); bz <= (int) Math.floor(z + 0.30); bz++) { boolean inBody = by >= (int) Math.floor(y); if (by < InfiniteChunkWorld.MIN_Y || by >= InfiniteChunkWorld.MAX_Y) { if (inBody) return true; continue; } byte b = chunkWorld.getBlock(bx, by, bz); if (MarshintineDecor.mayCollide(b)) { int dc = MarshintineDecor.collides(b, chunkWorld.getMeta(bx, by, bz), worldCells, bx, by, bz, x - 0.30, y, z - 0.30, x + 0.30, y + 1.80, z + 0.30); if (dc == 1) return true; if (dc == 0) continue; } if (MarshintineConnectShapes.isShaped(b)) { if (MarshintineConnectShapes.boxHits(b, worldLookup, bx, by, bz, x - 0.30, y, z - 0.30, x + 0.30, y + 1.80, z + 0.30)) return true; } else if (inBody && isSolid(b)) return true; } return false; }
     /** v0.1.13: block and state lookup in world coordinates (roof shapes and decor collision). */
     final MarshintineDecor.Cells worldCells = new MarshintineDecor.Cells() {
         public int id(int x, int y, int z) { return chunkWorld.getBlockIfLoaded(x, y, z) & 0xFF; }
@@ -997,7 +998,7 @@ public final class MarshintineGameApp {
             glVertex3f(x0,y0,z0); glVertex3f(x0,y1,z0); glVertex3f(x1,y0,z0); glVertex3f(x1,y1,z0); glVertex3f(x1,y0,z1); glVertex3f(x1,y1,z1); glVertex3f(x0,y0,z1); glVertex3f(x0,y1,z1);
             glEnd();
         }
-        postFx.end(); long stEnt = System.nanoTime(); if (menu.screen == BetaMenuSystem.Screen.IN_GAME) { if (!thirdPerson && !sleeping && !hideHud && GameOptions.showHand) drawHand(); drawHud(w[0], h[0]); if (sleeping) drawSleepFade(w[0], h[0]); chat.render(menu, w[0], h[0]); social.renderNameTags(menu, w[0], h[0], py + eyeHeight(), GameOptions.fov); veil.renderHud(menu, w[0], h[0]); MarshintineSubtitles.render(menu, w[0], h[0]); if (!hideHud) MarshintineCompendium.renderToast(menu, w[0], lastFrameDt);   /* v0.1.30: F1 hides toasts too; they wait */ if (org.lwjgl.glfw.GLFW.glfwGetKey(window, org.lwjgl.glfw.GLFW.GLFW_KEY_TAB) == org.lwjgl.glfw.GLFW.GLFW_PRESS && !chat.isOpen()) social.renderTabList(menu, w[0], h[0]); if (MarshintineCompendium.open) MarshintineCompendium.render(menu, w[0], h[0]); MarshintineAccessibility.renderHud(this, menu, w[0], h[0]); MarshintineBaa.renderHud(this, menu, w[0], h[0]); social.render(menu, w[0], h[0]); InfernalChampionSystem.renderBossBar(menu, w[0], px, pz); if (!menu.showF3) RecipeUnlockJournal.renderHud(menu, w[0], h[0]); if (BetterStatsTracker.statsOpen) BetterStatsTracker.render(menu, w[0], h[0], playerName); } if (ReesesOptionsScreen.open) ReesesOptionsScreen.render(menu, w[0], h[0]);
+        postFx.end(); long stEnt = System.nanoTime(); if (menu.screen == BetaMenuSystem.Screen.IN_GAME) { if (!thirdPerson && !sleeping && !hideHud && !spectator && GameOptions.showHand) drawHand(); drawHud(w[0], h[0]); if (sleeping) drawSleepFade(w[0], h[0]); chat.render(menu, w[0], h[0]); social.renderNameTags(menu, w[0], h[0], py + eyeHeight(), GameOptions.fov); veil.renderHud(menu, w[0], h[0]); MarshintineSubtitles.render(menu, w[0], h[0]); if (!hideHud) MarshintineCompendium.renderToast(menu, w[0], lastFrameDt);   /* v0.1.30: F1 hides toasts too; they wait */ if (org.lwjgl.glfw.GLFW.glfwGetKey(window, org.lwjgl.glfw.GLFW.GLFW_KEY_TAB) == org.lwjgl.glfw.GLFW.GLFW_PRESS && !chat.isOpen()) social.renderTabList(menu, w[0], h[0]); if (MarshintineCompendium.open) MarshintineCompendium.render(menu, w[0], h[0]); MarshintineAccessibility.renderHud(this, menu, w[0], h[0]); MarshintineBaa.renderHud(this, menu, w[0], h[0]); social.render(menu, w[0], h[0]); InfernalChampionSystem.renderBossBar(menu, w[0], px, pz); if (!menu.showF3) RecipeUnlockJournal.renderHud(menu, w[0], h[0]); if (BetterStatsTracker.statsOpen) BetterStatsTracker.render(menu, w[0], h[0], playerName); } if (ReesesOptionsScreen.open) ReesesOptionsScreen.render(menu, w[0], h[0]);
         menu.renderOverlay(w[0], h[0], currentFps, px, py, pz, yaw, activeRealmSeed, activeRealmName); if (MarshintineLoadingScreen.active) MarshintineLoadingScreen.stepAndRender(chunkWorld, menu, px, py, pz, this::rebuildChunk, w[0], h[0]); if (MarshintineSettingsScreen.open) MarshintineSettingsScreen.render(menu, w[0], h[0]); if (menu.screen == BetaMenuSystem.Screen.PAUSED) MarshintineSubtitles.render(menu, w[0], h[0]); if (social.open && menu.screen != BetaMenuSystem.Screen.IN_GAME) social.render(menu, w[0], h[0]); if (menu.screen == BetaMenuSystem.Screen.IN_GAME && (frameCounter % 30 == 0)) { long stEnd = System.nanoTime(); System.out.println("[STAGE-MS] total=" + ((stEnd - st0)/1_000_000L) + "ms (terrain=" + ((stTerrain - st0)/1_000_000L) + "ms water=" + ((stWater - stTerrain)/1_000_000L) + "ms ent=" + ((stEnt - stWater)/1_000_000L) + "ms hud=" + ((stEnd - stEnt)/1_000_000L) + "ms) | fps=" + currentFps); }
         
         if (menu.screen == BetaMenuSystem.Screen.IN_GAME && menu.showF3) {
@@ -1146,6 +1147,21 @@ public final class MarshintineGameApp {
         glColor4f(1f, 1f, 1f, 1f); glEnable(GL_TEXTURE_2D);
     }
 
+    /** v0.1.70: a small SPECTATOR tag at the bottom, and the fly speed for a moment after it changes. */
+    private void drawSpectatorHud(int w, int h) {
+        String tag = "SPECTATOR";
+        float tw = tag.length() * 8f * 1.3f;
+        glDisable(GL_TEXTURE_2D); glEnable(GL_BLEND); glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+        glColor4f(0.08f, 0.06f, 0.10f, 0.55f); glBegin(GL_QUADS); glVertex2f(w / 2f - tw / 2 - 10, h - 40); glVertex2f(w / 2f + tw / 2 + 10, h - 40); glVertex2f(w / 2f + tw / 2 + 10, h - 16); glVertex2f(w / 2f - tw / 2 - 10, h - 40 + 24); glEnd();
+        menu.drawText((int) (w / 2f - tw / 2), h - 35, tag, 1.3f, 0.80f, 0.86f, 0.98f);
+        if (spectatorToast > 0f) {
+            String s = MarshintineSpectator.speedLabel(spectatorSpeed);
+            float a = Math.min(1f, spectatorToast * 2f), sw = s.length() * 8f * 1.2f;
+            menu.drawText((int) (w / 2f - sw / 2), h - 62, s, 1.2f, 0.96f * a + 0.04f, 0.90f * a + 0.1f, 0.62f * a + 0.38f);
+        }
+        glColor4f(1f, 1f, 1f, 1f);
+    }
+
     private void drawHud(int w, int h) {
         glDisable(GL_DEPTH_TEST); glDisable(GL_FOG); glMatrixMode(GL_PROJECTION); glLoadIdentity(); glOrtho(0, w, h, 0, -1, 1); glMatrixMode(GL_MODELVIEW); glLoadIdentity();
         drawBuriedOverlay(w, h);
@@ -1210,6 +1226,7 @@ public final class MarshintineGameApp {
             glColor4f(0.08f, 0.06f, 0.10f, 0.65f); glBegin(GL_QUADS); glVertex2f(8, 8); glVertex2f(118, 8); glVertex2f(118, 26); glVertex2f(8, 26); glEnd();
             menu.drawText(14, 12, currentFps + " FPS", 1.4f, 0.96f, 0.45f, 0.71f);
         }
+        if (spectator) { drawSpectatorHud(w, h); glDisable(GL_TEXTURE_2D); return; }   // v0.1.70: no hotbar, hearts or hunger
         int slotSize = 44, startX = (w - slotSize * 9) / 2, startY = h - slotSize - 16;
         drawArmorBar(startX, startY - 38);   // v0.1.6
         // Hearts from the GUI atlas (10 hearts = 20 health); Creative has no health or hunger bar
@@ -1472,7 +1489,7 @@ public final class MarshintineGameApp {
     /** Ticks the signal logic, presses plates under the player, mobs and (wooden plates) items, and plays clicks. */
     void tickLogic(float dt) {
         MarshintineMarshdust l = logic();
-        pressPlate(l, px, py, pz, true);
+        if (!spectator) pressPlate(l, px, py, pz, true);   // v0.1.70: a spectator weighs nothing
         for (MobEntity m : mobs) pressPlate(l, m.x, m.y, m.z, true);
         for (ItemDrop d : drops) pressPlate(l, d.x, d.y - 0.3, d.z, false);
         l.update(dt);
@@ -1587,7 +1604,39 @@ public final class MarshintineGameApp {
     private boolean jumpWasDown = false, rightWasDown = false;
     final java.util.List<MarshintineCombatGear.Harpoon> harpoons = new java.util.ArrayList<>();
 
-    void setGameMode(boolean c) {
+    /** v0.1.70 Spectator: no collision, always flying, touches nothing (see MarshintineSpectator). */
+    boolean spectator = false; int spectatorSpeed = MarshintineSpectator.DEFAULT_SPEED; float spectatorToast = 0f;
+
+    /** 0 Survival, 1 Creative, 3 Spectator (the number saved with the player and the realm). */
+    int gameMode() { return spectator ? MarshintineSpectator.SPECTATOR : creative ? MarshintineSpectator.CREATIVE : MarshintineSpectator.SURVIVAL; }
+
+    void setGameMode(int mode) {
+        mode = MarshintineSpectator.clampMode(mode);
+        boolean was = spectator;
+        spectator = mode == MarshintineSpectator.SPECTATOR;
+        applyCreative(mode != MarshintineSpectator.SURVIVAL);
+        if (spectator) {
+            flying = true; vx = vy = vz = 0; peakFallY = py; blocking = false; breakProgress = 0f;
+            if (riding != null) riding = null;
+            if (piloting != null) piloting = null;
+            spectatorToast = 2.5f;
+        } else if (was) {
+            flying = creative;
+            peakFallY = py; vy = 0;
+            freeFromBlocks();   // leaving Spectator inside rock would suffocate you: rise to the nearest open space
+        }
+    }
+
+    void setGameMode(boolean c) { setGameMode(c ? MarshintineSpectator.CREATIVE : MarshintineSpectator.SURVIVAL); }
+
+    /** Lifts the player straight up to the first spot where they fit (up to 96 blocks); stays put if there is none. */
+    void freeFromBlocks() {
+        if (!collidesBox(px, py, pz)) return;
+        double fy = Math.floor(py);
+        for (int up = 1; up <= 96 && fy + up < InfiniteChunkWorld.MAX_Y - 2; up++) if (!collidesBox(px, fy + up, pz)) { py = fy + up; return; }
+    }
+
+    private void applyCreative(boolean c) {
         creative = c;
         if (!c) flying = false;
         if (c) { playerHealth = ToolAttributeSystem.maxPlayerHealth; hungerState.reset(); playerHunger = hungerState.hunger; playerAir = 20; }
@@ -1597,11 +1646,12 @@ public final class MarshintineGameApp {
     void updateFlightToggle(boolean jmp, float dt) {
         jumpTapTimer = Math.max(0f, jumpTapTimer - dt);
         if (jmp && !jumpWasDown) {
-            if (creative && jumpTapTimer > 0f) { flying = !flying; jumpTapTimer = 0f; if (flying) vy = 0; }
+            if (creative && !spectator && jumpTapTimer > 0f) { flying = !flying; jumpTapTimer = 0f; if (flying) vy = 0; }
             else jumpTapTimer = 0.3f;
         }
         jumpWasDown = jmp;
         if (!creative) flying = false;
+        if (spectator) flying = true;   // v0.1.70: a spectator never lands
     }
 
     /** Damage from a mob, an arrow or a blast: the shield blocks frontal hits, then armour takes its share. */

@@ -156,6 +156,7 @@ public final class MarshintineShowcase {
             for (int yy = 1400; yy > InfiniteChunkWorld.BASE_MIN_Y; yy--) if (g.chunkWorld.getBlockIfLoaded((int) Math.floor(s.x()), yy, (int) Math.floor(s.z())) != 0) { top = yy; break; }
             y = top + 1 + Double.parseDouble(s.height());
         }
+        if (s.name().contains("_spec") != g.spectator) { g.setGameMode(s.name().contains("_spec") ? MarshintineSpectator.SPECTATOR : MarshintineSpectator.CREATIVE); g.flying = true; }   // v0.1.70: "_spec" shots look through Spectator eyes
         g.px = s.x(); g.py = y; g.pz = s.z(); g.vx = g.vy = g.vz = 0; g.yaw = s.yaw(); g.pitch = s.pitch();
         if (s.name().startsWith("cat_")) {   // v0.1.36: x and z are the Hollow Cathedral's own (u, v), height "c=N" is N above its floor; yaw/pitch 999 look at its middle
             MarshintineHollowCathedral.Site c = MarshintineHollowCathedral.site(g.chunkWorld.seed());

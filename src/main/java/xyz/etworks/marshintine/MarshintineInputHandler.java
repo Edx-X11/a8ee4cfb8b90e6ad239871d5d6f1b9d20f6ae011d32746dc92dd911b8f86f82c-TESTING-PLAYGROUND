@@ -74,7 +74,7 @@ public final class MarshintineInputHandler {
                     else if (key == GLFW_KEY_BACKSPACE) app.menu.handleBackspace();
                     else if ((key == GameOptions.Key.CHAT.code || key == GameOptions.Key.COMMAND.code) && action == GLFW_PRESS && app.menu.screen == BetaMenuSystem.Screen.IN_GAME && !app.chat.isOpen()) { MarshintineControls.clearLatches(); app.chat.openChat(key == GameOptions.Key.COMMAND.code ? "/" : ""); }
                 }
-                if (key == GameOptions.Key.DROP.code && action == GLFW_PRESS && app.menu.screen == BetaMenuSystem.Screen.IN_GAME && !app.chat.isOpen()) {
+                if (key == GameOptions.Key.DROP.code && action == GLFW_PRESS && app.menu.screen == BetaMenuSystem.Screen.IN_GAME && !app.chat.isOpen() && !app.spectator) {
                     int dId = app.menu.invIds[app.selectedSlot];
                     int dCnt = app.menu.invCounts[app.selectedSlot];
                     if (dId != 0 && dCnt > 0) {
@@ -98,6 +98,7 @@ public final class MarshintineInputHandler {
                 if (key == GameOptions.Key.INVENTORY.code && action == GLFW_PRESS && !MarshintineSettingsScreen.open && !ReesesOptionsScreen.open && !MarshintineLoadingScreen.active) {
                     BetaMenuSystem.Screen sc = app.menu.screen;
                     if (sc == BetaMenuSystem.Screen.IN_GAME) {
+                        if (app.spectator) return;   // v0.1.70: no inventory or catalog while spectating
                         if (app.creative && app.sleepingTimer == 0f) { app.openCatalog(); return; }   // v0.1.6 creative catalog
                         if (app.sleepingTimer == 0f) {
                             RecipeUnlockJournal.journalOpen = false; BetterStatsTracker.statsOpen = false;
@@ -132,7 +133,7 @@ public final class MarshintineInputHandler {
             MarshintineControls.keyInner = keyInner::invoke;   // v0.1.27: mouse buttons bound to key actions come in here too
             glfwSetKeyCallback(window, keyInner::invoke);
             glfwSetCharCallback(window, (win, codepoint) -> { if (app.social.open) { app.social.typeChar(codepoint); return; } if (app.chat.chatOpen) app.chat.typeChar(codepoint); else if (app.menu.screen == BetaMenuSystem.Screen.BOOK_UI) app.menu.book.typeChar(codepoint); else if (app.menu.screen == BetaMenuSystem.Screen.SIGN_UI) app.signs.typeChar(codepoint); else app.menu.handleCharInput(codepoint); });
-            glfwSetScrollCallback(window, (win, xoff, yoff) -> { if (app.menu.screen != BetaMenuSystem.Screen.IN_GAME) { double[] cx = new double[1], cy = new double[1]; int[] ww = new int[1], wh = new int[1]; glfwGetCursorPos(win, cx, cy); glfwGetWindowSize(win, ww, wh); MarshintineHiDpi.inUi(cx, cy, ww, wh); app.menu.handleScroll(cx[0], cy[0], ww[0], wh[0], yoff); return; } if (app.menu.invIds[app.selectedSlot] == MarshintineVerticality.DEPTH_SLICE_MAP && glfwGetKey(win, GLFW_KEY_LEFT_SHIFT) == GLFW_PRESS) { app.sliceOffset = Math.max(-256, Math.min(256, app.sliceOffset + (yoff > 0 ? 4 : -4))); return; } int steps = MarshintineControls.scrollSteps(yoff); if (steps != 0) app.selectedSlot = Math.floorMod(app.selectedSlot - steps, 9); });   // v0.1.27 touchpad-friendly
+            glfwSetScrollCallback(window, (win, xoff, yoff) -> { if (app.menu.screen != BetaMenuSystem.Screen.IN_GAME) { double[] cx = new double[1], cy = new double[1]; int[] ww = new int[1], wh = new int[1]; glfwGetCursorPos(win, cx, cy); glfwGetWindowSize(win, ww, wh); MarshintineHiDpi.inUi(cx, cy, ww, wh); app.menu.handleScroll(cx[0], cy[0], ww[0], wh[0], yoff); return; } if (app.menu.invIds[app.selectedSlot] == MarshintineVerticality.DEPTH_SLICE_MAP && glfwGetKey(win, GLFW_KEY_LEFT_SHIFT) == GLFW_PRESS) { app.sliceOffset = Math.max(-256, Math.min(256, app.sliceOffset + (yoff > 0 ? 4 : -4))); return; } int steps = MarshintineControls.scrollSteps(yoff); if (steps != 0 && app.spectator) { app.spectatorSpeed = MarshintineSpectator.stepSpeed(app.spectatorSpeed, steps); app.spectatorToast = 1.6f; return; }   /* v0.1.70: the wheel sets the fly speed */ if (steps != 0) app.selectedSlot = Math.floorMod(app.selectedSlot - steps, 9); });   // v0.1.27 touchpad-friendly
             glfwSetCursorPosCallback(window, (win, xpos, ypos) -> {
                 app.menu.mouseX = MarshintineHiDpi.ux(xpos); app.menu.mouseY = MarshintineHiDpi.ux(ypos);
                 if (!app.cursorLocked && MarshintineSettingsScreen.open) { app.firstMouse = true; if (glfwGetMouseButton(win, GLFW_MOUSE_BUTTON_LEFT) == GLFW_PRESS) { int[] ww = new int[1], wh = new int[1]; glfwGetWindowSize(win, ww, wh); MarshintineSettingsScreen.handleDrag(MarshintineHiDpi.ux(xpos), MarshintineHiDpi.ux(ypos), MarshintineHiDpi.uw(ww[0]), MarshintineHiDpi.uw(wh[0])); } else MarshintineSettingsScreen.releaseDrag(); return; }
@@ -191,6 +192,7 @@ public final class MarshintineInputHandler {
                     return;
                 }
                 if (!app.cursorLocked && action == GLFW_PRESS) { app.cursorLocked = true; glfwSetInputMode(win, GLFW_CURSOR, GLFW_CURSOR_DISABLED); app.firstMouse = true; return; }
+                if (app.spectator && app.menu.screen == BetaMenuSystem.Screen.IN_GAME) return;   // v0.1.70: a spectator hits, places and uses nothing
                 if (button == GLFW_MOUSE_BUTTON_LEFT && action == GLFW_PRESS) {
                     app.swingTimer = 1.0f;
                     if (app.airshipLeftClick()) return;   // v0.1.26 airships
