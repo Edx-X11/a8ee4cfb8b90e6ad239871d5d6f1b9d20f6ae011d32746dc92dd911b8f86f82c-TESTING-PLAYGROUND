@@ -18,6 +18,22 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.86: The Depths Awaken: The Lantern Moths
+
+The roots have company: something gentle, for once.
+
+- **Lantern Moths.** Small, soft, glowing moths flutter in slow loops round the roothearts that hang under the Abyssal
+  Spires.
+  - They're harmless: they never chase or strike anyone, and they're about on peaceful too.
+  - Hold a rootheart and the nearest ones drift after you, hovering a block or two away, and they stay wherever you
+    lead them.
+  - Up to six at a time, only near a rootheart. 4 health.
+- **Glimmer dust.** Lantern Moths leave soft golden dust.
+- **The Moth Jar.** Craft it from glimmer dust on the four sides of a block of clear glass. Set down, it's a lamp as
+  bright as a crystal lamp, with three moths glowing inside the glass and a wooden lid and cork. It comes back to your
+  hand when broken.
+- Removed Attam.
+
 ## Alpha v0.1.85: The Depths Awaken: The Roots
 
 The spires don't just stop at the bottom.

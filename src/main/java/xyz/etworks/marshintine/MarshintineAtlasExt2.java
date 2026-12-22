@@ -236,6 +236,7 @@ public final class MarshintineAtlasExt2 {
         if (id >= MarshintineRiftcraft.RIFT_PICKAXE && id <= MarshintineRiftcraft.RIFT_ANCHOR) return MarshintineRiftcraft.icon16(id);   // v0.1.80
         if ((id >= MarshintineAbyss.ABYSSITE && id <= MarshintineAbyss.ABYSSITE_SWORD) || id == MarshintineAbyss.ROOTHEART || id == MarshintineAbyss.ABYSS_ROOT) return MarshintineAbyss.icon16(id);   // v0.1.82, v0.1.85
         if (id == MarshintineGloomrays.GLOOM_MEMBRANE || id == MarshintineGloomrays.ABYSS_LANTERN) return MarshintineGloomrays.icon16(id);   // v0.1.83
+        if (id == MarshintineLanternMoths.GLIMMER_DUST || id == MarshintineLanternMoths.MOTH_JAR) return MarshintineLanternMoths.icon16(id);   // v0.1.86
         if (id >= MarshintineBiomes174.RUST_STONE && id <= MarshintineBiomes174.BLEACHED_STONE) return MarshintineBiomes174.icon16(id);   // v0.1.74
         if (id == MarshintineStratosphere.LIGHTNING_ROD || id == MarshintineStratosphere.CITADEL_BRICK) {   // v0.1.19 blocks
             int[] c = new int[256];

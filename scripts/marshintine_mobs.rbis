@@ -197,6 +197,13 @@ game.mob("marshintine:riftling", {   // v0.1.79
     loot_table: "marshintine:mobs/riftling",
 })
 
+game.mob("marshintine:lantern_moth", {   // v0.1.86
+    name: "Lantern Moth", max_hp: 4, speed: 1.0, hostile: false,
+    goals: [:flutter, :follow_rootheart],
+    note: "Small glowing moths that flutter round the roothearts under the Abyssal Spires. Harmless. They drift after anyone holding a rootheart.",
+    loot_table: "marshintine:mobs/lantern_moth",
+})
+
 game.mob("marshintine:gloomray", {   // v0.1.83
     name: "Gloomray", max_hp: 16, speed: 1.0, hostile: true,
     goals: [:circle, :swoop, :climb],

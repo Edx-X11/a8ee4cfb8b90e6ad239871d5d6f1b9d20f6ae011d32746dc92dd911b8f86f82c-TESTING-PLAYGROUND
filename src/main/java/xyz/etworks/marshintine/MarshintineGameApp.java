@@ -1829,6 +1829,9 @@ public final class MarshintineGameApp {
             MarshintineGloomrays.lanternHeld = (menu.invIds[selectedSlot] & 0xFFFF) == MarshintineGloomrays.ABYSS_LANTERN;
             boolean ok = MarshintineGloomrays.allowed(veil.dimension, py, MarshintineAbyss.active(), RbiScriptDatapackEngine.mobSpawning, GameOptions.effectiveDifficulty()) && !creative && !spectator;
             MarshintineGloomrays.tick(dt, ok, chunkWorld.seed(), px, py, pz, worldRng, riftWorld);
+            MarshintineLanternMoths.heartHeld = (menu.invIds[selectedSlot] & 0xFFFF) == MarshintineAbyss.ROOTHEART;   // v0.1.86: Lantern Moths round the roothearts
+            boolean moths = MarshintineLanternMoths.allowed(veil.dimension, MarshintineAbyss.rootsOn(), RbiScriptDatapackEngine.mobSpawning) && !spectator;
+            MarshintineLanternMoths.tick(dt, moths, chunkWorld.seed(), px, py, pz, worldRng, riftWorld);
         }
         if (burnTick) for (MobEntity m : new java.util.ArrayList<>(mobs)) if (m.smoulder > 0f) {   // v0.1.76: struck by a garnet sword
             m.smoulder = Math.max(0f, m.smoulder - 1f);

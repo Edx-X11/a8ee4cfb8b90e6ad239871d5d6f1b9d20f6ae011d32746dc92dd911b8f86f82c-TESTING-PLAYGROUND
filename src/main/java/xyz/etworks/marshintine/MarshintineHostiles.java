@@ -32,7 +32,7 @@ public final class MarshintineHostiles {
 
     public static boolean isHostile(int kind) { return (kind >= FIRST && kind <= LAST) || isGuardian(kind); }
     /** v0.1.19: the Sky Citadel guardians (Storm Sentinel 23, Sky Wisp 24) behave as hostile creatures. */
-    public static boolean isGuardian(int kind) { return kind == MarshintineStratosphere.SENTINEL || kind == MarshintineStratosphere.WISP || kind == MarshintineOldKeeps.WARDEN || kind == MarshintineHollowCathedral.WRAITH || kind == MarshintineCapital.REGENT || kind == MarshintineHollowBiomes.CRAWLER || kind == MarshintineHollowBiomes.DRIFTER || kind == MarshintineDelta.FOG_WRAITH || kind == MarshintineVoidRifts.RIFTLING || kind == MarshintineVoidRifts.WARDEN || kind == MarshintineGloomrays.GLOOMRAY; }   // v0.1.22 Warden, v0.1.23 Hollow creatures: and the Hollow Warden
+    public static boolean isGuardian(int kind) { return kind == MarshintineStratosphere.SENTINEL || kind == MarshintineStratosphere.WISP || kind == MarshintineOldKeeps.WARDEN || kind == MarshintineHollowCathedral.WRAITH || kind == MarshintineCapital.REGENT || kind == MarshintineHollowBiomes.CRAWLER || kind == MarshintineHollowBiomes.DRIFTER || kind == MarshintineDelta.FOG_WRAITH || kind == MarshintineVoidRifts.RIFTLING || kind == MarshintineVoidRifts.WARDEN || kind == MarshintineGloomrays.GLOOMRAY || kind == MarshintineLanternMoths.MOTH; }   // v0.1.22 Warden, v0.1.23 Hollow creatures: and the Hollow Warden
 
     /** Melee damage per hit (Bog Slime by size: big, medium, small). */
     public static int damage(MarshintineGameApp.MobEntity m) {
@@ -51,6 +51,7 @@ public final class MarshintineHostiles {
             case MarshintineVoidRifts.RIFTLING -> 3;   // v0.1.79
             case MarshintineVoidRifts.WARDEN -> 7;   // v0.1.81
             case MarshintineGloomrays.GLOOMRAY -> 4;   // v0.1.83
+            case MarshintineLanternMoths.MOTH -> 0;   // v0.1.86: harmless
             case MarshintineStratosphere.SENTINEL -> 6;   // v0.1.20 balance (7 two-shot players in iron with the storm's help)
             default -> 0;
         };
@@ -143,6 +144,7 @@ public final class MarshintineHostiles {
             case MarshintineVoidRifts.RIFTLING -> { return MarshintineVoidRifts.hunts(dist, py - m.y); }   // v0.1.79
             case MarshintineVoidRifts.WARDEN -> { return MarshintineVoidRifts.wardenHunts(dist, py - m.y); }   // v0.1.81
             case MarshintineGloomrays.GLOOMRAY -> { return MarshintineGloomrays.hunts(dist, py - m.y); }   // v0.1.83
+            case MarshintineLanternMoths.MOTH -> { return MarshintineLanternMoths.hunts(dist, py - m.y); }   // v0.1.86: following a rootheart, never hunting
             case MarshintineDelta.FOG_WRAITH -> { return !MarshintineDelta.playerPlants && dist < 20 && Math.abs(py - m.y) < 8; }   // v0.1.72: it shuns living plants
             case MarshintineOldKeeps.WARDEN -> { return dist < 40; }   // v0.1.22: it knows you are on its island
             case MarshintineHollowCathedral.WRAITH -> { return dist < 30 && Math.abs(py - m.y) < 9; }   // v0.1.38: anywhere in its crypt
@@ -167,6 +169,7 @@ public final class MarshintineHostiles {
         if (m.kind == MarshintineVoidRifts.RIFTLING) { MarshintineVoidRifts.move(m, w, rng, px, py, pz, hunt, dt); return -1; }   // v0.1.79
         if (m.kind == MarshintineVoidRifts.WARDEN) { MarshintineVoidRifts.wardenMove(m, w, rng, px, py, pz, hunt, dt); return -1; }   // v0.1.81
         if (m.kind == MarshintineGloomrays.GLOOMRAY) { MarshintineGloomrays.move(m, w, rng, px, py, pz, hunt, dt); return -1; }   // v0.1.83
+        if (m.kind == MarshintineLanternMoths.MOTH) { MarshintineLanternMoths.move(m, w, rng, px, py, pz, hunt, dt); return -1; }   // v0.1.86
         if (m.kind == MarshintineStratosphere.WISP || m.kind == MarshintineHollowBiomes.DRIFTER) { hover(m, w, rng, px, py, pz, hunt, dt); return -1; }   // v0.1.19 wisps fly; v0.1.23 so do Spore Drifters
         look(m, px, py, pz, dist, hunt, dt);
         if (!hunt) {

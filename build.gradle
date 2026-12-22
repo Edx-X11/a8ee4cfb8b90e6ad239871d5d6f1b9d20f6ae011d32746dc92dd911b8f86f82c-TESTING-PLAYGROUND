@@ -4,7 +4,7 @@ plugins {
 }
 
 group = 'xyz.etworks'
-version = '0.1.85'
+version = '0.1.86'
 
 repositories {
     mavenCentral()

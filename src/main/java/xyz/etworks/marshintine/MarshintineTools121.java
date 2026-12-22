@@ -34,7 +34,7 @@ public final class MarshintineTools121 {
     public static int requiredTier(int blockId, int meta) {
         int b = blockId & 0xFF;
         if (MarshintinePumpkins.is(b, meta)) return 0;   // v0.1.71: pumpkins come away by hand
-        if (b == MarshintineStates114.STONE_HOST && meta == MarshintineAbyss.S_ROOTHEART) return 0;   // v0.1.85: soft pith, picked by hand
+        if (b == MarshintineStates114.STONE_HOST && (meta == MarshintineAbyss.S_ROOTHEART || meta == MarshintineLanternMoths.S_MOTH_JAR)) return 0;   // v0.1.86: a jar comes away by hand   // v0.1.85: soft pith, picked by hand
         if (b == MarshintineStates114.STONE_HOST && meta == MarshintineStates114.S_OBSIDIAN) return 4;
         if (b == MarshintineStates114.STONE_HOST && meta == MarshintineAbyss.S_ABYSSITE_ORE) return 5;   // v0.1.82: voidsilver, gloamite or rift
         if (b == MarshintineStates114.STONE_HOST && meta == MarshintineEmberForge.S_GARNET_ORE) return 4;   // v0.1.76: rose crystal or better

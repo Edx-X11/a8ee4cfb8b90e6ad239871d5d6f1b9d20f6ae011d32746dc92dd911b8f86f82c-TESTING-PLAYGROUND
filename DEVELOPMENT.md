@@ -270,6 +270,7 @@ and adventure mod, a sky dimension, a giant-creature mod); everything we make is
 - v0.1.83 (DONE, test `V0183GloomraysTest`): Gloomray kind 33, items 504..505. Next: v0.1.84 a deep structure among the spires.
 - v0.1.84 (DONE, test `V0184ClimbersRestTest`): Climbers' Rests, GEN 150, loot abyss_rest, book family abyss. Next: v0.1.85 the roots below the spires.
 - v0.1.85 (DONE, test `V0185RootsTest`): roots and roothearts, GEN 151, states 86..87, tiles 158..159, items 506..507; abyssite glow fix. Next: v0.1.86 something that lives in the roots.
+- v0.1.86 (DONE, test `V0186LanternMothsTest`): Lantern Moth kind 34, items 508..509, state 88, tiles 160..161. Next: v0.1.87.
 - Next: v0.1.40 audits from the daily runs (stack limits per item, item drops despawning); then more Hollow ideas.
 
 ### Later (after everything above) - the Hollow Cathedral
