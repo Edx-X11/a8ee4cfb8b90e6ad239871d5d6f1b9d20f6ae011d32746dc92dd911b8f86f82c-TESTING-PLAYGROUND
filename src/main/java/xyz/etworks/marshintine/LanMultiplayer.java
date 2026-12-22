@@ -25,6 +25,10 @@ public final class LanMultiplayer {
     public final ConcurrentHashMap<String, PeerState> peers = new ConcurrentHashMap<>();
     static final int MAX_PEERS = 64, MAX_DISCOVERED = 32;
     public final java.util.concurrent.ConcurrentLinkedQueue<int[]> pendingBlocks = new java.util.concurrent.ConcurrentLinkedQueue<>();
+    /** v0.1.78: block changes made this frame, sent with their states once the frame is done (see {@link #flushBlocks}). */
+    private final java.util.LinkedHashMap<Long, int[]> outgoingBlocks = new java.util.LinkedHashMap<>();
+    /** Where a block's state (its meta) is read when a change is sent. */
+    public interface MetaSource { int meta(int x, int y, int z); }
     public void startLanScanner() {}
     public boolean joinHost(String hostIp) { return connectTo(hostIp, 25575) || connectTo(hostIp, 25576); }
     public void stop() { shutdown(); }
@@ -116,7 +120,39 @@ public final class LanMultiplayer {
         } catch (Exception ignored) {}
     }
 
+    /**
+     * Queues a block change; {@link #flushBlocks} sends it with the block's state at the end of the frame. (Before v0.1.78
+     * only the id went over the wire, so a door, stair, slab, crop, pumpkin or any stone-host block arrived on the other
+     * side in its default state.)
+     */
     public void sendBlock(int x, int y, int z, int id) {
+        if (!isConnected()) return;
+        synchronized (outgoingBlocks) {
+            long k = ((long) (x & 0x3FFFFFF) << 38) ^ ((long) (y & 0xFFF) << 26) ^ (z & 0x3FFFFFF);
+            outgoingBlocks.remove(k);
+            outgoingBlocks.put(k, new int[]{x, y, z, id});
+            if (outgoingBlocks.size() > 4096) outgoingBlocks.remove(outgoingBlocks.keySet().iterator().next());
+        }
+    }
+
+    /** Sends the frame's block changes, each with its current state (packet 3). */
+    public void flushBlocks(MetaSource metas) {
+        java.util.List<int[]> out;
+        synchronized (outgoingBlocks) { if (outgoingBlocks.isEmpty()) return; out = new java.util.ArrayList<>(outgoingBlocks.values()); outgoingBlocks.clear(); }
+        if (!isConnected()) return;
+        for (int[] b : out) {
+            int meta = metas == null ? 0 : metas.meta(b[0], b[1], b[2]);
+            try {
+                ByteArrayOutputStream baos = new ByteArrayOutputStream();
+                DataOutputStream dos = new DataOutputStream(baos);
+                dos.writeByte(3); dos.writeInt(b[0]); dos.writeInt(b[1]); dos.writeInt(b[2]); dos.writeByte(b[3]); dos.writeShort(meta);
+                broadcastBytes(baos.toByteArray());
+            } catch (Exception ignored) {}
+        }
+    }
+
+    /** The old id-only packet (2); kept so this side still understands a peer that sends it. */
+    void sendBlockIdOnly(int x, int y, int z, int id) {
         if (!isConnected()) return;
         try {
             ByteArrayOutputStream baos = new ByteArrayOutputStream();
@@ -147,6 +183,8 @@ public final class LanMultiplayer {
                     p.x = x; p.y = y; p.z = z; p.yaw = yaw; p.pitch = pitch;
                 } else if (type == 2) {
                     pendingBlocks.add(new int[]{in.readInt(), in.readInt(), in.readInt(), in.readByte()});
+                } else if (type == 3) {   // v0.1.78: a block with its state
+                    pendingBlocks.add(new int[]{in.readInt(), in.readInt(), in.readInt(), in.readByte(), in.readUnsignedShort()});
                 }
             }
         } catch (Exception ignored) {}

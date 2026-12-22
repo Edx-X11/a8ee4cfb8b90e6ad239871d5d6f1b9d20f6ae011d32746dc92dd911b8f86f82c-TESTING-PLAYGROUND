@@ -2,6 +2,7 @@
 
 | Version | Headline |
 |---|---|
+| 0.1.78 | The Audit |
 | 0.1.77 | The Hollow Below |
 | 0.1.76 | The Ember Forges |
 | 0.1.75 | Coin and Shrine |

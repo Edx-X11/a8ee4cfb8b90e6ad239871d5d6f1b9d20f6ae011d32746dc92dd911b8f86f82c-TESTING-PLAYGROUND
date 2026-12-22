@@ -262,6 +262,7 @@ and adventure mod, a sky dimension, a giant-creature mod); everything we make is
 - v0.1.75 (DONE, test `V0175ShrinesTest`): MarshintineShrines, coins 471..475, states 69..79, tiles 139..150, GEN 146, Lady A's handbook. Next: v0.1.76 the Hollow and lower depths (the Keepers' lab), new tool sets.
 - v0.1.76 (DONE, test `V0176EmberForgeTest`): MarshintineEmberForge, items 476..482, states 80..81, tiles 151..152, GEN 147; grid tool-shape fix (MarshintineToolShapes). Next: v0.1.77 the Hollow's lower depths, more tool sets, monster polish.
 - v0.1.77 (DONE, test `V0177HollowBelowTest`): MarshintineHollowBelow, items 483..488, state 82, tile 153, GEN 148; held light. Next: v0.1.78 bug fixes and a full audit.
+- v0.1.78 (DONE, test `V0178AuditTest`): LAN block states, dead code removed, data references checked. Next: v0.1.79 onwards, The Void Awakens / Depths Awakens.
 - Next: v0.1.40 audits from the daily runs (stack limits per item, item drops despawning); then more Hollow ideas.
 
 ### Later (after everything above) - the Hollow Cathedral

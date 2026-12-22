@@ -18,6 +18,25 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.78: The Audit
+
+A bug-fix and clean-up release.
+
+- **Fixed: LAN games lost block states.** Over LAN, only a block's id went to the other players, so a door, slab,
+  stair, crop, pumpkin, shrine bowl or any of the newer stone blocks arrived on their screens in its default state:
+  a shut door, a seedling, plain smooth stone. Block changes are now gathered through the frame and sent at the end
+  of it with their state, and the same block changed twice in a frame goes only once. Older id-only messages are still
+  understood. Internet co-op already sent states.
+- **Removed dead code.** Five methods in the game loop that nothing called have gone (about 100 lines), including an
+  old passability check that listed most blocks three or four times, and an earlier version of chest-loot filling
+  that a later one had replaced.
+- **Fixed: the data check's warnings at start-up.** A planned item listed creatures that don't exist (a "wool baa"
+  and a "rose fox"). It now names the Baa and the Coo, so the data check is clean.
+- **New audit test** across the whole game: every loot table and every recipe in the game names real items (planned
+  designs aside), every item since v0.1.71 has an icon, tools never stack, and placed blocks drop themselves again.
+- Tests: V0178AuditTest (20 checks).
+- Removed Attam.
+
 ## Alpha v0.1.77: The Hollow Below
 
 - **The Underhangs.** Far beneath the Hollow's isles, between Y -140 and -300, rocks hang in the dark like upturned

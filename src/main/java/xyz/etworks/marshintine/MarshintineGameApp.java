@@ -592,7 +592,8 @@ public final class MarshintineGameApp {
         }
         if (drops.size() > MAX_DROPS) trimDrops(drops);
         if (swingTimer != 0f) swingTimer = Math.max(0f, swingTimer - dt * 3.5f); if (sleepingTimer != 0f) { sleepingTimer = Math.max(0f, sleepingTimer - dt); worldTicks = MarshintineDayCycle.sleepTicks(sleepStartTicks, 1f - sleepingTimer / 2.2f); worldTime = MarshintineDayCycle.sunPhase(worldTicks); if (sleepingTimer == 0f) weather.current = WeatherSystem.Weather.CLEAR; return; }   // visual polish: an eased fade to sunrise
-        while (!net.pendingBlocks.isEmpty()) { int[] b = net.pendingBlocks.poll(); if (b != null && b[1] >= InfiniteChunkWorld.MIN_Y && b[1] < InfiniteChunkWorld.MAX_Y && Math.abs((double) b[0] - px) < 4096 && Math.abs((double) b[2] - pz) < 4096) chunkWorld.setBlock(b[0], b[1], b[2], (byte) b[3]); }   // audit: in the world and near us
+        while (!net.pendingBlocks.isEmpty()) { int[] b = net.pendingBlocks.poll(); if (b != null && b[1] >= InfiniteChunkWorld.MIN_Y && b[1] < InfiniteChunkWorld.MAX_Y && Math.abs((double) b[0] - px) < 4096 && Math.abs((double) b[2] - pz) < 4096) { chunkWorld.setBlock(b[0], b[1], b[2], (byte) b[3]); if (b.length > 4) chunkWorld.setMeta(b[0], b[1], b[2], b[4]); } }   // audit: in the world and near us; v0.1.78: with its state
+        net.flushBlocks((x, y, z) -> chunkWorld.getMeta(x, y, z));   // v0.1.78: this frame's changes go out with their states
         if (net.isConnected()) { netSyncTimer += dt; if (netSyncTimer >= 0.05f) { netSyncTimer = 0f; net.sendMove(playerName, px, py, pz, yaw, pitch, menu.invIds[selectedSlot]); } }
         menu.tickKiln(dt); worldTicks = MarshintineDayCycle.advance(worldTicks, dt); worldTime = MarshintineDayCycle.sunPhase(worldTicks); tickScripting(dt); weather.tick(dt, currentBiome, py - MarshintineStratosphere.snowLineShift(season())); tickStorms(dt); soundEnvTimer += dt; if (soundEnvTimer >= 0.25f) { soundEnvTimer = 0f; SoundEngine.currentEnv = SoundPhysicsEngine.analyze(chunkWorld, px, py + 1.5, pz, px, py + 1.5, pz); }
         leafDecayTimer += dt; // (held torches light the world in the terrain shader now; no re-meshing while one is held)
@@ -824,13 +825,6 @@ public final class MarshintineGameApp {
             if (cy + dy >= InfiniteChunkWorld.MIN_Y && cy + dy < InfiniteChunkWorld.MAX_Y && chunkWorld.getBlock(cx + dx, cy + dy, cz + dz) == LOG) return true;
         return false;
     }
-    private boolean mobBoxClear(double x, double y, double z, double r) {
-        for (double dx : new double[]{-r, r}) for (double dz : new double[]{-r, r}) {
-            int bx = (int) Math.floor(x + dx), by = (int) Math.floor(y + 0.1), bz = (int) Math.floor(z + dz);
-            if (isSolid(chunkWorld.getBlock(bx, by, bz)) || isSolid(chunkWorld.getBlock(bx, by + 1, bz))) return false;
-        }
-        return true;
-    }
     boolean collidesBoxAt(int bx, int by, int bz) { return bx >= Math.floor(px - 0.30) && bx <= Math.floor(px + 0.30) && by >= Math.floor(py) && by <= Math.floor(py + 1.80) && bz >= Math.floor(pz - 0.30) && bz <= Math.floor(pz + 0.30); }
     private boolean hasSupport(double x, double y, double z) { int by = (int) Math.floor(y - 0.15); for (double ox : new double[]{-0.28, 0.28}) for (double oz : new double[]{-0.28, 0.28}) { if (by < InfiniteChunkWorld.MIN_Y || by >= InfiniteChunkWorld.MAX_Y) continue; byte b = chunkWorld.getBlock((int) Math.floor(x + ox), by, (int) Math.floor(z + oz)); if (!MarshintineConnectShapes.isShaped(b) && isSolid(b)) return true; } return !collidesBox(x, y, z) && collidesBox(x, y - 0.15, z); }
     /** Player box against blocks: full cells, or the boxes of walls and fences (which stand 1.5 tall, so the cell below counts too). */
@@ -1023,7 +1017,6 @@ public final class MarshintineGameApp {
         terrainRenderer.rebuildChunkSync(chunkWorld, c, activeRealmSeed, px, py, pz, menu.invIds[selectedSlot], (float) glfwGetTime());
     }
 
-    private boolean open(byte s, int x, int y, int z) { if (y < InfiniteChunkWorld.MIN_Y || y >= InfiniteChunkWorld.MAX_Y) return true; byte n = chunkWorld.getBlockIfLoaded(x, y, z); return n == AIR || n == ROSE_FLOWER || n == SAPLING || n == TORCH || n == BED || n == BED_HEAD || n == DOOR_CLOSED || n == DOOR_OPEN || n == LEVER_OFF || n == LEVER_ON || n == ROSE_DUST || n == ENCHANT_TABLE || n == IRON_GRATE || n == TIMBER_POST || n == CORUNDUM_CLUSTER || n == VERTICAL_SLAB || n == TIMBER_STAIRS || n == TINY_POTATO || n == IRON_ROD || n == HOLLOW_LOG || n == STOOL || n == PAPER_LANTERN || n == TIMBER_SLAB || n == SLATE_WALL || n == TIMBER_FENCE || n == FENCE_GATE || n == FENCE_GATE_OPEN || n == GLASS_PANE || n == LADDER || n == CAMPFIRE || n == SIGNPOST || n == LANTERN || n == GLOW_LICHEN || n == SUGAR_REEDS || n == HEATHER_FERN || n == BERRY_BUSH || n == TIMBER_SLAB || n == SLATE_WALL || n == TIMBER_FENCE || n == FENCE_GATE || n == FENCE_GATE_OPEN || n == GLASS_PANE || n == LADDER || n == CAMPFIRE || n == SIGNPOST || n == LANTERN || n == GLOW_LICHEN || n == SUGAR_REEDS || n == HEATHER_FERN || n == BERRY_BUSH || n == BED || n == BED_HEAD || n == DOOR_CLOSED || n == DOOR_OPEN || n == LEVER_OFF || n == LEVER_ON || n == ROSE_DUST || n == ENCHANT_TABLE || n == IRON_GRATE || n == TIMBER_POST || n == CORUNDUM_CLUSTER || n == VERTICAL_SLAB || n == TIMBER_STAIRS || n == TINY_POTATO || n == IRON_ROD || n == HOLLOW_LOG || n == STOOL || n == PAPER_LANTERN || n == TIMBER_SLAB || n == SLATE_WALL || n == TIMBER_FENCE || n == FENCE_GATE || n == FENCE_GATE_OPEN || n == GLASS_PANE || n == LADDER || n == CAMPFIRE || n == SIGNPOST || n == LANTERN || n == GLOW_LICHEN || n == SUGAR_REEDS || n == HEATHER_FERN || n == BERRY_BUSH || n == TIMBER_SLAB || n == SLATE_WALL || n == TIMBER_FENCE || n == FENCE_GATE || n == FENCE_GATE_OPEN || n == GLASS_PANE || n == LADDER || n == CAMPFIRE || n == SIGNPOST || n == LANTERN || n == GLOW_LICHEN || n == SUGAR_REEDS || n == HEATHER_FERN || n == BERRY_BUSH || n == BED || n == BED_HEAD || n == DOOR_CLOSED || n == DOOR_OPEN || n == LEVER_OFF || n == LEVER_ON || n == ROSE_DUST || n == ENCHANT_TABLE || n == IRON_GRATE || n == TIMBER_POST || n == CORUNDUM_CLUSTER || n == VERTICAL_SLAB || n == TIMBER_STAIRS || n == TINY_POTATO || n == IRON_ROD || n == HOLLOW_LOG || n == STOOL || n == PAPER_LANTERN || n == TIMBER_SLAB || n == SLATE_WALL || n == TIMBER_FENCE || n == FENCE_GATE || n == FENCE_GATE_OPEN || n == GLASS_PANE || n == LADDER || n == CAMPFIRE || n == SIGNPOST || n == LANTERN || n == GLOW_LICHEN || n == SUGAR_REEDS || n == HEATHER_FERN || n == BERRY_BUSH || n == TIMBER_SLAB || n == SLATE_WALL || n == TIMBER_FENCE || n == FENCE_GATE || n == FENCE_GATE_OPEN || n == GLASS_PANE || n == LADDER || n == CAMPFIRE || n == SIGNPOST || n == LANTERN || n == GLOW_LICHEN || n == SUGAR_REEDS || n == HEATHER_FERN || n == BERRY_BUSH || (s != WATER && n == WATER); }
 
     private int[] getReacharoundTarget(int heldItem) {
         if (targetBlock != null || heldItem == 0 || heldItem == 12 || (heldItem >= 15 && heldItem <= 20) || heldItem == 24 || heldItem == 27 || heldItem == 28 || heldItem == 35 || heldItem == 41 || heldItem == 43) return null;
@@ -2908,78 +2901,7 @@ public final class MarshintineGameApp {
         glEnd();
     }
 
-    private void renderTexturedHudOverlay(int screenW, int screenH, int health, int maxHealth, int armor, int food, int air, int selectedSlot) {
-        if (widgetsTexId == 0) return;
-        float slotSize = 36f;
-        float barW = slotSize * 9f;
-        float startX = (screenW - barW) * 0.5f;
-        float hotbarY = screenH - slotSize - 10f;
 
-        // 9-slot hotbar & active rose-glow selector
-        for (int i = 0; i < 9; i++) {
-            drawWidgetTile2D(i, 2, startX + i * slotSize, hotbarY, slotSize, slotSize);
-        }
-        drawWidgetTile2D(9, 2, startX + selectedSlot * slotSize - 2f, hotbarY - 2f, slotSize + 4f, slotSize + 4f);
-
-        // Hearts & Armor row (left above hotbar)
-        float iconSz = 16f;
-        int heartCount = Math.max(1, maxHealth / 2);
-        for (int h = 0; h < heartCount; h++) {
-            float hx = startX + h * (iconSz + 1f);
-            float hy = hotbarY - iconSz - 6f;
-            int hpForHeart = health - (h * 2);
-            int tileCol = (hpForHeart >= 2) ? 2 : (hpForHeart == 1 ? 1 : 0);
-            drawWidgetTile2D(tileCol, 1, hx, hy, iconSz, iconSz);
-            if (armor > h * 2) {
-                drawWidgetTile2D(4, 1, hx, hy - iconSz - 2f, iconSz, iconSz);
-            }
-        }
-
-        // Hunger & Submerged Air Bubbles (right above hotbar)
-        for (int f = 0; f < 10; f++) {
-            float fx = startX + barW - (f + 1) * (iconSz + 1f);
-            float fy = hotbarY - iconSz - 6f;
-            if (food > f * 2) {
-                drawWidgetTile2D(9, 1, fx, fy, iconSz, iconSz);
-            }
-            if (air < 300 && air > f * 30) {
-                drawWidgetTile2D(6, 1, fx, fy - iconSz - 2f, iconSz, iconSz);
-            }
-        }
-    }
-
-    private void renderBlockBreakStage3D(int bx, int by, int bz, float breakProgress) {
-        if (widgetsTexId == 0 || breakProgress <= 0.01f) return;
-        int stage = Math.min(9, Math.max(1, (int) (breakProgress * 10.0f)));
-        float u0 = stage / 16.0f, v0 = 0.0f;
-        float u1 = (stage + 1) / 16.0f, v1 = 1.0f / 16.0f;
-        float pad = 0.004f;
-        float x0 = bx - pad, y0 = by - pad, z0 = bz - pad;
-        float x1 = bx + 1f + pad, y1 = by + 1f + pad, z1 = bz + 1f + pad;
-
-        glEnable(GL_TEXTURE_2D);
-        glBindTexture(GL_TEXTURE_2D, widgetsTexId);
-        glEnable(GL_BLEND);
-        glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-        glColor4f(1f, 1f, 1f, 0.88f);
-        glBegin(GL_QUADS);
-        // Top & Bottom
-        glTexCoord2f(u0, v0); glVertex3f(x0, y1, z0); glTexCoord2f(u1, v0); glVertex3f(x1, y1, z0);
-        glTexCoord2f(u1, v1); glVertex3f(x1, y1, z1); glTexCoord2f(u0, v1); glVertex3f(x0, y1, z1);
-        glTexCoord2f(u0, v0); glVertex3f(x0, y0, z1); glTexCoord2f(u1, v0); glVertex3f(x1, y0, z1);
-        glTexCoord2f(u1, v1); glVertex3f(x1, y0, z0); glTexCoord2f(u0, v1); glVertex3f(x0, y0, z0);
-        // North & South
-        glTexCoord2f(u0, v0); glVertex3f(x1, y1, z0); glTexCoord2f(u1, v0); glVertex3f(x0, y1, z0);
-        glTexCoord2f(u1, v1); glVertex3f(x0, y0, z0); glTexCoord2f(u0, v1); glVertex3f(x1, y0, z0);
-        glTexCoord2f(u0, v0); glVertex3f(x0, y1, z1); glTexCoord2f(u1, v0); glVertex3f(x1, y1, z1);
-        glTexCoord2f(u1, v1); glVertex3f(x1, y0, z1); glTexCoord2f(u0, v1); glVertex3f(x0, y0, z1);
-        // West & East
-        glTexCoord2f(u0, v0); glVertex3f(x0, y1, z0); glTexCoord2f(u1, v0); glVertex3f(x0, y1, z1);
-        glTexCoord2f(u1, v1); glVertex3f(x0, y0, z1); glTexCoord2f(u0, v1); glVertex3f(x0, y0, z0);
-        glTexCoord2f(u0, v0); glVertex3f(x1, y1, z1); glTexCoord2f(u1, v0); glVertex3f(x1, y1, z0);
-        glTexCoord2f(u1, v1); glVertex3f(x1, y0, z0); glTexCoord2f(u0, v1); glVertex3f(x1, y0, z1);
-        glEnd();
-    }
 
     /** First time a generated treasure chest is opened, fills it from its loot table (rolled once, then saved with the realm). */
     /**
@@ -3053,29 +2975,7 @@ public final class MarshintineGameApp {
         if (ch != null) ch.modified = true; // keep the looted chunk in the save so the chest is never re-rolled
     }
 
-    private void populatePendingChestLoot(int wx, int wy, int wz, int[] chestIds, int[] chestCounts) {
-        if (chestIds == null || chestCounts == null) return;
-        java.util.List<int[]> loot = MarshintineLootEngine.rollChestLootIfPending(wx, wy, wz, activeRealmSeed);
-        int slot = 0;
-        for (int[] stack : loot) {
-            while (slot < chestIds.length && chestIds[slot] != 0) slot++;
-            if (slot >= chestIds.length) break;
-            chestIds[slot] = stack[0];
-            chestCounts[slot] = stack[1];
-            slot++;
-        }
-    }
 
-    private boolean handleCampfireOrKilnInteract(byte targetBlock) {
-        if (targetBlock == 72 || targetBlock == 39) { MarshintineCulinaryAndTeaEngine.Dish dish = MarshintineCulinaryAndTeaEngine.tryCookHeartyDish(menu, selectedSlot); if (dish != null) { SoundEngine.playPop(); hungerState.saturation = Math.min(hungerState.hunger, hungerState.saturation + dish.saturationBoost / 4f); chat.addMessage("[CULINARY] COOKED " + dish.name + " (x" + dish.outputCount + ")"); return true; } }
-        MarshintineSmeltingEngine.SmeltRecipe rec = MarshintineSmeltingEngine.tryInteractSmelt(targetBlock, menu, selectedSlot);
-        if (rec != null) {
-            SoundEngine.playPop();
-            if (rec.inputId == 102) { hungerState.saturation = Math.min(hungerState.hunger, hungerState.saturation + 3f); } chat.addMessage((targetBlock == 72 ? "[CAMPFIRE] " : "[ROSE KILN] ") + rec.label + " (x" + rec.outputCount + ")");
-            return true;
-        }
-        return false;
-    }
 
     boolean handleLochFishingRightClick() {
         int held = menu.invIds[selectedSlot] & 0xFFFF;
