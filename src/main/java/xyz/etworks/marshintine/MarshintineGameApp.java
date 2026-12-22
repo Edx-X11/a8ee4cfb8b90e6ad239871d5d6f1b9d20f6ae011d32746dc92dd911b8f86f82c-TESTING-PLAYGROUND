@@ -798,6 +798,7 @@ public final class MarshintineGameApp {
             if (creative && MarshintineBlockData.hardness(tid & 0xFF) >= 0 && !guardedDrive) breakProgress = 1.0f;   // v0.1.6: instant breaking (maintenance 2026-12-22: never a drive holding items, which lost them all)
             if (breakProgress >= 1.0f && isOre(tid & 0xFF)) { MarshintineHostiles.oreX = targetBlock[0]; MarshintineHostiles.oreY = targetBlock[1]; MarshintineHostiles.oreZ = targetBlock[2]; MarshintineHostiles.oreTime = MarshintineHostiles.now; }
             if (breakProgress >= 1.0f) { MarshintineHollowRuins.heardAt = MarshintineHostiles.now; hungerState.addExhaustion(MarshintineHunger.EX_MINE); lastBrokenMeta = chunkWorld.getMeta(targetBlock[0], targetBlock[1], targetBlock[2]);
+                abyssTunnel(tool, tid & 0xFF, lastBrokenMeta, targetBlock);   // v0.1.82
                 if (!creative && (tid & 0xFF) == MarshintineStates114.STONE_HOST && MarshintineShrines.isShrine(lastBrokenMeta)) { chat.addMessage(MarshintineShrines.desecrate()); SoundEngine.playChime(0.5, 0.8f); }   // v0.1.75: the gods are offended
                 if (MarshintineWaterlogging.isWaterlogged(tid)) { chunkWorld.setWater(targetBlock[0], targetBlock[1], targetBlock[2], 0); net.sendBlock(targetBlock[0], targetBlock[1], targetBlock[2], WATER); } else { chunkWorld.setBlock(targetBlock[0], targetBlock[1], targetBlock[2], AIR); net.sendBlock(targetBlock[0], targetBlock[1], targetBlock[2], AIR); } // waterlogged blocks leave their water behind
                 if (tid == BED || tid == BED_HEAD) { int[] pt = bedPartner(targetBlock[0], targetBlock[1], targetBlock[2], tid == BED_HEAD, lastBrokenMeta); if (pt != null) chunkWorld.setBlock(pt[0], pt[1], pt[2], AIR); /* visual polish: only this bed's other half */ drops.add(new ItemDrop(BED, targetBlock[0]+0.5, targetBlock[1]+0.4, targetBlock[2]+0.5)); } else if (tid == LEAVES) spawnLeafDrop(targetBlock[0], targetBlock[1], targetBlock[2]);
@@ -1422,6 +1423,7 @@ public final class MarshintineGameApp {
         if (m.kind == MarshintineOldKeeps.WARDEN) veil.wardenDefeated();   // v0.1.22
         if (m.kind == MarshintineHollowCathedral.WRAITH) veil.wraithDefeated();   // v0.1.38
         if (m.kind == MarshintineCapital.REGENT) veil.regentDefeated(m);   // v0.1.51
+        if (byPlayer && (menu.invIds[selectedSlot] & 0xFFFF) == MarshintineAbyss.ABYSSITE_SWORD) playerHealth = Math.min(ToolAttributeSystem.maxPlayerHealth, playerHealth + MarshintineAbyss.SWORD_HEAL);   // v0.1.82
         if (m.kind == MarshintineVoidRifts.WARDEN) { MarshintineVoidRifts.wardenSlain(); MarshintineParticles.WORLD.rift((int) Math.floor(m.x), (int) Math.floor(m.y), (int) Math.floor(m.z), 1f, 0f); }   // v0.1.81: its Great Rift closes
         if (m.kind == MarshintineHostiles.BOG_SLIME) mobs.addAll(MarshintineHostiles.split(m, worldRng));   // big slimes split (v0.1.6)
         if (m.kind == MarshintineHostiles.DREEK && m.collar == 1 && worldRng.nextInt(4) == 0) drops.add(new ItemDrop(MarshintineCombatGear.SEA_HARPOON, m.x, m.y + 0.5, m.z));
@@ -1984,6 +1986,19 @@ public final class MarshintineGameApp {
      * v0.1.75: a coin laid in a shrine's offering bowl asks its god for a blessing (see MarshintineShrines); with an empty
      * hand the shrine tells you whose it is. True when something happened.
      */
+    /** v0.1.82: the abyssite pickaxe and shovel take the block above or below along (sneak to dig just one). */
+    void abyssTunnel(int tool, int tid, int tmeta, int[] tb) {
+        if (creative || spectator || !MarshintineAbyss.isTunnelTool(tool) || GameOptions.isDown(windowHandle, GameOptions.Key.SNEAK)) return;
+        int x = tb[0], y = tb[1] + MarshintineAbyss.partnerDy(tb[1], (int) Math.floor(py)), z = tb[2];
+        if (y < InfiniteChunkWorld.MIN_Y || y >= InfiniteChunkWorld.MAX_Y || !chunkWorld.isAreaLoaded(x, z, 0)) return;
+        int pid = chunkWorld.getBlockIfLoaded(x, y, z) & 0xFF, pm = chunkWorld.getMeta(x, y, z);
+        if (MarshintineWaterlogging.isWaterlogged(pid) || MarshintineVoidNet.protectedDrive(veil.blocks, x, y, z)) return;
+        if (!MarshintineAbyss.takesAlong(tid, tmeta, pid, pm, isOre(pid)) || !MarshintineTools121.canHarvest(tool, pid, pm)) return;
+        chunkWorld.setBlock(x, y, z, AIR); net.sendBlock(x, y, z, AIR);
+        breakingTool = tool; spawnBlockDrops(pid, x, y, z, 1); fireBlockEvent("block_broken", pid, x, y, z, tool);
+        MarshintineParticles.WORLD.blockBreak(x, y, z, 0x7A7470);
+    }
+
     /** v0.1.80: sneak and use a Rift Shard to step back through to your Rift Anchor (the shard is spent). */
     boolean riftRecall() {
         if (spectator) return false;

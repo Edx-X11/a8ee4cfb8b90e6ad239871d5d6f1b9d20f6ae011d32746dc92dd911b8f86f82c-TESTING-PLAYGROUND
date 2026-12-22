@@ -14,7 +14,7 @@ public final class MarshintineToolShapes {
 
     static final int STICK = 12;
     /** {material item, key prefix of its tools}. Corundum tools are upgrades, garnet ones live in MarshintineEmberForge. */
-    static final Object[][] MATERIALS = {{10, "wooden_"}, {3, "stone_"}, {85, "iron_"}, {87, "gold_"}, {7, "rose_crystal_"}, {412, "voidsilver_"}, {413, "gloamite_"}, {489, "rift_"}};   // v0.1.77 gloamite; v0.1.80 rift shards
+    static final Object[][] MATERIALS = {{10, "wooden_"}, {3, "stone_"}, {85, "iron_"}, {87, "gold_"}, {7, "rose_crystal_"}, {412, "voidsilver_"}, {413, "gloamite_"}, {489, "rift_"}, {498, "abyssite_"}};   // v0.1.77 gloamite; v0.1.80 rift shards
 
     public static int[] recipe(int[] p, int h, int w) {
         if (p == null || h != 3 || w < 1 || w > 3) return null;

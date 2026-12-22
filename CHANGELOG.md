@@ -18,6 +18,25 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.82: The Depths Awaken: The Abyssal Spires
+
+Far below the Hollow's Underhangs, something has been growing up out of the dark.
+
+- **The Abyssal Spires.** Great twisted spires of hollowstone rise from Y -760 to between -500 and -400 in about every
+  other 240-block stretch of the Hollow (new realms). Each one leans and turns as it climbs, with five ridges winding
+  round it. Rings of lumen moss band it every thirty blocks and a glowing crown sits on its tip, so you can see them
+  shining from the Underhangs above.
+- **Abyssite.** Seams of abyssite ore, deep indigo with cold white glints, run through the spires' outer skin and
+  catch the eye in the dark. You need a tier-5 pickaxe (voidsilver, gloamite, garnet or rift) to mine it.
+- **Abyssite tools.** A pickaxe, axe, shovel, hoe and sword in the classic shapes. They are tier 6, speed 10, with 2600
+  uses: the longest-lived tools in the game.
+  - **Tunnelling.** The abyssite pickaxe and shovel dig two blocks at once: the one you break and the one above or
+    below it, whichever makes a walk-through tunnel. The second block only goes if it's the same kind of block, plain
+    earth and stone, or ore. Sneak to dig just one. Chests, shrines, Rift Anchors and void drives are never taken
+    along.
+  - **The abyssite sword** heals you two health each time it finishes a creature off.
+- Removed Attam.
+
 ## Alpha v0.1.81: The Void Awakens: The Rift Warden
 
 The rifts have a keeper.

@@ -164,6 +164,7 @@ public final class MarshintineHollowBiomes {
         MarshintineHollowHelix.apply(c, seed);   // v0.1.53: the Void Strands
         MarshintineHollowThorns.apply(c, seed);   // v0.1.54: the Thorns
         MarshintineHollowBelow.apply(c, seed);   // v0.1.77: the Underhangs far below the isles
+        MarshintineAbyss.apply(c, seed);   // v0.1.82: the Abyssal Spires below them
         MarshintineHollowCathedral.apply(c, seed);   // v0.1.36: the Hollow Cathedral on its rock
         // the home island's pillars, lamps and gate (as in v0.1.22)
         for (int i = 0; i < 6; i++) {

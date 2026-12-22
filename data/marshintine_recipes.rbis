@@ -353,6 +353,36 @@ game.recipe("marshintine:rift_anchor", {   // v0.1.80
     output: { item: "marshintine:rift_anchor", count: 1 },
 })
 
+game.recipe("marshintine:abyssite_pickaxe", {   // v0.1.82
+    station: :crafting,
+    inputs: [{ item: "marshintine:abyssite", count: 3 }, { item: "marshintine:stick", count: 2 }],
+    output: { item: "marshintine:abyssite_pickaxe", count: 1 },
+})
+
+game.recipe("marshintine:abyssite_axe", {   // v0.1.82
+    station: :crafting,
+    inputs: [{ item: "marshintine:abyssite", count: 3 }, { item: "marshintine:stick", count: 2 }],
+    output: { item: "marshintine:abyssite_axe", count: 1 },
+})
+
+game.recipe("marshintine:abyssite_shovel", {   // v0.1.82
+    station: :crafting,
+    inputs: [{ item: "marshintine:abyssite", count: 1 }, { item: "marshintine:stick", count: 2 }],
+    output: { item: "marshintine:abyssite_shovel", count: 1 },
+})
+
+game.recipe("marshintine:abyssite_hoe", {   // v0.1.82
+    station: :crafting,
+    inputs: [{ item: "marshintine:abyssite", count: 2 }, { item: "marshintine:stick", count: 2 }],
+    output: { item: "marshintine:abyssite_hoe", count: 1 },
+})
+
+game.recipe("marshintine:abyssite_sword", {   // v0.1.82
+    station: :crafting,
+    inputs: [{ item: "marshintine:abyssite", count: 2 }, { item: "marshintine:stick", count: 1 }],
+    output: { item: "marshintine:abyssite_sword", count: 1 },
+})
+
 game.recipe("marshintine:voidsilver_helmet", {
     station: :crafting,
     inputs: [{ item: "marshintine:voidsilver_ingot", count: 5 }],

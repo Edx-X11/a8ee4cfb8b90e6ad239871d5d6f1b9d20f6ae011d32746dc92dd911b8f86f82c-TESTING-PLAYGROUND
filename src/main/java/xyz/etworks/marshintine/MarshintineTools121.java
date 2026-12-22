@@ -35,6 +35,7 @@ public final class MarshintineTools121 {
         int b = blockId & 0xFF;
         if (MarshintinePumpkins.is(b, meta)) return 0;   // v0.1.71: pumpkins come away by hand
         if (b == MarshintineStates114.STONE_HOST && meta == MarshintineStates114.S_OBSIDIAN) return 4;
+        if (b == MarshintineStates114.STONE_HOST && meta == MarshintineAbyss.S_ABYSSITE_ORE) return 5;   // v0.1.82: voidsilver, gloamite or rift
         if (b == MarshintineStates114.STONE_HOST && meta == MarshintineEmberForge.S_GARNET_ORE) return 4;   // v0.1.76: rose crystal or better
         if (b == MarshintineStates114.STONE_HOST && meta == MarshintineEmberForge.S_EMBER_BRICK) return 1;
         if (b == MarshintineStates114.STONE_HOST && (meta == MarshintineOldKeeps.S_GATE_FRAME || meta == MarshintineOldKeeps.S_GATE_FRAME_EYE || (meta >= MarshintineGreatGate.S_SOCKET && meta <= MarshintineGreatGate.S_ARCH_RUNE))) return 5;   // v0.1.22: only corundum lifts a gate frame

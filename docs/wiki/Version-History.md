@@ -2,6 +2,7 @@
 
 | Version | Headline |
 |---|---|
+| 0.1.82 | The Depths Awaken: The Abyssal Spires |
 | 0.1.81 | The Void Awakens: The Rift Warden |
 | 0.1.80 | The Void Awakens: Riftcraft |
 | 0.1.79 | The Void Awakens: Rifts |

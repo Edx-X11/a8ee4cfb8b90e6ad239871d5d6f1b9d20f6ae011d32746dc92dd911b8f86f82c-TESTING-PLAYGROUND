@@ -109,6 +109,12 @@ Creature kinds 23 (Storm Sentinel) and 24 (Sky Wisp) are the citadel guardians (
 | 495 | rift_sword | Rift Sword | 8 damage; throws what it strikes 4.5 blocks away (v0.1.80) |
 | 496 | rift_anchor | Rift Anchor | Smooth Stone state 84, tiles 155 (side), 156 (top); a recall point, saved in world.dat (ANCR) (v0.1.80) |
 | 497 | void_heart | Void Heart | item (icon 8,26); left by a Great Rift when its Rift Warden (mob kind 32) falls; lets the anchor recall cross worlds (v0.1.81) |
+| 498 | abyssite | Abyssite | item (icon 9,26); from abyssite ore, Smooth Stone state 85, tile 157, in the Abyssal Spires (needs tier 5) (v0.1.82) |
+| 499 | abyssite_pickaxe | Abyssite Pickaxe | tier 6, speed 10, 2600 uses; digs two blocks at once (v0.1.82) |
+| 500 | abyssite_axe | Abyssite Axe | tier 6, speed 10, 2600 uses (v0.1.82) |
+| 501 | abyssite_shovel | Abyssite Shovel | tier 6; digs two blocks at once (v0.1.82) |
+| 502 | abyssite_hoe | Abyssite Hoe | tier 6 (v0.1.82) |
+| 503 | abyssite_sword | Abyssite Sword | tier 6; heals 2 health on a kill (v0.1.82) |
 
 Farmland (v0.1.71) is Dirt (2) with states 40..43 (bit 0 wet, bit 1 rich), top tiles 113..116. Crops are the flower
 host (9) with state 64 + kind * 8 + age (kinds 0 barley, 1 neeps, 2 tatties, 3 pumpkin stem; ages 0..7), sprite tiles
