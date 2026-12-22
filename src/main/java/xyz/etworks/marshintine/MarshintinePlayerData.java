@@ -51,6 +51,7 @@ public final class MarshintinePlayerData {
     /** v0.1.14: "GENV" world.dat trailing tag, the terrain generation version (absent: 113, a realm from before v0.1.14). */
     public static final int GENV_TAG = 0x47454E56;
     public static final int FARM_TAG = 0x4641524D;    // "FARM" (v0.1.71: farm positions, old-style crops and tilled soil)
+    public static final int ANCR_TAG = 0x414E4352;    // "ANCR" (v0.1.80: the Rift Anchor, {x, y, z, dimension})
     public static final int SHRN_TAG = 0x5348524E;    // "SHRN" (v0.1.75: a god's blessing and the gods' anger, {god, seconds, seconds})
     public static final int WFLAG_TAG = 0x57464C47;   // "WFLG" (v0.1.69 realm flags: bit 0 = made with structures off)
     /** "DROP" (v0.1.17 trailing tag in world.dat): items lying on the ground {id, tag, x, y, z} survive a save. */
@@ -101,6 +102,7 @@ public final class MarshintinePlayerData {
         /** v0.1.71: positions the farm looks after {x, y, z}; old-style crops "x,y,z,TYPE,stage,progress"; old tilled soil "x,y,z". */
         public final java.util.List<int[]> farm = new java.util.ArrayList<>();
         public float[] favour = null;   // v0.1.75 {god, blessing seconds, anger seconds}
+        public int[] anchor = null;     // v0.1.80 {x, y, z, dimension}
         public final java.util.List<String> oldCrops = new java.util.ArrayList<>(), oldTilled = new java.util.ArrayList<>();
         /** v0.1.7 minecarts: {x, y, z, chest 0/1, id} each (trailing CART tag; chest carts keep their load under "cart:id"). */
         public final java.util.List<double[]> carts = new java.util.ArrayList<>();
@@ -276,6 +278,7 @@ public final class MarshintinePlayerData {
             out.writeInt(w.oldCrops.size()); for (String s : w.oldCrops) out.writeUTF(s);
             out.writeInt(w.oldTilled.size()); for (String s : w.oldTilled) out.writeUTF(s);
         }
+        if (w.anchor != null && w.anchor.length >= 4) { out.writeInt(ANCR_TAG); for (int i = 0; i < 4; i++) out.writeInt(w.anchor[i]); }   // v0.1.80
         if (w.favour != null && w.favour.length >= 3 && (w.favour[1] > 0f || w.favour[2] > 0f)) { out.writeInt(SHRN_TAG); out.writeInt((int) w.favour[0]); out.writeFloat(w.favour[1]); out.writeFloat(w.favour[2]); }   // v0.1.75
         writeChecked(worldFile(worldDir), buf.toByteArray());
     }
@@ -331,6 +334,7 @@ public final class MarshintinePlayerData {
                     }
                 } else if (tag == GENV_TAG) { w.genVersion = in.readInt();   // v0.1.14
                 } else if (tag == WFLAG_TAG) { w.flags = in.readInt();   // v0.1.69
+                } else if (tag == ANCR_TAG) { w.anchor = new int[]{in.readInt(), in.readInt(), in.readInt(), in.readInt()};   // v0.1.80
                 } else if (tag == SHRN_TAG) { w.favour = new float[]{in.readInt(), in.readFloat(), in.readFloat()};   // v0.1.75
                 } else if (tag == FARM_TAG) {   // v0.1.71
                     int n = in.readInt();

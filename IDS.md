@@ -102,6 +102,12 @@ Creature kinds 23 (Storm Sentinel) and 24 (Sky Wisp) are the citadel guardians (
 | 488 | lumen_moss | Lumen Moss | Smooth Stone state 82, tile 153; glows (lights as the gloomcaps); the Underhangs below the Hollow (v0.1.77) |
 | 489 | rift_shard | Rift Shard | item (icon 0,26); from closing rifts and Riftlings (mob kind 31, sheet tiles 118..120) (v0.1.79) |
 | 490 | void_scar | Void Scar | Smooth Stone state 83, tile 154; glows faintly; left where a rift opened (v0.1.79) |
+| 491 | rift_pickaxe | Rift Pickaxe | tier 5, speed 12, 1900 uses; digs straight into the pack (v0.1.80) |
+| 492 | rift_axe | Rift Axe | tier 5; cuts straight into the pack (v0.1.80) |
+| 493 | rift_shovel | Rift Shovel | tier 5; digs straight into the pack (v0.1.80) |
+| 494 | rift_hoe | Rift Hoe | tier 5 (v0.1.80) |
+| 495 | rift_sword | Rift Sword | 8 damage; throws what it strikes 4.5 blocks away (v0.1.80) |
+| 496 | rift_anchor | Rift Anchor | Smooth Stone state 84, tiles 155 (side), 156 (top); a recall point, saved in world.dat (ANCR) (v0.1.80) |
 
 Farmland (v0.1.71) is Dirt (2) with states 40..43 (bit 0 wet, bit 1 rich), top tiles 113..116. Crops are the flower
 host (9) with state 64 + kind * 8 + age (kinds 0 barley, 1 neeps, 2 tatties, 3 pumpkin stem; ages 0..7), sprite tiles

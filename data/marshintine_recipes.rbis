@@ -317,6 +317,42 @@ game.recipe("marshintine:gloamite_sword", {   // v0.1.77
     output: { item: "marshintine:gloamite_sword", count: 1 },
 })
 
+game.recipe("marshintine:rift_pickaxe", {   // v0.1.80
+    station: :crafting,
+    inputs: [{ item: "marshintine:rift_shard", count: 3 }, { item: "marshintine:stick", count: 2 }],
+    output: { item: "marshintine:rift_pickaxe", count: 1 },
+})
+
+game.recipe("marshintine:rift_axe", {   // v0.1.80
+    station: :crafting,
+    inputs: [{ item: "marshintine:rift_shard", count: 3 }, { item: "marshintine:stick", count: 2 }],
+    output: { item: "marshintine:rift_axe", count: 1 },
+})
+
+game.recipe("marshintine:rift_shovel", {   // v0.1.80
+    station: :crafting,
+    inputs: [{ item: "marshintine:rift_shard", count: 1 }, { item: "marshintine:stick", count: 2 }],
+    output: { item: "marshintine:rift_shovel", count: 1 },
+})
+
+game.recipe("marshintine:rift_hoe", {   // v0.1.80
+    station: :crafting,
+    inputs: [{ item: "marshintine:rift_shard", count: 2 }, { item: "marshintine:stick", count: 2 }],
+    output: { item: "marshintine:rift_hoe", count: 1 },
+})
+
+game.recipe("marshintine:rift_sword", {   // v0.1.80
+    station: :crafting,
+    inputs: [{ item: "marshintine:rift_shard", count: 2 }, { item: "marshintine:stick", count: 1 }],
+    output: { item: "marshintine:rift_sword", count: 1 },
+})
+
+game.recipe("marshintine:rift_anchor", {   // v0.1.80
+    station: :crafting,
+    inputs: [{ item: "marshintine:rift_shard", count: 4 }, { item: "marshintine:void_scar", count: 4 }, { item: "marshintine:nerostone", count: 1 }],
+    output: { item: "marshintine:rift_anchor", count: 1 },
+})
+
 game.recipe("marshintine:voidsilver_helmet", {
     station: :crafting,
     inputs: [{ item: "marshintine:voidsilver_ingot", count: 5 }],

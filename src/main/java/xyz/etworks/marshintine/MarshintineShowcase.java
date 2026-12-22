@@ -303,6 +303,11 @@ public final class MarshintineShowcase {
             if (s.yaw() == 999) g.yaw = (float) Math.toDegrees(Math.atan2(tx, -tz));
             if (s.pitch() == 999) g.pitch = (float) -Math.toDegrees(Math.atan2(ty, Math.hypot(tx, tz)));
         }
+        if (s.name().contains("_anchor") && spawned.add(s.name() + "#anchor")) {   // v0.1.80: "..._anchor" sets a Rift Anchor on the ground four blocks ahead
+            double yr = Math.toRadians(g.yaw);
+            int ax = (int) Math.floor(g.px + Math.sin(yr) * 4), az = (int) Math.floor(g.pz - Math.cos(yr) * 4);
+            if (g.chunkWorld.isAreaLoaded(ax, az, 0)) { int ay = g.chunkWorld.findSurfaceY(ax, az) + 1; g.chunkWorld.setBlock(ax, ay, az, (byte) MarshintineStates114.STONE_HOST); g.chunkWorld.setMeta(ax, ay, az, MarshintineRiftcraft.S_ANCHOR); }
+        }
         if (s.name().contains("_rift") && spawned.add(s.name() + "#rift")) {   // v0.1.79: "..._rift" opens a void rift ten blocks ahead
             double yr = Math.toRadians(g.yaw);
             MarshintineVoidRifts.reset();

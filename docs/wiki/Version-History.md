@@ -2,6 +2,7 @@
 
 | Version | Headline |
 |---|---|
+| 0.1.80 | The Void Awakens: Riftcraft |
 | 0.1.79 | The Void Awakens: Rifts |
 | 0.1.78 | The Audit |
 | 0.1.77 | The Hollow Below |

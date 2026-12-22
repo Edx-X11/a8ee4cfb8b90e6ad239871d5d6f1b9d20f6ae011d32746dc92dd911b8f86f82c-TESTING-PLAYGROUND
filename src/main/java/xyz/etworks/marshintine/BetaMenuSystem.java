@@ -299,6 +299,8 @@ public final class BetaMenuSystem {
         if (v171 != null) return v171;
         int[] v171f = MarshintineFarm.recipe(p, h, w);   // v0.1.71 bone meal, compost, clapshot
         if (v171f != null) return v171f;
+        int[] v180 = MarshintineRiftcraft.recipe(p, h, w);   // v0.1.80 the Rift Anchor
+        if (v180 != null) return v180;
         int[] v176 = MarshintineEmberForge.recipe(p, h, w);   // v0.1.76 the garnet tools and ember brick
         if (v176 != null) return v176;
         int[] v175 = MarshintineShrines.recipe(p, h, w);   // v0.1.75 changing coins

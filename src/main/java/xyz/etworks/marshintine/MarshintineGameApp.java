@@ -471,6 +471,7 @@ public final class MarshintineGameApp {
         if (hungerHp > 0) playerHealth = Math.min(ToolAttributeSystem.maxPlayerHealth, playerHealth + hungerHp);
         else if (hungerHp < 0) hurtPlayer(-hungerHp, "STARVED IN THE HIGHLANDS");
         playerHunger = hungerState.hunger;
+        MarshintineRiftcraft.tick(dt);   // v0.1.80
         { int mend = MarshintineShrines.tick(dt); if (mend > 0 && playerHealth > 0) playerHealth = Math.min(ToolAttributeSystem.maxPlayerHealth, playerHealth + mend); }   // v0.1.75 blessings
         hurtFlash = Math.max(0f, hurtFlash - dt);
         passiveSpawnTimer += dt;
@@ -1389,10 +1390,19 @@ public final class MarshintineGameApp {
         float dmg = (d != null && d.isTool() ? Math.max(1f, d.attackDamage) : 1f) * MarshintineShrines.damageScale();   // v0.1.75: Fearghal of the Blade
         if (d != null && d.isTool()) ToolAttributeSystem.damageTool(selectedSlot, held);
         if (held == MarshintineEmberForge.GARNET_SWORD) m.smoulder = MarshintineEmberForge.SMOULDER_SECONDS;   // v0.1.76
+        boolean riftThrow = held == MarshintineRiftcraft.RIFT_SWORD && MarshintineMobTuning.maxHp(m.kind) < 100;   // v0.1.80: not the great ones
         // v0.1.5: a struck wild wolf calls its pack; tamed wolves join the player's fight
         if (m.kind == MarshintineWildlife.WOLF && !m.tamed) MarshintineWildlife.angerPack(m, mobs);
         else MarshintineWildlife.setPackTarget(m, mobs);
         damageMob(m, dmg, true);
+        if (riftThrow && mobs.contains(m)) {   // v0.1.80: through a tear, a few blocks on
+            double[] to = MarshintineRiftcraft.throwTo(px, pz, m.x, m.y, m.z);
+            if (!MarshintinePassiveMobs.collides(chunkWorld, to[0], to[1], to[2])) {
+                MarshintineParticles.WORLD.portal((int) Math.floor(m.x), (int) Math.floor(m.y), (int) Math.floor(m.z), true, 1f);
+                m.x = to[0]; m.y = to[1]; m.z = to[2]; m.vx = m.vy = m.vz = 0;
+                MarshintineParticles.WORLD.portal((int) Math.floor(m.x), (int) Math.floor(m.y), (int) Math.floor(m.z), true, 1f);
+            }
+        }
     }
 
     /** Hurts a mob (from the player or a tamed wolf); at 0 HP it dies, drops its loot table and fires mob_killed. */
@@ -1973,6 +1983,26 @@ public final class MarshintineGameApp {
      * v0.1.75: a coin laid in a shrine's offering bowl asks its god for a blessing (see MarshintineShrines); with an empty
      * hand the shrine tells you whose it is. True when something happened.
      */
+    /** v0.1.80: sneak and use a Rift Shard to step back through to your Rift Anchor (the shard is spent). */
+    boolean riftRecall() {
+        if (spectator) return false;
+        if ((menu.invIds[selectedSlot] & 0xFFFF) != MarshintineVoidRifts.RIFT_SHARD || !GameOptions.isDown(windowHandle, GameOptions.Key.SNEAK)) return false;
+        int[] a = MarshintineRiftcraft.anchor();
+        if (a != null && a[3] == veil.dimension && chunkWorld.isAreaLoaded(a[0], a[2], 0)
+                && ((chunkWorld.getBlockIfLoaded(a[0], a[1], a[2]) & 0xFF) != MarshintineStates114.STONE_HOST || chunkWorld.getMeta(a[0], a[1], a[2]) != MarshintineRiftcraft.S_ANCHOR)) {
+            MarshintineRiftcraft.broken(a[0], a[1], a[2], a[3]); chat.addMessage("YOUR RIFT ANCHOR IS GONE"); return true;   // blown up, or taken some other way
+        }
+        String[] why = new String[1];
+        double[] to = MarshintineRiftcraft.recallTo(veil.dimension, why);
+        if (to == null) { chat.addMessage(why[0]); return true; }
+        MarshintineParticles.WORLD.portal((int) Math.floor(px), (int) Math.floor(py), (int) Math.floor(pz), true, 1f);
+        consumeHeld();
+        px = to[0]; py = to[1]; pz = to[2]; vx = vy = vz = 0; peakFallY = py;
+        MarshintineParticles.WORLD.portal((int) Math.floor(px), (int) Math.floor(py), (int) Math.floor(pz), true, 1f);
+        SoundEngine.playChime(0.7, 0.9f); chat.addMessage("YOU STEP THROUGH TO YOUR RIFT ANCHOR"); swingTimer = 1f;
+        return true;
+    }
+
     boolean shrineRightClick() {
         if (spectator || targetBlock == null) return false;
         if ((chunkWorld.getBlockIfLoaded(targetBlock[0], targetBlock[1], targetBlock[2]) & 0xFF) != MarshintineStates114.STONE_HOST) return false;
@@ -2085,6 +2115,7 @@ public final class MarshintineGameApp {
             if (st[0] <= 0 || MarshintineItemRegistry.get(st[0]) == null) continue;
             int n = Math.min(64, st[1] * Math.max(1, fortune)), dropId = MarshintineEmberForge.smelted(digTool, st[0]);
             if (dropId != st[0]) MarshintineParticles.WORLD.campfire(x, y, z, 0.4f);   // a puff of heat
+            if (MarshintineRiftcraft.isPocketTool(digTool)) { menu.giveOrDrop(dropId, n); continue; }   // v0.1.80: straight into the pack
             for (int k = 0; k < n; k++) drops.add(new ItemDrop(dropId, x + 0.5, y + 0.4, z + 0.5));
         }
     }
@@ -2092,6 +2123,10 @@ public final class MarshintineGameApp {
     /** Sends a block event (block_broken / block_placed) to the RBIScript behaviour scripts. */
     void fireBlockEvent(String event, int id, int x, int y, int z, int tool) {
         if ("block_broken".equals(event)) MarshintineLeafDecay.blockBroken(chunkWorld, id, x, y, z, worldRng);   // v0.1.66: the tree's leaves fall
+        if ((id & 0xFF) == MarshintineStates114.STONE_HOST) {   // v0.1.80: setting down or breaking a Rift Anchor
+            if ("block_placed".equals(event) && chunkWorld.getMeta(x, y, z) == MarshintineRiftcraft.S_ANCHOR) { MarshintineRiftcraft.placed(x, y, z, veil.dimension); chat.addMessage("YOUR RIFT ANCHOR IS SET. SNEAK AND USE A RIFT SHARD TO RETURN TO IT"); }
+            if ("block_broken".equals(event) && lastBrokenMeta == MarshintineRiftcraft.S_ANCHOR && MarshintineRiftcraft.broken(x, y, z, veil.dimension)) chat.addMessage("YOUR RIFT ANCHOR LETS GO");
+        }
         MarshintineVoidNet.blockEvent(this, veil.blocks, event, id, x, y, z);   // v0.1.25 buses and drives
         if (!MarshintineScripting.available()) return;
         java.util.Map<String, Object> ev = new java.util.LinkedHashMap<>();

@@ -18,6 +18,27 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.80: The Void Awakens: Riftcraft
+
+What the rifts leave behind can now be worked.
+
+- **Rift tools.** A pickaxe, axe, shovel, hoe and sword, made from rift shards and sticks in the classic shapes (in the
+  grid or the recipe book). They are tier 5, speed 12, with 1900 uses.
+  - Whatever the rift pickaxe, axe or shovel digs slips through a little tear straight into your pack. No more chasing
+    drops down a cliff or into lava. If your pack is full, it drops at your feet.
+  - The rift sword throws whatever it strikes four and a half blocks further away from you, through a tear of its own,
+    so it buys you room. The great ones (bosses and guardians) stand their ground.
+- **The Rift Anchor.** Craft one from four rift shards on the sides, four void scar in the corners and a NeroStone in
+  the middle. Set it down and it becomes your anchor in this realm; only the last one placed counts. Then, anywhere in
+  the same world, **sneak and use a rift shard** to step straight back through to stand on it. Each recall spends the
+  shard and needs a few seconds before the next.
+  - It won't take you between worlds (for example, from the Hollow to an anchor in the Highlands).
+  - Breaking your anchor lets go of it. If it has gone some other way, the recall tells you so rather than dropping
+    you into nothing.
+  - Your anchor is saved with the realm.
+- Tests: V0180RiftcraftTest (26 checks).
+- Removed Attam.
+
 ## Alpha v0.1.79: The Void Awakens: Rifts
 
 Since the Void Gates were opened, the void has been pressing at the world from the other side.
