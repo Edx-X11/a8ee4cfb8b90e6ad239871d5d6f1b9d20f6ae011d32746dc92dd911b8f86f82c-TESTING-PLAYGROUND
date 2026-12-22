@@ -251,6 +251,42 @@ game.recipe("marshintine:voidsilver_sword", {
     output: { item: "marshintine:voidsilver_sword", count: 1 },
 })
 
+game.recipe("marshintine:garnet_pickaxe", {   // v0.1.76
+    station: :crafting,
+    inputs: [{ item: "marshintine:ember_garnet", count: 3 }, { item: "marshintine:stick", count: 2 }],
+    output: { item: "marshintine:garnet_pickaxe", count: 1 },
+})
+
+game.recipe("marshintine:garnet_axe", {   // v0.1.76
+    station: :crafting,
+    inputs: [{ item: "marshintine:ember_garnet", count: 3 }, { item: "marshintine:stick", count: 2 }],
+    output: { item: "marshintine:garnet_axe", count: 1 },
+})
+
+game.recipe("marshintine:garnet_shovel", {   // v0.1.76
+    station: :crafting,
+    inputs: [{ item: "marshintine:ember_garnet", count: 1 }, { item: "marshintine:stick", count: 2 }],
+    output: { item: "marshintine:garnet_shovel", count: 1 },
+})
+
+game.recipe("marshintine:garnet_hoe", {   // v0.1.76
+    station: :crafting,
+    inputs: [{ item: "marshintine:ember_garnet", count: 2 }, { item: "marshintine:stick", count: 2 }],
+    output: { item: "marshintine:garnet_hoe", count: 1 },
+})
+
+game.recipe("marshintine:garnet_sword", {   // v0.1.76
+    station: :crafting,
+    inputs: [{ item: "marshintine:ember_garnet", count: 2 }, { item: "marshintine:stick", count: 1 }],
+    output: { item: "marshintine:garnet_sword", count: 1 },
+})
+
+game.recipe("marshintine:ember_brick", {   // v0.1.76
+    station: :crafting,
+    inputs: [{ item: "marshintine:basalt", count: 4 }, { item: "marshintine:ember_garnet", count: 1 }],
+    output: { item: "marshintine:ember_brick", count: 4 },
+})
+
 game.recipe("marshintine:voidsilver_helmet", {
     station: :crafting,
     inputs: [{ item: "marshintine:voidsilver_ingot", count: 5 }],

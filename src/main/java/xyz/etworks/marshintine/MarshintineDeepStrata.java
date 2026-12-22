@@ -143,6 +143,7 @@ public final class MarshintineDeepStrata {
                 if (roll < (t == 1 ? 3 : t == 2 ? 6 : 4)) { id = COBALT; state = 0; }
                 else if (roll < (t == 1 ? 4 : t == 2 ? 9 : 7)) { id = AMETHYST; state = 0; }
                 else if (t == 3 && roll < 10) { id = ROSE; state = 0; }
+                else if (t == 3 && MarshintineEmberForge.garnet(roll)) { id = HOST; state = MarshintineEmberForge.S_GARNET_ORE; }   // v0.1.76 ember garnets (new realms)
                 out[i] = id;
                 if (state != 0) { if (meta == null) meta = new byte[4096]; meta[i] = (byte) state; }
             }
@@ -150,6 +151,7 @@ public final class MarshintineDeepStrata {
         if (MarshintineWorldStart.structures(MarshintineTerrainGen.active)) {   // v0.1.69: STRUCTURES: OFF leaves the deep bare
             meta = MarshintineShatteredEcho.fill(seed, cx, cz, baseY, out, meta);   // v0.1.61 the Shattered Echo
             meta = MarshintineDeepSpheres.fill(seed, cx, cz, baseY, out, meta);     // v0.1.63 the Kept Gardens
+            meta = MarshintineEmberForge.fill(seed, cx, cz, baseY, out, meta);      // v0.1.76 the Keepers' forges
         }
         return meta;
     }

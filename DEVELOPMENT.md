@@ -30,7 +30,7 @@ pre-release is rebuilt from `main`. MarshLauncher's **Releases** tab reads the l
 - **Never overwrite the atlases** (`textures/terrain_atlas.png`, `items_atlas.png`, `gui_atlas.png`,
   `terrain_atlas_master.png`). New faces and icons are painted in memory (`MarshintineAtlasExt*`, `MarshintineTextureFixups`).
 - **Ids are append-only.** Block ids 0..255 are all taken: new blocks are *states* of existing ids (see
-  `MarshintineStates114`, `IDS.md`). Next free built-in item id: **476** (dynamic ids start at 1024); next free Smooth Stone state **80**, terrain tile **151**, generation version **147** (v0.1.75). Biome enum
+  `MarshintineStates114`, `IDS.md`). Next free built-in item id: **483** (dynamic ids start at 1024); next free Smooth Stone state **82**, terrain tile **153**, generation version **148** (v0.1.76). Tool shapes in the crafting grid go through `MarshintineToolShapes` (trimmed 3 x 2 and 3 x 1 patterns). Biome enum
   entries are appended only (ordinals are saved).
 - **Saves**: never discard player data; never reset or overwrite saved realms; old formats migrate (read once, write
   the new format beside, leave the old file). `MarshintinePlayerData.VERSION` stays 3: add trailing tags instead.
@@ -260,6 +260,7 @@ and adventure mod, a sky dimension, a giant-creature mod); everything we make is
 - v0.1.73 (DONE, test `V0173LopanTest`): MarshintineLopan, biome LOPAN_ISLES, items 465..466, GEN 144. Next: v0.1.74 the Badlands and mountain biomes.
 - v0.1.74 (DONE, test `V0174BadlandsTest`): MarshintineBiomes174, items 467..470, GEN 145. Next: v0.1.75 coins, shrines to the ten gods, Lady A's handbook.
 - v0.1.75 (DONE, test `V0175ShrinesTest`): MarshintineShrines, coins 471..475, states 69..79, tiles 139..150, GEN 146, Lady A's handbook. Next: v0.1.76 the Hollow and lower depths (the Keepers' lab), new tool sets.
+- v0.1.76 (DONE, test `V0176EmberForgeTest`): MarshintineEmberForge, items 476..482, states 80..81, tiles 151..152, GEN 147; grid tool-shape fix (MarshintineToolShapes). Next: v0.1.77 the Hollow's lower depths, more tool sets, monster polish.
 - Next: v0.1.40 audits from the daily runs (stack limits per item, item drops despawning); then more Hollow ideas.
 
 ### Later (after everything above) - the Hollow Cathedral

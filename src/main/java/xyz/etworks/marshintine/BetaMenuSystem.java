@@ -299,6 +299,8 @@ public final class BetaMenuSystem {
         if (v171 != null) return v171;
         int[] v171f = MarshintineFarm.recipe(p, h, w);   // v0.1.71 bone meal, compost, clapshot
         if (v171f != null) return v171f;
+        int[] v176 = MarshintineEmberForge.recipe(p, h, w);   // v0.1.76 the garnet tools and ember brick
+        if (v176 != null) return v176;
         int[] v175 = MarshintineShrines.recipe(p, h, w);   // v0.1.75 changing coins
         if (v175 != null) return v175;
         int[] v162 = MarshintineNeroStone.recipe(p, h, w);   // v0.1.62 NeroStone
@@ -343,8 +345,31 @@ public final class BetaMenuSystem {
         if (h == 1 && w == 3 && p[0] == 171 && p[1] == 171 && p[2] == 171) return new int[]{179, 6}; // cobblestone slabs
         if (h == 2 && w == 3 && count == 6 && p[0]==12 && p[1]==12 && p[2]==12 && p[3]==12 && p[4]==12 && p[5]==12) return new int[]{22, 2};
         if (h == 2 && w == 3 && p[0]==30 && p[1]==30 && p[2]==30 && p[3]==10 && p[4]==10 && p[5]==10) return new int[]{29, 1};
+        int[] shapes = MarshintineToolShapes.recipe(p, h, w);   // v0.1.76 fix: every material's axe, hoe, shovel and sword in the grid
+        if (shapes != null) return shapes;
+        int[] padded = paddedModuleRecipe(p, h, w);   // v0.1.76 fix: axes and hoes of the later materials in the grid
+        if (padded != null) return padded;
         return new int[]{0, 0};
     }
+
+    /**
+     * v0.1.76 fix: a pattern two columns wide (an axe or a hoe) reaches the modules trimmed to 3 x 2, but they check
+     * their tool shapes as 3 x 3 grids, so a Voidsilver (or Garnet) axe or hoe crafted from the recipe book but never in
+     * the grid. Tries the pattern in both placements of a 3 x 3 grid.
+     */
+    private static int[] paddedModuleRecipe(int[] p, int h, int w) {
+        if (h != 3 || w != 2) return null;
+        for (int off = 0; off <= 1; off++) {
+            int[] g = new int[9];
+            for (int r = 0; r < 3; r++) for (int c = 0; c < 2; c++) g[r * 3 + c + off] = p[r * 2 + c];
+            for (java.util.function.Function<int[], int[]> f : PADDED) { int[] o = f.apply(g); if (o != null && o[0] != 0) return o; }
+        }
+        return null;
+    }
+
+    private static final java.util.List<java.util.function.Function<int[], int[]>> PADDED = java.util.List.of(
+            g -> MarshintineHollowRuins.recipe(g, 3, 3), g -> MarshintineEmberForge.recipe(g, 3, 3), g -> MarshintineStates114.recipe(g, 3, 3),
+            g -> MarshintineOldKeeps.recipe(g, 3, 3), g -> MarshintineTools121.recipe(g, 3, 3));
 
     public void loadRealms() {
         realms.clear();

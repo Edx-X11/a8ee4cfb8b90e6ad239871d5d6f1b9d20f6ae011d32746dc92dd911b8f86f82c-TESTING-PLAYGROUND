@@ -18,6 +18,33 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.76: The Ember Forges
+
+- **The Keepers' forges.** Long before the Keepers of the Glass set their gardens adrift, they worked their metal far
+  below, where the rock runs hot. Their forges still stand in the Ember Abyss, between Y -1640 and -1500: a great
+  cavern with a lava lake, and in the middle a square hall of dark ember brick on a pedestal.
+  - The hall has buttresses, a crenellated roof, windows and a lamp over each of its four doors.
+  - Inside there is a hearth of living magma under a smoke hole, four lantern posts round it, and a chest in each
+    corner.
+  - Five-wide bridges with lit parapets cross the lava from each door. Beyond the lava they become tunnels climbing
+    away into the rock.
+  - Two cells in three (720 blocks across) hold a forge.
+- **Ember garnets** grow in the basalt of the Ember Abyss. Mining one needs a rose crystal pickaxe or better.
+- **Garnet tools.** A pickaxe, axe, shovel, hoe and sword, made from ember garnets in the classic shapes. They are as
+  strong as corundum (tier 5, 2100 uses), and they're still hot:
+  - What the garnet pickaxe, axe or shovel digs comes out already smelted: ores as ingots, sand as glass, and so on.
+  - Whatever the garnet sword strikes smoulders for 4 seconds, taking 1 damage each second.
+- **Ember brick.** Mine it from the forges, or craft 4 from 4 Basalt round an Ember Garnet.
+- **The forge chests** hold garnets and garnet tools, ember brick, ingots, coins, sometimes NeroStone, and the Keepers'
+  books, including a new one: *The Forge-Book* by Warden Eithne.
+- **Fixed: tools in the crafting grid.** Most axes, hoes, shovels and swords could only be made from the recipe book.
+  The grid trims empty columns before it matches a pattern, and only the pickaxes and some slate tools had shapes for
+  that, so cobalt and rose gold tools couldn't be made in the grid at all. Every material's full set (wood, slate,
+  cobalt, rose gold, rose crystal, voidsilver and garnet) now crafts in the grid, with axes and hoes either way round.
+- The forges and garnets appear in new realms only, and not with STRUCTURES: OFF (garnets do).
+- Tests: V0176EmberForgeTest (37 checks).
+- Removed Attam.
+
 ## Alpha v0.1.75: Coin and Shrine
 
 From Lady A's *Traveler's Handbook* (the original Marshintine campaign): "Marshintine has 10 main gods worshipped

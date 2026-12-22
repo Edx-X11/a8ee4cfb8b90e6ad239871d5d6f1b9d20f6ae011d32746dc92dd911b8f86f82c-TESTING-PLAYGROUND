@@ -358,6 +358,12 @@ public final class MarshintineBooks {
                     "Aodh keeps the hearth, Brigh the furrow, Caol the tides, Daire the deer. Eilid weaves, Fearghal guards the blade, Gormal the stone, Luth the wind. Morag is mother of the mist; Sith is the quiet.",
                     "Lay a coin in a shrine's bowl and its god may bless you, the longer the dearer the coin. Respect the shrines: breaking one offends the gods, and only silver or better will make amends.",
                     "Forbidden magic and items are banned in most places. Old stories tell of hidden gods beyond the ten, and of powers best left sleeping. Safe travels.\n\nWritten and distributed by Lady A."},
+            {"The Forge-Book", "Warden Eithne", "none",   // v0.1.76: the Keepers' forges in the Ember Abyss
+                    "Below the gardens the rock runs hot, and here we work. The others shape glass; the forge-wardens shape what holds it. Every hoop and hinge of the gardens was beaten out on these anvils.",
+                    "The garnets grow in the basalt like seeds in fruit. Struck free they are dull; in the hearth they wake, red all through, and they keep that heat in them for a lifetime.",
+                    "A garnet pick does not only break the stone. It leaves the ore already run, the sand already glass. The apprentices think it a trick. It is only patience, folded into the edge.",
+                    "Mind the lake. The bridges were laid true, but the lava rises in the dry years and falls in the wet. Count the lamps along the parapet as you cross; there should be six on every side.",
+                    "When the gardens are sealed we will bank the hearths and climb. Leave the doors open. Whoever comes after may need the warmth more than we did.\n\n- Warden Eithne, the Forge-Book"},
     };
 
     /** v0.1.39: which family each book belongs to, index-aligned with JOURNALS (chests pick from their own family). */
@@ -371,7 +377,8 @@ public final class MarshintineBooks {
             "capital", "capital", "capital",
             "echo", "echo", "echo",
             "keepers", "keepers", "keepers",
-            "classic"};   // v0.1.75 Lady A's handbook travels with the classic journals
+            "classic",   // v0.1.75 Lady A's handbook travels with the classic journals
+            "keepers"};  // v0.1.76 the Forge-Book
 
     /** v0.1.39: the family of books a chest of this loot table holds. */
     public static String familyOf(String lootTable) {
@@ -381,6 +388,7 @@ public final class MarshintineBooks {
         if (t.startsWith("marshintine:hollow_capital")) return "capital";   // v0.1.50
         if (t.startsWith("marshintine:shattered_echo")) return "echo";      // v0.1.61
         if (t.startsWith("marshintine:deep_sphere")) return "keepers";      // v0.1.63
+        if (t.startsWith("marshintine:ember_forge")) return "keepers";      // v0.1.76
         if (t.startsWith("marshintine:hollow")) return "hollow";
         if (t.startsWith("marshintine:old_keep")) return "keep";
         if (t.contains("village")) return "village";

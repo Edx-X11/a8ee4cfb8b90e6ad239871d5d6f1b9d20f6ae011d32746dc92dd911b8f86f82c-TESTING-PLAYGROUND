@@ -349,4 +349,11 @@ game.register_items([
     { id: 473, key: "silver_plated_copper", name: "SILVER PLATED COPPER", icon: [0, 25], stack: 64, category: :miscellaneous },   // v0.1.75
     { id: 474, key: "gold_plated_copper", name: "GOLD PLATED COPPER", icon: [1, 25], stack: 64, category: :miscellaneous },   // v0.1.75
     { id: 475, key: "platinum_crown", name: "PLATINUM CROWN", icon: [2, 25], stack: 64, category: :miscellaneous },   // v0.1.75
+    { id: 476, key: "ember_garnet", name: "EMBER GARNET", icon: [3, 25], stack: 64, category: :natural_resources },   // v0.1.76
+    { id: 477, key: "garnet_pickaxe", name: "GARNET PICKAXE", icon: [4, 25], stack: 1, category: :tools },   // v0.1.76
+    { id: 478, key: "garnet_axe", name: "GARNET AXE", icon: [5, 25], stack: 1, category: :tools },   // v0.1.76
+    { id: 479, key: "garnet_shovel", name: "GARNET SHOVEL", icon: [6, 25], stack: 1, category: :tools },   // v0.1.76
+    { id: 480, key: "garnet_hoe", name: "GARNET HOE", icon: [7, 25], stack: 1, category: :tools },   // v0.1.76
+    { id: 481, key: "garnet_sword", name: "GARNET SWORD", icon: [8, 25], stack: 1, category: :weapons },   // v0.1.76
+    { id: 482, key: "ember_brick", name: "EMBER BRICK", icon: [9, 25], stack: 64, category: :building_materials },   // v0.1.76
 ])

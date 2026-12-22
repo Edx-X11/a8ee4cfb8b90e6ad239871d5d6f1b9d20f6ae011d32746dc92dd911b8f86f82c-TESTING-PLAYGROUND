@@ -80,6 +80,7 @@ public final class MarshintineStates114 {
                 case MarshintineLopan.S_ELDER, MarshintineLopan.S_VENT -> MarshintineLopan.cubeTile(meta, dir);   // v0.1.73
                 case MarshintineBiomes174.S_RUST, MarshintineBiomes174.S_OCHRE, MarshintineBiomes174.S_UMBER, MarshintineBiomes174.S_BLEACHED -> MarshintineBiomes174.cubeTile(meta, dir);   // v0.1.74
                 case MarshintineShrines.S_SHRINE, MarshintineShrines.S_BOWL, MarshintineShrines.S_BOWL + 1, MarshintineShrines.S_BOWL + 2, MarshintineShrines.S_BOWL + 3, MarshintineShrines.S_BOWL + 4, MarshintineShrines.S_BOWL + 5, MarshintineShrines.S_BOWL + 6, MarshintineShrines.S_BOWL + 7, MarshintineShrines.S_BOWL + 8, MarshintineShrines.S_BOWL + 9 -> MarshintineShrines.cubeTile(meta, dir);   // v0.1.75
+                case MarshintineEmberForge.S_GARNET_ORE, MarshintineEmberForge.S_EMBER_BRICK -> MarshintineEmberForge.cubeTile(meta, dir);   // v0.1.76
                 case MarshintineHollowBiomes.S_MOULD -> MarshintineAtlasExt.tile(dir == 0 ? MarshintineHollowBiomes.T_MOULD_TOP : dir == 1 ? MarshintineOldKeeps.T_HOLLOW : MarshintineHollowBiomes.T_MOULD_SIDE);   // v0.1.23
                 case MarshintineHollowBiomes.S_STEM -> MarshintineAtlasExt.tile(MarshintineHollowBiomes.T_STEM);
                 case MarshintineHollowBiomes.S_GREY_CAP -> MarshintineAtlasExt.tile(MarshintineHollowBiomes.T_GREY_CAP);
@@ -157,6 +158,7 @@ public final class MarshintineStates114 {
             case MarshintineLopan.S_ELDER, MarshintineLopan.S_VENT -> MarshintineLopan.dropFor(meta);   // v0.1.73
             case MarshintineBiomes174.S_RUST, MarshintineBiomes174.S_OCHRE, MarshintineBiomes174.S_UMBER, MarshintineBiomes174.S_BLEACHED -> MarshintineBiomes174.dropFor(meta);   // v0.1.74
             case MarshintineShrines.S_SHRINE, MarshintineShrines.S_BOWL, MarshintineShrines.S_BOWL + 1, MarshintineShrines.S_BOWL + 2, MarshintineShrines.S_BOWL + 3, MarshintineShrines.S_BOWL + 4, MarshintineShrines.S_BOWL + 5, MarshintineShrines.S_BOWL + 6, MarshintineShrines.S_BOWL + 7, MarshintineShrines.S_BOWL + 8, MarshintineShrines.S_BOWL + 9 -> MarshintineShrines.dropFor(meta);   // v0.1.75
+            case MarshintineEmberForge.S_GARNET_ORE, MarshintineEmberForge.S_EMBER_BRICK -> MarshintineEmberForge.dropFor(meta);   // v0.1.76
             case MarshintineHollowBiomes.S_MOULD -> MarshintineHollowBiomes.HOLLOW_MOULD; case MarshintineHollowBiomes.S_STEM -> MarshintineHollowBiomes.FUNGAL_STEM;   // v0.1.23
             case MarshintineHollowBiomes.S_GREY_CAP -> MarshintineHollowBiomes.GREY_CAP; case MarshintineHollowBiomes.S_GLOOMCAP -> MarshintineHollowBiomes.GLOOMCAP;
             case MarshintineHollowRuins.S_BONE -> MarshintineHollowRuins.BONE_BLOCK; case MarshintineHollowRuins.S_BRICK -> MarshintineHollowRuins.HOLLOW_BRICK;   // v0.1.24

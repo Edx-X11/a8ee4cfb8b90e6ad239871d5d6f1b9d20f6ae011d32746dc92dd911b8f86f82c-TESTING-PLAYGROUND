@@ -64,7 +64,7 @@ public class V0163KeptGardensTest {
             Set<String> titles = new HashSet<>(); Random rng = new Random(3);
             for (int i = 0; i < 60; i++) titles.add(MarshintineBooks.prewritten(MarshintineBooks.pickJournal("marshintine:deep_sphere_chest", rng)).title);
             boolean fits = true; for (int k = 1; k <= MarshintineBooks.journalCount(); k++) { if (!MarshintineBooks.FAMILY[k - 1].equals("keepers")) continue; var b = MarshintineBooks.prewritten(k); fits &= b.title.length() <= MarshintineBooks.MAX_TITLE; for (String p : b.pages) fits &= p.length() <= MarshintineBooks.MAX_PAGE_CHARS; }
-            check(titles.equals(Set.of("Seeding Plan", "On NeroStone", "The Last Keeper")) && fits, "three handwritten Keepers' books: " + titles);
+            check(titles.containsAll(Set.of("Seeding Plan", "On NeroStone", "The Last Keeper")) && fits, "the three handwritten Keepers' books (and any added later): " + titles);   // v0.1.76: the Forge-Book joined them
             var lore = MarshintineLoreGen.generate(MarshintineLoreGen.loreNumber("keepers", seed, s.x(), s.y(), s.z(), 0));
             String all = ""; for (int i = 0; i < 30; i++) { var b = MarshintineLoreGen.generate(MarshintineLoreGen.loreNumber("keepers", seed, i, 5, -i, 0)); all += String.join(" ", b.pages); }
             check(MarshintineLoreGen.familyOfLore(MarshintineLoreGen.loreNumber("keepers", seed, 1, 2, 3, 0)).equals("keepers") && (all.contains("Hollow") || all.contains("void garden") || all.contains("two sets") || all.contains("Two Sets")), "generated Keepers' books tie the deep gardens to the Hollow's (\"" + lore.title + "\")");

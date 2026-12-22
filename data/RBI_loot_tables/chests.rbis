@@ -663,3 +663,19 @@ game.loot_table("marshintine:deep_sphere_chest", rolls: [3, 6], entries: [
     { item: "marshintine:gold_plated_copper",   chance: 0.18, count: [1, 2] },
     { item: "marshintine:platinum_crown",       chance: 0.03, count: [1, 1] },
 ])
+
+game.loot_table("marshintine:ember_forge_chest", rolls: [4, 7], entries: [   // v0.1.76 the Keepers' forges in the Ember Abyss
+    { item: "marshintine:signed_journal",       chance: 0.35, count: [1, 1] },   // a Keeper's book
+    { item: "marshintine:ember_garnet",         weight: 26, count: [2, 6] },
+    { item: "marshintine:ember_brick",          weight: 18, count: [4, 12] },
+    { item: "marshintine:garnet_pickaxe",       weight: 3,  count: [1, 1] },
+    { item: "marshintine:garnet_axe",           weight: 3,  count: [1, 1] },
+    { item: "marshintine:garnet_shovel",        weight: 3,  count: [1, 1] },
+    { item: "marshintine:garnet_sword",         weight: 4,  count: [1, 1] },
+    { item: "marshintine:cobalt_ingot",         weight: 18, count: [2, 6] },
+    { item: "marshintine:rose_gold_ingot",      weight: 14, count: [2, 5] },
+    { item: "marshintine:silver_plated_copper", weight: 12, count: [1, 4] },
+    { item: "marshintine:gold_plated_copper",   chance: 0.25, count: [1, 2] },
+    { item: "marshintine:platinum_crown",       chance: 0.06, count: [1, 1] },
+    { item: "marshintine:nerostone",            chance: 0.20, count: [1, 2] },
+])

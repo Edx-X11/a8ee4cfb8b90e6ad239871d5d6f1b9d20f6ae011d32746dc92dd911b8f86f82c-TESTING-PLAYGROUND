@@ -152,6 +152,7 @@ public final class MarshintineGameApp {
         boolean tamed, sitting, stag, driven; float anger; int collar; MobEntity target;   // v0.1.5 wildlife (wolves, deer)
         String name;                 // v0.1.7: given with a Name Tag (named creatures never wander off)
         float yaw, timer, bodyYaw, headYaw, graze, walkPhase, walkAmount, stateTimer, growTimer;
+        float smoulder;              // v0.1.76: seconds left burning after a garnet sword's blow
         float headPitch, swingAnim, pathTimer; int[][] path; int pathIdx; boolean pathDrop, pathActive;   // v0.1.67 monsters: head tilt, strike, route
         /** Legacy constructor: a wisp, or a random Baa / Coo. */
         MobEntity(boolean isWisp, double x, double y, double z) { this(isWisp ? MarshintinePassiveMobs.WISP : (java.util.concurrent.ThreadLocalRandom.current().nextInt(10) < 6 ? MarshintinePassiveMobs.BAA : MarshintinePassiveMobs.COO), x, y, z); }
@@ -1394,6 +1395,7 @@ public final class MarshintineGameApp {
         MarshintineItemRegistry.ItemDef d = MarshintineItemRegistry.get(held);
         float dmg = (d != null && d.isTool() ? Math.max(1f, d.attackDamage) : 1f) * MarshintineShrines.damageScale();   // v0.1.75: Fearghal of the Blade
         if (d != null && d.isTool()) ToolAttributeSystem.damageTool(selectedSlot, held);
+        if (held == MarshintineEmberForge.GARNET_SWORD) m.smoulder = MarshintineEmberForge.SMOULDER_SECONDS;   // v0.1.76
         // v0.1.5: a struck wild wolf calls its pack; tamed wolves join the player's fight
         if (m.kind == MarshintineWildlife.WOLF && !m.tamed) MarshintineWildlife.angerPack(m, mobs);
         else MarshintineWildlife.setPackTarget(m, mobs);
@@ -1811,6 +1813,11 @@ public final class MarshintineGameApp {
         sunBurnTimer += dt;
         boolean burnTick = sunBurnTimer >= 1f;
         if (burnTick) sunBurnTimer = 0f;
+        if (burnTick) for (MobEntity m : new java.util.ArrayList<>(mobs)) if (m.smoulder > 0f) {   // v0.1.76: struck by a garnet sword
+            m.smoulder = Math.max(0f, m.smoulder - 1f);
+            MarshintineParticles.WORLD.campfire((int) Math.floor(m.x), (int) Math.floor(m.y), (int) Math.floor(m.z), 0.5f);
+            damageMob(m, 1f, true);
+        }
         for (MobEntity m : new java.util.ArrayList<>(mobs)) {
             if (!MarshintineHostiles.isHostile(m.kind)) continue;
             double d = Math.hypot(m.x - px, m.z - pz);
@@ -2041,6 +2048,7 @@ public final class MarshintineGameApp {
     void spawnBlockDrops(int id, int x, int y, int z, int fortune) {
         if (creative) { if (MarshintineSigns.isSign(id)) signs.remove(x, y, z); return; }   // Creative breaking drops nothing
         if (breakingTool >= 0 && !MarshintineTools121.canHarvest(breakingTool, id, lastBrokenMeta)) { breakingTool = -1; return; }   // v0.1.21 harvest tiers
+        int digTool = breakingTool;   // v0.1.76: a hot garnet tool smelts what it digs
         breakingTool = -1;
         if (MarshintineSigns.isSign(id)) signs.remove(x, y, z);   // v0.1.5: a broken sign forgets its text
         // wooden buttons and plates come back as their own items (v0.1.6)
@@ -2065,8 +2073,9 @@ public final class MarshintineGameApp {
         if (MarshintineBaa.richVein(activeRealmSeed, id & 0xFF, x, y, z)) stacks = MarshintineBaa.enrich(stacks);   // [[Baa Added Ideas]] rich veins
         for (int[] st : stacks) {
             if (st[0] <= 0 || MarshintineItemRegistry.get(st[0]) == null) continue;
-            int n = Math.min(64, st[1] * Math.max(1, fortune));
-            for (int k = 0; k < n; k++) drops.add(new ItemDrop(st[0], x + 0.5, y + 0.4, z + 0.5));
+            int n = Math.min(64, st[1] * Math.max(1, fortune)), dropId = MarshintineEmberForge.smelted(digTool, st[0]);
+            if (dropId != st[0]) MarshintineParticles.WORLD.campfire(x, y, z, 0.4f);   // a puff of heat
+            for (int k = 0; k < n; k++) drops.add(new ItemDrop(dropId, x + 0.5, y + 0.4, z + 0.5));
         }
     }
 

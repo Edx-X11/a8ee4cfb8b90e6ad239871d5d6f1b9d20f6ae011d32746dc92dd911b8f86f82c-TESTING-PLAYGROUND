@@ -87,6 +87,13 @@ Creature kinds 23 (Storm Sentinel) and 24 (Sky Wisp) are the citadel guardians (
 | 475 | platinum_crown | Platinum Crown | item (icon 2,25); 1500 s; very rare (v0.1.75) |
 | (state) | shrine stone | Shrine Stone | Smooth Stone (25) state 69, terrain tile 139; breaks to cobblestone; breaking it offends the gods (v0.1.75) |
 | (state) | offering bowl | Offering Bowl | Smooth Stone states 70..79 (god 0..9: Aodh, Brigh, Caol, Daire, Eilid, Fearghal, Gormal, Luth, Morag, Sith); tiles 140 (top), 141..150 (signs) (v0.1.75) |
+| 476 | ember_garnet | Ember Garnet | item (icon 3,25); from garnet ore, Smooth Stone state 80, tile 151, in the Ember Abyss below Y -1400; needs a rose crystal pickaxe (v0.1.76) |
+| 477 | garnet_pickaxe | Garnet Pickaxe | tier 5, 2100 uses; smelts what it digs (v0.1.76) |
+| 478 | garnet_axe | Garnet Axe | tier 5; smelts what it cuts (v0.1.76) |
+| 479 | garnet_shovel | Garnet Shovel | tier 5; sand comes out as glass (v0.1.76) |
+| 480 | garnet_hoe | Garnet Hoe | tier 5 (v0.1.76) |
+| 481 | garnet_sword | Garnet Sword | 8 damage; struck creatures smoulder 4 s (v0.1.76) |
+| 482 | ember_brick | Ember Brick | Smooth Stone state 81, tile 152; the Keepers' forges; 4 basalt round a garnet -> 4 (v0.1.76) |
 
 Farmland (v0.1.71) is Dirt (2) with states 40..43 (bit 0 wet, bit 1 rich), top tiles 113..116. Crops are the flower
 host (9) with state 64 + kind * 8 + age (kinds 0 barley, 1 neeps, 2 tatties, 3 pumpkin stem; ages 0..7), sprite tiles
