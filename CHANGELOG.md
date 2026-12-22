@@ -18,6 +18,26 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.81: The Void Awakens: The Rift Warden
+
+The rifts have a keeper.
+
+- **Great Rifts.** Once three rifts have closed in a realm, the next one to open is a Great Rift. It tears the sky
+  wider, and something vast comes through it first.
+- **The Rift Warden.** A slow, crowned crystal three times a Riftling's size, with long shard-arms and one white eye,
+  and 240 health. A boss bar names it.
+  - It floats after you and hits for 7.
+  - Every six seconds it steps through the air and comes out behind you.
+  - Every nine seconds it calls two Riftlings through to help it.
+  - It does not fade at dawn, and its Great Rift stays open for as long as it stands.
+- **The Void Heart.** When the Warden falls, its Great Rift closes at once. It leaves the Warden's Void Heart and a heap
+  of rift shards. Carry the heart and your Rift Anchor's recall (sneak and use a rift shard) reaches across worlds:
+  from the Misty Veil or the Hollow straight back to an anchor in the Old Valley, or the other way.
+- A Warden that leaves without being slain (because you went home, say) comes again with the next Great Rift. Once
+  it has fallen, it stays down in that realm, and ordinary rifts go on opening.
+- Each realm keeps its own count of closed rifts and whether its Warden has fallen.
+- Removed Attam.
+
 ## Alpha v0.1.80: The Void Awakens: Riftcraft
 
 What the rifts leave behind can now be worked.

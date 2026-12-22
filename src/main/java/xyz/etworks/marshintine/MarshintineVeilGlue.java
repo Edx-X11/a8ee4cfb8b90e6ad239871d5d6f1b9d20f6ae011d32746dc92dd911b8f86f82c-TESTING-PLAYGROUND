@@ -189,6 +189,9 @@ final class MarshintineVeilGlue {
         for (MarshintineGameApp.MobEntity m : app.mobs) if (m.kind == MarshintineCapital.REGENT && Math.hypot(m.x - app.px, m.z - app.pz) < 48) {   // v0.1.51
             bossBar = "THE DROWNED REGENT"; bossFrac = (m.hp < 0 ? 1f : m.hp / (float) MarshintineMobTuning.maxHp(m.kind));
         }
+        for (MarshintineGameApp.MobEntity m : app.mobs) if (m.kind == MarshintineVoidRifts.WARDEN && Math.hypot(m.x - app.px, m.z - app.pz) < 64) {   // v0.1.81
+            bossBar = "THE RIFT WARDEN"; bossFrac = (m.hp < 0 ? 1f : m.hp / (float) MarshintineMobTuning.maxHp(m.kind));
+        }
         for (double[] e : MarshintineBosses.EVENTS) bossEvent(e);
         MarshintineBosses.EVENTS.clear();
         for (double[] b : MarshintineBosses.tickBoulders(app.chunkWorld, dt)) {

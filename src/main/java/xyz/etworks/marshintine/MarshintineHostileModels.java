@@ -306,7 +306,7 @@ public final class MarshintineHostileModels {
         return switch (kind) {
             case MarshintineHostiles.SKELETON, MarshintineHostiles.DRAGGS, MarshintineHostiles.DROVI, MarshintineHostiles.DREEK, MarshintineHostiles.CRAG_SPIDER,
                     MarshintineHostiles.BOG_SLIME, MarshintineHostiles.LOST_MINER, MarshintineHostiles.PALE_MINER, MarshintineHostiles.GAUNT_MINER,
-                    MarshintineHostiles.PALESKEER, MarshintineDelta.FOG_WRAITH, MarshintineVoidRifts.RIFTLING -> true;
+                    MarshintineHostiles.PALESKEER, MarshintineDelta.FOG_WRAITH, MarshintineVoidRifts.RIFTLING, MarshintineVoidRifts.WARDEN -> true;
             default -> false;
         };
     }
@@ -382,6 +382,7 @@ public final class MarshintineHostileModels {
             case MarshintineHostiles.CRAG_SPIDER -> spider(m);
             case MarshintineDelta.FOG_WRAITH -> MarshintineDelta.draw(m);   // v0.1.72
             case MarshintineVoidRifts.RIFTLING -> MarshintineVoidRifts.draw(m);   // v0.1.79
+            case MarshintineVoidRifts.WARDEN -> MarshintineVoidRifts.drawWarden(m);   // v0.1.81
             case MarshintineHostiles.BOG_SLIME -> slime(m);
             default -> { }
         }

@@ -108,6 +108,7 @@ Creature kinds 23 (Storm Sentinel) and 24 (Sky Wisp) are the citadel guardians (
 | 494 | rift_hoe | Rift Hoe | tier 5 (v0.1.80) |
 | 495 | rift_sword | Rift Sword | 8 damage; throws what it strikes 4.5 blocks away (v0.1.80) |
 | 496 | rift_anchor | Rift Anchor | Smooth Stone state 84, tiles 155 (side), 156 (top); a recall point, saved in world.dat (ANCR) (v0.1.80) |
+| 497 | void_heart | Void Heart | item (icon 8,26); left by a Great Rift when its Rift Warden (mob kind 32) falls; lets the anchor recall cross worlds (v0.1.81) |
 
 Farmland (v0.1.71) is Dirt (2) with states 40..43 (bit 0 wet, bit 1 rich), top tiles 113..116. Crops are the flower
 host (9) with state 64 + kind * 8 + age (kinds 0 barley, 1 neeps, 2 tatties, 3 pumpkin stem; ages 0..7), sprite tiles

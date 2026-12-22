@@ -87,7 +87,7 @@ public class V0179VoidRiftsTest {
         check(app.contains("m.kind == MarshintineVoidRifts.RIFTLING && MarshintineVoidRifts.fades(day)"), "Riftlings fade at dawn in the game");
         check(app.contains("lights.add(new MarshintineDynamicLights.Light(r.x + 0.5, r.y + 2.0, r.z + 0.5"), "a rift lights its surroundings");
         String life = Files.readString(Path.of("src/main/java/xyz/etworks/marshintine/MarshintineWorldLifecycle.java"));
-        check(life.contains("MarshintineVoidRifts.reset();"), "rifts don't follow you into another realm");
+        check(life.contains("MarshintineVoidRifts.reset();") || life.contains("MarshintineVoidRifts.load(w.rifts)"), "rifts don't follow you into another realm");
 
         System.out.println(fails == 0 ? "ALL V0179 CHECKS PASSED (" + n + ")" : fails + " CHECK(S) FAILED");
         System.exit(fails == 0 ? 0 : 1);

@@ -197,6 +197,13 @@ game.mob("marshintine:riftling", {   // v0.1.79
     loot_table: "marshintine:mobs/riftling",
 })
 
+game.mob("marshintine:rift_warden", {   // v0.1.81
+    name: "Rift Warden", max_hp: 240, speed: 1.0, hostile: true, boss: true,
+    goals: [:hover, :blink, :summon, :melee],
+    note: "The keeper of the rifts. After three rifts have closed in a realm, the next tears open as a Great Rift and the Warden comes through it. It steps through behind you, calls Riftlings to it, and holds its rift open while it lives. When it falls, the Great Rift closes and leaves its Void Heart behind.",
+    loot_table: "marshintine:mobs/rift_warden",
+})
+
 game.mob("marshintine:hollow_warden", {
     name: "Hollow Warden", max_hp: 160, speed: 0.9, hostile: true,
     goals: [:heavy_melee, :leap],

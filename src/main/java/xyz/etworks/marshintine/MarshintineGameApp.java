@@ -1422,6 +1422,7 @@ public final class MarshintineGameApp {
         if (m.kind == MarshintineOldKeeps.WARDEN) veil.wardenDefeated();   // v0.1.22
         if (m.kind == MarshintineHollowCathedral.WRAITH) veil.wraithDefeated();   // v0.1.38
         if (m.kind == MarshintineCapital.REGENT) veil.regentDefeated(m);   // v0.1.51
+        if (m.kind == MarshintineVoidRifts.WARDEN) { MarshintineVoidRifts.wardenSlain(); MarshintineParticles.WORLD.rift((int) Math.floor(m.x), (int) Math.floor(m.y), (int) Math.floor(m.z), 1f, 0f); }   // v0.1.81: its Great Rift closes
         if (m.kind == MarshintineHostiles.BOG_SLIME) mobs.addAll(MarshintineHostiles.split(m, worldRng));   // big slimes split (v0.1.6)
         if (m.kind == MarshintineHostiles.DREEK && m.collar == 1 && worldRng.nextInt(4) == 0) drops.add(new ItemDrop(MarshintineCombatGear.SEA_HARPOON, m.x, m.y + 0.5, m.z));
         if (m.kind == MarshintineHostiles.BOG_SLIME && m.collar < 2) { /* only the smallest slimes leave globules */ }
@@ -1993,10 +1994,17 @@ public final class MarshintineGameApp {
             MarshintineRiftcraft.broken(a[0], a[1], a[2], a[3]); chat.addMessage("YOUR RIFT ANCHOR IS GONE"); return true;   // blown up, or taken some other way
         }
         String[] why = new String[1];
-        double[] to = MarshintineRiftcraft.recallTo(veil.dimension, why);
+        boolean heart = false;
+        for (int s = 0; s < menu.invIds.length && !heart; s++) heart = (menu.invIds[s] & 0xFFFF) == MarshintineVoidRifts.VOID_HEART && menu.invCounts[s] > 0;   // v0.1.81
+        double[] to = MarshintineRiftcraft.recallTo(veil.dimension, why, heart);
         if (to == null) { chat.addMessage(why[0]); return true; }
         MarshintineParticles.WORLD.portal((int) Math.floor(px), (int) Math.floor(py), (int) Math.floor(pz), true, 1f);
         consumeHeld();
+        if ((int) to[3] != veil.dimension) {   // v0.1.81: the Void Heart carries you between worlds
+            worldLifecycle.saveActiveRealm(); MarshintineSaveManager.flush();
+            veil.switchDimension((int) to[3]);
+            chat.addMessage("THE VOID HEART PULLS YOU ACROSS THE WORLDS");
+        }
         px = to[0]; py = to[1]; pz = to[2]; vx = vy = vz = 0; peakFallY = py;
         MarshintineParticles.WORLD.portal((int) Math.floor(px), (int) Math.floor(py), (int) Math.floor(pz), true, 1f);
         SoundEngine.playChime(0.7, 0.9f); chat.addMessage("YOU STEP THROUGH TO YOUR RIFT ANCHOR"); swingTimer = 1f;

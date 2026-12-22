@@ -51,12 +51,18 @@ public final class MarshintineRiftcraft {
     /**
      * Where a recall would take you, {x, y, z} to stand at (on top of the anchor), or null with the reason in why[0].
      */
-    public static double[] recallTo(int dimension, String[] why) {
+    public static double[] recallTo(int dimension, String[] why) { return recallTo(dimension, why, false); }
+
+    /**
+     * v0.1.81: carrying a Void Heart (the Rift Warden's) lets the recall cross between worlds. The answer's fourth number
+     * is the world the anchor stands in.
+     */
+    public static double[] recallTo(int dimension, String[] why, boolean heart) {
         if (anchor == null) { why[0] = "YOU HAVE NO RIFT ANCHOR IN THIS REALM. SET ONE DOWN FIRST"; return null; }
-        if (anchor[3] != dimension) { why[0] = "YOUR RIFT ANCHOR IS IN ANOTHER WORLD"; return null; }
+        if (anchor[3] != dimension && !heart) { why[0] = "YOUR RIFT ANCHOR IS IN ANOTHER WORLD. ONLY A VOID HEART COULD REACH IT"; return null; }
         if (cooldown > 0f) { why[0] = "THE TEAR HAS NOT CLOSED YET"; return null; }
         cooldown = RECALL_COOLDOWN;
-        return new double[]{anchor[0] + 0.5, anchor[1] + 1.0, anchor[2] + 0.5};
+        return new double[]{anchor[0] + 0.5, anchor[1] + 1.0, anchor[2] + 0.5, anchor[3]};
     }
 
     // ---- the sword ----------------------------------------------------------------------------------------------------
