@@ -115,6 +115,8 @@ Creature kinds 23 (Storm Sentinel) and 24 (Sky Wisp) are the citadel guardians (
 | 501 | abyssite_shovel | Abyssite Shovel | tier 6; digs two blocks at once (v0.1.82) |
 | 502 | abyssite_hoe | Abyssite Hoe | tier 6 (v0.1.82) |
 | 503 | abyssite_sword | Abyssite Sword | tier 6; heals 2 health on a kill (v0.1.82) |
+| 504 | gloom_membrane | Gloom Membrane | item (icon 15,26); dropped by the Gloomray (mob kind 33, sheet tiles 121..123) (v0.1.83) |
+| 505 | abyss_lantern | Abyss Lantern | item (icon 0,27); held light 13/98; Gloomrays don't swoop at its holder (v0.1.83) |
 
 Farmland (v0.1.71) is Dirt (2) with states 40..43 (bit 0 wet, bit 1 rich), top tiles 113..116. Crops are the flower
 host (9) with state 64 + kind * 8 + age (kinds 0 barley, 1 neeps, 2 tatties, 3 pumpkin stem; ages 0..7), sprite tiles

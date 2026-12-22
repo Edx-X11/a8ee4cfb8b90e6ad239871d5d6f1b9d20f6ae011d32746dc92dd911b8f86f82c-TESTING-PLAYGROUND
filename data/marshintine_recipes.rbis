@@ -353,6 +353,12 @@ game.recipe("marshintine:rift_anchor", {   // v0.1.80
     output: { item: "marshintine:rift_anchor", count: 1 },
 })
 
+game.recipe("marshintine:abyss_lantern", {   // v0.1.83 (shaped: membrane on the four sides, abyssite in the middle)
+    station: :crafting,
+    inputs: [{ item: "marshintine:gloom_membrane", count: 4 }, { item: "marshintine:abyssite", count: 1 }],
+    output: { item: "marshintine:abyss_lantern", count: 1 },
+})
+
 game.recipe("marshintine:abyssite_pickaxe", {   // v0.1.82
     station: :crafting,
     inputs: [{ item: "marshintine:abyssite", count: 3 }, { item: "marshintine:stick", count: 2 }],

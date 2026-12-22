@@ -1825,6 +1825,11 @@ public final class MarshintineGameApp {
             MarshintineVoidRifts.tick(dt, ok, px, py, pz, worldRng, riftWorld);
             for (MarshintineVoidRifts.Rift r : MarshintineVoidRifts.RIFTS) MarshintineParticles.WORLD.rift(r.x, r.y, r.z, dt, r.age);
         }
+        {   // v0.1.83: Gloomrays wheel round the Abyssal Spires
+            MarshintineGloomrays.lanternHeld = (menu.invIds[selectedSlot] & 0xFFFF) == MarshintineGloomrays.ABYSS_LANTERN;
+            boolean ok = MarshintineGloomrays.allowed(veil.dimension, py, MarshintineAbyss.active(), RbiScriptDatapackEngine.mobSpawning, GameOptions.effectiveDifficulty()) && !creative && !spectator;
+            MarshintineGloomrays.tick(dt, ok, chunkWorld.seed(), px, py, pz, worldRng, riftWorld);
+        }
         if (burnTick) for (MobEntity m : new java.util.ArrayList<>(mobs)) if (m.smoulder > 0f) {   // v0.1.76: struck by a garnet sword
             m.smoulder = Math.max(0f, m.smoulder - 1f);
             MarshintineParticles.WORLD.campfire((int) Math.floor(m.x), (int) Math.floor(m.y), (int) Math.floor(m.z), 0.5f);

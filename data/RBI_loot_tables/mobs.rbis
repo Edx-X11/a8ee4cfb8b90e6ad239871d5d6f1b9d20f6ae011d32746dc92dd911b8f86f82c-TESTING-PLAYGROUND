@@ -157,6 +157,11 @@ game.loot_table("marshintine:mobs/riftling", rolls: 0, entries: [   // v0.1.79
     { item: "marshintine:glow_dust",   chance: 0.3, count: [1, 2] },
 ])
 
+game.loot_table("marshintine:mobs/gloomray", rolls: 1, entries: [   // v0.1.83
+    { item: "marshintine:gloom_membrane", chance: 1.0, count: [1, 2] },
+    { item: "marshintine:abyssite",       chance: 0.12, count: [1, 1] },
+])
+
 game.loot_table("marshintine:mobs/rift_warden", rolls: 0, entries: [   // v0.1.81 (its heart comes from the Great Rift)
     { item: "marshintine:rift_shard",  chance: 1.0, count: [4, 7] },
     { item: "marshintine:void_scar",   chance: 1.0, count: [2, 4] },

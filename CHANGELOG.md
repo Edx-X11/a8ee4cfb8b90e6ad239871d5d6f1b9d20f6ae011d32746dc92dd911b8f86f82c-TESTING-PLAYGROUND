@@ -18,6 +18,20 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.83: The Depths Awaken: The Gloomrays
+
+The Abyssal Spires are not empty any more.
+
+- **Gloomrays.** Wide, flat, dark fliers wheel slowly round the Abyssal Spires deep in the Hollow (below Y -370).
+  - Their wings beat in a slow wave, and rows of teal spots glow along their backs and under their wings.
+  - If you come within 22 blocks, one folds its wings and swoops at you, hits for 4, then climbs back to its circle
+    before it can try again.
+  - They have 16 health. No more than four gather at once, and only within reach of a spire.
+- **Gloom membrane.** Gloomrays drop it, and now and then a piece of abyssite.
+- **The Abyss Lantern.** Craft it from gloom membrane on the four sides of a piece of abyssite. Held in your hand it is
+  the brightest light you can carry, and Gloomrays won't swoop at anyone holding one.
+- Removed Attam.
+
 ## Alpha v0.1.82: The Depths Awaken: The Abyssal Spires
 
 Far below the Hollow's Underhangs, something has been growing up out of the dark.

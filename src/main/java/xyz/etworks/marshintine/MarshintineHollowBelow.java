@@ -116,6 +116,8 @@ public final class MarshintineHollowBelow {
     /** The light carried by a held item: {radius, strength x100}, or null. */
     public static int[] heldLight(int id) {
         if (id <= 0) return null;
+        int[] lantern = MarshintineGloomrays.heldLight(id);   // v0.1.83
+        if (lantern != null) return lantern;
         if (isGloamiteTool(id)) return new int[]{7, 60};
         if (id == LUMEN_MOSS) return new int[]{6, 50};
         if (id == MarshintineNeroStone.NEROSTONE) return new int[]{11, 90};

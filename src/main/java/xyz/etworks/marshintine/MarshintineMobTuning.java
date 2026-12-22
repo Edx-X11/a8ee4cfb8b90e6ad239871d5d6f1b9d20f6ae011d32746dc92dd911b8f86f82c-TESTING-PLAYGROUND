@@ -23,9 +23,10 @@ public final class MarshintineMobTuning {
             "drowned_regent",                       // v0.1.51 (kind 29)
             "fog_wraith",                           // v0.1.72 (kind 30)
             "riftling",                             // v0.1.79 (kind 31)
-            "rift_warden"};                         // v0.1.81 (kind 32)
-    static final double[] DEF_HP = {8, 10, 6, 60, 4, 4, 8, 10, 4, 10, 3, 40, 20, 20, 20, 16, 16, 20, 20, 24, 40, 300, 350, 40, 8, 160, 14, 10, 220, 300, 12, 10, 240},
-            DEF_SPEED = {1, 1, 1, 0.7, 1, 1, 1.1, 1.2, 1, 1, 1, 1, 0.9, 1, 1.05, 1, 1.1, 1, 1, 1, 0.8, 0.6, 1.3, 0.7, 1.6, 0.9, 1.25, 1.1, 0.85, 0.8, 1.0, 1.2, 1.0};
+            "rift_warden",                          // v0.1.81 (kind 32)
+            "gloomray"};                            // v0.1.83 (kind 33)
+    static final double[] DEF_HP = {8, 10, 6, 60, 4, 4, 8, 10, 4, 10, 3, 40, 20, 20, 20, 16, 16, 20, 20, 24, 40, 300, 350, 40, 8, 160, 14, 10, 220, 300, 12, 10, 240, 16},
+            DEF_SPEED = {1, 1, 1, 0.7, 1, 1, 1.1, 1.2, 1, 1, 1, 1, 0.9, 1, 1.05, 1, 1.1, 1, 1, 1, 0.8, 0.6, 1.3, 0.7, 1.6, 0.9, 1.25, 1.1, 0.85, 0.8, 1.0, 1.2, 1.0, 1.0};
     static final double[] maxHp = DEF_HP.clone(), baseSpeed = DEF_SPEED.clone(), speedMult = new double[NAMES.length];
     static { java.util.Arrays.fill(speedMult, 1); }
 
