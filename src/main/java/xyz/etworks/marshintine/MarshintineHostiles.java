@@ -32,6 +32,9 @@ public final class MarshintineHostiles {
 
     public static boolean isHostile(int kind) { return (kind >= FIRST && kind <= LAST) || isGuardian(kind); }
     /** v0.1.19: the Sky Citadel guardians (Storm Sentinel 23, Sky Wisp 24) behave as hostile creatures. */
+    /** v0.1.87: creatures in this machinery that never harm anyone (the Lantern Moths): they don't count against the monster cap. */
+    public static boolean isHarmless(int kind) { return kind == MarshintineLanternMoths.MOTH; }
+
     public static boolean isGuardian(int kind) { return kind == MarshintineStratosphere.SENTINEL || kind == MarshintineStratosphere.WISP || kind == MarshintineOldKeeps.WARDEN || kind == MarshintineHollowCathedral.WRAITH || kind == MarshintineCapital.REGENT || kind == MarshintineHollowBiomes.CRAWLER || kind == MarshintineHollowBiomes.DRIFTER || kind == MarshintineDelta.FOG_WRAITH || kind == MarshintineVoidRifts.RIFTLING || kind == MarshintineVoidRifts.WARDEN || kind == MarshintineGloomrays.GLOOMRAY || kind == MarshintineLanternMoths.MOTH; }   // v0.1.22 Warden, v0.1.23 Hollow creatures: and the Hollow Warden
 
     /** Melee damage per hit (Bog Slime by size: big, medium, small). */

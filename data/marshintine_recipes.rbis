@@ -353,6 +353,36 @@ game.recipe("marshintine:rift_anchor", {   // v0.1.80
     output: { item: "marshintine:rift_anchor", count: 1 },
 })
 
+game.recipe("marshintine:rootwood_pickaxe", {   // v0.1.87
+    station: :crafting,
+    inputs: [{ item: "marshintine:abyss_root", count: 3 }, { item: "marshintine:stick", count: 2 }],
+    output: { item: "marshintine:rootwood_pickaxe", count: 1 },
+})
+
+game.recipe("marshintine:rootwood_axe", {   // v0.1.87
+    station: :crafting,
+    inputs: [{ item: "marshintine:abyss_root", count: 3 }, { item: "marshintine:stick", count: 2 }],
+    output: { item: "marshintine:rootwood_axe", count: 1 },
+})
+
+game.recipe("marshintine:rootwood_shovel", {   // v0.1.87
+    station: :crafting,
+    inputs: [{ item: "marshintine:abyss_root", count: 1 }, { item: "marshintine:stick", count: 2 }],
+    output: { item: "marshintine:rootwood_shovel", count: 1 },
+})
+
+game.recipe("marshintine:rootwood_hoe", {   // v0.1.87
+    station: :crafting,
+    inputs: [{ item: "marshintine:abyss_root", count: 2 }, { item: "marshintine:stick", count: 2 }],
+    output: { item: "marshintine:rootwood_hoe", count: 1 },
+})
+
+game.recipe("marshintine:rootwood_sword", {   // v0.1.87
+    station: :crafting,
+    inputs: [{ item: "marshintine:abyss_root", count: 2 }, { item: "marshintine:stick", count: 1 }],
+    output: { item: "marshintine:rootwood_sword", count: 1 },
+})
+
 game.recipe("marshintine:moth_jar", {   // v0.1.86 (shaped: glimmer dust on the four sides of clear glass)
     station: :crafting,
     inputs: [{ item: "marshintine:glimmer_dust", count: 4 }, { item: "marshintine:clear_glass", count: 1 }],

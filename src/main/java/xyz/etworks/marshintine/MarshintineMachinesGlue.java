@@ -466,6 +466,9 @@ final class MarshintineMachinesGlue {
             case MarshintineHostiles.BOG_SLIME -> new float[]{0.40f, 0.75f, 0.35f};
             case MarshintineHostiles.CRAG_SPIDER -> new float[]{0.30f, 0.26f, 0.28f};
             case MarshintineHostiles.LOST_MINER, MarshintineHostiles.PALE_MINER -> new float[]{0.70f, 0.66f, 0.60f};
+            case MarshintineVoidRifts.RIFTLING, MarshintineVoidRifts.WARDEN -> new float[]{0.72f, 0.42f, 0.95f};   // v0.1.87: the deep and void creatures get their own map colours
+            case MarshintineGloomrays.GLOOMRAY -> new float[]{0.24f, 0.78f, 0.68f};
+            case MarshintineLanternMoths.MOTH -> new float[]{0.95f, 0.80f, 0.45f};
             default -> new float[]{0.62f, 0.50f, 0.78f};
         };
     }

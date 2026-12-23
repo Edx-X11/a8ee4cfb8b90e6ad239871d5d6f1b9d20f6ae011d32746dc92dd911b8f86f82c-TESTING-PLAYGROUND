@@ -271,6 +271,7 @@ and adventure mod, a sky dimension, a giant-creature mod); everything we make is
 - v0.1.84 (DONE, test `V0184ClimbersRestTest`): Climbers' Rests, GEN 150, loot abyss_rest, book family abyss. Next: v0.1.85 the roots below the spires.
 - v0.1.85 (DONE, test `V0185RootsTest`): roots and roothearts, GEN 151, states 86..87, tiles 158..159, items 506..507; abyssite glow fix. Next: v0.1.86 something that lives in the roots.
 - v0.1.86 (DONE, test `V0186LanternMothsTest`): Lantern Moth kind 34, items 508..509, state 88, tiles 160..161. Next: v0.1.87.
+- v0.1.87 (DONE, test `V0187RootwoodTest`): rootwood tools 510..514, audit fixes. Next: v0.1.88 the Depths boss.
 - Next: v0.1.40 audits from the daily runs (stack limits per item, item drops despawning); then more Hollow ideas.
 
 ### Later (after everything above) - the Hollow Cathedral
@@ -281,9 +282,7 @@ and adventure mod, a sky dimension, a giant-creature mod); everything we make is
 ### Still to audit
 - Done 2026-12-21 (`MaintenanceTest`): scrolling lists and window resize; items handed to a full inventory.
 - Done 2026-12-22 (`MaintenanceTest.voidNetAudit`): the Void Storage Network (break paths, unknown ids, file reading).
-  Still open: network keys have no dimension.
-- Done 2026-12-23 (`MaintenanceTest.airshipAudit`): airships (dimensions, helm across dimensions, hold spill, stuck ships,
-  airships.dat reading). Not yet audited: mechanisms, farming, Marshdust.
+  Still open: network keys have no dimension. Not yet audited: airships, mechanisms, farming, Marshdust.
 
 ### After v0.1.20
 Daily maintenance: audit, bug fixes and small improvements, each covered by a check, released through the workflow.

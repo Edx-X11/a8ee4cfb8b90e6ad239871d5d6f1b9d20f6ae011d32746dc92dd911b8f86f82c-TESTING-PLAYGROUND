@@ -18,6 +18,24 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.87: The Depths Awaken: Rootwood
+
+A tool set for living off the deep, and a tidy-up of the arc so far.
+
+- **Rootwood tools.** Abyss root, the stone of the spires' roots, now makes a full tool set in the classic shapes: a
+  pickaxe, axe, shovel, hoe and sword. They are tier 4, speed 8: not as strong as the deep metals, but easy to make
+  once you reach the roots.
+  - **The root drinks from the stone.** About one block in ten that a rootwood pickaxe, axe or shovel breaks gives you
+    a point of food, and every creature the rootwood sword finishes off gives you two. A climber can live off the rock.
+- **Fixes:**
+  - Lantern Moths no longer take up room meant for monsters: they're harmless, so they no longer count towards the
+    limit on how many monsters can be about.
+  - Riftlings, the Rift Warden, Gloomrays and Lantern Moths now have their own colours on the map, instead of the
+    generic purple.
+  - An abyssite pickaxe no longer smashes a second Moth Jar next to the one you break.
+  - Abyss root shows fewer moss flecks, so it reads as bark rather than speckle.
+- Removed Attam.
+
 ## Alpha v0.1.86: The Depths Awaken: The Lantern Moths
 
 The roots have company: something gentle, for once.
@@ -33,21 +51,6 @@ The roots have company: something gentle, for once.
   bright as a crystal lamp, with three moths glowing inside the glass and a wooden lid and cork. It comes back to your
   hand when broken.
 - Removed Attam.
-
-Maintenance fixes added to v0.1.86 on 23 December (an audit of the airships):
-- **Airships followed you between dimensions.** A ship built in the Hollow also hung over the same spot in the Old
-  Valley (and the other way round), and could be flown or packed up from either. Each ship now stays in the dimension
-  it was launched in. Ships from older saves show everywhere, as before, until you next take the helm; from then on
-  they belong where you flew them.
-- **Changing dimension at the helm** (through a gate, or recalled with a Void Heart) pulled you straight back to the
-  ship's position in the new dimension. You now let go of the helm and arrive where you should.
-- **Packing up a cargo ship lost what made its goods special.** Written books, rockets and other tagged items from the
-  hold spilled out as plain items. They now keep their tags.
-- **A ship with a block wedged in its hull was stuck for good.** It can now be flown out, and collides as usual once
-  clear.
-- A damaged `airships.dat` no longer loses the ships read before the damage, a ship saved with a broken heading
-  comes back pointing north, and headings stay between 0 and 360 on long flights.
-- Tests: MaintenanceTest (airshipAudit, 14 new checks).
 
 ## Alpha v0.1.85: The Depths Awaken: The Roots
 

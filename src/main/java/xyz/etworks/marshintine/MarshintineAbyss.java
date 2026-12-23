@@ -145,7 +145,7 @@ public final class MarshintineAbyss {
             boolean streak = ((x + (y / 4)) % 5) == 0;                          // long fibres running down it
             int base = MarshintineOldKeeps.shade(0xFF2C2430, 0.8f + g / 90f);
             if (streak) base = MarshintineOldKeeps.shade(0xFF433548, 0.9f + g / 120f);
-            if (MarshintineOldKeeps.grain(x, y, 0x3A7) > 27) base = 0xFF3AB896;  // a fleck of moss-light in the bark
+            if (MarshintineOldKeeps.grain(x, y, 0x3A7) > 30) base = 0xFF3AB896;  // a rare fleck of moss-light in the bark (v0.1.87: fewer)
             t[y * 16 + x] = base;
         }
         return t;
@@ -263,7 +263,7 @@ public final class MarshintineAbyss {
     }
 
     /** Stone-host states that must never be dug by accident: shrines and the Rift Anchor. */
-    static boolean special(int meta) { return MarshintineShrines.isShrine(meta) || meta == MarshintineRiftcraft.S_ANCHOR; }
+    static boolean special(int meta) { return MarshintineShrines.isShrine(meta) || meta == MarshintineRiftcraft.S_ANCHOR || meta == MarshintineLanternMoths.S_MOTH_JAR; }   // v0.1.87: and moth jars
 
     // ---- textures ---------------------------------------------------------------------------------------------------
     public static int[] ore16() {
