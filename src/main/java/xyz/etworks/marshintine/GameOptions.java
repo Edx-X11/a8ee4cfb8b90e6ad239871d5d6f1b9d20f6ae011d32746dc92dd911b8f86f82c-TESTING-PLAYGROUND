@@ -65,6 +65,8 @@ public final class GameOptions {
     public static boolean invertScroll = false;
     /** v0.1.27 settings: the camera tilts when you are hurt; the hand and held item show in first person. */
     public static boolean damageTilt = true, showHand = true;
+    /** v0.1.93: whether the recipe guide beside the inventory and crafting table is open (the book button toggles it). */
+    public static boolean recipeBook = true;
 
     // ---- Display (v0.1.10) ----------------------------------------------------------------------
     /** Menu and HUD size: 1.0 is one UI unit per screen point; HiDPI screens are handled on top (MarshintineHiDpi). */
@@ -146,7 +148,7 @@ public final class GameOptions {
         masterVolume = 0.85f; musicVolume = 0.7f; blockVolume = 1.0f; mobVolume = 1.0f; weatherVolume = 0.8f; audioBuffer = 1;
         mouseSensitivity = 0.5f; invertMouseY = false; autoJump = false; uiScale = 1.0f;
         toggleSneak = false; toggleSprint = false; toggleAttack = false; ctrlClickUse = MarshintineControls.isMac(); rawMouse = false;
-        scrollSensitivity = 1f; invertScroll = false; damageTilt = true; showHand = true;
+        scrollSensitivity = 1f; invertScroll = false; damageTilt = true; showHand = true; recipeBook = true;
         fancyWater = true; bloom = true; seaHaar = true; viewBobbing = true; itemSway = true; subtitles = false; gamepad = true; menuPanorama = true; panoramaSpeed = 1f; ambientParticles = true; voidFog = true; seasons = true; lightFlicker = true; aoMode = 1; lightingQuality = 2; showCoordinates = false; subtitleScale = 1f; subtitleBackground = 0.6f; colorblind = 0; gamepadLook = 0.5f; wayfarerTitles = true; snowDrifts = true; difficulty = 2;
         resetKeys();
     }
@@ -220,6 +222,7 @@ public final class GameOptions {
             invertScroll = bool(p, "controls.invertScroll", invertScroll);
             damageTilt = bool(p, "fx.damageTilt", damageTilt);
             showHand = bool(p, "hud.showHand", showHand);
+            recipeBook = bool(p, "gui.recipeBook", recipeBook);   // v0.1.93
             for (Key k : Key.values()) {   // v0.1.27: 0..7 are mouse buttons; anything else invalid keeps the default
                 int c = intIn(p, k.propertyName(), k.defaultCode, GLFW_MOUSE_BUTTON_1, GLFW_KEY_LAST);
                 k.code = MarshintineControls.validCode(c) ? c : k.defaultCode;
@@ -288,6 +291,7 @@ public final class GameOptions {
         p.setProperty("controls.invertScroll", Boolean.toString(invertScroll));
         p.setProperty("fx.damageTilt", Boolean.toString(damageTilt));
         p.setProperty("hud.showHand", Boolean.toString(showHand));
+        p.setProperty("gui.recipeBook", Boolean.toString(recipeBook));   // v0.1.93
         for (Key k : Key.values()) p.setProperty(k.propertyName(), Integer.toString(k.code));
         try {
             Path abs = file.toAbsolutePath();

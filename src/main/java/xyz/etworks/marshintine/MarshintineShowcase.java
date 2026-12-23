@@ -27,6 +27,7 @@ public final class MarshintineShowcase {
     static final List<Shot> SHOTS = new ArrayList<>();
     static final List<int[]> KIT = new ArrayList<>(), PLACES = new ArrayList<>();
     static int XP_LEVEL = -1;
+    static final int[] ARMOUR = new int[4];
     static long seed = 1L; static int dimension; static final List<double[]> SHIPS = new ArrayList<>(); static Path out = Paths.get("showcase"); static double settle = 20; static String bookText, bookTitle;
     static int index = -1, frames; static double shotStart; static boolean started;
 
@@ -48,6 +49,8 @@ public final class MarshintineShowcase {
                     case "distance" -> SodiumRendererOpt.renderDistance = Integer.parseInt(p[1]);
                     case "place" -> PLACES.add(new int[]{Integer.parseInt(p[1]), p[2].startsWith("g") ? Integer.MIN_VALUE + Integer.parseInt(p[2].substring(1)) : Integer.parseInt(p[2]), Integer.parseInt(p[3]), Integer.parseInt(p[4]), p.length > 5 ? Integer.parseInt(p[5]) : 0});   // v0.1.92: x y z id meta (y "g1" = one above the ground)
                     case "xp" -> XP_LEVEL = Integer.parseInt(p[1]);   // v0.1.92
+                    case "armour" -> { String[] q = p[1].split(","); for (int i = 0; i < 4 && i < q.length; i++) ARMOUR[i] = Integer.parseInt(q[i]); }   // v0.1.93 helmet,chest,legs,boots
+                    case "book" -> GameOptions.recipeBook = Boolean.parseBoolean(p[1]);   // v0.1.93
                     case "kit" -> { KIT.clear(); for (String e : p[1].split(",")) { String[] q = e.split(":"); KIT.add(new int[]{Integer.parseInt(q[0]), q.length > 1 ? Integer.parseInt(q[1]) : 1, q.length > 2 ? Integer.parseInt(q[2]) : 0}); } }   // v0.1.91: slots from 0 as id:count:tag
                     case "title" -> { TITLE = p[1]; MarshintinePanoramaWorld.OVERRIDE = new long[]{Long.parseLong(p[2]), Long.parseLong(p[3]), Long.parseLong(p[4])}; }   // v0.1.65: the title screen over a seed and spot
                     case "farmdemo" -> FARM_DEMO = true;   // v0.1.71: a farm on the stage (needs "stage")
@@ -116,7 +119,9 @@ public final class MarshintineShowcase {
             g.menu.enchantSlots[0] = 144; g.menu.enchantCounts[0] = 3; g.menu.enchantSlots[2] = 185; g.menu.enchantCounts[2] = 6;
             g.menu.screen = BetaMenuSystem.Screen.ENCHANT_UI;
         }
+        for (int a = 0; a < 4; a++) if (ARMOUR[a] != 0) { g.menu.armorIds[a] = ARMOUR[a]; g.menu.armorTags[a] = a == 1 ? MarshintineEnchants.withSet(0, java.util.Map.of(MarshintineEnchants.PROTECTION, 4)) : 0; }   // v0.1.93 (the chest piece enchanted)
         for (int i = 0; i < KIT.size() && i < 36; i++) { int[] k = KIT.get(i); g.menu.invIds[i] = k[0]; g.menu.invCounts[i] = k[1]; g.menu.invTags[i] = k[2]; }   // v0.1.91
+        if (s.name().contains("_ench")) for (int i = 0; i < 9; i++) if (g.menu.invIds[i] != 0 && MarshintineEnchants.enchantable(g.menu.invIds[i])) g.menu.invTags[i] = MarshintineToolWear.withWear(MarshintineEnchants.withSet(0, java.util.Map.of(MarshintineEnchants.UNBREAKING, 3)), MarshintineToolWear.wear(g.menu.invTags[i]));
         java.util.regex.Matcher bm = java.util.regex.Pattern.compile("_lore(\\d+)").matcher(s.name());   // v0.1.39: "..._lore<n>" opens that generated book over the view
         if (bm.find() && g.menu.screen != BetaMenuSystem.Screen.BOOK_UI) {
             MarshintineBooks.Book b = MarshintineLoreGen.generate(Integer.parseInt(bm.group(1)));

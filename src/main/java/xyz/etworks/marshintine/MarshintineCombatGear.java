@@ -31,6 +31,21 @@ public final class MarshintineCombatGear {
         return -1;
     }
 
+    /** v0.1.93: the colour a worn piece shows on the inventory model, by its set. */
+    public static int colourOf(int id) {
+        MarshintineItemRegistry.ItemDef d = MarshintineItemRegistry.get(id);
+        String k = d == null ? "" : d.key;
+        if (k.startsWith("iron_")) return 0xC8CDD4;
+        if (k.startsWith("gold_")) return 0xE8C24A;
+        if (k.startsWith("rose_crystal_") || k.startsWith("rose_glass")) return 0xF08AB8;
+        if (k.startsWith("wool_")) return 0xE6DFD2;
+        if (k.startsWith("leather_")) return 0x8A5A34;
+        if (k.startsWith("corundum_trimmed_")) return 0xB8323C;
+        if (k.startsWith("voidsilver_")) return 0x6E5AA8;
+        if (k.startsWith("miners_lantern")) return 0x9A7A48;
+        return 0x9A9AA4;
+    }
+
     public static float points(int[] armor) {
         float p = 0;
         for (int id : armor) { MarshintineItemRegistry.ItemDef d = id > 0 ? MarshintineItemRegistry.get(id) : null; if (d != null) p += d.armorProtection; }

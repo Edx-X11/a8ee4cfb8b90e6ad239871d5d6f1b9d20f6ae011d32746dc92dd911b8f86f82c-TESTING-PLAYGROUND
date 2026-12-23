@@ -100,7 +100,7 @@ public final class MarshintineIconPages {
     /** Draws a dynamic icon as a flat square from (x, y) to (x + size, y + size) in screen space, rebinding the previous texture after. */
     public static void drawFlat(int id, float x, float y, float size, int restoreTex) {
         float[] uv = bind(id);
-        glEnable(GL_TEXTURE_2D); glColor4f(1f, 1f, 1f, 1f);
+        glEnable(GL_TEXTURE_2D); glColor4f(BetaMenuSystem.tintR, BetaMenuSystem.tintG, BetaMenuSystem.tintB, BetaMenuSystem.tintA);   // v0.1.93: the shimmer tints it
         glBegin(GL_QUADS);
         glTexCoord2f(uv[0], uv[1]); glVertex2f(x, y); glTexCoord2f(uv[2], uv[1]); glVertex2f(x + size, y);
         glTexCoord2f(uv[2], uv[3]); glVertex2f(x + size, y + size); glTexCoord2f(uv[0], uv[3]); glVertex2f(x, y + size);

@@ -490,7 +490,8 @@ public final class BetaMenuSystem {
                     SoundEngine.playPop(); return true;
                 }
             }
-            if (screen == Screen.INVENTORY) for (int a = 0; a < 4; a++) if (hit(mx, my, px0 + INV_ARMOR_X + a * 40, py0 + INV_TOP_Y, 36, 36)) {   // v0.1.6 armour slots
+            if ((screen == Screen.INVENTORY || screen == Screen.CRAFTING_TABLE) && hit(mx, my, px0 + BOOK_BTN_X, py0 + BOOK_BTN_Y, 26, 20)) { GameOptions.recipeBook = !GameOptions.recipeBook; GameOptions.save(); SoundEngine.playUiClick(); return true; }   // v0.1.93 the recipe book button
+            if (screen == Screen.INVENTORY) for (int a = 0; a < 4; a++) if (hit(mx, my, px0 + armourSlotX(a), py0 + armourSlotY(a), 36, 36)) {   // v0.1.6 armour slots (v0.1.93: 2x2)
                 if (cursorId == 0 || MarshintineCombatGear.slotOf(cursorId) == a) { int o = armorIds[a], ot = armorTags[a]; armorIds[a] = cursorId; armorTags[a] = cursorId == 0 ? 0 : cursorTag; cursorId = o; cursorCount = o == 0 ? 0 : 1; cursorTag = o == 0 ? 0 : ot; SoundEngine.playPop(); }   // v0.1.92: armour keeps its enchantments
                 return true;
             }
@@ -890,13 +891,16 @@ return true;
                 if (hit(mouseX, mouseY, px0 + 236, py0 + 7, 66, 20)) hoverTip = screen == Screen.CHEST_UI ? "SORT THIS CONTAINER" : "SORT YOUR INVENTORY";
                 if (hit(mouseX, mouseY, px0 + 306, py0 + 7, 66, 20)) hoverTip = "QUICK-STACK INTO NEARBY CHESTS, BARRELS AND CRATES";
             }
+            if (screen == Screen.INVENTORY || screen == Screen.CRAFTING_TABLE) drawBookButton(px0 + BOOK_BTN_X, py0 + BOOK_BTN_Y);   // v0.1.93
             drawText(px0 + 16, py0 + 10, screen == Screen.CHEST_UI ? chestTitle : (screen == Screen.KILN_UI ? "ROSE KILN" : screen == Screen.INVENTORY ? "INVENTORY" : "CRAFTING"), 1.8f, 0.99f, 0.97f, 0.98f);
             if (screen == Screen.INVENTORY) {
             
                 // v0.1.66: one slot size and the grid's own 40-pixel columns: armour under columns 1-4, the 2x2 grid under
                 // 6-7, an arrow, the result under 9 (all lined up with the rows below)
-                for (int a = 0; a < 4; a++) drawInvSlot(px0 + INV_ARMOR_X + a * 40, py0 + INV_TOP_Y, 36, armorIds[a], armorIds[a] == 0 ? 0 : 1, armorTags[a]);   // v0.1.6 armour
-                drawText(px0 + INV_ARMOR_X, py0 + INV_TOP_Y + 44, "ARMOUR " + (int) MarshintineCombatGear.points(armorIds), 1.2f, 0.72f, 0.65f, 0.77f);
+                for (int a = 0; a < 4; a++) drawInvSlot(px0 + armourSlotX(a), py0 + armourSlotY(a), 36, armorIds[a], armorIds[a] == 0 ? 0 : 1, armorTags[a]);   // v0.1.6 armour (v0.1.93: 2x2)
+                drawText(px0 + INV_ARMOR_X, py0 + INV_ARMOR_Y + 84, "ARMOUR " + (int) MarshintineCombatGear.points(armorIds), 1.2f, 0.72f, 0.65f, 0.77f);
+                glDisable(GL_TEXTURE_2D); glColor3f(0.06f, 0.05f, 0.08f); fillRect(px0 + 106, py0 + 30, 98, 100); strokeRect(px0 + 106, py0 + 30, 98, 100, 0.32f, 0.24f, 0.39f);   // v0.1.93 the player, in 3D
+                if (avatarDrawer != null) avatarDrawer.draw(px0 + INV_MODEL_CX, py0 + INV_MODEL_FOOT, 44f, mouseX, mouseY);
                 for (int r = 0; r != 2; r++) for (int c = 0; c != 2; c++) drawInvSlot(px0 + INV_CRAFT_X + c * 40, py0 + INV_CRAFT_Y + r * 40, 36, craftGrid[r * 2 + c], craftCounts[r * 2 + c], craftGridTags[r * 2 + c]);
                 drawArrow(px0 + INV_CRAFT_X + 82, py0 + INV_TOP_Y + 18, 30);
                 int[] res = getCraftResult(); drawInvSlot(px0 + INV_OUT_X, py0 + INV_TOP_Y, 36, res[0], res[1], res.length > 2 ? res[2] : 0);
@@ -919,7 +923,7 @@ return true;
             for (int i = 0; i != 18; i++) drawInvSlot(px0 + 14 + (i % 9) * 40, py0 + 332 + (i / 9) * 40, 36, backpackIds[i], backpackCounts[i], backpackTags[i]);
         } jei.render(this, w, h, mouseX, mouseY, 0.016f);
             int bx = px0 - 208, by = py0;
-            if (bx >= 6) {   // v0.1.66: only when the window has room for it (it was cut off at the left edge)
+            if (bx >= 6 && GameOptions.recipeBook) {   // v0.1.66: only when the window has room for it (it was cut off at the left edge); v0.1.93: and the book is open
             glDisable(GL_TEXTURE_2D); glColor3f(0.13f, 0.10f, 0.16f); fillRect(bx, by, 198, 326); strokeRect(bx, by, 198, 326, 0.96f, 0.45f, 0.71f);
             drawText(bx + 10, by + 10, "RECIPE GUIDE", 1.6f, 0.96f, 0.45f, 0.71f);
             String[] guides = {
@@ -1160,6 +1164,13 @@ return true;
 
     /** v0.1.66: the plain inventory's top row, on the same 40-pixel columns as the slots below it. */
     static final int INV_TOP_Y = 56, INV_ARMOR_X = 14, INV_CRAFT_X = 214, INV_CRAFT_Y = 36, INV_OUT_X = 334;
+    /** v0.1.93: armour as a 2x2 block on the left, the player beside it, and the recipe-book button. */
+    static final int INV_ARMOR_Y = 30, INV_MODEL_CX = 156, INV_MODEL_FOOT = 128, BOOK_BTN_X = 204, BOOK_BTN_Y = 7;
+    static int armourSlotX(int a) { return INV_ARMOR_X + (a % 2) * 40; }
+    static int armourSlotY(int a) { return INV_ARMOR_Y + (a / 2) * 40; }
+    /** Draws the player in the inventory: centre x, feet y, pixels per block, and where the mouse is (the player looks at it). */
+    public interface AvatarDrawer { void draw(int cx, int footY, float scale, double lookX, double lookY); }
+    public AvatarDrawer avatarDrawer;
 
     /** A small right-pointing arrow, len pixels long, centred on y. */
     void drawArrow(int x, int y, int len) {
@@ -1167,6 +1178,52 @@ return true;
         fillRect(x, y - 2, len - 8, 4);
         glBegin(GL_TRIANGLES); glVertex2f(x + len - 10, y - 8); glVertex2f(x + len, y); glVertex2f(x + len - 10, y + 8); glEnd();
     }
+
+    /** v0.1.93: the recipe-book button: a small book, green-edged while the guide is open. */
+    void drawBookButton(int x, int y) {
+        boolean on = GameOptions.recipeBook, hov = hit(mouseX, mouseY, x, y, 26, 20);
+        glDisable(GL_TEXTURE_2D);
+        glColor3f(hov ? 0.26f : 0.18f, hov ? 0.20f : 0.14f, hov ? 0.30f : 0.22f); fillRect(x, y, 26, 20);
+        strokeRect(x, y, 26, 20, on ? 0.55f : 0.50f, on ? 0.95f : 0.40f, on ? 0.45f : 0.56f);
+        glColor3f(0.55f, 0.20f, 0.30f); fillRect(x + 6, y + 4, 14, 12);     // the cover
+        glColor3f(0.92f, 0.88f, 0.78f); fillRect(x + 8, y + 5, 11, 10);     // the pages
+        glColor3f(0.40f, 0.12f, 0.22f); fillRect(x + 6, y + 4, 2, 12);      // the spine
+        glColor3f(0.55f, 0.50f, 0.44f); for (int l = 0; l < 3; l++) fillRect(x + 10, y + 7 + l * 3, 7, 1);
+        if (hov) hoverTip = on ? "HIDE THE RECIPE BOOK" : "SHOW THE RECIPE BOOK";
+    }
+
+    /**
+     * v0.1.93: the enchanted shimmer: bright bands of pink, rose and violet sweeping across the item, added on top of
+     * its colours. A stencil keeps it to the item's own pixels (where the window has a stencil buffer; otherwise it
+     * falls on the whole square, fainter).
+     */
+    public void drawEnchantShimmer(int x, int y, int sz, int id) {
+        float t = (System.currentTimeMillis() % 600_000L) / 1000f;
+        float wave = 0.5f + 0.5f * (float) Math.sin(t * 2.6f - x * 0.035f - y * 0.02f);   // a glint that travels along the slots
+        float[] c = shimmerAt(0.5f, 0.5f, t + x * 0.004f);
+        float k = 0.45f + 0.85f * wave * wave;
+        tintR = c[0] * k; tintG = c[1] * k; tintB = c[2] * k; tintA = 1f;
+        glEnable(GL_BLEND); glBlendFunc(GL_SRC_ALPHA, GL_ONE);   // added on top: only the item's own pixels light up
+        drawIsometricBlock(x, y, sz, id);
+        tintR = tintG = tintB = tintA = 1f;
+        glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA); glDisable(GL_TEXTURE_2D);
+    }
+    /** v0.1.93: a colour every icon colour is multiplied by (the shimmer pass sets it; normally white). */
+    public static float tintR = 1f, tintG = 1f, tintB = 1f, tintA = 1f;
+    static void ic(float r, float g, float b) { glColor4f(r * tintR, g * tintG, b * tintB, tintA); }
+
+    /** The shimmer's colour and strength at a point of the item (0..1 across), at time t: {r, g, b, a}. */
+    public static float[] shimmerAt(float u, float v, float t) {
+        float d = u * 0.8f + v * 0.55f;                               // along the diagonal
+        float p1 = frac(d - t * 0.45f), p2 = frac(d * 1.3f + 0.5f - t * 0.31f);
+        float band = (float) Math.max(Math.exp(-Math.pow((p1 - 0.5f) / 0.09f, 2)), 0.55 * Math.exp(-Math.pow((p2 - 0.5f) / 0.06f, 2)));
+        float a = 0.10f + 0.55f * band;                               // a soft glow everywhere, bright in the bands
+        float hue = 0.5f + 0.5f * (float) Math.sin(t * 1.3f + d * 4.0f);
+        // hot pink -> rose -> violet
+        float r = 1.0f, g = 0.22f + 0.14f * (1f - hue) + 0.18f * band, b = 0.62f + 0.35f * hue;
+        return new float[]{r, Math.min(1f, g), Math.min(1f, b), Math.min(0.85f, a)};
+    }
+    static float frac(float f) { return f - (float) Math.floor(f); }
 
     public void drawInvSlot(int x, int y, int sz, int id, int count) { drawInvSlot(x, y, sz, id, count, 0); }
     /** v0.1.91: with the slot's tag, so a worn tool shows its wear bar. */
@@ -1178,12 +1235,7 @@ return true;
         if (id != 0 && count != 0) {
             drawIsometricBlock(x + 6, y + 5, sz - 12, id);
             if (count != 1) { glDisable(GL_TEXTURE_2D); String num = String.valueOf(count); drawText(x + sz - (num.length() * 9) - 3, y + sz - 12, num, 1.4f, 0.99f, 0.97f, 0.98f); }
-            if (hasItemGlint(id, x * 31 + y) || hasItemGlint(id, -1) || MarshintineEnchants.any(tag)) {   // v0.1.92: enchanted things shimmer
-                float pulse = 0.14f + 0.10f * (float) Math.sin(System.currentTimeMillis() * 0.006 + x * 0.2);
-                glDisable(GL_TEXTURE_2D); glEnable(GL_BLEND); glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-                glColor4f(0.96f, 0.45f, 0.71f, pulse);
-                fillRect(x + 3, y + 3, sz - 6, sz - 6);
-            }
+            if (hasItemGlint(id, x * 31 + y) || hasItemGlint(id, -1) || MarshintineEnchants.any(tag)) drawEnchantShimmer(x + 6, y + 5, sz - 12, id);   // v0.1.93: a pink shimmer over the item itself
             if (MarshintineToolWear.wears(id)) {   // v0.1.91: real wear, carried in the slot's tag
                 if (MarshintineToolWear.showsBar(id, tag)) { float f = MarshintineToolWear.barFill(id, tag); float[] c = MarshintineToolWear.barColourFor(id, tag);
                     glDisable(GL_TEXTURE_2D); glColor3f(0.05f, 0.05f, 0.05f); fillRect(x + 4, y + sz - 6, sz - 8, 3);
@@ -1209,7 +1261,7 @@ return true;
             glEnable(GL_TEXTURE_2D); glBindTexture(GL_TEXTURE_2D, itemsTexId);
             int[] uv = MarshintineAtlasMap.itemSlot(bid);
             float u0 = uv[0] / 16f, v0 = MarshintineAtlasMap.tv(uv[1]), u1 = u0 + 1f / 16f, v1 = v0 + MarshintineAtlasMap.ROW_V;   // v0.1.13: 16 x 32 sheet
-            glColor3f(1f, 1f, 1f); glBegin(GL_QUADS);
+            ic(1f, 1f, 1f); glBegin(GL_QUADS);
             glTexCoord2f(u0, v0); glVertex2f(x, y); glTexCoord2f(u1, v0); glVertex2f(x + sz, y); glTexCoord2f(u1, v1); glVertex2f(x + sz, y + sz); glTexCoord2f(u0, v1); glVertex2f(x, y + sz);
             glEnd(); glDisable(GL_TEXTURE_2D); return;
         }
@@ -1221,11 +1273,11 @@ return true;
         float u0 = uvTop[0] / 16f, v0 = MarshintineAtlasMap.tv(uvTop[1]), u1 = u0 + 1f / 16f, v1 = v0 + MarshintineAtlasMap.ROW_V;
         float tr = bid == 1 ? 0.42f : (bid == 5 ? 0.36f : 1f), tg = bid == 1 ? 0.78f : (bid == 5 ? 0.72f : 1f), tb = bid == 1 ? 0.35f : (bid == 5 ? 0.31f : 1f);
         glBegin(GL_QUADS);
-        glColor3f(tr, tg, tb); glTexCoord2f(u0, v0); glVertex2f(cx, cy - h); glTexCoord2f(u1, v0); glVertex2f(cx + rx, cy - h + ry); glTexCoord2f(u1, v1); glVertex2f(cx, cy - h + ry * 2); glTexCoord2f(u0, v1); glVertex2f(cx - rx, cy - h + ry);
+        ic(tr, tg, tb); glTexCoord2f(u0, v0); glVertex2f(cx, cy - h); glTexCoord2f(u1, v0); glVertex2f(cx + rx, cy - h + ry); glTexCoord2f(u1, v1); glVertex2f(cx, cy - h + ry * 2); glTexCoord2f(u0, v1); glVertex2f(cx - rx, cy - h + ry);
         float su0 = uvSide[0] / 16f, sv0 = MarshintineAtlasMap.tv(uvSide[1]), su1 = su0 + 1f / 16f, sv1 = sv0 + MarshintineAtlasMap.ROW_V;
         float sr = (bid == 5 ? 0.36f : 1f), sg = (bid == 5 ? 0.72f : 1f), sb = (bid == 5 ? 0.31f : 1f);
-        glColor3f(sr * 0.82f, sg * 0.82f, sb * 0.82f); glTexCoord2f(su0, sv0); glVertex2f(cx - rx, cy - h + ry); glTexCoord2f(su1, sv0); glVertex2f(cx, cy - h + ry * 2); glTexCoord2f(su1, sv1); glVertex2f(cx, cy + ry * 2); glTexCoord2f(su0, sv1); glVertex2f(cx - rx, cy + ry);
-        glColor3f(sr * 0.62f, sg * 0.62f, sb * 0.62f); glTexCoord2f(su0, sv0); glVertex2f(cx, cy - h + ry * 2); glTexCoord2f(su1, sv0); glVertex2f(cx + rx, cy - h + ry); glTexCoord2f(su1, sv1); glVertex2f(cx + rx, cy + ry); glTexCoord2f(su0, sv1); glVertex2f(cx, cy + ry * 2);
+        ic(sr * 0.82f, sg * 0.82f, sb * 0.82f); glTexCoord2f(su0, sv0); glVertex2f(cx - rx, cy - h + ry); glTexCoord2f(su1, sv0); glVertex2f(cx, cy - h + ry * 2); glTexCoord2f(su1, sv1); glVertex2f(cx, cy + ry * 2); glTexCoord2f(su0, sv1); glVertex2f(cx - rx, cy + ry);
+        ic(sr * 0.62f, sg * 0.62f, sb * 0.62f); glTexCoord2f(su0, sv0); glVertex2f(cx, cy - h + ry * 2); glTexCoord2f(su1, sv0); glVertex2f(cx + rx, cy - h + ry); glTexCoord2f(su1, sv1); glVertex2f(cx + rx, cy + ry); glTexCoord2f(su0, sv1); glVertex2f(cx, cy + ry * 2);
         glEnd(); glDisable(GL_TEXTURE_2D);
     }
 

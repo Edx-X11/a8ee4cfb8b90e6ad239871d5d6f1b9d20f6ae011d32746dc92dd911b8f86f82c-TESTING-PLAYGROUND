@@ -18,6 +18,22 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.93: Looking Glass
+
+- **You, in the inventory.** The inventory now shows your player in 3D, using your own skin, both layers and your arm
+  width, exactly as you look in third person. You turn your head and shoulders to follow the mouse, and your arms
+  sway gently. The armour slots move into a 2x2 block on the left to make room.
+- **A hideable recipe book.** A small book button at the top of the inventory and the crafting table opens and closes
+  the Recipe Guide beside them. The game remembers whether you left it open or closed.
+- **Enchanted things shine pink.** Enchanted items get a bright shimmer of pink, rose and violet, laid over the item
+  itself rather than its whole slot. The glint travels along the hotbar. The item in your hand glows the same colours.
+- **Fix (important):** in v0.1.92, breaking a block in survival dropped nothing and didn't wear your tool. It also
+  didn't count towards your stats or tell mods about it. One line of code had slipped behind a comment. Drops,
+  Fortune, wear, stats and the block-broken event are all back. A new test checks that no recent code is hidden
+  behind a comment.
+- **Fix:** the Recipe Guide wasn't showing for players whose saved options had never recorded a choice.
+- Removed Attam.
+
 ## Alpha v0.1.92: The Anvil and the Book
 
 Experience, enchantments, enchanted books and the Highland Anvil. Tools that break can be mended now.

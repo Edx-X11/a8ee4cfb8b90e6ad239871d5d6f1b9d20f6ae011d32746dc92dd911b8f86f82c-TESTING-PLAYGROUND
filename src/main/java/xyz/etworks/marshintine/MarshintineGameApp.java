@@ -340,6 +340,7 @@ public final class MarshintineGameApp {
         System.out.println("[STEP 1] Loading project..."); RbiNbtStructureEngine.loadAllStructures(); MarshintineScripting.setWorld(scriptWorld()); MarshintineScripting.loadAll(gameRoot); baseProject = RbiContentLoader.loadProject(gameRoot, seedArg); RbisValidator.validateAndLog(gameRoot); System.out.println("[STEP 2] Project loaded.");
         activeRealmSeed = baseProject.resolvedSeed();
         menu = new BetaMenuSystem(gameRoot);
+        menu.avatarDrawer = this::drawInventoryAvatar;   // v0.1.93 the player in the inventory
         MarshintineToolWear.menu = menu; MarshintineToolWear.exempt = () -> creative || spectator;   // v0.1.91 tool wear
         MarshintineToolWear.say = s -> chat.addMessage(s);
         MarshintineToolWear.breakFx = () -> { SoundEngine.playBlock(PLANKS, true); MarshintineParticles.WORLD.blockBreak((int) Math.floor(px), (int) Math.floor(py + 1.2), (int) Math.floor(pz), 0x8A7A62); };
@@ -824,7 +825,7 @@ public final class MarshintineGameApp {
                 if (!creative && (tid & 0xFF) == MarshintineStates114.STONE_HOST && MarshintineShrines.isShrine(lastBrokenMeta)) { chat.addMessage(MarshintineShrines.desecrate()); SoundEngine.playChime(0.5, 0.8f); }   // v0.1.75: the gods are offended
                 if (MarshintineWaterlogging.isWaterlogged(tid)) { chunkWorld.setWater(targetBlock[0], targetBlock[1], targetBlock[2], 0); net.sendBlock(targetBlock[0], targetBlock[1], targetBlock[2], WATER); } else { chunkWorld.setBlock(targetBlock[0], targetBlock[1], targetBlock[2], AIR); net.sendBlock(targetBlock[0], targetBlock[1], targetBlock[2], AIR); } // waterlogged blocks leave their water behind
                 if (tid == BED || tid == BED_HEAD) { int[] pt = bedPartner(targetBlock[0], targetBlock[1], targetBlock[2], tid == BED_HEAD, lastBrokenMeta); if (pt != null) chunkWorld.setBlock(pt[0], pt[1], pt[2], AIR); /* visual polish: only this bed's other half */ drops.add(new ItemDrop(BED, targetBlock[0]+0.5, targetBlock[1]+0.4, targetBlock[2]+0.5)); } else if (tid == LEAVES) spawnLeafDrop(targetBlock[0], targetBlock[1], targetBlock[2]);
-                else if (tid == LEAVES && tool == SHEARS) { drops.add(new ItemDrop(LEAVES, targetBlock[0] + 0.5, targetBlock[1] + 0.4, targetBlock[2] + 0.5)); } else { int fortune = (tid == ROSE_CRYSTAL || tid == AMETHYST_ORE) ? ToolAttributeSystem.getFortuneBonus(selectedSlot) : 1; if (isOre(tid & 0xFF) || tid == ROSE_CRYSTAL || tid == AMETHYST_ORE) fortune = Math.max(fortune, MarshintineEnchants.fortuneRoll(heldEnch(MarshintineEnchants.FORTUNE), worldRng));   // v0.1.92 breakingTool = tool; spawnBlockDrops(tid & 0xFF, targetBlock[0], targetBlock[1], targetBlock[2], fortune); } fireBlockEvent("block_broken", tid & 0xFF, targetBlock[0], targetBlock[1], targetBlock[2], tool); BetterStatsTracker.blocksMined++; if (tid == ROSE_CRYSTAL || tid == AMETHYST_ORE) BetterStatsTracker.crystalsHarvested++; if (MarshintineToolWear.wears(menu.invIds[selectedSlot]) ? MarshintineToolWear.useBreak(selectedSlot, menu.invIds[selectedSlot], tid & 0xFF) && false /* kept broken */ : ToolAttributeSystem.damageTool(selectedSlot, tool)) {
+                else if (tid == LEAVES && tool == SHEARS) { drops.add(new ItemDrop(LEAVES, targetBlock[0] + 0.5, targetBlock[1] + 0.4, targetBlock[2] + 0.5)); } else { int fortune = (tid == ROSE_CRYSTAL || tid == AMETHYST_ORE) ? ToolAttributeSystem.getFortuneBonus(selectedSlot) : 1; if (isOre(tid & 0xFF) || tid == ROSE_CRYSTAL || tid == AMETHYST_ORE) fortune = Math.max(fortune, MarshintineEnchants.fortuneRoll(heldEnch(MarshintineEnchants.FORTUNE), worldRng)); /* v0.1.92 */ breakingTool = tool; spawnBlockDrops(tid & 0xFF, targetBlock[0], targetBlock[1], targetBlock[2], fortune); } fireBlockEvent("block_broken", tid & 0xFF, targetBlock[0], targetBlock[1], targetBlock[2], tool); BetterStatsTracker.blocksMined++; if (tid == ROSE_CRYSTAL || tid == AMETHYST_ORE) BetterStatsTracker.crystalsHarvested++; if (MarshintineToolWear.wears(menu.invIds[selectedSlot]) ? MarshintineToolWear.useBreak(selectedSlot, menu.invIds[selectedSlot], tid & 0xFF) && false /* kept broken */ : ToolAttributeSystem.damageTool(selectedSlot, tool)) {
                 menu.invCounts[selectedSlot] = 0; menu.invIds[selectedSlot] = 0;
                 for (int rSlot = 9; rSlot != 36; rSlot++) {
                     if (menu.invIds[rSlot] == tool && menu.invCounts[rSlot] != 0) {
@@ -1076,7 +1077,7 @@ public final class MarshintineGameApp {
         } else if (MarshintineAtlasMap.isFlatItem(held)) {
             int[] uv = MarshintineAtlasMap.itemSlot(held);
             glScalef(0.42f, 0.42f, 0.42f);
-            ExtrudedItemMesh.drawExtrudedItem(itemsTexId, uv[0], uv[1]); if (BetaMenuSystem.hasItemGlint(held, selectedSlot)) { glDisable(GL_TEXTURE_2D); glEnable(GL_BLEND); glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA); glColor4f(0.96f, 0.45f, 0.71f, 0.18f + 0.10f * (float)Math.sin(time * 5.0)); drawBox(-0.22f, -0.22f, -0.06f, 0.22f, 0.22f, 0.06f); glEnable(GL_TEXTURE_2D); }
+            ExtrudedItemMesh.drawExtrudedItem(itemsTexId, uv[0], uv[1]); if (BetaMenuSystem.hasItemGlint(held, selectedSlot) || MarshintineEnchants.any(menu.invTags[selectedSlot])) { glDisable(GL_TEXTURE_2D); glEnable(GL_BLEND); glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA); float[] gc = BetaMenuSystem.shimmerAt(0.5f, 0.5f, time); glBlendFunc(GL_SRC_ALPHA, GL_ONE); glColor4f(gc[0], gc[1], gc[2], 0.16f + 0.12f * (float)Math.sin(time * 2.6)); drawBox(-0.22f, -0.22f, -0.06f, 0.22f, 0.22f, 0.06f); glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA); glEnable(GL_TEXTURE_2D); }
         } else {
             glEnable(GL_TEXTURE_2D); glBindTexture(GL_TEXTURE_2D, terrainTexId); glColor3f(1f, 1f, 1f); glScalef(0.28f, 0.28f, 0.28f);
             glBegin(GL_QUADS); drawFace(held, 0, 0, 0, 0, 1f, tileUv(held, 0)); drawFace(held, 0, 0, 0, 2, 0.85f, tileUv(held, 1)); drawFace(held, 0, 0, 0, 5, 0.7f, tileUv(held, 1)); glEnd();
@@ -1106,6 +1107,76 @@ public final class MarshintineGameApp {
         glPushMatrix(); glTranslatef(0.125f, 0.75f, 0f); glRotatef(seat ? -84f : swing, 1, 0, 0); drawMcPart(-0.125f, -0.75f, -0.125f, 0.125f, 0f, 0.125f, 16, 48, 4, 12, 4); drawMcPart(-0.14f, -0.765f, -0.14f, 0.14f, 0.015f, 0.14f, 0, 48, 4, 12, 4); glPopMatrix();
         glPopMatrix();
     }
+    /**
+     * v0.1.93: the player in the inventory, in 3D, turning to look at the mouse. Drawn into the flat GUI with depth on
+     * and z squashed so it fits the GUI's depth range; the skin, outer layers, armour colours and held item as in
+     * third person.
+     */
+    void drawInventoryAvatar(int cx, int footY, float s, double lookX, double lookY) {
+        float dx = (float) (lookX - cx), dy = (float) (lookY - (footY - s * 1.62f));
+        float bodyYaw = (float) Math.toDegrees(Math.atan(dx / 60f)) * 0.45f, headYaw = (float) Math.toDegrees(Math.atan(dx / 60f)) * 0.9f;
+        float headPitch = (float) Math.toDegrees(Math.atan(dy / 60f)) * 0.5f;
+        boolean cull = glIsEnabled(GL_CULL_FACE);
+        glDisable(GL_CULL_FACE); glEnable(GL_DEPTH_TEST); glDepthFunc(GL_LEQUAL); glClear(GL_DEPTH_BUFFER_BIT);
+        glEnable(GL_ALPHA_TEST); glAlphaFunc(GL_GREATER, 0.1f); glEnable(GL_BLEND); glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);   // the skin's see-through layer pixels stay see-through
+        glPushMatrix();
+        glTranslatef(cx, footY, 0f); glScalef(s, -s, -s * 0.0015f);   // the GUI's depth runs the other way
+        glRotatef(180f - bodyYaw, 0, 1, 0);   // face the viewer
+        glEnable(GL_TEXTURE_2D); glBindTexture(GL_TEXTURE_2D, skinTexId); glColor3f(1f, 1f, 1f);
+        float aw = menu.slimArms ? 0.1875f : 0.25f, idle = (float) Math.sin(glfwGetTime() * 1.6) * 3f;
+        glPushMatrix(); glTranslatef(0f, 1.50f, 0f); glRotatef(bodyYaw - headYaw, 0, 1, 0); glRotatef(headPitch, 1, 0, 0);
+        drawMcPart(-0.25f, 0f, -0.25f, 0.25f, 0.50f, 0.25f, 0, 0, 8, 8, 8);
+        drawMcPart(-0.275f, -0.025f, -0.275f, 0.275f, 0.525f, 0.275f, 32, 0, 8, 8, 8);
+        glPopMatrix();
+        drawMcPart(-0.25f, 0.75f, -0.125f, 0.25f, 1.50f, 0.125f, 16, 16, 8, 12, 4);
+        drawMcPart(-0.265f, 0.735f, -0.14f, 0.265f, 1.515f, 0.14f, 16, 32, 8, 12, 4);
+        glPushMatrix(); glTranslatef(-0.25f - aw * 0.5f, 1.45f, 0f); glRotatef(idle, 1, 0, 0); glRotatef(-4f, 0, 0, 1);
+        drawMcPart(-aw * 0.5f, -0.70f, -0.125f, aw * 0.5f, 0.05f, 0.125f, 40, 16, menu.slimArms ? 3 : 4, 12, 4);
+        drawMcPart(-aw * 0.54f, -0.715f, -0.14f, aw * 0.54f, 0.065f, 0.14f, 40, 32, menu.slimArms ? 3 : 4, 12, 4);
+        glPopMatrix();
+        glPushMatrix(); glTranslatef(0.25f + aw * 0.5f, 1.45f, 0f); glRotatef(-idle, 1, 0, 0); glRotatef(4f, 0, 0, 1);
+        drawMcPart(-aw * 0.5f, -0.70f, -0.125f, aw * 0.5f, 0.05f, 0.125f, 32, 48, menu.slimArms ? 3 : 4, 12, 4);
+        drawMcPart(-aw * 0.54f, -0.715f, -0.14f, aw * 0.54f, 0.065f, 0.14f, 48, 48, menu.slimArms ? 3 : 4, 12, 4);
+        glPopMatrix();
+        glPushMatrix(); glTranslatef(-0.125f, 0.75f, 0f); drawMcPart(-0.125f, -0.75f, -0.125f, 0.125f, 0f, 0.125f, 0, 16, 4, 12, 4); drawMcPart(-0.14f, -0.765f, -0.14f, 0.14f, 0.015f, 0.14f, 0, 32, 4, 12, 4); glPopMatrix();
+        glPushMatrix(); glTranslatef(0.125f, 0.75f, 0f); drawMcPart(-0.125f, -0.75f, -0.125f, 0.125f, 0f, 0.125f, 16, 48, 4, 12, 4); drawMcPart(-0.14f, -0.765f, -0.14f, 0.14f, 0.015f, 0.14f, 0, 48, 4, 12, 4); glPopMatrix();
+        glPopMatrix();   // the same skin, layers and arm width as in third person (armour shows in its slots)
+        glDisable(GL_ALPHA_TEST);
+        glDisable(GL_DEPTH_TEST); if (cull) glEnable(GL_CULL_FACE);
+        glDisable(GL_TEXTURE_2D); glColor3f(1f, 1f, 1f);
+    }
+
+    /** v0.1.93: worn armour on the inventory model, as tinted shells over the body (the armour's own colour). */
+    private void drawArmourShells() {
+        glDisable(GL_TEXTURE_2D);
+        for (int a = 0; a < 4; a++) {
+            int id = menu.armorIds[a];
+            if (id == 0) continue;
+            int rgb = MarshintineCombatGear.colourOf(id);
+            float r = ((rgb >> 16) & 255) / 255f, g = ((rgb >> 8) & 255) / 255f, b = (rgb & 255) / 255f;
+            glColor3f(r, g, b);
+            switch (a) {
+                case 0 -> drawBox(-0.29f, 1.72f, -0.29f, 0.29f, 2.04f, 0.29f);                      // helmet
+                case 1 -> drawBox(-0.29f, 0.98f, -0.16f, 0.29f, 1.53f, 0.16f);                       // chest
+                case 2 -> drawBox(-0.27f, 0.42f, -0.15f, 0.27f, 0.96f, 0.15f);                       // leggings
+                default -> { drawBox(-0.27f, -0.02f, -0.16f, -0.01f, 0.20f, 0.16f); drawBox(0.01f, -0.02f, -0.16f, 0.27f, 0.20f, 0.16f); }   // boots
+            }
+            if (MarshintineEnchants.any(menu.armorTags[a])) {   // enchanted armour glows pink too
+                glEnable(GL_BLEND); glBlendFunc(GL_SRC_ALPHA, GL_ONE);
+                float[] c = BetaMenuSystem.shimmerAt(0.3f, a * 0.25f, (float) glfwGetTime());
+                glColor4f(c[0], c[1], c[2], 0.35f);
+                switch (a) {
+                    case 0 -> drawBox(-0.295f, 1.715f, -0.295f, 0.295f, 2.045f, 0.295f);
+                    case 1 -> drawBox(-0.295f, 0.975f, -0.165f, 0.295f, 1.535f, 0.165f);
+                    case 2 -> drawBox(-0.275f, 0.415f, -0.155f, 0.275f, 0.965f, 0.155f);
+                    default -> drawBox(-0.275f, -0.025f, -0.165f, 0.275f, 0.205f, 0.165f);
+                }
+                glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+            }
+        }
+        glColor3f(1f, 1f, 1f);
+    }
+
     private static void drawMcPart(float x0, float y0, float z0, float x1, float y1, float z1, int u, int v, int w, int h, int d) {
         glBegin(GL_QUADS);
         // Top (+Y)
@@ -1309,7 +1380,7 @@ public final class MarshintineGameApp {
             int bid = menu.invIds[i]; int bcnt = menu.invCounts[i];
             if (bid != 0 && bcnt != 0 && MarshintineToolWear.showsBar(bid, menu.invTags[i])) { float wf = MarshintineToolWear.barFill(bid, menu.invTags[i]); float[] wc = MarshintineToolWear.barColourFor(bid, menu.invTags[i]); glDisable(GL_TEXTURE_2D);   // v0.1.91 wear bar
                 glColor3f(0.05f, 0.05f, 0.05f); menu.fillRect(sx + 5, startY + slotSize - 7, slotSize - 10, 3); glColor3f(wc[0], wc[1], wc[2]); menu.fillRect(sx + 5, startY + slotSize - 7, Math.max(1, (int) ((slotSize - 10) * wf)), 3); }
-            if (bid != 0 && bcnt != 0) { menu.drawIsometricBlock(sx + 6, startY + 5, slotSize - 12, bid); if (bcnt != 1) { glDisable(GL_TEXTURE_2D); String num = String.valueOf(bcnt); menu.drawText(sx + slotSize - (num.length() * 9) - 3, startY + slotSize - 13, num, 1.4f, 0.99f, 0.97f, 0.98f); } }
+            if (bid != 0 && bcnt != 0) { menu.drawIsometricBlock(sx + 6, startY + 5, slotSize - 12, bid); if (MarshintineEnchants.any(menu.invTags[i]) || BetaMenuSystem.hasItemGlint(bid, -1)) menu.drawEnchantShimmer(sx + 6, startY + 5, slotSize - 12, bid); /* v0.1.93 */ if (bcnt != 1) { glDisable(GL_TEXTURE_2D); String num = String.valueOf(bcnt); menu.drawText(sx + slotSize - (num.length() * 9) - 3, startY + slotSize - 13, num, 1.4f, 0.99f, 0.97f, 0.98f); } }
         }
         glDisable(GL_TEXTURE_2D);
     }
