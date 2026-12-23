@@ -192,6 +192,9 @@ final class MarshintineVeilGlue {
         for (MarshintineGameApp.MobEntity m : app.mobs) if (m.kind == MarshintineVoidRifts.WARDEN && Math.hypot(m.x - app.px, m.z - app.pz) < 64) {   // v0.1.81
             bossBar = "THE RIFT WARDEN"; bossFrac = (m.hp < 0 ? 1f : m.hp / (float) MarshintineMobTuning.maxHp(m.kind));
         }
+        for (MarshintineGameApp.MobEntity m : app.mobs) if (m.kind == MarshintineRootmother.MOTHER && Math.hypot(m.x - app.px, m.z - app.pz) < 64) {   // v0.1.88
+            bossBar = "THE ROOTMOTHER"; bossFrac = (m.hp < 0 ? 1f : m.hp / (float) MarshintineMobTuning.maxHp(m.kind));
+        }
         for (double[] e : MarshintineBosses.EVENTS) bossEvent(e);
         MarshintineBosses.EVENTS.clear();
         for (double[] b : MarshintineBosses.tickBoulders(app.chunkWorld, dt)) {
@@ -501,7 +504,6 @@ final class MarshintineVeilGlue {
         app.mobs.removeIf(m -> !m.tamed);
         app.drops.clear();
         app.machines.carts.clear();
-        app.piloting = null;   // 2026-12-23: the helm is let go; the ship stays in the dimension it was flying in
         MarshintineRegionStorage.loadRegionsIntoWorld(app.activeRealmName, app.activeRealmSeed, app.chunkWorld);
     }
 

@@ -388,4 +388,5 @@ game.register_items([
     { id: 512, key: "rootwood_shovel", name: "ROOTWOOD SHOVEL", icon: [7, 27], stack: 1, category: :tools },   // v0.1.87
     { id: 513, key: "rootwood_hoe", name: "ROOTWOOD HOE", icon: [8, 27], stack: 1, category: :tools },   // v0.1.87
     { id: 514, key: "rootwood_sword", name: "ROOTWOOD SWORD", icon: [9, 27], stack: 1, category: :weapons },   // v0.1.87
+    { id: 515, key: "heartseed", name: "HEARTSEED", icon: [10, 27], stack: 1, category: :natural_resources },   // v0.1.88
 ])

@@ -18,6 +18,24 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.88: The Depths Awaken: The Rootmother
+
+Take too many hearts from the roots and something comes up to see who is taking them.
+
+- **Waking her.** Break the roothearts of eight different roots in a realm (breaking several blocks of the same heart
+  counts once). The roots tremble at four and stir at eight, and the next heart you take wakes the **Rootmother**. She
+  climbs up out of the dark beneath it.
+- **The Rootmother.** A huge, glowing bulb of pith caged in bark ribs, with eight roots trailing and swaying beneath it
+  like a jellyfish. 300 health, with her own boss bar.
+  - She drifts after you and lashes with her roots, hitting for 8 within three and a half blocks.
+  - Every ten seconds she calls two Gloomrays up from the deep.
+  - **She feeds on the roothearts.** Every five seconds, if any rootheart still hangs within fourteen blocks of her,
+    she draws on it and heals 15. Cut away the hearts around the fight first.
+- **The Heartseed.** When she falls she leaves the Heartseed, along with a heap of roothearts, abyssite and glimmer
+  dust. Carry the Heartseed and you heal a point every four seconds.
+- She falls once per realm. Each realm keeps its own count of hearts taken.
+- Removed Attam.
+
 ## Alpha v0.1.87: The Depths Awaken: Rootwood
 
 A tool set for living off the deep, and a tidy-up of the arc so far.

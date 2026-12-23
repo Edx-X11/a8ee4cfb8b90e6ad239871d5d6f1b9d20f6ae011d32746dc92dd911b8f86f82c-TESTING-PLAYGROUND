@@ -428,6 +428,11 @@ public final class MarshintineGameApp {
             ToolAttributeSystem.maxPlayerHealth = targetMaxHp;
             if (playerHealth > targetMaxHp) playerHealth = targetMaxHp;
         }
+        {   // v0.1.88: the Heartseed heals as you carry it
+            boolean seed = false;
+            for (int ci = 0; ci != 36 && !seed; ci++) seed = (menu.invIds[ci] & 0xFFFF) == MarshintineRootmother.HEARTSEED && menu.invCounts[ci] != 0;
+            playerHealth = Math.min(ToolAttributeSystem.maxPlayerHealth, playerHealth + MarshintineRootmother.seedRegen(dt, seed, playerHealth < ToolAttributeSystem.maxPlayerHealth));
+        }
         if (hasCharm && playerHealth < ToolAttributeSystem.maxPlayerHealth) {
             charmRegenTimer += dt;
             if (charmRegenTimer >= 3.5f) { charmRegenTimer = 0f; playerHealth++; }
@@ -800,6 +805,7 @@ public final class MarshintineGameApp {
             if (breakProgress >= 1.0f) { MarshintineHollowRuins.heardAt = MarshintineHostiles.now; hungerState.addExhaustion(MarshintineHunger.EX_MINE); lastBrokenMeta = chunkWorld.getMeta(targetBlock[0], targetBlock[1], targetBlock[2]);
                 abyssTunnel(tool, tid & 0xFF, lastBrokenMeta, targetBlock);   // v0.1.82
                 { int fed = MarshintineRootwood.feedOnBreak(tool, worldRng); if (fed > 0 && !creative) hungerState.eat(fed, 0.2f); }   // v0.1.87: the root drinks from the stone
+                if ((tid & 0xFF) == MarshintineStates114.STONE_HOST && lastBrokenMeta == MarshintineAbyss.S_ROOTHEART && veil.dimension == MarshintineOldKeeps.HOLLOW && !creative) rootheartBroken(targetBlock);   // v0.1.88
                 if (!creative && (tid & 0xFF) == MarshintineStates114.STONE_HOST && MarshintineShrines.isShrine(lastBrokenMeta)) { chat.addMessage(MarshintineShrines.desecrate()); SoundEngine.playChime(0.5, 0.8f); }   // v0.1.75: the gods are offended
                 if (MarshintineWaterlogging.isWaterlogged(tid)) { chunkWorld.setWater(targetBlock[0], targetBlock[1], targetBlock[2], 0); net.sendBlock(targetBlock[0], targetBlock[1], targetBlock[2], WATER); } else { chunkWorld.setBlock(targetBlock[0], targetBlock[1], targetBlock[2], AIR); net.sendBlock(targetBlock[0], targetBlock[1], targetBlock[2], AIR); } // waterlogged blocks leave their water behind
                 if (tid == BED || tid == BED_HEAD) { int[] pt = bedPartner(targetBlock[0], targetBlock[1], targetBlock[2], tid == BED_HEAD, lastBrokenMeta); if (pt != null) chunkWorld.setBlock(pt[0], pt[1], pt[2], AIR); /* visual polish: only this bed's other half */ drops.add(new ItemDrop(BED, targetBlock[0]+0.5, targetBlock[1]+0.4, targetBlock[2]+0.5)); } else if (tid == LEAVES) spawnLeafDrop(targetBlock[0], targetBlock[1], targetBlock[2]);
@@ -1426,6 +1432,7 @@ public final class MarshintineGameApp {
         if (m.kind == MarshintineCapital.REGENT) veil.regentDefeated(m);   // v0.1.51
         if (byPlayer && MarshintineRootwood.feedOnKill(menu.invIds[selectedSlot] & 0xFFFF) > 0 && !creative) hungerState.eat(MarshintineRootwood.feedOnKill(menu.invIds[selectedSlot] & 0xFFFF), 0.3f);   // v0.1.87
         if (byPlayer && (menu.invIds[selectedSlot] & 0xFFFF) == MarshintineAbyss.ABYSSITE_SWORD) playerHealth = Math.min(ToolAttributeSystem.maxPlayerHealth, playerHealth + MarshintineAbyss.SWORD_HEAL);   // v0.1.82
+        if (m.kind == MarshintineRootmother.MOTHER) { MarshintineRootmother.slain(); chat.addMessage("THE ROOTMOTHER FALLS. THE ROOTS GO STILL"); }   // v0.1.88
         if (m.kind == MarshintineVoidRifts.WARDEN) { MarshintineVoidRifts.wardenSlain(); MarshintineParticles.WORLD.rift((int) Math.floor(m.x), (int) Math.floor(m.y), (int) Math.floor(m.z), 1f, 0f); }   // v0.1.81: its Great Rift closes
         if (m.kind == MarshintineHostiles.BOG_SLIME) mobs.addAll(MarshintineHostiles.split(m, worldRng));   // big slimes split (v0.1.6)
         if (m.kind == MarshintineHostiles.DREEK && m.collar == 1 && worldRng.nextInt(4) == 0) drops.add(new ItemDrop(MarshintineCombatGear.SEA_HARPOON, m.x, m.y + 0.5, m.z));
@@ -1831,6 +1838,8 @@ public final class MarshintineGameApp {
             MarshintineGloomrays.lanternHeld = (menu.invIds[selectedSlot] & 0xFFFF) == MarshintineGloomrays.ABYSS_LANTERN;
             boolean ok = MarshintineGloomrays.allowed(veil.dimension, py, MarshintineAbyss.active(), RbiScriptDatapackEngine.mobSpawning, GameOptions.effectiveDifficulty()) && !creative && !spectator;
             MarshintineGloomrays.tick(dt, ok, chunkWorld.seed(), px, py, pz, worldRng, riftWorld);
+            for (double[] s : MarshintineRootmother.SUMMONS) riftWorld.spawn(MarshintineGloomrays.GLOOMRAY, s[0], s[1], s[2]);   // v0.1.88: the Rootmother's Gloomrays
+            MarshintineRootmother.SUMMONS.clear();
             MarshintineLanternMoths.heartHeld = (menu.invIds[selectedSlot] & 0xFFFF) == MarshintineAbyss.ROOTHEART;   // v0.1.86: Lantern Moths round the roothearts
             boolean moths = MarshintineLanternMoths.allowed(veil.dimension, MarshintineAbyss.rootsOn(), RbiScriptDatapackEngine.mobSpawning) && !spectator;
             MarshintineLanternMoths.tick(dt, moths, chunkWorld.seed(), px, py, pz, worldRng, riftWorld);
@@ -1996,6 +2005,20 @@ public final class MarshintineGameApp {
      * v0.1.75: a coin laid in a shrine's offering bowl asks its god for a blessing (see MarshintineShrines); with an empty
      * hand the shrine tells you whose it is. True when something happened.
      */
+    /** v0.1.88: a rootheart was broken: count it, warn as the roots stir, and on the ninth heart wake the Rootmother. */
+    void rootheartBroken(int[] tb) {
+        int before = MarshintineRootmother.broken();
+        double[] rise = MarshintineRootmother.heartBroken(chunkWorld.seed(), tb[0], tb[1], tb[2], riftWorld.alive(MarshintineRootmother.MOTHER));
+        int now = MarshintineRootmother.broken();
+        if (MarshintineRootmother.motherDown()) return;
+        if (now != before && now == MarshintineRootmother.HEARTS_TO_WAKE / 2) chat.addMessage("THE ROOTS TREMBLE AS THE HEART COMES AWAY");
+        if (now != before && now == MarshintineRootmother.HEARTS_TO_WAKE) chat.addMessage("THE ROOTS STIR. TAKE ONE MORE HEART AND SOMETHING WILL ANSWER");
+        if (rise != null) {
+            riftWorld.spawn(MarshintineRootmother.MOTHER, rise[0], rise[1], rise[2]);
+            chat.addMessage("THE ROOTS SHUDDER. SOMETHING VAST CLIMBS UP OUT OF THE DARK");
+        }
+    }
+
     /** v0.1.82: the abyssite pickaxe and shovel take the block above or below along (sneak to dig just one). */
     void abyssTunnel(int tool, int tid, int tmeta, int[] tb) {
         if (creative || spectator || !MarshintineAbyss.isTunnelTool(tool) || GameOptions.isDown(windowHandle, GameOptions.Key.SNEAK)) return;

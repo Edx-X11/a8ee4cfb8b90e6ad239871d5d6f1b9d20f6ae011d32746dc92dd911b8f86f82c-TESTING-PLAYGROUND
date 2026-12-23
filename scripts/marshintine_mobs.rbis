@@ -197,6 +197,13 @@ game.mob("marshintine:riftling", {   // v0.1.79
     loot_table: "marshintine:mobs/riftling",
 })
 
+game.mob("marshintine:rootmother", {   // v0.1.88
+    name: "Rootmother", max_hp: 300, speed: 1.0, hostile: true, boss: true,
+    goals: [:drift, :lash, :feed_on_roothearts, :summon],
+    note: "Wakes when the roothearts of eight roots have been broken in a realm and a ninth is taken. It drifts after you, lashes with its roots, calls Gloomrays up from the deep, and heals from any rootheart still hanging within fourteen blocks. Falls once per realm, leaving the Heartseed.",
+    loot_table: "marshintine:mobs/rootmother",
+})
+
 game.mob("marshintine:lantern_moth", {   // v0.1.86
     name: "Lantern Moth", max_hp: 4, speed: 1.0, hostile: false,
     goals: [:flutter, :follow_rootheart],

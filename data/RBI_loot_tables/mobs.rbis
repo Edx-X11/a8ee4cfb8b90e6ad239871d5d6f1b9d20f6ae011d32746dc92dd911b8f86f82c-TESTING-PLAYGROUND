@@ -157,6 +157,13 @@ game.loot_table("marshintine:mobs/riftling", rolls: 0, entries: [   // v0.1.79
     { item: "marshintine:glow_dust",   chance: 0.3, count: [1, 2] },
 ])
 
+game.loot_table("marshintine:mobs/rootmother", rolls: 0, entries: [   // v0.1.88
+    { item: "marshintine:heartseed",      chance: 1.0, count: [1, 1] },
+    { item: "marshintine:rootheart",      chance: 1.0, count: [6, 10] },
+    { item: "marshintine:abyssite",       chance: 1.0, count: [4, 8] },
+    { item: "marshintine:glimmer_dust",   chance: 1.0, count: [3, 6] },
+])
+
 game.loot_table("marshintine:mobs/lantern_moth", rolls: 1, entries: [   // v0.1.86
     { item: "marshintine:glimmer_dust", chance: 1.0, count: [1, 2] },
 ])

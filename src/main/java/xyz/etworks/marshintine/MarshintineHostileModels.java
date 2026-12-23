@@ -195,7 +195,8 @@ public final class MarshintineHostileModels {
             case MarshintineDelta.T_HOOD_FACE, MarshintineDelta.T_SHROUD, MarshintineDelta.T_TATTER, MarshintineDelta.T_CLAW -> MarshintineDelta.texel(t, x, y, n);
             case MarshintineVoidRifts.T_CORE, MarshintineVoidRifts.T_EYE, MarshintineVoidRifts.T_SHARD -> MarshintineVoidRifts.texel(t, x, y, n);   // v0.1.79
             case MarshintineGloomrays.T_BACK, MarshintineGloomrays.T_BELLY, MarshintineGloomrays.T_SPOT -> MarshintineGloomrays.texel(t, x, y, n);   // v0.1.83
-            case MarshintineLanternMoths.T_BODY, MarshintineLanternMoths.T_WING -> MarshintineLanternMoths.texel(t, x, y, n);   // v0.1.86   // v0.1.72
+            case MarshintineLanternMoths.T_BODY, MarshintineLanternMoths.T_WING -> MarshintineLanternMoths.texel(t, x, y, n);   // v0.1.86
+            case MarshintineRootmother.T_BARK, MarshintineRootmother.T_PITH -> MarshintineRootmother.texel(t, x, y, n);   // v0.1.88   // v0.1.72
             default -> rgb((int) (90 + n * 20), (int) (40 + n * 10), (int) (90 + n * 20));
         };
     }
@@ -308,7 +309,7 @@ public final class MarshintineHostileModels {
         return switch (kind) {
             case MarshintineHostiles.SKELETON, MarshintineHostiles.DRAGGS, MarshintineHostiles.DROVI, MarshintineHostiles.DREEK, MarshintineHostiles.CRAG_SPIDER,
                     MarshintineHostiles.BOG_SLIME, MarshintineHostiles.LOST_MINER, MarshintineHostiles.PALE_MINER, MarshintineHostiles.GAUNT_MINER,
-                    MarshintineHostiles.PALESKEER, MarshintineDelta.FOG_WRAITH, MarshintineVoidRifts.RIFTLING, MarshintineVoidRifts.WARDEN, MarshintineGloomrays.GLOOMRAY, MarshintineLanternMoths.MOTH -> true;
+                    MarshintineHostiles.PALESKEER, MarshintineDelta.FOG_WRAITH, MarshintineVoidRifts.RIFTLING, MarshintineVoidRifts.WARDEN, MarshintineGloomrays.GLOOMRAY, MarshintineLanternMoths.MOTH, MarshintineRootmother.MOTHER -> true;
             default -> false;
         };
     }
@@ -387,6 +388,7 @@ public final class MarshintineHostileModels {
             case MarshintineVoidRifts.WARDEN -> MarshintineVoidRifts.drawWarden(m);   // v0.1.81
             case MarshintineGloomrays.GLOOMRAY -> MarshintineGloomrays.draw(m);   // v0.1.83
             case MarshintineLanternMoths.MOTH -> MarshintineLanternMoths.draw(m);   // v0.1.86
+            case MarshintineRootmother.MOTHER -> MarshintineRootmother.draw(m);   // v0.1.88
             case MarshintineHostiles.BOG_SLIME -> slime(m);
             default -> { }
         }

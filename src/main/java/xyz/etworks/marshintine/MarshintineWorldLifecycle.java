@@ -107,6 +107,7 @@ public final class MarshintineWorldLifecycle {
         w.favour = MarshintineShrines.save();   // v0.1.75
         w.anchor = MarshintineRiftcraft.save();   // v0.1.80
         w.rifts = MarshintineVoidRifts.save();   // v0.1.81
+        w.deep = MarshintineRootmother.save();   // v0.1.88
         w.farm.addAll(MarshintineFarm.save()); w.oldCrops.addAll(MarshintineFarmingEngine.saveCrops()); w.oldTilled.addAll(MarshintineFarmingEngine.TILLED_SOIL);   // v0.1.71
         for (Map.Entry<String, int[]> e : app.menu.chestIds.entrySet()) {
             if (MarshintineStorage.personal(e.getKey())) continue;   // v0.1.13: the Veil Coffer store is saved with the player
@@ -180,6 +181,7 @@ public final class MarshintineWorldLifecycle {
             app.display.data.putAll(w.display);   // v0.1.13 frames, racks and armor stands
             for (double[] d : w.drops) { MarshintineGameApp.ItemDrop it = new MarshintineGameApp.ItemDrop(MarshintineIdPalette.map(remap, (int) d[0]), d[2], d[3], d[4]); it.tag = (int) d[1]; it.vy = 0; app.drops.add(it); }   // v0.1.17
             app.worldGameMode = w.gameMode;
+            MarshintineRootmother.load(w.deep);   // v0.1.88
             MarshintineVoidRifts.load(w.rifts);   // v0.1.79: no rift follows you between realms; v0.1.81: but its count of closed rifts and its Warden do
             MarshintineRiftcraft.load(w.anchor);   // v0.1.80: each realm its own anchor
             MarshintineShrines.load(w.favour);   // v0.1.75: blessings belong to their realm
@@ -190,7 +192,7 @@ public final class MarshintineWorldLifecycle {
                 java.util.Map<String, float[]> fires = app.campfires.saveState(); MarshintineIdPalette.applyFires(remap, fires); app.campfires.loadState(fires);
             }
         } else {   // a brand-new realm: the mode chosen on the Create Realm screen
-            MarshintineFarm.reset(); MarshintineFarmingEngine.reset(); MarshintineShrines.reset(); MarshintineVoidRifts.resetRealm(); MarshintineRiftcraft.reset();   // v0.1.71: no farms carried over from another realm
+            MarshintineFarm.reset(); MarshintineFarmingEngine.reset(); MarshintineShrines.reset(); MarshintineVoidRifts.resetRealm(); MarshintineRootmother.reset(); MarshintineRiftcraft.reset();   // v0.1.71: no farms carried over from another realm
             app.worldGameMode = MarshintineGameApp.newRealmCreative ? 1 : 0; MarshintineGameApp.newRealmCreative = false;
         }
         app.setGameMode(app.worldGameMode);
