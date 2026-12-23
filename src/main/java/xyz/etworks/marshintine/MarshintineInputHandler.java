@@ -88,7 +88,7 @@ public final class MarshintineInputHandler {
                             app.drops.add(dropped);
                         }
                         app.menu.invCounts[app.selectedSlot] -= toDrop;
-                        if (app.menu.invCounts[app.selectedSlot] <= 0) { app.menu.invCounts[app.selectedSlot] = 0; app.menu.invIds[app.selectedSlot] = 0; }
+                        if (app.menu.invCounts[app.selectedSlot] <= 0) { app.menu.invCounts[app.selectedSlot] = 0; app.menu.invIds[app.selectedSlot] = 0; app.menu.invTags[app.selectedSlot] = 0; }   // v0.1.91: no wear left behind
                         SoundEngine.playPop(); app.swingTimer = 1.0f;
                     }
                     return;
@@ -198,7 +198,7 @@ public final class MarshintineInputHandler {
                     if (app.airshipLeftClick()) return;   // v0.1.26 airships
                     if (app.boatLeftClick()) return;   // v0.1.5: hitting a currach
                     if (app.machines.leftClick()) return;   // v0.1.7: hitting a minecart
-                    MobEntity aimed = app.aimedMob(3.5); int heldHit = app.menu.invIds[app.selectedSlot];
+                    MobEntity aimed = app.aimedMob(3.5); int heldHit = MarshintineToolWear.heldOrHand(app.selectedSlot);   // v0.1.91: a broken blade hits like a fist
                     if (aimed != null) {
                         // Shears (or a bare hand) shear an unsheared Baa as before; anything else is an attack (v0.1.4)
                         if (aimed.kind == MarshintinePassiveMobs.BAA && !aimed.sheared && !aimed.baby && (heldHit == SHEARS || heldHit == 0)) { MobEntity m = aimed;  m.sheared = true; int wCnt = (app.menu.invIds[app.selectedSlot] == SHEARS ? 2 : 1) + ("SHARPNESS".equals(ToolAttributeSystem.slotEnchantName.get(app.selectedSlot)) ? 1 + (ToolAttributeSystem.slotEnchantLevel.getOrDefault(app.selectedSlot, 1) / 2) : 0) + app.gear.extraWool(); for (int wc = 0; wc < wCnt; wc++) app.drops.add(new ItemDrop(WOOL, m.x, m.y + 0.8, m.z)); BetterStatsTracker.sheepSheared++; SoundEngine.playBlock(WOOL, true); m.vy = 4.2; return; }
@@ -221,7 +221,7 @@ public final class MarshintineInputHandler {
                     }
                 }
                 if (button == GLFW_MOUSE_BUTTON_RIGHT && action == GLFW_PRESS) {
-                    int heldItem = app.menu.invIds[app.selectedSlot];
+                    int heldItem = MarshintineToolWear.heldOrHand(app.selectedSlot);   // v0.1.91: a broken tool does nothing special
                     // COMPANIONS: sneak + right-click tames (Golden Roast 47 / Loch Trout 46) or cycles FOLLOW / STAY / FETCH
                     if (glfwGetKey(win, GLFW_KEY_LEFT_SHIFT) == GLFW_PRESS) {
                         String petMsg = MarshintineCompanionEngine.tryTameOrCommandCompanion(app.px, app.py, app.pz, app.menu, app.selectedSlot);

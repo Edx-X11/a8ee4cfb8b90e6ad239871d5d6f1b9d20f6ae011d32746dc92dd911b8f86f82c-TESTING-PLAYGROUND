@@ -320,7 +320,7 @@ public final class MarshintineVoidNet {
         }
         m.drawText(x0 + 16, y0 + 72 + ROWS * CELL + 6, "CLICK: TAKE A STACK   RIGHT-CLICK: TAKE ONE   CLICK YOUR ITEMS BELOW TO STORE THEM", 0.95f, 0.66f, 0.62f, 0.78f);
         int iy = y0 + 72 + ROWS * CELL + 26;
-        for (int s = 0; s < 36; s++) { int r = s < 9 ? 3 : (s - 9) / 9, c = s % 9; m.drawInvSlot(x0 + 16 + c * CELL, iy + r * CELL, CELL - 4, m.invIds[s], m.invCounts[s]); }
+        for (int s = 0; s < 36; s++) { int r = s < 9 ? 3 : (s - 9) / 9, c = s % 9; m.drawInvSlot(x0 + 16 + c * CELL, iy + r * CELL, CELL - 4, m.invIds[s], m.invCounts[s], m.invTags[s]); }
     }
 
     static String compact(long v) { return v < 1000 ? String.valueOf(v) : v < 1_000_000 ? (v / 100) / 10.0 + "K" : (v / 100_000) / 10.0 + "M"; }

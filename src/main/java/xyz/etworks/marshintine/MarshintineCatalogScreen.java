@@ -152,7 +152,7 @@ public final class MarshintineCatalogScreen {
         }
         int hy = gy + ROWS * CELL + 22;
         m.drawText(gx, hy - 16, "HOTBAR", 1.2f, 0.72f, 0.65f, 0.77f);
-        for (int s = 0; s < 9; s++) m.drawInvSlot(gx + s * CELL, hy, CELL - 4, m.invIds[s], m.invCounts[s]);
+        for (int s = 0; s < 9; s++) m.drawInvSlot(gx + s * CELL, hy, CELL - 4, m.invIds[s], m.invCounts[s], m.invTags[s]);
         if (hovered != 0) {
             String tip = MarshintineItemRegistry.get(hovered).displayName;
             int tw = tip.length() * 8 + 14, tx = (int) mouseX + 14, ty = (int) mouseY - 10;

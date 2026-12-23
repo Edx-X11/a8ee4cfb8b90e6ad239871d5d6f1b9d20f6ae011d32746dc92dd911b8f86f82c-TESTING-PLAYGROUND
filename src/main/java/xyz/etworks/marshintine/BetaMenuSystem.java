@@ -44,6 +44,8 @@ public final class BetaMenuSystem {
     /** v0.1.40: how many of an item fit in one slot (its own limit: beds, tools, buckets and runestones stack lower than 64). */
     public static int cap(int id) { return MarshintineStorage.maxStack(id); }
     public static boolean tagged(int id) { return id == 206 || id == 207 || id == MarshintineFireworks.STAR || id == MarshintineFireworks.ROCKET; }
+    /** v0.1.91: what keeps its tag when it moves: tagged items, and tools (their tag is their wear). */
+    public static boolean keepsTag(int id) { return tagged(id) || MarshintineToolWear.wears(id); }
     /** The open book (v0.1.5) and who signs it; bookAction gets 1 = embed map, 2 = signed. */
     public final MarshintineBookScreen book = new MarshintineBookScreen();
     public String playerName = "A Highlander";
@@ -140,8 +142,8 @@ public final class BetaMenuSystem {
         if (id < 0) id &= 0xFF;   // an old byte-sized id above 127
         if (id == 0 || count <= 0) return 0;
         int left = count;
-        if (tagged(id)) {
-            for (int i = 0; i != 36 && left > 0; i++) if (invIds[i] == 0) { invIds[i] = id; invCounts[i] = Math.min(64, left); invTags[i] = tag; left -= invCounts[i]; }
+        if (keepsTag(id)) {
+            for (int i = 0; i != 36 && left > 0; i++) if (invIds[i] == 0) { invIds[i] = id; invCounts[i] = Math.min(cap(id), left); invTags[i] = tag; left -= invCounts[i]; }
         } else {
             int cap = cap(id);
             for (int i = 0; i != 36 && left > 0; i++) if (invIds[i] == id && invCounts[i] < cap) { int add = Math.min(cap - invCounts[i], left); invCounts[i] += add; left -= add; }
@@ -174,10 +176,14 @@ public final class BetaMenuSystem {
         kilnCookTime = MarshintineKiln.progress(kilnState) * 3.0f; kilnFuelTime = kilnState.burnLeft;
     }
     public int[] getCraftResult() {
+        int[] rp = MarshintineToolWear.repair(craftGrid, craftGridTags);   // v0.1.91: two worn tools make one
+        if (rp != null) return rp;
         int[] fw = MarshintineFireworks.craft(craftGrid, craftGridTags);   // v0.1.7 shapeless firework recipes
         return fw != null ? fw : matchBetaRecipe(new int[]{craftGrid[0], craftGrid[1], 0, craftGrid[2], craftGrid[3], 0, 0, 0, 0});
     }
     public int[] getTableResult() {
+        int[] rp = MarshintineToolWear.repair(tableGrid, tableGridTags);   // v0.1.91
+        if (rp != null) return rp;
         int[] fw = MarshintineFireworks.craft(tableGrid, tableGridTags);
         return fw != null ? fw : matchBetaRecipe(tableGrid);
     }
@@ -544,7 +550,7 @@ return true;
     private void quickMove(int[] srcIds, int[] srcCounts, int idx, int[] dstIds, int[] dstCounts, int dstStart, int dstEnd) {
         int id = srcIds[idx]; int cnt = srcCounts[idx];
         if (id == 0 || cnt == 0) return;
-        if (tagged(id)) {
+        if (keepsTag(id)) {
             int[] st = tagsOf(srcIds), dt = tagsOf(dstIds);
             for (int i = dstStart; i != dstEnd; i++) if (dstIds[i] == 0) { dstIds[i] = id; dstCounts[i] = cnt; setTag(dt, i, tagAt(st, idx)); srcIds[idx] = 0; srcCounts[idx] = 0; setTag(st, idx, 0); return; }
             return;
@@ -690,7 +696,7 @@ return true;
         if (!shiftDown || invIds[idx] == 0 || invCounts[idx] <= 0) return false;
         int id = invIds[idx]; int cnt = invCounts[idx];
         int start = (idx < 9) ? 9 : 0, end = (idx < 9) ? 36 : 9;
-        if (tagged(id)) {
+        if (keepsTag(id)) {
             for (int s2 = start; s2 < end; s2++) if (invIds[s2] == 0) { invIds[s2] = id; invCounts[s2] = cnt; invTags[s2] = invTags[idx]; invIds[idx] = 0; invCounts[idx] = 0; invTags[idx] = 0; return true; }
             return true;
         }
@@ -878,26 +884,26 @@ return true;
                 // 6-7, an arrow, the result under 9 (all lined up with the rows below)
                 for (int a = 0; a < 4; a++) drawInvSlot(px0 + INV_ARMOR_X + a * 40, py0 + INV_TOP_Y, 36, armorIds[a], armorIds[a] == 0 ? 0 : 1);   // v0.1.6 armour
                 drawText(px0 + INV_ARMOR_X, py0 + INV_TOP_Y + 44, "ARMOUR " + (int) MarshintineCombatGear.points(armorIds), 1.2f, 0.72f, 0.65f, 0.77f);
-                for (int r = 0; r != 2; r++) for (int c = 0; c != 2; c++) drawInvSlot(px0 + INV_CRAFT_X + c * 40, py0 + INV_CRAFT_Y + r * 40, 36, craftGrid[r * 2 + c], craftCounts[r * 2 + c]);
+                for (int r = 0; r != 2; r++) for (int c = 0; c != 2; c++) drawInvSlot(px0 + INV_CRAFT_X + c * 40, py0 + INV_CRAFT_Y + r * 40, 36, craftGrid[r * 2 + c], craftCounts[r * 2 + c], craftGridTags[r * 2 + c]);
                 drawArrow(px0 + INV_CRAFT_X + 82, py0 + INV_TOP_Y + 18, 30);
-                int[] res = getCraftResult(); drawInvSlot(px0 + INV_OUT_X, py0 + INV_TOP_Y, 36, res[0], res[1]);
+                int[] res = getCraftResult(); drawInvSlot(px0 + INV_OUT_X, py0 + INV_TOP_Y, 36, res[0], res[1], res.length > 2 ? res[2] : 0);
                 glDisable(GL_TEXTURE_2D); glColor3f(0.30f, 0.22f, 0.36f); fillRect(px0 + 14, py0 + 134, 352, 2);   // a line between the top and the inventory
             } else if (screen == Screen.CRAFTING_TABLE) {
-                for (int r = 0; r != 3; r++) for (int c = 0; c != 3; c++) drawInvSlot(px0 + 135 + c * 40, py0 + 22 + r * 40, 36, tableGrid[r * 3 + c], tableCounts[r * 3 + c]);
+                for (int r = 0; r != 3; r++) for (int c = 0; c != 3; c++) drawInvSlot(px0 + 135 + c * 40, py0 + 22 + r * 40, 36, tableGrid[r * 3 + c], tableCounts[r * 3 + c], tableGridTags[r * 3 + c]);
                 drawArrow(px0 + 261, py0 + 79, 30);   // v0.1.66
-                int[] res = getTableResult(); drawInvSlot(px0 + 296, py0 + 60, 40, res[0], res[1]);
+                int[] res = getTableResult(); drawInvSlot(px0 + 296, py0 + 60, 40, res[0], res[1], res.length > 2 ? res[2] : 0);
             } else if (screen == Screen.CHEST_UI) {
                 int[] cIds = chestIds.computeIfAbsent(activeChestKey, k -> new int[27]); int[] cCnts = chestCounts.computeIfAbsent(activeChestKey, k -> new int[27]);
-                for (int i = 0; i != 27; i++) drawInvSlot(px0 + 14 + (i % 9) * 40, py0 + 22 + (i / 9) * 40, 36, cIds[i], cCnts[i]);
+                for (int i = 0; i != 27; i++) drawInvSlot(px0 + 14 + (i % 9) * 40, py0 + 22 + (i / 9) * 40, 36, cIds[i], cCnts[i], tagAt(tagsOf(cIds), i));
             } else {
                 drawKiln(px0, py0);
             }
-            for (int i = 0; i != 27; i++) drawInvSlot(px0 + 14 + (i % 9) * 40, py0 + 148 + (i / 9) * 40, 36, invIds[9 + i], invCounts[9 + i]);
-            for (int i = 0; i != 9; i++) drawInvSlot(px0 + 14 + i * 40, py0 + 276, 36, invIds[i], invCounts[i]);
+            for (int i = 0; i != 27; i++) drawInvSlot(px0 + 14 + (i % 9) * 40, py0 + 148 + (i / 9) * 40, 36, invIds[9 + i], invCounts[9 + i], invTags[9 + i]);
+            for (int i = 0; i != 9; i++) drawInvSlot(px0 + 14 + i * 40, py0 + 276, 36, invIds[i], invCounts[i], invTags[i]);
             if (screen == Screen.INVENTORY || screen == Screen.CRAFTING_TABLE) {
         if (screen == Screen.INVENTORY && hasBackpack()) {
             glDisable(GL_TEXTURE_2D); glColor3f(0.14f, 0.10f, 0.17f); fillRect(px0, py0 + 324, 380, 92); strokeRect(px0, py0 + 324, 380, 92, 0.96f, 0.45f, 0.71f);
-            for (int i = 0; i != 18; i++) drawInvSlot(px0 + 14 + (i % 9) * 40, py0 + 332 + (i / 9) * 40, 36, backpackIds[i], backpackCounts[i]);
+            for (int i = 0; i != 18; i++) drawInvSlot(px0 + 14 + (i % 9) * 40, py0 + 332 + (i / 9) * 40, 36, backpackIds[i], backpackCounts[i], backpackTags[i]);
         } jei.render(this, w, h, mouseX, mouseY, 0.016f);
             int bx = px0 - 208, by = py0;
             if (bx >= 6) {   // v0.1.66: only when the window has room for it (it was cut off at the left edge)
@@ -943,8 +949,8 @@ return true;
             drawInvSlot(px0 + 258, py0 + 52, 44, forged, forged != 0 ? 1 : 0);
             String trait = forged != 0 ? TinkerForgeSystem.getPartTrait(tinkerSlots[0], tinkerSlots[1], tinkerSlots[2]) : "COBALT/AMETHYST + PLANKS + STICK";
             drawText(px0 + 20, py0 + 108, trait, 1.25f, 0.52f, 0.92f, 0.72f);
-            for (int i = 0; i != 27; i++) drawInvSlot(px0 + 14 + (i % 9) * 40, py0 + 148 + (i / 9) * 40, 36, invIds[9 + i], invCounts[9 + i]);
-            for (int i = 0; i != 9; i++) drawInvSlot(px0 + 14 + i * 40, py0 + 276, 36, invIds[i], invCounts[i]);
+            for (int i = 0; i != 27; i++) drawInvSlot(px0 + 14 + (i % 9) * 40, py0 + 148 + (i / 9) * 40, 36, invIds[9 + i], invCounts[9 + i], invTags[9 + i]);
+            for (int i = 0; i != 9; i++) drawInvSlot(px0 + 14 + i * 40, py0 + 276, 36, invIds[i], invCounts[i], invTags[i]);
             if (cursorId != 0) drawIsometricBlock((int) mouseX - 12, (int) mouseY - 12, 24, cursorId);
             else if (hoverTip != null) { int tw = hoverTip.length() * 9 + 16, tx = (int) mouseX + 12, ty = (int) mouseY - 10; glDisable(GL_TEXTURE_2D); glColor3f(0.10f, 0.08f, 0.13f); fillRect(tx, ty, tw, 24); strokeRect(tx, ty, tw, 24, 0.96f, 0.45f, 0.71f); drawText(tx + 8, ty + 6, hoverTip, 1.4f, 0.99f, 0.97f, 0.98f); }
         } else if (screen == Screen.PAUSED) { drawCentered(cx, h / 2 - 110, "GAME MENU", 2.8f, 0.99f, 0.97f, 0.98f); drawButton(cx - 160, h / 2 - 64, 320, 34, "BACK TO GAME", true); drawButton(cx - 160, h / 2 - 22, 320, 34, "OPTIONS...", true); drawButton(cx - 160, h / 2 + 20, 320, 34, (net != null && net.isHosting()) ? "LAN ACTIVE (PORT 25575)" : "OPEN TO LAN", true); drawButton(cx - 160, h / 2 + 62, 320, 34, "SAVE AND QUIT TO TITLE", true); drawButton(cx - 160, h / 2 + 104, 320, 34, "IRC CHAT (P2P)", true); }
@@ -1032,8 +1038,8 @@ return true;
             drawText(bx + 6, by + 5, RUNE_NAMES[r] + "  " + RUNES[r][1] + "S " + RUNES[r][2] + "D", 1.15f, ok ? 0.99f : 0.50f, ok ? 0.86f : 0.42f, ok ? 0.95f : 0.55f);
             if (hit(mouseX, mouseY, bx, by, 236, 22)) hoverTip = RUNE_TIPS[r];
         }
-        for (int i = 0; i != 27; i++) drawInvSlot(px0 + 14 + (i % 9) * 40, py0 + 148 + (i / 9) * 40, 36, invIds[9 + i], invCounts[9 + i]);
-        for (int i = 0; i != 9; i++) drawInvSlot(px0 + 14 + i * 40, py0 + 276, 36, invIds[i], invCounts[i]);
+        for (int i = 0; i != 27; i++) drawInvSlot(px0 + 14 + (i % 9) * 40, py0 + 148 + (i / 9) * 40, 36, invIds[9 + i], invCounts[9 + i], invTags[9 + i]);
+        for (int i = 0; i != 9; i++) drawInvSlot(px0 + 14 + i * 40, py0 + 276, 36, invIds[i], invCounts[i], invTags[i]);
         if (cursorId != 0) drawIsometricBlock((int) mouseX - 12, (int) mouseY - 12, 24, cursorId);
         else if (hoverTip != null) { int tw = hoverTip.length() * 9 + 16, tx = (int) mouseX + 12, ty = (int) mouseY - 10; glDisable(GL_TEXTURE_2D); glColor3f(0.10f, 0.05f, 0.14f); fillRect(tx, ty, tw, 22); strokeRect(tx, ty, tw, 22, 0.96f, 0.45f, 0.71f); drawText(tx + 8, ty + 5, hoverTip, 1.2f, 0.99f, 0.90f, 0.96f); }
     }
@@ -1058,7 +1064,9 @@ return true;
         glBegin(GL_TRIANGLES); glVertex2f(x + len - 10, y - 8); glVertex2f(x + len, y); glVertex2f(x + len - 10, y + 8); glEnd();
     }
 
-    public void drawInvSlot(int x, int y, int sz, int id, int count) {
+    public void drawInvSlot(int x, int y, int sz, int id, int count) { drawInvSlot(x, y, sz, id, count, 0); }
+    /** v0.1.91: with the slot's tag, so a worn tool shows its wear bar. */
+    public void drawInvSlot(int x, int y, int sz, int id, int count, int tag) {
         glDisable(GL_TEXTURE_2D);
         boolean hovered = hit(mouseX, mouseY, x, y, sz, sz);
         glColor3f(hovered ? 0.16f : 0.08f, hovered ? 0.12f : 0.06f, hovered ? 0.20f : 0.10f); fillRect(x, y, sz, sz);
@@ -1072,7 +1080,12 @@ return true;
                 glColor4f(0.96f, 0.45f, 0.71f, pulse);
                 fillRect(x + 3, y + 3, sz - 6, sz - 6);
             }
-            if (ToolAttributeSystem.isToolOrWeapon(id)) {
+            if (MarshintineToolWear.wears(id)) {   // v0.1.91: real wear, carried in the slot's tag
+                if (MarshintineToolWear.showsBar(id, tag)) { float f = MarshintineToolWear.barFill(id, tag); float[] c = MarshintineToolWear.barColourFor(id, tag);
+                    glDisable(GL_TEXTURE_2D); glColor3f(0.05f, 0.05f, 0.05f); fillRect(x + 4, y + sz - 6, sz - 8, 3);
+                    glColor3f(c[0], c[1], c[2]); fillRect(x + 4, y + sz - 6, Math.max(1, (int) ((sz - 8) * f)), 3); }
+                if (hovered) hoverTip = MarshintineToolWear.tip(blockFullName(id), id, tag);
+            } else if (ToolAttributeSystem.isToolOrWeapon(id)) {
                 int maxD = ToolAttributeSystem.getMaxDurability(id), curD = ToolAttributeSystem.getDurability(x * 31 + y, id);
                 float pct = Math.max(0f, Math.min(1f, (float) curD / Math.max(1, maxD)));
                 glDisable(GL_TEXTURE_2D); glColor3f(0.1f, 0.1f, 0.1f); fillRect(x + 4, y + sz - 6, sz - 8, 3);

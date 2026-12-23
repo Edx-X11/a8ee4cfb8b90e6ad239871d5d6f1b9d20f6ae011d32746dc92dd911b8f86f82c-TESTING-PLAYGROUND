@@ -275,6 +275,7 @@ and adventure mod, a sky dimension, a giant-creature mod); everything we make is
 - v0.1.88 (DONE, test `V0188RootmotherTest`): the Rootmother (kind 35), Heartseed 515, world.dat DEEP tag. Next: v0.1.89 the two hearts.
 - v0.1.89 (DONE, test `V0189TwoHeartsTest`): heartsteel 517, tools 518..522, Twinheart 516. Next: v0.1.90 the closing audit.
 - v0.1.90 (DONE, test `V0190ClosingAuditTest`): closing audit; rift and summon leakage across worlds fixed; Warden-death exploit fixed; README arcs. The 0.1.79..0.1.90 run is complete.
+- v0.1.91 (DONE, test `V0191ToolWearTest`): tool wear in the slot tag's low 14 bits; broken tools kept and act as a hand; two-of-a-kind grid repair; wear bars; showcase `kit`.
 - Next: v0.1.40 audits from the daily runs (stack limits per item, item drops despawning); then more Hollow ideas.
 
 ### Later (after everything above) - the Hollow Cathedral

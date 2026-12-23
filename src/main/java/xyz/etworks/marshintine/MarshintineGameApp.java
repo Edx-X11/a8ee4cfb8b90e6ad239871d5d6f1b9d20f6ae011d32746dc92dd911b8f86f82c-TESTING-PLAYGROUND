@@ -339,7 +339,11 @@ public final class MarshintineGameApp {
         Path gameRoot = Paths.get("").toAbsolutePath().normalize();
         System.out.println("[STEP 1] Loading project..."); RbiNbtStructureEngine.loadAllStructures(); MarshintineScripting.setWorld(scriptWorld()); MarshintineScripting.loadAll(gameRoot); baseProject = RbiContentLoader.loadProject(gameRoot, seedArg); RbisValidator.validateAndLog(gameRoot); System.out.println("[STEP 2] Project loaded.");
         activeRealmSeed = baseProject.resolvedSeed();
-        menu = new BetaMenuSystem(gameRoot); menu.overflow = (id, n, tag) -> { for (int k = 0; k < Math.min(n, 640); k++) { ItemDrop d = new ItemDrop(id, px, py + 0.6, pz); d.tag = tag; drops.add(d); } };
+        menu = new BetaMenuSystem(gameRoot);
+        MarshintineToolWear.menu = menu; MarshintineToolWear.exempt = () -> creative || spectator;   // v0.1.91 tool wear
+        MarshintineToolWear.say = s -> chat.addMessage(s);
+        MarshintineToolWear.breakFx = () -> { SoundEngine.playBlock(PLANKS, true); MarshintineParticles.WORLD.blockBreak((int) Math.floor(px), (int) Math.floor(py + 1.2), (int) Math.floor(pz), 0x8A7A62); };
+        menu.overflow = (id, n, tag) -> { for (int k = 0; k < Math.min(n, 640); k++) { ItemDrop d = new ItemDrop(id, px, py + 0.6, pz); d.tag = tag; drops.add(d); } };
         menu.net = net; net.startLanScanner();
         social.init(gameRoot);   // v0.1.8 friends, chat mesh and co-op
         menu.openChat = social::openChat;   // IRC CHAT button on the title and pause menus
@@ -726,7 +730,7 @@ public final class MarshintineGameApp {
             double ud = MarshintineVerticality.updraft(vertBlocks, px, py, pz);
             if (ud > 0) { vy = MarshintineVerticality.liftVy(vy, ud, dt); peakFallY = py; onGround = false; }
         }
-        if (riding == null && !flying && !swimming && !onLadder && menu.invIds[selectedSlot] == MarshintineStratosphere.HIGHLAND_GLIDER) {   // v0.1.19 Highland Glider
+        if (riding == null && !flying && !swimming && !onLadder && menu.invIds[selectedSlot] == MarshintineStratosphere.HIGHLAND_GLIDER && !MarshintineToolWear.brokenAt(selectedSlot)) {   // v0.1.19 Highland Glider
             double[] gv = {vx, vy, vz}; double wx = vx, wz = vz;
             if (MarshintineStratosphere.glide(gv, yaw, MarshintineVerticality.updraft(vertBlocks, px, py, pz), dt, onGround)) {
                 vx = gv[0]; vy = gv[1]; vz = gv[2]; peakFallY = py;   // no fall damage while gliding
@@ -793,7 +797,7 @@ public final class MarshintineGameApp {
 
         if (spectator) { targetBlock = null; placeBlock = null; breakProgress = 0f; }   // v0.1.70: nothing to aim at
         if (cursorLocked && menu.screen == BetaMenuSystem.Screen.IN_GAME && MarshintineControls.attackHeld(window) && targetBlock != null && aimedMob(3.5) == null) {
-            byte tid = chunkWorld.getBlock(targetBlock[0], targetBlock[1], targetBlock[2]); int tool = menu.invIds[selectedSlot];
+            byte tid = chunkWorld.getBlock(targetBlock[0], targetBlock[1], targetBlock[2]); int tool = MarshintineToolWear.heldOrHand(selectedSlot);   // v0.1.91: a broken tool digs like a hand
             // Hardness and the right tool come from data/marshintine_blocks.rbis (v0.1.4); hardness -1 cannot be broken
             // v0.1.69: the classic timings (MarshintineMining): speed / hardness / 30 a tick, / 100 without a good enough tool
             boolean harvest = MarshintineTools121.canHarvest(tool, tid & 0xFF, chunkWorld.getMeta(targetBlock[0], targetBlock[1], targetBlock[2]));
@@ -812,11 +816,11 @@ public final class MarshintineGameApp {
                 if (!creative && (tid & 0xFF) == MarshintineStates114.STONE_HOST && MarshintineShrines.isShrine(lastBrokenMeta)) { chat.addMessage(MarshintineShrines.desecrate()); SoundEngine.playChime(0.5, 0.8f); }   // v0.1.75: the gods are offended
                 if (MarshintineWaterlogging.isWaterlogged(tid)) { chunkWorld.setWater(targetBlock[0], targetBlock[1], targetBlock[2], 0); net.sendBlock(targetBlock[0], targetBlock[1], targetBlock[2], WATER); } else { chunkWorld.setBlock(targetBlock[0], targetBlock[1], targetBlock[2], AIR); net.sendBlock(targetBlock[0], targetBlock[1], targetBlock[2], AIR); } // waterlogged blocks leave their water behind
                 if (tid == BED || tid == BED_HEAD) { int[] pt = bedPartner(targetBlock[0], targetBlock[1], targetBlock[2], tid == BED_HEAD, lastBrokenMeta); if (pt != null) chunkWorld.setBlock(pt[0], pt[1], pt[2], AIR); /* visual polish: only this bed's other half */ drops.add(new ItemDrop(BED, targetBlock[0]+0.5, targetBlock[1]+0.4, targetBlock[2]+0.5)); } else if (tid == LEAVES) spawnLeafDrop(targetBlock[0], targetBlock[1], targetBlock[2]);
-                else if (tid == LEAVES && tool == SHEARS) { drops.add(new ItemDrop(LEAVES, targetBlock[0] + 0.5, targetBlock[1] + 0.4, targetBlock[2] + 0.5)); } else { int fortune = (tid == ROSE_CRYSTAL || tid == AMETHYST_ORE) ? ToolAttributeSystem.getFortuneBonus(selectedSlot) : 1; breakingTool = tool; spawnBlockDrops(tid & 0xFF, targetBlock[0], targetBlock[1], targetBlock[2], fortune); } fireBlockEvent("block_broken", tid & 0xFF, targetBlock[0], targetBlock[1], targetBlock[2], tool); BetterStatsTracker.blocksMined++; if (tid == ROSE_CRYSTAL || tid == AMETHYST_ORE) BetterStatsTracker.crystalsHarvested++; if (ToolAttributeSystem.damageTool(selectedSlot, tool)) {
+                else if (tid == LEAVES && tool == SHEARS) { drops.add(new ItemDrop(LEAVES, targetBlock[0] + 0.5, targetBlock[1] + 0.4, targetBlock[2] + 0.5)); } else { int fortune = (tid == ROSE_CRYSTAL || tid == AMETHYST_ORE) ? ToolAttributeSystem.getFortuneBonus(selectedSlot) : 1; breakingTool = tool; spawnBlockDrops(tid & 0xFF, targetBlock[0], targetBlock[1], targetBlock[2], fortune); } fireBlockEvent("block_broken", tid & 0xFF, targetBlock[0], targetBlock[1], targetBlock[2], tool); BetterStatsTracker.blocksMined++; if (tid == ROSE_CRYSTAL || tid == AMETHYST_ORE) BetterStatsTracker.crystalsHarvested++; if (MarshintineToolWear.wears(menu.invIds[selectedSlot]) ? MarshintineToolWear.useBreak(selectedSlot, menu.invIds[selectedSlot], tid & 0xFF) && false /* kept broken */ : ToolAttributeSystem.damageTool(selectedSlot, tool)) {
                 menu.invCounts[selectedSlot] = 0; menu.invIds[selectedSlot] = 0;
                 for (int rSlot = 9; rSlot != 36; rSlot++) {
                     if (menu.invIds[rSlot] == tool && menu.invCounts[rSlot] != 0) {
-                        menu.invIds[selectedSlot] = tool; menu.invCounts[selectedSlot] = menu.invCounts[rSlot];
+                        menu.invIds[selectedSlot] = tool; menu.invCounts[selectedSlot] = menu.invCounts[rSlot]; menu.invTags[selectedSlot] = menu.invTags[rSlot]; menu.invTags[rSlot] = 0;   // v0.1.91: its wear comes along
                         menu.invIds[rSlot] = 0; menu.invCounts[rSlot] = 0; SoundEngine.playPop(); break;
                     }
                 }
@@ -1289,6 +1293,8 @@ public final class MarshintineGameApp {
             drawWidgetTile2D(i, 2, sx, startY, slotSize, slotSize);
             if (i == selectedSlot) drawWidgetTile2D(9, 2, sx - 3, startY - 3, slotSize + 6, slotSize + 6);
             int bid = menu.invIds[i]; int bcnt = menu.invCounts[i];
+            if (bid != 0 && bcnt != 0 && MarshintineToolWear.showsBar(bid, menu.invTags[i])) { float wf = MarshintineToolWear.barFill(bid, menu.invTags[i]); float[] wc = MarshintineToolWear.barColourFor(bid, menu.invTags[i]); glDisable(GL_TEXTURE_2D);   // v0.1.91 wear bar
+                glColor3f(0.05f, 0.05f, 0.05f); menu.fillRect(sx + 5, startY + slotSize - 7, slotSize - 10, 3); glColor3f(wc[0], wc[1], wc[2]); menu.fillRect(sx + 5, startY + slotSize - 7, Math.max(1, (int) ((slotSize - 10) * wf)), 3); }
             if (bid != 0 && bcnt != 0) { menu.drawIsometricBlock(sx + 6, startY + 5, slotSize - 12, bid); if (bcnt != 1) { glDisable(GL_TEXTURE_2D); String num = String.valueOf(bcnt); menu.drawText(sx + slotSize - (num.length() * 9) - 3, startY + slotSize - 13, num, 1.4f, 0.99f, 0.97f, 0.98f); } }
         }
         glDisable(GL_TEXTURE_2D);
@@ -1399,7 +1405,7 @@ public final class MarshintineGameApp {
     void attackMob(MobEntity m, int held) { hungerState.addExhaustion(MarshintineHunger.EX_ATTACK);
         MarshintineItemRegistry.ItemDef d = MarshintineItemRegistry.get(held);
         float dmg = (d != null && d.isTool() ? Math.max(1f, d.attackDamage) : 1f) * MarshintineShrines.damageScale();   // v0.1.75: Fearghal of the Blade
-        if (d != null && d.isTool()) ToolAttributeSystem.damageTool(selectedSlot, held);
+        if (d != null && d.isTool()) { if (MarshintineToolWear.wears(held)) MarshintineToolWear.useHit(selectedSlot, held); else ToolAttributeSystem.damageTool(selectedSlot, held); }   // v0.1.91
         if (held == MarshintineEmberForge.GARNET_SWORD) m.smoulder = MarshintineEmberForge.SMOULDER_SECONDS;   // v0.1.76
         boolean riftThrow = (held == MarshintineRiftcraft.RIFT_SWORD || held == MarshintineHeartsteel.HS_SWORD) && MarshintineMobTuning.maxHp(m.kind) < 100;   // v0.1.80: not the great ones
         // v0.1.5: a struck wild wolf calls its pack; tamed wolves join the player's fight
@@ -1705,7 +1711,7 @@ public final class MarshintineGameApp {
         if (creative || dmg <= 0) return;
         dmg *= veil.damageMult();   // v0.1.9 the Cairn's Ward
         int held = menu.invIds[selectedSlot];
-        if (blocking && MarshintineCombatGear.isShield(held) && MarshintineCombatGear.inFront(px, pz, yaw, fromX, fromZ)) {
+        if (blocking && MarshintineCombatGear.isShield(held) && !MarshintineToolWear.brokenAt(selectedSlot) && MarshintineCombatGear.inFront(px, pz, yaw, fromX, fromZ)) {
             dmg *= 1f - MarshintineCombatGear.blockFraction(held);
             SoundEngine.playBlock(held == MarshintineCombatGear.IRON_SHIELD ? STONE : PLANKS, false);
             ToolAttributeSystem.damageTool(selectedSlot, held);
@@ -2033,6 +2039,7 @@ public final class MarshintineGameApp {
         chunkWorld.setBlock(x, y, z, AIR); net.sendBlock(x, y, z, AIR);
         breakingTool = tool; spawnBlockDrops(pid, x, y, z, 1); fireBlockEvent("block_broken", pid, x, y, z, tool);
         MarshintineParticles.WORLD.blockBreak(x, y, z, 0x7A7470);
+        MarshintineToolWear.useBreak(selectedSlot, tool, pid);   // v0.1.91: the second block wears the tool too
     }
 
     /** v0.1.80: sneak and use a Rift Shard to step back through to your Rift Anchor (the shard is spent). */

@@ -29,6 +29,7 @@ public final class ToolAttributeSystem {
     }
 
     public static boolean damageTool(int slot, int id) {
+        if (MarshintineToolWear.menu != null && MarshintineToolWear.wears(id)) { MarshintineToolWear.use(slot, 1); return false; }   // v0.1.91: real wear in the slot's tag; a broken tool is kept
         if (!isToolOrWeapon(id)) return false;
         int lvl = slotEnchantLevel.getOrDefault(slot, 0);
         if ("UNBREAKING".equals(slotEnchantName.get(slot)) && Math.random() < (lvl * 0.15)) return false;

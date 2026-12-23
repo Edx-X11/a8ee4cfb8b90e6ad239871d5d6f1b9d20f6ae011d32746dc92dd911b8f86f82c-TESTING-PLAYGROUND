@@ -18,6 +18,31 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.91: Worn Edges
+
+Tools wear out now. Every tool, weapon, shield and glider has always listed a number of uses, but until now none of
+them actually lost any.
+
+- **Wear.** A tool loses one use for each block it breaks, and a sword loses two. Blocks that break instantly, like
+  flowers and grass, cost nothing. A sword loses one use for each hit on a creature, and any other tool used as a
+  weapon loses two. The Abyss tunnelling tools wear for both blocks they cut. A Highland Glider wears a little for
+  each second of flight.
+- **The wear bar.** Once a tool has been used, a bar under it in every slot, on the hotbar and in chests shows how
+  much is left. It goes from green through yellow to red. Hover over a tool to see its exact uses left, such as
+  "(212/251)".
+- **Broken, not lost.** A tool at its last use cracks and gives a line in chat, but it **stays in your inventory**.
+  Until it's mended it's no better than a bare hand: it digs and hits like a fist, and a broken shield or glider does
+  nothing.
+- **Mending.** Lay two of the same tool together in any crafting grid to get one tool back with the uses left on both,
+  plus a twentieth of a new one. Two broken tools mend into one with a little life in it. (Two new tools won't join,
+  so you can't lose one by accident.) Mending at an anvil with a repair shard comes next, in v0.1.92.
+- **Wear travels with the tool.** It stays the same through your cursor, the backpack, chests, shift-clicks, items
+  dropped on the ground, and saves and loads. Old saves open as before: every tool in them starts new.
+- **Creative and spectator** players never wear anything.
+- **Fix:** dropping the last item from a hotbar slot with the drop key left that slot's tag behind, so the next item
+  put there could pick up a book's pages or a tool's wear that wasn't its own.
+- Removed Attam.
+
 ## Alpha v0.1.90: The Closing Audit
 
 The end of the Void Awakens and the Depths Awaken: a full check of everything from v0.1.79 to v0.1.89, and the
