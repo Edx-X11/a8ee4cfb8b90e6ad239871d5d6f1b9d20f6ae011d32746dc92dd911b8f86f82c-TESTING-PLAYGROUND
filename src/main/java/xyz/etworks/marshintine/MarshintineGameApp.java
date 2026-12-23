@@ -423,7 +423,10 @@ public final class MarshintineGameApp {
         }
         boolean hasCharm = false;
         for (int ci = 0; ci != 36; ci++) if (menu.invIds[ci] == ROSE_CHARM && menu.invCounts[ci] != 0) { hasCharm = true; break; }
-        int targetMaxHp = hasCharm ? 30 : 20;
+        boolean twin = false;   // v0.1.89: the Twinheart
+        for (int ci = 0; ci != 36 && !twin; ci++) twin = (menu.invIds[ci] & 0xFFFF) == MarshintineHeartsteel.TWINHEART && menu.invCounts[ci] != 0;
+        int targetMaxHp = twin ? MarshintineHeartsteel.TWIN_MAX_HP : hasCharm ? 30 : 20;
+        playerHealth = Math.min(targetMaxHp, playerHealth + MarshintineHeartsteel.regen(dt, twin, playerHealth < targetMaxHp));
         if (ToolAttributeSystem.maxPlayerHealth != targetMaxHp) {
             ToolAttributeSystem.maxPlayerHealth = targetMaxHp;
             if (playerHealth > targetMaxHp) playerHealth = targetMaxHp;
@@ -1398,7 +1401,7 @@ public final class MarshintineGameApp {
         float dmg = (d != null && d.isTool() ? Math.max(1f, d.attackDamage) : 1f) * MarshintineShrines.damageScale();   // v0.1.75: Fearghal of the Blade
         if (d != null && d.isTool()) ToolAttributeSystem.damageTool(selectedSlot, held);
         if (held == MarshintineEmberForge.GARNET_SWORD) m.smoulder = MarshintineEmberForge.SMOULDER_SECONDS;   // v0.1.76
-        boolean riftThrow = held == MarshintineRiftcraft.RIFT_SWORD && MarshintineMobTuning.maxHp(m.kind) < 100;   // v0.1.80: not the great ones
+        boolean riftThrow = (held == MarshintineRiftcraft.RIFT_SWORD || held == MarshintineHeartsteel.HS_SWORD) && MarshintineMobTuning.maxHp(m.kind) < 100;   // v0.1.80: not the great ones
         // v0.1.5: a struck wild wolf calls its pack; tamed wolves join the player's fight
         if (m.kind == MarshintineWildlife.WOLF && !m.tamed) MarshintineWildlife.angerPack(m, mobs);
         else MarshintineWildlife.setPackTarget(m, mobs);
@@ -1431,7 +1434,7 @@ public final class MarshintineGameApp {
         if (m.kind == MarshintineHollowCathedral.WRAITH) veil.wraithDefeated();   // v0.1.38
         if (m.kind == MarshintineCapital.REGENT) veil.regentDefeated(m);   // v0.1.51
         if (byPlayer && MarshintineRootwood.feedOnKill(menu.invIds[selectedSlot] & 0xFFFF) > 0 && !creative) hungerState.eat(MarshintineRootwood.feedOnKill(menu.invIds[selectedSlot] & 0xFFFF), 0.3f);   // v0.1.87
-        if (byPlayer && (menu.invIds[selectedSlot] & 0xFFFF) == MarshintineAbyss.ABYSSITE_SWORD) playerHealth = Math.min(ToolAttributeSystem.maxPlayerHealth, playerHealth + MarshintineAbyss.SWORD_HEAL);   // v0.1.82
+        if (byPlayer && ((menu.invIds[selectedSlot] & 0xFFFF) == MarshintineAbyss.ABYSSITE_SWORD || (menu.invIds[selectedSlot] & 0xFFFF) == MarshintineHeartsteel.HS_SWORD)) playerHealth = Math.min(ToolAttributeSystem.maxPlayerHealth, playerHealth + MarshintineAbyss.SWORD_HEAL);   // v0.1.82
         if (m.kind == MarshintineRootmother.MOTHER) { MarshintineRootmother.slain(); chat.addMessage("THE ROOTMOTHER FALLS. THE ROOTS GO STILL"); }   // v0.1.88
         if (m.kind == MarshintineVoidRifts.WARDEN) { MarshintineVoidRifts.wardenSlain(); MarshintineParticles.WORLD.rift((int) Math.floor(m.x), (int) Math.floor(m.y), (int) Math.floor(m.z), 1f, 0f); }   // v0.1.81: its Great Rift closes
         if (m.kind == MarshintineHostiles.BOG_SLIME) mobs.addAll(MarshintineHostiles.split(m, worldRng));   // big slimes split (v0.1.6)
@@ -2043,7 +2046,7 @@ public final class MarshintineGameApp {
         }
         String[] why = new String[1];
         boolean heart = false;
-        for (int s = 0; s < menu.invIds.length && !heart; s++) heart = (menu.invIds[s] & 0xFFFF) == MarshintineVoidRifts.VOID_HEART && menu.invCounts[s] > 0;   // v0.1.81
+        for (int s = 0; s < menu.invIds.length && !heart; s++) heart = ((menu.invIds[s] & 0xFFFF) == MarshintineVoidRifts.VOID_HEART || (menu.invIds[s] & 0xFFFF) == MarshintineHeartsteel.TWINHEART) && menu.invCounts[s] > 0;   // v0.1.89: or the Twinheart   // v0.1.81
         double[] to = MarshintineRiftcraft.recallTo(veil.dimension, why, heart);
         if (to == null) { chat.addMessage(why[0]); return true; }
         MarshintineParticles.WORLD.portal((int) Math.floor(px), (int) Math.floor(py), (int) Math.floor(pz), true, 1f);

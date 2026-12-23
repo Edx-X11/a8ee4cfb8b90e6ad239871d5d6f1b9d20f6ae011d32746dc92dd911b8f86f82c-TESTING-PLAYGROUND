@@ -25,7 +25,7 @@ public final class MarshintineRiftcraft {
     public static final float RECALL_COOLDOWN = 3f;
     public static final double THROW = 4.5;
 
-    public static boolean isPocketTool(int id) { return id == RIFT_PICKAXE || id == RIFT_AXE || id == RIFT_SHOVEL; }
+    public static boolean isPocketTool(int id) { return id == RIFT_PICKAXE || id == RIFT_AXE || id == RIFT_SHOVEL || MarshintineHeartsteel.pockets(id); }   // v0.1.89: and heartsteel
     public static boolean isRiftTool(int id) { return id >= RIFT_PICKAXE && id <= RIFT_SWORD; }
 
     // ---- the anchor ---------------------------------------------------------------------------------------------------

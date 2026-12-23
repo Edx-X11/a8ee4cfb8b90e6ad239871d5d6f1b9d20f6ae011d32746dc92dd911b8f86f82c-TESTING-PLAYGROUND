@@ -2,6 +2,7 @@
 
 | Version | Headline |
 |---|---|
+| 0.1.89 | The Two Hearts |
 | 0.1.88 | The Depths Awaken: The Rootmother |
 | 0.1.87 | The Depths Awaken: Rootwood |
 | 0.1.86 | The Depths Awaken: The Lantern Moths |

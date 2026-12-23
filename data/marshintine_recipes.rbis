@@ -353,6 +353,48 @@ game.recipe("marshintine:rift_anchor", {   // v0.1.80
     output: { item: "marshintine:rift_anchor", count: 1 },
 })
 
+game.recipe("marshintine:heartsteel", {   // v0.1.89 (shaped: rift shard, abyssite, rootheart in a row)
+    station: :crafting,
+    inputs: [{ item: "marshintine:rift_shard", count: 1 }, { item: "marshintine:abyssite", count: 1 }, { item: "marshintine:rootheart", count: 1 }],
+    output: { item: "marshintine:heartsteel", count: 2 },
+})
+
+game.recipe("marshintine:twinheart", {   // v0.1.89 (the two hearts side by side)
+    station: :crafting,
+    inputs: [{ item: "marshintine:void_heart", count: 1 }, { item: "marshintine:heartseed", count: 1 }],
+    output: { item: "marshintine:twinheart", count: 1 },
+})
+
+game.recipe("marshintine:heartsteel_pickaxe", {   // v0.1.89
+    station: :crafting,
+    inputs: [{ item: "marshintine:heartsteel", count: 3 }, { item: "marshintine:stick", count: 2 }],
+    output: { item: "marshintine:heartsteel_pickaxe", count: 1 },
+})
+
+game.recipe("marshintine:heartsteel_axe", {   // v0.1.89
+    station: :crafting,
+    inputs: [{ item: "marshintine:heartsteel", count: 3 }, { item: "marshintine:stick", count: 2 }],
+    output: { item: "marshintine:heartsteel_axe", count: 1 },
+})
+
+game.recipe("marshintine:heartsteel_shovel", {   // v0.1.89
+    station: :crafting,
+    inputs: [{ item: "marshintine:heartsteel", count: 1 }, { item: "marshintine:stick", count: 2 }],
+    output: { item: "marshintine:heartsteel_shovel", count: 1 },
+})
+
+game.recipe("marshintine:heartsteel_hoe", {   // v0.1.89
+    station: :crafting,
+    inputs: [{ item: "marshintine:heartsteel", count: 2 }, { item: "marshintine:stick", count: 2 }],
+    output: { item: "marshintine:heartsteel_hoe", count: 1 },
+})
+
+game.recipe("marshintine:heartsteel_sword", {   // v0.1.89
+    station: :crafting,
+    inputs: [{ item: "marshintine:heartsteel", count: 2 }, { item: "marshintine:stick", count: 1 }],
+    output: { item: "marshintine:heartsteel_sword", count: 1 },
+})
+
 game.recipe("marshintine:rootwood_pickaxe", {   // v0.1.87
     station: :crafting,
     inputs: [{ item: "marshintine:abyss_root", count: 3 }, { item: "marshintine:stick", count: 2 }],

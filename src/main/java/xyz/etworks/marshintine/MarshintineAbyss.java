@@ -33,7 +33,7 @@ public final class MarshintineAbyss {
     static boolean restsOn() { MarshintineWorldgenSettings s = MarshintineTerrainGen.active; return s != null && s.genVersion >= REST_GEN_VERSION; }
 
     public static boolean isAbyssTool(int id) { return id >= ABYSSITE_PICKAXE && id <= ABYSSITE_SWORD; }
-    public static boolean isTunnelTool(int id) { return id == ABYSSITE_PICKAXE || id == ABYSSITE_SHOVEL; }
+    public static boolean isTunnelTool(int id) { return id == ABYSSITE_PICKAXE || id == ABYSSITE_SHOVEL || MarshintineHeartsteel.tunnels(id); }   // v0.1.89: and heartsteel
 
     // ---- the spires ------------------------------------------------------------------------------------------------
     /** A spire: centre, base radius, height, and the turn of its twist. */

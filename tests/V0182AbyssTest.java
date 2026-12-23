@@ -84,7 +84,7 @@ public class V0182AbyssTest {
         check(!MarshintineAbyss.takesAlong(H, MarshintineRiftcraft.S_ANCHOR, H, MarshintineRiftcraft.S_ANCHOR, false), "never a Rift Anchor or a shrine");
         String app = Files.readString(Path.of("src/main/java/xyz/etworks/marshintine/MarshintineGameApp.java"));
         check(app.contains("abyssTunnel(tool, tid & 0xFF, lastBrokenMeta, targetBlock)") && app.contains("GameOptions.Key.SNEAK)) return;") && app.contains("MarshintineVoidNet.protectedDrive(veil.blocks, x, y, z)"), "the game tunnels (not when sneaking, never into a void drive)");
-        check(app.contains("== MarshintineAbyss.ABYSSITE_SWORD) playerHealth = Math.min(ToolAttributeSystem.maxPlayerHealth"), "the sword heals on a kill");
+        check((app.contains("== MarshintineAbyss.ABYSSITE_SWORD) playerHealth = Math.min(ToolAttributeSystem.maxPlayerHealth") || app.contains("== MarshintineHeartsteel.HS_SWORD)) playerHealth = Math.min(ToolAttributeSystem.maxPlayerHealth")), "the sword heals on a kill");
 
         System.out.println(fails == 0 ? "ALL " + n + " V0182 CHECKS PASSED" : fails + " OF " + n + " FAILED");
         System.exit(fails == 0 ? 0 : 1);

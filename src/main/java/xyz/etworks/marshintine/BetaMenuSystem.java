@@ -299,6 +299,8 @@ public final class BetaMenuSystem {
         if (v171 != null) return v171;
         int[] v171f = MarshintineFarm.recipe(p, h, w);   // v0.1.71 bone meal, compost, clapshot
         if (v171f != null) return v171f;
+        int[] v189 = MarshintineHeartsteel.recipe(p, h, w);   // v0.1.89 heartsteel and the Twinheart
+        if (v189 != null) return v189;
         int[] v186 = MarshintineLanternMoths.recipe(p, h, w);   // v0.1.86 the Moth Jar
         if (v186 != null) return v186;
         int[] v183 = MarshintineGloomrays.recipe(p, h, w);   // v0.1.83 the Abyss Lantern

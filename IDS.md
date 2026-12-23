@@ -127,6 +127,13 @@ Creature kinds 23 (Storm Sentinel) and 24 (Sky Wisp) are the citadel guardians (
 | 513 | rootwood_hoe | Rootwood Hoe | tier 4 (v0.1.87) |
 | 514 | rootwood_sword | Rootwood Sword | tier 4; each kill feeds you 2 (v0.1.87) |
 | 515 | heartseed | Heartseed | item (icon 10,27); dropped by the Rootmother (mob kind 35, sheet tiles 126..127); carried, heals 1 every 4 s (v0.1.88) |
+| 516 | twinheart | Twinheart | item (icon 11,27); Void Heart + Heartseed side by side; carried: cross-world recall, heal 1 / 2 s, max health 40 (v0.1.89) |
+| 517 | heartsteel | Heartsteel | item (icon 12,27); rift shard + abyssite + rootheart in a row make 2 (v0.1.89) |
+| 518 | heartsteel_pickaxe | Heartsteel Pickaxe | tier 7, speed 14; tunnels and pockets (v0.1.89) |
+| 519 | heartsteel_axe | Heartsteel Axe | tier 7, speed 14; pockets (v0.1.89) |
+| 520 | heartsteel_shovel | Heartsteel Shovel | tier 7, speed 14; tunnels and pockets (v0.1.89) |
+| 521 | heartsteel_hoe | Heartsteel Hoe | tier 7 (v0.1.89) |
+| 522 | heartsteel_sword | Heartsteel Sword | tier 7; throws on hit, heals 2 on a kill (v0.1.89) |
 
 Farmland (v0.1.71) is Dirt (2) with states 40..43 (bit 0 wet, bit 1 rich), top tiles 113..116. Crops are the flower
 host (9) with state 64 + kind * 8 + age (kinds 0 barley, 1 neeps, 2 tatties, 3 pumpkin stem; ages 0..7), sprite tiles

@@ -389,4 +389,11 @@ game.register_items([
     { id: 513, key: "rootwood_hoe", name: "ROOTWOOD HOE", icon: [8, 27], stack: 1, category: :tools },   // v0.1.87
     { id: 514, key: "rootwood_sword", name: "ROOTWOOD SWORD", icon: [9, 27], stack: 1, category: :weapons },   // v0.1.87
     { id: 515, key: "heartseed", name: "HEARTSEED", icon: [10, 27], stack: 1, category: :natural_resources },   // v0.1.88
+    { id: 516, key: "twinheart", name: "TWINHEART", icon: [11, 27], stack: 1, category: :natural_resources },   // v0.1.89
+    { id: 517, key: "heartsteel", name: "HEARTSTEEL", icon: [12, 27], stack: 64, category: :natural_resources },   // v0.1.89
+    { id: 518, key: "heartsteel_pickaxe", name: "HEARTSTEEL PICKAXE", icon: [13, 27], stack: 1, category: :tools },   // v0.1.89
+    { id: 519, key: "heartsteel_axe", name: "HEARTSTEEL AXE", icon: [14, 27], stack: 1, category: :tools },   // v0.1.89
+    { id: 520, key: "heartsteel_shovel", name: "HEARTSTEEL SHOVEL", icon: [15, 27], stack: 1, category: :tools },   // v0.1.89
+    { id: 521, key: "heartsteel_hoe", name: "HEARTSTEEL HOE", icon: [0, 28], stack: 1, category: :tools },   // v0.1.89
+    { id: 522, key: "heartsteel_sword", name: "HEARTSTEEL SWORD", icon: [1, 28], stack: 1, category: :weapons },   // v0.1.89
 ])

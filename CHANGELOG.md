@@ -18,6 +18,24 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.89: The Two Hearts
+
+The Void Awakens and the Depths Awaken meet.
+
+- **Heartsteel.** Lay a rift shard, a piece of abyssite and a rootheart in a row, in that order, to forge two
+  heartsteel: the sky's tears and the deep's roots bound together.
+- **Heartsteel tools.** A pickaxe, axe, shovel, hoe and sword in the classic shapes. Tier 7, speed 14: the best tools
+  in the game, and they carry the gifts of both arcs.
+  - The pickaxe and shovel **tunnel** like abyssite (two blocks at once; sneak for one) and **pocket** what they dig
+    like the rift tools. The axe pockets too.
+  - The sword **throws** what it strikes like the rift sword, and **heals** you on a kill like the abyssite sword.
+- **The Twinheart.** Put the Rift Warden's Void Heart and the Rootmother's Heartseed side by side in the grid and they
+  become one. Carried, it does what both did:
+  - your Rift Anchor recall crosses between worlds;
+  - you heal, now a point every two seconds;
+  - your health rises to forty.
+- Removed Attam.
+
 ## Alpha v0.1.88: The Depths Awaken: The Rootmother
 
 Take too many hearts from the roots and something comes up to see who is taking them.

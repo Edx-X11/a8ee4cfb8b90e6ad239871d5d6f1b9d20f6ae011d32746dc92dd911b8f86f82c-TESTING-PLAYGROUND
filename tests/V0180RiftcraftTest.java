@@ -45,7 +45,7 @@ public class V0180RiftcraftTest {
         check(Math.abs(t2[2] + 7.5) < 1e-9, "whichever way it stood");
         String app = Files.readString(Path.of("src/main/java/xyz/etworks/marshintine/MarshintineGameApp.java"));
         check(app.contains("if (MarshintineRiftcraft.isPocketTool(digTool)) { menu.giveOrDrop(dropId, n); continue; }"), "dug items go to the pack in the game");
-        check(app.contains("held == MarshintineRiftcraft.RIFT_SWORD && MarshintineMobTuning.maxHp(m.kind) < 100") && app.contains("if (riftThrow && mobs.contains(m))"), "the sword spares the great ones and the dead");
+        check((app.contains("held == MarshintineRiftcraft.RIFT_SWORD && MarshintineMobTuning.maxHp(m.kind) < 100") || app.contains("held == MarshintineHeartsteel.HS_SWORD) && MarshintineMobTuning.maxHp(m.kind) < 100")) && app.contains("if (riftThrow && mobs.contains(m))"), "the sword spares the great ones and the dead");
 
         // ---- the anchor ----
         MarshintineRiftcraft.reset();
