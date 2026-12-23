@@ -6,7 +6,7 @@ import java.util.*;
 import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicBoolean;
 
-/** Daily maintenance checks that belong to no single version: full inventories, the Void Storage Network, joining co-op, scrolling and small windows. */
+/** Daily maintenance checks that belong to no single version: full inventories, the Void Storage Network, airships, joining co-op, scrolling and small windows. */
 public class MaintenanceTest {
     static int fails = 0;
     static void check(boolean ok, String what) { System.out.println((ok ? "PASS " : "FAIL ") + what); if (!ok) fails++; }
@@ -14,7 +14,7 @@ public class MaintenanceTest {
     static String src(String f) throws Exception { return Files.readString(ROOT.resolve("src/main/java/xyz/etworks/marshintine/" + f), StandardCharsets.UTF_8); }
 
     public static void main(String[] a) throws Exception {
-        inventory(); terminal(); voidNetAudit(); joining(); scrolling(); smallWindows();
+        inventory(); terminal(); voidNetAudit(); airshipAudit(); joining(); scrolling(); smallWindows();
         System.out.println(fails == 0 ? "ALL MAINTENANCE CHECKS PASSED" : fails + " CHECK(S) FAILED");
         System.exit(fails > 0 ? 1 : 0);
     }
@@ -136,6 +136,66 @@ public class MaintenanceTest {
         public byte[] loadGuest(UUID u) { nap(); return null; }   // a slow disk
         public void chat(String l) { lines.add(l); }
         public void applyKv(String ns, String key, int[] v) { }
+    }
+
+    /** 2026-12-23 audit of MarshintineAirships: dimensions, airships.dat reading, ships wedged in blocks, the cargo hold's spill. */
+    static void airshipAudit() throws Exception {
+        Path dir = Files.createTempDirectory("ships"), f = dir.resolve("airships.dat");
+        MarshintineAirships.Ship a = new MarshintineAirships.Ship(10, 80, 20, 90f, 0, 1), b = new MarshintineAirships.Ship(-5, 120, 7, 180f, 1, 2), c = new MarshintineAirships.Ship(0, 70, 0, 0f, 0, 3);
+        a.dim = 0; b.dim = MarshintineOldKeeps.HOLLOW;
+        MarshintineAirships.save(f, List.of(a, b, c));
+        List<MarshintineAirships.Ship> r = MarshintineAirships.load(f);
+        check(r.size() == 3 && r.get(0).dim == 0 && r.get(1).dim == MarshintineOldKeeps.HOLLOW && r.get(2).dim == MarshintineAirships.ANY_DIM, "airships.dat keeps each ship's dimension");
+        check(MarshintineAirships.here(r.get(0), 0) && !MarshintineAirships.here(r.get(0), MarshintineOldKeeps.HOLLOW) && MarshintineAirships.here(r.get(1), MarshintineOldKeeps.HOLLOW) && !MarshintineAirships.here(r.get(1), 0),
+                "a ship built in the Hollow is not in the Old Valley at the same x, z (and the other way round)");
+        // a version 1 file, as v0.1.26..v0.1.86 wrote it, with a damaged record in the middle, a bad yaw and a height far above the world
+        java.io.ByteArrayOutputStream bo = new java.io.ByteArrayOutputStream(); java.io.DataOutputStream o = new java.io.DataOutputStream(bo);
+        o.writeInt(0x41534850); o.writeInt(1); o.writeInt(3);
+        o.writeDouble(1); o.writeDouble(70); o.writeDouble(2); o.writeFloat(Float.NaN); o.writeInt(0); o.writeInt(4);
+        o.writeDouble(1); o.writeDouble(70); o.writeDouble(2); o.writeFloat(0); o.writeInt(9); o.writeInt(5);
+        o.writeDouble(3); o.writeDouble(1e9); o.writeDouble(4); o.writeFloat(-450f); o.writeInt(1); o.writeInt(6);
+        Files.write(f, bo.toByteArray());
+        r = MarshintineAirships.load(f);
+        check(r.size() == 2 && r.get(0).id == 4 && r.get(1).id == 6 && r.get(0).dim == MarshintineAirships.ANY_DIM && MarshintineAirships.here(r.get(0), 0) && MarshintineAirships.here(r.get(0), MarshintineOldKeeps.HOLLOW),
+                "an older airships.dat loads every good ship, still shown in any dimension until flown");
+        check(r.get(0).yaw == 0f && r.get(1).yaw == 270f && r.get(1).y <= InfiniteChunkWorld.MAX_Y - 10, "a bad yaw is reset, a yaw is kept in 0..360 and a height above the world comes back inside it");
+        // version 2 with a damaged record: the dimensions still line up with the ships kept
+        bo = new java.io.ByteArrayOutputStream(); o = new java.io.DataOutputStream(bo);
+        o.writeInt(0x41534850); o.writeInt(2); o.writeInt(2);
+        o.writeDouble(Double.NaN); o.writeDouble(70); o.writeDouble(2); o.writeFloat(0); o.writeInt(0); o.writeInt(1);
+        o.writeDouble(1); o.writeDouble(70); o.writeDouble(2); o.writeFloat(0); o.writeInt(1); o.writeInt(2);
+        o.writeInt(1); o.writeInt(MarshintineOldKeeps.HOLLOW);
+        Files.write(f, bo.toByteArray());
+        r = MarshintineAirships.load(f);
+        check(r.size() == 1 && r.get(0).id == 2 && r.get(0).dim == MarshintineOldKeeps.HOLLOW, "a skipped record does not shift the dimensions of the rest");
+        byte[] whole = bo.toByteArray(); Files.write(f, Arrays.copyOf(whole, whole.length - 6));
+        r = MarshintineAirships.load(f);
+        check(r.size() == 1 && r.get(0).id == 2, "a file cut short still gives back the ships read before the cut");
+        // a long flight keeps the yaw small
+        MarshintineAirships.Ship s = new MarshintineAirships.Ship(0.5, 100, 0.5, 350f, 0, 9);
+        MarshintineAirships.Solid air = (x, y, z) -> false;
+        for (int i = 0; i < 2000; i++) MarshintineAirships.tick(s, air, 0, 1, 0, 0.05);
+        check(s.yaw >= 0f && s.yaw < 360f, "turning for a long time keeps the heading in 0..360 (" + s.yaw + ")");
+        // a ship with a block placed inside it can climb out; a free ship still stops at a wall
+        MarshintineAirships.Ship w = new MarshintineAirships.Ship(0.5, 100, 0.5, 0f, 0, 10);
+        MarshintineAirships.Solid one = (x, y, z) -> x == 0 && z == 0 && y == 99;   // in the hull, in the middle of the ship
+        check(MarshintineAirships.blocked(w, one, w.x, w.y, w.z), "(the test block is inside the ship)");
+        for (int i = 0; i < 120; i++) MarshintineAirships.tick(w, one, 0, 0, 1, 0.05);
+        check(w.y > 103 && !MarshintineAirships.blocked(w, one, w.x, w.y, w.z), "a ship wedged round a block is no longer stuck for good");
+        MarshintineAirships.Ship v = new MarshintineAirships.Ship(0.5, 100, 0.5, 0f, 0, 11);
+        MarshintineAirships.Solid wall = (x, y, z) -> z <= -8;
+        for (int i = 0; i < 400; i++) MarshintineAirships.tick(v, wall, 1, 0, 0, 0.05);
+        check(v.z > -5 && !MarshintineAirships.blocked(v, wall, v.x, v.y, v.z), "a free ship still stops at a wall (" + v.z + ")");
+        String app = src("MarshintineGameApp.java"), glue = src("MarshintineVeilGlue.java");
+        int t = app.indexOf("void tickAirships("), l = app.indexOf("boolean airshipLeftClick()"), rr = app.indexOf("void renderAirships()"), aim = app.indexOf("Ship aimedAirship(");
+        check(app.indexOf("MarshintineAirships.here(", t) > t && app.indexOf("MarshintineAirships.here(", t) < app.indexOf("void leaveAirship()", t)
+                && app.indexOf("MarshintineAirships.here(", rr) > rr && app.indexOf("MarshintineAirships.here(", aim) > aim && app.indexOf("MarshintineAirships.here(", aim) < app.indexOf("boolean airshipRightClick()"),
+                "ships are ticked, drawn and aimed at only in their own dimension");
+        check(app.contains("n.dim = chunkWorld.dimension;") && app.contains("piloting = s; riding = null; s.dim = chunkWorld.dimension;"), "a launched or piloted ship takes the dimension it is in");
+        int sw = glue.indexOf("void switchDimension(");
+        check(glue.indexOf("app.piloting = null;", sw) > sw && glue.indexOf("app.piloting = null;", sw) < glue.indexOf("loadRegionsIntoWorld", sw), "changing dimension lets go of the helm, so the player is not pulled back to the ship");
+        check(app.indexOf("machines.spill(s.holdKey()", l) > l && app.indexOf("machines.spill(s.holdKey()", l) < rr && !app.substring(l, rr).contains("Math.min(64, cnt[i])"),
+                "a packed-up cargo ship spills its hold with every item's tag (written books, rockets) and forgets the hold's tags");
     }
 
     static void joining() throws Exception {

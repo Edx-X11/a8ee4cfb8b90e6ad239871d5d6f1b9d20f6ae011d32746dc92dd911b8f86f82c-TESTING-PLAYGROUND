@@ -34,6 +34,21 @@ The roots have company: something gentle, for once.
   hand when broken.
 - Removed Attam.
 
+Maintenance fixes added to v0.1.86 on 23 December (an audit of the airships):
+- **Airships followed you between dimensions.** A ship built in the Hollow also hung over the same spot in the Old
+  Valley (and the other way round), and could be flown or packed up from either. Each ship now stays in the dimension
+  it was launched in. Ships from older saves show everywhere, as before, until you next take the helm; from then on
+  they belong where you flew them.
+- **Changing dimension at the helm** (through a gate, or recalled with a Void Heart) pulled you straight back to the
+  ship's position in the new dimension. You now let go of the helm and arrive where you should.
+- **Packing up a cargo ship lost what made its goods special.** Written books, rockets and other tagged items from the
+  hold spilled out as plain items. They now keep their tags.
+- **A ship with a block wedged in its hull was stuck for good.** It can now be flown out, and collides as usual once
+  clear.
+- A damaged `airships.dat` no longer loses the ships read before the damage, a ship saved with a broken heading
+  comes back pointing north, and headings stay between 0 and 360 on long flights.
+- Tests: MaintenanceTest (airshipAudit, 14 new checks).
+
 ## Alpha v0.1.85: The Depths Awaken: The Roots
 
 The spires don't just stop at the bottom.

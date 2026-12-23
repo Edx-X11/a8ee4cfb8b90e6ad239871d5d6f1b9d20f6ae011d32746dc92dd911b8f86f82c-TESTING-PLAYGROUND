@@ -501,6 +501,7 @@ final class MarshintineVeilGlue {
         app.mobs.removeIf(m -> !m.tamed);
         app.drops.clear();
         app.machines.carts.clear();
+        app.piloting = null;   // 2026-12-23: the helm is let go; the ship stays in the dimension it was flying in
         MarshintineRegionStorage.loadRegionsIntoWorld(app.activeRealmName, app.activeRealmSeed, app.chunkWorld);
     }
 

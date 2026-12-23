@@ -96,6 +96,8 @@ public final class MarshintineAirships {
     /** A ship: where it is, its heading, its speed and its kind (0 passenger, 1 cargo); id names its hold. */
     public static final class Ship {
         public double x, y, z, vx, vy, vz; public float yaw; public final int kind; public final int id; public int hits; public float hurt, light = 1f, bob;
+        /** 2026-12-23: the dimension the ship flies in (ANY_DIM for ships saved before ships knew theirs, until next piloted). */
+        public int dim = ANY_DIM;
         public Ship(double x, double y, double z, float yaw, int kind, int id) { this.x = x; this.y = y; this.z = z; this.yaw = yaw; this.kind = kind; this.id = id; }
         public double halfLen() { return kind == 0 ? 3.5 : 5.5; }
         public double halfBeam() { return kind == 0 ? 1.5 : 2.2; }
@@ -104,6 +106,13 @@ public final class MarshintineAirships {
         public double climb() { return kind == 0 ? 5 : 3; }
         public String holdKey() { return "airship:" + id; }
     }
+
+    /** A ship from an airships.dat written before ships kept their dimension: it shows wherever the player is until taken to the helm. */
+    public static final int ANY_DIM = Integer.MIN_VALUE;
+    /** Is the ship in this dimension (so it is ticked, drawn and can be aimed at)? */
+    public static boolean here(Ship s, int dim) { return s.dim == ANY_DIM || s.dim == dim; }
+    /** Yaw kept in 0..360 so a long flight never loses float precision. */
+    static float wrapYaw(float yaw) { if (!Float.isFinite(yaw)) return 0f; float w = yaw % 360f; return w < 0 ? w + 360f : w; }
 
     public interface Solid { boolean at(int x, int y, int z); }
 
@@ -121,7 +130,7 @@ public final class MarshintineAirships {
 
     /** Flies one step: throttle (-1..1), turn (-1..1), lift (-1..1); an unpiloted ship hangs where it is and slows to a stop. */
     public static void tick(Ship s, Solid w, double throttle, double turn, double lift, double dt) {
-        s.yaw += (float) (turn * (s.kind == 0 ? 70 : 40) * dt);
+        s.yaw = wrapYaw(s.yaw + (float) (turn * (s.kind == 0 ? 70 : 40) * dt));
         double r = Math.toRadians(s.yaw), fx = Math.sin(r), fz = -Math.cos(r);
         s.vx += fx * throttle * s.accel() * dt; s.vz += fz * throttle * s.accel() * dt;
         s.vy += (lift * s.climb() - s.vy) * Math.min(1, 3 * dt);
@@ -129,10 +138,12 @@ public final class MarshintineAirships {
         s.vx -= s.vx * drag * dt; s.vz -= s.vz * drag * dt;
         double sp = Math.hypot(s.vx, s.vz); if (sp > s.maxSpeed()) { s.vx *= s.maxSpeed() / sp; s.vz *= s.maxSpeed() / sp; }
         double nx = s.x + s.vx * dt, ny = s.y + s.vy * dt, nz = s.z + s.vz * dt;
-        if (!blocked(s, w, nx, s.y, s.z)) s.x = nx; else s.vx = 0;
-        if (!blocked(s, w, s.x, s.y, nz)) s.z = nz; else s.vz = 0;
+        // 2026-12-23: a ship already wedged in blocks (a block placed in it, or one that grew round it) may move freely until clear; it used to be stuck for good
+        boolean stuck = blocked(s, w, s.x, s.y, s.z);
+        if (stuck || !blocked(s, w, nx, s.y, s.z)) s.x = nx; else s.vx = 0;
+        if (stuck || !blocked(s, w, s.x, s.y, nz)) s.z = nz; else s.vz = 0;
         ny = Math.max(InfiniteChunkWorld.MIN_Y + 10, Math.min(InfiniteChunkWorld.MAX_Y - 10, ny));
-        if (!blocked(s, w, s.x, ny, s.z)) s.y = ny; else s.vy = 0;
+        if (stuck || !blocked(s, w, s.x, ny, s.z)) s.y = ny; else s.vy = 0;
         s.bob += (float) dt; s.hurt = Math.max(0, s.hurt - (float) dt);
     }
 
@@ -163,8 +174,9 @@ public final class MarshintineAirships {
         java.nio.file.Files.createDirectories(f.getParent());
         java.nio.file.Path tmp = f.resolveSibling(f.getFileName() + ".tmp");   // v0.1.32: written whole, then moved over the old file
         try (java.io.DataOutputStream o = new java.io.DataOutputStream(new java.io.BufferedOutputStream(java.nio.file.Files.newOutputStream(tmp)))) {
-            o.writeInt(0x41534850); o.writeInt(1); o.writeInt(ships.size());
+            o.writeInt(0x41534850); o.writeInt(2); o.writeInt(ships.size());
             for (Ship s : ships) { o.writeDouble(s.x); o.writeDouble(s.y); o.writeDouble(s.z); o.writeFloat(s.yaw); o.writeInt(s.kind); o.writeInt(s.id); }
+            for (Ship s : ships) o.writeInt(s.dim);   // 2026-12-23, version 2: each ship's dimension, after the version 1 records (older games read the records and stop)
         }
         try { java.nio.file.Files.move(tmp, f, java.nio.file.StandardCopyOption.REPLACE_EXISTING, java.nio.file.StandardCopyOption.ATOMIC_MOVE); }
         catch (java.io.IOException atomicUnsupported) { java.nio.file.Files.move(tmp, f, java.nio.file.StandardCopyOption.REPLACE_EXISTING); }
@@ -172,14 +184,19 @@ public final class MarshintineAirships {
     public static java.util.List<Ship> load(java.nio.file.Path f) {
         java.util.List<Ship> out = new java.util.ArrayList<>();
         if (f == null || !java.nio.file.Files.isRegularFile(f)) return out;
+        java.util.List<Ship> read = new java.util.ArrayList<>();   // every record, kept (a Ship) or not (null), so the dimensions line up
         try (java.io.DataInputStream in = new java.io.DataInputStream(new java.io.BufferedInputStream(java.nio.file.Files.newInputStream(f)))) {
             if (in.readInt() != 0x41534850) return out;
-            in.readInt(); int n = in.readInt();
+            int version = in.readInt(), n = in.readInt();
             for (int i = 0; i < n && i < 4096; i++) {
                 double x = in.readDouble(), y = in.readDouble(), z = in.readDouble(); float yaw = in.readFloat(); int kind = in.readInt(), id = in.readInt();
-                if (Double.isFinite(x) && Double.isFinite(y) && Double.isFinite(z) && (kind == 0 || kind == 1)) out.add(new Ship(x, y, z, yaw, kind, id));
+                boolean ok = Double.isFinite(x) && Double.isFinite(y) && Double.isFinite(z) && (kind == 0 || kind == 1);
+                // 2026-12-23: a bad yaw no longer leaves a ship that draws nowhere; a height outside the world comes back inside it
+                read.add(ok ? new Ship(x, Math.max(InfiniteChunkWorld.MIN_Y + 10, Math.min(InfiniteChunkWorld.MAX_Y - 10, y)), z, wrapYaw(yaw), kind, id) : null);
             }
+            if (version >= 2 && n <= 4096) for (Ship s : read) { int d = in.readInt(); if (s != null) s.dim = d; }
         } catch (java.io.IOException | RuntimeException e) { System.out.println("[AIRSHIPS] unreadable: " + e); }
+        for (Ship s : read) if (s != null) out.add(s);   // a cut-short file still gives back every ship read before the cut
         return out;
     }
 
