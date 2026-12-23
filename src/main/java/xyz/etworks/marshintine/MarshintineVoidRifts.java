@@ -53,7 +53,10 @@ public final class MarshintineVoidRifts {
 
     public static int closed() { return closed; }
     public static boolean wardenDown() { return wardenDown; }
-    public static void wardenSlain() { wardenSlain = true; }
+    /** The Warden fell. v0.1.90: only counts while a Great Rift is open, so a Warden met any other way can't close a later rift for free. */
+    public static void wardenSlain() { for (Rift r : RIFTS) if (r.great) { wardenSlain = true; return; } }
+    /** v0.1.90: the player left this world: its open rifts (and anything queued) stay behind rather than ticking on in the next. */
+    public static void leaveWorld() { RIFTS.clear(); SUMMONS.clear(); wardenSlain = false; }
     public static int[] save() { return new int[]{closed, wardenDown ? 1 : 0}; }
     public static void load(int[] v) { closed = v != null && v.length > 0 ? Math.max(0, v[0]) : 0; wardenDown = v != null && v.length > 1 && v[1] != 0; wardenSlain = false; RIFTS.clear(); SUMMONS.clear(); tryTimer = 0f; }
     /** The next rift will be a Great Rift: enough rifts have closed, and the Warden still stands. */

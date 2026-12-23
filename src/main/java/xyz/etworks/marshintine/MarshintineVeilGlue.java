@@ -504,6 +504,7 @@ final class MarshintineVeilGlue {
         app.mobs.removeIf(m -> !m.tamed);
         app.drops.clear();
         app.machines.carts.clear();
+        MarshintineVoidRifts.leaveWorld(); MarshintineRootmother.SUMMONS.clear();   // v0.1.90: rifts and boss summons don't follow you between worlds
         MarshintineRegionStorage.loadRegionsIntoWorld(app.activeRealmName, app.activeRealmSeed, app.chunkWorld);
     }
 

@@ -4,7 +4,7 @@
 the old floor of the world into the deep strata, and find what was left behind: empty villages, buried halls and
 citadels floating in the high air. Build, farm, sail, fight, and share a realm with friends.
 
-*Alpha v0.1.89. Proprietary software, see [LICENSE](LICENSE) and the [EULA](EULA.md).*
+*Alpha v0.1.90. Proprietary software, see [LICENSE](LICENSE) and the [EULA](EULA.md).*
 
 ![Highland meadows](docs/screenshots/highland-meadows.jpg)
 
@@ -19,6 +19,7 @@ citadels floating in the high air. Build, farm, sail, fight, and share a realm w
 | ![The Crystal Shelf](docs/screenshots/hollow-crystal-shelf.jpg) | ![The Glowmire](docs/screenshots/hollow-glowmire.jpg) | ![The Ashen Hush](docs/screenshots/hollow-ashen-hush.jpg) |
 | ![The Hollow Cathedral](docs/screenshots/hollow-cathedral-flank.jpg) | ![Its west front](docs/screenshots/hollow-cathedral-west-front.jpg) | ![Inside the ruined nave](docs/screenshots/hollow-cathedral-nave.jpg) |
 | ![Glimmer Halls](docs/screenshots/cave-glimmer.jpg) | ![Flooded Caverns](docs/screenshots/cave-flooded.jpg) | ![An Echoing Chasm](docs/screenshots/cave-chasm.jpg) |
+| ![The Rift Warden](docs/screenshots/void-rift-warden.jpg) | ![A Climbers' Rest in an Abyssal Spire](docs/screenshots/depths-climbers-rest.jpg) | ![The Rootmother](docs/screenshots/depths-rootmother.jpg) |
 
 ## Play
 
@@ -39,6 +40,13 @@ MarshLauncher; press **PLAY**. Step-by-step help: **[docs/](docs/README.md)**.
 - Co-op with friends over the internet or your local network, with signed player profiles and peer-to-peer chat.
 - Mods packed as signed `.rbicrate` files.
 - Play your way: every control can go on any key or mouse button, with touchpad, gamepad and accessibility options.
+- **The Void Awakens** (v0.1.79+): rifts tear open in the night sky, Riftlings pour through, and after three a Great
+  Rift brings the Rift Warden. Rift tools pocket what they dig; a Rift Anchor brings you home.
+- **The Depths Awaken** (v0.1.82+): far below the Hollow's isles, Abyssal Spires rise out of the dark with Gloomrays
+  wheeling round them, climbers' rooms cut into their sides, and roots hanging into the void where Lantern Moths
+  drift round glowing roothearts. Take too many hearts and the Rootmother comes up to see who is taking them.
+- **The Two Hearts** (v0.1.89): the Warden's Void Heart and the Rootmother's Heartseed join into the Twinheart, and
+  heartsteel tools carry the gifts of both arcs.
 
 ## More
 

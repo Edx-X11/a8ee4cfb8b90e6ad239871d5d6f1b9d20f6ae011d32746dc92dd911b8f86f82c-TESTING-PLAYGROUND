@@ -18,6 +18,31 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.90: The Closing Audit
+
+The end of the Void Awakens and the Depths Awaken: a full check of everything from v0.1.79 to v0.1.89, and the
+fixes it turned up.
+
+- **Fix:** open rifts no longer follow you into another world. Before, if you went through a portal or veil (or
+  recalled across worlds with a Void Heart) while a rift was open, it carried on ticking and sending Riftlings out in
+  the world you arrived in. Now, leaving a world leaves its rifts behind, along with any Riftlings or Gloomrays a boss
+  had just called.
+- **Fix:** a Rift Warden killed while no Great Rift was open (one summoned with a command, say) could make the next
+  Great Rift close on the spot and hand over its Void Heart without a fight. A Warden's death now only counts while
+  its Great Rift is open.
+- **The README** now describes both arcs, where they meet, and has three new screenshots: the Rift Warden, a
+  Climbers' Rest, and the Rootmother.
+- **Checked from end to end:**
+  - every item of the arc (489 to 522) exists, has an icon, and is listed in IDS.md and the item data;
+  - every new block (states 83 to 88) has its faces and its drop;
+  - all five new creatures (Riftling, Rift Warden, Gloomray, Lantern Moth, Rootmother) have their models, loot and
+    creature data;
+  - new realms generate at version 151 (spires, rests and roots).
+- **Known gap, left as it is:** tools don't wear out yet. Every tool lists a number of uses, but none of the modern
+  tools ever actually loses any. Making them wear out properly means changing how items are saved, so it's been left
+  for a version of its own.
+- Removed Attam.
+
 ## Alpha v0.1.89: The Two Hearts
 
 The Void Awakens and the Depths Awaken meet.
