@@ -399,4 +399,12 @@ game.register_items([
     { id: 523, key: "enchanted_book", name: "ENCHANTED BOOK", icon: [2, 28], stack: 1, category: :tools },   // v0.1.92
     { id: 524, key: "repair_shard", name: "REPAIR SHARD", icon: [3, 28], stack: 64, category: :building_materials },   // v0.1.92
     { id: 525, key: "highland_anvil", name: "HIGHLAND ANVIL", icon: [4, 28], stack: 64, category: :decoration },   // v0.1.92
+    { id: 526, key: "zephyrite", name: "ZEPHYRITE", icon: [5, 28], stack: 64, category: :building_materials },   // v0.1.94
+    { id: 527, key: "sunshard", name: "SUNSHARD", icon: [6, 28], stack: 64, category: :building_materials },   // v0.1.94
+    { id: 528, key: "sky_brick", name: "SKY BRICK", icon: [7, 28], stack: 64, category: :building_materials },   // v0.1.94
+    { id: 529, key: "sky_key", name: "SKY KEY", icon: [8, 28], stack: 64, category: :building_materials },   // v0.1.94
+    { id: 530, key: "skyroot_log", name: "SKYROOT LOG", icon: [9, 28], stack: 64, category: :building_materials },   // v0.1.94
+    { id: 531, key: "skyroot_planks", name: "SKYROOT PLANKS", icon: [10, 28], stack: 64, category: :building_materials },   // v0.1.94
+    { id: 532, key: "sky_cloud_block", name: "CLOUDBANK", icon: [11, 28], stack: 64, category: :building_materials },   // v0.1.94
+    { id: 533, key: "cracked_sky_brick", name: "CRACKED SKY BRICK", icon: [12, 28], stack: 64, category: :building_materials },   // v0.1.94
 ])

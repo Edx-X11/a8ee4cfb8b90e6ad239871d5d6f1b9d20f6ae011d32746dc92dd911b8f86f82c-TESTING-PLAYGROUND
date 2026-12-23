@@ -18,6 +18,57 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.94: The Sky Opens
+
+The first version of **The Sky Opens**: a new dimension of floating isles, and the old gates that lead there.
+
+### Ruined Sky Gates
+
+Old gates lie in ruins across newly explored Highlands, roughly one in every 640-block stretch. Each is a ring of pale,
+gold-trimmed **Sky Brick** with six glyph chevrons. It stands on a stepped dais among broken pillars, with a
+weathered chest at its foot. Most have lost a brick or two from the ring.
+
+- **The chest** usually holds one or two **Sky Keys**, a few spare Sky Bricks, feathers, bones and Zephyrite. It
+  also holds old tools: nearly worn through, but each carrying a random enchantment.
+- **Waking a gate:** mend the ring with Sky Bricks, then use a **Sky Key** on it. Craft a key from three feathers and
+  an iron ingot, in any layout. The chevrons light up and the ring fills with open sky. Stand in it for two seconds
+  to rise.
+- **Arriving:** you come out at the same X and Z, on the highest isle over that spot. If there's only open air
+  there, you land on a small ledge at Y 420. A lit gate is waiting there to take you back down.
+- **Sky Bricks:** four smooth stone and a Zephyrite make four.
+
+### The Sky
+
+You can't see the Sky from the Highlands; it's a world of its own.
+
+- **The isles:** floating isles hang in sixteen loose layers, from Y 900 down to the lowest near Y -100.
+  - They're made of the Highlands' own grass, dirt and stone, with long tapering roots hanging underneath.
+  - There's always one over the middle of the world, at about Y 374.
+- **24 biomes:** whole groups of isles share a biome, and the grass and leaf colours blend from one biome into the
+  next, as they do in the Highlands. The biomes:
+  - **Sky Mountains**, the **Mountains of Madness**, the Sunspire Highlands and the Jade Terraces raise their isles
+    into mountains, up to 230 blocks high, with snow on the tallest.
+  - **Rolling Baa Fields**, **Slumbering Woods**, the Cloudberry Heath, the Golden Steppe, the Aurora Glade, the
+    Rosepetal Isles (blossom trees), Lavender Drift, Silverleaf, Moonmoss, the Amber Wilds, the Coral Reach,
+    Bloomspire and Duskglow.
+  - The **Floating Lakes of Randolf** and Willowmere hold lakes in their isles' hollows.
+  - The **Cracked AshHeap** is grey ash and basalt.
+  - **Corroded Slack** is cinder-dark basalt and rusted cobble.
+  - The **Mossy Melons and Mushroom Fields** have moss, mushrooms and round pumpkins.
+  - **Shattered EchoHill** and the Starfall Barrens are broken into knocked-about shards.
+- **Waterfalls:** wet biomes have springs that run out of the isles' cliffs and fall far down into pools held in
+  cloud.
+- **Clouds:** cloudbanks drift between the isles. They're soft: landing on one does no harm. You can dig them and
+  place them.
+- **Ores of its own:** blue **Zephyrite** needs a stone pickaxe. Glowing **Sunshard** is rarer, sits deeper and needs
+  iron. There's cobalt here too.
+- **Skyroot trees:** their pale wood makes **Skyroot Planks**, which work like any planks.
+- **Falling out of the Sky:** fall off the bottom and you drop through the clouds onto the **Highlands below**, at
+  the same spot. You fall gently and take no fall damage when you land.
+- **Saving:** the Sky keeps its own save folder, and you'll wake there if you saved there.
+
+- Removed Attam.
+
 ## Alpha v0.1.93: Looking Glass
 
 - **You, in the inventory.** The inventory now shows your player in 3D, using your own skin, both layers and your arm

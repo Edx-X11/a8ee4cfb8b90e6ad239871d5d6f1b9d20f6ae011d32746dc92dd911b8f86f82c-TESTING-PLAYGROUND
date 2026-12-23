@@ -175,6 +175,7 @@ public final class MarshintineWorldLifecycle {
             }
             if (w.dimension == MarshintineMistyVeil.VEIL) app.veil.switchDimension(MarshintineMistyVeil.VEIL);
             else if (w.dimension == MarshintineOldKeeps.HOLLOW) app.veil.switchDimension(MarshintineOldKeeps.HOLLOW);
+            else if (w.dimension == MarshintineSky.SKY) app.veil.switchDimension(MarshintineSky.SKY);   // v0.1.94
             app.menu.chestTags.putAll(w.chestTags);
             for (double[] v : w.wolves) { MarshintineGameApp.MobEntity m = new MarshintineGameApp.MobEntity(MarshintineWildlife.WOLF, v[0], v[1], v[2]); m.tamed = true; m.collar = (int) v[3]; m.sitting = v[4] != 0; m.hp = (float) v[5]; app.mobs.add(m); }
             app.signs.texts.putAll(w.signs);

@@ -368,6 +368,11 @@ public final class MarshintineMeshBuilder {
             leafR[ci] = aut ? 0.92f : (gr[0] * 0.85f);
             leafG[ci] = aut ? 0.56f : (gr[1] * 0.92f);
             leafB[ci] = aut ? 0.22f : (gr[2] * 0.88f);
+            if (MarshintineSky.active) {   // v0.1.94: the Sky's own 24 biomes, blended
+                float[] sg = MarshintineSkyBiomes.blendedGrass(s.seed, baseWx + gx, baseWz + gz), sl = MarshintineSkyBiomes.blendedLeaf(s.seed, baseWx + gx, baseWz + gz);
+                grassR[ci] = sg[0]; grassG[ci] = sg[1]; grassB[ci] = sg[2]; leafR[ci] = sl[0]; leafG[ci] = sl[1]; leafB[ci] = sl[2];
+                continue;
+            }
             if (seasonTint != null) { grassR[ci] *= seasonTint[0]; grassG[ci] *= seasonTint[1]; grassB[ci] *= seasonTint[2];   // v0.1.19 seasons
                 if (!aut) { leafR[ci] *= seasonTint[0]; leafG[ci] *= seasonTint[1]; leafB[ci] *= seasonTint[2]; } }
             if (lb == BiomeProvider.Biome.CRIMSON_GOLD_AUTUMN) { float[] al = MarshintineBiomes118.autumnLeaf(s.seed, baseWx + gx, baseWz + gz); leafR[ci] = al[0]; leafG[ci] = al[1]; leafB[ci] = al[2]; }   // v0.1.18
@@ -386,7 +391,7 @@ public final class MarshintineMeshBuilder {
                         if (emitterCount >= emX.length) break;
                         continue;
                     }
-                    int glowAs = (b & 0xFF) != MarshintineStates114.STONE_HOST ? 0 : s.metaLocal(lx, y, lz) == MarshintineHollowBiomes.S_GLOOMCAP ? MarshintineHollowBiomes.GLOOMCAP_LIGHT_AS : Math.max(Math.max(MarshintineHollowRuins.lightAs(s.metaLocal(lx, y, lz)), MarshintineVoidNet.lightAs(s.metaLocal(lx, y, lz))), Math.max(MarshintineHollowDepths.lightAs(s.metaLocal(lx, y, lz)), Math.max(MarshintineHollowCathedral.lightAs(s.metaLocal(lx, y, lz)), Math.max(MarshintineGreatGate.lightAs(s.metaLocal(lx, y, lz)), Math.max(MarshintineHollowHelix.lightAs(s.metaLocal(lx, y, lz)), Math.max(MarshintineNeroStone.lightAs(s.metaLocal(lx, y, lz)), Math.max(MarshintinePumpkins.lightAs(s.metaLocal(lx, y, lz)), Math.max(MarshintineHollowBelow.lightAs(s.metaLocal(lx, y, lz)), Math.max(MarshintineVoidRifts.lightAs(s.metaLocal(lx, y, lz)), Math.max(MarshintineRiftcraft.lightAs(s.metaLocal(lx, y, lz)), Math.max(MarshintineAbyss.lightAs(s.metaLocal(lx, y, lz)), MarshintineLanternMoths.lightAs(s.metaLocal(lx, y, lz)))))))))))));   // v0.1.82 abyssite, v0.1.86 moth jar   // v0.1.62 NeroStone; v0.1.53 strandlight; v0.1.46 gate eyes and runes; v0.1.29 voidglass, glowmire moss; v0.1.36 stained windows
+                    int glowAs = (b & 0xFF) != MarshintineStates114.STONE_HOST ? 0 : s.metaLocal(lx, y, lz) == MarshintineHollowBiomes.S_GLOOMCAP ? MarshintineHollowBiomes.GLOOMCAP_LIGHT_AS : Math.max(Math.max(MarshintineHollowRuins.lightAs(s.metaLocal(lx, y, lz)), MarshintineVoidNet.lightAs(s.metaLocal(lx, y, lz))), Math.max(MarshintineHollowDepths.lightAs(s.metaLocal(lx, y, lz)), Math.max(MarshintineHollowCathedral.lightAs(s.metaLocal(lx, y, lz)), Math.max(MarshintineGreatGate.lightAs(s.metaLocal(lx, y, lz)), Math.max(MarshintineHollowHelix.lightAs(s.metaLocal(lx, y, lz)), Math.max(MarshintineNeroStone.lightAs(s.metaLocal(lx, y, lz)), Math.max(MarshintinePumpkins.lightAs(s.metaLocal(lx, y, lz)), Math.max(MarshintineHollowBelow.lightAs(s.metaLocal(lx, y, lz)), Math.max(MarshintineVoidRifts.lightAs(s.metaLocal(lx, y, lz)), Math.max(MarshintineRiftcraft.lightAs(s.metaLocal(lx, y, lz)), Math.max(MarshintineAbyss.lightAs(s.metaLocal(lx, y, lz)), Math.max(MarshintineLanternMoths.lightAs(s.metaLocal(lx, y, lz)), MarshintineSky.lightAs(s.metaLocal(lx, y, lz))))))))))))));   // v0.1.82 abyssite, v0.1.86 moth jar   // v0.1.62 NeroStone; v0.1.53 strandlight; v0.1.46 gate eyes and runes; v0.1.29 voidglass, glowmire moss; v0.1.36 stained windows
                     boolean gloom = glowAs != 0;   // v0.1.23 glowing caps; v0.1.24 gloamite, vents and hush veins
                     if (gloom || (isLightEmitter(b) && MarshintineBlockStates.emitsLight(b & 0xFF, s.metaLocal(lx, y, lz)))) {
                         emX[emitterCount] = baseWx + lx; emY[emitterCount] = y; emZ[emitterCount] = baseWz + lz; emId[emitterCount] = gloom ? (byte) glowAs : b;

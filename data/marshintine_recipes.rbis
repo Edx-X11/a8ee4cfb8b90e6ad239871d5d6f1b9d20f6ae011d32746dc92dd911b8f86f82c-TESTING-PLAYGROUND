@@ -587,3 +587,21 @@ game.recipe("marshintine:highland_anvil", {   // v0.1.92 (shaped: three ingots, 
     inputs: [{ item: "marshintine:cobalt_ingot", count: 4 }, { item: "marshintine:highland_slate", count: 3 }],
     output: { item: "marshintine:highland_anvil", count: 1 },
 })
+
+game.recipe("marshintine:skyroot_planks", {   // v0.1.94 (one Skyroot Log)
+    station: :crafting,
+    inputs: [{ item: "marshintine:skyroot_log", count: 1 }],
+    output: { item: "marshintine:skyroot_planks", count: 4 },
+})
+
+game.recipe("marshintine:sky_key", {   // v0.1.94 (shapeless: three feathers and an iron ingot)
+    station: :crafting,
+    inputs: [{ item: "marshintine:feather", count: 3 }, { item: "marshintine:cobalt_ingot", count: 1 }],
+    output: { item: "marshintine:sky_key", count: 1 },
+})
+
+game.recipe("marshintine:sky_brick", {   // v0.1.94 (shapeless: four smooth stone and a Zephyrite)
+    station: :crafting,
+    inputs: [{ item: "marshintine:smooth_stone", count: 4 }, { item: "marshintine:zephyrite", count: 1 }],
+    output: { item: "marshintine:sky_brick", count: 4 },
+})

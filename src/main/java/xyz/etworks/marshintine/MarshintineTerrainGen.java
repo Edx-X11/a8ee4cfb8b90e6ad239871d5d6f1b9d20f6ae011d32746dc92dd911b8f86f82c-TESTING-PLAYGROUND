@@ -420,6 +420,7 @@ public final class MarshintineTerrainGen {
         if (MarshintineWorld114.on(s)) MarshintineWorld114.decorate(c, seed, s, col, worldType);   // v0.1.14 biome features and details
         if (structures) MarshintineVillages.generate(c, seed, s);   // v0.1.15 abandoned villages (realms made with v0.1.15 or later)
         if (structures) MarshintineShrines.generate(c, seed, s);   // v0.1.75 wayside shrines to the ten gods
+        if (structures) MarshintineSkyGate.ruins(c, seed, s);   // v0.1.94 ruined Sky Gates
         islandDecor(c, seed, col);
         if (structures) {
             landmarks(c, seed, s, col, project, rng);

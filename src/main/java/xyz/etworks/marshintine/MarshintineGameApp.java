@@ -284,6 +284,7 @@ public final class MarshintineGameApp {
     /** Tick of the 24,000-tick (20 minute) day; worldTime is the sun phase derived from it. */
     double worldTicks = 0.0;
     float yaw = 180f, pitch = 12f, breakProgress = 0f, worldTime = 0f, leafDecayTimer = 0f, stepTimer = 0f, caveSoundTimer = 12f, swingTimer = 0f, sleepingTimer = 0f, bedSleepYaw = 0f, sleepStartTicks = 0f, soundEnvTimer = 0f;
+    boolean skyFall = false;   // v0.1.94: falling out of the Sky (no fall damage until you land)
     boolean onGround = false, cursorLocked = true, firstMouse = true, thirdPerson = false, showChunkBorders = false, hideHud = false;
     int selectedSlot = 0, terrainTexId, guiTexId, itemsTexId, skinTexId, currentFps = 60, frameCounter = 0, playerHealth = 16, playerAir = 20, playerHunger = 20; int colorGradeMode = 0; BiomeProvider.Biome activeChunkBiome = BiomeProvider.Biome.HIGHLAND_MEADOWS; final float[][] chunkGrassR = new float[16][16], chunkGrassG = new float[16][16], chunkGrassB = new float[16][16], chunkLeafR = new float[16][16], chunkLeafG = new float[16][16], chunkLeafB = new float[16][16]; boolean pickarangActive = false; float pickarangTime = 0f, smoothZoomFov = 0f, lastFrameDt = 0.016f; double prX, prY, prZ, prVx, prVy, prVz; float dynLightTimer = 0f, sprintFov = 0f, airTimer = 0f, charmRegenTimer = 0f, walkBobPhase = 0f, handSwayX = 0f, handSwayY = 0f; int lastDynBx = 0, lastDynBz = 0;
     double fpsTimer = 0.0, fallStartY = 74.0;
@@ -472,6 +473,7 @@ public final class MarshintineGameApp {
                 if (MarshintineFarm.trample(chunkWorld, fx, fy, fz, dropDist, GameOptions.isDown(window, GameOptions.Key.SNEAK), worldRng, this::dropItem)) SoundEngine.playBlock(DIRT, true); }
             if (RbiScriptDatapackEngine.fallDamage && dropDist > 3.6 && !MarshintineShrines.blessed(MarshintineShrines.LUTH)) {   // v0.1.75: Luth of the Wind
                 int dmg = gear.fallDamage(dropDist);   // v0.1.5: Feather Fall runestone
+                if (MarshintineSky.soft(chunkWorld.getBlock((int) Math.floor(px), (int) Math.floor(py - 0.1), (int) Math.floor(pz)), chunkWorld.getMeta((int) Math.floor(px), (int) Math.floor(py - 0.1), (int) Math.floor(pz)))) dmg = 0;   // v0.1.94: clouds are soft
                 { int ff = MarshintineEnchants.level(menu.armorTags[3], MarshintineEnchants.FEATHER_FALLING); if (ff > 0) dmg = (int) Math.floor(dmg * (1.0 - 0.18 * ff)); }   // v0.1.92
                 for (int s = 0; s < 9; s++) {
                     if ("FEATHER_FALLING".equals(ToolAttributeSystem.slotEnchantName.get(s))) {
@@ -642,6 +644,7 @@ public final class MarshintineGameApp {
         boolean jmp = GameOptions.isDown(window, GameOptions.Key.JUMP), snk = GameOptions.isDown(window, GameOptions.Key.SNEAK);
         updateFlightToggle(jmp, dt);
         if (flying) peakFallY = py;
+        if (skyFall) { peakFallY = py; if (vy < -14) vy = -14; if (onGround || veil.dimension != MarshintineMistyVeil.OVERWORLD) skyFall = false; }   // v0.1.94: a soft fall out of the Sky
                 boolean spr = GameOptions.isDown(window, GameOptions.Key.SPRINT) && fwd && !snk && hungerState.canSprint();
         sprintFov += ((spr ? 4.2f : 0f) - sprintFov) * Math.min(1f, dt * 10f);
         byte bodyBlk = chunkWorld.getBlock((int) Math.floor(px), (int) Math.floor(py + 0.4), (int) Math.floor(pz));
@@ -3189,6 +3192,7 @@ public final class MarshintineGameApp {
         java.util.List<int[]> loot = MarshintineLootEngine.rollChestLootIfPending(wx, wy, wz, activeRealmSeed);
         if (loot == null || loot.isEmpty()) return;
         int[] ids = new int[27]; int[] cnts = new int[27]; int slot = 0;
+        boolean skyRuin = MarshintineSkyGate.LOOT.equals(table);   // v0.1.94: the gate ruins' tools are old and worn
         for (int[] st : loot) {
             if (slot >= 27) break;
             if (st[0] <= 0 || st[0] > MarshintineItemRegistry.lastId() || st[1] <= 0) continue;
@@ -3206,6 +3210,7 @@ public final class MarshintineGameApp {
             ids[slot] = MarshintineEnchants.BOOK; cnts[slot] = 1;
             menu.chestTags.computeIfAbsent(key, k -> new int[27])[slot] = MarshintineEnchants.withSet(0, MarshintineEnchants.rollBook(tier, worldRng));
         }
+        if (skyRuin) MarshintineSkyGate.dressLoot(ids, cnts, menu.chestTags.computeIfAbsent(key, k -> new int[27]), new java.util.Random(activeRealmSeed ^ key.hashCode()));
         menu.chestIds.put(key, ids); menu.chestCounts.put(key, cnts);
         InfiniteChunkWorld.Chunk ch = chunkWorld.chunks.get(InfiniteChunkWorld.key(Math.floorDiv(wx, 16), Math.floorDiv(wz, 16)));
         if (ch != null) ch.modified = true; // keep the looted chunk in the save so the chest is never re-rolled

@@ -55,7 +55,7 @@ public final class MarshintinePumpkins {
     public static int lightAs(int meta) { return isJack(meta) ? MarshintineGameApp.TORCH : 0; }
 
     /** Pumpkins are cut with an axe, about as quickly as planks; any tool or a bare hand gets the pumpkin back. */
-    public static int mineAs(int id, int meta) { return is(id, meta) ? MarshintineGameApp.PLANKS : id & 0xFF; }
+    public static int mineAs(int id, int meta) { int sky = MarshintineSky.mineAs(id, meta); if (sky > 0) return sky; return is(id, meta) ? MarshintineGameApp.PLANKS : id & 0xFF; }   // v0.1.94: and the Sky's blocks
 
     // ---- textures (16 x 16 ARGB) -------------------------------------------------------------------------------
     static final int ORANGE = 0xFFDE7A22, RIB = 0xFFA5501B, HI = 0xFFF2A048, STEM = 0xFF5E6B2B, STEM_D = 0xFF3E4A1C;

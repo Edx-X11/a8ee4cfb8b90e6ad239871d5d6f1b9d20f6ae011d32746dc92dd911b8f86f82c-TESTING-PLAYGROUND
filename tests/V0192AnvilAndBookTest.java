@@ -180,7 +180,7 @@ public class V0192AnvilAndBookTest {
         check(anvil != null && anvil[0] == MarshintineAnvil.ANVIL, "four ingots and three slate make an anvil");
         check(MarshintineItemRegistry.get(MarshintineAnvil.ANVIL).placeableBlockId == MarshintineStates114.STONE_HOST && MarshintineAnvil.dropFor(MarshintineAnvil.S_ANVIL) == MarshintineAnvil.ANVIL, "the anvil places as Smooth Stone state 89 and drops itself");
         check(MarshintineAtlasExt2.icon16(MarshintineAnvil.ANVIL) != null && MarshintineAtlasExt2.icon16(E) != null && MarshintineAtlasExt2.icon16(MarshintineAnvil.REPAIR_SHARD) != null, "all three have icons");
-        check(MarshintineItemRegistry.get(E).maxStack == 1 && MarshintineItemRegistry.LAST_EXTRA == 525, "items 523..525");
+        check(MarshintineItemRegistry.get(E).maxStack == 1 && MarshintineItemRegistry.LAST_EXTRA >= 525, "items 523..525");
 
         // ---- saves ----
         Path dir = Files.createTempDirectory("ench_save");

@@ -278,6 +278,7 @@ and adventure mod, a sky dimension, a giant-creature mod); everything we make is
 - v0.1.91 (DONE, test `V0191ToolWearTest`): tool wear in the slot tag's low 14 bits; broken tools kept and act as a hand; two-of-a-kind grid repair; wear bars; showcase `kit`.
 - v0.1.92 (DONE, test `V0192AnvilAndBookTest`): experience, 18 enchantments on the item (world.dat ENCH set table), enchanted books (altar binding, chest loot), Highland Anvil (state 89) and repair shards; arrows hit creatures.
 - v0.1.93 (DONE, test `V0193PlayerInInventoryTest`): player model in the inventory, recipe book toggle, pink shimmer; restored block drops lost in v0.1.92.
+- v0.1.94 (DONE, test `V0194SkyOpensTest`): the Sky (dimension 3): isles, Sky blocks and ores, Skyroot, clouds, Sky Gates, falling to the Highlands.
 - Next: v0.1.40 audits from the daily runs (stack limits per item, item drops despawning); then more Hollow ideas.
 
 ### Later (after everything above) - the Hollow Cathedral

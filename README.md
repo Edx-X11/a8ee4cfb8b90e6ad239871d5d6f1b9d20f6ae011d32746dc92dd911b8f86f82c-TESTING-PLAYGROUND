@@ -4,7 +4,7 @@
 the old floor of the world into the deep strata, and find what was left behind: empty villages, buried halls and
 citadels floating in the high air. Build, farm, sail, fight, and share a realm with friends.
 
-*Alpha v0.1.93. Proprietary software, see [LICENSE](LICENSE) and the [EULA](EULA.md).*
+*Alpha v0.1.94. Proprietary software, see [LICENSE](LICENSE) and the [EULA](EULA.md).*
 
 ![Highland meadows](docs/screenshots/highland-meadows.jpg)
 
@@ -50,6 +50,12 @@ MarshLauncher; press **PLAY**. Step-by-step help: **[docs/](docs/README.md)**.
 - **Worn edges and enchanting** (v0.1.91+): tools wear out and break, but a broken tool is kept for mending. Experience
   from ores and creatures buys enchanted books at the rune altar: 18 enchantments, Unbreaking and Mending among them.
   The Highland Anvil puts books onto tools, joins them, and mends with repair shards.
+
+- **The Sky Opens** (v0.1.94+): mend a ruined Sky Gate and turn a Sky Key in it to rise into the Sky: floating isles
+  from Y 900 down to Y -100 across 24 biomes, with mountains, lakes, waterfalls into cloud pools, and ores of their
+  own. Fall off the bottom and you drop softly onto the Highlands below.
+
+![The isles of the Sky](docs/screenshots/sky-isles.jpg)
 
 ![Two Highland Anvils in the Lowlands, with the experience bar over the hotbar](docs/screenshots/anvil-and-experience.jpg)
 

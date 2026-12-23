@@ -82,6 +82,16 @@ final class MarshintineVeilGlue {
             } else app.chat.addMessage(eyed ? "THE EYE IS SET. EVERY FRAME ROUND THE PIT NEEDS ONE" : "THE VOID EYE SETTLES INTO THE FRAME");
             return true;
         }
+        if (held == MarshintineSky.SKY_KEY && MarshintineSkyGate.ringBlock(tid, app.chunkWorld.getMeta(t[0], t[1], t[2]))) {   // v0.1.94: wake a Sky Gate
+            if (dimension != MarshintineMistyVeil.OVERWORLD && dimension != MarshintineSky.SKY) { app.chat.addMessage("THE KEY WON'T TURN HERE: THE SKY IS TOO FAR AWAY"); return true; }
+            MarshintineMistyVeil.Portal p = MarshintineSkyGate.findFrame(blocks, dimension, t[0], t[1], t[2]);
+            if (p == null) { app.chat.addMessage("THE GATE STAYS DARK: ITS RING IS BROKEN (MEND IT WITH SKY BRICKS) OR ITS MIDDLE IS BLOCKED"); return true; }
+            for (MarshintineMistyVeil.Portal q : portals) if (q.dim == p.dim && q.x == p.x && q.y == p.y && q.z == p.z) { app.chat.addMessage("THE SKY GATE IS ALREADY OPEN"); return true; }
+            portals.add(p); app.consumeHeld();
+            for (int[] ch : MarshintineSkyGate.chevrons(p)) if (app.chunkWorld.getBlock(ch[0], ch[1], ch[2]) == (byte) MarshintineStates114.STONE_HOST && app.chunkWorld.getMeta(ch[0], ch[1], ch[2]) == MarshintineSky.S_CHEVRON) app.chunkWorld.setBlock(ch[0], ch[1], ch[2], MarshintineStates114.STONE_HOST, MarshintineSky.S_CHEVRON_LIT);
+            app.chat.addMessage("THE KEY TURNS. THE CHEVRONS LIGHT ONE BY ONE AND THE RING FILLS WITH OPEN SKY");
+            SoundEngine.playGlassChimes(); SoundEngine.playMachine("blast", 2); return true;
+        }
         if (held == 273 && tid == MarshintineNewBlocks.STANDING_STONE && app.chunkWorld.getMeta(t[0], t[1], t[2]) <= MarshintineBlockStates.STONE_RUNESTONE) {
             MarshintineMistyVeil.Portal p = MarshintineMistyVeil.findFrame(blocks, dimension, t[0], t[1], t[2]);
             if (p == null) { app.chat.addMessage("THE STONES STAY SILENT: A 4 X 5 RING WITH AT LEAST TWO RUNESTONES IS NEEDED"); return true; }
@@ -160,6 +170,17 @@ final class MarshintineVeilGlue {
                 else travel(here);
             }
         } else inPortal = 0;
+        // v0.1.94: Sky Gates (their own timer, so walking from one kind of gate into another doesn't add up)
+        MarshintineMistyVeil.Portal skyHere = null;
+        for (MarshintineMistyVeil.Portal p : portals) if (p.dim == MarshintineSkyGate.CODE + dimension && p.inside(app.px, app.py + 0.5, app.pz)) skyHere = p;
+        if (skyHere != null && travelCooldown <= 0) {
+            inSkyGate += dt;
+            if (inSkyGate > 2f) {
+                if (app.social.coop != null && (app.social.coop.hosting() || app.social.coop.connected())) { app.chat.addMessage("THE SKY GATE WON'T TAKE YOU WHILE YOU ARE IN CO-OP (LEAVE OR STOP HOSTING FIRST)"); inSkyGate = 0; travelCooldown = 4f; }
+                else travelSky(skyHere);
+            }
+        } else inSkyGate = 0;
+        if (dimension == MarshintineSky.SKY && app.py < MarshintineSky.FALL_Y) fallFromSky();   // v0.1.94: off the bottom of the Sky
         // v0.1.22: Void Gates and the Hollow
         gateScan -= dt;
         if (gateScan <= 0f) { gateScan = 0.5f; scanGates(); }
@@ -494,12 +515,58 @@ final class MarshintineVeilGlue {
         app.chat.addMessage(to == MarshintineMistyVeil.VEIL ? "YOU STEP THROUGH INTO THE MISTY VEIL" : "YOU STEP BACK INTO THE OLD VALLEY");
     }
 
+    float inSkyGate;
+
+    /** v0.1.94: through a Sky Gate, up into the Sky or back down, to the same X and Z, with a gate built for the way back. */
+    void travelSky(MarshintineMistyVeil.Portal from) {
+        int to = MarshintineSkyGate.destination(dimension);
+        app.worldLifecycle.saveActiveRealm();
+        MarshintineSaveManager.flush();
+        switchDimension(to);
+        int ax = (int) Math.floor(from.cx()), az = (int) Math.floor(from.cz());
+        MarshintineMistyVeil.Portal back = null;
+        for (MarshintineMistyVeil.Portal p : portals) if (p.dim == MarshintineSkyGate.CODE + to && Math.abs(p.x - ax) < 16 && Math.abs(p.z - az) < 16) back = p;
+        if (back == null) {
+            app.chunkWorld.getOrCreateChunk(Math.floorDiv(ax, 16), Math.floorDiv(az, 16));
+            int y = to == MarshintineSky.SKY ? MarshintineSkyGate.skyArrivalY(app.chunkWorld.seed(), ax, az) : Math.max(InfiniteChunkWorld.SEA_LEVEL + 1, app.chunkWorld.findSurfaceY(ax, az) + 1);
+            int x0 = from.alongX ? ax - 1 : ax, z0 = from.alongX ? az : az - 1;
+            for (int i = -2; i <= 3; i++) for (int k = -3; k <= 3; k++) {   // a landing under and round the gate, and room to stand
+                int fx = from.alongX ? x0 + i : x0 + k, fz = from.alongX ? z0 + k : z0 + i;
+                if (!MarshintineBlockProps.hasCollision(app.chunkWorld.getBlock(fx, y - 1, fz))) { app.chunkWorld.setBlock(fx, y - 1, fz, MarshintineStates114.STONE_HOST, MarshintineSky.S_SKY_BRICK); }
+                for (int yy = y; yy < y + 4; yy++) app.chunkWorld.setBlock(fx, yy, fz, 0);
+            }
+            for (int[] b : MarshintineSkyGate.frame(x0, y, z0, from.alongX, true)) app.chunkWorld.setBlock(b[0], b[1], b[2], b[3], b[4]);
+            back = new MarshintineMistyVeil.Portal(MarshintineSkyGate.CODE + to, x0, y, z0, from.alongX);
+            portals.add(back);
+        }
+        app.px = back.cx() + (back.alongX ? 0 : 1.5); app.py = back.y + 0.05; app.pz = back.cz() + (back.alongX ? 1.5 : 0);
+        app.vx = app.vy = app.vz = 0;
+        travelCooldown = 4f; inSkyGate = 0; inPortal = 0;
+        app.chat.addMessage(to == MarshintineSky.SKY ? "YOU RISE THROUGH THE GATE INTO THE SKY" : "YOU STEP DOWN THROUGH THE GATE INTO THE OLD VALLEY");
+        MarshintineScripting.fire(to == MarshintineSky.SKY ? "sky_entered" : "sky_left", new java.util.LinkedHashMap<>());
+    }
+
+    /** v0.1.94: off the bottom of the Sky: down through the clouds onto the Highlands below, falling softly. */
+    void fallFromSky() {
+        app.worldLifecycle.saveActiveRealm();
+        MarshintineSaveManager.flush();
+        double x = app.px, z = app.pz;
+        switchDimension(MarshintineMistyVeil.OVERWORLD);
+        app.chunkWorld.getOrCreateChunk(Math.floorDiv((int) Math.floor(x), 16), Math.floorDiv((int) Math.floor(z), 16));
+        app.px = x; app.pz = z; app.py = Math.max(InfiniteChunkWorld.SEA_LEVEL + 60, app.chunkWorld.findSurfaceY((int) Math.floor(x), (int) Math.floor(z)) + 90);
+        app.vx = app.vz = 0; app.vy = -4;
+        app.skyFall = true;
+        travelCooldown = 4f;
+        app.chat.addMessage("YOU FALL OUT OF THE SKY, DOWN THROUGH THE CLOUDS TOWARDS THE HIGHLANDS");
+    }
+
     /** Swaps the loaded world for the other dimension's (saving and loading its own regions). */
     void switchDimension(int to) {
         app.chunkWorld.chunks.clear();
         dimension = to;
+        MarshintineSky.active = to == MarshintineSky.SKY;   // v0.1.94: the mesher tints the Sky's grass by its own biomes
         app.chunkWorld.dimension = to;
-        MarshintineRegionStorage.dimension = to == MarshintineMistyVeil.VEIL ? MarshintineMistyVeil.DIR : to == MarshintineOldKeeps.HOLLOW ? MarshintineOldKeeps.DIR : null;
+        MarshintineRegionStorage.dimension = to == MarshintineMistyVeil.VEIL ? MarshintineMistyVeil.DIR : to == MarshintineOldKeeps.HOLLOW ? MarshintineOldKeeps.DIR : to == MarshintineSky.SKY ? MarshintineSky.DIR : null;   // v0.1.94 the Sky
         gates.clear(); inGate = 0;   // v0.1.22
         app.mobs.removeIf(m -> !m.tamed);
         app.drops.clear();
@@ -518,9 +585,11 @@ final class MarshintineVeilGlue {
         glDisable(GL_TEXTURE_2D); glEnable(GL_BLEND); glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA); glDepthMask(false); glDisable(GL_CULL_FACE);
         glBegin(GL_QUADS);
         for (MarshintineMistyVeil.Portal p : portals) {
-            if (p.dim != dimension || Math.hypot(p.cx() - app.px, p.cz() - app.pz) > 96) continue;
+            boolean skyGate = p.dim == MarshintineSkyGate.CODE + dimension;   // v0.1.94: Sky Gates show pale open sky
+            if ((p.dim != dimension && !skyGate) || Math.hypot(p.cx() - app.px, p.cz() - app.pz) > 96) continue;
             for (int layer = 0; layer < 3; layer++) {
                 float a = 0.32f + 0.12f * (float) Math.sin(time * 2 + layer * 2.1), off = (layer - 1) * 0.08f;
+                if (skyGate) { float[] sc = MarshintineSkyGate.colour(layer, time); glColor4f(sc[0], sc[1], sc[2], sc[3]); } else
                 glColor4f(0.82f + 0.1f * layer, 0.78f, 0.95f, a);
                 if (p.alongX) { float z = p.z + 0.5f + off; glVertex3f(p.x, p.y, z); glVertex3f(p.x + 2, p.y, z); glVertex3f(p.x + 2, p.y + 3, z); glVertex3f(p.x, p.y + 3, z); }
                 else { float x = p.x + 0.5f + off; glVertex3f(x, p.y, p.z); glVertex3f(x, p.y, p.z + 2); glVertex3f(x, p.y + 3, p.z + 2); glVertex3f(x, p.y + 3, p.z); }

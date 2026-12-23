@@ -312,6 +312,8 @@ public final class BetaMenuSystem {
         if (v171 != null) return v171;
         int[] v171f = MarshintineFarm.recipe(p, h, w);   // v0.1.71 bone meal, compost, clapshot
         if (v171f != null) return v171f;
+        int[] v194 = MarshintineSky.recipe(p, h, w);   // v0.1.94 skyroot planks
+        if (v194 != null) return v194;
         int[] v192 = MarshintineAnvil.recipe(p, h, w);   // v0.1.92 repair shards and the anvil
         if (v192 != null) return v192;
         int[] v189 = MarshintineHeartsteel.recipe(p, h, w);   // v0.1.89 heartsteel and the Twinheart

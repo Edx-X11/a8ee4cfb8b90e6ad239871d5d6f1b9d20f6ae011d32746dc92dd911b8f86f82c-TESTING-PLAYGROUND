@@ -59,7 +59,7 @@ public class V0190ClosingAuditTest {
         boolean mobs = true; String loot = Files.readString(Path.of("data/RBI_loot_tables/mobs.rbis")), scripts = Files.readString(Path.of("scripts/marshintine_mobs.rbis"));
         for (int k = 31; k <= 35; k++) { String nm = MarshintineMobTuning.NAMES[k]; mobs &= MarshintineHostileModels.handles(k) && loot.contains("marshintine:mobs/" + nm) && scripts.contains("game.mob(\"marshintine:" + nm + "\""); }
         check(mobs, "the arc's five creatures (31..35) all have models, loot and creature data");
-        check(MarshintineWorld114.GEN_VERSION == 151, "new realms generate at version 151 (spires, rests, roots)");
+        check(MarshintineWorld114.GEN_VERSION >= 151, "new realms generate at version 151 or later (spires, rests, roots)");
         String readme = Files.readString(Path.of("README.md"));
         check(readme.contains("**The Void Awakens**") && readme.contains("**The Depths Awaken**") && readme.contains("**The Two Hearts**"), "the README describes both arcs and where they meet");
         System.out.println(fails == 0 ? "ALL " + n + " V0190 CHECKS PASSED" : fails + " OF " + n + " FAILED");

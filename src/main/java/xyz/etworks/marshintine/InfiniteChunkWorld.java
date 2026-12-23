@@ -354,6 +354,7 @@ public final class InfiniteChunkWorld {
         c = new Chunk(cx, cz);
         if (dimension == MarshintineMistyVeil.VEIL) MarshintineMistyVeil.generate(c, seed());   // v0.1.9
         else if (dimension == MarshintineOldKeeps.HOLLOW) MarshintineOldKeeps.generateHollow(c, seed());   // v0.1.22
+        else if (dimension == MarshintineSky.SKY) MarshintineSky.generate(c, seed());   // v0.1.94 the Sky
         else MarshintineTerrainGen.generate(c, seed(), project, settings, RbiScriptDatapackEngine.selectedWorldType);
         Chunk prev = chunks.putIfAbsent(k, c);
         return prev != null ? prev : c;
