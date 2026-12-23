@@ -2,6 +2,7 @@
 
 | Version | Headline |
 |---|---|
+| 0.1.92 | The Anvil and the Book |
 | 0.1.91 | Worn Edges |
 | 0.1.90 | The Closing Audit |
 | 0.1.89 | The Two Hearts |

@@ -575,3 +575,15 @@ game.recipe("marshintine:root_ladder", {
     inputs: [{ item: "marshintine:hanging_roots", count: 3 }],
     output: { item: "marshintine:timber_ladder", count: 3 },
 })
+
+game.recipe("marshintine:repair_shard", {   // v0.1.92 (shaped: a cobalt ingot over Highland Slate)
+    station: :crafting,
+    inputs: [{ item: "marshintine:cobalt_ingot", count: 1 }, { item: "marshintine:highland_slate", count: 1 }],
+    output: { item: "marshintine:repair_shard", count: 2 },
+})
+
+game.recipe("marshintine:highland_anvil", {   // v0.1.92 (shaped: three ingots, one in the middle, three slate along the bottom)
+    station: :crafting,
+    inputs: [{ item: "marshintine:cobalt_ingot", count: 4 }, { item: "marshintine:highland_slate", count: 3 }],
+    output: { item: "marshintine:highland_anvil", count: 1 },
+})

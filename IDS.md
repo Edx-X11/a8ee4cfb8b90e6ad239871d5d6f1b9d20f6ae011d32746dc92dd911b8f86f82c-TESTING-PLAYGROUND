@@ -134,6 +134,9 @@ Creature kinds 23 (Storm Sentinel) and 24 (Sky Wisp) are the citadel guardians (
 | 520 | heartsteel_shovel | Heartsteel Shovel | tier 7, speed 14; tunnels and pockets (v0.1.89) |
 | 521 | heartsteel_hoe | Heartsteel Hoe | tier 7 (v0.1.89) |
 | 522 | heartsteel_sword | Heartsteel Sword | tier 7; throws on hit, heals 2 on a kill (v0.1.89) |
+| 523 | enchanted_book | Enchanted Book | stack 1; its slot tag names an enchantment set (world.dat ENCH); bound at the rune altar or found in chests (v0.1.92) |
+| 524 | repair_shard | Repair Shard | cobalt ingot over Highland Slate -> 2; at an anvil each mends a quarter of a tool (v0.1.92) |
+| 525 | highland_anvil | Highland Anvil | block: Smooth Stone state 89, tiles 162 (top) and 163 (side); needs a pickaxe (v0.1.92) |
 
 Farmland (v0.1.71) is Dirt (2) with states 40..43 (bit 0 wet, bit 1 rich), top tiles 113..116. Crops are the flower
 host (9) with state 64 + kind * 8 + age (kinds 0 barley, 1 neeps, 2 tatties, 3 pumpkin stem; ages 0..7), sprite tiles

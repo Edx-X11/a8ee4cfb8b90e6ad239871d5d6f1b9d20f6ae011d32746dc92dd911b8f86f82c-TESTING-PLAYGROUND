@@ -25,7 +25,8 @@ public final class MarshintineShowcase {
     static final java.util.Set<String> spawned = new java.util.HashSet<>();
     record Shot(String name, double x, double z, String height, float yaw, float pitch, float time, String weather, boolean hud, String page) { }
     static final List<Shot> SHOTS = new ArrayList<>();
-    static final List<int[]> KIT = new ArrayList<>();
+    static final List<int[]> KIT = new ArrayList<>(), PLACES = new ArrayList<>();
+    static int XP_LEVEL = -1;
     static long seed = 1L; static int dimension; static final List<double[]> SHIPS = new ArrayList<>(); static Path out = Paths.get("showcase"); static double settle = 20; static String bookText, bookTitle;
     static int index = -1, frames; static double shotStart; static boolean started;
 
@@ -45,6 +46,8 @@ public final class MarshintineShowcase {
                     case "booktext" -> bookText = l.substring(8).trim().replace("\\n", "\n");   // v0.1.39: a _lore shot shows this page instead
                     case "booktitle" -> bookTitle = l.substring(9).trim();
                     case "distance" -> SodiumRendererOpt.renderDistance = Integer.parseInt(p[1]);
+                    case "place" -> PLACES.add(new int[]{Integer.parseInt(p[1]), p[2].startsWith("g") ? Integer.MIN_VALUE + Integer.parseInt(p[2].substring(1)) : Integer.parseInt(p[2]), Integer.parseInt(p[3]), Integer.parseInt(p[4]), p.length > 5 ? Integer.parseInt(p[5]) : 0});   // v0.1.92: x y z id meta (y "g1" = one above the ground)
+                    case "xp" -> XP_LEVEL = Integer.parseInt(p[1]);   // v0.1.92
                     case "kit" -> { KIT.clear(); for (String e : p[1].split(",")) { String[] q = e.split(":"); KIT.add(new int[]{Integer.parseInt(q[0]), q.length > 1 ? Integer.parseInt(q[1]) : 1, q.length > 2 ? Integer.parseInt(q[2]) : 0}); } }   // v0.1.91: slots from 0 as id:count:tag
                     case "title" -> { TITLE = p[1]; MarshintinePanoramaWorld.OVERRIDE = new long[]{Long.parseLong(p[2]), Long.parseLong(p[3]), Long.parseLong(p[4])}; }   // v0.1.65: the title screen over a seed and spot
                     case "farmdemo" -> FARM_DEMO = true;   // v0.1.71: a farm on the stage (needs "stage")
@@ -95,6 +98,23 @@ public final class MarshintineShowcase {
             for (int i = 0; i < ids.length; i++) { g.menu.invIds[i] = ids[i]; g.menu.invCounts[i] = n[i]; }
             g.menu.invIds[9] = 122; g.menu.invCounts[9] = 1; g.menu.invIds[12] = 147; g.menu.invCounts[12] = 12;
             g.menu.screen = BetaMenuSystem.Screen.INVENTORY;
+        }
+        for (int[] pl : PLACES) if (g.chunkWorld.chunks.containsKey(InfiniteChunkWorld.key(Math.floorDiv(pl[0], 16), Math.floorDiv(pl[2], 16)))) {   // v0.1.92
+            int py = pl[1];
+            if (py < Integer.MIN_VALUE + 1000) { int off = py - Integer.MIN_VALUE; py = 0; for (int yy = 400; yy > 0; yy--) { int b = g.chunkWorld.getBlockIfLoaded(pl[0], yy, pl[2]) & 0xFF; if (b != 0 && b != 5 && b != 97 && !(b == MarshintineStates114.STONE_HOST && yy > 0 && false)) { py = yy + off; break; } } pl[1] = py; System.out.println("[SHOWCASE] placed at y " + py); }
+            g.chunkWorld.setBlock(pl[0], py, pl[2], pl[3], pl[4]);
+        }
+        if (XP_LEVEL >= 0) { MarshintineExperience.level = XP_LEVEL; MarshintineExperience.points = MarshintineExperience.toNext(XP_LEVEL) * 2 / 3; }
+        if (s.name().contains("_anvil") && g.menu.screen != BetaMenuSystem.Screen.ANVIL_UI) {   // v0.1.92: a heartsteel sword and a book on the anvil
+            g.menu.anvilIds[0] = MarshintineHeartsteel.HS_SWORD; g.menu.anvilCounts[0] = 1;
+            g.menu.anvilTags[0] = MarshintineToolWear.withWear(MarshintineEnchants.withSet(0, java.util.Map.of(MarshintineEnchants.SHARPNESS, 3)), 1700);
+            g.menu.anvilIds[1] = MarshintineEnchants.BOOK; g.menu.anvilCounts[1] = 1;
+            g.menu.anvilTags[1] = MarshintineEnchants.withSet(0, java.util.Map.of(MarshintineEnchants.SHARPNESS, 3, MarshintineEnchants.UNBREAKING, 2, MarshintineEnchants.HEARTDRINKER, 1));
+            g.menu.screen = BetaMenuSystem.Screen.ANVIL_UI;
+        }
+        if (s.name().contains("_altar") && g.menu.screen != BetaMenuSystem.Screen.ENCHANT_UI) {   // v0.1.92: a book on the rune altar
+            g.menu.enchantSlots[0] = 144; g.menu.enchantCounts[0] = 3; g.menu.enchantSlots[2] = 185; g.menu.enchantCounts[2] = 6;
+            g.menu.screen = BetaMenuSystem.Screen.ENCHANT_UI;
         }
         for (int i = 0; i < KIT.size() && i < 36; i++) { int[] k = KIT.get(i); g.menu.invIds[i] = k[0]; g.menu.invCounts[i] = k[1]; g.menu.invTags[i] = k[2]; }   // v0.1.91
         java.util.regex.Matcher bm = java.util.regex.Pattern.compile("_lore(\\d+)").matcher(s.name());   // v0.1.39: "..._lore<n>" opens that generated book over the view
@@ -187,7 +207,8 @@ public final class MarshintineShowcase {
             for (int yy = 1400; yy > InfiniteChunkWorld.BASE_MIN_Y; yy--) if (g.chunkWorld.getBlockIfLoaded((int) Math.floor(s.x()), yy, (int) Math.floor(s.z())) != 0) { top = yy; break; }
             y = top + 1 + Double.parseDouble(s.height());
         }
-        if (s.name().contains("_spec") != g.spectator) { g.setGameMode(s.name().contains("_spec") ? MarshintineSpectator.SPECTATOR : MarshintineSpectator.CREATIVE); g.flying = true; }   // v0.1.70: "_spec" shots look through Spectator eyes
+        if (s.name().contains("_surv")) { if (g.creative || g.spectator) g.setGameMode(0); g.flying = true; }   // v0.1.92: a survival HUD (hearts, food, the experience bar)
+        else if (s.name().contains("_spec") != g.spectator) { g.setGameMode(s.name().contains("_spec") ? MarshintineSpectator.SPECTATOR : MarshintineSpectator.CREATIVE); g.flying = true; }   // v0.1.70: "_spec" shots look through Spectator eyes
         g.px = s.x(); g.py = y; g.pz = s.z(); g.vx = g.vy = g.vz = 0; g.yaw = s.yaw(); g.pitch = s.pitch();
         if (s.name().startsWith("cat_")) {   // v0.1.36: x and z are the Hollow Cathedral's own (u, v), height "c=N" is N above its floor; yaw/pitch 999 look at its middle
             MarshintineHollowCathedral.Site c = MarshintineHollowCathedral.site(g.chunkWorld.seed());

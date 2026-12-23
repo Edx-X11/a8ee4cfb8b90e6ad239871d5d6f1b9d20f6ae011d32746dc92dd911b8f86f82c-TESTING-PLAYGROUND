@@ -109,7 +109,7 @@ public final class MarshintineInputHandler {
                         return;
                     }
                     boolean typingSearch = (sc == BetaMenuSystem.Screen.INVENTORY || sc == BetaMenuSystem.Screen.CRAFTING_TABLE) && app.menu.jei.searchFocused;
-                    if (!typingSearch && (sc == BetaMenuSystem.Screen.INVENTORY || sc == BetaMenuSystem.Screen.CRAFTING_TABLE || sc == BetaMenuSystem.Screen.CHEST_UI || sc == BetaMenuSystem.Screen.KILN_UI || sc == BetaMenuSystem.Screen.ENCHANT_UI || sc == BetaMenuSystem.Screen.TINKER_UI)) {
+                    if (!typingSearch && (sc == BetaMenuSystem.Screen.INVENTORY || sc == BetaMenuSystem.Screen.CRAFTING_TABLE || sc == BetaMenuSystem.Screen.CHEST_UI || sc == BetaMenuSystem.Screen.KILN_UI || sc == BetaMenuSystem.Screen.ENCHANT_UI || sc == BetaMenuSystem.Screen.TINKER_UI || sc == BetaMenuSystem.Screen.ANVIL_UI)) {
                         app.menu.returnAllGridItems(); app.menu.screen = BetaMenuSystem.Screen.IN_GAME; app.cursorLocked = true;
                         glfwSetInputMode(win, GLFW_CURSOR, GLFW_CURSOR_DISABLED); app.firstMouse = true;
                         return;
@@ -123,7 +123,7 @@ public final class MarshintineInputHandler {
                     if (app.menu.screen == BetaMenuSystem.Screen.MODS) { app.menu.screen = BetaMenuSystem.Screen.TITLE; return; }
                     if (BetterStatsTracker.statsOpen) { BetterStatsTracker.statsOpen = false; app.cursorLocked = true; glfwSetInputMode(win, GLFW_CURSOR, GLFW_CURSOR_DISABLED); app.firstMouse = true; return; }
                     if (app.menu.screen == BetaMenuSystem.Screen.IN_GAME) { app.worldLifecycle.saveActiveRealm(); app.menu.screen = BetaMenuSystem.Screen.PAUSED; app.cursorLocked = false; glfwSetInputMode(win, GLFW_CURSOR, GLFW_CURSOR_NORMAL); }
-                    else if (app.menu.screen == BetaMenuSystem.Screen.PAUSED || app.menu.screen == BetaMenuSystem.Screen.INVENTORY || app.menu.screen == BetaMenuSystem.Screen.CRAFTING_TABLE || app.menu.screen == BetaMenuSystem.Screen.CHEST_UI || app.menu.screen == BetaMenuSystem.Screen.KILN_UI || app.menu.screen == BetaMenuSystem.Screen.ENCHANT_UI || app.menu.screen == BetaMenuSystem.Screen.TINKER_UI) {
+                    else if (app.menu.screen == BetaMenuSystem.Screen.PAUSED || app.menu.screen == BetaMenuSystem.Screen.INVENTORY || app.menu.screen == BetaMenuSystem.Screen.CRAFTING_TABLE || app.menu.screen == BetaMenuSystem.Screen.CHEST_UI || app.menu.screen == BetaMenuSystem.Screen.KILN_UI || app.menu.screen == BetaMenuSystem.Screen.ENCHANT_UI || app.menu.screen == BetaMenuSystem.Screen.TINKER_UI || app.menu.screen == BetaMenuSystem.Screen.ANVIL_UI) {
                         app.menu.returnAllGridItems(); app.menu.screen = BetaMenuSystem.Screen.IN_GAME; app.cursorLocked = true; glfwSetInputMode(win, GLFW_CURSOR, GLFW_CURSOR_DISABLED); app.firstMouse = true;
                     }
                 } else if (key == GLFW_KEY_R && action == GLFW_PRESS && app.menu.screen == BetaMenuSystem.Screen.IN_GAME && app.creative) {   // v0.1.27: creative only (was a free teleport in survival)
@@ -380,7 +380,8 @@ public final class MarshintineInputHandler {
                             if (aSlot != -1) {
                                 app.menu.invCounts[aSlot]--; if (app.menu.invCounts[aSlot] == 0) app.menu.invIds[aSlot] = 0;
                                 double radY = Math.toRadians(app.yaw), radP = Math.toRadians(app.pitch);
-                                app.arrows.add(new double[]{app.px, app.py + 1.5, app.pz, Math.sin(radY) * Math.cos(radP) * 28.0, -Math.sin(radP) * 28.0, -Math.cos(radY) * Math.cos(radP) * 28.0, 0.0});
+                                app.arrows.add(new double[]{app.px, app.py + 1.5, app.pz, Math.sin(radY) * Math.cos(radP) * 28.0, -Math.sin(radP) * 28.0, -Math.cos(radY) * Math.cos(radP) * 28.0, 0.0, app.heldEnch(MarshintineEnchants.POWER)});   // v0.1.92: [7] Power
+                                MarshintineToolWear.use(app.selectedSlot, 1);   // the bow wears a little
                                 SoundEngine.playPop(); app.swingTimer = 1.0f;
                             } else app.chat.addMessage("OUT OF ROSE ARROWS!");
                             return;
@@ -448,6 +449,7 @@ public final class MarshintineInputHandler {
                             SoundEngine.playBlock(STONE, false);
                             return;
                         }
+                        if (MarshintineAnvil.isAnvil(hitBlock, app.chunkWorld.getMeta(app.targetBlock[0], app.targetBlock[1], app.targetBlock[2]))) { app.menu.screen = BetaMenuSystem.Screen.ANVIL_UI; app.cursorLocked = false; glfwSetInputMode(win, GLFW_CURSOR, GLFW_CURSOR_NORMAL); app.firstMouse = true; return; }   // v0.1.92 the anvil
                         if (hitBlock == CRAFTING_TABLE) { app.menu.screen = BetaMenuSystem.Screen.CRAFTING_TABLE; app.cursorLocked = false; glfwSetInputMode(win, GLFW_CURSOR, GLFW_CURSOR_NORMAL); app.firstMouse = true; return; }
                         if (hitBlock == CHEST || hitBlock == 27) { app.rollLootForChest(app.targetBlock[0], app.targetBlock[1], app.targetBlock[2]); app.menu.chestTitle = "STORAGE CHEST"; app.menu.activeChestKey = app.targetBlock[0] + "," + app.targetBlock[1] + "," + app.targetBlock[2]; app.menu.screen = BetaMenuSystem.Screen.CHEST_UI; app.cursorLocked = false; glfwSetInputMode(win, GLFW_CURSOR, GLFW_CURSOR_NORMAL); app.firstMouse = true; return; }
                         if (hitBlock == ROSE_KILN) { app.menu.screen = BetaMenuSystem.Screen.KILN_UI; app.cursorLocked = false; glfwSetInputMode(win, GLFW_CURSOR, GLFW_CURSOR_NORMAL); app.firstMouse = true; return; } if (hitBlock == ENCHANT_TABLE) { app.menu.enchantPower = BookshelfPowerSystem.calculatePower(app.chunkWorld, app.targetBlock[0], app.targetBlock[1], app.targetBlock[2]); app.menu.screen = BetaMenuSystem.Screen.ENCHANT_UI; app.cursorLocked = false; glfwSetInputMode(win, GLFW_CURSOR, GLFW_CURSOR_NORMAL); app.firstMouse = true; return; } if (hitBlock == TINKER_STATION) { app.menu.screen = BetaMenuSystem.Screen.TINKER_UI; app.cursorLocked = false; glfwSetInputMode(win, GLFW_CURSOR, GLFW_CURSOR_NORMAL); app.firstMouse = true; return; }

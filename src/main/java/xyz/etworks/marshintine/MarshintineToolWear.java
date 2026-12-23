@@ -111,8 +111,10 @@ public final class MarshintineToolWear {
         if (m == null || amount <= 0 || slot < 0 || slot >= m.invIds.length || exempt.getAsBoolean()) return false;
         int id = m.invIds[slot] & 0xFFFF;
         if (m.invCounts[slot] <= 0 || !wears(id)) return false;
-        if ("UNBREAKING".equals(ToolAttributeSystem.slotEnchantName.get(slot))) {   // the old altar enchant still saves uses
-            int lvl = ToolAttributeSystem.slotEnchantLevel.getOrDefault(slot, 0), kept = 0;
+        int ub = Math.max("UNBREAKING".equals(ToolAttributeSystem.slotEnchantName.get(slot)) ? ToolAttributeSystem.slotEnchantLevel.getOrDefault(slot, 0) : 0,
+                MarshintineEnchants.level(m.invTags[slot], MarshintineEnchants.UNBREAKING));   // v0.1.92: Unbreaking on the item itself
+        if (ub > 0) {
+            int lvl = ub, kept = 0;
             for (int i = 0; i < amount; i++) if (Math.random() < lvl / (lvl + 1.0)) kept++;
             amount -= kept;
             if (amount <= 0) return false;

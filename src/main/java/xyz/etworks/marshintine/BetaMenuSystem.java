@@ -6,7 +6,7 @@ import java.util.*;
 import static org.lwjgl.opengl.GL11.*;
 
 public final class BetaMenuSystem {
-    public enum Screen { TITLE, SELECT_REALM, CREATE_REALM, IN_GAME, PAUSED, INVENTORY, CRAFTING_TABLE, CHEST_UI, KILN_UI, SKIN_WARDROBE, MULTIPLAYER, ENCHANT_UI, TINKER_UI, BOOK_UI, SIGN_UI, CATALOG, MODS, VOID_TERMINAL } public final int[] tinkerSlots = new int[3]; public final int[] tinkerCounts = new int[3]; public final int[] enchantSlots = new int[3]; public final int[] enchantCounts = new int[3]; public int enchantSeed = 101, enchantPower = 0; public final int[] backpackIds = new int[18]; public final int[] backpackCounts = new int[18]; public String directIpInput = "127.0.0.1"; public LanMultiplayer net;
+    public enum Screen { TITLE, SELECT_REALM, CREATE_REALM, IN_GAME, PAUSED, INVENTORY, CRAFTING_TABLE, CHEST_UI, KILN_UI, SKIN_WARDROBE, MULTIPLAYER, ENCHANT_UI, TINKER_UI, BOOK_UI, SIGN_UI, CATALOG, MODS, VOID_TERMINAL, ANVIL_UI } public final int[] tinkerSlots = new int[3]; public final int[] tinkerCounts = new int[3]; public final int[] enchantSlots = new int[3]; public final int[] enchantCounts = new int[3]; public int enchantSeed = 101, enchantPower = 0; public final int[] backpackIds = new int[18]; public final int[] backpackCounts = new int[18]; public String directIpInput = "127.0.0.1"; public LanMultiplayer net;
     public final int[] invIds = new int[36];
     public final int[] invCounts = new int[36];
     public final int[] craftGrid = new int[4];
@@ -45,7 +45,7 @@ public final class BetaMenuSystem {
     public static int cap(int id) { return MarshintineStorage.maxStack(id); }
     public static boolean tagged(int id) { return id == 206 || id == 207 || id == MarshintineFireworks.STAR || id == MarshintineFireworks.ROCKET; }
     /** v0.1.91: what keeps its tag when it moves: tagged items, and tools (their tag is their wear). */
-    public static boolean keepsTag(int id) { return tagged(id) || MarshintineToolWear.wears(id); }
+    public static boolean keepsTag(int id) { return tagged(id) || (id & 0xFFFF) == MarshintineEnchants.BOOK || MarshintineToolWear.wears(id) || MarshintineEnchants.enchantable(id); }   // v0.1.92: and anything that can carry enchantments
     /** The open book (v0.1.5) and who signs it; bookAction gets 1 = embed map, 2 = signed. */
     public final MarshintineBookScreen book = new MarshintineBookScreen();
     public String playerName = "A Highlander";
@@ -62,6 +62,9 @@ public final class BetaMenuSystem {
         if (ids == backpackIds) return backpackTags;
         if (ids == craftGrid) return craftGridTags;
         if (ids == tableGrid) return tableGridTags;
+        if (ids == enchantSlots) return enchantTags;   // v0.1.92
+        if (ids == tinkerSlots) return tinkerTags;
+        if (ids == anvilIds) return anvilTags;
         for (Map.Entry<String, int[]> e : chestIds.entrySet()) if (e.getValue() == ids) return chestTags.computeIfAbsent(e.getKey(), k -> new int[27]);
         return null;
     }
@@ -243,6 +246,10 @@ public final class BetaMenuSystem {
 
     /** Tags of the 2x2 and 3x3 crafting grids, so tagged items (firework stars) keep theirs while crafting (v0.1.7). */
     public final int[] craftGridTags = new int[4], tableGridTags = new int[9];
+    /** v0.1.92: tags for the altar and tinker slots (so a tool laid there keeps its wear and enchantments), the armour, and the anvil. */
+    public final int[] enchantTags = new int[3], tinkerTags = new int[3], armorTags = new int[4];
+    public final int[] anvilIds = new int[2], anvilCounts = new int[2], anvilTags = new int[2];
+    public final java.util.Random bindRng = new java.util.Random();
 
     private static int[] matchBetaRecipe(int[] g) {
         int minR = 3, maxR = -1, minC = 3, maxC = -1, count = 0;
@@ -305,6 +312,8 @@ public final class BetaMenuSystem {
         if (v171 != null) return v171;
         int[] v171f = MarshintineFarm.recipe(p, h, w);   // v0.1.71 bone meal, compost, clapshot
         if (v171f != null) return v171f;
+        int[] v192 = MarshintineAnvil.recipe(p, h, w);   // v0.1.92 repair shards and the anvil
+        if (v192 != null) return v192;
         int[] v189 = MarshintineHeartsteel.recipe(p, h, w);   // v0.1.89 heartsteel and the Twinheart
         if (v189 != null) return v189;
         int[] v186 = MarshintineLanternMoths.recipe(p, h, w);   // v0.1.86 the Moth Jar
@@ -482,7 +491,7 @@ public final class BetaMenuSystem {
                 }
             }
             if (screen == Screen.INVENTORY) for (int a = 0; a < 4; a++) if (hit(mx, my, px0 + INV_ARMOR_X + a * 40, py0 + INV_TOP_Y, 36, 36)) {   // v0.1.6 armour slots
-                if (cursorId == 0 || MarshintineCombatGear.slotOf(cursorId) == a) { int o = armorIds[a]; armorIds[a] = cursorId; cursorId = o; cursorCount = o == 0 ? 0 : 1; cursorTag = 0; SoundEngine.playPop(); }
+                if (cursorId == 0 || MarshintineCombatGear.slotOf(cursorId) == a) { int o = armorIds[a], ot = armorTags[a]; armorIds[a] = cursorId; armorTags[a] = cursorId == 0 ? 0 : cursorTag; cursorId = o; cursorCount = o == 0 ? 0 : 1; cursorTag = o == 0 ? 0 : ot; SoundEngine.playPop(); }   // v0.1.92: armour keeps its enchantments
                 return true;
             }
             if ((screen == Screen.INVENTORY || screen == Screen.CRAFTING_TABLE) && jei.handleClick(mx, my, w, h, rightClick, this)) return true; if (screen == Screen.INVENTORY) {
@@ -513,6 +522,8 @@ public final class BetaMenuSystem {
             }
 for (int i = 0; i != 27; i++) if (hit(mx, my, px0 + 14 + (i % 9) * 40, py0 + 148 + (i / 9) * 40, 36, 36)) { swapSlot(invIds, invCounts, rightClick, 9 + i); return true; }
 for (int i = 0; i != 9; i++) if (hit(mx, my, px0 + 14 + i * 40, py0 + 276, 36, 36)) { if (ToolAttributeSystem.slotEnchantName.containsKey(500) && cursorId == enchantSlots[0]) { ToolAttributeSystem.slotEnchantName.put(i, ToolAttributeSystem.slotEnchantName.remove(500)); ToolAttributeSystem.slotEnchantLevel.put(i, ToolAttributeSystem.slotEnchantLevel.remove(500)); } swapSlot(invIds, invCounts, rightClick, i); return true; }
+} else if (screen == Screen.ANVIL_UI) {
+    return clickAnvil(mx, my, w, h, rightClick);   // v0.1.92
 } else if (screen == Screen.ENCHANT_UI) {
     return clickRuneAltar(mx, my, w, h, rightClick);
 } else if (screen == Screen.SIGN_UI) {
@@ -660,7 +671,7 @@ return true;
     public void returnAllGridItems() {
         // Hand back whatever is still sitting in the 2x2 inventory grid and the 3x3 table grid.
         giveBack(craftGrid, craftCounts, craftGridTags); giveBack(tableGrid, tableCounts, tableGridTags);
-        giveBack(enchantSlots, enchantCounts, null); giveBack(tinkerSlots, tinkerCounts, null);
+        giveBack(enchantSlots, enchantCounts, enchantTags); giveBack(tinkerSlots, tinkerCounts, tinkerTags); giveBack(anvilIds, anvilCounts, anvilTags);   // v0.1.92: with their tags
         if (cursorId != 0 && cursorCount > 0) giveOrDrop(cursorId, cursorCount, cursorTag);
         cursorId = 0; cursorCount = 0; cursorTag = 0;
     }
@@ -685,6 +696,8 @@ return true;
         java.util.Arrays.fill(kilnSlots, 0); java.util.Arrays.fill(kilnCounts, 0);
         java.util.Arrays.fill(enchantSlots, 0); java.util.Arrays.fill(enchantCounts, 0);
         java.util.Arrays.fill(tinkerSlots, 0); java.util.Arrays.fill(tinkerCounts, 0);
+        java.util.Arrays.fill(enchantTags, 0); java.util.Arrays.fill(tinkerTags, 0); java.util.Arrays.fill(armorTags, 0);   // v0.1.92
+        java.util.Arrays.fill(anvilIds, 0); java.util.Arrays.fill(anvilCounts, 0); java.util.Arrays.fill(anvilTags, 0);
         chestIds.clear(); chestCounts.clear();
         cursorId = 0; cursorCount = 0;
     }
@@ -882,7 +895,7 @@ return true;
             
                 // v0.1.66: one slot size and the grid's own 40-pixel columns: armour under columns 1-4, the 2x2 grid under
                 // 6-7, an arrow, the result under 9 (all lined up with the rows below)
-                for (int a = 0; a < 4; a++) drawInvSlot(px0 + INV_ARMOR_X + a * 40, py0 + INV_TOP_Y, 36, armorIds[a], armorIds[a] == 0 ? 0 : 1);   // v0.1.6 armour
+                for (int a = 0; a < 4; a++) drawInvSlot(px0 + INV_ARMOR_X + a * 40, py0 + INV_TOP_Y, 36, armorIds[a], armorIds[a] == 0 ? 0 : 1, armorTags[a]);   // v0.1.6 armour
                 drawText(px0 + INV_ARMOR_X, py0 + INV_TOP_Y + 44, "ARMOUR " + (int) MarshintineCombatGear.points(armorIds), 1.2f, 0.72f, 0.65f, 0.77f);
                 for (int r = 0; r != 2; r++) for (int c = 0; c != 2; c++) drawInvSlot(px0 + INV_CRAFT_X + c * 40, py0 + INV_CRAFT_Y + r * 40, 36, craftGrid[r * 2 + c], craftCounts[r * 2 + c], craftGridTags[r * 2 + c]);
                 drawArrow(px0 + INV_CRAFT_X + 82, py0 + INV_TOP_Y + 18, 30);
@@ -929,6 +942,8 @@ return true;
         }
         if (cursorId != 0) drawIsometricBlock((int) mouseX - 12, (int) mouseY - 12, 24, cursorId);
             else if (hoverTip != null) { int tw = hoverTip.length() * 10 + 16, tx = (int) mouseX + 12, ty = (int) mouseY - 10; glDisable(GL_TEXTURE_2D); glColor3f(0.10f, 0.08f, 0.13f); fillRect(tx, ty, tw, 24); strokeRect(tx, ty, tw, 24, 0.96f, 0.45f, 0.71f); drawText(tx + 8, ty + 6, hoverTip, 1.5f, 0.99f, 0.97f, 0.98f); }
+        } else if (screen == Screen.ANVIL_UI) {
+            drawAnvil(w, h);   // v0.1.92
         } else if (screen == Screen.ENCHANT_UI) {
             drawRuneAltar(w, h);
         } else if (screen == Screen.BOOK_UI) {
@@ -1018,6 +1033,84 @@ return true;
 
     static final int ALTAR_SX = 22, ALTAR_SY = 34;
 
+    // ---- v0.1.92 binding books at the altar --------------------------------------------------------------------------
+    /** A plain book on the altar's base binds enchantments instead of engraving a rune. */
+    public boolean bindingBook() { return enchantSlots[0] == 144 && enchantCounts[0] > 0; }
+    /** Whether tier t can be bound now: a book, the rose dust, and the levels (free in creative). */
+    public boolean canBind(int t) {
+        int[] tier = MarshintineEnchants.TIERS[t];
+        int dust = enchantSlots[2] == 185 ? enchantCounts[2] : 0;
+        boolean free = MarshintineToolWear.exempt.getAsBoolean();
+        return bindingBook() && dust >= tier[1] && (free || MarshintineExperience.level >= tier[0]);
+    }
+    /** Binds a book of tier t: spends the book, dust and levels and hands over an enchanted book. */
+    public boolean bind(int t) {
+        if (!canBind(t)) return false;
+        int tag = MarshintineEnchants.withSet(0, MarshintineEnchants.rollBook(t, bindRng));
+        if (cursorId != 0 && !addItem(MarshintineEnchants.BOOK, 1, tag)) return false;
+        if (!MarshintineToolWear.exempt.getAsBoolean()) MarshintineExperience.spend(MarshintineEnchants.TIERS[t][0]);
+        enchantCounts[0]--; if (enchantCounts[0] == 0) enchantSlots[0] = 0;
+        enchantCounts[2] -= MarshintineEnchants.TIERS[t][1]; if (enchantCounts[2] <= 0) { enchantSlots[2] = 0; enchantCounts[2] = 0; }
+        if (cursorId == 0) { cursorId = MarshintineEnchants.BOOK; cursorCount = 1; cursorTag = tag; }
+        SoundEngine.playChime(1.2, 0.9f);
+        lastBound = MarshintineEnchants.describe(tag);
+        return true;
+    }
+    /** What the last book bound held (shown under the buttons). */
+    public String lastBound = "";
+
+    // ---- v0.1.92 the anvil -------------------------------------------------------------------------------------------
+    public MarshintineAnvil.Work anvilWork() { return MarshintineAnvil.work(anvilIds[0], anvilCounts[0], anvilTags[0], anvilIds[1], anvilCounts[1], anvilTags[1]); }
+
+    /** Takes the anvil's work onto the cursor, paying its levels. */
+    public boolean takeAnvil() {
+        MarshintineAnvil.Work wk = anvilWork();
+        if (wk == null || cursorId != 0 || !MarshintineAnvil.pay(wk)) return false;
+        cursorId = wk.id(); cursorCount = wk.count(); cursorTag = wk.tag();
+        anvilCounts[0] -= wk.takeLeft(); if (anvilCounts[0] <= 0) { anvilIds[0] = 0; anvilCounts[0] = 0; anvilTags[0] = 0; }
+        anvilCounts[1] -= wk.takeRight(); if (anvilCounts[1] <= 0) { anvilIds[1] = 0; anvilCounts[1] = 0; anvilTags[1] = 0; }
+        SoundEngine.playBlock(MarshintineGameApp.STONE, false); SoundEngine.playChime(0.7, 0.6f);
+        return true;
+    }
+
+    static final int ANVIL_AX = 34, ANVIL_BX = 124, ANVIL_OX = 262, ANVIL_Y = 50;
+
+    private void drawAnvil(int w, int h) {
+        int cx = w / 2, px0 = cx - 190, py0 = h / 2 - 145;
+        glDisable(GL_TEXTURE_2D);
+        glColor3f(0.08f, 0.08f, 0.10f); fillRect(px0, py0, 380, 326); strokeRect(px0, py0, 380, 326, 0.62f, 0.66f, 0.78f);
+        glColor3f(0.13f, 0.13f, 0.16f); fillRect(px0 + 8, py0 + 26, 364, 112); strokeRect(px0 + 8, py0 + 26, 364, 112, 0.36f, 0.38f, 0.46f);
+        drawText(px0 + 16, py0 + 8, "HIGHLAND ANVIL", 1.7f, 0.84f, 0.88f, 0.98f);
+        drawInvSlot(px0 + ANVIL_AX, py0 + ANVIL_Y, 36, anvilIds[0], anvilCounts[0], anvilTags[0]);
+        drawText(px0 + ANVIL_AX + 54, py0 + ANVIL_Y + 12, "+", 1.8f, 0.80f, 0.82f, 0.90f);
+        drawInvSlot(px0 + ANVIL_BX, py0 + ANVIL_Y, 36, anvilIds[1], anvilCounts[1], anvilTags[1]);
+        glDisable(GL_TEXTURE_2D); glColor3f(0.80f, 0.82f, 0.90f); drawArrow(px0 + 180, py0 + ANVIL_Y + 18, 60);
+        MarshintineAnvil.Work wk = anvilWork();
+        boolean show = wk != null && wk.id() != 0 && !wk.tooCostly();
+        drawInvSlot(px0 + ANVIL_OX, py0 + ANVIL_Y - 4, 44, show ? wk.id() : 0, show ? wk.count() : 0, show ? wk.tag() : 0);
+        String line; float r = 0.62f, g = 0.98f, b = 0.42f;
+        if (wk == null) { line = anvilIds[0] == 0 ? "LAY A TOOL OR BOOK ON THE LEFT" : "NOTHING TO DO WITH THESE"; r = 0.60f; g = 0.60f; b = 0.66f; }
+        else if (wk.id() == 0) { line = wk.note(); r = 0.90f; g = 0.60f; b = 0.40f; }
+        else if (wk.tooCostly()) { line = "TOO COSTLY (" + wk.cost() + " LEVELS)"; r = 0.95f; g = 0.35f; b = 0.35f; }
+        else { boolean can = MarshintineAnvil.canPay(wk); line = "COST: " + wk.cost() + (wk.cost() == 1 ? " LEVEL" : " LEVELS") + (wk.note().isEmpty() ? "" : "  (" + wk.note() + ")"); if (!can) { r = 0.95f; g = 0.35f; b = 0.35f; } }
+        drawText(px0 + 18, py0 + 100, line, 1.15f, r, g, b);
+        drawText(px0 + 18, py0 + 118, "YOUR LEVEL: " + MarshintineExperience.level, 1.0f, 0.62f, 0.98f, 0.42f);
+        for (int i = 0; i != 27; i++) drawInvSlot(px0 + 14 + (i % 9) * 40, py0 + 148 + (i / 9) * 40, 36, invIds[9 + i], invCounts[9 + i], invTags[9 + i]);
+        for (int i = 0; i != 9; i++) drawInvSlot(px0 + 14 + i * 40, py0 + 276, 36, invIds[i], invCounts[i], invTags[i]);
+        if (cursorId != 0) drawIsometricBlock((int) mouseX - 12, (int) mouseY - 12, 24, cursorId);
+        else if (hoverTip != null) { int tw = hoverTip.length() * 9 + 16, tx = Math.min((int) mouseX + 12, w - tw - 4), ty = (int) mouseY - 10; glDisable(GL_TEXTURE_2D); glColor3f(0.08f, 0.08f, 0.10f); fillRect(tx, ty, tw, 22); strokeRect(tx, ty, tw, 22, 0.62f, 0.66f, 0.78f); drawText(tx + 8, ty + 5, hoverTip, 1.1f, 0.94f, 0.94f, 0.98f); }
+    }
+
+    private boolean clickAnvil(double mx, double my, int w, int h, boolean rightClick) {
+        int cx = w / 2, px0 = cx - 190, py0 = h / 2 - 145;
+        if (hit(mx, my, px0 + ANVIL_AX, py0 + ANVIL_Y, 36, 36)) { swapSlot(anvilIds, anvilCounts, rightClick, 0); return true; }
+        if (hit(mx, my, px0 + ANVIL_BX, py0 + ANVIL_Y, 36, 36)) { swapSlot(anvilIds, anvilCounts, rightClick, 1); return true; }
+        if (hit(mx, my, px0 + ANVIL_OX, py0 + ANVIL_Y - 4, 44, 44)) { if (!takeAnvil()) SoundEngine.playUiClick(); return true; }
+        for (int i = 0; i != 27; i++) if (hit(mx, my, px0 + 14 + (i % 9) * 40, py0 + 148 + (i / 9) * 40, 36, 36)) { swapSlot(invIds, invCounts, rightClick, 9 + i); return true; }
+        for (int i = 0; i != 9; i++) if (hit(mx, my, px0 + 14 + i * 40, py0 + 276, 36, 36)) { swapSlot(invIds, invCounts, rightClick, i); return true; }
+        return true;
+    }
+
     private void drawRuneAltar(int w, int h) {
         int cx = w / 2, px0 = cx - 190, py0 = h / 2 - 145;
         glDisable(GL_TEXTURE_2D);
@@ -1027,9 +1120,19 @@ return true;
         String[] lbl = {"BASE", "SHARDS", "DUST"};
         for (int i = 0; i < 3; i++) {
             drawText(px0 + ALTAR_SX, py0 + ALTAR_SY + i * 34 + 10, lbl[i], 1.0f, 0.78f, 0.52f, 0.80f);
-            drawInvSlot(px0 + ALTAR_SX + 50, py0 + ALTAR_SY + i * 34, 30, enchantSlots[i], enchantCounts[i]);
+            drawInvSlot(px0 + ALTAR_SX + 50, py0 + ALTAR_SY + i * 34, 30, enchantSlots[i], enchantCounts[i], enchantTags[i]);
         }
-        for (int r = 0; r < 4; r++) {
+        if (bindingBook()) for (int t = 0; t < 3; t++) {   // v0.1.92: a book on the base binds enchantments instead
+            boolean ok = canBind(t);
+            int bx = px0 + 128, by = py0 + 32 + t * 30;
+            glDisable(GL_TEXTURE_2D);
+            glColor3f(ok ? 0.20f : 0.12f, ok ? 0.30f : 0.08f, ok ? 0.12f : 0.15f); fillRect(bx, by, 236, 26);
+            strokeRect(bx, by, 236, 26, ok ? 0.62f : 0.36f, ok ? 0.98f : 0.22f, ok ? 0.42f : 0.40f);
+            drawText(bx + 6, by + 7, "BIND A " + MarshintineEnchants.TIER_NAMES[t] + " BOOK  " + MarshintineEnchants.TIERS[t][0] + " LV " + MarshintineEnchants.TIERS[t][1] + "D", 1.1f, ok ? 0.86f : 0.50f, ok ? 0.99f : 0.42f, ok ? 0.70f : 0.55f);
+            if (hit(mouseX, mouseY, bx, by, 236, 26)) hoverTip = t == 0 ? "ONE WEAK ENCHANTMENT" : t == 1 ? "ONE OR TWO, MIDDLING" : "UP TO THREE, STRONG";
+        }
+        if (bindingBook()) drawText(px0 + 130, py0 + 124, "YOUR LEVEL: " + MarshintineExperience.level, 1.0f, 0.62f, 0.98f, 0.42f);
+        else for (int r = 0; r < 4; r++) {
             boolean ok = canEngrave(r);
             int bx = px0 + 128, by = py0 + 32 + r * 26;
             glDisable(GL_TEXTURE_2D);
@@ -1048,7 +1151,8 @@ return true;
     private boolean clickRuneAltar(double mx, double my, int w, int h, boolean rightClick) {
         int cx = w / 2, px0 = cx - 190, py0 = h / 2 - 145;
         for (int i = 0; i < 3; i++) if (hit(mx, my, px0 + ALTAR_SX + 50, py0 + ALTAR_SY + i * 34, 30, 30)) { swapSlot(enchantSlots, enchantCounts, rightClick, i); return true; }
-        for (int r = 0; r < 4; r++) if (hit(mx, my, px0 + 128, py0 + 32 + r * 26, 236, 22)) { engrave(r); return true; }
+        if (bindingBook()) { for (int t = 0; t < 3; t++) if (hit(mx, my, px0 + 128, py0 + 32 + t * 30, 236, 26)) { bind(t); return true; } }   // v0.1.92
+        else for (int r = 0; r < 4; r++) if (hit(mx, my, px0 + 128, py0 + 32 + r * 26, 236, 22)) { engrave(r); return true; }
         for (int i = 0; i != 27; i++) if (hit(mx, my, px0 + 14 + (i % 9) * 40, py0 + 148 + (i / 9) * 40, 36, 36)) { swapSlot(invIds, invCounts, rightClick, 9 + i); return true; }
         for (int i = 0; i != 9; i++) if (hit(mx, my, px0 + 14 + i * 40, py0 + 276, 36, 36)) { swapSlot(invIds, invCounts, rightClick, i); return true; }
         return true;
@@ -1074,7 +1178,7 @@ return true;
         if (id != 0 && count != 0) {
             drawIsometricBlock(x + 6, y + 5, sz - 12, id);
             if (count != 1) { glDisable(GL_TEXTURE_2D); String num = String.valueOf(count); drawText(x + sz - (num.length() * 9) - 3, y + sz - 12, num, 1.4f, 0.99f, 0.97f, 0.98f); }
-            if (hasItemGlint(id, x * 31 + y) || hasItemGlint(id, -1)) {
+            if (hasItemGlint(id, x * 31 + y) || hasItemGlint(id, -1) || MarshintineEnchants.any(tag)) {   // v0.1.92: enchanted things shimmer
                 float pulse = 0.14f + 0.10f * (float) Math.sin(System.currentTimeMillis() * 0.006 + x * 0.2);
                 glDisable(GL_TEXTURE_2D); glEnable(GL_BLEND); glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
                 glColor4f(0.96f, 0.45f, 0.71f, pulse);
@@ -1084,7 +1188,8 @@ return true;
                 if (MarshintineToolWear.showsBar(id, tag)) { float f = MarshintineToolWear.barFill(id, tag); float[] c = MarshintineToolWear.barColourFor(id, tag);
                     glDisable(GL_TEXTURE_2D); glColor3f(0.05f, 0.05f, 0.05f); fillRect(x + 4, y + sz - 6, sz - 8, 3);
                     glColor3f(c[0], c[1], c[2]); fillRect(x + 4, y + sz - 6, Math.max(1, (int) ((sz - 8) * f)), 3); }
-                if (hovered) hoverTip = MarshintineToolWear.tip(blockFullName(id), id, tag);
+                if (hovered) hoverTip = MarshintineToolWear.tip(blockFullName(id), id, tag) + (MarshintineEnchants.any(tag) ? " - " + MarshintineEnchants.describe(tag) : "");
+            } else if (MarshintineEnchants.any(tag)) { if (hovered) hoverTip = blockFullName(id) + " - " + MarshintineEnchants.describe(tag);   // v0.1.92 books and armour
             } else if (ToolAttributeSystem.isToolOrWeapon(id)) {
                 int maxD = ToolAttributeSystem.getMaxDurability(id), curD = ToolAttributeSystem.getDurability(x * 31 + y, id);
                 float pct = Math.max(0f, Math.min(1f, (float) curD / Math.max(1, maxD)));

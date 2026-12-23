@@ -18,6 +18,78 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.92: The Anvil and the Book
+
+Experience, enchantments, enchanted books and the Highland Anvil. Tools that break can be mended now.
+
+### Experience
+
+- **Ores and creatures** drop little green-gold motes of experience that drift to you. Ores give 1 to 7, depending
+  on how hard they are. Most creatures give 2 and hostiles 5. The great ones (the Rift Warden, the Rootmother, the
+  bosses and guardians) give 120. Breaking with Silk Touch gives none.
+- Experience adds up into **levels**, shown in green between your hearts and food, with a bar over the hotbar. Each
+  level takes a little longer than the last.
+- **Dying** keeps half your levels.
+- Levels are saved with each realm.
+
+### Enchantments
+
+Eighteen of them. Each one lives on the item it's on, so it stays with that item through chests, drops and saves.
+
+| Enchantment | Goes on | Does |
+|---|---|---|
+| Unbreaking I-III | anything that wears | some uses cost nothing |
+| Mending I | anything that wears | experience you gather mends it first |
+| Efficiency I-V | digging tools | digs faster |
+| Fortune I-III | digging tools | up to four times as much from an ore |
+| Silk Touch I | pickaxe, axe, shovel | blocks drop themselves |
+| Embertouch I | pickaxe, axe, shovel | smelts what it digs |
+| Sharpness I-V | swords, axes | hits harder |
+| Voidbane I-V | swords, axes | hits the void's and the deep's creatures, and anything in the Hollow, much harder |
+| Knockback I-II | swords | knocks creatures further |
+| Fire Aspect I-II | swords | sets creatures smouldering |
+| Looting I-III | swords | creatures drop more |
+| Heartdrinker I-II | swords | a kill gives you health |
+| Protection I-IV | armour | less damage from every blow, up to 60% off |
+| Feather Falling I-IV | boots | softer landings |
+| Swiftness I-III | boots | walk faster |
+| Tidebreath I-III | helmets | hold your breath longer |
+| Updraft I-III | the Highland Glider | glides sink slower |
+| Power I-V | the longbow | arrows hit harder |
+
+Some never share an item: Fortune and Silk Touch, Silk Touch and Embertouch, Sharpness and Voidbane. Hover over an
+enchanted item to see what it holds. Enchanted things shimmer in their slots.
+
+### Enchanted books
+
+- **At the rune altar:** put a plain book on the base and rose dust in the dust slot, and the rune buttons become
+  three binding buttons:
+  - **Faint:** 3 levels and 1 dust, for one weak enchantment.
+  - **Bright:** 8 levels and 2 dust, for one or two middling ones.
+  - **Blazing:** 15 levels and 3 dust, for up to three strong ones.
+- **In old chests:** about one chest in four that hasn't been opened yet now keeps an enchanted book.
+
+### The Highland Anvil
+
+- **Crafting:** three cobalt ingots along the top, one in the middle, and three Highland Slate along the bottom.
+  Right-click a placed anvil to use it.
+- **An item and an enchanted book:** the book's enchantments that fit go onto the item. It costs levels as they add
+  up. Two equal levels join into one higher, so two Sharpness IIs make a III.
+- **Two books:** one book holding both, for half the cost.
+- **Two of the same tool:** one tool, with the uses on both plus a little more and both sets of enchantments. Costs
+  two levels more.
+- **A tool and repair shards:** each shard mends a quarter of a new tool, for one level a shard. This works on
+  broken tools too. **Repair shards:** a cobalt ingot over Highland Slate makes two.
+- A job of more than 30 levels is too costly. Creative players pay nothing.
+
+### Fixes
+
+- **Rose arrows hit creatures now.** Before, they only ever hit the little critters. They deal 4, plus 1.5 for each
+  level of Power. Each shot wears the longbow a little.
+- **Tags kept in more places:** a tool or book laid in the rune altar's or the tinker station's slots kept its item
+  but lost its wear and enchantments. Those slots now keep tags, and so do the armour slots.
+- Removed Attam.
+
 ## Alpha v0.1.91: Worn Edges
 
 Tools wear out now. Every tool, weapon, shield and glider has always listed a number of uses, but until now none of

@@ -263,7 +263,7 @@ public final class MarshintineAbyss {
     }
 
     /** Stone-host states that must never be dug by accident: shrines and the Rift Anchor. */
-    static boolean special(int meta) { return MarshintineShrines.isShrine(meta) || meta == MarshintineRiftcraft.S_ANCHOR || meta == MarshintineLanternMoths.S_MOTH_JAR; }   // v0.1.87: and moth jars
+    static boolean special(int meta) { return MarshintineShrines.isShrine(meta) || meta == MarshintineRiftcraft.S_ANCHOR || meta == MarshintineLanternMoths.S_MOTH_JAR || meta == MarshintineAnvil.S_ANVIL; }   // v0.1.87: and moth jars; v0.1.92 anvils
 
     // ---- textures ---------------------------------------------------------------------------------------------------
     public static int[] ore16() {

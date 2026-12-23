@@ -85,6 +85,7 @@ public final class MarshintineWorldLifecycle {
         try { MarshintineAirships.save(MarshintineAirships.file(dir), app.airships); } catch (java.io.IOException e) { System.out.println("[AIRSHIPS] save failed: " + e); }   // v0.1.26
         final MarshintinePlayerData.Player p = new MarshintinePlayerData.Player();
         p.x = app.px; p.y = app.py; p.z = app.pz; p.yaw = app.yaw; p.pitch = app.pitch;
+        System.arraycopy(app.menu.armorTags, 0, p.armorTags, 0, 4); p.xp = MarshintineExperience.save();   // v0.1.92
         System.arraycopy(app.menu.armorIds, 0, p.armor, 0, 4); p.gameMode = app.gameMode();   // v0.1.6 (v0.1.70: 3 is Spectator)
         p.bonuses = app.veil.bonuses;   // v0.1.9
         p.health = app.playerHealth; p.hunger = app.hungerState.hunger; p.saturation = app.hungerState.saturation; p.exhaustion = app.hungerState.exhaustion;
@@ -108,6 +109,7 @@ public final class MarshintineWorldLifecycle {
         w.anchor = MarshintineRiftcraft.save();   // v0.1.80
         w.rifts = MarshintineVoidRifts.save();   // v0.1.81
         w.deep = MarshintineRootmother.save();   // v0.1.88
+        w.ench = MarshintineEnchants.save();   // v0.1.92
         w.farm.addAll(MarshintineFarm.save()); w.oldCrops.addAll(MarshintineFarmingEngine.saveCrops()); w.oldTilled.addAll(MarshintineFarmingEngine.TILLED_SOIL);   // v0.1.71
         for (Map.Entry<String, int[]> e : app.menu.chestIds.entrySet()) {
             if (MarshintineStorage.personal(e.getKey())) continue;   // v0.1.13: the Veil Coffer store is saved with the player
@@ -182,6 +184,7 @@ public final class MarshintineWorldLifecycle {
             for (double[] d : w.drops) { MarshintineGameApp.ItemDrop it = new MarshintineGameApp.ItemDrop(MarshintineIdPalette.map(remap, (int) d[0]), d[2], d[3], d[4]); it.tag = (int) d[1]; it.vy = 0; app.drops.add(it); }   // v0.1.17
             app.worldGameMode = w.gameMode;
             MarshintineRootmother.load(w.deep);   // v0.1.88
+            MarshintineEnchants.load(w.ench);   // v0.1.92: before any item is drawn
             MarshintineVoidRifts.load(w.rifts);   // v0.1.79: no rift follows you between realms; v0.1.81: but its count of closed rifts and its Warden do
             MarshintineRiftcraft.load(w.anchor);   // v0.1.80: each realm its own anchor
             MarshintineShrines.load(w.favour);   // v0.1.75: blessings belong to their realm
@@ -192,12 +195,14 @@ public final class MarshintineWorldLifecycle {
                 java.util.Map<String, float[]> fires = app.campfires.saveState(); MarshintineIdPalette.applyFires(remap, fires); app.campfires.loadState(fires);
             }
         } else {   // a brand-new realm: the mode chosen on the Create Realm screen
-            MarshintineFarm.reset(); MarshintineFarmingEngine.reset(); MarshintineShrines.reset(); MarshintineVoidRifts.resetRealm(); MarshintineRootmother.reset(); MarshintineRiftcraft.reset();   // v0.1.71: no farms carried over from another realm
+            MarshintineFarm.reset(); MarshintineFarmingEngine.reset(); MarshintineShrines.reset(); MarshintineVoidRifts.resetRealm(); MarshintineRootmother.reset(); MarshintineRiftcraft.reset(); MarshintineEnchants.resetRealm();   // v0.1.71: no farms carried over from another realm
             app.worldGameMode = MarshintineGameApp.newRealmCreative ? 1 : 0; MarshintineGameApp.newRealmCreative = false;
         }
         app.setGameMode(app.worldGameMode);
         MarshintinePlayerData.Player p = MarshintinePlayerData.readPlayer(dir);
+        MarshintineExperience.reset();   // v0.1.92: each realm its own levels
         if (p == null) return false;
+        MarshintineExperience.load(p.xp);
         app.px = p.x; app.py = p.y; app.pz = p.z;
         if (Float.isFinite(p.yaw) && Float.isFinite(p.pitch)) { app.yaw = p.yaw % 360f; app.pitch = Math.max(-89f, Math.min(89f, p.pitch)); }
         app.playerHealth = p.health > 0 ? p.health : ToolAttributeSystem.maxPlayerHealth;
@@ -213,6 +218,7 @@ public final class MarshintineWorldLifecycle {
         System.arraycopy(p.invTags, 0, app.menu.invTags, 0, MarshintinePlayerData.INV_SLOTS);
         System.arraycopy(p.backpackTags, 0, app.menu.backpackTags, 0, MarshintinePlayerData.BACKPACK_SLOTS);
         System.arraycopy(p.armor, 0, app.menu.armorIds, 0, 4);
+        System.arraycopy(p.armorTags, 0, app.menu.armorTags, 0, 4);   // v0.1.92
         MarshintineStorage.cofferFromPlayer(app.menu, p);   // v0.1.13
         if (!remap.isEmpty()) {   // v0.1.17
             MarshintineIdPalette.apply(remap, app.menu.invIds); MarshintineIdPalette.apply(remap, app.menu.backpackIds); MarshintineIdPalette.apply(remap, app.menu.armorIds);
@@ -243,6 +249,7 @@ public final class MarshintineWorldLifecycle {
         MarshintineSubsystemOrchestrator.resetAll();
         app.playerHealth = ToolAttributeSystem.maxPlayerHealth;
         app.playerHunger = 20; app.hungerState.reset();
+        MarshintineExperience.reset(); MarshintineEnchants.resetRealm();   // v0.1.92
         app.worldTicks = 0.0; app.worldTime = MarshintineDayCycle.sunPhase(0.0);
         app.sleepingTimer = 0f;
         app.display.clear();   // v0.1.13 frames, racks and armor stands

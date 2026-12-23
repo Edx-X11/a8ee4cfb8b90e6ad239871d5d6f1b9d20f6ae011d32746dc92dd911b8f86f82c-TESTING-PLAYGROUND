@@ -4,7 +4,7 @@
 the old floor of the world into the deep strata, and find what was left behind: empty villages, buried halls and
 citadels floating in the high air. Build, farm, sail, fight, and share a realm with friends.
 
-*Alpha v0.1.91. Proprietary software, see [LICENSE](LICENSE) and the [EULA](EULA.md).*
+*Alpha v0.1.92. Proprietary software, see [LICENSE](LICENSE) and the [EULA](EULA.md).*
 
 ![Highland meadows](docs/screenshots/highland-meadows.jpg)
 
@@ -47,6 +47,11 @@ MarshLauncher; press **PLAY**. Step-by-step help: **[docs/](docs/README.md)**.
   drift round glowing roothearts. Take too many hearts and the Rootmother comes up to see who is taking them.
 - **The Two Hearts** (v0.1.89): the Warden's Void Heart and the Rootmother's Heartseed join into the Twinheart, and
   heartsteel tools carry the gifts of both arcs.
+- **Worn edges and enchanting** (v0.1.91+): tools wear out and break, but a broken tool is kept for mending. Experience
+  from ores and creatures buys enchanted books at the rune altar: 18 enchantments, Unbreaking and Mending among them.
+  The Highland Anvil puts books onto tools, joins them, and mends with repair shards.
+
+![Two Highland Anvils in the Lowlands, with the experience bar over the hotbar](docs/screenshots/anvil-and-experience.jpg)
 
 ## More
 

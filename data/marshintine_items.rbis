@@ -396,4 +396,7 @@ game.register_items([
     { id: 520, key: "heartsteel_shovel", name: "HEARTSTEEL SHOVEL", icon: [15, 27], stack: 1, category: :tools },   // v0.1.89
     { id: 521, key: "heartsteel_hoe", name: "HEARTSTEEL HOE", icon: [0, 28], stack: 1, category: :tools },   // v0.1.89
     { id: 522, key: "heartsteel_sword", name: "HEARTSTEEL SWORD", icon: [1, 28], stack: 1, category: :weapons },   // v0.1.89
+    { id: 523, key: "enchanted_book", name: "ENCHANTED BOOK", icon: [2, 28], stack: 1, category: :tools },   // v0.1.92
+    { id: 524, key: "repair_shard", name: "REPAIR SHARD", icon: [3, 28], stack: 64, category: :building_materials },   // v0.1.92
+    { id: 525, key: "highland_anvil", name: "HIGHLAND ANVIL", icon: [4, 28], stack: 64, category: :decoration },   // v0.1.92
 ])
