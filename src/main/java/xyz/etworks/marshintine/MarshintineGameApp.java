@@ -671,6 +671,7 @@ public final class MarshintineGameApp {
         tickAirships(dt, fwd, bck, lft, rgt, snk, jmp, GameOptions.isDown(window, GameOptions.Key.SPRINT));   // v0.1.26
         tickPhaseC(dt);
         spawnJellyfish(dt); spawnShoreLife(dt);
+        spawnWolfPacks(dt);   /* v0.1.95 */
         tickHostiles(dt);   // v0.1.6 hostile creatures
         tickCampfires(dt);
         tickLogic(dt);   // Marshdust signals (v0.1.6)
@@ -2542,6 +2543,27 @@ public final class MarshintineGameApp {
             for (int k = 0; k < n; k++) { MobEntity d = addOnGround(MarshintineWildlife.DEER, sx + worldRng.nextDouble() * 5 - 2.5, sz + worldRng.nextDouble() * 5 - 2.5, surf, false); if (d != null && k == 0) d.stag = true; }
             return;
         }
+    }
+
+    float wolfPackTimer = 0f;
+
+    /** v0.1.95: wolf packs roll on their own so herds of sheep and cattle no longer crowd them out. */
+    void spawnWolfPacks(float dt) {
+        wolfPackTimer -= dt;
+        if (wolfPackTimer > 0f) return;
+        wolfPackTimer = MarshintineWolfPacks.ROLL_SECONDS;
+        if (!RbiScriptDatapackEngine.mobSpawning || chunkWorld == null || veil.dimension != 0) return;
+        if (mobs.size() >= MarshintineWolfPacks.MAX_MOBS || worldRng.nextInt(MarshintineWolfPacks.ONE_IN) != 0) return;
+        if (mobs.stream().filter(m -> m.kind == MarshintineWildlife.WOLF && !m.tamed).count() >= MarshintineWolfPacks.MAX_WILD) return;
+        double ang = worldRng.nextDouble() * Math.PI * 2, d = 22 + worldRng.nextDouble() * 18;
+        int bx = (int) Math.floor(px + Math.cos(ang) * d), bz = (int) Math.floor(pz + Math.sin(ang) * d);
+        if (!chunkWorld.isAreaLoaded(bx, bz, 0)) return;
+        if (!MarshintineWolfPacks.wolfBiome(BiomeProvider.getBiomeAt(activeRealmSeed, bx, bz))) return;
+        int surf = chunkWorld.findSurfaceY(bx, bz);
+        if (surf <= InfiniteChunkWorld.SEA_LEVEL - 4) return;
+        if (!MarshintineWolfPacks.groundOk(chunkWorld.getBlockIfLoaded(bx, surf, bz) & 0xFF) || chunkWorld.getBlockIfLoaded(bx, surf + 1, bz) == WATER) return;
+        int n = MarshintineWolfPacks.packSize(worldRng.nextInt(3));
+        for (int k = 0; k < n; k++) addOnGround(MarshintineWildlife.WOLF, bx + 0.5 + worldRng.nextDouble() * 4 - 2, bz + 0.5 + worldRng.nextDouble() * 4 - 2, surf, k == n - 1 && worldRng.nextBoolean());
     }
 
     float shoreSpawnTimer = 0f;

@@ -18,6 +18,47 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.95: Helping Hands
+
+The recipe guide now works for you, and wolves are back in the woods.
+
+### The recipe guide
+
+The panel beside your inventory and the workbench used to be a fixed list of eleven recipes. Now it shows what you can make **from what you're carrying**.
+
+- **What you can make.** Every recipe you have the items for is listed with its icon and name. The number on the right is how many times you could make it. In the inventory, recipes that need a workbench are listed after the rest, greyed out and marked BENCH.
+- **Click to fill.** Click a recipe and its items move from your inventory into the crafting grid: the 2x2 grid in your inventory, or the 3x3 grid at a workbench. Anything already in the grid goes back to your inventory first. Shift-click to fill as many sets as you can make.
+- **Worn and enchanted items are kept back.** Plain stacks are used first, so your enchanted pickaxe doesn't end up in a recipe by accident.
+- **Layout.** Hover over a recipe to see its layout at the bottom of the panel, so you can learn it as well.
+- **Scrolling.** Use the mouse wheel over the panel to scroll.
+- **Under the hood.** The guide doesn't keep its own copy of the recipes. It tries every recipe shape the game uses with the items you carry, so new recipes appear in it on their own. The search runs in the background. It takes about a second and a half for a full inventory, and runs again only when the kinds of items you carry change.
+- The recipe book button from v0.1.93 still hides and shows the panel.
+
+### Wolves
+
+Wolves had almost stopped appearing, for two reasons:
+
+- They could only spawn in two rare biomes, Old Growth Woodland and Snowy Woodland, which make up about 6% of the land.
+- They only spawned while fewer than twelve creatures were loaded nearby, and sheep and cattle herds usually filled that.
+
+Wolf packs now have their own spawn roll:
+
+- **When:** every six seconds, with a one in three chance.
+- **Where:** in any wooded or snowy biome. That covers Old Growth Woodland, Snowy Woodland, Snowy Spruce Forest, Mossy Tanglewood, Giant Redwood Forest, Autumn Maple Woods, Rosewood Forest, Silver Birch Glade, Mountain Forest Edge, Snowy Tundra and the Crimson & Gold Autumn Highlands, which together are about 29% of the land.
+- **How many:** packs of two to four, until four wild wolves are nearby.
+- **Limits:** packs spawn only in the Highlands, 22 to 40 blocks away, on grass, dirt, snow, stone, gravel, sand or moss.
+
+### Tests
+
+- New test **V0195GuideAndWolvesTest** (40 checks). It covers:
+  - What the guide finds, and that every listed layout really crafts.
+  - Filling the 2x2 and 3x3 grids, shift-filling, and refusing to fill when items are missing.
+  - That plain stacks are used before worn or enchanted ones.
+  - That the shape table covers every recipe in the code.
+  - How long the search takes.
+  - Wolf biomes, ground and pack sizes.
+- Removed Attam.
+
 ## Alpha v0.1.94: The Sky Opens
 
 The first version of **The Sky Opens**: a new dimension of floating isles, and the old gates that lead there.

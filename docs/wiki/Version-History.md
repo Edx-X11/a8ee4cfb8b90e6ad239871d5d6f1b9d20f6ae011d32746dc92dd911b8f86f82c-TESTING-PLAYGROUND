@@ -2,6 +2,7 @@
 
 | Version | Headline |
 |---|---|
+| 0.1.95 | Helping Hands |
 | 0.1.94 | The Sky Opens |
 | 0.1.93 | Looking Glass |
 | 0.1.92 | The Anvil and the Book |

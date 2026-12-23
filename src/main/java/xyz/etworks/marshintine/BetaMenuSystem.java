@@ -244,6 +244,89 @@ public final class BetaMenuSystem {
 
     static boolean eq(int[] p, int... want) { return java.util.Arrays.equals(p, want); }
 
+    // ------------------------------------------------------------------ v0.1.95 the recipe guide
+
+    /** The game's whole shaped-recipe check over a 3x3 grid, for the recipe guide's search. */
+    static int[] probeRecipe(int[] g) { return matchBetaRecipe(g.clone()); }
+
+    static final int GUIDE_ROW_H = 24, GUIDE_TOP = 50, GUIDE_ROWS = 8, GUIDE_PREVIEW_Y = 254;
+    int guideScroll = 0;
+    MarshintineRecipeGuide.Recipe guideHover = null;
+
+    /** Inventory plus whatever already sits in the open grid: the grid is handed back before a fill. */
+    java.util.Map<Integer, Integer> guideTotals() {
+        java.util.Map<Integer, Integer> t = MarshintineRecipeGuide.totals(invIds, invCounts);
+        int[] g = screen == Screen.CRAFTING_TABLE ? tableGrid : craftGrid, c = screen == Screen.CRAFTING_TABLE ? tableCounts : craftCounts;
+        for (int i = 0; i < g.length; i++) if (g[i] > 0 && c[i] > 0) t.merge(g[i], c[i], Integer::sum);
+        return t;
+    }
+
+    /** The recipes worth listing here: the ones that fit this grid first, then the workbench ones. */
+    java.util.List<MarshintineRecipeGuide.Recipe> guideList() {
+        java.util.List<MarshintineRecipeGuide.Recipe> all = MarshintineRecipeGuide.latest(), out = new java.util.ArrayList<>();
+        boolean table = screen == Screen.CRAFTING_TABLE;
+        for (MarshintineRecipeGuide.Recipe r : all) if (table || r.small()) out.add(r);
+        if (!table) for (MarshintineRecipeGuide.Recipe r : all) if (!r.small()) out.add(r);
+        return out;
+    }
+
+    void drawRecipeGuide(int bx, int by) {
+        java.util.Map<Integer, Integer> have = guideTotals();
+        MarshintineRecipeGuide.refresh(have, BetaMenuSystem::probeRecipe);
+        java.util.List<MarshintineRecipeGuide.Recipe> list = guideList();
+        boolean table = screen == Screen.CRAFTING_TABLE;
+        int fits = 0; for (MarshintineRecipeGuide.Recipe r : list) if (table || r.small()) fits++;
+        String head = MarshintineRecipeGuide.busy() && list.isEmpty() ? "LOOKING..." : list.isEmpty() ? "NOTHING YET - GATHER LOGS" : "YOU CAN MAKE " + fits + (fits == 1 ? " THING" : " THINGS");
+        drawText(bx + 10, by + 32, head, 1.1f, 0.72f, 0.65f, 0.77f);
+        guideScroll = Math.max(0, Math.min(guideScroll, Math.max(0, list.size() - GUIDE_ROWS)));
+        guideHover = null;
+        for (int row = 0; row < GUIDE_ROWS && guideScroll + row < list.size(); row++) {
+            MarshintineRecipeGuide.Recipe r = list.get(guideScroll + row);
+            int y = by + GUIDE_TOP + row * GUIDE_ROW_H;
+            boolean ok = table || r.small(), hov = hit(mouseX, mouseY, bx + 4, y, 190, GUIDE_ROW_H - 2);
+            if (hov) { guideHover = r; glDisable(GL_TEXTURE_2D); glColor3f(0.24f, 0.18f, 0.28f); fillRect(bx + 4, y, 190, GUIDE_ROW_H - 2); }
+            drawInvSlot(bx + 8, y, 22, r.out(), r.outCount());
+            String name = MarshintineItemRegistry.displayName(r.out());
+            if (name.length() > 17) name = name.substring(0, 16) + ".";
+            if (ok) drawText(bx + 36, y + 8, name, 1.1f, 0.62f, 0.95f, 0.66f);
+            else drawText(bx + 36, y + 8, name, 1.1f, 0.55f, 0.52f, 0.58f);
+            int n = MarshintineRecipeGuide.sets(r, have, 64);
+            String cnt = ok ? "X" + n : "BENCH";
+            drawText(bx + 192 - cnt.length() * 7, y + 8, cnt, 1.1f, ok ? 0.99f : 0.55f, ok ? 0.85f : 0.52f, ok ? 0.45f : 0.58f);
+            if (hov) hoverTip = ok ? "CLICK: FILL THE GRID - SHIFT: FILL AS MANY AS YOU CAN" : "NEEDS A WORKBENCH (3X3)";
+        }
+        if (list.size() > GUIDE_ROWS) {   // a thin scroll bar
+            glDisable(GL_TEXTURE_2D); glColor3f(0.30f, 0.24f, 0.34f); fillRect(bx + 193, by + GUIDE_TOP, 3, GUIDE_ROWS * GUIDE_ROW_H);
+            int barH = Math.max(12, GUIDE_ROWS * GUIDE_ROW_H * GUIDE_ROWS / list.size()), barY = (GUIDE_ROWS * GUIDE_ROW_H - barH) * guideScroll / Math.max(1, list.size() - GUIDE_ROWS);
+            glColor3f(0.96f, 0.45f, 0.71f); fillRect(bx + 193, by + GUIDE_TOP + barY, 3, barH);
+        }
+        MarshintineRecipeGuide.Recipe pv = guideHover != null ? guideHover : list.isEmpty() ? null : list.get(Math.min(guideScroll, list.size() - 1));
+        if (pv != null) {   // the layout, so the recipe can be learnt as well as filled
+            drawText(bx + 10, by + GUIDE_PREVIEW_Y, "LAYOUT", 1.0f, 0.72f, 0.65f, 0.77f);
+            for (int c = 0; c < 9; c++) drawInvSlot(bx + 70 + (c % 3) * 22, by + GUIDE_PREVIEW_Y - 4 + (c / 3) * 22, 20, pv.grid()[c], pv.grid()[c] == 0 ? 0 : 1);
+            drawText(bx + 142, by + GUIDE_PREVIEW_Y + 18, "->", 1.2f, 0.96f, 0.45f, 0.71f);
+            drawInvSlot(bx + 160, by + GUIDE_PREVIEW_Y + 12, 26, pv.out(), pv.outCount());
+        }
+    }
+
+    /** Click on a guide row: hand the grid back, then lay one craft (shift: as many as you can) into it. */
+    boolean clickRecipeGuide(double mx, double my, int bx, int by) {
+        java.util.List<MarshintineRecipeGuide.Recipe> list = guideList();
+        for (int row = 0; row < GUIDE_ROWS && guideScroll + row < list.size(); row++) {
+            int y = by + GUIDE_TOP + row * GUIDE_ROW_H;
+            if (!hit(mx, my, bx + 4, y, 190, GUIDE_ROW_H - 2)) continue;
+            MarshintineRecipeGuide.Recipe r = list.get(guideScroll + row);
+            boolean table = screen == Screen.CRAFTING_TABLE;
+            if (!table && !r.small()) { SoundEngine.playUiClick(); return true; }
+            int[] g = table ? tableGrid : craftGrid, c = table ? tableCounts : craftCounts, t = table ? tableGridTags : craftGridTags;
+            giveBack(g, c, t);
+            int sets = shiftDown ? MarshintineRecipeGuide.sets(r, MarshintineRecipeGuide.totals(invIds, invCounts), 64) : 1;
+            if (MarshintineRecipeGuide.fill(r, sets, table ? 3 : 2, g, c, t, invIds, invCounts, invTags)) SoundEngine.playPop(); else SoundEngine.playUiClick();
+            return true;
+        }
+        return false;
+    }
+
     /** Tags of the 2x2 and 3x3 crafting grids, so tagged items (firework stars) keep theirs while crafting (v0.1.7). */
     public final int[] craftGridTags = new int[4], tableGridTags = new int[9];
     /** v0.1.92: tags for the altar and tinker slots (so a tool laid there keeps its wear and enchantments), the armour, and the anvil. */
@@ -492,6 +575,7 @@ public final class BetaMenuSystem {
                     SoundEngine.playPop(); return true;
                 }
             }
+            if ((screen == Screen.INVENTORY || screen == Screen.CRAFTING_TABLE) && GameOptions.recipeBook && px0 - 208 >= 6 && clickRecipeGuide(mx, my, px0 - 208, py0)) return true;   /* v0.1.95 the recipe guide fills the grid */
             if ((screen == Screen.INVENTORY || screen == Screen.CRAFTING_TABLE) && hit(mx, my, px0 + BOOK_BTN_X, py0 + BOOK_BTN_Y, 26, 20)) { GameOptions.recipeBook = !GameOptions.recipeBook; GameOptions.save(); SoundEngine.playUiClick(); return true; }   // v0.1.93 the recipe book button
             if (screen == Screen.INVENTORY) for (int a = 0; a < 4; a++) if (hit(mx, my, px0 + armourSlotX(a), py0 + armourSlotY(a), 36, 36)) {   // v0.1.6 armour slots (v0.1.93: 2x2)
                 if (cursorId == 0 || MarshintineCombatGear.slotOf(cursorId) == a) { int o = armorIds[a], ot = armorTags[a]; armorIds[a] = cursorId; armorTags[a] = cursorId == 0 ? 0 : cursorTag; cursorId = o; cursorCount = o == 0 ? 0 : 1; cursorTag = o == 0 ? 0 : ot; SoundEngine.playPop(); }   // v0.1.92: armour keeps its enchantments
@@ -586,6 +670,7 @@ return true;
         if (screen == Screen.CATALOG) { catalog.scroll(yoff); return true; }
         if (screen == Screen.VOID_TERMINAL) { MarshintineVoidNet.scrollBy(yoff); return true; }   // v0.1.25
         if (screen != Screen.INVENTORY && screen != Screen.CRAFTING_TABLE && screen != Screen.CHEST_UI && screen != Screen.KILN_UI) return false; if ((screen == Screen.INVENTORY || screen == Screen.CRAFTING_TABLE) && mx > w - 216) { jei.scroll.addScroll((float) (-yoff * 38.0)); return true; }
+        if ((screen == Screen.INVENTORY || screen == Screen.CRAFTING_TABLE) && GameOptions.recipeBook) { int gx = w / 2 - 190 - 208, gy = h / 2 - 145; if (gx >= 6 && hit(mx, my, gx, gy, 198, 326)) { guideScroll += yoff > 0 ? -1 : yoff < 0 ? 1 : 0; if (guideScroll < 0) guideScroll = 0; return true; } }   /* v0.1.95 */
         int steps = MarshintineControls.listSteps(yoff); if (steps == 0) return true;   // a touchpad's small steps add up to one item
         int cx = w / 2, px0 = cx - 190, py0 = h / 2 - 145;
         for (int i = 0; i != 27; i++) if (hit(mx, my, px0 + 14 + (i % 9) * 40, py0 + 148 + (i / 9) * 40, 36, 36)) { scrollSlots(invIds, invCounts, 9 + i, steps); return true; }
@@ -928,22 +1013,7 @@ return true;
             if (bx >= 6 && GameOptions.recipeBook) {   // v0.1.66: only when the window has room for it (it was cut off at the left edge); v0.1.93: and the book is open
             glDisable(GL_TEXTURE_2D); glColor3f(0.13f, 0.10f, 0.16f); fillRect(bx, by, 198, 326); strokeRect(bx, by, 198, 326, 0.96f, 0.45f, 0.71f);
             drawText(bx + 10, by + 10, "RECIPE GUIDE", 1.6f, 0.96f, 0.45f, 0.71f);
-            String[] guides = {
-                "1 LOG -> 4 PLANKS",
-                "2 PLANKS -> 4 STICKS",
-                "4 PLANKS -> WORKBENCH",
-                "CRYSTAL+STICK -> TORCH",
-                "8 PLANKS -> CHEST",
-                "8 SLATE -> ROSE KILN",
-                "3 WOOL+3 PLANK -> BED",
-                "6 PLANKS -> TIMBER DOOR",
-                "STICK+SLATE -> LEVER",
-                "1 CRYSTAL -> 4 ROSE DUST",
-                "CRYSTAL+SLATE -> ENCHANT"
-            };
-            for (int g = 0; g != guides.length; g++) {
-                drawText(bx + 10, by + 34 + g * 25, guides[g], 1.25f, 0.99f, 0.97f, 0.98f);
-            }
+            drawRecipeGuide(bx, by);   /* v0.1.95 */
             }
         }
         if (cursorId != 0) drawIsometricBlock((int) mouseX - 12, (int) mouseY - 12, 24, cursorId);

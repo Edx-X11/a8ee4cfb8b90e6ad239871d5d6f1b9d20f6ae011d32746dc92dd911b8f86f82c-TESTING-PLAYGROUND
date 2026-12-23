@@ -107,6 +107,9 @@ public final class MarshintineShowcase {
             if (py < Integer.MIN_VALUE + 1000) { int off = py - Integer.MIN_VALUE; py = 0; for (int yy = 400; yy > 0; yy--) { int b = g.chunkWorld.getBlockIfLoaded(pl[0], yy, pl[2]) & 0xFF; if (b != 0 && b != 5 && b != 97 && !(b == MarshintineStates114.STONE_HOST && yy > 0 && false)) { py = yy + off; break; } } pl[1] = py; System.out.println("[SHOWCASE] placed at y " + py); }
             g.chunkWorld.setBlock(pl[0], py, pl[2], pl[3], pl[4]);
         }
+        if (s.name().contains("_table") && g.menu.screen != BetaMenuSystem.Screen.CRAFTING_TABLE) g.menu.screen = BetaMenuSystem.Screen.CRAFTING_TABLE;   /* v0.1.95: the workbench and its recipe guide */
+        if (s.name().contains("_fill") && g.menu.tableGrid[0] == 0 && g.menu.tableGrid[1] == 0) for (MarshintineRecipeGuide.Recipe r : MarshintineRecipeGuide.latest()) if (r.out() == 15) {   /* v0.1.95: a guide click */
+            MarshintineRecipeGuide.fill(r, 1, 3, g.menu.tableGrid, g.menu.tableCounts, g.menu.tableGridTags, g.menu.invIds, g.menu.invCounts, g.menu.invTags); break; }
         if (XP_LEVEL >= 0) { MarshintineExperience.level = XP_LEVEL; MarshintineExperience.points = MarshintineExperience.toNext(XP_LEVEL) * 2 / 3; }
         if (s.name().contains("_anvil") && g.menu.screen != BetaMenuSystem.Screen.ANVIL_UI) {   // v0.1.92: a heartsteel sword and a book on the anvil
             g.menu.anvilIds[0] = MarshintineHeartsteel.HS_SWORD; g.menu.anvilCounts[0] = 1;
