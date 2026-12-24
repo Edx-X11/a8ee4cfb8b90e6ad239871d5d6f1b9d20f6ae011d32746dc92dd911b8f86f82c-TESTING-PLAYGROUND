@@ -75,7 +75,7 @@ public final class MarshintineTerrainRenderer {
                      + sin((p.x - p.y) * 2.3 + uTime * 2.6) * 0.15 + sin(p.x * 3.7 + p.y * 2.9 + uTime * 3.4) * 0.08;
             }
             void main() {
-                vec2 uv = (vTile + fract(vLocal + vec2(uTime * 0.020, uTime * 0.013))) / vec2(16.0, 32.0);   // v0.1.13: 16 x 32 tile sheet
+                vec2 uv = (vTile + fract(vLocal + vec2(uTime * 0.020, uTime * 0.013))) / vec2(16.0, ATLAS_ROWS);   // v0.1.13: 16 x 32 tile sheet
                 vec4 tex = texture2D(uTex, uv);
                 float sky = vLight.x * uDaylight;
                 float held = 0.0;
@@ -105,9 +105,12 @@ public final class MarshintineTerrainRenderer {
 
     public boolean hasShader() { return terrainProgram != 0; }
 
+    /** The shaders name the tile sheet's height as ATLAS_ROWS; this puts in {@link MarshintineAtlasMap#ROWS} (48 since v0.1.112). */
+    static String withRows(String src) { return src.replace("ATLAS_ROWS", MarshintineAtlasMap.ROWS + ".0"); }
+
     private static int compileTerrainShader(int type, String src) {
         int sh = GL20.glCreateShader(type);
-        GL20.glShaderSource(sh, src);
+        GL20.glShaderSource(sh, withRows(src));   /* v0.1.113: the sheet's row count comes from MarshintineAtlasMap.ROWS */
         GL20.glCompileShader(sh);
         if (GL20.glGetShaderi(sh, GL20.GL_COMPILE_STATUS) == 0) {
             System.err.println("[SHADER] terrain compile failed: " + GL20.glGetShaderInfoLog(sh));
@@ -170,7 +173,7 @@ public final class MarshintineTerrainRenderer {
                 uniform float uTime;
                 uniform float uFlicker;
                 void main() {
-                    vec2 uv = (vTile + fract(vLocal)) / vec2(16.0, 32.0);   // v0.1.13: 16 x 32 tile sheet (rows 16..31 are the in-memory extension)
+                    vec2 uv = (vTile + fract(vLocal)) / vec2(16.0, ATLAS_ROWS);   // v0.1.13: 16 x 32 tile sheet (rows 16..31 are the in-memory extension)
                     vec4 tex = texture2D(uTex, uv);
                     if (tex.a < 0.1) discard;
                     float sky = vLight.x * uDaylight;

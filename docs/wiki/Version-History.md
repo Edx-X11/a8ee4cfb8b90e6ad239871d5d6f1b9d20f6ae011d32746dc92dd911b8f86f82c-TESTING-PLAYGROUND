@@ -2,6 +2,7 @@
 
 | Version | Headline |
 |---|---|
+| 0.1.113 | The Grand Gateway |
 | 0.1.112 | Baubles |
 | 0.1.111 | Fortress of Yemora |
 | 0.1.110 | The Eloyion |

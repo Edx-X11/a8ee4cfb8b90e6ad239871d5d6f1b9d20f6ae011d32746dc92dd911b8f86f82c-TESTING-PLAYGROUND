@@ -39,6 +39,7 @@ change shape at the border of explored land:
 | 162 | the Sky Gardens: farmsteads and glowvines (v0.1.109) |
 | 163 | the Eloyion statues and the Crown's Sky Forge in the Shattered Tower (v0.1.110) |
 | 164 | the Fortress of Yemora, its Archive and the labyrinth Crypt of Eons (v0.1.111) |
+| 165 | the Grand Gateway of Yemora, and the fortress broken by the war (v0.1.113) |
 
 ## Pipeline per chunk
 1. Column info from noise (biome by temperature, humidity, continentalness and river noise; height from splines).
@@ -321,3 +322,15 @@ FluxPlains keep clear of it.
   `crypt_of_eons_heart`. The Heart's chest holds the Eloyion Wings one time in twenty, and Archive chests always hold
   books from the 16 *Archive of Yemora* volumes (four of them rare).
 - Realms made before version 164 have no fortress.
+
+### The Grand Gateway and the ruin (v0.1.113, generation 165)
+
+- **The Grand Gateway** replaces the small courtyard gate. It is a marble arch 22 wide and 42 high in the east
+  courtyard, taller than the keep, and you can see it over the walls from far off. Its opening is 14 by 24, ringed with
+  lit chevrons. The piers carry gold bands and lamps, the keystone is a Sunshard and a gold finial crowns it. It stands
+  on a mosaic dais between two braziers. Fifty-six Sky Gate openings tile the archway, so walking through anywhere
+  takes you down to the Highlands.
+- **The war's damage**: three breaches torn in the north, east and west walls (the gatehouse's south wall stands),
+  about three merlons in ten knocked off, one corner tower thrown down to a jagged stump, two holes where the keep's
+  roof fell in, and rubble in the courtyard below the breaches. Chests, paths, the stair and the crypt are untouched.
+- Realms made at 164 keep the whole fortress and its small gate.

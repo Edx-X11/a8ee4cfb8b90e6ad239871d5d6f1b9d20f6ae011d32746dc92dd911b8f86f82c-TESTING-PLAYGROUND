@@ -18,6 +18,36 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.113: The Grand Gateway
+
+### Important fix
+
+In v0.1.112, every block in the world showed the wrong texture. The item sprite sheet grew to 48 rows, but the terrain shader still assumed 32. The shader now reads the sheet's real height, so blocks look right again. Sorry if you played 0.1.112!
+
+### The Grand Gateway of Yemora
+
+The little Sky Gate in the fortress courtyard is gone. In its place stands the **Grand Gateway**: a marble arch 42 blocks high, taller than the keep itself, which you can see over the walls from far across the Sky. Its opening is 14 wide and 24 tall, ringed with lit chevrons. Gold bands its piers, a Sunshard burns in its keystone, and a gold finial tops its pointed crown. It stands on a mosaic dais between two great braziers. Walk through it anywhere to go home to the Highlands.
+
+### A fortress the war broke
+
+The Fortress of Yemora now looks like it lived through the War of Realms:
+
+- Three breaches are torn through its curtain wall. The gatehouse's south wall still stands.
+- Many merlons have been knocked off the battlements.
+- One corner tower has been thrown down to a jagged stump.
+- The keep's roof has fallen in twice, so daylight reaches the Chapel.
+- Rubble lies scattered in the courtyard beneath the breaches.
+
+Chests, paths, the stair and the Crypt of Eons are untouched.
+
+### For developers
+
+- Generation version 165. Realms made at 164 keep the whole fortress and its small gate.
+- `MarshintineYemoraFortress.gateway`, `ruin` and `gatePortals`: 56 Sky Gate openings tile the arch.
+- `MarshintineTerrainRenderer.withRows` puts `MarshintineAtlasMap.ROWS` into the shaders.
+- V01113GrandGatewayTest runs 23 checks.
+- Removed Attam.
+
 ## Alpha v0.1.112: Baubles
 
 Your inventory has a new **Baubles** column with eight slots: an amulet, two rings, a belt, two charms, your back and your head.

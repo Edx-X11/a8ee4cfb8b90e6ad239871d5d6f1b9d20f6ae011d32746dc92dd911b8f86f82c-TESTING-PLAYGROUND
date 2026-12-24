@@ -18,6 +18,7 @@ public class V01111YemoraTest {
     public static void main(String[] a) throws Exception {
         seed = 20261220L;
         MarshintineWorldgenSettings st = MarshintineWorldgenSettings.defaults(); MarshintineTerrainGen.active = st;
+        check(st.genVersion >= 164, "new realms generate at version 164 or later"); st.genVersion = 164;   /* v0.1.113: this test checks a version-164 fortress, whole; V01113 checks the ruin */
         check(MarshintineWorld114.GEN_VERSION >= 164 && st.genVersion >= 164, "new realms generate at version 164 (the Fortress of Yemora)");
         var f = MarshintineYemoraFortress.fortress(seed); var t = MarshintineShatteredTower.tower(seed);
         double d = Math.hypot(f.x(), f.z());
@@ -61,7 +62,7 @@ public class V01111YemoraTest {
         boolean lit = false; for (int[] c : MarshintineSkyGate.chevrons(p)) lit |= meta(c[0], c[1], c[2]) == MarshintineSky.S_CHEVRON_LIT;
         check(p != null && p.dim == MarshintineSkyGate.CODE + MarshintineSky.SKY && lit && id(g[0], g[1], g[2]) == 0 && id(g[0], g[1] + 2, g[2] + 1) == 0, "a lit Sky Gate in the courtyard, open to the Highlands");
         String vg = Files.readString(Path.of("src/main/java/xyz/etworks/marshintine/MarshintineVeilGlue.java"));
-        check(vg.contains("MarshintineYemoraFortress.gatePortal(app.chunkWorld.seed())") && vg.contains("portals.add(fp)"), "and the gate system takes you down through it");
+        check((vg.contains("MarshintineYemoraFortress.gatePortal(app.chunkWorld.seed())") || vg.contains("MarshintineYemoraFortress.gatePortals(app.chunkWorld.seed())")) && vg.contains("portals.add(fp)"), "and the gate system takes you down through it");
         // the stair down and the crypt
         boolean spiral = true; for (int y = T; y > MarshintineYemoraFortress.CRYPT_FLOOR; y--) { int steps = 0; for (int dx = -2; dx <= 2; dx++) for (int dz = -2; dz <= 2; dz++) if (!(dx == 0 && dz == 0) && (Math.abs(dx) == 2 || Math.abs(dz) == 2) && id(x + dx, y, z + dz) == HOST) steps++; spiral &= steps == 1; }
         check(spiral, "a spiral stair winds down through the rock, one step each level, into the crypt");

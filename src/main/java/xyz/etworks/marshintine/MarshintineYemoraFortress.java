@@ -24,6 +24,10 @@ public final class MarshintineYemoraFortress {
     private MarshintineYemoraFortress() {}
 
     public static final int VERSION = 164;
+    /** v0.1.113: realms at 165 or later get the Grand Gateway and a fortress the war has broken. */
+    public static final int GRAND_VERSION = 165;
+    /** The Grand Gateway: its plane (dx), its opening (14 wide from dz -7, 24 tall from fy 2) tiled by 7 x 8 Sky Gate openings, its piers and its pointed crown. */
+    public static final int GW_DX = 36, GW_Z0 = -7, GW_W = 14, GW_Y0 = 2, GW_H = 24, GW_PIER = 4, GW_CROWN = 11;
     static final int HOST = MarshintineStates114.STONE_HOST, CHEST = 14, GRASS = 1, DIRT = 2, STONE = 3, WATER = 6, GLASS = 26,
             BOOKSHELF = MarshintineGameApp.BOOKSHELF, LANTERN = MarshintineGameApp.LANTERN, PLANKS = MarshintineGameApp.PLANKS, ENCHANT = MarshintineGameApp.ENCHANT_TABLE;
     public static final String LOOT_HALL = "marshintine:yemora_hall", LOOT_ARCHIVE = "marshintine:yemora_archive", LOOT_ARMOURY = "marshintine:yemora_armoury",
@@ -37,9 +41,11 @@ public final class MarshintineYemoraFortress {
     public static final int CLEAR = 150;
 
     static boolean on() { MarshintineWorldgenSettings s = MarshintineTerrainGen.active; return s != null && s.genVersion >= VERSION; }
+    /** v0.1.113: the Grand Gateway and the ruin. */
+    public static boolean grand() { MarshintineWorldgenSettings s = MarshintineTerrainGen.active; return s != null && s.genVersion >= GRAND_VERSION; }
 
     public record Fortress(int x, int z, long salt, boolean[][] east, boolean[][] south, int heartI, int heartJ, List<int[]> deadEnds) {
-        public int[] gate() { return new int[]{x + 30, TOP + 1, z - 1}; }   // a Sky Gate in the courtyard's east side, along z
+        public int[] gate() { return grand() ? new int[]{x + GW_DX, TOP + GW_Y0, z + GW_Z0} : new int[]{x + 30, TOP + 1, z - 1}; }   // a Sky Gate in the courtyard's east side, along z (v0.1.113: the Grand Gateway's lowest opening)
         public int[] heart() { return cellCentre(this, heartI, heartJ); }
     }
 
@@ -137,6 +143,155 @@ public final class MarshintineYemoraFortress {
 
     /** The block at (x, y, z) that the fortress sets, or null to leave the rock. {id, meta}; {0, 0} carves air. */
     public static int[] block(Fortress f, int x, int y, int z) {
+        if (!grand() || y <= TOP) return block0(f, x, y, z);
+        int dx = x - f.x(), dz = z - f.z(), fy = y - TOP;
+        int[] gw = gateway(dx, dz, fy);   // v0.1.113 the Grand Gateway stands whole
+        if (gw != null) return gw;
+        return ruin(f, x, y, z, block0(f, x, y, z));
+    }
+
+    // ------------------------------------------------------------------ v0.1.113 the Grand Gateway
+
+    /**
+     * The Grand Gateway in the east courtyard: a marble arch 22 wide and 42 high, taller than the keep, round an opening
+     * 14 wide and 24 tall. Lit chevrons ring the opening, gold bands the piers, a Sunshard is its keystone and a gold
+     * finial its crown. It stands on a mosaic dais between two great braziers. {id, meta}, or null where it has no block.
+     */
+    public static int[] gateway(int dx, int dz, int fy) {
+        if (dx < GW_DX - 6 || dx > GW_DX + 6 || dz < GW_Z0 - 13 || dz > GW_Z0 + GW_W + 12 || fy < 1 || fy > GW_Y0 + GW_H + 4 + GW_CROWN + 2) return null;
+        double c = dz - (GW_Z0 + GW_W / 2.0) + 0.5;   // across from the opening's middle
+        double ac = Math.abs(c);
+        int lintel = GW_Y0 + GW_H, crown0 = lintel + 4;
+        boolean opening = dx == GW_DX && dz >= GW_Z0 && dz < GW_Z0 + GW_W && fy >= GW_Y0 && fy < lintel;
+        if (opening) return new int[]{0, 0};
+        boolean deep = Math.abs(dx - GW_DX) <= 2;
+        // the piers and the lintel round the opening
+        if (deep && fy >= 1 && fy < crown0 && dz >= GW_Z0 - GW_PIER && dz < GW_Z0 + GW_W + GW_PIER) {
+            boolean inner = dz >= GW_Z0 && dz < GW_Z0 + GW_W;
+            if (inner && fy < lintel) return fy == 1 ? new int[]{HOST, MarshintineEonTemples.S_MOSAIC} : new int[]{0, 0};   // the opening's depth
+            boolean ring = ((dz == GW_Z0 - 1 || dz == GW_Z0 + GW_W) && fy >= GW_Y0 && fy <= lintel) || (fy == lintel && dz >= GW_Z0 - 1 && dz <= GW_Z0 + GW_W);
+            if (ring) return new int[]{HOST, Math.floorMod(fy + dz, 3) == 0 ? MarshintineSky.S_CHEVRON_LIT : MarshintineSky.S_SKY_BRICK};
+            if (fy == lintel + 2 && ac < 1) return new int[]{HOST, MarshintineSky.S_SUNSHARD_ORE};   // the keystone
+            if (fy % 6 == 0 || fy == crown0 - 1) return new int[]{HOST, MarshintineEonTemples.S_GOLD_BLOCK};   // gold bands
+            boolean edge = dz == GW_Z0 - GW_PIER || dz == GW_Z0 + GW_W + GW_PIER - 1 || Math.abs(dx - GW_DX) == 2;
+            if (edge && fy % 6 == 3 && Math.floorMod(dz, 2) == 0) return new int[]{HOST, MarshintineSky.S_CHEVRON_LIT};   // lamps down the piers
+            return new int[]{HOST, fy <= 1 ? MarshintineSky.S_SKY_BRICK : MarshintineEonTemples.S_MARBLE};
+        }
+        // the pointed crown: it narrows row by row to the finial
+        if (fy >= crown0 && fy <= crown0 + GW_CROWN && Math.abs(dx - GW_DX) <= (fy < crown0 + 4 ? 1 : 0)) {
+            double half = GW_W / 2.0 + GW_PIER - (fy - crown0) * 1.0;
+            if (ac > half) return null;
+            if (fy == crown0 + GW_CROWN) return new int[]{HOST, MarshintineEonTemples.S_GOLD_BLOCK};   // the finial
+            if (ac > half - 1) return new int[]{HOST, MarshintineEonTemples.S_GOLD_BLOCK};   // the gilded edge
+            if (ac < 1 && (fy - crown0) % 3 == 1) return new int[]{HOST, MarshintineSky.S_CHEVRON_LIT};   // a line of light up the middle
+            return new int[]{HOST, MarshintineEonTemples.S_MARBLE};
+        }
+        // two great braziers
+        int bz1 = GW_Z0 - GW_PIER - 6, bz2 = GW_Z0 + GW_W + GW_PIER + 5;
+        if ((dz == bz1 || dz == bz2) && Math.abs(dx - GW_DX) <= 1 && fy >= 2 && fy <= 10) {
+            boolean core = dx == GW_DX;
+            if (fy == 10) return core ? new int[]{HOST, MarshintineSky.S_SUNSHARD_ORE} : new int[]{HOST, MarshintineEonTemples.S_GOLD_BLOCK};
+            return core || fy <= 3 ? new int[]{HOST, fy == 9 ? MarshintineEonTemples.S_GOLD_BLOCK : MarshintineEonTemples.S_MARBLE} : null;
+        }
+        // the dais
+        if (fy == 1 && Math.abs(dx - GW_DX) <= 5 && dz >= bz1 - 2 && dz <= bz2 + 2)
+            return new int[]{HOST, Math.abs(dx - GW_DX) == 5 || dz == bz1 - 2 || dz == bz2 + 2 ? MarshintineSky.S_SKY_BRICK : MarshintineEonTemples.S_MOSAIC};
+        return null;
+    }
+
+    /** The openings that tile the Grand Gateway: 5 across, 5 up, each a Sky Gate's 2 x 3. */
+    public static List<MarshintineMistyVeil.Portal> gatePortals(long seed) {
+        List<MarshintineMistyVeil.Portal> out = new ArrayList<>();
+        Fortress f = fortress(seed);
+        if (f == null) return out;
+        if (!grand()) { out.add(gatePortal(seed)); return out; }
+        for (int i = 0; i < GW_W / 2; i++) for (int j = 0; j < GW_H / 3; j++)
+            out.add(new MarshintineMistyVeil.Portal(MarshintineSkyGate.CODE + MarshintineSky.SKY, f.x() + GW_DX, TOP + GW_Y0 + 3 * j, f.z() + GW_Z0 + 2 * i, false));
+        return out;
+    }
+
+    // ------------------------------------------------------------------ v0.1.113 the ruin
+
+    /** Three breaches in the curtain wall: {side 0 N, 1 E, 2 S, 3 W; along; half-width}. */
+    public static int[][] breaches(Fortress f) {
+        int[][] out = new int[3][];
+        int[] sides = {0, 3, 1};   // north, west and east: the gatehouse's south wall stands
+        int turn = (int) Math.floorMod(f.salt(), 3L);
+        for (int k = 0; k < 3; k++) {
+            long h = MarshintineSky.mix(f.salt() + 101 + k * 7);
+            int side = sides[(k + turn) % 3];
+            int along = (int) Math.round((MarshintineSky.unit(MarshintineSky.mix(h + 3)) - 0.5) * 50);   // within 25 of the middle: clear of the towers
+            out[k] = new int[]{side, along, 4 + (int) Math.floorMod(h >> 9, 3L)};
+        }
+        return out;
+    }
+
+    /** The corner tower the war threw down: 0..3 for (-,-), (-,+), (+,-), (+,+). */
+    public static int fallenTower(Fortress f) { return (int) Math.floorMod(MarshintineSky.mix(f.salt() + 77), 4L); }
+
+    /** Where the keep's roof has fallen in: {dx, dz, radius} twice. */
+    public static int[][] roofHoles(Fortress f) {
+        long h = MarshintineSky.mix(f.salt() + 55);
+        return new int[][]{{-9 + (int) Math.floorMod(h, 5L), -8 + (int) Math.floorMod(h >> 5, 4L), 4}, {6 + (int) Math.floorMod(h >> 10, 5L), 4 + (int) Math.floorMod(h >> 15, 5L), 3}};
+    }
+
+    /** How far down a breach has torn the wall at this point (0 none, up to the full 16). */
+    static int breachDepth(Fortress f, int dx, int dz) {
+        int best = 0;
+        for (int[] b : breaches(f)) {
+            boolean ns = b[0] == 0 || b[0] == 2;
+            int a = ns ? dx : dz, d = Math.abs(a - b[1]);
+            boolean onSide = switch (b[0]) { case 0 -> dz < 0 && Math.abs(dz) >= WALL - 1; case 1 -> dx > 0 && Math.abs(dx) >= WALL - 1; case 2 -> dz > 0 && Math.abs(dz) >= WALL - 1; default -> dx < 0 && Math.abs(dx) >= WALL - 1; };
+            if (!onSide || d > b[2]) continue;
+            int jag = (int) Math.floorMod(MarshintineSky.hash(f.salt(), a, 7, b[0]), 3L);
+            best = Math.max(best, Math.min(15, (b[2] - d) * 3 + 2 + jag));
+        }
+        return best;
+    }
+
+    /**
+     * The war's damage over a block of the old plan: breaches torn in the curtain wall, merlons knocked off, one tower
+     * thrown down to a stump, the keep's roof fallen in twice, and rubble in the courtyard below the breaches.
+     */
+    static int[] ruin(Fortress f, int x, int y, int z, int[] b) {
+        int dx = x - f.x(), dz = z - f.z(), ax = Math.abs(dx), az = Math.abs(dz), fy = y - TOP;
+        double u = MarshintineSky.unit(MarshintineSky.hash(f.salt() ^ 0x5EEDL, x, y, z));
+        boolean solid = b != null && b[0] != 0;
+        // a fallen tower: a jagged stump
+        int ft = fallenTower(f), tcx = (ft >> 1) == 0 ? -1 : 1, tcz = (ft & 1) == 0 ? -1 : 1;
+        double tr = Math.hypot(dx - tcx * WALL, dz - tcz * WALL);
+        if (tr < 7.5) {
+            int stump = 11 + (int) Math.floorMod(MarshintineSky.hash(f.salt(), x, 1, z), 6L);
+            if (fy > stump && fy <= 28) return solid ? new int[]{0, 0} : b;
+        }
+        boolean inWall = (ax >= WALL - 1 && ax <= WALL && az <= WALL) || (az >= WALL - 1 && az <= WALL && ax <= WALL);
+        if (inWall && solid && fy <= 16) {
+            int depth = breachDepth(f, dx, dz);
+            if (depth > 0 && fy > 16 - depth) return new int[]{0, 0};
+            if (fy == 16 && u < 0.3) return new int[]{0, 0};   // merlons knocked off
+            if (fy == 15 && u < 0.06) return new int[]{0, 0};
+        }
+        // the keep's roof, fallen in
+        if (ax <= KEEP && az <= KEEP && fy >= FLOORS * STOREY + 1 && solid)
+            for (int[] h : roofHoles(f)) if (Math.hypot(dx - h[0], dz - h[1]) < h[2] + u * 1.2) return new int[]{0, 0};
+        // rubble: below the breaches and round the fallen tower, a little everywhere in the courtyard
+        if ((fy == 1 || fy == 2) && b != null && b[0] == 0 && ax < WALL - 1 && az < WALL - 1 && !(ax <= KEEP + 1 && az <= KEEP + 1)
+                && !(ax <= 1 && dz > 0) && !(az <= 1 && dx > 0) && Math.hypot(dx + 24, dz + 24) > 3.5 && !(dx >= GW_DX - 8 && dz >= GW_Z0 - 16 && dz <= GW_Z0 + GW_W + 15)) {   /* not on the paths, the well or the Grand Gateway's dais */
+            double near = 99;
+            for (int[] br : breaches(f)) {
+                int bx = switch (br[0]) { case 1 -> WALL - 2; case 3 -> -(WALL - 2); default -> br[1]; };
+                int bz = switch (br[0]) { case 0 -> -(WALL - 2); case 2 -> WALL - 2; default -> br[1]; };
+                near = Math.min(near, Math.hypot(dx - bx, dz - bz) - br[2]);
+            }
+            near = Math.min(near, tr - 8);
+            double p = near < 0 ? 0.55 : near < 6 ? 0.35 - near * 0.05 : 0.012;
+            if (fy == 2) p *= 0.3;
+            if (u < p) return new int[]{HOST, u < p * 0.5 ? MarshintineSky.S_CRACKED_SKY_BRICK : MarshintineSky.S_SKY_BRICK};
+        }
+        return b;
+    }
+
+    static int[] block0(Fortress f, int x, int y, int z) {
         int dx = x - f.x(), dz = z - f.z(), ax = Math.abs(dx), az = Math.abs(dz);
         long hh = MarshintineSky.hash(f.salt(), x, y, z);
         int brick = MarshintineSky.unit(hh) < 0.25 ? MarshintineSky.S_CRACKED_SKY_BRICK : MarshintineSky.S_SKY_BRICK;
@@ -323,7 +478,7 @@ public final class MarshintineYemoraFortress {
                 c.set(lx, y, lz, (byte) id); c.setMeta(lx, y, lz, 0);
             }
             if (r != null && r[1] == TOP) { int[] cf = courtyardFloor(f, x, z); if (cf != null) { c.set(lx, TOP, lz, (byte) cf[0]); c.setMeta(lx, TOP, lz, cf[1]); } }
-            int ymin = CRYPT_FLOOR - 1, ymax = TOP + 40;
+            int ymin = CRYPT_FLOOR - 1, ymax = TOP + 44;   /* v0.1.113: the Grand Gateway's finial at TOP + 41 */
             for (int y = ymin; y <= ymax; y++) {
                 int[] b = block(f, x, y, z);
                 if (b == null) continue;
@@ -331,7 +486,7 @@ public final class MarshintineYemoraFortress {
             }
         }
         int[] g = f.gate();   // the gateway, lit: it still opens to the Highlands
-        for (int[] b : MarshintineSkyGate.frame(g[0], g[1], g[2], false, true)) {
+        if (!grand()) for (int[] b : MarshintineSkyGate.frame(g[0], g[1], g[2], false, true)) {   /* v0.1.113: the Grand Gateway is built with the plan */
             int lx = b[0] - x0, lz = b[2] - z0;
             if (lx < 0 || lx > 15 || lz < 0 || lz > 15) continue;
             c.set(lx, b[1], lz, (byte) b[3]); c.setMeta(lx, b[1], lz, b[4]);

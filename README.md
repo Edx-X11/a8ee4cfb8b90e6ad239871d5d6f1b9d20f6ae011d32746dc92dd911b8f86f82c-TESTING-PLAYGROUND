@@ -4,7 +4,7 @@
 the old floor of the world into the deep strata, and find what was left behind: empty villages, buried halls and
 citadels floating in the high air. Build, farm, sail, fight, and share a realm with friends.
 
-*Alpha v0.1.112. Proprietary software, see [LICENSE](LICENSE) and the [EULA](EULA.md).*
+*Alpha v0.1.113. Proprietary software, see [LICENSE](LICENSE) and the [EULA](EULA.md).*
 
 ![Highland meadows](docs/screenshots/highland-meadows.jpg)
 
@@ -98,8 +98,8 @@ MarshLauncher; press **PLAY**. Step-by-step help: **[docs/](docs/README.md)**.
   **Harvester's set** for double harvests. Parchments in the tower tell of Lord Vesprinc, the Deronxin and the Five
   of Yemora.
 
-- **The Fortress of Yemora** (v0.1.111+): the knights' abandoned citadel floats far across the Sky from the tower.
-  It has a Sky Gate home, a great Archive of lore books, and beneath it the **Crypt of Eons**, a labyrinth of graves
+- **The Fortress of Yemora** (v0.1.111+): the knights' abandoned citadel, broken by the war, floats far across the
+  Sky from the tower. Its **Grand Gateway** (v0.1.113+), a 42-block arch, leads home. It has a great Archive of lore books, and beneath it the **Crypt of Eons**, a labyrinth of graves
   around a hidden Heart.
 
 - **Baubles** (v0.1.112+): eight accessory slots beside the inventory (amulet, two rings, belt, two charms, back
