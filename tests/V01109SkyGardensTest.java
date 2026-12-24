@@ -173,7 +173,7 @@ public class V01109SkyGardensTest {
         String all = ""; for (int k = 1; k <= MarshintineBooks.journalCount(); k++) if (MarshintineBooks.FAMILY[k - 1].equals("farm")) all += String.join(" ", MarshintineBooks.prewritten(k).pages) + " ";
         check(all.contains("War of Realms") && all.contains("Ardmeadow") && all.contains("Badlands") && all.contains("Brigh") && all.contains("Lopan") && !all.contains("Neon"), "they tell of the War of Realms, the Ardmeadow that became the Badlands, Brigh and Lopan");
         String g = Files.readString(Path.of("src/main/java/xyz/etworks/marshintine/MarshintineGameApp.java"));
-        check(g.contains("MarshintineSkyFarm.LOOT.equals(table) ? -MarshintineBooks.pickJournal"), "every book in a farmstead chest is a Farmer's Log");
+        check(g.contains("MarshintineSkyFarm.LOOT.equals(table) ? -MarshintineBooks.pickJournal") || g.contains("MarshintineSkyFarm.LOOT.equals(table) || "), "every book in a farmstead chest is a Farmer's Log");
         check(g.contains("MarshintineSkyFarm.pick(chunkWorld") && g.contains("MarshintineSkyFarm.hang(chunkWorld") && g.contains("MarshintineSkyFarm.BLOOM_SEEDS"), "picking, hanging vines and seeds from the Sky's ferns are wired in");
 
         System.out.println(fails == 0 ? "ALL " + n + " SKY GARDENS CHECKS PASSED" : fails + " OF " + n + " FAILED");

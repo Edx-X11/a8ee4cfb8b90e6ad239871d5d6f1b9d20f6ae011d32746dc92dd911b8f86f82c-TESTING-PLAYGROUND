@@ -48,9 +48,9 @@ public class V01110EloyionTest {
         check(hooks == 6, "the set's luck reaches every harvest: crops broken and picked, glow berries, seeds from ferns and grass, the old crops (" + hooks + "/6)");
         String data = Files.readString(Path.of("data/RBI_loot_tables/chests.rbis"));
         int crown = data.indexOf("game.loot_table(\"marshintine:tower_crown\""), rel = data.indexOf("game.loot_table(\"marshintine:shattered_tower\"");
-        check(data.indexOf("marshintine:eloyion_wings\",  chance: 0.12", crown) > crown && data.indexOf("marshintine:eloyion_wings\",  chance: 0.01", rel) > rel && data.indexOf("eloyion_wings") >= rel, "the wings lie in the Crown Treasury (12% a chest) and almost never in a reliquary (1%)");
+        check(data.indexOf("marshintine:eloyion_wings\",  chance: 0.12", crown) > crown && data.indexOf("marshintine:eloyion_wings\",  chance: 0.01", rel) > rel && data.indexOf("eloyion_wings") >= data.indexOf("game.loot_table(\"marshintine:crypt_of_eons_heart\""), "the wings lie in the Crown Treasury (12% a chest) and almost never in a reliquary (1%)");
         int elsewhere = 0, i0 = 0; while ((i0 = data.indexOf("eloyion_wings", i0 + 1)) > 0) elsewhere++;
-        check(elsewhere == 2, "and nowhere else");
+        check(elsewhere == 3 && data.contains("marshintine:crypt_of_eons_heart"), "and elsewhere only at the Heart of Eons (v0.1.111)");
 
         // the statues and the crown
         seed = 20261220L;

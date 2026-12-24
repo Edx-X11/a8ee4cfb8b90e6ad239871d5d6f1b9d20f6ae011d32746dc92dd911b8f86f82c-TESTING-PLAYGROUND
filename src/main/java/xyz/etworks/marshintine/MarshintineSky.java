@@ -65,6 +65,7 @@ public final class MarshintineSky {
         int x = cx * CELL + 16 + (int) (unit(mix(h + 1)) * (CELL - 32)), z = cz * CELL + 16 + (int) (unit(mix(h + 2)) * (CELL - 32));
         int top = LAYER_BASE + layer * LAYER_STEP + (int) (unit(mix(h + 3)) * 40);
         if (!home && MarshintineShatteredTower.distance(seed, x, z) < MarshintineShatteredTower.CLEAR + 40) return null;   /* v0.1.106 the tower stands alone */
+        if (!home && MarshintineYemoraFortress.distance(seed, x, z) < MarshintineYemoraFortress.CLEAR + 40) return null;   /* v0.1.111 and so does the fortress */
         double mid = 1.0 - Math.abs(layer - 7.5) / 9.0;   // the middle layers hold the biggest isles
         int r = 10 + (int) (unit(mix(h + 4)) * (16 + 20 * mid));
         if (home) { x = 0; z = 0; top = LAYER_BASE + 7 * LAYER_STEP + 20; r = 34; }
@@ -192,6 +193,7 @@ public final class MarshintineSky {
         MarshintineSkyDomes.apply(c, seed);   /* v0.1.100 rings of biospheres and their outposts */
         MarshintineBattleTowers.apply(c, seed);   /* v0.1.101 the Battle Towers */
         MarshintineShatteredTower.apply(c, seed);   /* v0.1.106 the Shattered Tower of Marshintine (after the clouds, so its halls stay clear) */
+        MarshintineYemoraFortress.apply(c, seed);   /* v0.1.111 the Fortress of Yemora and the Crypt of Eons */
         MarshintineSkyCrypts.apply(c, seed, isles);   /* v0.1.105 the Sky Crypts (last, so the grave-light shows on whatever lies on top) */
     }
 

@@ -41,6 +41,7 @@ public final class MarshintineSkyDomes {
         int z = cz * CELL + 90 + (int) (MarshintineSky.unit(MarshintineSky.mix(h + 2)) * (CELL - 180));
         int y = 260 + (int) (MarshintineSky.unit(MarshintineSky.mix(h + 3)) * 340);
         if (MarshintineShatteredTower.distance(seed, x, z) < MarshintineShatteredTower.CLEAR + 100) return null;   /* v0.1.106 the tower stands alone */
+        if (MarshintineYemoraFortress.distance(seed, x, z) < MarshintineYemoraFortress.CLEAR + 100) return null;   /* v0.1.111 */
         int n = 3 + (int) (MarshintineSky.unit(MarshintineSky.mix(h + 4)) * 3);
         double turn = MarshintineSky.unit(MarshintineSky.mix(h + 5)) * Math.PI * 2;
         List<MarshintineHollowSpheres.Sphere> domes = new ArrayList<>();

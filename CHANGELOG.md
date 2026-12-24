@@ -18,6 +18,38 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.111: Fortress of Yemora
+
+The sixteenth update in **The Sky Opens** arc goes to the home of the five knights who bound Lord Vesprinc.
+
+### The citadel
+
+Far across the Sky from the Shattered Tower, the **Fortress of the Knights of Yemora** floats alone on its own rock. Its curtain wall stands eighteen blocks high, with a round tower at each corner and a gate to the south. Inside the courtyard waits a lit **Sky Gate** that leads back to the Highlands.
+
+### The keep
+
+The keep rises four storeys, joined by an open stair:
+
+- **The Great Hall**, where the knights ate at one long table under lanterns.
+- **The Archive of Yemora**, a hall of more than a thousand bookshelves in long aisles. Its chests always hold books. There are sixteen new volumes of the knights' own records, four of them rare: the War of Realms, the Eloyion, Escoterra and the oath of the Five.
+- **The Knights' Hall**, where five effigies stand for Aonghas, Bride, Seumas, Ealasaid and Tomas.
+- **The Chapel**, with its gold altar and pews.
+
+### The Crypt of Eons
+
+A spiral stair falls from the keep deep into the rock, to the **Crypt of Eons**. It is a true labyrinth, fifteen cells across, different in every realm. Graves line its passages, some dead ends hide a chest, and at its deepest point, the **Heart**, a stone Eloyion keeps the richest chest of all. That chest is one more place the Eloyion Wings may lie.
+
+### Fixes
+
+- The fortress's grass is a plain green instead of the Sky biome's tint.
+
+### For developers
+
+- `MarshintineYemoraFortress`; generation version 164. Older realms have no fortress.
+- Six new loot tables, from `yemora_hall` to `crypt_of_eons_heart`.
+- V01111YemoraTest runs 37 checks, including a walk through the labyrinth from the stair to the Heart.
+- Removed Attam.
+
 ## Alpha v0.1.110: The Eloyion
 
 The fifteenth update in **The Sky Opens** arc tells what happened to the tower, and to those who kept it.

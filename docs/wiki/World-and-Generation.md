@@ -38,6 +38,7 @@ change shape at the border of explored land:
 | 161 | the Shattered Tower of Marshintine (v0.1.106) |
 | 162 | the Sky Gardens: farmsteads and glowvines (v0.1.109) |
 | 163 | the Eloyion statues and the Crown's Sky Forge in the Shattered Tower (v0.1.110) |
+| 164 | the Fortress of Yemora, its Archive and the labyrinth Crypt of Eons (v0.1.111) |
 
 ## Pipeline per chunk
 1. Column info from noise (biome by temperature, humidity, continentalness and river noise; height from splines).
@@ -300,3 +301,23 @@ picked one time in eight).
 which turned the anruni Eloyion (the guardians of Eon) to stone. Five knights of Yemora bound Vesprinc in Escoterra,
 between the void and light, at the cost of their lives and souls. The ten Eloyion parchments (family `crypt`, three
 of them rare) tell the story in the tower's and the crypts' chests.
+
+## The Fortress of Yemora (v0.1.111, generation 164)
+
+`MarshintineYemoraFortress` places one abandoned citadel per Sky realm, opposite the Shattered Tower (the tower's
+angle plus 180 degrees, give or take 23), 800 to 1100 blocks from spawn. Other islands, domes, Crokelins and the
+FluxPlains keep clear of it.
+
+- **The rock**: a floating island 76 blocks across with its grass at y 150, tinted a plain green.
+- **The curtain wall**: 92 blocks square and 18 high, with crenellations, four round corner towers and a south gate.
+- **The Sky Gate**: a lit gate in the east courtyard that leads back to the Highlands.
+- **The keep**: four storeys of nine blocks joined by an open stair. They are the Great Hall (table, benches and
+  lanterns), the **Archive of Yemora** (1368 bookshelves in aisles, with an enchanting table at the centre), the
+  Knights' Hall (five effigies) and the Chapel (gold altar, pews and lamps).
+- **The Crypt of Eons**: a spiral shaft from the keep falls to y 100 and opens into a 15 by 15 labyrinth of 4-block
+  cells, carved by a depth-first maze from the stair foot. Grave cells hold sarcophagi, about three dead ends in ten
+  hold a chest, and the deepest cell is the Heart, where a statue of an Eloyion keeps the richest chest of all.
+- **Loot**: six tables, `yemora_hall`, `yemora_archive`, `yemora_armoury`, `yemora_altar`, `crypt_of_eons` and
+  `crypt_of_eons_heart`. The Heart's chest holds the Eloyion Wings one time in twenty, and Archive chests always hold
+  books from the 16 *Archive of Yemora* volumes (four of them rare).
+- Realms made before version 164 have no fortress.

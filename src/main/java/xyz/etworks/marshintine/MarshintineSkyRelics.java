@@ -22,7 +22,11 @@ public final class MarshintineSkyRelics {
     public static float richness(String table) {
         if (table == null) return 0.18f;
         return switch (table) {
-            case "marshintine:tower_crown" -> 1.0f;
+            case "marshintine:tower_crown", "marshintine:crypt_of_eons_heart" -> 1.0f;   /* v0.1.111 the Heart of Eons too */
+            case "marshintine:yemora_altar" -> 0.8f;
+            case "marshintine:yemora_armoury" -> 0.6f;
+            case "marshintine:crypt_of_eons" -> 0.4f;
+            case "marshintine:yemora_hall", "marshintine:yemora_archive" -> 0.25f;
             case "marshintine:battle_tower_top" -> 0.7f;
             case "marshintine:temple_of_eon" -> 0.5f;
             case "marshintine:shattered_tower" -> 0.4f;

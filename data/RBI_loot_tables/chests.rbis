@@ -785,6 +785,66 @@ game.loot_table("marshintine:battle_tower_top", rolls: [5, 8], entries: [   // v
     { item: "marshintine:chunk_loader_stone",chance: 0.2, count: [1, 1] },
 ])
 
+game.loot_table("marshintine:yemora_hall", rolls: [4, 7], entries: [   // v0.1.111 the Great Hall of the Fortress of Yemora
+    { item: "marshintine:signed_journal",  chance: 0.6,  count: [1, 1] },
+    { item: "marshintine:bloomer_bread",   weight: 12, count: [2, 6] },
+    { item: "marshintine:golden_carrot",   weight: 6,  count: [1, 3] },
+    { item: "marshintine:cobalt_ingot",    weight: 10, count: [2, 6] },
+    { item: "marshintine:sky_key",         weight: 4,  count: [1, 1] },
+    { item: "marshintine:repair_shard",    weight: 8,  count: [2, 5] },
+    { item: "marshintine:fishing_rod",     weight: 4,  count: [1, 1] },
+    { item: "marshintine:sunshard",        weight: 6,  count: [1, 4] },
+])
+
+game.loot_table("marshintine:yemora_archive", rolls: [6, 11], entries: [   // v0.1.111 the Archive: the order's books, and little else
+    { item: "marshintine:signed_journal",  weight: 40, count: [1, 1] },   // books of the Archive of Yemora
+    { item: "marshintine:enchanted_book",  weight: 8,  count: [1, 1] },
+    { item: "marshintine:glow_dust",       weight: 4,  count: [1, 3] },
+    { item: "marshintine:zephyrite",       weight: 3,  count: [1, 3] },
+])
+
+game.loot_table("marshintine:yemora_armoury", rolls: [5, 8], entries: [   // v0.1.111 the Knights' Hall: the order's arms
+    { item: "marshintine:astral_sword",       weight: 6, count: [1, 1] },
+    { item: "marshintine:astral_chestplate",  weight: 4, count: [1, 1] },
+    { item: "marshintine:astral_helmet",      weight: 4, count: [1, 1] },
+    { item: "marshintine:astral_leggings",    weight: 4, count: [1, 1] },
+    { item: "marshintine:astral_boots",       weight: 4, count: [1, 1] },
+    { item: "marshintine:highland_longbow",   weight: 5, count: [1, 1] },
+    { item: "marshintine:iron_sword",         weight: 8, count: [1, 1] },
+    { item: "marshintine:repair_shard",       weight: 8, count: [2, 6] },
+    { item: "marshintine:enchanted_book",     weight: 6, count: [1, 1] },
+])
+
+game.loot_table("marshintine:yemora_altar", rolls: [5, 8], entries: [   // v0.1.111 the Chapel of Yemora's altar
+    { item: "marshintine:signed_journal",  chance: 0.8,  count: [1, 1] },
+    { item: "marshintine:astral_gold",     weight: 10, count: [3, 8] },
+    { item: "marshintine:astral_gold_block", weight: 4, count: [1, 2] },
+    { item: "marshintine:quantum_shard",   weight: 3,  count: [1, 2] },
+    { item: "marshintine:sunshard",        weight: 8,  count: [2, 6] },
+    { item: "marshintine:enchanted_book",  weight: 8,  count: [1, 1] },
+    { item: "marshintine:golden_carrot",   weight: 6,  count: [2, 4] },
+])
+
+game.loot_table("marshintine:crypt_of_eons", rolls: [3, 6], entries: [   // v0.1.111 a grave in the labyrinth of the Crypt of Eons
+    { item: "marshintine:signed_journal",  chance: 0.35, count: [1, 1] },
+    { item: "marshintine:bone",            weight: 14, count: [2, 6] },
+    { item: "marshintine:eon_marble",      weight: 6,  count: [2, 5] },
+    { item: "marshintine:astral_gold",     weight: 8,  count: [1, 4] },
+    { item: "marshintine:glow_dust",       weight: 8,  count: [2, 5] },
+    { item: "marshintine:enchanted_book",  weight: 5,  count: [1, 1] },
+    { item: "marshintine:quantum_shard",   chance: 0.15, count: [1, 1] },
+])
+
+game.loot_table("marshintine:crypt_of_eons_heart", rolls: [6, 9], entries: [   // v0.1.111 the Heart of Eons, at the end of the labyrinth
+    { item: "marshintine:signed_journal",  chance: 1.0,  count: [1, 1] },
+    { item: "marshintine:astral_gold_block", weight: 6, count: [1, 3] },
+    { item: "marshintine:quantum_shard",   weight: 6,  count: [1, 3] },
+    { item: "marshintine:astral_sword",    weight: 3,  count: [1, 1] },
+    { item: "marshintine:enchanted_book",  weight: 8,  count: [1, 2] },
+    { item: "marshintine:golden_carrot",   weight: 4,  count: [2, 5] },
+    { item: "marshintine:eloyion_wings",   chance: 0.05, count: [1, 1] },   // the old guardian's, very rarely
+])
+
 game.loot_table("marshintine:sky_farm", rolls: [5, 8], entries: [   // v0.1.109 a Sky farmstead's chest: seeds, bread, tools and the Farmer's Log
     { item: "marshintine:signed_journal",  chance: 0.85, count: [1, 1] },   // a Farmer's Log (the "farm" family)
     { item: "marshintine:bloom_seeds",     weight: 14, count: [3, 8] },

@@ -3244,7 +3244,7 @@ public final class MarshintineGameApp {
             if (BetaMenuSystem.tagged(st[0])) {   // explorer journals: one per slot, each a pre-written text (v0.1.5)
                 cnts[slot] = 1;
                 // v0.1.39: two in three are written for this chest alone (unique to the world and the place); the rest are the handwritten books of its kind
-                menu.chestTags.computeIfAbsent(key, k -> new int[27])[slot] = worldRng.nextInt(3) == 0 || MarshintineSkyFarm.LOOT.equals(table) ? -MarshintineBooks.pickJournal(table, worldRng)
+                menu.chestTags.computeIfAbsent(key, k -> new int[27])[slot] = worldRng.nextInt(3) == 0 || MarshintineSkyFarm.LOOT.equals(table) || MarshintineYemoraFortress.LOOT_ARCHIVE.equals(table) ? -MarshintineBooks.pickJournal(table, worldRng)
                         : MarshintineLoreGen.tagFor(MarshintineLoreGen.loreNumber(MarshintineBooks.familyOf(table), activeRealmSeed, wx, wy, wz, slot));
             }
             slot++;

@@ -302,6 +302,10 @@ final class MarshintineVeilGlue {
 
     /** Drops gates whose ring has broken, finds the nearest keep's gate (and the Hollow's own), notes a keep found. */
     void scanGates() {
+        if (dimension == MarshintineSky.SKY && app.chunkWorld != null) {   /* v0.1.111: the Fortress of Yemora's gateway stands open */
+            MarshintineMistyVeil.Portal fp = MarshintineYemoraFortress.gatePortal(app.chunkWorld.seed());
+            if (fp != null && Math.hypot(fp.cx() - app.px, fp.z - app.pz) < 96) { boolean have = false; for (MarshintineMistyVeil.Portal q : portals) have |= q.dim == fp.dim && q.x == fp.x && q.y == fp.y && q.z == fp.z; if (!have) portals.add(fp); }
+        }
         gates.removeIf(g -> !MarshintineGreatGate.open(blocks, g));
         if (dimension == MarshintineMistyVeil.OVERWORLD && app.chunkWorld != null) {
             MarshintineOldKeeps.Keep k = MarshintineOldKeeps.nearest(app.chunkWorld.seed(), app.px, app.pz);

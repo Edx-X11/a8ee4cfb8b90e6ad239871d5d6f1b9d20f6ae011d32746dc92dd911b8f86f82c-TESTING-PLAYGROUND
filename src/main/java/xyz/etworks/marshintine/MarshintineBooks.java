@@ -528,6 +528,71 @@ public final class MarshintineBooks {
                     "Two families now. Then one. Then only me and the bees and the trout in the pond.",
                     "I do not know how long ago the war was. Longer than my life. The animals do not seem to mind that we are gone. The beasts in the dark mind less than that.",
                     "I am leaving this book on the tower's step, where the stone guardians can watch over it. If you are the one who comes after: the fields are yours. Be kind to them."},
+            // v0.1.111 the Archive of Yemora (family "yemora": the Fortress of Yemora and the Crypt of Eons); the last four are rare
+            {"The Rule of Yemora", "the Knights of Yemora", "none",
+                    "Article the first. A knight of Yemora serves no lord, no crown and no realm, but the realms entire. Article the second. A knight carries no banner but the plain grey cloak.",
+                    "Article the third. What a knight learns, a knight writes, and what is written is kept in the Archive of the fortress, for those who come after.",
+                    "Article the fourth. When the Eloyion call, the knights answer. Article the fifth. There is no article the fifth. The founders left it blank, for the oath we would one day need."},
+            {"Of the Fortress", "Seumas of Yemora", "none",
+                    "The fortress was raised on the low rock below the isles, where the Eloyion said no storm would reach it. The keep has four floors: the hall, the Archive, the knights' hall and the chapel.",
+                    "The gate in the courtyard opens to the valley. We ride down through it to the Highlands when the realms need us, and come back up the same way. Keep it clear of nests.",
+                    "Under the keep the stair goes down into the old rock. That is not our place. That is the Eonfolk's. Go down only to keep it, never to take."},
+            {"The Archive Catalogue", "Ealasaid of Yemora, archivist", "none",
+                    "Shelves one to forty: the realms before the war. Their kings, their roads, their quarrels. Shelves forty to ninety: the Eloyion's sayings, as best as we could take them down.",
+                    "Shelves ninety to the end: the war. I add to them every day now. I have run out of shelf and started on the floor.",
+                    "A reader's note: the books do not leave the Archive. If you are reading this somewhere else, someone has broken the rule, and I hope it was worth it."},
+            {"The Crypt of Eons", "Ealasaid of Yemora, archivist", "none",
+                    "The Eonfolk did not burn their dead or give them to the clouds. They laid them in the deep rock under this fortress, before there was a fortress, in a maze cut so that no thief would find the end of it.",
+                    "We built over it with their leave. Our charge was to keep it, and we have. No knight has taken so much as a grave-coin from it.",
+                    "At the far end of the maze lies the Heart of Eons, the oldest of the dead. A guardian stands before it. Do not wake him. He is stone now, like the others, but I would not wager on it."},
+            {"Muster Roll", "Aonghas of Yemora", "none",
+                    "Knights at muster in the first year of the war: two hundred and twelve. In the third year: ninety. In the fifth: thirty-one.",
+                    "The rest are not dead, all of them. Some went home to their realms when Vesprinc took them. Some went to him. I do not judge the first. I will not forgive the second.",
+                    "Five of us are left who knew the Eloyion by name. Aonghas, Bride, Seumas, Ealasaid, Tomas. I write it here so the fortress remembers, even if the realms do not."},
+            {"Bride's Sword-Book", "Bride of Yemora", "none",
+                    "Against the hollow-born: strike low, they are top-heavy. Against the changed beasts: fire, and do not let them close. Against Vesprinc: nothing I know will do.",
+                    "I have tempered my blade at the Eloyion's forge in the tower five times. The smith of the crown says no blade can take a sixth. I asked him to try. He refused.",
+                    "Note for the squires: keep your edge, keep your cloak dry, and never fight on the stair. The steps are worn and the drop is very long."},
+            {"Tomas and the Gate", "Tomas of Yemora", "none",
+                    "Rode down through the courtyard gate today with Seumas. Came out on a hillside in the Highlands with nothing round us but heather and a very surprised coo.",
+                    "The valley folk have not seen a knight in a year. They gave us bread and asked if the war was over. Seumas said nearly. He was lying.",
+                    "On the way back up, the gate stuttered. A breath of dark in the ring, then sky again. I have told Ealasaid. She wrote it down. That is what we do now, instead of mending things."},
+            {"The Garden of Hollow", "Seumas of Yemora", "none",
+                    "Lord Vesprinc's seat lies in the Hollow beneath the world, in a garden that grows in the dark. We sent riders to treat with him in the first year. Two came back.",
+                    "They said the garden is beautiful. That is what frightened them most. Flowers that turn to watch you, and fountains of something that is not water.",
+                    "He told them every realm would be his garden, and kept, and safe, and quiet. He meant it kindly, I think. That is the worst of him."},
+            {"Last Orders", "Aonghas of Yemora", "none",
+                    "To all knights still on the rolls, wherever this finds you. The tower is broken. The Eloyion are stone. The fortress is to be held as long as one knight lives.",
+                    "The Five go up the tower tomorrow. We will not come down. Ealasaid has taught us the binding, and it needs us all.",
+                    "The Archive is yours now. Read it. Add to it. Keep the crypt. Keep the gate clear. And if the Highlands ever ask after the knights of Yemora, tell them we went to work."},
+            {"The Squire's Diary", "Moire, squire of Yemora", "none",
+                    "I am the last one in the fortress. The squires were sent home when the Five went up the tower. I hid in the Archive until the boats had gone. I wanted to see them come back.",
+                    "They did not come back. The light at the top of the tower went out on the third night, then came back fainter. Ealasaid said it would, if the binding held. So it held.",
+                    "I sweep the hall every morning and I read a shelf every day. At this rate I will have read the whole Archive in eleven years. I have nothing but time."},
+            {"Moire, Years On", "Moire, squire of Yemora", "none",
+                    "I have read the war shelves now. All of them. I know where every one of the realms fell and who was there when it did.",
+                    "There are no more travellers on the gate. The last were valley folk, grey and coughing, who stayed a week and then walked back through to die at home. I gave them the hall's best bread.",
+                    "I have started a new shelf. It is for whoever comes next. It is very short so far."},
+            {"A Map of the Labyrinth", "unknown", "none",
+                    "I drew this map of the crypt and then burned it, because the Rule says the dead are not for finding. Here is what I will tell you instead.",
+                    "The stair comes down in the middle. The Heart is as far from the middle as the maze can take you. Every dead end has either a grave, a chest, or nothing, and nothing is the most common.",
+                    "Keep one hand on the wall and you will always find your way out. You will not always find your way in."},
+            {"The Fifth Article", "Ealasaid of Yemora", "none",
+                    "The founders left the fifth article blank for the oath we would one day need. Tonight I have written it.",
+                    "Article the fifth. When the realms can be saved by no other means, five knights shall give themselves to the binding, and go where none go, and not come back.",
+                    "We signed it in the chapel by Sunshard light. Aonghas, Bride, Seumas, Tomas, and I. My hand did not shake. I am proud of that."},
+            {"Ealasaid to the Archive", "Ealasaid of Yemora", "none",
+                    "To the Archive, my oldest friend. I leave you in Moire's keeping. She is twelve and fierce and reads faster than I ever did.",
+                    "Escoterra is the space between the void and light. The Eloyion showed it to me once in a mirror of the tower's glass. It is not dark. It is not anything. Five souls will be enough to fill the door.",
+                    "Every book in you was written so that someone would not have to make our mistakes. Let them be read. That is the whole of my will."},
+            {"The Heart of Eons", "a grave inscription, copied out", "none",
+                    "HERE LIES THE FIRST OF EON, WHO SAW THE TOWER RAISED AND ASKED IT FOR NOTHING.",
+                    "HERE STANDS HER GUARDIAN, WHO ASKED THE TOWER FOR NOTHING EITHER, AND WAS GIVEN A WATCH TO KEEP.",
+                    "IF YOU HAVE COME THIS FAR, YOU HAVE WALKED THE WHOLE MAZE. TAKE WHAT IS LEFT IN THE CHEST. WE HAVE NO MORE USE FOR IT, AND YOU, IT SEEMS, HAVE A LONG WAY STILL TO GO."},
+            {"Vesprinc's Letter", "Lord Vesprinc of the Garden of Hollow", "none",
+                    "To the knights of Yemora. You keep a library and you keep a tomb. You keep everything, except the peace. I offer you the peace.",
+                    "Kneel and I will make a garden of every realm: no hunger, no winter, no war, only the quiet of growing things. Refuse and I will take the tower, and you will learn how little your books can hold back.",
+                    "You will refuse. I have read your Rule. It is a beautiful Rule. I will keep a copy in my garden when you are gone."},
     };
 
     /** v0.1.39: which family each book belongs to, index-aligned with JOURNALS (chests pick from their own family). */
@@ -546,7 +611,8 @@ public final class MarshintineBooks {
             "abyss",     // v0.1.84 A Climber's Notes
             "farm", "farm", "farm", "farm", "farm", "farm", "farm", "farm", "farm", "farm", "farm", "farm", "farm", "farm", "farm", "farm", "farm", "farm", "farm", "farm", "farm", "farm", "farm",
             "farm", "farm", "farm", "farm", "farm", "farm",   /* v0.1.109 the Farmer's Logs (the last six are rare) */
-            "crypt", "crypt", "crypt", "crypt", "crypt", "crypt", "crypt", "crypt", "crypt", "crypt"};   /* v0.1.110 the Eloyion parchments (the last three are rare) */
+            "crypt", "crypt", "crypt", "crypt", "crypt", "crypt", "crypt", "crypt", "crypt", "crypt",   /* v0.1.110 the Eloyion parchments (the last three are rare) */
+            "yemora", "yemora", "yemora", "yemora", "yemora", "yemora", "yemora", "yemora", "yemora", "yemora", "yemora", "yemora", "yemora", "yemora", "yemora", "yemora"};   /* v0.1.111 the Archive of Yemora (the last four are rare) */
 
     /** v0.1.39: the family of books a chest of this loot table holds. */
     public static String familyOf(String lootTable) {
@@ -557,7 +623,8 @@ public final class MarshintineBooks {
         if (t.startsWith("marshintine:shattered_echo")) return "echo";      // v0.1.61
         if (t.startsWith("marshintine:deep_sphere")) return "keepers";      // v0.1.63
         if (t.startsWith("marshintine:sky_crypt") || t.startsWith("marshintine:shattered_tower") || t.startsWith("marshintine:tower_crown")) return "crypt";   /* v0.1.105 the Eonfolk; v0.1.106 their tower */
-        if (t.startsWith("marshintine:sky_farm")) return "farm";   /* v0.1.109 the Sky farmsteads */
+        if (t.startsWith("marshintine:sky_farm")) return "farm";
+        if (t.startsWith("marshintine:yemora") || t.startsWith("marshintine:crypt_of_eons")) return "yemora";   /* v0.1.111 the Fortress of Yemora */   /* v0.1.109 the Sky farmsteads */
         if (t.startsWith("marshintine:ember_forge")) return "keepers";      // v0.1.76
         if (t.startsWith("marshintine:abyss")) return "abyss";              // v0.1.84
         if (t.startsWith("marshintine:hollow")) return "hollow";
@@ -585,7 +652,7 @@ public final class MarshintineBooks {
     public static int journalCount() { return JOURNALS.length; }
 
     /** v0.1.109: books found only rarely (one chest in eight of their family picks from these). */
-    static final java.util.Set<String> RARE = java.util.Set.of("A Letter Never Sent", "When the Meadows Burned", "A Battle-Mage Confesses", "The Last Harvest Fair", "A Traveller at the Croft", "The Hidden Harvest God", "The Last Eloyion", "A Knight's Oath", "Ledger of the Living");
+    static final java.util.Set<String> RARE = java.util.Set.of("A Letter Never Sent", "When the Meadows Burned", "A Battle-Mage Confesses", "The Last Harvest Fair", "A Traveller at the Croft", "The Hidden Harvest God", "The Last Eloyion", "A Knight's Oath", "Ledger of the Living", "The Fifth Article", "Ealasaid to the Archive", "The Heart of Eons", "Vesprinc's Letter");
     public static final int RARE_PERCENT = 12;
     /** Whether the k-th journal (1-based) is a rare find. */
     public static boolean rare(int k) { return k >= 1 && k <= JOURNALS.length && RARE.contains(JOURNALS[k - 1][0]); }
