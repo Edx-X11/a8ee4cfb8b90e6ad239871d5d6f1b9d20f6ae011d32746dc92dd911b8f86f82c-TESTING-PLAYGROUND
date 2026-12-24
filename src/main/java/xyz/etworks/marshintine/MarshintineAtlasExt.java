@@ -81,6 +81,7 @@ public final class MarshintineAtlasExt {
             paint(out, w, s[0] * cell, s[1] * cell, cell, icon);
         }
         MarshintineAtlasExt2.fixItems(out, w, cell);   // v0.1.14 texture audit: icons that used to repeat another item's
+        MarshintineSeas.paintRods(out, w, cell);   /* v0.1.116: the new rods from the Fishing Rod's own texture, recoloured */
         return out;
     }
 

@@ -18,6 +18,41 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.116: The Seas Open
+
+Fishing now works in every water of every world.
+
+### Eleven new fish
+
+- **Highlands:** Atlantic Salmon in rivers and lochs, Loch Pike in the peat bogs, and Arctic Char in frozen rivers and cold shores.
+- **The sea:** Herring (smoke it into a Kipper), Mackerel, and the **Lopan Crab** in kelp and coral.
+- **The Sky:** Skyfin and fat golden Cloud Carp in the Sky's ponds.
+- **The Hollow:** Gloomfish that hunt by their own light, and Voidling Eels (smoke one over peat).
+- **The Misty Veil:** Mistfish.
+
+The Rose Kiln cooks every one, and cooked fish are far more filling.
+
+### Treasure
+
+One catch in twenty is treasure: rose gold, amethyst, Heart Shards, baubles, a harpoon, a music disc, or a waterlogged **Fisher's Log**.
+
+### Rods and enchantments
+
+- **The Fishing Rod can finally be crafted.** Its recipe promised three sticks on the diagonal and two string, but it never existed.
+- **New rods.** The **Cobalt Rod** (fish bite 15% sooner) and the **Sky Rod** (35% sooner, more treasure).
+- **New enchantments.** **Lure** makes fish bite sooner. **Luck of the Deep** brings more treasure, and now and then an extra fish.
+
+### The Fisher's Logs
+
+Ten new books from the harbour of Lopan, the BurTINAIN Delta, the Sky's ponds and the Hollow's pools: the night the fleets burned, the herring girls, the net-maker who mended the Knight of the Sea's nets, and the rare *Scortin's Last Letter*. Find them on the hook, and in sunken lochs and sea temples.
+
+### For developers
+
+- Items 600 to 623; `MarshintineSeas`.
+- Five fishing loot tables; enchantments 26 and 27 with `Fits.ROD`.
+- V01116SeasOpenTest runs 24 checks.
+- Removed Attam.
+
 ## Alpha v0.1.115: The Five by Name
 
 The five knights of Yemora who bound Lord Vesprinc in Escoterra now have their true names:

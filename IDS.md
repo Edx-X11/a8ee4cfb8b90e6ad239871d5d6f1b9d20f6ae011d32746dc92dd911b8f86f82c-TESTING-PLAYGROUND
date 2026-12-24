@@ -211,6 +211,30 @@ Creature kinds 23 (Storm Sentinel) and 24 (Sky Wisp) are the citadel guardians (
 | 597 | music_disc_lullaby_for_the_eloyion | Music Disc: Lullaby For The Eloyion | music disc (Sky): slow sub-bass lullaby, 48 bpm; jukebox state 16 (v0.1.114) |
 | 598 | music_disc_knights_of_yemora | Music Disc: The Knights Of Yemora | music disc (Sky): Dorian waltz, 84 bpm; jukebox state 17 (v0.1.114) |
 | 599 | music_disc_through_the_sky_gate | Music Disc: Through The Sky Gate | music disc (Sky): Lydian pluck chimes, 88 bpm; jukebox state 18 (v0.1.114) |
+| 600 | salmon | Atlantic Salmon | fish: Highland rivers and lochs (v0.1.116) |
+| 601 | cooked_salmon | Cooked Salmon | cooked fish (v0.1.116) |
+| 602 | pike | Loch Pike | fish: bog lochs (v0.1.116) |
+| 603 | cooked_pike | Cooked Pike | cooked fish (v0.1.116) |
+| 604 | arctic_char | Arctic Char | fish: frozen rivers and shores (v0.1.116) |
+| 605 | cooked_arctic_char | Cooked Char | cooked fish (v0.1.116) |
+| 606 | herring | Herring | fish: the seas (v0.1.116) |
+| 607 | kipper | Kipper | cooked fish (v0.1.116) |
+| 608 | mackerel | Mackerel | fish: temperate and warm seas (v0.1.116) |
+| 609 | cooked_mackerel | Cooked Mackerel | cooked fish (v0.1.116) |
+| 610 | lopan_crab | Lopan Crab | fish: kelp forests and coral seas (v0.1.116) |
+| 611 | dressed_crab | Dressed Crab | cooked fish (v0.1.116) |
+| 612 | skyfin | Skyfin | fish: the Sky's waters (v0.1.116) |
+| 613 | cooked_skyfin | Cooked Skyfin | cooked fish (v0.1.116) |
+| 614 | cloud_carp | Cloud Carp | fish: the Sky's waters (v0.1.116) |
+| 615 | cooked_cloud_carp | Cooked Cloud Carp | cooked fish (v0.1.116) |
+| 616 | gloomfish | Gloomfish | fish: the Hollow's waters (v0.1.116) |
+| 617 | cooked_gloomfish | Cooked Gloomfish | cooked fish (v0.1.116) |
+| 618 | voidling_eel | Voidling Eel | fish: the Hollow's waters (v0.1.116) |
+| 619 | smoked_eel | Smoked Eel | cooked fish (v0.1.116) |
+| 620 | mistfish | Mistfish | fish: the Misty Veil (v0.1.116) |
+| 621 | cooked_mistfish | Cooked Mistfish | cooked fish (v0.1.116) |
+| 622 | cobalt_rod | Cobalt Rod | rod: bites 15% sooner, 160 uses (v0.1.116) |
+| 623 | sky_rod | Sky Rod | rod: bites 35% sooner, more treasure, 320 uses (v0.1.116) |
 
 Farmland (v0.1.71) is Dirt (2) with states 40..43 (bit 0 wet, bit 1 rich), top tiles 113..116. Crops are the flower
 host (9) with state 64 + kind * 8 + age (kinds 0 barley, 1 neeps, 2 tatties, 3 pumpkin stem; ages 0..7), sprite tiles

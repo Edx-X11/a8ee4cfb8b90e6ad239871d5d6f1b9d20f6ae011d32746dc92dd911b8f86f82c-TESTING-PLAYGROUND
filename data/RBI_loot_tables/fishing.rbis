@@ -25,4 +25,53 @@ game.loot_table("marshintine:fishing/catch", rolls: 1, entries: [
     { item: "marshintine:infernal_loot_bag",  weight: 1, count: [1, 1] },
     { item: "marshintine:rose_crystal_shard", weight: 3, count: [1, 2],
       biomes: ["marshintine:frozen_river", "marshintine:frozen_sea", "marshintine:cold_sea"] },
+    // v0.1.116 The Seas Open: the Highlands' new fish
+    { item: "marshintine:salmon", weight: 18, count: [1, 1],
+      biomes: ["marshintine:valley_river", "marshintine:misty_lochs", "marshintine:frozen_river"] },
+    { item: "marshintine:salmon", weight: 4, count: [1, 1] },
+    { item: "marshintine:pike", weight: 16, count: [1, 1], biomes: ["marshintine:peat_bog", "marshintine:misty_lochs"] },
+    { item: "marshintine:pike", weight: 3, count: [1, 1] },
+    { item: "marshintine:arctic_char", weight: 22, count: [1, 1], biomes: ["marshintine:frozen_river", "marshintine:snowy_shore", "marshintine:frozen_sea", "marshintine:cold_sea"] },
+    { item: "marshintine:herring", weight: 28, count: [1, 3],
+      biomes: ["marshintine:temperate_sea", "marshintine:cold_sea", "marshintine:deep_temperate_sea", "marshintine:frozen_sea"] },
+    { item: "marshintine:mackerel", weight: 24, count: [1, 2],
+      biomes: ["marshintine:temperate_sea", "marshintine:tropical_sea", "marshintine:deep_tropical_sea", "marshintine:coral_sea"] },
+    { item: "marshintine:lopan_crab", weight: 14, count: [1, 1], biomes: ["marshintine:deep_kelp_forest", "marshintine:coral_sea", "marshintine:deep_coral_sea", "marshintine:tropical_sea"] },
+])
+
+// v0.1.116 The Seas Open: each world fishes differently
+game.loot_table("marshintine:fishing/sky", rolls: 1, entries: [
+    { item: "marshintine:skyfin",       weight: 50, count: [1, 1] },
+    { item: "marshintine:cloud_carp",   weight: 30, count: [1, 1] },
+    { item: "marshintine:zephyrite",    weight: 6,  count: [1, 1] },
+    { item: "marshintine:feather",      weight: 8,  count: [1, 2] },
+    { item: "marshintine:glow_berries", weight: 6,  count: [1, 2] },
+])
+
+game.loot_table("marshintine:fishing/hollow", rolls: 1, entries: [
+    { item: "marshintine:gloomfish",    weight: 50, count: [1, 1] },
+    { item: "marshintine:voidling_eel", weight: 30, count: [1, 1] },
+    { item: "marshintine:bone",         weight: 10, count: [1, 2] },
+    { item: "marshintine:paper",        weight: 4,  count: [1, 1] },
+])
+
+game.loot_table("marshintine:fishing/veil", rolls: 1, entries: [
+    { item: "marshintine:mistfish",     weight: 70, count: [1, 1] },
+    { item: "marshintine:loch_trout",   weight: 20, count: [1, 1] },
+    { item: "marshintine:highland_amethyst", weight: 5, count: [1, 1] },
+])
+
+// one catch in twenty (more with the Sky Rod and Luck of the Deep): a signed journal is a Fisher's Log
+game.loot_table("marshintine:fishing/treasure", rolls: 1, entries: [
+    { item: "marshintine:signed_journal",    weight: 16, count: [1, 1] },
+    { item: "marshintine:rose_gold_ingot",   weight: 10, count: [1, 2] },
+    { item: "marshintine:highland_amethyst", weight: 10, count: [1, 2] },
+    { item: "marshintine:heart_shard",       weight: 8,  count: [1, 1] },
+    { item: "marshintine:wayfinder_compass", weight: 4,  count: [1, 1] },
+    { item: "marshintine:sea_harpoon",       weight: 3,  count: [1, 1] },
+    { item: "marshintine:luckpenny_charm",   weight: 3,  count: [1, 1] },
+    { item: "marshintine:fishers_cap",       weight: 3,  count: [1, 1] },
+    { item: "marshintine:loch_ring",         weight: 3,  count: [1, 1] },
+    { item: "marshintine:music_disc_currach_waltz", weight: 2, count: [1, 1] },
+    { item: "marshintine:infernal_loot_bag", weight: 3,  count: [1, 1] },
 ])

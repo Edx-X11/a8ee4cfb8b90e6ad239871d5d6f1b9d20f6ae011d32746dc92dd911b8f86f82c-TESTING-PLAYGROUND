@@ -475,6 +475,8 @@ public final class BetaMenuSystem {
         if (h == 2 && w == 3 && p[0]==30 && p[1]==30 && p[2]==30 && p[3]==10 && p[4]==10 && p[5]==10) return new int[]{29, 1};
         int[] shapes = MarshintineToolShapes.recipe(p, h, w);   // v0.1.76 fix: every material's axe, hoe, shovel and sword in the grid
         if (shapes != null) return shapes;
+        int[] v1116 = MarshintineSeas.recipe(p, h, w);   /* v0.1.116 the Cobalt and Sky Rods */
+        if (v1116 != null) return v1116;
         int[] v1112 = MarshintineBaubles.recipe(p, h, w);   /* v0.1.112 baubles, packs and heart canisters */
         if (v1112 != null) return v1112;
         int[] padded = paddedModuleRecipe(p, h, w);   // v0.1.76 fix: axes and hoes of the later materials in the grid

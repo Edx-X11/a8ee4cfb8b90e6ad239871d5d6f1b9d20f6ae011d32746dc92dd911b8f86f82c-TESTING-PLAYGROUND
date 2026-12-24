@@ -2,6 +2,7 @@
 
 | Version | Headline |
 |---|---|
+| 0.1.116 | The Seas Open |
 | 0.1.115 | The Five by Name |
 | 0.1.114 | Skysong |
 | 0.1.113 | The Grand Gateway |

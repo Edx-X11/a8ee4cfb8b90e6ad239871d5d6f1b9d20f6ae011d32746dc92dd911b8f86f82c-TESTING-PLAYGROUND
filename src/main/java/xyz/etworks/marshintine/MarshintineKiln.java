@@ -38,6 +38,17 @@ public final class MarshintineKiln {
             new Recipe("marshintine:roast_beef", 183, 1, 0, 0, 189, 1, 60),
             new Recipe("marshintine:roast_poultry", 190, 1, 0, 0, 191, 1, 60),
             new Recipe("marshintine:cook_trout", 46, 1, 0, 0, 192, 1, 60),
+            new Recipe("marshintine:cook_salmon", 600, 1, 0, 0, 601, 1, 60),   /* v0.1.116 */
+            new Recipe("marshintine:cook_pike", 602, 1, 0, 0, 603, 1, 60),   /* v0.1.116 */
+            new Recipe("marshintine:cook_char", 604, 1, 0, 0, 605, 1, 60),   /* v0.1.116 */
+            new Recipe("marshintine:cook_kipper", 606, 1, 0, 0, 607, 1, 60),   /* v0.1.116 */
+            new Recipe("marshintine:cook_mackerel", 608, 1, 0, 0, 609, 1, 60),   /* v0.1.116 */
+            new Recipe("marshintine:cook_crab", 610, 1, 0, 0, 611, 1, 60),   /* v0.1.116 */
+            new Recipe("marshintine:cook_skyfin", 612, 1, 0, 0, 613, 1, 60),   /* v0.1.116 */
+            new Recipe("marshintine:cook_cloud_carp", 614, 1, 0, 0, 615, 1, 60),   /* v0.1.116 */
+            new Recipe("marshintine:cook_gloomfish", 616, 1, 0, 0, 617, 1, 60),   /* v0.1.116 */
+            new Recipe("marshintine:cook_eel", 618, 1, 0, 0, 619, 1, 60),   /* v0.1.116 */
+            new Recipe("marshintine:cook_mistfish", 620, 1, 0, 0, 621, 1, 60),   /* v0.1.116 */
             new Recipe("marshintine:fry_egg", 154, 1, 0, 0, 193, 1, 40),
             new Recipe("marshintine:roast_venison", 219, 1, 0, 0, 220, 1, 60),
             new Recipe("marshintine:barley_bread", 155, 3, 0, 0, 147, 1, 80),

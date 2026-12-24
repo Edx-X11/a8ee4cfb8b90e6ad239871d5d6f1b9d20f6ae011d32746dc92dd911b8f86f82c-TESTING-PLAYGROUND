@@ -473,4 +473,28 @@ game.register_items([
     { id: 597, key: "music_disc_lullaby_for_the_eloyion", name: "MUSIC DISC: LULLABY FOR THE ELOYION", icon: [12, 32], stack: 1, category: :miscellaneous },   // v0.1.114
     { id: 598, key: "music_disc_knights_of_yemora", name: "MUSIC DISC: THE KNIGHTS OF YEMORA", icon: [13, 32], stack: 1, category: :miscellaneous },   // v0.1.114
     { id: 599, key: "music_disc_through_the_sky_gate", name: "MUSIC DISC: THROUGH THE SKY GATE", icon: [14, 32], stack: 1, category: :miscellaneous },   // v0.1.114
+    { id: 600, key: "salmon", name: "ATLANTIC SALMON", icon: [15, 32], stack: 64, category: :fishing, food: 3, saturation: 0.1 },   // v0.1.116
+    { id: 601, key: "cooked_salmon", name: "COOKED SALMON", icon: [0, 33], stack: 64, category: :food, food: 7, saturation: 0.6 },   // v0.1.116
+    { id: 602, key: "pike", name: "LOCH PIKE", icon: [1, 33], stack: 64, category: :fishing, food: 2, saturation: 0.1 },   // v0.1.116
+    { id: 603, key: "cooked_pike", name: "COOKED PIKE", icon: [2, 33], stack: 64, category: :food, food: 6, saturation: 0.6 },   // v0.1.116
+    { id: 604, key: "arctic_char", name: "ARCTIC CHAR", icon: [3, 33], stack: 64, category: :fishing, food: 2, saturation: 0.1 },   // v0.1.116
+    { id: 605, key: "cooked_arctic_char", name: "COOKED CHAR", icon: [4, 33], stack: 64, category: :food, food: 6, saturation: 0.6 },   // v0.1.116
+    { id: 606, key: "herring", name: "HERRING", icon: [5, 33], stack: 64, category: :fishing, food: 2, saturation: 0.1 },   // v0.1.116
+    { id: 607, key: "kipper", name: "KIPPER", icon: [6, 33], stack: 64, category: :food, food: 6, saturation: 0.6 },   // v0.1.116
+    { id: 608, key: "mackerel", name: "MACKEREL", icon: [7, 33], stack: 64, category: :fishing, food: 2, saturation: 0.1 },   // v0.1.116
+    { id: 609, key: "cooked_mackerel", name: "COOKED MACKEREL", icon: [8, 33], stack: 64, category: :food, food: 6, saturation: 0.6 },   // v0.1.116
+    { id: 610, key: "lopan_crab", name: "LOPAN CRAB", icon: [9, 33], stack: 64, category: :fishing, food: 2, saturation: 0.1 },   // v0.1.116
+    { id: 611, key: "dressed_crab", name: "DRESSED CRAB", icon: [10, 33], stack: 64, category: :food, food: 8, saturation: 0.6 },   // v0.1.116
+    { id: 612, key: "skyfin", name: "SKYFIN", icon: [11, 33], stack: 64, category: :fishing, food: 3, saturation: 0.1 },   // v0.1.116
+    { id: 613, key: "cooked_skyfin", name: "COOKED SKYFIN", icon: [12, 33], stack: 64, category: :food, food: 7, saturation: 0.6 },   // v0.1.116
+    { id: 614, key: "cloud_carp", name: "CLOUD CARP", icon: [13, 33], stack: 64, category: :fishing, food: 3, saturation: 0.1 },   // v0.1.116
+    { id: 615, key: "cooked_cloud_carp", name: "COOKED CLOUD CARP", icon: [14, 33], stack: 64, category: :food, food: 8, saturation: 0.6 },   // v0.1.116
+    { id: 616, key: "gloomfish", name: "GLOOMFISH", icon: [15, 33], stack: 64, category: :fishing, food: 2, saturation: 0.1 },   // v0.1.116
+    { id: 617, key: "cooked_gloomfish", name: "COOKED GLOOMFISH", icon: [0, 34], stack: 64, category: :food, food: 6, saturation: 0.6 },   // v0.1.116
+    { id: 618, key: "voidling_eel", name: "VOIDLING EEL", icon: [1, 34], stack: 64, category: :fishing, food: 2, saturation: 0.1 },   // v0.1.116
+    { id: 619, key: "smoked_eel", name: "SMOKED EEL", icon: [2, 34], stack: 64, category: :food, food: 7, saturation: 0.6 },   // v0.1.116
+    { id: 620, key: "mistfish", name: "MISTFISH", icon: [3, 34], stack: 64, category: :fishing, food: 2, saturation: 0.1 },   // v0.1.116
+    { id: 621, key: "cooked_mistfish", name: "COOKED MISTFISH", icon: [4, 34], stack: 64, category: :food, food: 6, saturation: 0.6 },   // v0.1.116
+    { id: 622, key: "cobalt_rod", name: "COBALT ROD", icon: [5, 34], stack: 1, category: :fishing, durability: 160 },   // v0.1.116
+    { id: 623, key: "sky_rod", name: "SKY ROD", icon: [6, 34], stack: 1, category: :fishing, durability: 320 },   // v0.1.116
 ])

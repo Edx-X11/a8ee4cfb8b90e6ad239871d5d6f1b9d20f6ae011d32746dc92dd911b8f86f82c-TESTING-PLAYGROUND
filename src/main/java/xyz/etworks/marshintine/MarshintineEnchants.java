@@ -17,7 +17,7 @@ public final class MarshintineEnchants {
     private MarshintineEnchants() {}
 
     /** Where an enchantment may go. */
-    public enum Fits { WEARING, DIGGER, PICK_SHOVEL_AXE, BLADE, SWORD, ARMOUR, BOOTS, HELMET, GLIDER, BOW, FORGEABLE }
+    public enum Fits { WEARING, DIGGER, PICK_SHOVEL_AXE, BLADE, SWORD, ARMOUR, BOOTS, HELMET, GLIDER, BOW, FORGEABLE, ROD }
 
     /** One enchantment: its saved id (append only), name, top level, where it goes, cost per level and how often books find it. */
     public record Ench(int id, String key, String name, int maxLevel, Fits fits, int cost, int weight, String what) { }
@@ -28,10 +28,12 @@ public final class MarshintineEnchants {
             SKYREND = 18, EONWARD = 19, CLOUDSTEP = 20, AETHERMEND = 21, GALEWING = 22, SKYHARVEST = 23, STARSHOT = 24;   /* v0.1.107 the Sky relics */
     /** v0.1.108: the Sky Forge's temper, I to V (never from the altar or loot). */
     public static final int SKYFORGED = 25;
+    /** v0.1.116 The Seas Open: the fishing enchantments. */
+    public static final int LURE = 26, DEEP_LUCK = 27;
 
     /** The first Sky relic: relics never come from the altar (weight 0) and are found only in Sky loot. */
     public static final int RELIC_FIRST = SKYREND;
-    public static boolean relic(int id) { return id >= RELIC_FIRST && id < ALL.length; }
+    public static boolean relic(int id) { return id >= RELIC_FIRST && id < LURE; }   /* v0.1.116: the fishing enchantments are not relics */
 
     public static final Ench[] ALL = {
         new Ench(UNBREAKING, "unbreaking", "UNBREAKING", 3, Fits.WEARING, 2, 10, "SOME USES COST NOTHING"),
@@ -60,6 +62,8 @@ public final class MarshintineEnchants {
         new Ench(SKYHARVEST, "skyharvest", "SKYHARVEST", 2, Fits.DIGGER, 6, 0, "A CHANCE OF TWICE THE DROPS FROM ANYTHING"),
         new Ench(STARSHOT, "starshot", "STARSHOT", 3, Fits.BOW, 5, 0, "ARROWS FLY FASTER AND STRIKE HARDER"),
         new Ench(SKYFORGED, "skyforged", "SKYFORGED", 5, Fits.FORGEABLE, 3, 0, "TEMPERED AT THE SKY FORGE: HITS HARDER, DIGS FASTER"),
+        new Ench(LURE, "lure", "LURE", 3, Fits.ROD, 1, 8, "FISH BITE SOONER"),   /* v0.1.116 */
+        new Ench(DEEP_LUCK, "luck_of_the_deep", "LUCK OF THE DEEP", 3, Fits.ROD, 2, 5, "MORE TREASURE, AND NOW AND THEN AN EXTRA FISH"),
     };
 
     /** Pairs that never sit on one item together. */
@@ -178,6 +182,7 @@ public final class MarshintineEnchants {
             case HELMET -> armour && armourSlot == 0;
             case GLIDER -> glider;
             case BOW -> c.equals("BOW");
+            case ROD -> c.equals("ROD");   /* v0.1.116 */
             case FORGEABLE -> c.equals("PICKAXE") || c.equals("AXE") || c.equals("SHOVEL") || c.equals("HOE") || c.equals("SWORD") || c.equals("BOW");
         };
     }

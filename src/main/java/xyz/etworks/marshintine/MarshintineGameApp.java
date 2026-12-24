@@ -3293,11 +3293,15 @@ public final class MarshintineGameApp {
         boolean wasCast = MarshintineFishingEngine.isLineCast;
         int[] catchRes = MarshintineFishingEngine.toggleCastOrReel(chunkWorld, px, py, pz, yaw, pitch, held);
         if (catchRes == null) return false;
+        if (!wasCast && MarshintineFishingEngine.isLineCast) {   /* v0.1.116: the world, the rod and its enchantments */
+            MarshintineFishingEngine.dimension = veil == null ? 0 : veil.dimension; MarshintineFishingEngine.rod = held;
+            MarshintineFishingEngine.lure = heldEnch(MarshintineEnchants.LURE); MarshintineFishingEngine.luck = heldEnch(MarshintineEnchants.DEEP_LUCK); }
         if (!wasCast && MarshintineFishingEngine.isLineCast)   // remember which water the bobber landed in (biome-aware catches)
             MarshintineFishingEngine.bobberBiome = MarshintineBiomeConfig.id(BiomeProvider.getBiomeAt(activeRealmSeed, (int) Math.floor(MarshintineFishingEngine.bobberX), (int) Math.floor(MarshintineFishingEngine.bobberZ)));
         SoundEngine.playPop();
         if (catchRes[0] > 0 && catchRes[1] > 0) {
-            menu.giveOrDrop(catchRes[0], catchRes[1]);
+            menu.giveOrDrop(catchRes[0], catchRes[1], catchRes.length > 2 ? catchRes[2] : 0);   /* v0.1.116: a Fisher's Log keeps its book */
+            if (catchRes.length > 2 && catchRes[2] < 0) chat.addMessage("[LOCH ANGLER] A WATERLOGGED BOOK ON THE HOOK!");
             MarshintineItemRegistry.ItemDef cd = MarshintineItemRegistry.get(catchRes[0]);
             chat.addMessage("[LOCH ANGLER] REELED IN " + (cd == null ? "ID " + catchRes[0] : cd.displayName) + " x" + catchRes[1] + "!");
             java.util.Map<String, Object> ev = new java.util.LinkedHashMap<>();

@@ -10,6 +10,8 @@ public class MarshintineFishingEngine {
     public static float hookWindow = 0f;
     /** Biome id of the water the bobber landed in (set by the game when the line is cast). */
     public static String bobberBiome = null;
+    /** v0.1.116 The Seas Open: the world, the rod and its Lure and Luck of the Deep, noted when the line is cast. */
+    public static int dimension = 0, rod = 139, lure = 0, luck = 0;
 
     public static void reset() {
         isLineCast = false;
@@ -20,7 +22,7 @@ public class MarshintineFishingEngine {
     // Returns int[]{itemId, count} when reeled in on a bite, or null if cast/missed
     public static int[] toggleCastOrReel(InfiniteChunkWorld world, double px, double py, double pz, float yawDeg, float pitchDeg, int heldItemId) {
         // Cast and reel with a Stick (12, Highland Fly-Rod) or the Fishing Rod (139). Id 56 is the Pickarang.
-        if (heldItemId != 12 && heldItemId != 139) return null;
+        if (!MarshintineSeas.isRod(heldItemId)) return null;   /* v0.1.116: and the Cobalt and Sky Rods */
 
         if (!isLineCast) {
             double yawRad = Math.toRadians(yawDeg);
@@ -61,6 +63,8 @@ public class MarshintineFishingEngine {
     }
 
     private static int[] rollHighlandCatch() {
+        int[] seas = MarshintineSeas.roll(dimension, bobberBiome, rod, luck, new java.util.Random());   /* v0.1.116: each world's own catch, and treasure */
+        if (seas != null) return seas;
         // v0.1.4: data/RBI_loot_tables/fishing.rbis (biome-aware), else the classic built-in odds
         java.util.List<int[]> l = MarshintineLootEngine.roll("marshintine:fishing/catch", new java.util.Random(), bobberBiome);
         if (!l.isEmpty()) return l.get(0);
@@ -86,7 +90,7 @@ public class MarshintineFishingEngine {
                 biteTimer = 3.0f + (float) (Math.random() * 4.0);
             }
         } else {
-            biteTimer -= dt * MarshintineBaubles.biteScale();   /* v0.1.112 the Fisher's Cap */
+            biteTimer -= dt * MarshintineBaubles.biteScale() * MarshintineSeas.biteScale(rod, lure);   /* v0.1.112 the Fisher's Cap; v0.1.116 the rod and Lure */
             if (biteTimer <= 0f) {
                 hookWindow = 2.2f; // 2.2-second window to reel in when bobber dips!
                 SoundEngine.playPop();

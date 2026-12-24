@@ -642,6 +642,47 @@ public final class MarshintineBooks {
                     "Before the war the Nexus joined every realm: the Highlands, the Hollow, the isles of the sky, the far coasts. A ring of gates, each keyed to its neighbours, older than any crown.",
                     "Zariel FurrTail closed most of it to stop Vesprinc's armies. The rest went dark when the Five went into Escoterra. Whatever powered the gates was bound up with them.",
                     "There are stones on hilltops still that hum on still nights. I think the Nexus is not gone. I think it is waiting for someone with the right key."},
+            // v0.1.116 the Fisher's Logs (family "fisher": fishing treasure, sunken lochs, sea temples); the last two are rare
+            {"Harbour Ledger, Lopan", "Fenella Gow, harbourmistress of Lopan", "none",
+                    "Boats out this morning: forty-one. Boats in by dark: forty-one. Herring: two hundred crans. I have written those words every day for thirty years and I never thought I would miss them.",
+                    "The free houses on the shore are full of folk from inland now. They come for the hot springs and the fish, and because nobody has ever been turned away from Lopan. Nobody will be.",
+                    "Boats out this morning: twelve. Boats in by dark: nine. I have stopped writing the herring."},
+            {"The Silver Darlings", "Kirsty Mair, herring girl", "none",
+                    "We follow the shoals round the coast, the gutting crews, three to a barrel. Knife, salt, pack. Our hands are cut to ribbons by the end of the season and we sing the whole time.",
+                    "This year the herring came in thin and wrong-coloured, and some had too many fins. We gutted them anyway. You do not waste a fish. Granny says the sea has caught the war.",
+                    "If you find this, the season is over and we have gone home. Wherever home is now. Keep your knife sharp. Sing."},
+            {"Night of the Fleets", "Iain Ruadh, boatman of the BurTINAIN Delta", "none",
+                    "I saw it from the Delta. Every ship in the bay alight, from the harbour wall to the point. Vesprinc's fire on the water. It does not go out when it touches the sea. It goes down.",
+                    "We poled the flat boats out through the reeds and took off who we could. Fishwives. A cooper. A boy with a cat in his shirt. The Knight of the Sea came behind us on the tide, driving the fire back.",
+                    "Scortin Van Douric held the harbour mouth till dawn, alone, with the burning fleet at his back. Every soul in the Delta that night owes him a life. I owe him nine."},
+            {"Delta Tide Tables", "Iain Ruadh, boatman", "none",
+                    "High water at the Delta mouth: an hour after moonrise, near enough. Low water: when the herons stand on the third sandbar. The tide has never lied to me, not once, not even in the war.",
+                    "Since the tower broke, the tide has a second pull in it some nights, a little one, like something under the water breathing in. I have marked those nights with a ring.",
+                    "There are more rings every year. I do not know what it means. I only know the sea is still the sea, and a boat still floats, and that is enough to be going on with."},
+            {"A Net-Maker's Notes", "Old Dougal, net-maker of Lopan", "none",
+                    "A good net is mostly holes. People laugh when I say it, but it is true. The knot holds the hole open, and the hole lets the small ones go. That is the whole trade.",
+                    "I have mended nets for the Knight of the Sea himself. He brought them torn from the harbour fight and asked me not to tell anyone what had torn them. I have not, till now.",
+                    "Teeth. Long ones, a hand apart. I mended it anyway. A net is a net."},
+            {"The Hot Springs", "a bath-keeper of Lopan", "none",
+                    "People think the springs are for washing. They are for remembering you are warm. In the worst winter of the war we had three hundred souls sleeping round the pools.",
+                    "The water comes up hot from the old rock and smells of eggs and iron. The Badlands folk say it is leftover magic. If so, it is the only kind magic left in the world.",
+                    "Bring your own towel. Leave your sword at the door. That rule is older than me and older than the war, and it held through all of it."},
+            {"Fishing in the Sky", "Breac, angler of the High Isles", "none",
+                    "You would not think there were fish in the Sky. There are. The ponds on the farming isles have skyfin, which swim on fins as wide as a gull's, and cloud carp, which are fat and gold and stupid.",
+                    "The trick is patience and a light line. The Sky Rod helps. Zephyrite in the grip sings when something takes the hook, a little high note you feel in your teeth.",
+                    "Cook a cloud carp slow with bloomer bread and you will forget the war for an evening. That is worth a great deal. That is worth almost anything."},
+            {"Eels of the Hollow", "Morag, eel-catcher", "none",
+                    "Down in the Hollow there are pools that never see daylight, and in them the gloomfish hunt by their own lamps. You fish for them in the dark and strike at the light.",
+                    "The voidling eels are worse. They are long and slick and violet and they know when you are watching. Smoke them over peat and they are the best thing you will ever eat.",
+                    "My granda said the Hollow was not always like this. Before Vesprinc made his garden there, it had rivers. The eels remember. They swim in circles where the rivers used to run."},
+            {"Scortin's Last Letter", "Scortin Van Douric, Knight of the Sea", "none",
+                    "To the fisherfolk of Lopan. I go up the tower with the others tomorrow. I am not coming back. I wanted you to hear it from me and not from a stranger on the pier.",
+                    "Stay in the isles until the sea is clean. It will be. The sea always heals before the land does. Teach the children to mend nets and read tides, and never fish the black water.",
+                    "When the herring come back silver, eat one for me. Fried, with oats. I have had worse last wishes from better knights. Your friend, always, Scortin."},
+            {"The Changed Fish", "a physician of the free cities", "none",
+                    "I have studied the catch from every coast since the Deronxin. One fish in forty is changed: extra fins, wrong colours, eyes where eyes should not be. Fewer every year.",
+                    "The sea is diluting it. That is the only word I have. The poison goes down into the deep and spreads thin, and the shoals swim through it and come out cleaner than they went in.",
+                    "In a hundred years the sea may be as it was. The land will take longer. Perhaps a thousand. Fish, then, and be glad of it. The sea is the first thing in the world to heal."},
     };
 
     /** v0.1.39: which family each book belongs to, index-aligned with JOURNALS (chests pick from their own family). */
@@ -662,7 +703,7 @@ public final class MarshintineBooks {
             "farm", "farm", "farm", "farm", "farm", "farm",   /* v0.1.109 the Farmer's Logs (the last six are rare) */
             "crypt", "crypt", "crypt", "crypt", "crypt", "crypt", "crypt", "crypt", "crypt", "crypt",   /* v0.1.110 the Eloyion parchments (the last three are rare) */
             "yemora", "yemora", "yemora", "yemora", "yemora", "yemora", "yemora", "yemora", "yemora", "yemora", "yemora", "yemora", "yemora", "yemora", "yemora", "yemora",
-            "yemora", "yemora", "yemora", "yemora", "yemora", "yemora", "village", "village", "village", "village", "village", "village"};   /* v0.1.115 the Five by name; the empty villages (rare: The Candle of Eons, What the Nexus Is) */   /* v0.1.111 the Archive of Yemora (the last four are rare) */
+            "yemora", "yemora", "yemora", "yemora", "yemora", "yemora", "village", "village", "village", "village", "village", "village", "fisher", "fisher", "fisher", "fisher", "fisher", "fisher", "fisher", "fisher", "fisher", "fisher"};   /* v0.1.115 the Five by name; the empty villages (rare: The Candle of Eons, What the Nexus Is) */   /* v0.1.111 the Archive of Yemora (the last four are rare) */
 
     /** v0.1.39: the family of books a chest of this loot table holds. */
     public static String familyOf(String lootTable) {
@@ -674,6 +715,7 @@ public final class MarshintineBooks {
         if (t.startsWith("marshintine:deep_sphere")) return "keepers";      // v0.1.63
         if (t.startsWith("marshintine:sky_crypt") || t.startsWith("marshintine:shattered_tower") || t.startsWith("marshintine:tower_crown")) return "crypt";   /* v0.1.105 the Eonfolk; v0.1.106 their tower */
         if (t.startsWith("marshintine:sky_farm")) return "farm";
+        if (t.startsWith("marshintine:fishing") || t.startsWith("marshintine:sunken_loch") || t.startsWith("marshintine:sea_temple")) return "fisher";   /* v0.1.116 the Fisher's Logs */
         if (t.startsWith("marshintine:yemora") || t.startsWith("marshintine:crypt_of_eons")) return "yemora";   /* v0.1.111 the Fortress of Yemora */   /* v0.1.109 the Sky farmsteads */
         if (t.startsWith("marshintine:ember_forge")) return "keepers";      // v0.1.76
         if (t.startsWith("marshintine:abyss")) return "abyss";              // v0.1.84
@@ -702,7 +744,7 @@ public final class MarshintineBooks {
     public static int journalCount() { return JOURNALS.length; }
 
     /** v0.1.109: books found only rarely (one chest in eight of their family picks from these). */
-    static final java.util.Set<String> RARE = java.util.Set.of("A Letter Never Sent", "When the Meadows Burned", "A Battle-Mage Confesses", "The Last Harvest Fair", "A Traveller at the Croft", "The Hidden Harvest God", "The Last Eloyion", "A Knight's Oath", "Ledger of the Living", "The Fifth Article", "Zariel to the Archive", "The Heart of Eons", "Vesprinc's Letter", "The Candle of Eons", "What the Nexus Is");
+    static final java.util.Set<String> RARE = java.util.Set.of("A Letter Never Sent", "When the Meadows Burned", "A Battle-Mage Confesses", "The Last Harvest Fair", "A Traveller at the Croft", "The Hidden Harvest God", "The Last Eloyion", "A Knight's Oath", "Ledger of the Living", "The Fifth Article", "Zariel to the Archive", "The Heart of Eons", "Vesprinc's Letter", "The Candle of Eons", "What the Nexus Is", "Scortin's Last Letter", "The Changed Fish");
     public static final int RARE_PERCENT = 12;
     /** Whether the k-th journal (1-based) is a rare find. */
     public static boolean rare(int k) { return k >= 1 && k <= JOURNALS.length && RARE.contains(JOURNALS[k - 1][0]); }

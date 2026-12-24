@@ -4,7 +4,7 @@
 the old floor of the world into the deep strata, and find what was left behind: empty villages, buried halls and
 citadels floating in the high air. Build, farm, sail, fight, and share a realm with friends.
 
-*Alpha v0.1.115. Proprietary software, see [LICENSE](LICENSE) and the [EULA](EULA.md).*
+*Alpha v0.1.116. Proprietary software, see [LICENSE](LICENSE) and the [EULA](EULA.md).*
 
 ![Highland meadows](docs/screenshots/highland-meadows.jpg)
 
@@ -108,6 +108,10 @@ MarshLauncher; press **PLAY**. Step-by-step help: **[docs/](docs/README.md)**.
 
 - **Skysong** (v0.1.114+): the Sky has its own soundtrack of six pieces: warm sub-bass lullabies and bright, bouncing
   plucked tunes. There are four new Sky music discs to find.
+
+- **The Seas Open** (v0.1.116+): fish in every water of every world: salmon, pike, char, herring, mackerel, crabs,
+  skyfin, cloud carp, gloomfish, voidling eels and mistfish. There are treasure catches, Cobalt and Sky Rods, the
+  Lure and Luck of the Deep enchantments, and the Fisher's Logs.
 
 - **The Sky Gardens** (v0.1.109+): bloomgrain and bloomer bread, sky carrots and golden carrots, melons, and
   glowvines hanging under the isles with glow berries to pick. Old farmsteads stand on some isles, with a cottage,

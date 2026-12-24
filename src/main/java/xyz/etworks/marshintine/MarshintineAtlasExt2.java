@@ -253,6 +253,7 @@ public final class MarshintineAtlasExt2 {
         if (id >= MarshintineEloyion.FIRST_ITEM && id <= MarshintineEloyion.LAST_ITEM) return MarshintineEloyion.icon16(id);   /* v0.1.110 */
         if (id >= MarshintineMusic.FIRST_SKY_DISC && id < MarshintineMusic.FIRST_SKY_DISC + MarshintineMusic.SKY_DISC_COUNT) return disc(SKY_DISC_LABELS[id - MarshintineMusic.FIRST_SKY_DISC]);   /* v0.1.114 */
         if (id >= MarshintineBaubles.FIRST_ITEM && id <= MarshintineBaubles.LAST_ITEM) return MarshintineBaubles.icon16(id);   /* v0.1.112 */
+        if (id >= MarshintineSeas.FIRST_ITEM && id <= MarshintineSeas.LAST_ITEM) return MarshintineSeas.icon16(id);   /* v0.1.116 */
         if (id >= MarshintineBiomes174.RUST_STONE && id <= MarshintineBiomes174.BLEACHED_STONE) return MarshintineBiomes174.icon16(id);   // v0.1.74
         if (id == MarshintineStratosphere.LIGHTNING_ROD || id == MarshintineStratosphere.CITADEL_BRICK) {   // v0.1.19 blocks
             int[] c = new int[256];
