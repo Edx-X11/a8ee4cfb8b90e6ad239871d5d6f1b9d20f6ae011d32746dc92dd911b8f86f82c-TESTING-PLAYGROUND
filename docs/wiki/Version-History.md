@@ -2,6 +2,7 @@
 
 | Version | Headline |
 |---|---|
+| 0.1.120 | Bug Hunt III |
 | 0.1.119 | Bug Hunt II |
 | 0.1.118 | Bug Hunt I |
 | 0.1.117 | Fishing Baubles |

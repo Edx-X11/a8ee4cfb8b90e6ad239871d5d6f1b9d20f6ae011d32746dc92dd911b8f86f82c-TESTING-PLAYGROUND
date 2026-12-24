@@ -18,6 +18,20 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.120: Bug Hunt III
+
+The third bug-hunt release. Two of these fixes correct problems that my own v0.1.118 change introduced.
+
+- **No crash when a boss kills you in another world.** In v0.1.118, dying away from the Highlands started the trip home on the spot. A boss attack, such as the Drowned Regent's decree, can land in the middle of the game's pass over every creature. Changing worlds at that moment rebuilt the creature list mid-pass, which could crash the game. The trip home now waits until the start of the next moment of play.
+- **The Hollow's void no longer kills you and then moves you.** Falling into the Hollow's void costs health before you're dragged back. If that cost was fatal, the game still dragged you to the Hollow's landing point, even though you'd already respawned. Now a fatal fall just sends you home.
+- **No fall damage carried through portals.** Arriving in the Hollow, coming back from it, being dragged out of the void, and walking back through Veil or Sky gates all kept any fall that was in progress, so you could take damage on landing for a fall you never finished. The same applied to a host teleporting a co-op player. Every one of these now starts you fresh.
+
+### For developers
+
+- `MarshintineGameApp.homePending` and `finishHomeRespawn()`.
+- V01120BugHuntTest runs 5 checks.
+- Removed Attam.
+
 ## Alpha v0.1.119: Bug Hunt II
 
 The second bug-hunt release.

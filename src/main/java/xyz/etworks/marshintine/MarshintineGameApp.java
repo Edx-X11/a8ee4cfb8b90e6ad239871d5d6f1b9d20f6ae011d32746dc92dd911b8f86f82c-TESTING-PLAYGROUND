@@ -431,6 +431,7 @@ public final class MarshintineGameApp {
                 else { prX += (dx / d) * 20.0 * dt; prY += (dy / d) * 20.0 * dt; prZ += (dz / d) * 20.0 * dt; }
             }
         }
+        finishHomeRespawn();   /* v0.1.120 */
         MarshintineBaubles.sync(menu.baubleIds, menu.heartCanisters, menu.eonCanisters);   /* v0.1.112 the worn baubles */
         boolean hasCharm = MarshintineBaubles.has(ROSE_CHARM);   /* v0.1.112: the Rose Gold Charm works hung in a charm slot too */
         for (int ci = 0; ci != 36 && !hasCharm; ci++) if ((menu.invIds[ci] & 0xFFFF) == ROSE_CHARM && menu.invCounts[ci] != 0) { hasCharm = true; break; }
@@ -3148,8 +3149,18 @@ public final class MarshintineGameApp {
      */
     void homeForRespawn() {
         if (veil == null || veil.dimension == MarshintineMistyVeil.OVERWORLD) return;
+        homePending = true;   /* v0.1.120: done at the top of the next tick; a death can come from inside a loop over the mobs, and changing worlds there rebuilt that list mid-loop */
+    }
+    boolean homePending;
+
+    /** v0.1.120: carries out a respawn's journey home at a safe point in the tick. */
+    void finishHomeRespawn() {
+        if (!homePending) return;
+        homePending = false;
+        if (veil == null || veil.dimension == MarshintineMistyVeil.OVERWORLD) return;
         worldLifecycle.saveActiveRealm(); MarshintineSaveManager.flush();
         veil.switchDimension(MarshintineMistyVeil.OVERWORLD);
+        px = spawnX; py = spawnY; pz = spawnZ; vx = vy = vz = 0; peakFallY = py; wasAirborne = false;
     }
 
     void hurtPlayer(int dmg, String cause) {

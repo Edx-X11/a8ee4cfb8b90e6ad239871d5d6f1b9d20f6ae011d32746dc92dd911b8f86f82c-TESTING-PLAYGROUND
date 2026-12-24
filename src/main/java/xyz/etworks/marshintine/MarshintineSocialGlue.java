@@ -91,7 +91,7 @@ final class MarshintineSocialGlue {
         public void saveGuest(UUID u, byte[] st) {
             try { Path f = MarshintineSession.playerFile(realmDir(), u); Files.createDirectories(f.getParent()); Files.write(f, st); } catch (Exception ignored) { }
         }
-        public void teleport(double x, double y, double z) { app.px = x; app.py = y; app.pz = z; app.vx = app.vy = app.vz = 0; }
+        public void teleport(double x, double y, double z) { app.px = x; app.py = y; app.pz = z; app.vx = app.vy = app.vz = 0; app.peakFallY = y; app.wasAirborne = false; }   /* v0.1.120: a /tp mid-fall no longer lands with the old fall's damage */
         // v0.1.13: shared records: display blocks ("disp") and container contents ("chest": 27 ids then 27 counts)
         public void applyKv(String ns, String key, int[] v) {
             if ("disp".equals(ns)) { if (v == null) app.display.data.remove(key); else app.display.data.put(key, v); }

@@ -307,6 +307,7 @@ and adventure mod, a sky dimension, a giant-creature mod); everything we make is
 - v0.1.117 Fishing Baubles: Loch Pearl, Angler's Charm, Pearl Ring, Tidewarden Amulet, Net-Maker's Belt.
 - v0.1.118 Bug Hunt I: fishing through walls, waterlogged casts, invisible rod lines, respawning in the wrong world, beds abroad, oversized loot stacks.
 - v0.1.119 Bug Hunt II: wolves stay where they sit, rods wear, lines reel in, the pale line done right.
+- v0.1.120 Bug Hunt III: no crash on a boss kill abroad, no void rescue after death, no fall damage through portals.
 - Next: v0.1.40 audits from the daily runs (stack limits per item, item drops despawning); then more Hollow ideas.
 
 ### Later (after everything above) - the Hollow Cathedral

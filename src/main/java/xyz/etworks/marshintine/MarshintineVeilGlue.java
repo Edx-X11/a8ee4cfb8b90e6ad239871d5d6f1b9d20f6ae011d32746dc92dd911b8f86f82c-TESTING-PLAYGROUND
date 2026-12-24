@@ -341,7 +341,7 @@ final class MarshintineVeilGlue {
         app.chunkWorld.getOrCreateChunk(0, 0);
         double[] a = MarshintineOldKeeps.HOLLOW_ARRIVAL;
         app.px = a[0]; app.py = a[1] + 0.05; app.pz = a[2];
-        app.vx = app.vy = app.vz = 0;
+        app.vx = app.vy = app.vz = 0; app.peakFallY = app.py; app.wasAirborne = false;   /* v0.1.120: no fall damage carried through a teleport */
         travelCooldown = 4f; inGate = 0; wardenTimer = 0;
         app.chat.addMessage("YOU FALL THROUGH THE VOID GATE INTO THE HOLLOW");
         MarshintineScripting.fire("hollow_entered", new java.util.LinkedHashMap<>());
@@ -360,7 +360,7 @@ final class MarshintineVeilGlue {
         } else {
             app.px = 0.5; app.pz = 0.5; app.py = app.chunkWorld.findSurfaceY(0, 0) + 1.05;
         }
-        app.vx = app.vy = app.vz = 0;
+        app.vx = app.vy = app.vz = 0; app.peakFallY = app.py; app.wasAirborne = false;   /* v0.1.120 */
         travelCooldown = 4f; inGate = 0;
         app.chat.addMessage(r != null && r.length > 3 && r[3] == MarshintineGreatGate.KEEP ? "YOU STEP OUT OF THE GREAT GATE INTO THE OLD KEEP" : "YOU CLIMB OUT OF THE PIT INTO THE OLD KEEP");
     }
@@ -369,7 +369,9 @@ final class MarshintineVeilGlue {
         double[] a = MarshintineOldKeeps.HOLLOW_ARRIVAL;
         if (app.py < MarshintineOldKeeps.HOLLOW_FLOOR) {   // fallen into the void: dragged back, at a price (v0.1.53: the Hollow now runs down to -900, was -16)
             app.hurtPlayerBy(6f, "void", app.px, app.pz);
+            if (app.homePending || dimension != MarshintineOldKeeps.HOLLOW) return;   /* v0.1.120: the void's price killed the player, who now respawns at home: don't drop them at the Hollow's arrival coordinates in the Highlands */
             app.px = a[0]; app.py = a[1] + 0.05; app.pz = a[2]; app.vx = app.vy = app.vz = 0;
+            app.peakFallY = app.py; app.wasAirborne = false;   /* v0.1.120: the drag back costs what it says, not a second fall on landing */
             app.chat.addMessage("THE HOLLOW DRAGS YOU BACK FROM THE DARK");
         }
         // v0.1.23: a radiative crackle now and then, the Hollow's hum, and a note of every biome walked
@@ -524,7 +526,7 @@ final class MarshintineVeilGlue {
             portals.add(back);
         }
         app.px = back.cx() + (back.alongX ? 0 : 1.5); app.py = back.y + 0.05; app.pz = back.cz() + (back.alongX ? 1.5 : 0);
-        app.vx = app.vy = app.vz = 0;
+        app.vx = app.vy = app.vz = 0; app.peakFallY = app.py; app.wasAirborne = false;   /* v0.1.120 */
         travelCooldown = 4f; inPortal = 0;
         app.chat.addMessage(to == MarshintineMistyVeil.VEIL ? "YOU STEP THROUGH INTO THE MISTY VEIL" : "YOU STEP BACK INTO THE OLD VALLEY");
     }
@@ -554,7 +556,7 @@ final class MarshintineVeilGlue {
             portals.add(back);
         }
         app.px = back.cx() + (back.alongX ? 0 : 1.5); app.py = back.y + 0.05; app.pz = back.cz() + (back.alongX ? 1.5 : 0);
-        app.vx = app.vy = app.vz = 0;
+        app.vx = app.vy = app.vz = 0; app.peakFallY = app.py; app.wasAirborne = false;   /* v0.1.120 */
         travelCooldown = 4f; inSkyGate = 0; inPortal = 0;
         app.chat.addMessage(to == MarshintineSky.SKY ? "YOU RISE THROUGH THE GATE INTO THE SKY" : "YOU STEP DOWN THROUGH THE GATE INTO THE OLD VALLEY");
         MarshintineScripting.fire(to == MarshintineSky.SKY ? "sky_entered" : "sky_left", new java.util.LinkedHashMap<>());
