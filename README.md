@@ -4,7 +4,7 @@
 the old floor of the world into the deep strata, and find what was left behind: empty villages, buried halls and
 citadels floating in the high air. Build, farm, sail, fight, and share a realm with friends.
 
-*Alpha v0.1.103. Proprietary software, see [LICENSE](LICENSE) and the [EULA](EULA.md).*
+*Alpha v0.1.104. Proprietary software, see [LICENSE](LICENSE) and the [EULA](EULA.md).*
 
 ![Highland meadows](docs/screenshots/highland-meadows.jpg)
 
@@ -78,6 +78,9 @@ MarshLauncher; press **PLAY**. Step-by-step help: **[docs/](docs/README.md)**.
 
 - **Crokelins** (v0.1.103+): crowded fields of tall, sheer isles with terraced tops, the richest rock in the Sky.
   Above the clouds the sun never sets.
+
+- **FluxPlains** (v0.1.104+): enormous ribbons of flat green meadow, hundreds of blocks long, drifting through the
+  Sky.
 
 - **Recipe guide** (v0.1.95+): the panel beside your inventory lists what you can make from what you carry. Click a
   recipe to lay its items into the crafting grid (shift-click for as many as you can make).

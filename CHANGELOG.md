@@ -18,6 +18,33 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.104: The FluxPlains
+
+The ninth update in **The Sky Opens** arc brings the biggest isles yet: long, flat meadows that drift through the Sky.
+
+### The FluxPlains
+
+About **one great stretch of Sky in three** holds a **FluxPlain**:
+
+- a ribbon of grassland **380 to 720 blocks long** and **50 to 80 across**, bent in a gentle curve, with rounded ends;
+- a top that is **almost perfectly flat**: it rises and falls by a block or two over hundreds of blocks, so you can run, build and farm across it;
+- a lip that rolls down at the very edge, and an underside that is thickest along the spine (about 30 blocks) and thins out to the rim;
+- a meadow of **bluebells, thistles, gorse and ferns**, with **groves of oak and Skyroot** here and there along its length;
+- the Sky's usual stone and ores beneath: Zephyrite, Sunshard and cobalt.
+
+A FluxPlain stays **meadow-green** whatever Sky biome it drifts over. They keep clear of the home isle and of the Crokelin fields.
+
+### Fixes
+
+- **Wrong place titles in the Sky.** Wandering the Sky could pop up a Highland title such as "Iceberg Sea". The Sky now names its own places: the FluxPlains, the Crokelins, or the Sky biome under you, with "The Sky" beneath.
+
+### Under the hood
+
+- World generation version 159. Realms made before 0.1.104 have no FluxPlains.
+- `MarshintineFluxPlains`: plains are cached per cell, because the mesher asks about every column.
+- New test `V01104FluxPlainsTest` (20 checks).
+- Removed Attam.
+
 ## Alpha v0.1.103: The Crokelins
 
 The eighth update in **The Sky Opens** arc fills parts of the Sky with crowded fields of tall, sheer isles, and keeps the sun up for good.
@@ -125,20 +152,6 @@ If you leave before the Golem falls, it comes back the next time you climb up. O
 - New world.dat record `TOWR` for the towers' state.
 - New test `V01101BattleTowersTest` (32 checks).
 - Removed Attam.
-
-Maintenance fixes made on 24 December (in v0.1.101's files and in v0.1.102):
-- **The airship fixes of 23 December are back.** A later update had overwritten them by accident, so ships were
-  again ticked, drawn and flown in every dimension, changing dimension at the helm pulled you back to the ship, and
-  packing up a cargo ship lost its goods' tags (written books, rockets). All of that works as intended again: each
-  ship stays in the dimension it was launched in (ships from older saves show everywhere until you next take the
-  helm), you let go of the helm when you change dimension, and the hold spills with every tag.
-- **Marshdust stopped working after a trip to another dimension.** Coming back through a gate (or falling out of the
-  Sky) to the same spot, levers, wires, lamps and doors in the chunks around you did nothing until you walked far away
-  and back. Signals also carried over between dimensions: a lit blasting charge could go off at the same place in
-  the dimension you had just entered. Marshdust now starts afresh in each dimension.
-- **Nightly builds are named after the version they lead to.** The daily build is now published as, for example,
-  `v0.1.103_Nightly` (a pre-release of what comes after v0.1.102) instead of `nightly`. Only the newest one is kept.
-- Tests: MaintenanceTest (marshdustAudit and nightlyRelease, 8 new checks; the airship checks pass again).
 
 ## Alpha v0.1.100: Domes in the Sky
 

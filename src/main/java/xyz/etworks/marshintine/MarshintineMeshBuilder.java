@@ -370,6 +370,7 @@ public final class MarshintineMeshBuilder {
             leafB[ci] = aut ? 0.22f : (gr[2] * 0.88f);
             if (MarshintineSky.active) {   // v0.1.94: the Sky's own 24 biomes, blended
                 float[] sg = MarshintineSkyBiomes.blendedGrass(s.seed, baseWx + gx, baseWz + gz), sl = MarshintineSkyBiomes.blendedLeaf(s.seed, baseWx + gx, baseWz + gz);
+                MarshintineFluxPlains.tint(s.seed, baseWx + gx, baseWz + gz, sg, sl);   /* v0.1.104 the FluxPlains stay meadow-green */
                 grassR[ci] = sg[0]; grassG[ci] = sg[1]; grassB[ci] = sg[2]; leafR[ci] = sl[0]; leafG[ci] = sl[1]; leafB[ci] = sl[2];
                 continue;
             }

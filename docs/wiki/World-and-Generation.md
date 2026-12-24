@@ -33,6 +33,7 @@ change shape at the border of explored land:
 | 156 | Battle Towers (v0.1.101) |
 | 157 | Springcloud and Driftcloud banks (v0.1.102) |
 | 158 | Crokelin fields (v0.1.103) |
+| 159 | FluxPlains (v0.1.104) |
 
 ## Pipeline per chunk
 1. Column info from noise (biome by temperature, humidity, continentalness and river noise; height from splines).
@@ -221,3 +222,12 @@ radius 14..27, depth 55..115, no peak, and a `rise` of up to 25 blocks. `Crokeli
 
 Also from v0.1.103 the Sky is always day: `MarshintineSky.sunPhase(dimension, phase)` holds the sun at phase 0.06
 there, while the realm's clock keeps running.
+
+## FluxPlains (v0.1.104, generation 159)
+`MarshintineFluxPlains` uses 1500-block cells; 40% hold a FluxPlain (none within 700 blocks of the origin or in a
+Crokelin field). Each is a quadratic curve 380..720 blocks long (sampled in 24 segments), half-width 24..40 tapered
+to rounded ends, at Y 260..640. `column` keeps the top within about two blocks of its level (two slow noises), rolls
+the lip down past 86% of the width, and hangs 5..30 blocks below. The top is grass with flowers and ferns, with groves
+of oak and Skyroot where a slow noise runs high. `tint` turns the mesher's grass and leaf colour to the FluxPlains'
+own meadow green (fading out over 12 blocks past the edge). From v0.1.104 the wayfarer titles in the Sky name the Sky's
+own places (`MarshintineFluxPlains.title`) instead of the Highland biome under the same coordinates.

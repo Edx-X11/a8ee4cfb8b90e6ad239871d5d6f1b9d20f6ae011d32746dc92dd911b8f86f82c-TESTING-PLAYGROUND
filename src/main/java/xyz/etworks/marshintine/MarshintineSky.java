@@ -183,6 +183,7 @@ public final class MarshintineSky {
             trees(c, seed, i);
             waterfall(c, seed, i);
         }
+        MarshintineFluxPlains.apply(c, seed);   /* v0.1.104 the FluxPlains */
         clouds(c, seed);
         MarshintineStarfall.apply(c, seed);   /* v0.1.96 the struck isles */
         MarshintineEonTemples.apply(c, seed);   /* v0.1.98 the Temples of Eon */
