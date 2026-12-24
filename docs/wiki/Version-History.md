@@ -2,6 +2,7 @@
 
 | Version | Headline |
 |---|---|
+| 0.1.124 | Bug Hunt VII |
 | 0.1.123 | Bug Hunt VI |
 | 0.1.122 | Bug Hunt V |
 | 0.1.121 | Bug Hunt IV |

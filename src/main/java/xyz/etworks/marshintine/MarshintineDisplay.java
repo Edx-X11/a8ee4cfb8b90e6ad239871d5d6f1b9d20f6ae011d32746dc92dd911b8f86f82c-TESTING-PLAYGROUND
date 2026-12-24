@@ -21,7 +21,21 @@ public final class MarshintineDisplay {
     public interface Listener { void changed(String key, int[] value); }
     public Listener listener;
 
-    static String key(char kind, int x, int y, int z) { return kind + ":" + x + "," + y + "," + z; }
+    static String key(char kind, int x, int y, int z) {   /* v0.1.124: frames, racks and stands outside the Highlands carry their world ("d<world>|f:x,y,z") */
+        String k = kind + ":" + x + "," + y + "," + z;
+        int d = MarshintineStorage.dimension;
+        if (d == 0) return k;
+        String dk = "d" + d + "|" + k;
+        Map<String, int[]> m = live;
+        if (MarshintineStorage.legacyKeys && m != null && !m.containsKey(dk)) { int[] v = m.remove(k); if (v != null) m.put(dk, v); }   /* an older save's display, taken over by the world it's used in */
+        return dk;
+    }
+    static Map<String, int[]> live;
+    { live = data; }
+
+    /** v0.1.124: the world a display key belongs to, and the key without it. */
+    static int keyWorld(String k) { if (k == null || !k.startsWith("d")) return 0; int b = k.indexOf('|'); try { return b > 1 ? Integer.parseInt(k.substring(1, b)) : 0; } catch (NumberFormatException e) { return 0; } }
+    static String bare(String k) { int b = k == null ? -1 : k.indexOf('|'); return b < 0 ? k : k.substring(b + 1); }
     static final int MAP = 205;
 
     void put(String k, int[] v) { if (v == null) data.remove(k); else data.put(k, v); if (listener != null) listener.changed(k, v); }
@@ -155,7 +169,8 @@ public final class MarshintineDisplay {
         glPushAttrib(GL_ENABLE_BIT | GL_CURRENT_BIT | GL_TEXTURE_BIT);
         float light = Math.max(0.55f, day);
         for (Map.Entry<String, int[]> e : data.entrySet()) {
-            String k = e.getKey(); int[] v = e.getValue();
+            if (keyWorld(e.getKey()) != MarshintineStorage.dimension) continue;   /* v0.1.124: another world's display */
+            String k = bare(e.getKey()); int[] v = e.getValue();
             int c1 = k.indexOf(','), c2 = k.indexOf(',', c1 + 1);
             int x, y, z;
             try { x = Integer.parseInt(k.substring(2, c1)); y = Integer.parseInt(k.substring(c1 + 1, c2)); z = Integer.parseInt(k.substring(c2 + 1)); } catch (Exception ex) { continue; }

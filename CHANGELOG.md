@@ -18,6 +18,19 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.124: Bug Hunt VII
+
+The seventh bug-hunt release finishes the work on keeping each world's things separate.
+
+- **Item frames, weapon racks and armour stands keep to their own world.** Like chests, signs and campfires before them, they were remembered by position alone. A frame in the Misty Veil by a portal, at the same spot as a frame back home, showed and handed out the Highland frame's item. Each world's displays are now its own, and the renderer skips other worlds' displays.
+- **Older saves carry over** the same way chests do. A display outside the Highlands saved by an older version is taken over by its own world the first time it's used there. That only happens for realms last saved before per-world records.
+
+### For developers
+
+- `MarshintineDisplay.key` adds a world prefix (`d<world>|`) outside the Highlands, with `keyWorld` and `bare` to read it back.
+- V01124BugHuntTest runs 4 checks.
+- Removed Attam.
+
 ## Alpha v0.1.123: Bug Hunt VI
 
 The sixth bug-hunt release.
