@@ -312,6 +312,7 @@ and adventure mod, a sky dimension, a giant-creature mod); everything we make is
 - v0.1.122 Bug Hunt V: every world keeps its own chests; older saves migrate as chests are opened.
 - v0.1.123 Bug Hunt VI: campfires and signs per world, no floating sign text, safer carry-over of old saves.
 - v0.1.124 Bug Hunt VII: frames, racks and stands keep to their own world.
+- v0.1.125 Bug Hunt VIII: one death path; end of the bug hunt (27 bugs fixed across 0.1.118-0.1.125). Roadmap to Beta published.
 - Next: v0.1.40 audits from the daily runs (stack limits per item, item drops despawning); then more Hollow ideas.
 
 ### Later (after everything above) - the Hollow Cathedral

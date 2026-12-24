@@ -79,7 +79,7 @@ public final class MarshintineShowcase {
             g.activeRealmName = "showcase_" + seed; g.activeRealmSeed = seed;
             g.worldLifecycle.initRealm(g.worldLifecycle.projectFor(seed));
             g.menu.screen = BetaMenuSystem.Screen.IN_GAME;
-            if (dimension != 0) g.veil.switchDimension(dimension);
+            if (dimension != g.veil.dimension) g.veil.switchDimension(dimension);   /* v0.1.125: a script with no world set starts in the Highlands, whatever the last run saved */
             for (double[] s : SHIPS) g.airships.add(new MarshintineAirships.Ship(s[1], s[2], s[3], (float) s[4], (int) s[0], g.nextShipId++));
             g.creative = true; g.flying = true;
             next(g, window);

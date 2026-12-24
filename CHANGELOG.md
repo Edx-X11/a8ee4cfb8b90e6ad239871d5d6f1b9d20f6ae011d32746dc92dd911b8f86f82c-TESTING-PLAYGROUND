@@ -18,6 +18,26 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.125: Bug Hunt VIII
+
+The last of the eight bug-hunt releases (v0.1.118 to v0.1.125).
+
+- **One way to die.** The game had a second, leftover respawn path for drowning that could never run. It skipped the food reset and the journey home that every other death gets. It's gone; drowning goes through the same respawn as every other death.
+- **Showcase tooling:** a showcase script with no world set now starts in the Highlands, rather than in whichever world the previous run saved.
+
+### The bug hunt in numbers
+
+The eight releases fixed 27 bugs: fishing (7), respawning and travel between worlds (7), wolves (2), per-world records for chests, signs, campfires and displays (6), co-op (2), loot (1), and tooling (2). Four of those were problems my own earlier fixes in this run introduced, and all four were fixed within the run. The full list is in the devlog.
+
+### What's next
+
+The roadmap from here to Beta v1.0.0.0 starts with the Soundscapes update in v0.1.126.
+
+### For developers
+
+- V01125BugHuntTest runs 4 checks.
+- Removed Attam.
+
 ## Alpha v0.1.124: Bug Hunt VII
 
 The seventh bug-hunt release finishes the work on keeping each world's things separate.

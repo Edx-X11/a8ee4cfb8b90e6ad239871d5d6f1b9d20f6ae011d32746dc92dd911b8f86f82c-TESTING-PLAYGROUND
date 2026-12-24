@@ -559,10 +559,7 @@ public final class MarshintineGameApp {
         if (headSubmerged) {
             submergedAir = Math.max(0f, submergedAir - dt / (1f + MarshintineEnchants.level(menu.armorTags[0], MarshintineEnchants.TIDEBREATH)));   // v0.1.92 Tidebreath
             if (submergedAir == 0f) {
-                drownTick += dt;
-                if (drownTick >= 1.2f) {
-                    if (playerHealth == 0) { MarshintineExperience.died(); playerHealth = ToolAttributeSystem.maxPlayerHealth; submergedAir = 10f; homeForRespawn(); px = spawnX; py = spawnY; pz = spawnZ; chat.addMessage("DROWNED IN A HIGHLAND LOCH - RESPAWNED AT BED"); }
-                }
+                drownTick += dt;   /* v0.1.125: drowning damage and death are handled with the air bubbles below (hurtPlayer); the old respawn here could never run */
             }
         } else {
             submergedAir = Math.min(10.0f, submergedAir + dt * 3.5f);
