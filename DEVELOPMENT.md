@@ -310,6 +310,7 @@ and adventure mod, a sky dimension, a giant-creature mod); everything we make is
 - v0.1.120 Bug Hunt III: no crash on a boss kill abroad, no void rescue after death, no fall damage through portals.
 - v0.1.121 Bug Hunt IV: co-op stays in the Highlands, the Void Heart respects co-op, lines don't cross worlds. Known issue: chest keys lack a dimension.
 - v0.1.122 Bug Hunt V: every world keeps its own chests; older saves migrate as chests are opened.
+- v0.1.123 Bug Hunt VI: campfires and signs per world, no floating sign text, safer carry-over of old saves.
 - Next: v0.1.40 audits from the daily runs (stack limits per item, item drops despawning); then more Hollow ideas.
 
 ### Later (after everything above) - the Hollow Cathedral

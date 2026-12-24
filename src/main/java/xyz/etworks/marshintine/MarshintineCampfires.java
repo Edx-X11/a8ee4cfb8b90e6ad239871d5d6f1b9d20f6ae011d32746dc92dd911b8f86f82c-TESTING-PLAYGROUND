@@ -13,6 +13,7 @@ public final class MarshintineCampfires {
 
     /** Per campfire "x,y,z": {item, seconds} x 4. */
     private final Map<String, float[]> fires = new HashMap<>();
+    { live = fires; }
 
     /** Cooked result of a raw food, or 0 when it does not cook on a campfire. */
     public static int cooked(int raw) {
@@ -22,7 +23,16 @@ public final class MarshintineCampfires {
         };
     }
 
-    public static String key(int x, int y, int z) { return x + "," + y + "," + z; }
+    public static String key(int x, int y, int z) { String k = MarshintineStorage.chestKey(x, y, z); adoptOld(k); return k; }   /* v0.1.123: each world's fires are its own */
+
+    /** v0.1.123: an older save's fire outside the Highlands moves to its world's key when it's next used there. */
+    static Map<String, float[]> live;
+    static void adoptOld(String k) {
+        Map<String, float[]> f = live;
+        if (f == null || !MarshintineStorage.legacyKeys || MarshintineStorage.keyDimension(k) == 0 || f.containsKey(k)) return;
+        float[] v = f.remove(MarshintineStorage.plainKey(k));
+        if (v != null) f.put(k, v);
+    }
 
     /** Puts one raw food on the fire; false when it cannot cook here or all four places are taken. */
     public boolean add(int x, int y, int z, int raw) {
@@ -42,7 +52,8 @@ public final class MarshintineCampfires {
     public void tick(float dt, java.util.function.Predicate<int[]> stillFire, List<int[]> out) {
         for (Iterator<Map.Entry<String, float[]>> it = fires.entrySet().iterator(); it.hasNext(); ) {
             Map.Entry<String, float[]> e = it.next();
-            String[] p = e.getKey().split(",");
+            if (MarshintineStorage.keyDimension(e.getKey()) != MarshintineStorage.dimension) continue;   /* v0.1.123: a fire in another world waits there, untouched (it used to tip its food out here, at the same coordinates) */
+            String[] p = MarshintineStorage.plainKey(e.getKey()).split(",");
             int[] pos = {Integer.parseInt(p[0]), Integer.parseInt(p[1]), Integer.parseInt(p[2])};
             float[] f = e.getValue();
             boolean alive = stillFire.test(pos);

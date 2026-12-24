@@ -104,7 +104,7 @@ public final class MarshintineWorldLifecycle {
         w.walked = BetterStatsTracker.distanceWalked;
         w.genVersion = app.chunkWorld.settings().genVersion;   // v0.1.14
         w.preset = app.chunkWorld.settings().preset;   // v0.1.20
-        w.flags = app.chunkWorld.settings().structures ? 0 : 1;   // v0.1.69
+        w.flags = (app.chunkWorld.settings().structures ? 0 : 1) | 2;   // v0.1.69; v0.1.123: bit 1 = containers, signs and fires are keyed per world
         w.favour = MarshintineShrines.save();   // v0.1.75
         w.anchor = MarshintineRiftcraft.save();   // v0.1.80
         w.rifts = MarshintineVoidRifts.save();   // v0.1.81
@@ -162,6 +162,7 @@ public final class MarshintineWorldLifecycle {
         app.chunkWorld.settings().genVersion = w != null ? w.genVersion : MarshintineWorld114.GEN_VERSION;
         if (w != null) { app.chunkWorld.settings().preset = w.preset; MarshintinePresets.applyTo(app.chunkWorld.settings());   // v0.1.20
             app.chunkWorld.settings().structures = (w.flags & 1) == 0; MarshintineWorldStart.applyStructures(app.chunkWorld.settings()); }   // v0.1.69
+        MarshintineStorage.legacyKeys = w != null && (w.flags & 2) == 0;   /* v0.1.123: only a save from before per-world keys may hand its plain keys to other worlds */
         MarshintineTerrainGen.active = app.chunkWorld.settings();
         if (w != null) {
             app.spawnX = w.spawnX; app.spawnY = w.spawnY; app.spawnZ = w.spawnZ; app.worldTicks = MarshintineDayCycle.ticksFromSaved(w.worldTime); app.worldTime = MarshintineDayCycle.sunPhase(app.worldTicks);

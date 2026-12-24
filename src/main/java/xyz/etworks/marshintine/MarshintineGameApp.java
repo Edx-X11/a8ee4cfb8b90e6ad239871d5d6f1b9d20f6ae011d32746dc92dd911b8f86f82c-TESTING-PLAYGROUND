@@ -1008,6 +1008,7 @@ public final class MarshintineGameApp {
             glRotatef((float) Math.toDegrees(Math.atan2(hp.vx, -hp.vz)), 0, -1, 0); glRotatef(-90f, 1, 0, 0); glRotatef(45f, 0, 0, 1);
             glScalef(0.7f, 0.7f, 0.7f); ExtrudedItemMesh.drawExtrudedItem(itemsTexId, uv[0], uv[1]); glPopMatrix();
         }
+        if (signs.blockAt == null) signs.blockAt = (gx, gy, gz) -> chunkWorld.getBlockIfLoaded(gx, gy, gz) & 0xFF;   /* v0.1.123 */
         signs.renderWorld(menu, px, py + eyeHeight(), pz, null);
         glBindTexture(GL_TEXTURE_2D, terrainTexId); MarshintineFallingBlocks.render(chunkWorld, px, py, pz, menu.invIds[selectedSlot], time);
         glPushAttrib(GL_ENABLE_BIT | GL_CURRENT_BIT | GL_TEXTURE_BIT); HorizonWildlifeSystem.render(chunkWorld, terrainTexId); glPopAttrib(); // loch trout

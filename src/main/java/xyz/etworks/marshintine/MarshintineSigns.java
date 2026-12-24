@@ -42,7 +42,18 @@ public final class MarshintineSigns {
         };
     }
 
-    public static String key(int x, int y, int z) { return x + "," + y + "," + z; }
+    public static String key(int x, int y, int z) { return MarshintineStorage.chestKey(x, y, z); }   /* v0.1.123: each world's signs are its own */
+
+    /** v0.1.123: the block at a position, so text is only drawn where a sign actually stands. */
+    public interface BlockAt { int id(int x, int y, int z); }
+    public BlockAt blockAt;
+
+    /** v0.1.123: an older save kept every world's signs under plain keys; a sign found standing outside the Highlands takes its text over. */
+    void adopt(String key) {
+        if (!MarshintineStorage.legacyKeys || MarshintineStorage.keyDimension(key) == 0 || texts.containsKey(key)) return;
+        String t = texts.remove(MarshintineStorage.plainKey(key));
+        if (t != null) texts.put(key, t);
+    }
 
     public static String encode(int facing, String[] ls) { return facing + "|" + String.join("\n", ls); }
 
@@ -60,7 +71,7 @@ public final class MarshintineSigns {
     }
 
     public void beginEdit(int x, int y, int z, int facing) {
-        editingKey = key(x, y, z);
+        editingKey = key(x, y, z); adopt(editingKey);
         String[] old = decodeLines(texts.get(editingKey));
         System.arraycopy(old, 0, lines, 0, LINES);
         String prev = texts.get(editingKey);
@@ -121,10 +132,17 @@ public final class MarshintineSigns {
         if (texts.isEmpty()) return;
         glPushAttrib(GL_ENABLE_BIT | GL_CURRENT_BIT | GL_LINE_BIT);
         glDisable(GL_TEXTURE_2D); glDisable(GL_CULL_FACE);
+        java.util.List<String> adopt = new java.util.ArrayList<>();
         for (Map.Entry<String, String> e : texts.entrySet()) {
-            String[] p = e.getKey().split(",");
-            int x = Integer.parseInt(p[0]), y = Integer.parseInt(p[1]), z = Integer.parseInt(p[2]);
+            int kd = MarshintineStorage.keyDimension(e.getKey());
+            boolean oldKey = kd == 0 && MarshintineStorage.dimension != 0 && MarshintineStorage.legacyKeys;   /* an older save's sign, maybe in this world */
+            if (kd != MarshintineStorage.dimension && !oldKey) continue;   /* v0.1.123: another world's sign */
+            String[] p = MarshintineStorage.plainKey(e.getKey()).split(",");
+            int x, y, z;
+            try { x = Integer.parseInt(p[0]); y = Integer.parseInt(p[1]); z = Integer.parseInt(p[2]); } catch (RuntimeException ex) { continue; }
             if (Math.abs(x + 0.5 - camX) > 20 || Math.abs(y - camY) > 20 || Math.abs(z + 0.5 - camZ) > 20) continue;
+            if (blockAt != null && !isSign(blockAt.id(x, y, z))) continue;   /* v0.1.123: no text floating where no sign stands (another world's, or one blown away) */
+            if (oldKey) { if (!texts.containsKey(key(x, y, z))) adopt.add(key(x, y, z)); continue; }
             int f = decodeFacing(e.getValue());
             String[] ls = decodeLines(e.getValue());
             int sides = f >= 4 ? 2 : 1;
@@ -152,6 +170,7 @@ public final class MarshintineSigns {
                 glPopMatrix();
             }
         }
+        for (String k : adopt) adopt(k);   /* taken over after the loop, never during it */
         glPopAttrib();
         glColor3f(1f, 1f, 1f);
     }

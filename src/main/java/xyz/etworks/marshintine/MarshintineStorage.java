@@ -19,6 +19,12 @@ public final class MarshintineStorage {
      * a chest at the same coordinates in another world.
      */
     public static volatile int dimension = 0;
+    /**
+     * v0.1.123: true only while playing a realm last saved before per-world keys. In any later save a plain key is surely a
+     * Highland one, so it is never handed to another world (0.1.122 could give a Highland chest's contents to a chest at
+     * the same coordinates in the Veil, whose portals arrive at the same X and Z).
+     */
+    public static volatile boolean legacyKeys = false;
 
     /** The key of the container at (x, y, z) in the current world. */
     public static String chestKey(int x, int y, int z) { String k = x + "," + y + "," + z; return dimension == 0 ? k : "d" + dimension + ":" + k; }
@@ -38,7 +44,7 @@ public final class MarshintineStorage {
      * is opened outside the Highlands, its contents move to the world's own key (and so stay with the chest that's there).
      */
     public static String adopt(BetaMenuSystem m, String key) {
-        if (keyDimension(key) == 0 || m.chestIds.containsKey(key)) return key;
+        if (!legacyKeys || keyDimension(key) == 0 || m.chestIds.containsKey(key)) return key;
         String plain = plainKey(key);
         int[] ids = m.chestIds.remove(plain);
         if (ids != null) {

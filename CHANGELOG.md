@@ -18,6 +18,20 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.123: Bug Hunt VI
+
+The sixth bug-hunt release.
+
+- **Campfires no longer tip out your food when you change worlds.** Portals to the Misty Veil arrive at the same X and Z. While you were in the Veil, a campfire cooking back home was checked against the Veil's blocks, found to be "gone", and tipped its food onto the ground in the Veil. Fires now belong to their own world and simply wait while you're away.
+- **No more floating sign text.** Sign text was drawn for every sign in the realm, whatever world you were in and whether the sign still stood. Text from signs by a Highland portal floated in the air in the Veil, and text stayed in mid-air after a sign was blown up. Text is now drawn only on a sign that's actually there, in its own world.
+- **The v0.1.122 chest carry-over is now safe.** When an older save was carried over, a Highland chest's contents could in rare cases move to a chest at the same spot in another world. A save now records that it uses per-world records, and the carry-over (for chests, signs and fires) only happens for realms last saved before this change.
+
+### For developers
+
+- `MarshintineStorage.legacyKeys`. Realm flag bit 1 marks per-world keys (older versions ignore it). Added `MarshintineSigns.blockAt`; campfire and sign keys go through `MarshintineStorage.chestKey`.
+- V01123BugHuntTest runs 11 checks.
+- Removed Attam.
+
 ## Alpha v0.1.122: Bug Hunt V
 
 The fifth bug-hunt release fixes the known issue logged in v0.1.121.

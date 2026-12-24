@@ -24,7 +24,9 @@ public class V01122BugHuntTest {
         MarshintineStorage.adopt(m, sk);
         check(m.chestIds.get(sk)[0] == 0 && m.chestIds.get("10,64,-3")[0] == 85, "a Sky chest with its own record doesn't take the Highland chest's");
         MarshintineStorage.dimension = MarshintineOldKeeps.HOLLOW;
+        MarshintineStorage.legacyKeys = true;   /* v0.1.123: adoption only happens for a realm last saved before per-world keys */
         MarshintineStorage.adopt(m, hk);
+        MarshintineStorage.legacyKeys = false;
         check(m.chestIds.containsKey(hk) && m.chestIds.get(hk)[0] == 85 && !m.chestIds.containsKey("10,64,-3"), "an old save's chest is adopted by the world it's opened in, once");
         MarshintineStorage.dimension = 0;
         m.chestIds.put("1,1,1", new int[27]);

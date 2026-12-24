@@ -35,7 +35,7 @@ final class MarshintineVeilGlue {
 
     MarshintineVeilGlue(MarshintineGameApp app) { this.app = app; }
 
-    void reset() { MarshintineStorage.dimension = 0; parkedWolves.clear(); dimension = MarshintineMistyVeil.OVERWORLD; portals.clear(); gates.clear(); hollowReturn = null; inGate = 0; keepFound = false; defeated = 0; alchemy.cauldrons.clear(); alchemy.active.clear(); alchemy.thrown.clear(); MarshintineBosses.BOULDERS.clear(); MarshintineBosses.EVENTS.clear(); }
+    void reset() { MarshintineStorage.dimension = 0; MarshintineStorage.legacyKeys = false; parkedWolves.clear(); dimension = MarshintineMistyVeil.OVERWORLD; portals.clear(); gates.clear(); hollowReturn = null; inGate = 0; keepFound = false; defeated = 0; alchemy.cauldrons.clear(); alchemy.active.clear(); alchemy.thrown.clear(); MarshintineBosses.BOULDERS.clear(); MarshintineBosses.EVENTS.clear(); }
 
     final MarshintineMistyVeil.Blocks blocks = new MarshintineMistyVeil.Blocks() {
         public int id(int x, int y, int z) { return y < InfiniteChunkWorld.MIN_Y || y >= InfiniteChunkWorld.MAX_Y ? 0 : app.chunkWorld.getBlockIfLoaded(x, y, z) & 0xFF; }
