@@ -24,11 +24,11 @@ public final class MarshintineSkyCreatures {
     static final float SPAWN_EVERY = 3f;
     static float spawnTimer = 0f;
 
-    public static boolean is(int kind) { return kind >= RAM && kind <= SHARDLING; }
+    public static boolean is(int kind) { return (kind >= RAM && kind <= SHARDLING) || kind == MarshintineBattleTowers.GOLEM; }   /* v0.1.101: and the Tower Golem */
     public static boolean harmless(int kind) { return kind == RAM || kind == RAY; }
-    public static boolean hunts(int kind, double dist, double dy) { return kind == SHARDLING && dist < HUNT_RANGE && Math.abs(dy) < 10; }
-    public static int damage(int kind) { return kind == SHARDLING ? 4 : 0; }
-    public static String deathCause(int kind) { return kind == SHARDLING ? "CUT TO RIBBONS BY A SHARDLING" : "LOST AMONG THE ISLES"; }
+    public static boolean hunts(int kind, double dist, double dy) { return kind == MarshintineBattleTowers.GOLEM ? MarshintineBattleTowers.hunts(dist, dy) : kind == SHARDLING && dist < HUNT_RANGE && Math.abs(dy) < 10; }
+    public static int damage(int kind) { return kind == MarshintineBattleTowers.GOLEM ? MarshintineBattleTowers.GOLEM_HIT : kind == SHARDLING ? 4 : 0; }
+    public static String deathCause(int kind) { return kind == MarshintineBattleTowers.GOLEM ? "CRUSHED BY THE TOWER GOLEM" : kind == SHARDLING ? "CUT TO RIBBONS BY A SHARDLING" : "LOST AMONG THE ISLES"; }
 
     public static boolean allowed(int dimension, boolean mobSpawning) { return dimension == MarshintineSky.SKY && mobSpawning; }
 
@@ -91,6 +91,7 @@ public final class MarshintineSkyCreatures {
         switch (m.kind) {
             case RAM -> graze(m, w, rng, dt);
             case RAY -> glide(m, w, rng, dt);
+            case MarshintineBattleTowers.GOLEM -> MarshintineBattleTowers.golemMove(m, w, rng, px, py, pz, hunt, dt);   /* v0.1.101 */
             default -> shard(m, w, rng, px, py, pz, hunt, dt);
         }
     }
@@ -221,6 +222,7 @@ public final class MarshintineSkyCreatures {
         switch (m.kind) {
             case RAM -> drawRam(m);
             case RAY -> drawRay(m);
+            case MarshintineBattleTowers.GOLEM -> MarshintineBattleTowers.drawGolem(m);   /* v0.1.101 */
             default -> drawShard(m);
         }
     }

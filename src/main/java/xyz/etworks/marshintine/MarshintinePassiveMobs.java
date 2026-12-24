@@ -338,6 +338,11 @@ public final class MarshintinePassiveMobs {
             Random rt = new Random(9000 + t);
             for (int y = 0; y < 16; y++) for (int x = 0; x < 16; x++) px[(oy + y) * S + ox + x] = MarshintineSkyCreatures.texel(t, x, y, rt.nextDouble());
         }
+        for (int t = MarshintineBattleTowers.FIRST_TILE; t <= MarshintineBattleTowers.LAST_TILE; t++) {   /* v0.1.101 the Tower Golem */
+            int ox = (t % 8) * 16, oy = (t / 8) * 16;
+            Random rt = new Random(9100 + t);
+            for (int y = 0; y < 16; y++) for (int x = 0; x < 16; x++) px[(oy + y) * S + ox + x] = MarshintineBattleTowers.texel(t, x, y, rt.nextDouble());
+        }
         for (int t = 64; t < 128; t++) {   // v0.1.67 the monsters' detailed tiles
             int ox = (t % 8) * 16, oy = (t / 8) * 16;
             Random rt = new Random(9000 + t);

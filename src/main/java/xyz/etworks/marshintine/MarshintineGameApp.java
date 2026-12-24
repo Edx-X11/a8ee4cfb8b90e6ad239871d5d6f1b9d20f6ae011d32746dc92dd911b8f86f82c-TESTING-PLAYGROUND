@@ -1554,6 +1554,7 @@ public final class MarshintineGameApp {
         if (byPlayer && MarshintineRootwood.feedOnKill(menu.invIds[selectedSlot] & 0xFFFF) > 0 && !creative) hungerState.eat(MarshintineRootwood.feedOnKill(menu.invIds[selectedSlot] & 0xFFFF), 0.3f);   // v0.1.87
         if (byPlayer && ((menu.invIds[selectedSlot] & 0xFFFF) == MarshintineAbyss.ABYSSITE_SWORD || (menu.invIds[selectedSlot] & 0xFFFF) == MarshintineHeartsteel.HS_SWORD)) playerHealth = Math.min(ToolAttributeSystem.maxPlayerHealth, playerHealth + MarshintineAbyss.SWORD_HEAL);   // v0.1.82
         if (m.kind == MarshintineRootmother.MOTHER) { MarshintineRootmother.slain(); chat.addMessage("THE ROOTMOTHER FALLS. THE ROOTS GO STILL"); }   // v0.1.88
+        if (m.kind == MarshintineBattleTowers.GOLEM && MarshintineBattleTowers.golemSlain(chunkWorld.seed(), m.x, m.y + 0.5, m.z)) chat.addMessage("THE TOWER GOLEM CRUMBLES. THE TOWER IS YOURS");   /* v0.1.101 */
         if (m.kind == MarshintineVoidRifts.WARDEN) { MarshintineVoidRifts.wardenSlain(); MarshintineParticles.WORLD.rift((int) Math.floor(m.x), (int) Math.floor(m.y), (int) Math.floor(m.z), 1f, 0f); }   // v0.1.81: its Great Rift closes
         if (m.kind == MarshintineHostiles.BOG_SLIME) mobs.addAll(MarshintineHostiles.split(m, worldRng));   // big slimes split (v0.1.6)
         if (m.kind == MarshintineHostiles.DREEK && m.collar == 1 && worldRng.nextInt(4) == 0) drops.add(new ItemDrop(MarshintineCombatGear.SEA_HARPOON, m.x, m.y + 0.5, m.z));
@@ -1967,6 +1968,7 @@ public final class MarshintineGameApp {
             boolean moths = MarshintineLanternMoths.allowed(veil.dimension, MarshintineAbyss.rootsOn(), RbiScriptDatapackEngine.mobSpawning) && !spectator;
             MarshintineLanternMoths.tick(dt, moths, chunkWorld.seed(), px, py, pz, worldRng, riftWorld);
             MarshintineSkyCreatures.tick(dt, MarshintineSkyCreatures.allowed(veil.dimension, RbiScriptDatapackEngine.mobSpawning) && !spectator, GameOptions.effectiveDifficulty() > 0 && !creative, chunkWorld.seed(), px, py, pz, worldRng, riftWorld);   /* v0.1.99 the Sky's creatures */
+            { String tw = MarshintineBattleTowers.tick(dt, veil.dimension == MarshintineSky.SKY && !spectator && !creative && GameOptions.effectiveDifficulty() > 0, chunkWorld.seed(), px, py, pz, worldRng, riftWorld); if (tw != null) chat.addMessage(tw); }   /* v0.1.101 the Battle Towers wake */
         }
         if (burnTick) for (MobEntity m : new java.util.ArrayList<>(mobs)) if (m.smoulder > 0f) {   // v0.1.76: struck by a garnet sword
             m.smoulder = Math.max(0f, m.smoulder - 1f);
@@ -3237,6 +3239,7 @@ public final class MarshintineGameApp {
             ids[slot] = MarshintineEnchants.BOOK; cnts[slot] = 1;
             menu.chestTags.computeIfAbsent(key, k -> new int[27])[slot] = MarshintineEnchants.withSet(0, MarshintineEnchants.rollBook(tier, worldRng));
         }
+        if (MarshintineBattleTowers.LOOT_TOP.equals(table)) MarshintineEonTemples.dressLoot(ids, cnts, menu.chestTags.computeIfAbsent(key, k -> new int[27]), new java.util.Random(activeRealmSeed ^ key.hashCode()));   /* v0.1.101 the Golem's hoard is pristine too */
         if (MarshintineEonTemples.LOOT.equals(table)) MarshintineEonTemples.dressLoot(ids, cnts, menu.chestTags.computeIfAbsent(key, k -> new int[27]), new java.util.Random(activeRealmSeed ^ key.hashCode()));   /* v0.1.98 temple treasure is pristine */
         if (skyRuin) MarshintineSkyGate.dressLoot(ids, cnts, menu.chestTags.computeIfAbsent(key, k -> new int[27]), new java.util.Random(activeRealmSeed ^ key.hashCode()));
         menu.chestIds.put(key, ids); menu.chestCounts.put(key, cnts);

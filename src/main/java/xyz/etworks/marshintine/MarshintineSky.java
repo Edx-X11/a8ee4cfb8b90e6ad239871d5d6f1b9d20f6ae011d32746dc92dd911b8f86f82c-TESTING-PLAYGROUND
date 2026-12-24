@@ -174,6 +174,7 @@ public final class MarshintineSky {
         MarshintineStarfall.apply(c, seed);   /* v0.1.96 the struck isles */
         MarshintineEonTemples.apply(c, seed);   /* v0.1.98 the Temples of Eon */
         MarshintineSkyDomes.apply(c, seed);   /* v0.1.100 rings of biospheres and their outposts */
+        MarshintineBattleTowers.apply(c, seed);   /* v0.1.101 the Battle Towers */
     }
 
     static void block(InfiniteChunkWorld.Chunk c, int lx, int y, int lz, int id) {

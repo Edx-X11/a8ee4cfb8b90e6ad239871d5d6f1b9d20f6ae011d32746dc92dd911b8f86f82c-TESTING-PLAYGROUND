@@ -30,6 +30,7 @@ change shape at the border of explored land:
 | 153 | meteor-struck sky isles (v0.1.96) |
 | 154 | Temples of Eon (v0.1.98) |
 | 155 | biosphere rings and Sky Outposts (v0.1.100) |
+| 156 | Battle Towers (v0.1.101) |
 
 ## Pipeline per chunk
 1. Column info from noise (biome by temperature, humidity, continentalness and river noise; height from splines).
@@ -186,3 +187,16 @@ are 128..136 on the mob sheet, which now has 32 rows. The Highland herds no long
 domes (kinds 0..6) round a hub at Y 260..600. `apply` writes the domes, joins them round the ring and to the hub with
 `MarshintineBiosphereWorld.bridge`, then places `outpost(ring)`: a 9 x 9 Sky Brick and glass lab with a doorway cut
 toward each dome, and its chest registered as `marshintine:sky_outpost`.
+
+## Battle Towers (v0.1.101, generation 156)
+`MarshintineBattleTowers.tower(isle)` puts a tower on 7% of isles with radius 16 or more (no peak, no star strike,
+no temple, not the home isle). `column(tower, x, z)` gives each column of the round tower (radius 7, 57 high): eight
+floors 7 apart, a spiral stair of 30-degree steps at radius 3.6..6.5 with the floor above cut over steps 4 to 6,
+arrow slits, Sunshard lamps, Zephyrite chevron bands, a doorway, a parapet and battlements. Each floor's chest rolls
+`marshintine:battle_tower`; the top floor's rolls `marshintine:battle_tower_top` (dressed with enchantments like the
+temple treasure).
+
+At run time `tick` checks the player's tower and floor twice a second. The first visit to a floor spawns its guards
+(`guards(f)`: 2 + f/3 of Skeleton Swordsmen, Crag Spiders from floor 4, Shardlings from floor 7). The top floor raises
+the **Tower Golem** (kind 39, 400 HP, hits for 9, stamps for 6 within 5 blocks every 7 s; mob tiles 137..139) until it
+has fallen. Floor bits and the Golem's fall are saved in world.dat under the `TOWR` tag as {x, z, mask} triples.

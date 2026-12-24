@@ -153,7 +153,7 @@ public final class MarshintineHostiles {
             case MarshintineGloomrays.GLOOMRAY -> { return MarshintineGloomrays.hunts(dist, py - m.y); }   // v0.1.83
             case MarshintineRootmother.MOTHER -> { return MarshintineRootmother.hunts(dist, py - m.y); }   // v0.1.88
             case MarshintineLanternMoths.MOTH -> { return MarshintineLanternMoths.hunts(dist, py - m.y); }   // v0.1.86: following a rootheart, never hunting
-            case MarshintineSkyCreatures.RAM, MarshintineSkyCreatures.RAY, MarshintineSkyCreatures.SHARDLING -> { return MarshintineSkyCreatures.hunts(m.kind, dist, py - m.y); }   /* v0.1.99 */
+            case MarshintineSkyCreatures.RAM, MarshintineSkyCreatures.RAY, MarshintineSkyCreatures.SHARDLING, MarshintineBattleTowers.GOLEM -> { return MarshintineSkyCreatures.hunts(m.kind, dist, py - m.y); }   /* v0.1.99 */
             case MarshintineDelta.FOG_WRAITH -> { return !MarshintineDelta.playerPlants && dist < 20 && Math.abs(py - m.y) < 8; }   // v0.1.72: it shuns living plants
             case MarshintineOldKeeps.WARDEN -> { return dist < 40; }   // v0.1.22: it knows you are on its island
             case MarshintineHollowCathedral.WRAITH -> { return dist < 30 && Math.abs(py - m.y) < 9; }   // v0.1.38: anywhere in its crypt

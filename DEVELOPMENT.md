@@ -285,6 +285,7 @@ and adventure mod, a sky dimension, a giant-creature mod); everything we make is
 - v0.1.98 (DONE, test `V0198TemplesOfEonTest`): Temples of Eon on the big sky isles: marble, pillars, astral gold, mosaic, and enchanted treasure.
 - v0.1.99 (DONE, test `V0199SkyCreaturesTest`): the Sky's creatures: Cloud Rams, Zephyr Rays and crater-born Shardlings, on a second half of the mob sheet.
 - v0.1.100 (DONE, test `V01100SkyDomesTest`): biosphere rings in the Sky, joined by rope bridges to a Sky Outpost lab in the middle.
+- v0.1.101 (DONE, test `V01101BattleTowersTest`): Battle Towers on the sky isles: eight floors of guards, a chest on each, and the Tower Golem guarding the hoard at the top.
 - Next: v0.1.40 audits from the daily runs (stack limits per item, item drops despawning); then more Hollow ideas.
 
 ### Later (after everything above) - the Hollow Cathedral

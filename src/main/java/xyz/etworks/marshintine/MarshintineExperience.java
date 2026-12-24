@@ -83,7 +83,7 @@ public final class MarshintineExperience {
     /** Experience from a creature: bosses and guardians most, hostiles some, the gentle ones a little. */
     public static int forMob(int kind, boolean baby) {
         if (baby) return 0;
-        if (MarshintineBosses.isBoss(kind) || kind == MarshintineVoidRifts.WARDEN || kind == MarshintineRootmother.MOTHER
+        if (MarshintineBosses.isBoss(kind) || kind == MarshintineVoidRifts.WARDEN || kind == MarshintineRootmother.MOTHER || kind == MarshintineBattleTowers.GOLEM
                 || kind == MarshintineOldKeeps.WARDEN || kind == MarshintineHollowCathedral.WRAITH || kind == MarshintineCapital.REGENT) return 120;
         if (MarshintineHostiles.isHostile(kind)) return 5;
         return 2;

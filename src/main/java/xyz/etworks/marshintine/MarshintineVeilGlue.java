@@ -216,6 +216,9 @@ final class MarshintineVeilGlue {
         for (MarshintineGameApp.MobEntity m : app.mobs) if (m.kind == MarshintineRootmother.MOTHER && Math.hypot(m.x - app.px, m.z - app.pz) < 64) {   // v0.1.88
             bossBar = "THE ROOTMOTHER"; bossFrac = (m.hp < 0 ? 1f : m.hp / (float) MarshintineMobTuning.maxHp(m.kind));
         }
+        for (MarshintineGameApp.MobEntity m : app.mobs) if (m.kind == MarshintineBattleTowers.GOLEM && Math.hypot(m.x - app.px, m.z - app.pz) < 48) {   /* v0.1.101 */
+            bossBar = "THE TOWER GOLEM"; bossFrac = (m.hp < 0 ? 1f : m.hp / (float) MarshintineMobTuning.maxHp(m.kind));
+        }
         for (double[] e : MarshintineBosses.EVENTS) bossEvent(e);
         MarshintineBosses.EVENTS.clear();
         for (double[] b : MarshintineBosses.tickBoulders(app.chunkWorld, dt)) {

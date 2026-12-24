@@ -240,3 +240,10 @@ game.loot_table("marshintine:mobs/shardling", rolls: 1, entries: [   // v0.1.99 
     { item: "marshintine:astral_gold",   chance: 0.3,  count: [1, 1] },
     { item: "marshintine:quantum_shard", chance: 0.12, count: [1, 1] },
 ])
+
+game.loot_table("marshintine:mobs/tower_golem", rolls: 1, entries: [   // v0.1.101 the Battle Towers' keeper
+    { item: "marshintine:sky_brick",     chance: 1.0,  count: [6, 12] },
+    { item: "marshintine:sunshard",      chance: 1.0,  count: [2, 4] },
+    { item: "marshintine:astral_alloy",  chance: 0.8,  count: [1, 3] },
+    { item: "marshintine:quantum_shard", chance: 0.4,  count: [1, 1] },
+])

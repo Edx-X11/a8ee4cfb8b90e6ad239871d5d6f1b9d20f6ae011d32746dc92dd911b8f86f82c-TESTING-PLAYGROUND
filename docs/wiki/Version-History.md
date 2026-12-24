@@ -2,6 +2,7 @@
 
 | Version | Headline |
 |---|---|
+| 0.1.101 | Battle Towers |
 | 0.1.100 | Domes in the Sky |
 | 0.1.99 | Wings Over the Isles |
 | 0.1.98 | Temples of Eon |

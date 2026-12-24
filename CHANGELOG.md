@@ -18,6 +18,51 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.101: Battle Towers
+
+The sixth update in **The Sky Opens** arc raises giant stone towers on the isles, each with a guard on every floor and a keeper at the top.
+
+### The towers
+
+About one isle in fourteen (the bigger ones, never a mountain, a star crater, a temple's isle or the home isle) carries a **Battle Tower**. Each one is a round tower of Sky Brick, fifteen blocks across and fifty-seven high:
+
+- **Eight floors**, seven blocks apart, joined by a **spiral stair** that climbs round the inside of the wall.
+- **Arrow slits** on every floor, **Sunshard lamps** set in the walls, and a Zephyrite chevron band at each floor.
+- A **doorway** at the foot, and a **battlemented roof** with a view across the Sky.
+- A **chest on every floor**, opposite the stair: food, arrows, iron, Sky Brick, Zephyrite and Sunshard, sometimes an iron sword, shield or longbow, an enchanted book or a Sky Key.
+
+### The guards
+
+Every floor's guards wake the first time you set foot on it:
+
+- The lower floors hold **Skeleton Swordsmen**.
+- From the fourth floor, **Crag Spiders** join them.
+- On the seventh and eighth floors, **Shardlings** dart at you.
+
+Nothing wakes on Peaceful, in creative or in spectator mode.
+
+### The Tower Golem
+
+On the eighth floor the **Tower Golem** tears itself out of the floor: a hulk of Sky Brick three blocks tall, round a glowing Sunshard core.
+
+- It has **400 health** and a boss bar.
+- It **slams** anyone in reach for 9 damage.
+- Every seven seconds it **rears up and stamps**, hurting everyone within five blocks for 6. Watch for the raised arms and step back.
+- It drops Sky Brick, Sunshard, Astral Alloy and sometimes a Quantum Shard, and is worth a boss's experience.
+
+The **top floor's chest** holds the Golem's hoard: Astral Alloy and Gold, Quantum Shards, enchanted books, sometimes astral tools or a Chunk Loader Stone. Like the temple treasure, its gear comes with two or three good enchantments.
+
+If you leave before the Golem falls, it comes back the next time you climb up. Once it falls, the tower is yours. Which floors you have cleared, and whether the Golem is down, is saved with the realm.
+
+### Under the hood
+
+- World generation version 156. Realms made before 0.1.101 keep their sky as it was.
+- The Golem is mob kind 39, drawn from mob sheet tiles 137 to 139.
+- New loot tables: `marshintine:battle_tower`, `marshintine:battle_tower_top` and `marshintine:mobs/tower_golem`.
+- New world.dat record `TOWR` for the towers' state.
+- New test `V01101BattleTowersTest` (32 checks).
+- Removed Attam.
+
 ## Alpha v0.1.100: Domes in the Sky
 
 The fifth update in **The Sky Opens** arc brings the biospheres up into the Sky, as was always planned, each ring with a research outpost at its heart.

@@ -27,9 +27,10 @@ public final class MarshintineMobTuning {
             "gloomray",                             // v0.1.83 (kind 33)
             "lantern_moth",                         // v0.1.86 (kind 34)
             "rootmother",                           // v0.1.88 (kind 35)
-            "cloud_ram", "zephyr_ray", "shardling"};   // v0.1.99 the Sky (kinds 36..38)
-    static final double[] DEF_HP = {8, 10, 6, 60, 4, 4, 8, 10, 4, 10, 3, 40, 20, 20, 20, 16, 16, 20, 20, 24, 40, 300, 350, 40, 8, 160, 14, 10, 220, 300, 12, 10, 240, 16, 4, 300, 10, 14, 18},
-            DEF_SPEED = {1, 1, 1, 0.7, 1, 1, 1.1, 1.2, 1, 1, 1, 1, 0.9, 1, 1.05, 1, 1.1, 1, 1, 1, 0.8, 0.6, 1.3, 0.7, 1.6, 0.9, 1.25, 1.1, 0.85, 0.8, 1.0, 1.2, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0};
+            "cloud_ram", "zephyr_ray", "shardling",   // v0.1.99 the Sky (kinds 36..38)
+            "tower_golem"};                         /* v0.1.101 (kind 39) */
+    static final double[] DEF_HP = {8, 10, 6, 60, 4, 4, 8, 10, 4, 10, 3, 40, 20, 20, 20, 16, 16, 20, 20, 24, 40, 300, 350, 40, 8, 160, 14, 10, 220, 300, 12, 10, 240, 16, 4, 300, 10, 14, 18, 400},
+            DEF_SPEED = {1, 1, 1, 0.7, 1, 1, 1.1, 1.2, 1, 1, 1, 1, 0.9, 1, 1.05, 1, 1.1, 1, 1, 1, 0.8, 0.6, 1.3, 0.7, 1.6, 0.9, 1.25, 1.1, 0.85, 0.8, 1.0, 1.2, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 0.8};
     static final double[] maxHp = DEF_HP.clone(), baseSpeed = DEF_SPEED.clone(), speedMult = new double[NAMES.length];
     static { java.util.Arrays.fill(speedMult, 1); }
 
