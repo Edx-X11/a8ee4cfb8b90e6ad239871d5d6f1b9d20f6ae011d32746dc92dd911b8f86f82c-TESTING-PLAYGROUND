@@ -18,6 +18,23 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.121: Bug Hunt IV
+
+The fourth bug-hunt release.
+
+- **Co-op stays in the Highlands.** Every gate already refuses co-op players, but you could still start hosting while standing in the Misty Veil, the Hollow or the Sky. That put your guests in a world the co-op sync doesn't support. Hosting now asks you to go back to the Highlands first.
+- **The Void Heart respects co-op too.** Recalling to a Rift Anchor in another world now does nothing while you're hosting or joined, and your Rift Shard isn't used up.
+- **A cast line doesn't follow you through a portal.** If you walked through a gate with your line out, the bobber stayed "in the water" at the old coordinates in the new world, and reeling in caught fish from the world you'd left. Changing worlds now reels the line in.
+
+### Known issue (found, not yet fixed)
+
+- Chests are remembered by their position only, not their world. In theory, a chest in another world at exactly the same coordinates as one you've already used would share its contents. It's very unlikely to happen. Fixing it needs a careful change to the save format, so it's planned for later rather than rushed into a bug-hunt release.
+
+### For developers
+
+- V01121BugHuntTest runs 4 checks.
+- Removed Attam.
+
 ## Alpha v0.1.120: Bug Hunt III
 
 The third bug-hunt release. Two of these fixes correct problems that my own v0.1.118 change introduced.

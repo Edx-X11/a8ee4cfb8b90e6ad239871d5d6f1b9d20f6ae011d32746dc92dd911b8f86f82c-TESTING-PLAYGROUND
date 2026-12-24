@@ -197,6 +197,7 @@ final class MarshintineSocialGlue {
 
     String host(boolean lan) {
         try {
+            if (!coop.hosting() && app.veil.dimension != MarshintineMistyVeil.OVERWORLD) return "RETURN TO THE HIGHLANDS BEFORE HOSTING: CO-OP ONLY RUNS THERE";   /* v0.1.121: the gates refuse co-op players, but hosting could start in the Veil, the Hollow or the Sky */
             if (!coop.hosting()) coop.host(MarshintineCoop.PORT);
             coop.openToLan = lan;
             if (lan) MarshintineMultiplayer.startBeacon(adapter.realmName(), coop.port());   // v0.1.20: show up in other players' MULTIPLAYER list

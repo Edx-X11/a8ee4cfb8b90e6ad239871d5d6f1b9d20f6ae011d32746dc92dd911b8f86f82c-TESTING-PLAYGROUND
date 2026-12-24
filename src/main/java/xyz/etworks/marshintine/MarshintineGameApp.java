@@ -2188,6 +2188,7 @@ public final class MarshintineGameApp {
         for (int s = 0; s < menu.invIds.length && !heart; s++) heart = ((menu.invIds[s] & 0xFFFF) == MarshintineVoidRifts.VOID_HEART || (menu.invIds[s] & 0xFFFF) == MarshintineHeartsteel.TWINHEART) && menu.invCounts[s] > 0;   // v0.1.89: or the Twinheart   // v0.1.81
         double[] to = MarshintineRiftcraft.recallTo(veil.dimension, why, heart);
         if (to == null) { chat.addMessage(why[0]); return true; }
+        if ((int) to[3] != veil.dimension && social.coop != null && (social.coop.hosting() || social.coop.connected())) { chat.addMessage("THE VOID HEART WON'T PULL YOU ACROSS THE WORLDS WHILE YOU ARE IN CO-OP"); return true; }   /* v0.1.121: like the gates; the shard is kept */
         MarshintineParticles.WORLD.portal((int) Math.floor(px), (int) Math.floor(py), (int) Math.floor(pz), true, 1f);
         consumeHeld();
         if ((int) to[3] != veil.dimension) {   // v0.1.81: the Void Heart carries you between worlds

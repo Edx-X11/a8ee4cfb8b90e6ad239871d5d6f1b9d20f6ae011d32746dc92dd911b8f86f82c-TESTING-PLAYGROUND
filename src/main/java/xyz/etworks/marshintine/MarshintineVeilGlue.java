@@ -594,6 +594,7 @@ final class MarshintineVeilGlue {
         companionsPending = from != to;
         app.drops.clear();
         app.machines.carts.clear();
+        MarshintineFishingEngine.reset();   /* v0.1.121: a line cast in one world doesn't stay in the water of the next */
         app.piloting = null;   // 2026-12-23: the helm is let go; the ship stays in the dimension it was flying in
         MarshintineVoidRifts.leaveWorld(); MarshintineRootmother.SUMMONS.clear();   // v0.1.90: rifts and boss summons don't follow you between worlds
         MarshintineRegionStorage.loadRegionsIntoWorld(app.activeRealmName, app.activeRealmSeed, app.chunkWorld);
