@@ -173,7 +173,7 @@ public class V0122KeepsAndVoidGateTest {
         MarshintinePlayerData.writeWorld(tmp, w);
         MarshintinePlayerData.World r = MarshintinePlayerData.readWorld(tmp);
         check(r.dimension == MarshintineOldKeeps.HOLLOW && r.defeated == 5 && r.portals.size() == 1 && r.portals.get(0)[0] == -2 && r.portals.get(0)[3] == -2000, "world.dat keeps the Hollow, the Warden's defeat and the way home");
-        check(MarshintineVersion.NUMBER.compareTo("0.1.22") >= 0, "version 0.1.22 or later");
+        check(MarshintineVersion.atLeast("0.1.22"), "version 0.1.22 or later");
     }
 
     static void worldgen() {

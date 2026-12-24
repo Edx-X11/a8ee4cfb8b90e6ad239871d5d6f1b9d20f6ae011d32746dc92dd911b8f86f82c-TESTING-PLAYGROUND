@@ -99,6 +99,6 @@ public class V0124HollowRuinsAndGearTest {
         check(v.contains("hushVeinNear(") && v.contains("SoundEngine.playHushVein()") && v.contains("MarshintineHollowBiomes.CRAWLER"), "hush veins hear running and digging, hum, and wake crawlers");
         check(g.contains("MarshintineHollowRuins.heardAt = MarshintineHostiles.now"), "breaking a block is heard");
         check(v.contains("MarshintineHollowRuins.S_VENT) { ventHurt = 0.8f; app.hurtPlayerBy(2f, \"vent\"") && g.contains("case 4 -> P.campfire("), "ember vents burn and smoke");
-        check(MarshintineVersion.NUMBER.compareTo("0.1.24") >= 0, "version 0.1.24 or later");
+        check(MarshintineVersion.atLeast("0.1.24"), "version 0.1.24 or later");
     }
 }

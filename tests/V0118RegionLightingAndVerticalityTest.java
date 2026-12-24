@@ -301,7 +301,7 @@ public class V0118RegionLightingAndVerticalityTest {
         check(icons, "each has an icon");
         check(Arrays.equals(MarshintineVerticality.recipe(new int[]{30, 30, 30}, 3, 1), new int[]{371, 2}) && MarshintineVerticality.recipe(new int[]{55, 85, 371}, 3, 1)[0] == 372
                 && MarshintineVerticality.recipe(new int[]{7, 7, 3, 3}, 2, 2)[0] == 373 && MarshintineVerticality.recipe(new int[]{205, 86}, 1, 2)[0] == 374, "recipes: rope, hook, lift, depth-slice map");
-        check(MarshintineVersion.NUMBER.compareTo("0.1.18") >= 0, "version 0.1.18 or later");
+        check(MarshintineVersion.atLeast("0.1.18"), "version 0.1.18 or later");
     }
 
     static void releases() throws IOException {

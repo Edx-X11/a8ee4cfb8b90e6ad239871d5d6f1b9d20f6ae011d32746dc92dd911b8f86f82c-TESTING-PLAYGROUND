@@ -96,6 +96,6 @@ public class V0121ToolsAndLightTest {
         check(SlashCommandSystem.giveId("corundum_pickaxe") == 383 && SlashCommandSystem.giveId("marshintine:rope_coil") == 371 && SlashCommandSystem.giveId("17") == 17 && SlashCommandSystem.giveId("nothing") == -1, "/give takes an item name as well as an id");
         String s = src("SlashCommandSystem.java");
         check(s.contains("THAT PLACE IS OUT OF THE WORLD") && s.contains("Math.min(64 * 36"), "/tp refuses NaN and far-off places; /give can't make negative or endless stacks");
-        check(MarshintineVersion.NUMBER.compareTo("0.1.21") >= 0, "version 0.1.21 or later");
+        check(MarshintineVersion.atLeast("0.1.21"), "version 0.1.21 or later");
     }
 }

@@ -228,7 +228,7 @@ public class V0120CompendiumAndPresetsTest {
     }
 
     static void misc() throws Exception {
-        check(MarshintineVersion.NUMBER.compareTo("0.1.20") >= 0, "version 0.1.20 or later");
+        check(MarshintineVersion.atLeast("0.1.20"), "version 0.1.20 or later");
         String g = src("MarshintineGameApp.java");
         check(g.contains("glideWear") && MarshintineHostiles.damage(new MarshintineGameApp.MobEntity(23, 0, 0, 0)) == 6, "balance: gliders wear out after 400 s of flight; Storm Sentinels hit for 6");
         check(MarshintinePlayerData.VERSION == 3, "player data format unchanged (version 3)");

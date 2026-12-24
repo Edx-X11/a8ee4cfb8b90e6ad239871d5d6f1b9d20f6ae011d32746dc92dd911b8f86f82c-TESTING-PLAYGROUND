@@ -121,6 +121,6 @@ public class V0125VoidNetAndDerelictsTest {
         check(b.contains("MarshintineVoidNet.render(this, w, h)") && b.contains("MarshintineVoidNet.click(this, mx, my, w, h, rightClick)") && i.contains("MarshintineVoidNet.key(key, action)"), "the terminal screen draws, clicks and types");
         check(g.contains("MarshintineVoidNet.tick(this, veil.blocks, dt)") && g.contains("MarshintineVoidNet.blockEvent(") && g.contains("MarshintineVoidNet.protectedDrive("), "buses tick; parts register; full drives are protected");
         check(l.contains("MarshintineVoidNet.save(") && l.contains("MarshintineVoidNet.load("), "the network saves with the realm");
-        check(MarshintineVersion.NUMBER.compareTo("0.1.25") >= 0, "version 0.1.25 or later");
+        check(MarshintineVersion.atLeast("0.1.25"), "version 0.1.25 or later");
     }
 }

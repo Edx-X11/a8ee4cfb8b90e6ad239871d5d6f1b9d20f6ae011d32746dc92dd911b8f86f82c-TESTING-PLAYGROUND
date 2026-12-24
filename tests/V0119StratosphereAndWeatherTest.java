@@ -215,7 +215,7 @@ public class V0119StratosphereAndWeatherTest {
         check(rec, "recipes reach the crafting grid: glider, skiff, lightning rod, citadel brick " + got);
         String rbis = Files.readString(ROOT.resolve("data/marshintine_recipes.rbis"));
         check(rbis.contains("marshintine:highland_glider") && rbis.contains("marshintine:citadel_brick") && Files.readString(ROOT.resolve("data/marshintine_items.rbis")).contains("id: 382"), "the RBIScript data lists the new items and recipes");
-        check(MarshintineVersion.NUMBER.compareTo("0.1.19") >= 0, "version 0.1.19 or later");
+        check(MarshintineVersion.atLeast("0.1.19"), "version 0.1.19 or later");
     }
 
     static void guardians() throws Exception {

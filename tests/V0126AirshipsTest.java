@@ -78,6 +78,6 @@ public class V0126AirshipsTest {
         check(i.contains("app.airshipRightClick()") && i.contains("app.airshipLeftClick()") && v.contains("app.airshipBench()"), "right-click takes the helm or launches a kit; five hits pack it up; the bench builds");
         check(g.contains("menu.activeChestKey = s.holdKey()") && g.contains("riding != null || piloting != null"), "the cargo hold opens as a chest; the pilot is carried");
         check(l.contains("MarshintineAirships.save(") && l.contains("MarshintineAirships.load("), "ships save with the realm");
-        check(MarshintineVersion.NUMBER.compareTo("0.1.26") >= 0, "version 0.1.26 or later");
+        check(MarshintineVersion.atLeast("0.1.26"), "version 0.1.26 or later");
     }
 }

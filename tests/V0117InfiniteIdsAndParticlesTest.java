@@ -354,7 +354,7 @@ public class V0117InfiniteIdsAndParticlesTest {
 
     static void docs() throws Exception {
         String log = Files.readString(ROOT.resolve("CHANGELOG.md")), ids = Files.readString(ROOT.resolve("IDS.md"));
-        check(MarshintineVersion.NUMBER.compareTo("0.1.17") >= 0 && log.contains("Alpha v0.1.17") && ids.contains("1024") && ids.contains("id_palette.dat"), "version 0.1.17, CHANGELOG and IDS.md describe dynamic ids and palettes");
+        check(MarshintineVersion.atLeast("0.1.17") && log.contains("Alpha v0.1.17") && ids.contains("1024") && ids.contains("id_palette.dat"), "version 0.1.17, CHANGELOG and IDS.md describe dynamic ids and palettes");
     }
 
     static String read(String f) { try { return Files.readString(ROOT.resolve("src/main/java/xyz/etworks/marshintine/" + f)); } catch (IOException e) { return ""; } }

@@ -132,6 +132,6 @@ public class V0123HollowAwakensTest {
         check(g.contains("if (veil.dimension == MarshintineOldKeeps.HOLLOW) { trySpawnHollow(); return; }"), "the Hollow spawns its own creatures and no Highland ones");
         check(v.contains("SoundEngine.playHollowCrackle(") && v.contains("SoundEngine.playHollowDrone()"), "crackles and hums play now and then");
         check(m.contains("MarshintineHollowBiomes.S_GLOOMCAP") && b.contains("MarshintineHollowBiomes.NAMES[b]"), "gloomcaps glow; each biome shows its own area title");
-        check(MarshintineVersion.NUMBER.compareTo("0.1.23") >= 0, "version 0.1.23 or later");
+        check(MarshintineVersion.atLeast("0.1.23"), "version 0.1.23 or later");
     }
 }

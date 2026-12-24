@@ -29,6 +29,7 @@ change shape at the border of explored land:
 | 152 | ruined Sky Gates in the Highlands (v0.1.94) |
 | 153 | meteor-struck sky isles (v0.1.96) |
 | 154 | Temples of Eon (v0.1.98) |
+| 155 | biosphere rings and Sky Outposts (v0.1.100) |
 
 ## Pipeline per chunk
 1. Column info from noise (biome by temperature, humidity, continentalness and river noise; height from splines).
@@ -179,3 +180,9 @@ creature machinery (`MarshintineHostiles.isGuardian`; rams and rays are `isHarml
 spawn: a ram on isle grass (`ramSpot`), a ray in open air (`raySpot`) or, off peaceful, a Shardling over the nearest
 crater floor (`shardSpot`). Limits are 6, 3 and 4. Each moves itself from `MarshintineHostiles.steer`. Their tiles
 are 128..136 on the mob sheet, which now has 32 rows. The Highland herds no longer spawn in the Sky.
+
+## Biosphere rings and Sky Outposts (v0.1.100, generation 155)
+`MarshintineSkyDomes.ring(seed, cx, cz)` gives 40% of 560-block cells a ring: 3 to 5 `MarshintineHollowSpheres`
+domes (kinds 0..6) round a hub at Y 260..600. `apply` writes the domes, joins them round the ring and to the hub with
+`MarshintineBiosphereWorld.bridge`, then places `outpost(ring)`: a 9 x 9 Sky Brick and glass lab with a doorway cut
+toward each dome, and its chest registered as `marshintine:sky_outpost`.

@@ -18,6 +18,53 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.100: Domes in the Sky
+
+The fifth update in **The Sky Opens** arc brings the biospheres up into the Sky, as was always planned, each ring with a research outpost at its heart.
+
+### Biosphere rings
+
+About two areas in five of the Sky (cells 560 blocks across) hold a **ring of three to five glass domes**, floating between Y 260 and Y 600.
+
+- **The domes:** each one holds a slice of the Highlands: meadow, loch, pinewood, heather moor, snowcap, autumn wood or sands. They're the same domes as the Biospheres world type, with their lantern posts and gardens.
+- **The bridges:** rope bridges run from each dome to the next round the ring, and in to the middle.
+
+### Sky Outposts
+
+In the middle of every ring stands a **Sky Outpost**, a small research lab. It's 9 by 9 and built from:
+
+- a Sky Brick floor and frame;
+- glass walls, with a doorway cut wherever a bridge arrives;
+- a roof of brick and chevron tiles.
+
+Inside, you'll find:
+
+- bookshelves along the back, a workbench and a Rose Kiln;
+- a Highland Anvil;
+- a desk with a lantern, and a lamp hung from the roof;
+- the **researchers' chest**: paper, books, glass vials, maps, a spyglass, glow dust, Zephyrite, Sunshard, astral alloy, and sometimes a Quantum Shard or Sky Keys.
+
+A brass telescope stands on the roof, pointed at the stars.
+
+### Under the hood
+
+- Only realms generated at version 155 or later get the rings.
+- Rings are cached per cell, and chunks around a ring generate in about a millisecond.
+- **Three-part version numbers.** This is the first three-digit patch number. Version checks now compare numbers part by part with a new `MarshintineVersion.compare`, so 0.1.100 counts as newer than 0.1.99 (text order put it before 0.1.17). The launcher's updater already compared versions by number.
+
+### Tests
+
+New test **V01100SkyDomesTest** (17 checks). It covers:
+
+- how often rings appear, their dome counts and heights, and the spacing;
+- the outpost's floor, roof, chest and loot, bookshelves and telescope;
+- a doorway for every bridge;
+- dome glass and bridges;
+- older realms left alone;
+- the loot table's items;
+- generation speed.
+- Removed Attam.
+
 ## Alpha v0.1.99: Wings Over the Isles
 
 The fourth update in **The Sky Opens** arc. The Sky is no longer empty: it has creatures of its own, drawn on a brand-new second half of the mob sheet.
