@@ -20,8 +20,10 @@ suite passes, `RbisValidator` reports 0 errors, and a new suite (or new checks i
 
 Bump `version` in `build.gradle` and `MarshintineVersion.NUMBER`, add a `## Alpha vX.Y.Z: ...` section at the top of
 `CHANGELOG.md`, push to `main`. The *Build and release* workflow builds every platform and creates release `vX.Y.Z`
-with that changelog section. Pushing again to the same version refreshes its files. Every night a `nightly`
-pre-release is rebuilt from `main`. MarshLauncher's **Releases** tab reads the list from the GitHub API.
+with that changelog section. Pushing again to the same version refreshes its files. Every night (03:17 UTC, or by
+hand) a pre-release named after the next version, `v<next>_Nightly` (v0.1.102 released -> `v0.1.103_Nightly`), is
+rebuilt from `main`; older nightlies and the old `nightly` tag are deleted first, so only one is listed. The launcher
+never offers a nightly as an update. MarshLauncher's **Releases** tab reads the list from the GitHub API.
 
 ## Rules that must never be broken
 
@@ -47,7 +49,8 @@ pre-release is rebuilt from `main`. MarshLauncher's **Releases** tab reads the l
 
 ## Roadmap
 
-Status is kept in `docs/dev/STATUS.md` (newest first). Remaining planned versions:
+Status is kept in `docs/dev/STATUS.md` (newest first). Each daily maintenance run also writes `docs/dev/handoff/<yyyy-mm-dd>.md`: one
+section per fix (what broke, where, what must stay). Read the newest ones before starting a version. Remaining planned versions:
 
 ### v0.1.19 - the stratosphere and the weather (DONE)
 See CHANGELOG.md. Test: `V0119StratosphereAndWeatherTest`.

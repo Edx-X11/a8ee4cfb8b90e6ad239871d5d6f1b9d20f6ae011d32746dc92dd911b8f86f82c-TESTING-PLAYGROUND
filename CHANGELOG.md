@@ -126,6 +126,20 @@ If you leave before the Golem falls, it comes back the next time you climb up. O
 - New test `V01101BattleTowersTest` (32 checks).
 - Removed Attam.
 
+Maintenance fixes made on 24 December (in v0.1.101's files and in v0.1.102):
+- **The airship fixes of 23 December are back.** A later update had overwritten them by accident, so ships were
+  again ticked, drawn and flown in every dimension, changing dimension at the helm pulled you back to the ship, and
+  packing up a cargo ship lost its goods' tags (written books, rockets). All of that works as intended again: each
+  ship stays in the dimension it was launched in (ships from older saves show everywhere until you next take the
+  helm), you let go of the helm when you change dimension, and the hold spills with every tag.
+- **Marshdust stopped working after a trip to another dimension.** Coming back through a gate (or falling out of the
+  Sky) to the same spot, levers, wires, lamps and doors in the chunks around you did nothing until you walked far away
+  and back. Signals also carried over between dimensions: a lit blasting charge could go off at the same place in
+  the dimension you had just entered. Marshdust now starts afresh in each dimension.
+- **Nightly builds are named after the version they lead to.** The daily build is now published as, for example,
+  `v0.1.103_Nightly` (a pre-release of what comes after v0.1.102) instead of `nightly`. Only the newest one is kept.
+- Tests: MaintenanceTest (marshdustAudit and nightlyRelease, 8 new checks; the airship checks pass again).
+
 ## Alpha v0.1.100: Domes in the Sky
 
 The fifth update in **The Sky Opens** arc brings the biospheres up into the Sky, as was always planned, each ring with a research outpost at its heart.

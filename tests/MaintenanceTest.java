@@ -14,7 +14,7 @@ public class MaintenanceTest {
     static String src(String f) throws Exception { return Files.readString(ROOT.resolve("src/main/java/xyz/etworks/marshintine/" + f), StandardCharsets.UTF_8); }
 
     public static void main(String[] a) throws Exception {
-        inventory(); terminal(); voidNetAudit(); airshipAudit(); marshdustAudit(); joining(); scrolling(); smallWindows();
+        inventory(); terminal(); voidNetAudit(); airshipAudit(); marshdustAudit(); nightlyRelease(); joining(); scrolling(); smallWindows();
         System.out.println(fails == 0 ? "ALL MAINTENANCE CHECKS PASSED" : fails + " CHECK(S) FAILED");
         System.exit(fails > 0 ? 1 : 0);
     }
@@ -228,6 +228,25 @@ public class MaintenanceTest {
         int sw = glue.indexOf("void switchDimension(int to)"), nul = glue.indexOf("app.chunkWorld.logic = null;", sw), load = glue.indexOf("loadRegionsIntoWorld", sw);
         check(sw > 0 && nul > sw && nul < load, "switchDimension drops the Marshdust logic (index, pending ticks, primed charges) before the new dimension loads");
         check(glue.indexOf("app.piloting = null;", sw) > sw && glue.indexOf("app.piloting = null;", sw) < load, "switchDimension lets go of the airship helm (restored 2026-12-24 after a later commit dropped it)");
+    }
+
+    /** 2026-12-24: the nightly pre-release is named after the next version (v0.1.102 released -> v0.1.103_Nightly), one at a time. */
+    static void nightlyRelease() throws Exception {
+        String wf = Files.readString(ROOT.resolve(".github/workflows/release.yml"), StandardCharsets.UTF_8);
+        int night = wf.indexOf("NT=\"v${V%.*}.$(( ${V##*.} + 1 ))_Nightly\"");
+        check(night > 0 && wf.indexOf("gh release create \"$NT\"", night) > night && wf.indexOf("--prerelease", night) > night,
+                "the nightly is published as v<next version>_Nightly, a pre-release");
+        check(wf.indexOf("select(endswith(\"_Nightly\"))", night) > night && wf.indexOf("for t in nightly ", night) > night && wf.indexOf("gh release delete \"$t\"", night) > night,
+                "older nightlies and the old 'nightly' tag are removed first, so only one is ever listed");
+        check(wf.contains("\"!v*_Nightly\""), "a nightly's v-tag never starts a release run of its own");
+        String j = "[{\"html_url\":\"https://github.com/a/b/releases/tag/v0.1.103_Nightly\",\"tag_name\":\"v0.1.103_Nightly\",\"name\":\"Marshintine v0.1.103_Nightly\",\"prerelease\":true,\"published_at\":\"2026-12-25T03:17:00Z\"},"
+                + "{\"html_url\":\"https://github.com/a/b/releases/tag/v0.1.102\",\"tag_name\":\"v0.1.102\",\"name\":\"Marshintine Alpha v0.1.102\",\"prerelease\":false,\"published_at\":\"2026-12-24T02:14:01Z\"}]";
+        var rs = xyz.etworks.marshlauncher.LauncherContent.parseReleases(j);
+        var up = xyz.etworks.marshlauncher.LauncherContent.newerRelease(rs, "0.1.101");
+        var none = xyz.etworks.marshlauncher.LauncherContent.newerRelease(rs, "0.1.102");
+        var forced = xyz.etworks.marshlauncher.LauncherContent.newerRelease(List.of(new xyz.etworks.marshlauncher.LauncherContent.Release("v0.1.103_Nightly", "n", "https://github.com/a", "2026-12-25", false)), "0.1.102");
+        check(rs.size() == 2 && rs.get(0).prerelease() && up != null && up.tag().equals("v0.1.102") && none == null && forced == null,
+                "the launcher lists the nightly but never offers it as an update (even if it were not marked pre-release)");
     }
 
     static void joining() throws Exception {

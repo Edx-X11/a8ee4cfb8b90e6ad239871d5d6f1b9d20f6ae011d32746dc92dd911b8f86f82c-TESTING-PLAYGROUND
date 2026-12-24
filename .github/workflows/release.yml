@@ -2,12 +2,13 @@
 #   a push to main         -> when build.gradle's version has no release yet, release "v<version>" is created
 #                             (tag included) with that version's CHANGELOG section; otherwise its files are refreshed
 #   push a tag v*          -> the same, for that tag
-#   every day / by hand    -> the "nightly" pre-release is rebuilt from main
+#   every day / by hand    -> the "v<next version>_Nightly" pre-release (e.g. v0.1.103_Nightly) is rebuilt from main;
+#                             older nightlies (and the old "nightly" tag) are removed, so there is only ever one
 name: Build and release
 
 on:
   push:
-    tags: ["v*"]
+    tags: ["v*", "!v*_Nightly"]   # nightly tags never start a release of their own
     branches: [main]
     paths: [".github/workflows/release.yml", "build.gradle", "CHANGELOG.md", "src/**", "MarshLauncher/**", "data/**", "scripts/**", "packaging/**", "headlessmarshintine/**"]
   schedule:
@@ -243,7 +244,12 @@ jobs:
             gh release upload "v$V" dist/* --clobber
             gh release edit "v$V" --notes-file notes.md
           else
-            gh release delete nightly --yes --cleanup-tag 2>/dev/null || true
-            { echo "Automated build of \`main\` at $(git rev-parse --short HEAD), $(date -u +%Y-%m-%d). May be unstable."; echo; cat notes.md; } > nightly.md
-            gh release create nightly dist/* --title "Marshintine nightly ($V, $(date -u +%Y-%m-%d))" --notes-file nightly.md --prerelease --target "$GITHUB_SHA"
+            # nightly: a preview of the next version, named after it (v0.1.102 released -> v0.1.103_Nightly)
+            NT="v${V%.*}.$(( ${V##*.} + 1 ))_Nightly"
+            for t in nightly $(gh release list --limit 100 --json tagName --jq '.[].tagName | select(endswith("_Nightly"))'); do
+              gh release delete "$t" --yes --cleanup-tag 2>/dev/null || true
+            done
+            { echo "Nightly preview of the next version, built from \`main\` at $(git rev-parse --short HEAD) on $(date -u +%Y-%m-%d). May be unstable."
+              echo "It holds everything in v$V plus the work since; the launcher never offers it as an update."; echo; cat notes.md; } > nightly.md
+            gh release create "$NT" dist/* --title "Marshintine $NT ($(date -u +%Y-%m-%d))" --notes-file nightly.md --prerelease --latest=false --target "$GITHUB_SHA"
           fi
