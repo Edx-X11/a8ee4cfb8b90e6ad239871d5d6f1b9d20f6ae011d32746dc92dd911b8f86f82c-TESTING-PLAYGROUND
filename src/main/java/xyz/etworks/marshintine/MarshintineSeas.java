@@ -169,6 +169,13 @@ public final class MarshintineSeas {
     /** Paints the Cobalt and Sky Rods into the items sheet from the Fishing Rod's own cell (the real texture, whatever pack it is). */
     public static void paintRods(int[] sheet, int w, int cell) {
         int[] src = MarshintineAtlasMap.itemSlot(OLD_ROD);
+        /* v0.1.118: the Fishing Rod's line was drawn near-black and vanished on the dark slots; it is painted pale (in memory, the atlas file is untouched) */
+        for (int y = 0; y < cell; y++) for (int x = 0; x < cell; x++) {
+            int si = (src[1] * cell + y) * w + src[0] * cell + x;
+            if (si < 0 || si >= sheet.length) continue;
+            int c = sheet[si];
+            if ((c >>> 24) != 0) sheet[si] = paleLine(c);
+        }
         for (int id : new int[]{COBALT_ROD, SKY_ROD}) {
             int[] dst = MarshintineAtlasMap.itemSlot(id);
             boolean any = false;
@@ -183,6 +190,12 @@ public final class MarshintineSeas {
         }
     }
 
+    /** A dark grey line pixel turned pale; any other colour is kept. */
+    static int paleLine(int c) {
+        int r = (c >> 16) & 255, g = (c >> 8) & 255, b = c & 255;
+        return Math.max(r, Math.max(g, b)) < 0x60 && Math.abs(r - g) < 14 && Math.abs(g - b) < 14 ? 0xFFD4D6DE : c;
+    }
+
     /** The new rods (the fallback when no sheet is loaded): the Fishing Rod's own icon, its rod recoloured (cobalt blue, or sky white with a gold reel). */
     static int[] rod(int id) {
         int[] base = MarshintineItemIcons.icon16(OLD_ROD);
@@ -194,7 +207,7 @@ public final class MarshintineSeas {
             if ((c >>> 24) == 0) continue;
             int r = (c >> 16) & 255, g = (c >> 8) & 255, b = c & 255;
             boolean wood = r > g + 15 && g > b;   // the brown rod
-            t[i] = wood ? (r + g + b > 250 ? tint : shadow) : c;
+            t[i] = wood ? (r + g + b > 250 ? tint : shadow) : paleLine(c);
         }
         if (id == SKY_ROD) { px(t, 5, 10, 0xFFF0D478); px(t, 6, 10, 0xFFF0D478); }
         return t;

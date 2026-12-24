@@ -18,6 +18,24 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.118: Bug Hunt I
+
+The first of eight bug-hunt releases. No new features, only fixes.
+
+- **Fishing lines no longer pass through walls.** A cast used to fly straight through stone, floors and roofs to any water within 14 blocks. It now stops at the first solid block.
+- **You can fish in water with kelp or seagrass in it.** The cast only recognised plain loch water, so waterlogged plants refused a line. Water round them counts now.
+- **Fishing rods show their line again.** The line on the Fishing Rod, Cobalt Rod and Sky Rod icons was drawn nearly black and disappeared against the dark slots, so the rods looked like bare sticks. It's now pale. The change is made in memory; the atlas file is untouched.
+- **Dying in another world brings you home.** A death in the Misty Veil, the Hollow or the Sky respawned you at your bed's coordinates, but inside the world you died in, often in the void or inside rock. You now wake in the Highlands, at your bed.
+- **Beds outside the Highlands no longer move your respawn point.** You can still rest in one at night, but your respawn point stays at home, which is what caused the problem above.
+- **Chest loot never comes in oversized stacks.** The Heart of Eons crypt, the Shattered Tower's crown and the battle tower top could put two enchanted books in one slot, sharing one enchantment. Anything bigger than its stack size is now split across slots, so each book has its own enchantment.
+- **Showcase renders** no longer leave a screen open from one shot to the next. This only affects development tooling.
+
+### For developers
+
+- `MarshintineGameApp.homeForRespawn()`, `MarshintineSeas.paleLine()`.
+- V01118BugHuntTest runs 11 checks, including a real cast through a wall and into waterlogged water.
+- Removed Attam.
+
 ## Alpha v0.1.117: Fishing Baubles
 
 Four new baubles for anglers, and the pearl to set them with:

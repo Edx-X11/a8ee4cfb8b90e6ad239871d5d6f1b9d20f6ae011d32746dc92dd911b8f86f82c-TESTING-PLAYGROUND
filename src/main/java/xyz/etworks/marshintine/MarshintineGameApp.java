@@ -560,7 +560,7 @@ public final class MarshintineGameApp {
             if (submergedAir == 0f) {
                 drownTick += dt;
                 if (drownTick >= 1.2f) {
-                    if (playerHealth == 0) { MarshintineExperience.died(); playerHealth = ToolAttributeSystem.maxPlayerHealth; submergedAir = 10f; px = spawnX; py = spawnY; pz = spawnZ; chat.addMessage("DROWNED IN A HIGHLAND LOCH - RESPAWNED AT BED"); }
+                    if (playerHealth == 0) { MarshintineExperience.died(); playerHealth = ToolAttributeSystem.maxPlayerHealth; submergedAir = 10f; homeForRespawn(); px = spawnX; py = spawnY; pz = spawnZ; chat.addMessage("DROWNED IN A HIGHLAND LOCH - RESPAWNED AT BED"); }
                 }
             }
         } else {
@@ -3141,6 +3141,17 @@ public final class MarshintineGameApp {
      * Damages the player (v0.1.5): adds exhaustion, flashes the screen and, at 0 HP, respawns at the bed or world spawn
      * with full health and food. Every damage source goes through here.
      */
+    /**
+     * v0.1.118: the respawn point always lies in the Highlands (beds set it only there), so a death in the Veil, the
+     * Hollow or the Sky first carries the player home. Before this they woke at the overworld's bed coordinates inside
+     * the other world, often in the void or inside rock.
+     */
+    void homeForRespawn() {
+        if (veil == null || veil.dimension == MarshintineMistyVeil.OVERWORLD) return;
+        worldLifecycle.saveActiveRealm(); MarshintineSaveManager.flush();
+        veil.switchDimension(MarshintineMistyVeil.OVERWORLD);
+    }
+
     void hurtPlayer(int dmg, String cause) {
         if (dmg <= 0 || creative) return;   // v0.1.6: nothing hurts in Creative
         playerHealth = Math.max(0, playerHealth - dmg);
@@ -3149,6 +3160,7 @@ public final class MarshintineGameApp {
         if (playerHealth == 0) {
             playerHealth = ToolAttributeSystem.maxPlayerHealth;
             hungerState.reset(); playerHunger = 20; playerAir = 20; submergedAir = 10f;
+            homeForRespawn();   /* v0.1.118: the respawn point is in the Highlands; dying in another world brings you home first */
             px = spawnX; py = spawnY; pz = spawnZ; vx = vy = vz = 0; peakFallY = py; wasAirborne = false;
             MarshintineExperience.died();   // v0.1.92: half your levels stay
             chat.addMessage(cause + " - RESPAWNED AT BED"); social.playerDied(cause);   // v0.1.20 death message for everyone in the realm
@@ -3263,6 +3275,13 @@ public final class MarshintineGameApp {
             if (slot >= 27) break;
             if (st[0] <= 0 || st[0] > MarshintineItemRegistry.lastId() || st[1] <= 0) continue;
             ids[slot] = st[0]; cnts[slot] = st[1];
+            /* v0.1.118: a roll bigger than the item's stack (two enchanted books in the crypt's heart, the tower crown and the battle tower top) is split over
+               several slots; before, two books shared one slot and one enchantment */
+            int cap = Math.max(1, BetaMenuSystem.tagged(st[0]) ? 1 : MarshintineItemRegistry.get(st[0]) == null ? 64 : MarshintineItemRegistry.get(st[0]).maxStack);
+            if (cnts[slot] > cap && !BetaMenuSystem.tagged(st[0])) {
+                int rest = cnts[slot] - cap; cnts[slot] = cap;
+                while (rest > 0 && slot + 1 < 27) { slot++; ids[slot] = st[0]; cnts[slot] = Math.min(cap, rest); rest -= cnts[slot]; }
+            }
             if (BetaMenuSystem.tagged(st[0])) {   // explorer journals: one per slot, each a pre-written text (v0.1.5)
                 cnts[slot] = 1;
                 // v0.1.39: two in three are written for this chest alone (unique to the world and the place); the rest are the handwritten books of its kind

@@ -40,7 +40,13 @@ public class MarshintineFishingEngine {
                 int bx = (int) Math.floor(rx);
                 int by = (int) Math.floor(ry);
                 int bz = (int) Math.floor(rz);
-                if (by > InfiniteChunkWorld.MIN_Y && by < InfiniteChunkWorld.MAX_Y - 2 && world.getBlock(bx, by, bz) == 6) {
+                if (by <= InfiniteChunkWorld.MIN_Y || by >= InfiniteChunkWorld.MAX_Y - 2) break;
+                int hit = world.getBlock(bx, by, bz) & 0xFF;
+                /* v0.1.118: a line no longer passes through walls, or down through the ground into water below; the cast's arc still
+                   clears the ground just in front of the shore (the block under the feet's level) */
+                int feet = (int) Math.floor(py);
+                if (MarshintineCurrach.solid(hit) && (by >= feet || by < feet - 1)) break;
+                if (MarshintineCurrach.water(hit)) {   /* v0.1.118: water round kelp, seagrass and other waterlogged blocks counts */
                     isLineCast = true;
                     bobberX = rx;
                     bobberY = by + 0.90;
