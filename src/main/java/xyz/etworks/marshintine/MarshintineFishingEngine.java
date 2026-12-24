@@ -86,7 +86,7 @@ public class MarshintineFishingEngine {
                 biteTimer = 3.0f + (float) (Math.random() * 4.0);
             }
         } else {
-            biteTimer -= dt;
+            biteTimer -= dt * MarshintineBaubles.biteScale();   /* v0.1.112 the Fisher's Cap */
             if (biteTimer <= 0f) {
                 hookWindow = 2.2f; // 2.2-second window to reel in when bobber dips!
                 SoundEngine.playPop();

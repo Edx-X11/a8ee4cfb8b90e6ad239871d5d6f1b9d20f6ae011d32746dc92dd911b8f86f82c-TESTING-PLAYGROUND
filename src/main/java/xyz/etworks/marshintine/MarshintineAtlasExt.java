@@ -27,7 +27,7 @@ public final class MarshintineAtlasExt {
     // ---- sheet building --------------------------------------------------------------------------------------
     /** The terrain sheet extended with the v0.1.13 faces (w x 2h). */
     public static int[] extendTerrain(int[] px, int w, int h) {
-        int[] out = new int[w * h * 2];
+        int[] out = new int[w * h * (MarshintineAtlasMap.ROWS / 16)];   /* v0.1.112: 16 x ROWS */
         System.arraycopy(px, 0, out, 0, Math.min(px.length, w * h));
         int cell = w / 16;
         for (int i = 0; i < TERRAIN_TILES; i++) {
@@ -71,7 +71,7 @@ public final class MarshintineAtlasExt {
 
     /** The items sheet extended with the icons of items EXT_FIRST and up (w x 2h). */
     public static int[] extendItems(int[] px, int w, int h) {
-        int[] out = new int[w * h * 2];
+        int[] out = new int[w * h * (MarshintineAtlasMap.ROWS / 16)];   /* v0.1.112: 16 x ROWS */
         System.arraycopy(px, 0, out, 0, Math.min(px.length, w * h));
         int cell = w / 16;
         for (int id = MarshintineAtlasMap.EXT_FIRST; id <= MarshintineAtlasMap.EXT_MAX; id++) {

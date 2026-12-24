@@ -53,6 +53,8 @@ public final class MarshintinePlayerData {
     public static final int FARM_TAG = 0x4641524D;    // "FARM" (v0.1.71: farm positions, old-style crops and tilled soil)
     public static final int TOWR_TAG = 0x544F5752;   /* "TOWR" world: Battle Tower floors cleared, {x, z, mask} each (v0.1.101) */
     public static final int CLDR_TAG = 0x434C4452;   /* "CLDR" world: chunk loaders, dimension x y z each (v0.1.97) */
+    /** "BAUB" (player, v0.1.112): the worn baubles {8 ids, 8 tags}, the canisters used {hearts, eons} and a pack's extra 18 slots {id, count, tag}. */
+    public static final int BAUB_TAG = 0x42415542;
     public static final int ENCH_TAG = 0x454E4348, XPLV_TAG = 0x58504C56, ARMT_TAG = 0x41524D54;   // "ENCH" world: the realm's enchantment sets; "XPLV", "ARMT" player: experience and armour tags (v0.1.92)
     public static final int DEEP_TAG = 0x44454550;    // "DEEP" (v0.1.88: {roothearts broken, Rootmother down})
     public static final int RIFT_TAG = 0x52494654;    // "RIFT" (v0.1.81: {rifts closed, Warden down})
@@ -86,6 +88,10 @@ public final class MarshintinePlayerData {
         public int gameMode = -1;
         /** v0.1.9 Master Runestone gifts: bit 1 the Cairn's Ward, bit 2 the Loch's breath. */
         public int bonuses;
+        /** v0.1.112 baubles: 8 slots and their tags, the canisters used, and a worn pack's extra 18 slots. */
+        public final int[] baubles = new int[8], baubleTags = new int[8];
+        public int hearts, eons;
+        public final int[] packIds = new int[18], packCounts = new int[18], packTags = new int[18];
     }
 
     /** Everything stored in world.dat. */
@@ -170,7 +176,11 @@ public final class MarshintinePlayerData {
         if (p.xp != null && p.xp.length >= 2 && (p.xp[0] > 0 || p.xp[1] > 0)) { out.writeInt(XPLV_TAG); out.writeInt(p.xp[0]); out.writeInt(p.xp[1]); }   // v0.1.92
         boolean anyArmT = false; for (int t : p.armorTags) anyArmT |= t != 0;
         if (anyArmT) { out.writeInt(ARMT_TAG); for (int t : p.armorTags) out.writeInt(t); }
+        boolean baub = p.hearts != 0 || p.eons != 0; for (int b : p.baubles) baub |= b != 0; for (int c : p.packCounts) baub |= c != 0;   /* v0.1.112: written last, so an older build reads everything before it */
         if (coffer) { out.writeInt(COFFER_TAG); for (int i = 0; i < 27; i++) { out.writeInt(p.cofferIds[i]); out.writeInt(p.cofferCounts[i]); out.writeInt(p.cofferTags[i]); } }
+        if (baub) { out.writeInt(BAUB_TAG); for (int i = 0; i < 8; i++) out.writeInt(p.baubles[i]); for (int i = 0; i < 8; i++) out.writeInt(p.baubleTags[i]);
+            out.writeInt(p.hearts); out.writeInt(p.eons);
+            for (int i = 0; i < 18; i++) { out.writeInt(p.packIds[i]); out.writeInt(p.packCounts[i]); out.writeInt(p.packTags[i]); } }
         Path pf = playerFile(worldDir);
         if (pf.getParent() != null) Files.createDirectories(pf.getParent());
         writeChecked(pf, buf.toByteArray());
@@ -208,12 +218,17 @@ public final class MarshintinePlayerData {
                     for (int i = 0; i < 27; i++) { p.cofferIds[i] = in.readInt(); p.cofferCounts[i] = in.readInt(); p.cofferTags[i] = in.readInt(); }
                 } else if (tag == XPLV_TAG && in.available() >= 8) { p.xp = new int[]{in.readInt(), in.readInt()};   // v0.1.92
                 } else if (tag == ARMT_TAG && in.available() >= 16) { for (int i = 0; i < 4; i++) p.armorTags[i] = in.readInt();
+                } else if (tag == BAUB_TAG && in.available() >= 4 * (16 + 2 + 54)) {   // v0.1.112
+                    for (int i = 0; i < 8; i++) p.baubles[i] = in.readInt();
+                    for (int i = 0; i < 8; i++) p.baubleTags[i] = in.readInt();
+                    p.hearts = Math.max(0, Math.min(MarshintineBaubles.MAX_HEARTS, in.readInt())); p.eons = Math.max(0, Math.min(MarshintineBaubles.MAX_EONS, in.readInt()));
+                    for (int i = 0; i < 18; i++) { p.packIds[i] = in.readInt(); p.packCounts[i] = in.readInt(); p.packTags[i] = in.readInt(); }
                 } else if (tag == BONUS_TAG && in.available() >= 4) {
                     p.bonuses = in.readInt() & 3;
                 } else break;
             }
             if (!Double.isFinite(p.x) || !Double.isFinite(p.y) || !Double.isFinite(p.z)) return null;
-            sanitize(p.invIds, p.invCounts); sanitize(p.backpackIds, p.backpackCounts); sanitize(p.cofferIds, p.cofferCounts);   // v0.1.32
+            sanitize(p.invIds, p.invCounts); sanitize(p.backpackIds, p.backpackCounts); sanitize(p.cofferIds, p.cofferCounts); sanitize(p.packIds, p.packCounts);   // v0.1.32 (v0.1.112 the pack)
             p.health = Math.max(0, Math.min(40, p.health)); p.hunger = Math.max(0, Math.min(20, p.hunger));
             return p;
         } catch (Exception e) {

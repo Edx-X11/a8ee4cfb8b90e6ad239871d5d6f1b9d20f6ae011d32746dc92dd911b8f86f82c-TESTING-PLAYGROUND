@@ -96,6 +96,7 @@ public final class MarshintineExperience {
 
     /** Scatters motes worth {@code amount} around a point (split into a few). */
     public static void drop(double x, double y, double z, int amount, Random rng) {
+        amount = MarshintineBaubles.xp(amount);   /* v0.1.112 the Seeker's Amulet */
         while (amount > 0) {
             int v = amount >= 20 ? 10 : amount >= 6 ? 3 : 1;
             amount -= v;

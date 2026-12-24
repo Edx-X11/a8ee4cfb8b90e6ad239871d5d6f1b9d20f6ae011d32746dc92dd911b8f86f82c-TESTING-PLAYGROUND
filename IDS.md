@@ -182,6 +182,31 @@ Creature kinds 23 (Storm Sentinel) and 24 (Sky Wisp) are the citadel guardians (
 | 568 | harvesters_leggings | Harvester'S Leggings | armour (legs); bloomgrain pattern; each piece 15% double harvest, the set 75% (v0.1.110) |
 | 569 | harvesters_boots | Harvester'S Boots | armour (boots); bloomgrain pattern; each piece 15% double harvest, the set 75% (v0.1.110) |
 | 570 | eloyion_wings | Eloyion Wings | armour (chest slot): creative-like flight (tap jump twice); Crown Treasury 12% a chest, tower reliquaries 1% (v0.1.110) |
+| 571 | heart_shard | Heart Shard | material: heart canisters, the Locket, the Girdle and the Circlet; 3% of monsters, 2..4 from bosses (v0.1.112) |
+| 572 | heartglass_canister | Heartglass Canister | use: +1 heart permanently, up to 10 (v0.1.112) |
+| 573 | eon_canister | Eon Canister | use: +2 hearts permanently, up to 5 (v0.1.112) |
+| 574 | highland_satchel | Highland Satchel | bauble (back): backpack of 18 (v0.1.112) |
+| 575 | drovers_rucksack | Drover'S Rucksack | bauble (back): backpack of 27 (v0.1.112) |
+| 576 | delvers_pack | Delver'S Pack | bauble (back): backpack of 36 (v0.1.112) |
+| 577 | heartglass_locket | Heartglass Locket | bauble (amulet): +2 hearts (v0.1.112) |
+| 578 | amulet_of_the_furrow | Amulet Of The Furrow | bauble (amulet): +25% double harvest (v0.1.112) |
+| 579 | seekers_amulet | Seeker'S Amulet | bauble (amulet): +25% experience (v0.1.112) |
+| 580 | warding_amulet | Warding Amulet | bauble (amulet): -12% damage (v0.1.112) |
+| 581 | stags_ring | Stag'S Ring | bauble (ring): +10% speed (v0.1.112) |
+| 582 | miners_band | Miner'S Band | bauble (ring): +20% digging (v0.1.112) |
+| 583 | ember_ring | Ember Ring | bauble (ring): burning halved (v0.1.112) |
+| 584 | loch_ring | Loch Ring | bauble (ring): air x2 (v0.1.112) |
+| 585 | duelists_ring | Duelist'S Ring | bauble (ring): +1 melee damage (v0.1.112) |
+| 586 | foragers_belt | Forager'S Belt | bauble (belt): pickup reach x3 (v0.1.112) |
+| 587 | drovers_belt | Drover'S Belt | bauble (belt): hunger -30% (v0.1.112) |
+| 588 | girdle_of_the_hearth | Girdle Of The Hearth | bauble (belt): regenerate 1 per 12 s (v0.1.112) |
+| 589 | feather_charm | Feather Charm | bauble (charm): fall damage halved (v0.1.112) |
+| 590 | luckpenny_charm | Luckpenny Charm | bauble (charm): 15% extra mob loot roll (v0.1.112) |
+| 591 | hares_foot_charm | Hare'S-Foot Charm | bauble (charm): higher jump (v0.1.112) |
+| 592 | rowan_charm | Rowan Charm | bauble (charm): -10% damage (v0.1.112) |
+| 593 | wolf_fang_charm | Wolf-Fang Charm | bauble (charm): +1 melee damage (v0.1.112) |
+| 594 | fishers_cap | Fisher'S Cap | bauble (head): fish bite faster (v0.1.112) |
+| 595 | highland_circlet | Highland Circlet | bauble (head): regenerate 1 per 8 s (v0.1.112) |
 
 Farmland (v0.1.71) is Dirt (2) with states 40..43 (bit 0 wet, bit 1 rich), top tiles 113..116. Crops are the flower
 host (9) with state 64 + kind * 8 + age (kinds 0 barley, 1 neeps, 2 tatties, 3 pumpkin stem; ages 0..7), sprite tiles

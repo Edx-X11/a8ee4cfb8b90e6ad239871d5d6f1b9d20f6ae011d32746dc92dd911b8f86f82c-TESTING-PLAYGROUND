@@ -18,6 +18,40 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.112: Baubles
+
+Your inventory has a new **Baubles** column with eight slots: an amulet, two rings, a belt, two charms, your back and your head.
+
+### Heart canisters
+
+Monsters sometimes drop **Heart Shards** (three in a hundred), and every boss drops a few. Four shards round a glass vial make a **Heartglass Canister**: use it to gain a heart for good, up to ten. An **Eon Canister** adds two hearts at once, up to five. Craft one from a Heartglass Canister with Sunshard and Astral Gold, or find it in the Sky's richest chests. Past ten hearts, the health bar stacks a new row.
+
+### Packs
+
+Wear a **Highland Satchel**, **Drover's Rucksack** or **Delver's Pack** on your back for a backpack of 18, 27 or 36 slots, with no backpack taking up room in your inventory. The **Eloyion Wings** can go on your back too, which frees the chest slot for armour.
+
+### 22 baubles
+
+- **Amulets**: the Heartglass Locket (+2 hearts), the Amulet of the Furrow (Brigh's blessing: more double harvests), the Seeker's Amulet (more experience) and the Warding Amulet (softer blows).
+- **Rings**: Stag's Ring (faster), Miner's Band (digs faster), Ember Ring (fire burns half as much), Loch Ring (twice the breath) and Duelist's Ring (+1 damage). Two of the same ring work twice as well.
+- **Belts**: the Forager's Belt (items fly to you from afar), the Drover's Belt (slower hunger) and the Girdle of the Hearth (slow mending).
+- **Charms**: Feather, Luckpenny (more monster loot), Hare's-foot (higher jumps), Rowan (wards off harm) and Wolf-fang (+1 damage). The old Rose Gold Charm hangs in a charm slot too.
+- **Head**: the Fisher's Cap (fish bite sooner) and the Highland Circlet (mending).
+
+Each one is crafted at the table and also turns up in chests across all three worlds. To put one on, click its slot or shift-click it in your inventory. The wiki's new Baubles page has every recipe.
+
+### Fixes
+
+- The health bar now shows every heart past ten. Before, it never drew more than ten, even with the Twinheart.
+
+### For developers
+
+- Items 571 to 595; `MarshintineBaubles`.
+- The item sprite sheet grew from 32 to 48 rows in memory. The PNG files on disk are unchanged.
+- player.dat gets an optional trailing `BAUB` tag. The format VERSION is unchanged.
+- V01112BaublesTest runs 44 checks.
+- Removed Attam.
+
 ## Alpha v0.1.111: Fortress of Yemora
 
 The sixteenth update in **The Sky Opens** arc goes to the home of the five knights who bound Lord Vesprinc.

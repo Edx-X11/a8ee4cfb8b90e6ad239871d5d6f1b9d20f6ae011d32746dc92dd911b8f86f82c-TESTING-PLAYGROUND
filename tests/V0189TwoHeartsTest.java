@@ -45,7 +45,7 @@ public class V0189TwoHeartsTest {
 
         // ---- the Twinheart ----
         check(app.contains("(menu.invIds[s] & 0xFFFF) == MarshintineHeartsteel.TWINHEART) && menu.invCounts[s] > 0"), "carrying it, the anchor recall crosses worlds");
-        check(app.contains("int targetMaxHp = twin ? MarshintineHeartsteel.TWIN_MAX_HP") && MarshintineHeartsteel.TWIN_MAX_HP == 40, "it raises your health to forty");
+        check((app.contains("int targetMaxHp = twin ? MarshintineHeartsteel.TWIN_MAX_HP") || app.contains("int targetMaxHp = (twin ? MarshintineHeartsteel.TWIN_MAX_HP")) && MarshintineHeartsteel.TWIN_MAX_HP == 40, "it raises your health to forty");
         int healed = 0; for (int i = 0; i < 401; i++) healed += MarshintineHeartsteel.regen(0.05f, true, true);
         check(healed >= 9 && healed <= 10, "it heals a point every two seconds (" + healed + " in 20 s)");
         int none = 0; for (int i = 0; i < 200; i++) none += MarshintineHeartsteel.regen(0.05f, false, true) + MarshintineHeartsteel.regen(0.05f, true, false);

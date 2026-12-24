@@ -95,7 +95,7 @@ public final class MarshintineWorldLifecycle {
         System.arraycopy(app.menu.invTags, 0, p.invTags, 0, MarshintinePlayerData.INV_SLOTS);
         System.arraycopy(app.menu.backpackTags, 0, p.backpackTags, 0, MarshintinePlayerData.BACKPACK_SLOTS);
         System.arraycopy(app.menu.backpackCounts, 0, p.backpackCounts, 0, MarshintinePlayerData.BACKPACK_SLOTS);
-        MarshintineStorage.cofferToPlayer(app.menu, p);   // v0.1.13
+        MarshintineStorage.cofferToPlayer(app.menu, p); MarshintineBaubles.toPlayer(app.menu, p);   /* v0.1.112 */    // v0.1.13
         final MarshintinePlayerData.World w = new MarshintinePlayerData.World();
         w.spawnX = app.spawnX; w.spawnY = app.spawnY; w.spawnZ = app.spawnZ; w.worldTime = (float) app.worldTicks;
         w.mined = BetterStatsTracker.blocksMined; w.placed = BetterStatsTracker.blocksPlaced;
@@ -224,7 +224,7 @@ public final class MarshintineWorldLifecycle {
         System.arraycopy(p.backpackTags, 0, app.menu.backpackTags, 0, MarshintinePlayerData.BACKPACK_SLOTS);
         System.arraycopy(p.armor, 0, app.menu.armorIds, 0, 4);
         System.arraycopy(p.armorTags, 0, app.menu.armorTags, 0, 4);   // v0.1.92
-        MarshintineStorage.cofferFromPlayer(app.menu, p);   // v0.1.13
+        MarshintineStorage.cofferFromPlayer(app.menu, p); MarshintineBaubles.fromPlayer(app.menu, p);   /* v0.1.112 */    // v0.1.13
         if (!remap.isEmpty()) {   // v0.1.17
             MarshintineIdPalette.apply(remap, app.menu.invIds); MarshintineIdPalette.apply(remap, app.menu.backpackIds); MarshintineIdPalette.apply(remap, app.menu.armorIds);
             for (java.util.Map.Entry<String, int[]> e : app.menu.chestIds.entrySet()) if (MarshintineStorage.personal(e.getKey())) MarshintineIdPalette.apply(remap, e.getValue());

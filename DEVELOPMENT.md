@@ -299,6 +299,7 @@ and adventure mod, a sky dimension, a giant-creature mod); everything we make is
 - v0.1.109 Sky Gardens: `MarshintineSkyFarm` (crops 4..6, glowvines, melons, farmsteads, Farmer's Logs family farm with RARE picks). Audit: per-dimension farm index (`MarshintineFarm.inDim`, saved y + 10000*dim), crop painter bounded to the valley crops.
 - v0.1.110 The Eloyion: `MarshintineEloyion` (statues, crown forge, wings via `mayFly`, Harvester's set via `harvestMultiplier`), 10 crypt-family parchments with the War of Realms lore, gen 163.
 - v0.1.111 Fortress of Yemora: `MarshintineYemoraFortress` (rock, wall, keep with Archive, spiral shaft, DFS labyrinth Crypt of Eons with the Heart), 6 loot tables, 16 Archive books, gen 164.
+- v0.1.112 Baubles: `MarshintineBaubles` (8 slots, 25 items, canisters, packs, effects mirrored by `sync`), BAUB player tag, item atlas to 48 rows, stacked heart rows.
 - Next: v0.1.40 audits from the daily runs (stack limits per item, item drops despawning); then more Hollow ideas.
 
 ### Later (after everything above) - the Hollow Cathedral

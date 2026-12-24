@@ -18,7 +18,7 @@ public class V01110EloyionTest {
         String[] names = {"HARVESTER'S HELMET", "HARVESTER'S CHESTPLATE", "HARVESTER'S LEGGINGS", "HARVESTER'S BOOTS", "ELOYION WINGS"};
         boolean named = true, icons = true;
         for (int i = 0; i < 5; i++) { var d = MarshintineItemRegistry.get(566 + i); named &= d != null && names[i].equals(d.displayName) && "ARMOR".equals(d.toolClass); icons &= MarshintineAtlasExt2.icon16(566 + i) != null; }
-        check(named && MarshintineItemRegistry.LAST_EXTRA == 570, "items 566..570: the Harvester's set and the Eloyion Wings");
+        check(named && MarshintineItemRegistry.LAST_EXTRA >= 570, "items 566..570: the Harvester's set and the Eloyion Wings");
         check(icons, "each has an icon");
         boolean slots = true; for (int i = 0; i < 4; i++) slots &= MarshintineCombatGear.slotOf(566 + i) == i;
         check(slots && MarshintineCombatGear.slotOf(570) == 1, "the set fills the four slots; the wings go in the chest slot");

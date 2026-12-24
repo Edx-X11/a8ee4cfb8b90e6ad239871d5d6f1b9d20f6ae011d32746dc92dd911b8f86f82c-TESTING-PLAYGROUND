@@ -35,11 +35,11 @@ public final class MarshintineAtlasMap {
      * block faces in the terrain sheet, and the icons of items {@link #EXT_FIRST}..{@link #EXT_MAX} in the items sheet.
      * Texture V coordinates are therefore row / ROWS (see {@link #tv}).
      */
-    public static final int ROWS = 32;
+    public static final int ROWS = 48;   /* v0.1.112: rows 32..47 hold the icons of items EXT_FIRST + 256 and up */
     /** v0.1.17: item slots at or below this row are on icon pages, not the items atlas (see MarshintineIconPages). */
     public static final int DYNAMIC_ROW0 = 1 << 16;
     public static boolean onIconPage(int row) { return row >= DYNAMIC_ROW0; }
-    public static final int EXT_FIRST = MAX_EXTRA + 1, EXT_MAX = EXT_FIRST + 255;
+    public static final int EXT_FIRST = MAX_EXTRA + 1, EXT_MAX = EXT_FIRST + 511;   /* v0.1.112: two pages of extension rows (16..47) */
     /** Texture V of the top of a row in a 16 x ROWS sheet. */
     public static float tv(int row) { return row / (float) ROWS; }
     /** Height of one row in texture V units. */

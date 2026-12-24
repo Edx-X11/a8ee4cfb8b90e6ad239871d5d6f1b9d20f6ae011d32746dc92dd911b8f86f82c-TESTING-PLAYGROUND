@@ -273,7 +273,7 @@ public class V0119StratosphereAndWeatherTest {
 
     static void wiring() throws Exception {
         String g = src("MarshintineGameApp.java");
-        check(g.contains("MarshintineStratosphere.jumpVy(8.4, py)"), "the game uses the thin-air jump");
+        check(g.contains("MarshintineStratosphere.jumpVy(8.4, py)") || g.contains("MarshintineStratosphere.jumpVy(8.4 * MarshintineBaubles.jumpScale(), py)"), "the game uses the thin-air jump");   /* v0.1.112: with the Hare's-foot Charm */
         check(g.contains("MarshintineStratosphere.glide(gv, yaw") && g.contains("peakFallY = py;   // no fall damage while gliding"), "holding the glider glides (and stops fall damage)");
         check(g.contains("tickStorms(dt)") && g.contains("MarshintineStratosphere.strikeRod(") && g.contains("SoundEngine.playThunder(dist)"), "storms strike, thunder sounds, rods take the strike");
         check(g.contains("snowLineShift(season())"), "winter snow reaches the weather");

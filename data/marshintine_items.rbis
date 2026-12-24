@@ -444,4 +444,29 @@ game.register_items([
     { id: 568, key: "harvesters_leggings", name: "HARVESTER'S LEGGINGS", icon: [15, 30], stack: 1, category: :armor },   // v0.1.110
     { id: 569, key: "harvesters_boots", name: "HARVESTER'S BOOTS", icon: [0, 31], stack: 1, category: :armor },   // v0.1.110
     { id: 570, key: "eloyion_wings", name: "ELOYION WINGS", icon: [1, 31], stack: 1, category: :armor },   // v0.1.110
+    { id: 571, key: "heart_shard", name: "HEART SHARD", icon: [2, 31], stack: 64, category: :miscellaneous },   // v0.1.112
+    { id: 572, key: "heartglass_canister", name: "HEARTGLASS CANISTER", icon: [3, 31], stack: 16, category: :miscellaneous },   // v0.1.112
+    { id: 573, key: "eon_canister", name: "EON CANISTER", icon: [4, 31], stack: 16, category: :miscellaneous },   // v0.1.112
+    { id: 574, key: "highland_satchel", name: "HIGHLAND SATCHEL", icon: [5, 31], stack: 1, category: :armor },   // v0.1.112
+    { id: 575, key: "drovers_rucksack", name: "DROVER'S RUCKSACK", icon: [6, 31], stack: 1, category: :armor },   // v0.1.112
+    { id: 576, key: "delvers_pack", name: "DELVER'S PACK", icon: [7, 31], stack: 1, category: :armor },   // v0.1.112
+    { id: 577, key: "heartglass_locket", name: "HEARTGLASS LOCKET", icon: [8, 31], stack: 1, category: :armor },   // v0.1.112
+    { id: 578, key: "amulet_of_the_furrow", name: "AMULET OF THE FURROW", icon: [9, 31], stack: 1, category: :armor },   // v0.1.112
+    { id: 579, key: "seekers_amulet", name: "SEEKER'S AMULET", icon: [10, 31], stack: 1, category: :armor },   // v0.1.112
+    { id: 580, key: "warding_amulet", name: "WARDING AMULET", icon: [11, 31], stack: 1, category: :armor },   // v0.1.112
+    { id: 581, key: "stags_ring", name: "STAG'S RING", icon: [12, 31], stack: 1, category: :armor },   // v0.1.112
+    { id: 582, key: "miners_band", name: "MINER'S BAND", icon: [13, 31], stack: 1, category: :armor },   // v0.1.112
+    { id: 583, key: "ember_ring", name: "EMBER RING", icon: [14, 31], stack: 1, category: :armor },   // v0.1.112
+    { id: 584, key: "loch_ring", name: "LOCH RING", icon: [15, 31], stack: 1, category: :armor },   // v0.1.112
+    { id: 585, key: "duelists_ring", name: "DUELIST'S RING", icon: [0, 32], stack: 1, category: :armor },   // v0.1.112
+    { id: 586, key: "foragers_belt", name: "FORAGER'S BELT", icon: [1, 32], stack: 1, category: :armor },   // v0.1.112
+    { id: 587, key: "drovers_belt", name: "DROVER'S BELT", icon: [2, 32], stack: 1, category: :armor },   // v0.1.112
+    { id: 588, key: "girdle_of_the_hearth", name: "GIRDLE OF THE HEARTH", icon: [3, 32], stack: 1, category: :armor },   // v0.1.112
+    { id: 589, key: "feather_charm", name: "FEATHER CHARM", icon: [4, 32], stack: 1, category: :armor },   // v0.1.112
+    { id: 590, key: "luckpenny_charm", name: "LUCKPENNY CHARM", icon: [5, 32], stack: 1, category: :armor },   // v0.1.112
+    { id: 591, key: "hares_foot_charm", name: "HARE'S-FOOT CHARM", icon: [6, 32], stack: 1, category: :armor },   // v0.1.112
+    { id: 592, key: "rowan_charm", name: "ROWAN CHARM", icon: [7, 32], stack: 1, category: :armor },   // v0.1.112
+    { id: 593, key: "wolf_fang_charm", name: "WOLF-FANG CHARM", icon: [8, 32], stack: 1, category: :armor },   // v0.1.112
+    { id: 594, key: "fishers_cap", name: "FISHER'S CAP", icon: [9, 32], stack: 1, category: :armor },   // v0.1.112
+    { id: 595, key: "highland_circlet", name: "HIGHLAND CIRCLET", icon: [10, 32], stack: 1, category: :armor },   // v0.1.112
 ])

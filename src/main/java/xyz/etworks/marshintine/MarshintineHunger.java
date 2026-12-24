@@ -29,7 +29,7 @@ public final class MarshintineHunger {
 
     public void reset() { hunger = MAX; saturation = 5f; exhaustion = 0f; regenTimer = 0f; starveTimer = 0f; }
 
-    public void addExhaustion(float e) { if (e > 0) exhaustion = Math.min(40f, exhaustion + e * MarshintineShrines.hungerScale()); }   // v0.1.75: Eilid's blessing, the gods' anger
+    public void addExhaustion(float e) { if (e > 0) exhaustion = Math.min(40f, exhaustion + e * MarshintineShrines.hungerScale() * MarshintineBaubles.hungerScale()); }   /* v0.1.112 the Drover's Belt */   // v0.1.75: Eilid's blessing, the gods' anger
 
     public boolean canSprint() { return hunger > 6; }
 

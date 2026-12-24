@@ -33,7 +33,7 @@ public final class MarshintineEloyion {
     // ------------------------------------------------------------------ the wings
 
     /** Whether the worn armour includes the Eloyion Wings (unbroken). */
-    public static boolean wingsOn(int[] armour) { return armour != null && armour.length > 1 && armour[1] == WINGS; }
+    public static boolean wingsOn(int[] armour) { return (armour != null && armour.length > 1 && armour[1] == WINGS) || MarshintineBaubles.has(WINGS); }   /* v0.1.112: or on the back slot */
 
     /** Flight is allowed in Creative, in Spectator, or with the wings on. */
     public static boolean mayFly(boolean creative, boolean spectator, int[] armour) { return creative || spectator || wingsOn(armour); }
@@ -46,7 +46,7 @@ public final class MarshintineEloyion {
     public static int harvesterPieces(int[] armour) { int n = 0; if (armour != null) for (int i = 0; i < armour.length && i < 4; i++) if (armour[i] == HARVESTER + i) n++; return n; }
 
     /** The chance of a double harvest: 15% a piece, 75% for the whole set. */
-    public static double doubleChance(int[] armour) { int n = harvesterPieces(armour); return n >= 4 ? 0.75 : 0.15 * n; }
+    public static double doubleChance(int[] armour) { int n = harvesterPieces(armour); return Math.min(1.0, (n >= 4 ? 0.75 : 0.15 * n) + MarshintineBaubles.harvestBonus()); }   /* v0.1.112 the Amulet of the Furrow */
 
     /** The harvest multiplier for one harvest: 2 when the set's luck holds, else 1. */
     public static int harvestMultiplier(int[] armour, Random rng) { double c = doubleChance(armour); return c > 0 && rng.nextDouble() < c ? 2 : 1; }

@@ -60,6 +60,7 @@ public final class BetaMenuSystem {
     public int[] tagsOf(int[] ids) {
         if (ids == invIds) return invTags;
         if (ids == backpackIds) return backpackTags;
+        if (ids == packIds) return packTags;   // v0.1.112
         if (ids == craftGrid) return craftGridTags;
         if (ids == tableGrid) return tableGridTags;
         if (ids == enchantSlots) return enchantTags;   // v0.1.92
@@ -332,6 +333,15 @@ public final class BetaMenuSystem {
     /** v0.1.92: tags for the altar and tinker slots (so a tool laid there keeps its wear and enchantments), the armour, and the anvil. */
     public final int[] enchantTags = new int[3], tinkerTags = new int[3], armorTags = new int[4];
     public final int[] anvilIds = new int[2], anvilCounts = new int[2], anvilTags = new int[2];
+    /** v0.1.112 Baubles: the eight accessory slots (amulet, ring, ring, belt, charm, charm, back, head), the heart canisters used, and a pack's slots past the backpack's 18. */
+    public final int[] baubleIds = new int[MarshintineBaubles.SLOTS], baubleTags = new int[MarshintineBaubles.SLOTS];
+    public int heartCanisters = 0, eonCanisters = 0;
+    public final int[] packIds = new int[MarshintineBaubles.PACK_EXTRA], packCounts = new int[MarshintineBaubles.PACK_EXTRA], packTags = new int[MarshintineBaubles.PACK_EXTRA];
+    /** How many backpack slots are open: 18 with the old backpack carried, or a worn pack's own size. */
+    public int backpackCapacity() { return MarshintineBaubles.capacity(hasBackpack(), baubleIds[6]); }
+    static final int BAUBLE_DX = 384, BAUBLE_W = 92, BAUBLE_H = 222;
+    static int baubleX(int i) { return BAUBLE_DX + 8 + (i % 2) * 40; }
+    static int baubleY(int i) { return 26 + (i / 2) * 40; }
     public final java.util.Random bindRng = new java.util.Random();
 
     private static int[] matchBetaRecipe(int[] g) {
@@ -465,6 +475,8 @@ public final class BetaMenuSystem {
         if (h == 2 && w == 3 && p[0]==30 && p[1]==30 && p[2]==30 && p[3]==10 && p[4]==10 && p[5]==10) return new int[]{29, 1};
         int[] shapes = MarshintineToolShapes.recipe(p, h, w);   // v0.1.76 fix: every material's axe, hoe, shovel and sword in the grid
         if (shapes != null) return shapes;
+        int[] v1112 = MarshintineBaubles.recipe(p, h, w);   /* v0.1.112 baubles, packs and heart canisters */
+        if (v1112 != null) return v1112;
         int[] padded = paddedModuleRecipe(p, h, w);   // v0.1.76 fix: axes and hoes of the later materials in the grid
         if (padded != null) return padded;
         return new int[]{0, 0};
@@ -591,11 +603,13 @@ public final class BetaMenuSystem {
                 if (cursorId == 0 || MarshintineCombatGear.slotOf(cursorId) == a) { int o = armorIds[a], ot = armorTags[a]; armorIds[a] = cursorId; armorTags[a] = cursorId == 0 ? 0 : cursorTag; cursorId = o; cursorCount = o == 0 ? 0 : 1; cursorTag = o == 0 ? 0 : ot; SoundEngine.playPop(); }   // v0.1.92: armour keeps its enchantments
                 return true;
             }
+            if (screen == Screen.INVENTORY) for (int i = 0; i < MarshintineBaubles.SLOTS; i++) if (hit(mx, my, px0 + baubleX(i), py0 + baubleY(i), 36, 36)) { clickBauble(i); return true; }   // v0.1.112
             if ((screen == Screen.INVENTORY || screen == Screen.CRAFTING_TABLE) && jei.handleClick(mx, my, w, h, rightClick, this)) return true; if (screen == Screen.INVENTORY) {
-            if (hasBackpack()) {
-                for (int i = 0; i != 18; i++) if (hit(mx, my, px0 + 14 + (i % 9) * 40, py0 + 332 + (i / 9) * 40, 36, 36)) {
-                    if (shiftDown) quickMove(backpackIds, backpackCounts, i, invIds, invCounts, 0, 36);
-                    else swapSlot(backpackIds, backpackCounts, rightClick, i);
+            { int cap = backpackCapacity();   // v0.1.112: the old backpack's 18, or a worn pack's 18, 27 or 36
+                for (int i = 0; i < cap; i++) if (hit(mx, my, px0 + 14 + (i % 9) * 40, py0 + 332 + (i / 9) * 40, 36, 36)) {
+                    int[] ids = i < 18 ? backpackIds : packIds, cnts = i < 18 ? backpackCounts : packCounts; int k = i < 18 ? i : i - 18;
+                    if (shiftDown) quickMove(ids, cnts, k, invIds, invCounts, 0, 36);
+                    else swapSlot(ids, cnts, rightClick, k);
                     return true;
                 }
             }
@@ -796,6 +810,8 @@ return true;
         java.util.Arrays.fill(tinkerSlots, 0); java.util.Arrays.fill(tinkerCounts, 0);
         java.util.Arrays.fill(enchantTags, 0); java.util.Arrays.fill(tinkerTags, 0); java.util.Arrays.fill(armorTags, 0);   // v0.1.92
         java.util.Arrays.fill(anvilIds, 0); java.util.Arrays.fill(anvilCounts, 0); java.util.Arrays.fill(anvilTags, 0);
+        java.util.Arrays.fill(baubleIds, 0); java.util.Arrays.fill(baubleTags, 0); heartCanisters = 0; eonCanisters = 0;   // v0.1.112
+        java.util.Arrays.fill(packIds, 0); java.util.Arrays.fill(packCounts, 0); java.util.Arrays.fill(packTags, 0);
         chestIds.clear(); chestCounts.clear();
         cursorId = 0; cursorCount = 0;
     }
@@ -806,6 +822,10 @@ return true;
     public boolean tryShiftMoveInv(int idx) {
         if (!shiftDown || invIds[idx] == 0 || invCounts[idx] <= 0) return false;
         int id = invIds[idx]; int cnt = invCounts[idx];
+        if (screen == Screen.INVENTORY && MarshintineBaubles.isBauble(id) && invCounts[idx] == 1) {   // v0.1.112: shift-click puts a bauble on
+            for (int b = 0; b < MarshintineBaubles.SLOTS; b++) if (baubleIds[b] == 0 && MarshintineBaubles.fits(b, id) && (b != 6 || MarshintineBaubles.mayChangeBack(hasBackpack(), 0, id, backpackCounts, packCounts))) {
+                baubleIds[b] = id; baubleTags[b] = invTags[idx]; invIds[idx] = 0; invCounts[idx] = 0; invTags[idx] = 0; SoundEngine.playPop(); return true; }
+        }
         int start = (idx < 9) ? 9 : 0, end = (idx < 9) ? 36 : 9;
         if (keepsTag(id)) {
             for (int s2 = start; s2 < end; s2++) if (invIds[s2] == 0) { invIds[s2] = id; invCounts[s2] = cnt; invTags[s2] = invTags[idx]; invIds[idx] = 0; invCounts[idx] = 0; invTags[idx] = 0; return true; }
@@ -1015,10 +1035,13 @@ return true;
             for (int i = 0; i != 27; i++) drawInvSlot(px0 + 14 + (i % 9) * 40, py0 + 148 + (i / 9) * 40, 36, invIds[9 + i], invCounts[9 + i], invTags[9 + i]);
             for (int i = 0; i != 9; i++) drawInvSlot(px0 + 14 + i * 40, py0 + 276, 36, invIds[i], invCounts[i], invTags[i]);
             if (screen == Screen.INVENTORY || screen == Screen.CRAFTING_TABLE) {
-        if (screen == Screen.INVENTORY && hasBackpack()) {
-            glDisable(GL_TEXTURE_2D); glColor3f(0.14f, 0.10f, 0.17f); fillRect(px0, py0 + 324, 380, 92); strokeRect(px0, py0 + 324, 380, 92, 0.96f, 0.45f, 0.71f);
-            for (int i = 0; i != 18; i++) drawInvSlot(px0 + 14 + (i % 9) * 40, py0 + 332 + (i / 9) * 40, 36, backpackIds[i], backpackCounts[i], backpackTags[i]);
-        } jei.render(this, w, h, mouseX, mouseY, 0.016f);
+        if (screen == Screen.INVENTORY && backpackCapacity() > 0) {   // v0.1.112: a worn pack opens up to four rows
+            int cap = backpackCapacity(), rows = (cap + 8) / 9, ph = 12 + rows * 40;
+            glDisable(GL_TEXTURE_2D); glColor3f(0.14f, 0.10f, 0.17f); fillRect(px0, py0 + 324, 380, ph); strokeRect(px0, py0 + 324, 380, ph, 0.96f, 0.45f, 0.71f);
+            for (int i = 0; i < cap; i++) { boolean lo = i < 18; int k = lo ? i : i - 18;
+                drawInvSlot(px0 + 14 + (i % 9) * 40, py0 + 332 + (i / 9) * 40, 36, lo ? backpackIds[k] : packIds[k], lo ? backpackCounts[k] : packCounts[k], lo ? backpackTags[k] : packTags[k]); }
+        }
+        if (screen == Screen.INVENTORY) drawBaubles(px0, py0);   // v0.1.112 jei.render(this, w, h, mouseX, mouseY, 0.016f);
             int bx = px0 - 208, by = py0;
             if (bx >= 6 && GameOptions.recipeBook) {   // v0.1.66: only when the window has room for it (it was cut off at the left edge); v0.1.93: and the book is open
             glDisable(GL_TEXTURE_2D); glColor3f(0.13f, 0.10f, 0.16f); fillRect(bx, by, 198, 326); strokeRect(bx, by, 198, 326, 0.96f, 0.45f, 0.71f);
@@ -1321,6 +1344,36 @@ return true;
     }
     static float frac(float f) { return f - (float) Math.floor(f); }
 
+    /** v0.1.112: a click on a bauble slot swaps it with the cursor, when the cursor's item fits (and a pack only comes off when its extra slots are empty). */
+    void clickBauble(int i) {
+        if (cursorId != 0 && (!MarshintineBaubles.fits(i, cursorId) || cursorCount != 1)) { hoverTip = "ONLY A " + MarshintineBaubles.SLOT_NAME[i] + " GOES HERE"; return; }
+        if (i == 6 && !MarshintineBaubles.mayChangeBack(hasBackpack(), baubleIds[6], cursorId, backpackCounts, packCounts)) { hoverTip = "EMPTY THE PACK FIRST"; SoundEngine.playUiClick(); return; }
+        int o = baubleIds[i], ot = baubleTags[i];
+        baubleIds[i] = cursorId; baubleTags[i] = cursorId == 0 ? 0 : cursorTag;
+        cursorId = o; cursorCount = o == 0 ? 0 : 1; cursorTag = o == 0 ? 0 : ot;
+        SoundEngine.playPop();
+    }
+
+    static final String[] BAUBLE_LABEL = {"AMU", "RING", "RING", "BELT", "CHRM", "CHRM", "BACK", "HEAD"};
+
+    /** v0.1.112: the bauble column to the right of the inventory, with the hearts the canisters have given. */
+    void drawBaubles(int px0, int py0) {
+        int bx = px0 + BAUBLE_DX;
+        glDisable(GL_TEXTURE_2D); glColor3f(0.15f, 0.12f, 0.18f); fillRect(bx, py0, BAUBLE_W, BAUBLE_H); strokeRect(bx, py0, BAUBLE_W, BAUBLE_H, 0.96f, 0.45f, 0.71f);
+        drawText(bx + 9, py0 + 9, "BAUBLES", 1.2f, 0.99f, 0.97f, 0.98f);
+        for (int i = 0; i < MarshintineBaubles.SLOTS; i++) {
+            int x = px0 + baubleX(i), y = py0 + baubleY(i);
+            drawInvSlot(x, y, 36, baubleIds[i], baubleIds[i] == 0 ? 0 : 1, baubleTags[i]);
+            if (baubleIds[i] == 0) { glDisable(GL_TEXTURE_2D); drawText(x + 4, y + 14, BAUBLE_LABEL[i], 0.8f, 0.42f, 0.34f, 0.50f);
+                if (hit(mouseX, mouseY, x, y, 36, 36)) hoverTip = MarshintineBaubles.SLOT_NAME[i] + " SLOT"; }
+        }
+        int extra = MarshintineBaubles.bonusMaxHp() / 2;
+        glDisable(GL_TEXTURE_2D);
+        drawText(bx + 9, py0 + 190, "+" + extra + " HEARTS", 1.1f, 0.94f, 0.36f, 0.44f);
+        drawText(bx + 9, py0 + 205, heartCanisters + "/10  " + eonCanisters + "/5", 0.9f, 0.72f, 0.65f, 0.77f);
+        if (hit(mouseX, mouseY, bx, py0 + 186, BAUBLE_W, 32)) hoverTip = "HEARTGLASS CANISTERS " + heartCanisters + "/10, EON CANISTERS " + eonCanisters + "/5";
+    }
+
     public void drawInvSlot(int x, int y, int sz, int id, int count) { drawInvSlot(x, y, sz, id, count, 0); }
     /** v0.1.91: with the slot's tag, so a worn tool shows its wear bar. */
     public void drawInvSlot(int x, int y, int sz, int id, int count, int tag) {
@@ -1344,7 +1397,7 @@ return true;
                 glDisable(GL_TEXTURE_2D); glColor3f(0.1f, 0.1f, 0.1f); fillRect(x + 4, y + sz - 6, sz - 8, 3);
                 glColor3f(1f - pct, pct, 0.25f); fillRect(x + 4, y + sz - 6, (int) ((sz - 8) * pct), 3);
                 if (hovered) { int sIdx = (y > 400) ? ((x - ((1280 - 396) / 2 + 14)) / 40) : -1; String ench = ToolAttributeSystem.slotEnchantName.containsKey(sIdx) ? " [" + ToolAttributeSystem.slotEnchantName.get(sIdx) + " " + ToolAttributeSystem.slotEnchantLevel.get(sIdx) + "]" : ""; hoverTip = blockFullName(id) + " (" + curD + "/" + maxD + ")" + ench; }
-            } else if (hovered) hoverTip = blockFullName(id);
+            } else if (hovered) hoverTip = blockFullName(id) + MarshintineBaubles.tip(id);   // v0.1.112: what a bauble does
         }
     }
 

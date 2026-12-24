@@ -240,6 +240,7 @@ public final class MarshintineInputHandler {
                     if (app.farmRightClick()) return;   // v0.1.71 the farm (before eating, so neeps and tatties plant)
                     if (app.phaseCRightClick(win)) return;   // v0.1.5: throw eggs, read books, pin the map, eat or place cake
                     // v0.1.5: food fills the hunger bar (values from data/marshintine_items.rbis); berries still plant on a block
+                    if (app.useCanister()) return;   /* v0.1.112 heart canisters */
                     if (MarshintineFood.isFood(heldItem) && !(heldItem == 102 && app.targetBlock != null) && app.eatHeld()) return;
                     // SUBSYSTEMS: fishing and animal husbandry (no target block needed)
                     if (MarshintineSubsystemOrchestrator.handleRightClickAny(app)) { app.swingTimer = 1.0f; return; }

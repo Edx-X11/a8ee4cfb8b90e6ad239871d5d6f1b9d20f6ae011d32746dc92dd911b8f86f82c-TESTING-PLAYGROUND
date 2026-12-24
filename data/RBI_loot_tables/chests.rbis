@@ -26,6 +26,7 @@ game.loot_table("marshintine:ruined_shrine_chest", rolls: [4, 7], entries: [
 ])
 
 game.loot_table("marshintine:sea_temple_chest", rolls: [4, 7], entries: [
+    { item: "marshintine:loch_ring",  chance: 0.08, count: [1, 1] },   // v0.1.112 baubles
     { item: "marshintine:music_disc_currach_waltz", weight: 4, count: [1, 1] },   // v0.1.16
     { item: "marshintine:stained_rose_glass_sea_cyan", weight: 8, count: [2, 6] },   // v0.1.13
     { item: "marshintine:signed_journal", chance: 0.15, count: [1, 1] },   // explorer journal (v0.1.5), some with treasure maps
@@ -60,6 +61,10 @@ game.loot_table("marshintine:geode_chamber_chest", rolls: [4, 7], entries: [
 ])
 
 game.loot_table("marshintine:dungeon_chest", rolls: [3, 6], entries: [
+    { item: "marshintine:heart_shard",  chance: 0.25, count: [1, 2] },   // v0.1.112 baubles
+    { item: "marshintine:feather_charm",  chance: 0.06, count: [1, 1] },   // v0.1.112 baubles
+    { item: "marshintine:luckpenny_charm",  chance: 0.05, count: [1, 1] },   // v0.1.112 baubles
+    { item: "marshintine:highland_satchel",  chance: 0.05, count: [1, 1] },   // v0.1.112 baubles
     { item: "marshintine:string",            weight: 26, count: [1, 4] },
     { item: "marshintine:bread",             weight: 22, count: [1, 3] },
     { item: "marshintine:cobalt_ingot",      weight: 20, count: [1, 4] },
@@ -75,6 +80,8 @@ game.loot_table("marshintine:dungeon_chest", rolls: [3, 6], entries: [
 ])
 
 game.loot_table("marshintine:mineshaft_chest", rolls: [3, 6], entries: [
+    { item: "marshintine:miners_band",  chance: 0.06, count: [1, 1] },   // v0.1.112 baubles
+    { item: "marshintine:heart_shard",  chance: 0.15, count: [1, 1] },   // v0.1.112 baubles
     { item: "marshintine:signed_journal", chance: 0.12, count: [1, 1] },   // explorer journal (v0.1.5), some with treasure maps
     { item: "marshintine:charcoal",          weight: 28, count: [3, 8] },
     { item: "marshintine:cobalt_ingot",      weight: 22, count: [1, 5] },
@@ -88,6 +95,8 @@ game.loot_table("marshintine:mineshaft_chest", rolls: [3, 6], entries: [
 ])
 
 game.loot_table("marshintine:village_hut_chest", rolls: [3, 5], entries: [
+    { item: "marshintine:hares_foot_charm",  chance: 0.05, count: [1, 1] },   // v0.1.112 baubles
+    { item: "marshintine:highland_satchel",  chance: 0.04, count: [1, 1] },   // v0.1.112 baubles
     { item: "marshintine:signed_journal", chance: 0.25, count: [1, 1] },   // explorer journal (v0.1.5), some with treasure maps
     { item: "marshintine:bread",             weight: 26, count: [1, 4] },
     { item: "marshintine:highland_apple",    weight: 22, count: [1, 4] },
@@ -102,6 +111,8 @@ game.loot_table("marshintine:village_hut_chest", rolls: [3, 5], entries: [
 ])
 
 game.loot_table("marshintine:sunken_loch_chest", rolls: [3, 6], entries: [
+    { item: "marshintine:loch_ring",  chance: 0.10, count: [1, 1] },   // v0.1.112 baubles
+    { item: "marshintine:fishers_cap",  chance: 0.06, count: [1, 1] },   // v0.1.112 baubles
     { item: "marshintine:signed_journal", chance: 0.25, count: [1, 1] },   // explorer journal (v0.1.5), some with treasure maps
     { item: "marshintine:loch_trout",        weight: 28, count: [1, 4] },
     { item: "marshintine:kelp",              weight: 24, count: [3, 8] },
@@ -116,6 +127,8 @@ game.loot_table("marshintine:sunken_loch_chest", rolls: [3, 6], entries: [
 ])
 
 game.loot_table("marshintine:forgotten_grave_chest", rolls: [2, 4], entries: [
+    { item: "marshintine:rowan_charm",  chance: 0.10, count: [1, 1] },   // v0.1.112 baubles
+    { item: "marshintine:heart_shard",  chance: 0.20, count: [1, 1] },   // v0.1.112 baubles
     { item: "marshintine:bone",           chance: 0.60, count: [1, 4] },   // v0.1.5
     { item: "marshintine:signed_journal", chance: 0.20, count: [1, 1] },   // explorer journal (v0.1.5), some with treasure maps
     { item: "marshintine:book",              weight: 20, count: [1, 1] },
@@ -361,6 +374,9 @@ game.loot_table("marshintine:dwarven_keeper_chest", rolls: [2, 4], entries: [
 ])
 
 game.loot_table("marshintine:dwarven_treasury_chest", rolls: [5, 8], entries: [
+    { item: "marshintine:miners_band",  chance: 0.12, count: [1, 1] },   // v0.1.112 baubles
+    { item: "marshintine:delvers_pack",  chance: 0.05, count: [1, 1] },   // v0.1.112 baubles
+    { item: "marshintine:stags_ring",  chance: 0.06, count: [1, 1] },   // v0.1.112 baubles
     { item: "marshintine:music_disc_dwarven_echoes", weight: 5, count: [1, 1] },   // v0.1.16
     { item: "marshintine:signed_journal",          chance: 0.40, count: [1, 1] },
     { item: "marshintine:master_runestone_cairn",  weight: 8,  count: [1, 1] },
@@ -439,6 +455,9 @@ game.loot_table("marshintine:village_cellar_chest", rolls: [4, 7], entries: [
 
 // ---- v0.1.22: the Old Keeps ----
 game.loot_table("marshintine:old_keep_store", rolls: [4, 7], entries: [
+    { item: "marshintine:drovers_rucksack",  chance: 0.06, count: [1, 1] },   // v0.1.112 baubles
+    { item: "marshintine:foragers_belt",  chance: 0.06, count: [1, 1] },   // v0.1.112 baubles
+    { item: "marshintine:drovers_belt",  chance: 0.06, count: [1, 1] },   // v0.1.112 baubles
     { item: "marshintine:void_eye",          chance: 0.30, count: [1, 2] },
     { item: "marshintine:cobalt_ingot",      weight: 22, count: [1, 4] },
     { item: "marshintine:rose_gold_ingot",   weight: 18, count: [1, 3] },
@@ -467,6 +486,8 @@ game.loot_table("marshintine:old_keep_library", rolls: [3, 6], entries: [
 ])
 
 game.loot_table("marshintine:old_keep_cells", rolls: [2, 4], entries: [
+    { item: "marshintine:duelists_ring",  chance: 0.06, count: [1, 1] },   // v0.1.112 baubles
+    { item: "marshintine:wolf_fang_charm",  chance: 0.08, count: [1, 1] },   // v0.1.112 baubles
     { item: "marshintine:bone",              weight: 30, count: [1, 4] },
     { item: "marshintine:iron_rod_breaker",  weight: 16, count: [1, 3] },
     { item: "marshintine:cobalt_ingot",      weight: 10, count: [1, 2] },
@@ -514,6 +535,8 @@ game.loot_table("marshintine:hollow_cathedral_chest", rolls: [5, 8], entries: [
 ])
 
 game.loot_table("marshintine:hollow_cathedral_treasury", rolls: [6, 9], entries: [
+    { item: "marshintine:heartglass_locket",  chance: 0.08, count: [1, 1] },   // v0.1.112 baubles
+    { item: "marshintine:heartglass_canister",  chance: 0.10, count: [1, 1] },   // v0.1.112 baubles
     { item: "marshintine:hollow_blade",      chance: 0.35, count: [1, 1] },
     { item: "marshintine:voidsilver_helmet", chance: 0.25, count: [1, 1] },
     { item: "marshintine:voidsilver_chestplate", chance: 0.20, count: [1, 1] },
@@ -583,6 +606,9 @@ game.loot_table("marshintine:hollow_capital_tower", rolls: [4, 7], entries: [
 ])
 
 game.loot_table("marshintine:hollow_capital_treasury", rolls: [7, 10], entries: [
+    { item: "marshintine:warding_amulet",  chance: 0.08, count: [1, 1] },   // v0.1.112 baubles
+    { item: "marshintine:heartglass_canister",  chance: 0.10, count: [1, 1] },   // v0.1.112 baubles
+    { item: "marshintine:seekers_amulet",  chance: 0.06, count: [1, 1] },   // v0.1.112 baubles
     { item: "marshintine:signed_journal",    chance: 1.0, count: [1, 1] },    // always the city's story
     { item: "marshintine:music_disc_the_drowned_capital", chance: 0.35, count: [1, 1] },   // v0.1.52
     { item: "marshintine:treasury_key",      chance: 0.50, count: [1, 1] },
@@ -665,6 +691,7 @@ game.loot_table("marshintine:deep_sphere_chest", rolls: [3, 6], entries: [
 ])
 
 game.loot_table("marshintine:ember_forge_chest", rolls: [4, 7], entries: [   // v0.1.76 the Keepers' forges in the Ember Abyss
+    { item: "marshintine:ember_ring",  chance: 0.10, count: [1, 1] },   // v0.1.112 baubles
     { item: "marshintine:signed_journal",       chance: 0.35, count: [1, 1] },   // a Keeper's book
     { item: "marshintine:ember_garnet",         weight: 26, count: [2, 6] },
     { item: "marshintine:ember_brick",          weight: 18, count: [4, 12] },
@@ -723,6 +750,8 @@ game.loot_table("marshintine:sky_gate_ruin", rolls: [4, 6], entries: [   // v0.1
 ])
 
 game.loot_table("marshintine:temple_of_eon", rolls: [5, 8], entries: [   // v0.1.98 the treasure in the Temples of Eon (gear and books come enchanted)
+    { item: "marshintine:eon_canister",  chance: 0.04, count: [1, 1] },   // v0.1.112 baubles
+    { item: "marshintine:seekers_amulet",  chance: 0.06, count: [1, 1] },   // v0.1.112 baubles
     { item: "marshintine:astral_alloy",         chance: 0.9,  count: [2, 6] },
     { item: "marshintine:quantum_shard",        chance: 0.6,  count: [1, 3] },
     { item: "marshintine:astral_gold",          weight: 16, count: [2, 8] },
@@ -804,6 +833,8 @@ game.loot_table("marshintine:yemora_archive", rolls: [6, 11], entries: [   // v0
 ])
 
 game.loot_table("marshintine:yemora_armoury", rolls: [5, 8], entries: [   // v0.1.111 the Knights' Hall: the order's arms
+    { item: "marshintine:warding_amulet",  chance: 0.10, count: [1, 1] },   // v0.1.112 baubles
+    { item: "marshintine:duelists_ring",  chance: 0.10, count: [1, 1] },   // v0.1.112 baubles
     { item: "marshintine:astral_sword",       weight: 6, count: [1, 1] },
     { item: "marshintine:astral_chestplate",  weight: 4, count: [1, 1] },
     { item: "marshintine:astral_helmet",      weight: 4, count: [1, 1] },
@@ -816,6 +847,8 @@ game.loot_table("marshintine:yemora_armoury", rolls: [5, 8], entries: [   // v0.
 ])
 
 game.loot_table("marshintine:yemora_altar", rolls: [5, 8], entries: [   // v0.1.111 the Chapel of Yemora's altar
+    { item: "marshintine:highland_circlet",  chance: 0.10, count: [1, 1] },   // v0.1.112 baubles
+    { item: "marshintine:eon_canister",  chance: 0.10, count: [1, 1] },   // v0.1.112 baubles
     { item: "marshintine:signed_journal",  chance: 0.8,  count: [1, 1] },
     { item: "marshintine:astral_gold",     weight: 10, count: [3, 8] },
     { item: "marshintine:astral_gold_block", weight: 4, count: [1, 2] },
@@ -826,6 +859,8 @@ game.loot_table("marshintine:yemora_altar", rolls: [5, 8], entries: [   // v0.1.
 ])
 
 game.loot_table("marshintine:crypt_of_eons", rolls: [3, 6], entries: [   // v0.1.111 a grave in the labyrinth of the Crypt of Eons
+    { item: "marshintine:heart_shard",  chance: 0.30, count: [1, 3] },   // v0.1.112 baubles
+    { item: "marshintine:rowan_charm",  chance: 0.06, count: [1, 1] },   // v0.1.112 baubles
     { item: "marshintine:signed_journal",  chance: 0.35, count: [1, 1] },
     { item: "marshintine:bone",            weight: 14, count: [2, 6] },
     { item: "marshintine:eon_marble",      weight: 6,  count: [2, 5] },
@@ -836,6 +871,8 @@ game.loot_table("marshintine:crypt_of_eons", rolls: [3, 6], entries: [   // v0.1
 ])
 
 game.loot_table("marshintine:crypt_of_eons_heart", rolls: [6, 9], entries: [   // v0.1.111 the Heart of Eons, at the end of the labyrinth
+    { item: "marshintine:eon_canister",  chance: 0.25, count: [1, 1] },   // v0.1.112 baubles
+    { item: "marshintine:girdle_of_the_hearth",  chance: 0.15, count: [1, 1] },   // v0.1.112 baubles
     { item: "marshintine:signed_journal",  chance: 1.0,  count: [1, 1] },
     { item: "marshintine:astral_gold_block", weight: 6, count: [1, 3] },
     { item: "marshintine:quantum_shard",   weight: 6,  count: [1, 3] },
@@ -846,6 +883,7 @@ game.loot_table("marshintine:crypt_of_eons_heart", rolls: [6, 9], entries: [   /
 ])
 
 game.loot_table("marshintine:sky_farm", rolls: [5, 8], entries: [   // v0.1.109 a Sky farmstead's chest: seeds, bread, tools and the Farmer's Log
+    { item: "marshintine:amulet_of_the_furrow",  chance: 0.08, count: [1, 1] },   // v0.1.112 baubles
     { item: "marshintine:signed_journal",  chance: 0.85, count: [1, 1] },   // a Farmer's Log (the "farm" family)
     { item: "marshintine:bloom_seeds",     weight: 14, count: [3, 8] },
     { item: "marshintine:sky_carrot",      weight: 12, count: [2, 6] },
@@ -879,6 +917,7 @@ game.loot_table("marshintine:sky_crypt", rolls: [4, 7], entries: [   // v0.1.105
 ])
 
 game.loot_table("marshintine:shattered_tower", rolls: [4, 7], entries: [   // v0.1.106 a reliquary on the galleries of the Shattered Tower
+    { item: "marshintine:heartglass_canister",  chance: 0.06, count: [1, 1] },   // v0.1.112 baubles
     { item: "marshintine:eloyion_wings",  chance: 0.01, count: [1, 1] },   // v0.1.110 the last guardian's wings
     { item: "marshintine:signed_journal",    chance: 0.5,  count: [1, 1] },   // the Eonfolk's books (crypt family)
     { item: "marshintine:eon_marble",        weight: 10, count: [4, 12] },
@@ -896,6 +935,7 @@ game.loot_table("marshintine:shattered_tower", rolls: [4, 7], entries: [   // v0
 ])
 
 game.loot_table("marshintine:tower_crown", rolls: [7, 10], entries: [   // v0.1.106 the Crown Treasury under the gold spikes
+    { item: "marshintine:eon_canister",  chance: 0.15, count: [1, 1] },   // v0.1.112 baubles
     { item: "marshintine:eloyion_wings",  chance: 0.12, count: [1, 1] },   // v0.1.110 the last guardian's wings
     { item: "marshintine:signed_journal",    chance: 1.0,  count: [1, 1] },
     { item: "marshintine:quantum_shard",     weight: 8,  count: [2, 4] },

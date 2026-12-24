@@ -35,7 +35,7 @@ public class V0113Test {
         int[] terrain = new int[1024 * 1024], items = new int[1024 * 1024];
         Arrays.fill(terrain, 0xFF112233);
         int[] t2 = MarshintineAtlasExt.extendTerrain(terrain, 1024, 1024), i2 = MarshintineAtlasExt.extendItems(items, 1024, 1024);
-        check(t2.length == 1024 * 2048 && t2[5] == 0xFF112233, "the terrain sheet doubles in height in memory; the file's rows are untouched");
+        check(t2.length == 1024 * 1024 * (MarshintineAtlasMap.ROWS / 16) && t2[5] == 0xFF112233, "the terrain sheet grows to " + MarshintineAtlasMap.ROWS + " rows in memory; the file's rows are untouched");   /* v0.1.112: 48 rows */
         Set<Integer> seen = new HashSet<>(); boolean distinct = true;
         for (int i = 0; i < MarshintineAtlasExt.TERRAIN_TILES; i++) distinct &= seen.add(Arrays.hashCode(MarshintineAtlasExt.terrain16(i)));
         check(distinct, "every new block face is its own texture (" + MarshintineAtlasExt.TERRAIN_TILES + ")");

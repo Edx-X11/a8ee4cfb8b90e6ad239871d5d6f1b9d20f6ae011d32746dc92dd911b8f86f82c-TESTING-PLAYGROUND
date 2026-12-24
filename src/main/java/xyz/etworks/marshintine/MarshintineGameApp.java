@@ -431,16 +431,18 @@ public final class MarshintineGameApp {
                 else { prX += (dx / d) * 20.0 * dt; prY += (dy / d) * 20.0 * dt; prZ += (dz / d) * 20.0 * dt; }
             }
         }
-        boolean hasCharm = false;
-        for (int ci = 0; ci != 36; ci++) if (menu.invIds[ci] == ROSE_CHARM && menu.invCounts[ci] != 0) { hasCharm = true; break; }
+        MarshintineBaubles.sync(menu.baubleIds, menu.heartCanisters, menu.eonCanisters);   /* v0.1.112 the worn baubles */
+        boolean hasCharm = MarshintineBaubles.has(ROSE_CHARM);   /* v0.1.112: the Rose Gold Charm works hung in a charm slot too */
+        for (int ci = 0; ci != 36 && !hasCharm; ci++) if (menu.invIds[ci] == ROSE_CHARM && menu.invCounts[ci] != 0) { hasCharm = true; break; }
         boolean twin = false;   // v0.1.89: the Twinheart
         for (int ci = 0; ci != 36 && !twin; ci++) twin = (menu.invIds[ci] & 0xFFFF) == MarshintineHeartsteel.TWINHEART && menu.invCounts[ci] != 0;
-        int targetMaxHp = twin ? MarshintineHeartsteel.TWIN_MAX_HP : hasCharm ? 30 : 20;
+        int targetMaxHp = (twin ? MarshintineHeartsteel.TWIN_MAX_HP : hasCharm ? 30 : 20) + MarshintineBaubles.bonusMaxHp();   /* v0.1.112 canisters and the Locket */
         playerHealth = Math.min(targetMaxHp, playerHealth + MarshintineHeartsteel.regen(dt, twin, playerHealth < targetMaxHp));
         if (ToolAttributeSystem.maxPlayerHealth != targetMaxHp) {
             ToolAttributeSystem.maxPlayerHealth = targetMaxHp;
             if (playerHealth > targetMaxHp) playerHealth = targetMaxHp;
         }
+        { int mend = creative ? 0 : MarshintineBaubles.regen(dt, playerHealth > 0 && playerHealth < targetMaxHp); if (mend > 0) playerHealth = Math.min(targetMaxHp, playerHealth + mend); }   /* v0.1.112 the Circlet and the Girdle */
         {   // v0.1.88: the Heartseed heals as you carry it
             boolean seed = false;
             for (int ci = 0; ci != 36 && !seed; ci++) seed = (menu.invIds[ci] & 0xFFFF) == MarshintineRootmother.HEARTSEED && menu.invCounts[ci] != 0;
@@ -478,6 +480,7 @@ public final class MarshintineGameApp {
                 { int ff = MarshintineEnchants.level(menu.armorTags[3], MarshintineEnchants.FEATHER_FALLING); if (ff > 0) dmg = (int) Math.floor(dmg * (1.0 - 0.18 * ff)); }   // v0.1.92
                 dmg = MarshintineAstral.fall(dmg, menu.armorIds);   /* v0.1.97: the astral set */
                 dmg = MarshintineSkyRelics.cloudstep(dmg, MarshintineEnchants.level(menu.armorTags[3], MarshintineEnchants.CLOUDSTEP));   /* v0.1.107 Cloudstep */
+                dmg = MarshintineBaubles.fall(dmg);   /* v0.1.112 Feather Charms */
                 for (int s = 0; s < 9; s++) {
                     if ("FEATHER_FALLING".equals(ToolAttributeSystem.slotEnchantName.get(s))) {
                         dmg = Math.max(0, dmg - ToolAttributeSystem.slotEnchantLevel.getOrDefault(s, 1) * 2);
@@ -610,7 +613,7 @@ public final class MarshintineGameApp {
             int bx = (int) Math.floor(d.x), by = (int) Math.floor(ny - 0.14), bz = (int) Math.floor(d.z);
             if (by >= InfiniteChunkWorld.MIN_Y && by < InfiniteChunkWorld.MAX_Y && isSolid(chunkWorld.getBlock(bx, by, bz))) { d.y = by + 1.14; d.vy = 0; } else d.y = ny;
             double dx = px - d.x, dy = (py + 0.8) - d.y, dz = pz - d.z, dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
-            if (dist != 0 && dist <= 1.8 && menu.hasRoom(d.blockId)) { d.x += (dx / dist) * 6.5 * dt; d.y += (dy / dist) * 6.5 * dt; d.z += (dz / dist) * 6.5 * dt; }
+            if (dist != 0 && dist <= 1.8 * MarshintineBaubles.pullScale() && menu.hasRoom(d.blockId)) { d.x += (dx / dist) * 6.5 * dt; d.y += (dy / dist) * 6.5 * dt; d.z += (dz / dist) * 6.5 * dt; }
             if (!spectator && dist <= 0.75 && d.age >= 0.25f && menu.addItem(d.blockId, 1, d.tag)) { SoundEngine.playPop(); it.remove(); }   // full inventory: it stays on the ground
             else if (dropExpired(d)) it.remove();   // v0.1.40: ordinary drops go after 5 minutes, and anything that falls into the void goes at once
         }
@@ -657,7 +660,7 @@ public final class MarshintineGameApp {
         byte headBlk = chunkWorld.getBlock((int) Math.floor(px), (int) Math.floor(py + 1.5), (int) Math.floor(pz));
         boolean inWater = (wet(bodyBlk) || wet(headBlk));
         boolean inLava = MarshintineLava.isLava(chunkWorld, (int) Math.floor(px), (int) Math.floor(py + 0.4), (int) Math.floor(pz)) || MarshintineLava.isLava(chunkWorld, (int) Math.floor(px), (int) Math.floor(py + 1.5), (int) Math.floor(pz));   // v0.1.60
-        { int burn = MarshintineLava.burn(inLava && !creative, dt); if (burn > 0) hurtPlayer(burn, inLava ? "SWAM IN LAVA" : "BURNED TO A CRISP"); }
+        { int burn = MarshintineBaubles.burn(MarshintineLava.burn(inLava && !creative, dt), worldRng); if (burn > 0) hurtPlayer(burn, inLava ? "SWAM IN LAVA" : "BURNED TO A CRISP"); }
         byte feetCell = chunkWorld.getBlock((int) Math.floor(px), (int) Math.floor(py), (int) Math.floor(pz));
         onLadder = MarshintineConnectShapes.isLadder(feetCell) || MarshintineConnectShapes.isLadder(chunkWorld.getBlock((int) Math.floor(px), (int) Math.floor(py + 1.0), (int) Math.floor(pz)));
         // Suffocation (v0.1.5): eyes inside a solid opaque block hurt 1 HP every 0.5 s (the overlay hides the inside)
@@ -670,7 +673,7 @@ public final class MarshintineGameApp {
         gear.refresh(menu.invIds, menu.invCounts);
         boolean aboveHeadWet = wet(chunkWorld.getBlock((int) Math.floor(px), (int) Math.floor(py + 2.5), (int) Math.floor(pz)));
         if (wet(headBlk) && gear.snorkelBreathes(true, aboveHeadWet)) { airTimer = 0f; drownDamageTimer = 0f; playerAir = 20; }
-        else if (wet(headBlk) && !MarshintineShrines.blessed(MarshintineShrines.CAOL)) { airTimer += dt; if (airTimer >= gear.airInterval()) { airTimer = 0f; if (playerAir > 0) playerAir--; }
+        else if (wet(headBlk) && !MarshintineShrines.blessed(MarshintineShrines.CAOL)) { airTimer += dt; if (airTimer >= gear.airInterval() * MarshintineBaubles.airScale()) {   /* v0.1.112 Loch Rings */ airTimer = 0f; if (playerAir > 0) playerAir--; }
             if (playerAir == 0) { drownDamageTimer += dt; if (drownDamageTimer >= 1.0f) { drownDamageTimer -= 1.0f; SoundEngine.playBlock(WATER, true); hurtPlayer(2, "DROWNED IN A HIGHLAND LOCH"); } } else drownDamageTimer = 0f; }
         else { airTimer = 0f; drownDamageTimer = 0f; playerAir = 20; }
         tickBoats(dt, fwd, bck, lft, rgt, snk);
@@ -715,6 +718,7 @@ public final class MarshintineGameApp {
         } }
         double spd = (1.0 + 0.08 * MarshintineEnchants.level(menu.armorTags[3], MarshintineEnchants.SWIFTNESS)) * (snk ? 1.8 : (spr ? 5.612 : 4.317)) * veil.speedMult() * MarshintineShrines.speedScale(), rad = Math.toRadians(yaw), sin = Math.sin(rad), cos = Math.cos(rad);
         boolean swimming = inWater && !inQuicksand;
+        spd *= MarshintineBaubles.speedScale();   /* v0.1.112 Stag's Rings */
         if (swimming) spd *= gear.swimFactor();
         if (flying) spd = spr ? 21.0 : 10.9;                     // v0.1.6 creative flight
         else if (blocking) spd = Math.min(spd, 1.8);             // a raised shield slows you to a walk
@@ -728,7 +732,7 @@ public final class MarshintineGameApp {
             vy = jmp ? 8.0 : (snk ? -8.0 : 0.0);
             if (snk && onGround) flying = false;   // land
         } else {
-            if (jmp && onGround) { vy = MarshintineStratosphere.jumpVy(8.4, py); onGround = false; hungerState.addExhaustion(spr ? MarshintineHunger.EX_SPRINT_JUMP : MarshintineHunger.EX_JUMP); }
+            if (jmp && onGround) { vy = MarshintineStratosphere.jumpVy(8.4 * MarshintineBaubles.jumpScale(), py);   /* v0.1.112 the Hare's-foot Charm */ onGround = false; hungerState.addExhaustion(spr ? MarshintineHunger.EX_SPRINT_JUMP : MarshintineHunger.EX_JUMP); }
             vy -= 28.0 * dt;
         }
         if (spr && len != 0 && !swimming) hungerState.addExhaustion(MarshintineHunger.EX_SPRINT_BLOCK * (float) spd * dt);
@@ -823,7 +827,7 @@ public final class MarshintineGameApp {
             boolean harvest = MarshintineTools121.canHarvest(tool, tid & 0xFF, chunkWorld.getMeta(targetBlock[0], targetBlock[1], targetBlock[2]));
             int mineId = MarshintinePumpkins.mineAs(tid, chunkWorld.getMeta(targetBlock[0], targetBlock[1], targetBlock[2]));   // v0.1.71: pumpkins cut like wood
             int effLvl = Math.max("EFFICIENCY".equals(ToolAttributeSystem.slotEnchantName.get(selectedSlot)) ? ToolAttributeSystem.slotEnchantLevel.getOrDefault(selectedSlot, 1) : 0, heldEnch(MarshintineEnchants.EFFICIENCY));   // v0.1.92
-            float mult = MarshintineMining.perSecond(mineId, tool, harvest, effLvl, gear.miningMultiplier(MarshintineBlockData.tool(mineId))) * MarshintineShrines.miningScale() * MarshintineSkyForge.digScale(heldEnch(MarshintineEnchants.SKYFORGED) > 0 ? menu.invTags[selectedSlot] : 0);   // v0.1.75: Gormal, or the gods' anger; v0.1.108 Skyforged
+            float mult = MarshintineMining.perSecond(mineId, tool, harvest, effLvl, gear.miningMultiplier(MarshintineBlockData.tool(mineId))) * MarshintineShrines.miningScale() * MarshintineSkyForge.digScale(heldEnch(MarshintineEnchants.SKYFORGED) > 0 ? menu.invTags[selectedSlot] : 0) * MarshintineBaubles.digScale();   /* v0.1.112 Miner's Bands */   // v0.1.75: Gormal, or the gods' anger; v0.1.108 Skyforged
             boolean guardedDrive = MarshintineVoidNet.protectedDrive(veil.blocks, targetBlock[0], targetBlock[1], targetBlock[2]);
             if (guardedDrive) { mult = 0f; if (breakProgress == 0f) chat.addMessage("EMPTY THE VOID DRIVE FIRST (TAKE ITS ITEMS OUT AT A TERMINAL)"); breakProgress = 0.001f; }   // v0.1.25
             breakProgress += dt * mult;
@@ -1362,8 +1366,8 @@ public final class MarshintineGameApp {
         }
         drawFavourHud();   // v0.1.75 blessing or anger
         // Hearts from the GUI atlas (10 hearts = 20 health); Creative has no health or hunger bar
-        if (!creative) for (int hIdx = 0; hIdx != 10; hIdx++) {
-            int hx = startX + hIdx * 17, hy = startY - 20;
+        if (!creative) for (int hIdx = 0, hMax = Math.max(10, (ToolAttributeSystem.maxPlayerHealth + 1) / 2); hIdx < hMax; hIdx++) {   /* v0.1.112: past ten hearts, rows stack upwards */
+            int hx = startX + (hIdx % 10) * 17, hy = startY - 20 - (hIdx / 10) * 18;
             int hp = playerHealth - hIdx * 2;
             if (poisonTimer > 0f && hp >= 1) drawWidgetTileTinted(hp >= 2 ? 2 : 1, 1, hx, hy, 16f, 16f, 1f, 0.45f, 0.95f, 0.35f, 1f);   // poisoned: green hearts
             else drawWidgetTile2D(hp >= 2 ? 2 : (hp == 1 ? 1 : 0), 1, hx, hy, 16f, 16f);
@@ -1501,7 +1505,7 @@ public final class MarshintineGameApp {
     /** Hits a mob with the held item; at 0 health it drops its loot table (data/RBI_loot_tables/mobs.rbis). */
     void attackMob(MobEntity m, int held) { hungerState.addExhaustion(MarshintineHunger.EX_ATTACK);
         MarshintineItemRegistry.ItemDef d = MarshintineItemRegistry.get(held);
-        float dmg = (d != null && d.isTool() ? Math.max(1f, d.attackDamage) : 1f) * MarshintineShrines.damageScale();   // v0.1.75: Fearghal of the Blade
+        float dmg = (d != null && d.isTool() ? Math.max(1f, d.attackDamage) : 1f) * MarshintineShrines.damageScale() + MarshintineBaubles.meleeBonus();   /* v0.1.112 the Duelist's Ring and the Wolf-fang Charm */   // v0.1.75: Fearghal of the Blade
         if (d != null && d.isTool()) { if (MarshintineToolWear.wears(held)) MarshintineToolWear.useHit(selectedSlot, held); else ToolAttributeSystem.damageTool(selectedSlot, held); }   // v0.1.91
         if (held == MarshintineEmberForge.GARNET_SWORD) m.smoulder = MarshintineEmberForge.SMOULDER_SECONDS;   // v0.1.76
         if (held != 0) {   // v0.1.92 enchantments on the blade
@@ -1567,11 +1571,12 @@ public final class MarshintineGameApp {
         if (m.kind == MarshintineHostiles.DREEK && m.collar == 1 && worldRng.nextInt(4) == 0) drops.add(new ItemDrop(MarshintineCombatGear.SEA_HARPOON, m.x, m.y + 0.5, m.z));
         if (m.kind == MarshintineHostiles.BOG_SLIME && m.collar < 2) { /* only the smallest slimes leave globules */ }
         else if (!m.baby) {
-            int rolls = 1 + (byPlayer ? MarshintineEnchants.lootingRolls(heldEnch(MarshintineEnchants.LOOTING), worldRng) : 0);   // v0.1.92 Looting
+            int rolls = 1 + (byPlayer ? MarshintineEnchants.lootingRolls(heldEnch(MarshintineEnchants.LOOTING), worldRng) + MarshintineBaubles.extraLootRolls(worldRng) : 0);   // v0.1.92 Looting; v0.1.112 the Luckpenny
             for (int roll = 0; roll < rolls; roll++)
             for (int[] st : MarshintineLootEngine.roll("marshintine:mobs/" + name, worldRng, null))
                 for (int k = 0; k < Math.min(16, st[1]); k++) drops.add(new ItemDrop(st[0], m.x, m.y + 0.5, m.z));
         }
+        if (byPlayer) for (int k = MarshintineBaubles.shards(m.kind, m.baby, worldRng); k > 0; k--) drops.add(new ItemDrop(MarshintineBaubles.HEART_SHARD, m.x, m.y + 0.5, m.z));   /* v0.1.112 Heart Shards */
         SoundEngine.playPop();
         java.util.Map<String, Object> ev = new java.util.LinkedHashMap<>();
         ev.put("mob", name); ev.put("x", m.x); ev.put("y", m.y); ev.put("z", m.z); ev.put("baby", m.baby);
@@ -1831,7 +1836,7 @@ public final class MarshintineGameApp {
     /** Damage from a mob, an arrow or a blast: the shield blocks frontal hits, then armour takes its share. */
     void hurtPlayerBy(float dmg, String cause, double fromX, double fromZ) {
         if (creative || dmg <= 0) return;
-        dmg *= veil.damageMult();   // v0.1.9 the Cairn's Ward
+        dmg *= veil.damageMult() * MarshintineBaubles.hitScale();   // v0.1.9 the Cairn's Ward; v0.1.112 the Warding Amulet and Rowan Charms
         int held = menu.invIds[selectedSlot];
         if (blocking && MarshintineCombatGear.isShield(held) && !MarshintineToolWear.brokenAt(selectedSlot) && MarshintineCombatGear.inFront(px, pz, yaw, fromX, fromZ)) {
             dmg *= 1f - MarshintineCombatGear.blockFraction(held);
@@ -3147,6 +3152,22 @@ public final class MarshintineGameApp {
             MarshintineExperience.died();   // v0.1.92: half your levels stay
             chat.addMessage(cause + " - RESPAWNED AT BED"); social.playerDied(cause);   // v0.1.20 death message for everyone in the realm
         }
+    }
+
+    /** v0.1.112: uses a held heart canister (one more heart for good, while there is room). */
+    boolean useCanister() {
+        int id = menu.invIds[selectedSlot] & 0xFFFF;
+        if (menu.invCounts[selectedSlot] == 0 || (id != MarshintineBaubles.HEART_CANISTER && id != MarshintineBaubles.EON_CANISTER)) return false;
+        int[] after = MarshintineBaubles.useCanister(id, menu.heartCanisters, menu.eonCanisters);
+        if (after == null) { chat.addMessage(id == MarshintineBaubles.HEART_CANISTER ? "YOUR HEART HOLDS ALL THE HEARTGLASS IT CAN" : "YOUR HEART HOLDS ALL THE EON IT CAN"); return true; }
+        menu.heartCanisters = after[0]; menu.eonCanisters = after[1];
+        menu.invCounts[selectedSlot]--; if (menu.invCounts[selectedSlot] == 0) menu.invIds[selectedSlot] = 0;
+        MarshintineBaubles.sync(menu.baubleIds, menu.heartCanisters, menu.eonCanisters);
+        ToolAttributeSystem.maxPlayerHealth += id == MarshintineBaubles.EON_CANISTER ? 4 : 2;
+        playerHealth = Math.min(ToolAttributeSystem.maxPlayerHealth, playerHealth + (id == MarshintineBaubles.EON_CANISTER ? 4 : 2));
+        SoundEngine.playPop(); swingTimer = 1.0f;
+        chat.addMessage("YOUR HEART GROWS STRONGER");
+        return true;
     }
 
     /** Eats the held food if the hunger bar has room (v0.1.5). */
