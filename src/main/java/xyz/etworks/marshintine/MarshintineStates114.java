@@ -91,6 +91,7 @@ public final class MarshintineStates114 {
                 case 100, 101, 102, 103, 104 -> MarshintineStarfall.cubeTile(meta, dir);   /* v0.1.96 meteorite and the astral ores */
                 case 105 -> MarshintineAstral.cubeTile(meta, dir);   /* v0.1.97 the Chunk Loader Stone */
                 case 110, 111 -> MarshintineAerclouds.cubeTile(meta, dir);   /* v0.1.102 Springcloud and Driftcloud */
+                case 112 -> MarshintineSkyForge.cubeTile(meta, dir);   /* v0.1.108 the Sky Forge */
                 case 106, 107, 108, 109 -> MarshintineEonTemples.cubeTile(meta, dir);   /* v0.1.98 the temples' marble, pillars, gold and mosaic */
                 case MarshintineHollowBiomes.S_MOULD -> MarshintineAtlasExt.tile(dir == 0 ? MarshintineHollowBiomes.T_MOULD_TOP : dir == 1 ? MarshintineOldKeeps.T_HOLLOW : MarshintineHollowBiomes.T_MOULD_SIDE);   // v0.1.23
                 case MarshintineHollowBiomes.S_STEM -> MarshintineAtlasExt.tile(MarshintineHollowBiomes.T_STEM);
@@ -181,6 +182,7 @@ public final class MarshintineStates114 {
             case 105 -> MarshintineAstral.dropFor(meta);   /* v0.1.97 */
             case 106, 107, 108, 109 -> MarshintineEonTemples.dropFor(meta);   /* v0.1.98 */
             case 110, 111 -> MarshintineAerclouds.dropFor(meta);   /* v0.1.102 */
+            case 112 -> MarshintineSkyForge.dropFor(meta);   /* v0.1.108 */
             case MarshintineHollowBiomes.S_MOULD -> MarshintineHollowBiomes.HOLLOW_MOULD; case MarshintineHollowBiomes.S_STEM -> MarshintineHollowBiomes.FUNGAL_STEM;   // v0.1.23
             case MarshintineHollowBiomes.S_GREY_CAP -> MarshintineHollowBiomes.GREY_CAP; case MarshintineHollowBiomes.S_GLOOMCAP -> MarshintineHollowBiomes.GLOOMCAP;
             case MarshintineHollowRuins.S_BONE -> MarshintineHollowRuins.BONE_BLOCK; case MarshintineHollowRuins.S_BRICK -> MarshintineHollowRuins.HOLLOW_BRICK;   // v0.1.24

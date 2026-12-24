@@ -32,6 +32,23 @@ Relics have an altar weight of 0, so only Sky loot gives them. The anvil joins r
 | 23 | Skyharvest | pickaxes, axes, shovels, hoes | II | 12% a level for a block to give twice its drops (not with Silk Touch) |
 | 24 | Starshot | the longbow | III | arrows fly 15% faster and strike 2 harder a level |
 
+## The Sky Forge (v0.1.108, enchantment 25)
+
+The Sky Forge (item 556, stone-host state 112, tiles 189/190) shares the anvil's screen with
+`BetaMenuSystem.skyForge` set. `MarshintineSkyForge.work` returns an anvil `Work`:
+
+| Rank | Ore | Levels | Effect |
+|---|---|---|---|
+| Skyforged I | 2 Zephyrite | 2 | +1 to every blow (and to a longbow's arrows), digs 6% faster |
+| II | 4 Zephyrite | 4 | +2, 12% |
+| III | 6 Zephyrite | 6 | +3, 18% |
+| IV | 3 Sunshard | 8 | +4, 24% |
+| V | 6 Sunshard | 10 | +5, 30% |
+
+It takes swords, axes, pickaxes, shovels, hoes and the longbow. Skyforged has an altar weight of 0, and Sky chest
+dressing never places it, so only the forge makes it. Being an enchantment, it stays with the item and joins at the
+anvil. Craft: Sky Brick, Sunshard, Sky Brick / Zephyrite, Highland Anvil, Zephyrite / three Sky Brick.
+
 ## Past the altar
 
 Sky loot can also carry classic enchantments **two levels past their top** when the top is III or more (Sharpness

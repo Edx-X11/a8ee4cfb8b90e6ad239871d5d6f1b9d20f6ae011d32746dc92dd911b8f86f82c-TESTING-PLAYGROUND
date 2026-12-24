@@ -18,6 +18,35 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.108: The Sky Forge
+
+The thirteenth update in **The Sky Opens** arc relights the Eonfolk's forge.
+
+### The Sky Forge
+
+**Craft it** from Sky Brick, Sunshard, Sky Brick / Zephyrite, a Highland Anvil, Zephyrite / three Sky Brick. It's a pale brick block with a Sunshard fire in its top.
+
+**Use it** to temper a sword, axe, pickaxe, shovel, hoe or longbow with **sky ore**. Each temper raises its **Skyforged** rank by one, up to V.
+
+| Rank | Takes | Levels | The item |
+|---|---|---|---|
+| I | 2 Zephyrite | 2 | hits 1 harder, digs 6% faster |
+| II | 4 Zephyrite | 4 | +2, 12% |
+| III | 6 Zephyrite | 6 | +3, 18% |
+| IV | 3 Sunshard | 8 | +4, 24% |
+| V | 6 Sunshard | 10 | +5, 30% |
+
+- A longbow's arrows strike harder too.
+- Skyforged stays with the item and shows in its tooltip, and the item still takes books at the anvil.
+- The forge tells you what the next rank needs, and how much more ore to lay.
+
+### For developers
+
+- Item 556, stone-host state 112, tiles 189 and 190.
+- Enchantment 25, Skyforged, made only by `MarshintineSkyForge`.
+- V01108SkyForgeTest runs 32 checks.
+- Removed Attam.
+
 ## Alpha v0.1.107: Sky Relics
 
 The twelfth update in **The Sky Opens** arc fills the Eonfolk's treasure with enchantments the altar has never known.

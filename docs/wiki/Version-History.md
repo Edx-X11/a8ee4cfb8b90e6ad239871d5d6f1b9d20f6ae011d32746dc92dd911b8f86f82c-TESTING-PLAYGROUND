@@ -2,6 +2,7 @@
 
 | Version | Headline |
 |---|---|
+| 0.1.108 | The Sky Forge |
 | 0.1.107 | Sky Relics |
 | 0.1.106 | The Shattered Tower of Marshintine |
 | 0.1.105 | The Sky Crypts |

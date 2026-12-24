@@ -16,7 +16,7 @@ public class V01107SkyRelicsTest {
         int boots = -1, helmet = -1, chest = -1;
         for (int id = 1; id <= MarshintineItemRegistry.LAST_EXTRA; id++) { int s = MarshintineCombatGear.slotOf(id); if (s == 3 && boots < 0) boots = id; if (s == 0 && helmet < 0) helmet = id; if (s == 1 && chest < 0) chest = id; }
 
-        check(MarshintineEnchants.ALL.length == 25, "25 enchantments: 18 classic and 7 relics");
+        check(MarshintineEnchants.ALL.length >= 25, MarshintineEnchants.ALL.length + " enchantments: 18 classic, 7 relics (and from v0.1.108 the forge's temper)");
         boolean inOrder = true; for (int i = 0; i < MarshintineEnchants.ALL.length; i++) inOrder &= MarshintineEnchants.ALL[i].id() == i;
         check(inOrder, "ids stay in order (append only)");
         boolean relicsOk = true, classicOk = true;

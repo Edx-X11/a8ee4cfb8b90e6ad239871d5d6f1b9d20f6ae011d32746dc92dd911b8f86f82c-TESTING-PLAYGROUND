@@ -118,6 +118,13 @@ public final class MarshintineShowcase {
             g.menu.anvilTags[1] = MarshintineEnchants.withSet(0, java.util.Map.of(MarshintineEnchants.SHARPNESS, 3, MarshintineEnchants.UNBREAKING, 2, MarshintineEnchants.HEARTDRINKER, 1));
             g.menu.screen = BetaMenuSystem.Screen.ANVIL_UI;
         }
+        if (s.name().contains("_skyforge") && g.menu.screen != BetaMenuSystem.Screen.ANVIL_UI) {   /* v0.1.108: a Skyforged II sword and six Zephyrite on the Sky Forge */
+            g.menu.skyForge = true;
+            g.menu.anvilIds[0] = MarshintineHeartsteel.HS_SWORD; g.menu.anvilCounts[0] = 1;
+            g.menu.anvilTags[0] = MarshintineEnchants.withSet(0, java.util.Map.of(MarshintineEnchants.SKYFORGED, 2, MarshintineEnchants.SHARPNESS, 5));
+            g.menu.anvilIds[1] = MarshintineSky.ZEPHYRITE; g.menu.anvilCounts[1] = 7;
+            g.menu.screen = BetaMenuSystem.Screen.ANVIL_UI;
+        }
         if (s.name().contains("_relic") && g.menu.screen != BetaMenuSystem.Screen.ANVIL_UI) {   /* v0.1.107: a relic book going onto an astral sword */
             g.menu.anvilIds[0] = MarshintineAstral.SWORD; g.menu.anvilCounts[0] = 1;
             g.menu.anvilTags[0] = MarshintineEnchants.withSet(0, java.util.Map.of(MarshintineEnchants.SHARPNESS, 7, MarshintineEnchants.LOOTING, 3));

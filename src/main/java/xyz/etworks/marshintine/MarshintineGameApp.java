@@ -395,7 +395,7 @@ public final class MarshintineGameApp {
             ar[0] += ar[3] * dt; ar[1] += ar[4] * dt; ar[2] += ar[5] * dt;
             boolean hit = false;
             for (MobEntity am : new java.util.ArrayList<>(mobs)) {   // v0.1.92 fix: rose arrows hit creatures now (Power adds to it)
-                if (ar[6] > 0.05 && Math.hypot(am.x - ar[0], am.z - ar[2]) <= 0.8 && ar[1] >= am.y - 0.2 && ar[1] <= am.y + 2.0) { damageMob(am, 4f + 1.5f * (float) (ar.length > 7 ? ar[7] : 0) + MarshintineSkyRelics.starshotDamage(ar.length > 8 ? (int) ar[8] : 0), true); hit = true; break; }
+                if (ar[6] > 0.05 && Math.hypot(am.x - ar[0], am.z - ar[2]) <= 0.8 && ar[1] >= am.y - 0.2 && ar[1] <= am.y + 2.0) { damageMob(am, 4f + 1.5f * (float) (ar.length > 7 ? ar[7] : 0) + MarshintineSkyRelics.starshotDamage(ar.length > 8 ? (int) ar[8] : 0) + (float) (ar.length > 9 ? ar[9] : 0), true);   /* v0.1.108: [9] the bow's Skyforged rank */ hit = true; break; }
             }
             if (!hit) for (int ci = HorizonWildlifeSystem.CRITTERS.size() - 1; ci >= 0; ci--) {
                 HorizonWildlifeSystem.Critter c = HorizonWildlifeSystem.CRITTERS.get(ci);
@@ -823,7 +823,7 @@ public final class MarshintineGameApp {
             boolean harvest = MarshintineTools121.canHarvest(tool, tid & 0xFF, chunkWorld.getMeta(targetBlock[0], targetBlock[1], targetBlock[2]));
             int mineId = MarshintinePumpkins.mineAs(tid, chunkWorld.getMeta(targetBlock[0], targetBlock[1], targetBlock[2]));   // v0.1.71: pumpkins cut like wood
             int effLvl = Math.max("EFFICIENCY".equals(ToolAttributeSystem.slotEnchantName.get(selectedSlot)) ? ToolAttributeSystem.slotEnchantLevel.getOrDefault(selectedSlot, 1) : 0, heldEnch(MarshintineEnchants.EFFICIENCY));   // v0.1.92
-            float mult = MarshintineMining.perSecond(mineId, tool, harvest, effLvl, gear.miningMultiplier(MarshintineBlockData.tool(mineId))) * MarshintineShrines.miningScale();   // v0.1.75: Gormal, or the gods' anger
+            float mult = MarshintineMining.perSecond(mineId, tool, harvest, effLvl, gear.miningMultiplier(MarshintineBlockData.tool(mineId))) * MarshintineShrines.miningScale() * MarshintineSkyForge.digScale(heldEnch(MarshintineEnchants.SKYFORGED) > 0 ? menu.invTags[selectedSlot] : 0);   // v0.1.75: Gormal, or the gods' anger; v0.1.108 Skyforged
             boolean guardedDrive = MarshintineVoidNet.protectedDrive(veil.blocks, targetBlock[0], targetBlock[1], targetBlock[2]);
             if (guardedDrive) { mult = 0f; if (breakProgress == 0f) chat.addMessage("EMPTY THE VOID DRIVE FIRST (TAKE ITS ITEMS OUT AT A TERMINAL)"); breakProgress = 0.001f; }   // v0.1.25
             breakProgress += dt * mult;
@@ -1507,6 +1507,7 @@ public final class MarshintineGameApp {
         if (held != 0) {   // v0.1.92 enchantments on the blade
             dmg += MarshintineEnchants.extraDamage(menu.invTags[selectedSlot], m.kind, veil.dimension == MarshintineOldKeeps.HOLLOW);
             dmg += MarshintineSkyRelics.rend(menu.invTags[selectedSlot], veil.dimension == MarshintineSky.SKY);   /* v0.1.107 Skyrend */
+            if (!MarshintineToolWear.brokenAt(selectedSlot)) dmg += MarshintineSkyForge.bonus(menu.invTags[selectedSlot]);   /* v0.1.108 Skyforged */
             int fa = MarshintineEnchants.level(menu.invTags[selectedSlot], MarshintineEnchants.FIRE_ASPECT); if (fa > 0) m.smoulder = Math.max(m.smoulder, 3f * fa);
         }
         int knock = held == 0 ? 0 : MarshintineEnchants.level(menu.invTags[selectedSlot], MarshintineEnchants.KNOCKBACK);

@@ -17,7 +17,7 @@ public final class MarshintineEnchants {
     private MarshintineEnchants() {}
 
     /** Where an enchantment may go. */
-    public enum Fits { WEARING, DIGGER, PICK_SHOVEL_AXE, BLADE, SWORD, ARMOUR, BOOTS, HELMET, GLIDER, BOW }
+    public enum Fits { WEARING, DIGGER, PICK_SHOVEL_AXE, BLADE, SWORD, ARMOUR, BOOTS, HELMET, GLIDER, BOW, FORGEABLE }
 
     /** One enchantment: its saved id (append only), name, top level, where it goes, cost per level and how often books find it. */
     public record Ench(int id, String key, String name, int maxLevel, Fits fits, int cost, int weight, String what) { }
@@ -26,6 +26,8 @@ public final class MarshintineEnchants {
             SHARPNESS = 6, VOIDBANE = 7, KNOCKBACK = 8, FIRE_ASPECT = 9, LOOTING = 10, HEARTDRINKER = 11,
             PROTECTION = 12, FEATHER_FALLING = 13, SWIFTNESS = 14, UPDRAFT = 15, TIDEBREATH = 16, POWER = 17,
             SKYREND = 18, EONWARD = 19, CLOUDSTEP = 20, AETHERMEND = 21, GALEWING = 22, SKYHARVEST = 23, STARSHOT = 24;   /* v0.1.107 the Sky relics */
+    /** v0.1.108: the Sky Forge's temper, I to V (never from the altar or loot). */
+    public static final int SKYFORGED = 25;
 
     /** The first Sky relic: relics never come from the altar (weight 0) and are found only in Sky loot. */
     public static final int RELIC_FIRST = SKYREND;
@@ -57,6 +59,7 @@ public final class MarshintineEnchants {
         new Ench(GALEWING, "galewing", "GALEWING", 3, Fits.GLIDER, 5, 0, "GLIDES FASTER"),
         new Ench(SKYHARVEST, "skyharvest", "SKYHARVEST", 2, Fits.DIGGER, 6, 0, "A CHANCE OF TWICE THE DROPS FROM ANYTHING"),
         new Ench(STARSHOT, "starshot", "STARSHOT", 3, Fits.BOW, 5, 0, "ARROWS FLY FASTER AND STRIKE HARDER"),
+        new Ench(SKYFORGED, "skyforged", "SKYFORGED", 5, Fits.FORGEABLE, 3, 0, "TEMPERED AT THE SKY FORGE: HITS HARDER, DIGS FASTER"),
     };
 
     /** Pairs that never sit on one item together. */
@@ -175,6 +178,7 @@ public final class MarshintineEnchants {
             case HELMET -> armour && armourSlot == 0;
             case GLIDER -> glider;
             case BOW -> c.equals("BOW");
+            case FORGEABLE -> c.equals("PICKAXE") || c.equals("AXE") || c.equals("SHOVEL") || c.equals("HOE") || c.equals("SWORD") || c.equals("BOW");
         };
     }
 

@@ -4,7 +4,7 @@
 the old floor of the world into the deep strata, and find what was left behind: empty villages, buried halls and
 citadels floating in the high air. Build, farm, sail, fight, and share a realm with friends.
 
-*Alpha v0.1.107. Proprietary software, see [LICENSE](LICENSE) and the [EULA](EULA.md).*
+*Alpha v0.1.108. Proprietary software, see [LICENSE](LICENSE) and the [EULA](EULA.md).*
 
 ![Highland meadows](docs/screenshots/highland-meadows.jpg)
 
@@ -92,6 +92,9 @@ MarshLauncher; press **PLAY**. Step-by-step help: **[docs/](docs/README.md)**.
 - **Sky relics** (v0.1.107+): seven high enchantments found only in Sky loot (Skyrend, Eonward, Cloudstep,
   Aethermend, Galewing, Skyharvest and Starshot), plus classic enchantments past the altar's top, such as Sharpness VII.
   The richer the place, the more relics its chests hold.
+
+- **The Sky Forge** (v0.1.108+): temper a weapon or tool with Zephyrite and Sunshard up to Skyforged V. Each rank
+  hits 1 harder and digs 6% faster. Craft it from Sky Brick, sky ore and a Highland Anvil.
 
 - **Recipe guide** (v0.1.95+): the panel beside your inventory lists what you can make from what you carry. Click a
   recipe to lay its items into the crafting grid (shift-click for as many as you can make).

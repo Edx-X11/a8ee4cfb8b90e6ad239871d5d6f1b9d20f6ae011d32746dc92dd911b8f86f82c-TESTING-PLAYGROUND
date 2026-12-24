@@ -429,4 +429,5 @@ game.register_items([
     { id: 553, key: "eon_mosaic", name: "EON MOSAIC", icon: [0, 30], stack: 64, category: :building_materials },   // v0.1.98
     { id: 554, key: "springcloud", name: "SPRINGCLOUD", icon: [1, 30], stack: 64, category: :building_materials },   // v0.1.102
     { id: 555, key: "driftcloud", name: "DRIFTCLOUD", icon: [2, 30], stack: 64, category: :building_materials },   // v0.1.102
+    { id: 556, key: "sky_forge", name: "SKY FORGE", icon: [3, 30], stack: 64, category: :decoration },   // v0.1.108
 ])

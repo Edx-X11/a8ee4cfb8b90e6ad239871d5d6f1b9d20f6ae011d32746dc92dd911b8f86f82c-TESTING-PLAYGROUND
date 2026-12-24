@@ -397,6 +397,8 @@ public final class BetaMenuSystem {
         if (v171f != null) return v171f;
         int[] v198 = MarshintineEonTemples.recipe(p, h, w);   /* v0.1.98 marble, pillars, mosaic, astral gold blocks */
         if (v198 != null) return v198;
+        int[] v1108 = MarshintineSkyForge.recipe(p, h, w);   /* v0.1.108 the Sky Forge */
+        if (v1108 != null) return v1108;
         int[] v1102 = MarshintineAerclouds.recipe(p, h, w);   /* v0.1.102 Springcloud and Driftcloud */
         if (v1102 != null) return v1102;
         int[] v197 = MarshintineAstral.recipe(p, h, w);   /* v0.1.97 astral alloy, chunk loader */
@@ -1142,7 +1144,10 @@ return true;
     public String lastBound = "";
 
     // ---- v0.1.92 the anvil -------------------------------------------------------------------------------------------
-    public MarshintineAnvil.Work anvilWork() { return MarshintineAnvil.work(anvilIds[0], anvilCounts[0], anvilTags[0], anvilIds[1], anvilCounts[1], anvilTags[1]); }
+    /** v0.1.108: whether the anvil screen is showing the Sky Forge. */
+    public boolean skyForge = false;
+
+    public MarshintineAnvil.Work anvilWork() { if (skyForge) return MarshintineSkyForge.work(anvilIds[0], anvilCounts[0], anvilTags[0], anvilIds[1], anvilCounts[1], anvilTags[1]); return MarshintineAnvil.work(anvilIds[0], anvilCounts[0], anvilTags[0], anvilIds[1], anvilCounts[1], anvilTags[1]); }
 
     /** Takes the anvil's work onto the cursor, paying its levels. */
     public boolean takeAnvil() {
@@ -1160,9 +1165,15 @@ return true;
     private void drawAnvil(int w, int h) {
         int cx = w / 2, px0 = cx - 190, py0 = h / 2 - 145;
         glDisable(GL_TEXTURE_2D);
+        if (skyForge) {   /* v0.1.108: the Sky Forge, in sky blue and gold */
+            glColor3f(0.07f, 0.09f, 0.14f); fillRect(px0, py0, 380, 326); strokeRect(px0, py0, 380, 326, 0.95f, 0.78f, 0.36f);
+            glColor3f(0.10f, 0.14f, 0.22f); fillRect(px0 + 8, py0 + 26, 364, 112); strokeRect(px0 + 8, py0 + 26, 364, 112, 0.30f, 0.55f, 0.90f);
+            drawText(px0 + 16, py0 + 8, "SKY FORGE", 1.7f, 0.98f, 0.86f, 0.46f);
+        } else {
         glColor3f(0.08f, 0.08f, 0.10f); fillRect(px0, py0, 380, 326); strokeRect(px0, py0, 380, 326, 0.62f, 0.66f, 0.78f);
         glColor3f(0.13f, 0.13f, 0.16f); fillRect(px0 + 8, py0 + 26, 364, 112); strokeRect(px0 + 8, py0 + 26, 364, 112, 0.36f, 0.38f, 0.46f);
         drawText(px0 + 16, py0 + 8, "HIGHLAND ANVIL", 1.7f, 0.84f, 0.88f, 0.98f);
+        }
         drawInvSlot(px0 + ANVIL_AX, py0 + ANVIL_Y, 36, anvilIds[0], anvilCounts[0], anvilTags[0]);
         drawText(px0 + ANVIL_AX + 54, py0 + ANVIL_Y + 12, "+", 1.8f, 0.80f, 0.82f, 0.90f);
         drawInvSlot(px0 + ANVIL_BX, py0 + ANVIL_Y, 36, anvilIds[1], anvilCounts[1], anvilTags[1]);
@@ -1171,7 +1182,7 @@ return true;
         boolean show = wk != null && wk.id() != 0 && !wk.tooCostly();
         drawInvSlot(px0 + ANVIL_OX, py0 + ANVIL_Y - 4, 44, show ? wk.id() : 0, show ? wk.count() : 0, show ? wk.tag() : 0);
         String line; float r = 0.62f, g = 0.98f, b = 0.42f;
-        if (wk == null) { line = anvilIds[0] == 0 ? "LAY A TOOL OR BOOK ON THE LEFT" : "NOTHING TO DO WITH THESE"; r = 0.60f; g = 0.60f; b = 0.66f; }
+        if (wk == null) { line = skyForge ? "LAY A WEAPON OR TOOL, THEN SKY ORE" : anvilIds[0] == 0 ? "LAY A TOOL OR BOOK ON THE LEFT" : "NOTHING TO DO WITH THESE"; r = 0.60f; g = 0.60f; b = 0.66f; }
         else if (wk.id() == 0) { line = wk.note(); r = 0.90f; g = 0.60f; b = 0.40f; }
         else if (wk.tooCostly()) { line = "TOO COSTLY (" + wk.cost() + " LEVELS)"; r = 0.95f; g = 0.35f; b = 0.35f; }
         else { boolean can = MarshintineAnvil.canPay(wk); line = "COST: " + wk.cost() + (wk.cost() == 1 ? " LEVEL" : " LEVELS") + (wk.note().isEmpty() ? "" : "  (" + wk.note() + ")"); if (!can) { r = 0.95f; g = 0.35f; b = 0.35f; } }

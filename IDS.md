@@ -167,6 +167,7 @@ Creature kinds 23 (Storm Sentinel) and 24 (Sky Wisp) are the citadel guardians (
 | 553 | eon_mosaic | Eon Mosaic | block: state 109, tile 186; 4 marble + Zephyrite -> 4 (v0.1.98) |
 | 554 | springcloud | Springcloud | block: state 110, tile 187; 4 Cloudbank + Zephyrite -> 4; bounces (v0.1.102) |
 | 555 | driftcloud | Driftcloud | block: state 111, tile 188; 4 Cloudbank + Sunshard -> 4; slows falls (v0.1.102) |
+| 556 | sky_forge | Sky Forge | block: state 112, tiles 189/190; Sky Brick, Sunshard, Sky Brick / Zephyrite, Anvil, Zephyrite / 3 Sky Brick; tempers weapons and tools with sky ore (enchantment 25 Skyforged I-V) (v0.1.108) |
 
 Farmland (v0.1.71) is Dirt (2) with states 40..43 (bit 0 wet, bit 1 rich), top tiles 113..116. Crops are the flower
 host (9) with state 64 + kind * 8 + age (kinds 0 barley, 1 neeps, 2 tatties, 3 pumpkin stem; ages 0..7), sprite tiles

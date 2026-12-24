@@ -116,7 +116,7 @@ public final class MarshintineSkyRelics {
 
     /** Whether a tag holds a relic or a level past the altar. */
     public static boolean isRelicTag(int tag) {
-        for (Map.Entry<Integer, Integer> e : MarshintineEnchants.of(tag).entrySet()) if (MarshintineEnchants.relic(e.getKey()) || pastAltar(e.getKey(), e.getValue())) return true;
+        for (Map.Entry<Integer, Integer> e : MarshintineEnchants.of(tag).entrySet()) if (e.getKey() != MarshintineEnchants.SKYFORGED && (MarshintineEnchants.relic(e.getKey()) || pastAltar(e.getKey(), e.getValue()))) return true;
         return false;
     }
 
