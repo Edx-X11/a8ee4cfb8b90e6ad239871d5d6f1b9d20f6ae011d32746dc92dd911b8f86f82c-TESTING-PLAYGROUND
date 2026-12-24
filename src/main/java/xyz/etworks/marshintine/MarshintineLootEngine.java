@@ -126,7 +126,7 @@ public class MarshintineLootEngine {
 
     public static void registerLootChest(int wx, int wy, int wz, String tableId) {
         if (tableId == null || tableId.isEmpty()) tableId = "marshintine:ruined_shrine_chest";
-        PENDING_CHEST_LOOT.put(wx + "," + wy + "," + wz, tableId);
+        PENDING_CHEST_LOOT.put(MarshintineStorage.chestKey(wx, wy, wz), tableId);   /* v0.1.122 */
     }
 
     public static void addCustomLootRule(String tableId, int itemId, int minCount, int maxCount, int weight) {
@@ -137,8 +137,9 @@ public class MarshintineLootEngine {
     }
 
     public static List<int[]> rollChestLootIfPending(int wx, int wy, int wz, long worldSeed) {
-        String key = wx + "," + wy + "," + wz;
+        String key = MarshintineStorage.chestKey(wx, wy, wz);
         String tableId = PENDING_CHEST_LOOT.remove(key);
+        if (tableId == null && MarshintineStorage.dimension != 0) tableId = PENDING_CHEST_LOOT.remove(MarshintineStorage.plainKey(key));   /* v0.1.122: unopened loot from an older save */
         if (tableId == null) return Collections.emptyList();
         LootTable t = TABLES.getOrDefault(tableId, TABLES.get("marshintine:ruined_shrine_chest"));
         Random rng = new Random(worldSeed ^ (wx * 341873128712L) ^ (wy * 19349663L) ^ (wz * 132897987541L));

@@ -35,7 +35,7 @@ final class MarshintineVeilGlue {
 
     MarshintineVeilGlue(MarshintineGameApp app) { this.app = app; }
 
-    void reset() { dimension = MarshintineMistyVeil.OVERWORLD; portals.clear(); gates.clear(); hollowReturn = null; inGate = 0; keepFound = false; defeated = 0; alchemy.cauldrons.clear(); alchemy.active.clear(); alchemy.thrown.clear(); MarshintineBosses.BOULDERS.clear(); MarshintineBosses.EVENTS.clear(); }
+    void reset() { MarshintineStorage.dimension = 0; parkedWolves.clear(); dimension = MarshintineMistyVeil.OVERWORLD; portals.clear(); gates.clear(); hollowReturn = null; inGate = 0; keepFound = false; defeated = 0; alchemy.cauldrons.clear(); alchemy.active.clear(); alchemy.thrown.clear(); MarshintineBosses.BOULDERS.clear(); MarshintineBosses.EVENTS.clear(); }
 
     final MarshintineMistyVeil.Blocks blocks = new MarshintineMistyVeil.Blocks() {
         public int id(int x, int y, int z) { return y < InfiniteChunkWorld.MIN_Y || y >= InfiniteChunkWorld.MAX_Y ? 0 : app.chunkWorld.getBlockIfLoaded(x, y, z) & 0xFF; }
@@ -583,6 +583,7 @@ final class MarshintineVeilGlue {
 
         int from = dimension;
         dimension = to;
+        MarshintineStorage.dimension = to;   /* v0.1.122: container keys follow the world */
         MarshintineSky.active = to == MarshintineSky.SKY;   // v0.1.94: the mesher tints the Sky's grass by its own biomes
         app.chunkWorld.dimension = to;
         MarshintineRegionStorage.dimension = to == MarshintineMistyVeil.VEIL ? MarshintineMistyVeil.DIR : to == MarshintineOldKeeps.HOLLOW ? MarshintineOldKeeps.DIR : to == MarshintineSky.SKY ? MarshintineSky.DIR : null;   // v0.1.94 the Sky

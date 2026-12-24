@@ -13,6 +13,42 @@ public final class MarshintineStorage {
     /** v0.1.13: the container key of the player's own Veil Coffer store (never saved with the world, never shared). */
     public static final String COFFER_KEY = "veil:me";
 
+    /**
+     * v0.1.122: the world the player is in, for container keys. The Highlands keep the plain "x,y,z" key they always had;
+     * the Veil, the Hollow and the Sky prefix it with "d&lt;world&gt;:", so a chest there no longer shares its contents with
+     * a chest at the same coordinates in another world.
+     */
+    public static volatile int dimension = 0;
+
+    /** The key of the container at (x, y, z) in the current world. */
+    public static String chestKey(int x, int y, int z) { String k = x + "," + y + "," + z; return dimension == 0 ? k : "d" + dimension + ":" + k; }
+
+    /** The world a container key belongs to (0 for a plain key). */
+    public static int keyDimension(String key) {
+        if (key == null || !key.startsWith("d")) return 0;
+        int c = key.indexOf(':');
+        try { return c > 1 ? Integer.parseInt(key.substring(1, c)) : 0; } catch (NumberFormatException e) { return 0; }
+    }
+
+    /** The "x,y,z" part of a container key. */
+    public static String plainKey(String key) { int c = key == null ? -1 : key.indexOf(':'); return c < 0 ? key : key.substring(c + 1); }
+
+    /**
+     * v0.1.122: saves from before this version kept chests in every world under the plain key. The first time such a chest
+     * is opened outside the Highlands, its contents move to the world's own key (and so stay with the chest that's there).
+     */
+    public static String adopt(BetaMenuSystem m, String key) {
+        if (keyDimension(key) == 0 || m.chestIds.containsKey(key)) return key;
+        String plain = plainKey(key);
+        int[] ids = m.chestIds.remove(plain);
+        if (ids != null) {
+            m.chestIds.put(key, ids);
+            int[] c = m.chestCounts.remove(plain); if (c != null) m.chestCounts.put(key, c);
+            int[] t = m.chestTags.remove(plain); if (t != null) m.chestTags.put(key, t);
+        }
+        return key;
+    }
+
     /** True for container keys that belong to a player, not to the world (the Veil Coffer store). */
     public static boolean personal(String key) { return key != null && key.startsWith("veil:"); }
 
@@ -84,7 +120,8 @@ public final class MarshintineStorage {
     public static List<String> nearbyContainers(InfiniteChunkWorld w, Set<String> keys, double px, double py, double pz, double radius) {
         List<String> out = new ArrayList<>();
         for (String k : keys) {
-            String[] p = k.split(",");
+            if (personal(k) || keyDimension(k) != dimension) continue;   /* v0.1.122: only this world's containers */
+            String[] p = plainKey(k).split(",");
             if (p.length != 3) continue;
             try {
                 int x = Integer.parseInt(p[0]), y = Integer.parseInt(p[1]), z = Integer.parseInt(p[2]);

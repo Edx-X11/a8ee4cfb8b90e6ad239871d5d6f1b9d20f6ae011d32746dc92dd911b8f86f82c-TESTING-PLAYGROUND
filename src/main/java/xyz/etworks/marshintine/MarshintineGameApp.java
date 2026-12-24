@@ -3260,7 +3260,7 @@ public final class MarshintineGameApp {
         if (MarshintineDecor.isContainer(hit, meta) && hit != 14) {   // barrels and crates open even with a block on top
             boolean coffer = hit == MarshintineDecor.SHAPE_HOST;   // a Veil Coffer opens the player's own store, the same from every coffer
             menu.chestTitle = MarshintineDecor.containerTitle(hit, meta);
-            menu.activeChestKey = coffer ? MarshintineStorage.COFFER_KEY : x + "," + y + "," + z; menu.screen = BetaMenuSystem.Screen.CHEST_UI;
+            menu.activeChestKey = coffer ? MarshintineStorage.COFFER_KEY : MarshintineStorage.adopt(menu, MarshintineStorage.chestKey(x, y, z)); menu.screen = BetaMenuSystem.Screen.CHEST_UI;
             cursorLocked = false; glfwSetInputMode(win, GLFW_CURSOR, GLFW_CURSOR_NORMAL); firstMouse = true;
             if (coffer) SoundEngine.playCoffer(true); else { rollLootForChest(x, y, z); SoundEngine.playBlock(PLANKS, false); }   // v0.1.14: sunken barrels carry loot
             return true;
@@ -3276,7 +3276,7 @@ public final class MarshintineGameApp {
     }
 
     void rollLootForChest(int wx, int wy, int wz) {
-        String key = wx + "," + wy + "," + wz;
+        String key = MarshintineStorage.adopt(menu, MarshintineStorage.chestKey(wx, wy, wz));   /* v0.1.122: each world's chests are its own */
         if (menu.chestIds.containsKey(key)) return;
         String table = MarshintineLootEngine.PENDING_CHEST_LOOT.get(key);   // v0.1.14: Dwarven City chests hold Dwarven journals
         java.util.List<int[]> loot = MarshintineLootEngine.rollChestLootIfPending(wx, wy, wz, activeRealmSeed);

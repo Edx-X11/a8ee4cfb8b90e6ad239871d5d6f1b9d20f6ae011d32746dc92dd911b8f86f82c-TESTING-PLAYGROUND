@@ -234,7 +234,7 @@ public final class MarshintineVoidNet {
             for (int[] d : dirs) {
                 int cx = p[0] + d[0], cy = p[1] + d[1], cz = p[2] + d[2];
                 if ((b.id(cx, cy, cz) & 0xFF) != 14) continue;
-                String ck = key(cx, cy, cz);
+                String ck = MarshintineStorage.adopt(app.menu, MarshintineStorage.chestKey(cx, cy, cz));   /* v0.1.122 */
                 int[] ids = app.menu.chestIds.get(ck), cnts = app.menu.chestCounts.get(ck);
                 if (ids == null || cnts == null) continue;
                 if (m == S_IMPORT) importFrom(ids, cnts, n);

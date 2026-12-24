@@ -18,6 +18,20 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.122: Bug Hunt V
+
+The fifth bug-hunt release fixes the known issue logged in v0.1.121.
+
+- **Each world keeps its own chests.** Chests, barrels and crates were remembered by position alone. A container in the Misty Veil, the Hollow or the Sky at exactly the same coordinates as one in the Highlands would share its contents, and so would unopened structure loot. Quick-stack could also reach across worlds. Containers outside the Highlands now carry their world in their record.
+- **Old saves carry over.** Highland chests keep the same records as before, so nothing changes there. A chest in another world saved by an older version moves to its world's own record the first time you open it, break it or connect it to a Void Net, and unopened loot there still rolls as normal.
+- Leaving a realm now also forgets its parked wolves straight away, rather than waiting for the next realm to load.
+
+### For developers
+
+- `MarshintineStorage.dimension`, `chestKey`, `keyDimension`, `plainKey` and `adopt`.
+- V01122BugHuntTest runs 8 checks, including an older save's chest being adopted and per-world quick-stack.
+- Removed Attam.
+
 ## Alpha v0.1.121: Bug Hunt IV
 
 The fourth bug-hunt release.

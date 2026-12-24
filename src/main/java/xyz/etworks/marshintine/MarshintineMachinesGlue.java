@@ -325,11 +325,11 @@ final class MarshintineMachinesGlue {
             app.chunkWorld.setBlock(x, y - 1, z, 0);
             if (!app.creative) app.drops.add(new MarshintineGameApp.ItemDrop(MarshintineDecor.ARMOR_STAND, x + 0.5, y - 0.6, z + 0.5));
         }
-        if (id == MarshintineDecor.WOOD_HOST && (meta == MarshintineDecor.WOOD_BARREL || meta == MarshintineDecor.WOOD_CRATE)) spill(x + "," + y + "," + z, x + 0.5, y + 0.4, z + 0.5);
+        if (id == MarshintineDecor.WOOD_HOST && (meta == MarshintineDecor.WOOD_BARREL || meta == MarshintineDecor.WOOD_CRATE)) spill(MarshintineStorage.adopt(app.menu, MarshintineStorage.chestKey(x, y, z)), x + 0.5, y + 0.4, z + 0.5);
         if (id == 14) {   // visual polish: a broken chest spills its own load (rolling unopened loot first) and forgets it
             app.rollLootForChest(x, y, z);
-            MarshintineLootEngine.PENDING_CHEST_LOOT.remove(x + "," + y + "," + z);
-            spill(x + "," + y + "," + z, x + 0.5, y + 0.4, z + 0.5);
+            MarshintineLootEngine.PENDING_CHEST_LOOT.remove(MarshintineStorage.chestKey(x, y, z));
+            spill(MarshintineStorage.adopt(app.menu, MarshintineStorage.chestKey(x, y, z)), x + 0.5, y + 0.4, z + 0.5);   /* v0.1.122 */
         }
     }
 
