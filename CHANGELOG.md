@@ -18,6 +18,55 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.109: The Sky Gardens
+
+The fourteenth update in **The Sky Opens** arc gives the Sky its own farming, and the people who once farmed it.
+
+### New crops
+
+These three grow at full pace only in the Sky, and have no seasons up there. Below the clouds they grow at about a third of the pace.
+
+- **Bloomgrain** grows from **bloom seeds**, as pale stalks with white and pink blossom heads. Three bloomgrain in a row bake a **bloomer loaf** (7 food).
+- **Sky carrots** are their own seed, and filling raw. A sky carrot ringed with eight Astral Gold makes a **golden carrot** (9 food).
+- **Melons** grow on stems that set striped melons on the soil beside them, like pumpkins. A melon crafts into seven slices, and a slice into seeds.
+
+Bloom seeds turn up when you break the Sky's ferns, and now and then so does a sky carrot.
+
+### Glowvines
+
+- Vines hang under the floating isles.
+- The ripe ones glow with amber **glow berries**. Pick them and the vine ripens again.
+- Hold glow berries up to the underside of a block to hang a new vine.
+
+### The old farmsteads
+
+About one large, level isle in fifty keeps an old farm:
+
+- A cozy skyroot cottage with a chest, a workbench and a kiln.
+- A walled field of ripe Sky crops, watered by a channel.
+- Melons on the soil and a scarecrow with a jack o' lantern head.
+- A pond for fishing, ready for **The Seas Open**.
+
+### The Farmer's Logs
+
+Every book in a farmstead chest is a **Farmer's Log**. There are 29, written by the families of the High Isles over the years of the **War of Realms**. They tell how the trade with the valley dwindled and the Sky Gates went dark.
+
+- **Tormod Fairlie** farmed the **Ardmeadow** before the war's mages burned it into what travellers now call the Badlands. He lost his family there and carried one sack of seed up the Gate.
+- **The MacRaths** lost their sons to the levy. **Grizel Dunvane** left for Lopan. **Brother Fionnlagh** keeps Brigh's shrine. **Calum** waits for letters that never come.
+- **Six of the logs are rare finds**, about one book in eight.
+
+### Bug fixes (audit)
+
+- **Highland farms stopped growing after a trip to the Sky.** The farm tracker had no dimension, so in the Sky it looked at your Highland farm's coordinates, found no farmland, and forgot the farm for good. Each dimension now keeps its own farms. The save file is unchanged and old saves load as before.
+- **New crops would have painted over other blocks' textures.** Raising the crop count would have made the valley crop painter draw over tiles 133 to 144. It now paints only its own four crops.
+
+### For developers
+
+- Items 557 to 565; melon state 113; glowvine flower metas 120 and 121; crop metas 96 to 119; tiles 191 to 206.
+- Generation version 162.
+- V01109SkyGardensTest runs 53 checks.
+- Removed Attam.
+
 ## Alpha v0.1.108: The Sky Forge
 
 The thirteenth update in **The Sky Opens** arc relights the Eonfolk's forge.

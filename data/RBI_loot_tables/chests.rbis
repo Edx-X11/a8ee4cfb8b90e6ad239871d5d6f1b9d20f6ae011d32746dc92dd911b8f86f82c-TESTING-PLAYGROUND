@@ -785,6 +785,22 @@ game.loot_table("marshintine:battle_tower_top", rolls: [5, 8], entries: [   // v
     { item: "marshintine:chunk_loader_stone",chance: 0.2, count: [1, 1] },
 ])
 
+game.loot_table("marshintine:sky_farm", rolls: [5, 8], entries: [   // v0.1.109 a Sky farmstead's chest: seeds, bread, tools and the Farmer's Log
+    { item: "marshintine:signed_journal",  chance: 0.85, count: [1, 1] },   // a Farmer's Log (the "farm" family)
+    { item: "marshintine:bloom_seeds",     weight: 14, count: [3, 8] },
+    { item: "marshintine:sky_carrot",      weight: 12, count: [2, 6] },
+    { item: "marshintine:melon_seeds",     weight: 10, count: [2, 5] },
+    { item: "marshintine:bloomgrain",      weight: 8,  count: [2, 6] },
+    { item: "marshintine:bloomer_bread",   weight: 10, count: [1, 4] },
+    { item: "marshintine:melon_slice",     weight: 8,  count: [2, 7] },
+    { item: "marshintine:glow_berries",    weight: 6,  count: [2, 6] },
+    { item: "marshintine:bone_meal",       weight: 8,  count: [3, 9] },
+    { item: "marshintine:compost",         weight: 6,  count: [2, 5] },
+    { item: "marshintine:golden_carrot",   chance: 0.25, count: [1, 2] },
+    { item: "marshintine:skyroot_planks",  weight: 6,  count: [4, 12] },
+    { item: "marshintine:fishing_rod",     chance: 0.6,  count: [1, 1] },   // for the pond
+])
+
 game.loot_table("marshintine:sky_crypt", rolls: [4, 7], entries: [   // v0.1.105 the grave goods of the Eonfolk, buried in the isles
     { item: "marshintine:signed_journal",  chance: 0.7,  count: [1, 1] },   // a book written for this crypt (the "crypt" lore family)
     { item: "marshintine:bone",            weight: 14, count: [2, 6] },

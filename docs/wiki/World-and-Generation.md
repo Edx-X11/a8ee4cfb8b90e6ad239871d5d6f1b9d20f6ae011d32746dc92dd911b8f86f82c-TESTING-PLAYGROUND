@@ -36,6 +36,7 @@ change shape at the border of explored land:
 | 159 | FluxPlains (v0.1.104) |
 | 160 | Sky Crypts (v0.1.105) |
 | 161 | the Shattered Tower of Marshintine (v0.1.106) |
+| 162 | the Sky Gardens: farmsteads and glowvines (v0.1.109) |
 
 ## Pipeline per chunk
 1. Column info from noise (biome by temperature, humidity, continentalness and river noise; height from splines).
@@ -257,3 +258,28 @@ dressed with enchantments) at Y 841. Round it at Y 300 lies the Concourse (radiu
 four paved avenues, lamp pillars and four pointed arches into the Hall of Arrival. Isles keep 200 blocks from its axis,
 biosphere rings 260, Crokelin fields 550 and FluxPlains 900. It is applied after the clouds, so its halls stay clear.
 The Highland infernal champions no longer spawn in the Sky.
+
+## The Sky Gardens (v0.1.109, generation 162)
+
+`MarshintineSkyFarm.apply` runs after each Sky chunk's isles are built, before the FluxPlains.
+
+**Glowvines.** Under every isle, about 3.5% of columns trail two to six blocks of glowvine (flower host 120, or 121
+when ripe), roughly a third of them ripe. Ripe vines light like a torch. Picking a ripe vine gives one or two glow
+berries and starts it again. A tracked vine ripens in about four minutes on average and falls if nothing holds it
+from above. Glow berries held up to the underside of a block hang a new vine.
+
+**Farmsteads.** An isle gets one only if it is large (radius 13 or more), not the home isle, not a Crokelin or a
+mountain, not struck by a star, without a crypt, at a hash below 0.08, and level enough over an 18 by 14 footprint
+(every sampled top within 4 of the average, and at least 6 blocks of rock below). That works out to about one large
+isle in fifty. The plan:
+
+- **The cottage**: 7 by 7 of skyroot planks with log corners, windows and a door, under a stepped roof with a
+  Sunshard lamp and a brick chimney. Inside are the farmer's chest (`marshintine:sky_farm`), a workbench, a kiln, a
+  pumpkin and two melons.
+- **The field**: 9 by 9 inside a log curb, watered by a channel down its middle. Rows of bloomgrain, sky carrots
+  and melon stems, all ripe, with melons set on the soil beside the stems. A scarecrow with a jack o' lantern head
+  stands in one corner.
+- **The pond**: two deep over sand, with a plank jetty, for fishing.
+
+Every book in a farmstead chest is a Farmer's Log (family `farm`, 29 logs; the six in `MarshintineBooks.RARE` are
+picked one time in eight).

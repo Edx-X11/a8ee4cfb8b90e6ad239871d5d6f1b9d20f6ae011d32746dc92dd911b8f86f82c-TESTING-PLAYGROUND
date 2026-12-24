@@ -247,6 +247,7 @@ public final class MarshintineAtlasExt2 {
         if (id >= MarshintineEonTemples.FIRST_ITEM && id <= MarshintineEonTemples.LAST_ITEM) return MarshintineEonTemples.icon16(id);   // v0.1.98
         if (id >= MarshintineAerclouds.FIRST_ITEM && id <= MarshintineAerclouds.LAST_ITEM) return MarshintineAerclouds.icon16(id);   /* v0.1.102 */
         if (id == MarshintineSkyForge.SKY_FORGE) return MarshintineSkyForge.icon16(id);   /* v0.1.108 */
+        if (id >= MarshintineSkyFarm.FIRST_ITEM && id <= MarshintineSkyFarm.LAST_ITEM) return MarshintineSkyFarm.icon16(id);   /* v0.1.109 */
         if (id >= MarshintineBiomes174.RUST_STONE && id <= MarshintineBiomes174.BLEACHED_STONE) return MarshintineBiomes174.icon16(id);   // v0.1.74
         if (id == MarshintineStratosphere.LIGHTNING_ROD || id == MarshintineStratosphere.CITADEL_BRICK) {   // v0.1.19 blocks
             int[] c = new int[256];

@@ -70,7 +70,7 @@ public class V0184ClimbersRestTest {
         check(landing >= 3, "a brick landing juts out beyond it (" + landing + ")");
         String chests = Files.readString(Path.of("data/RBI_loot_tables/chests.rbis"));
         check(chests.contains("game.loot_table(\"" + MarshintineAbyss.REST_LOOT + "\"") && chests.contains("marshintine:abyss_lantern"), "its chest has its own loot");
-        check("abyss".equals(MarshintineBooks.familyOf(MarshintineAbyss.REST_LOOT)) && MarshintineBooks.FAMILY.length == MarshintineBooks.JOURNALS.length && "abyss".equals(MarshintineBooks.FAMILY[MarshintineBooks.FAMILY.length - 1]), "and a climber's notes of its own");
+        check("abyss".equals(MarshintineBooks.familyOf(MarshintineAbyss.REST_LOOT)) && MarshintineBooks.FAMILY.length == MarshintineBooks.JOURNALS.length && "abyss".equals(MarshintineBooks.FAMILY[java.util.stream.IntStream.range(0, MarshintineBooks.JOURNALS.length).filter(k -> MarshintineBooks.JOURNALS[k][0].equals("A Climber's Notes")).findFirst().orElse(0)]), "and a climber's notes of its own");
         boolean lore = false; for (String[] j : MarshintineBooks.JOURNALS) lore |= j[0].equals("A Climber's Notes");
         check(lore, "A Climber's Notes is in the library");
         // older realms

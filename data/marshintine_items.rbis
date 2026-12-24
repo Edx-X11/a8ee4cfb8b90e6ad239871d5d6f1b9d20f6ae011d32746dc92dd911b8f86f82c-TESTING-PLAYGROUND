@@ -430,4 +430,13 @@ game.register_items([
     { id: 554, key: "springcloud", name: "SPRINGCLOUD", icon: [1, 30], stack: 64, category: :building_materials },   // v0.1.102
     { id: 555, key: "driftcloud", name: "DRIFTCLOUD", icon: [2, 30], stack: 64, category: :building_materials },   // v0.1.102
     { id: 556, key: "sky_forge", name: "SKY FORGE", icon: [3, 30], stack: 64, category: :decoration },   // v0.1.108
+    { id: 557, key: "bloom_seeds", name: "BLOOM SEEDS", icon: [4, 30], stack: 64, category: :natural_resources },   // v0.1.109
+    { id: 558, key: "bloomgrain", name: "BLOOMGRAIN", icon: [5, 30], stack: 64, category: :natural_resources },   // v0.1.109
+    { id: 559, key: "bloomer_bread", name: "BLOOMER BREAD", icon: [6, 30], stack: 64, category: :food },   // v0.1.109
+    { id: 560, key: "sky_carrot", name: "SKY CARROT", icon: [7, 30], stack: 64, category: :food },   // v0.1.109
+    { id: 561, key: "golden_carrot", name: "GOLDEN CARROT", icon: [8, 30], stack: 64, category: :food },   // v0.1.109
+    { id: 562, key: "melon_seeds", name: "MELON SEEDS", icon: [9, 30], stack: 64, category: :natural_resources },   // v0.1.109
+    { id: 563, key: "melon_slice", name: "MELON SLICE", icon: [10, 30], stack: 64, category: :food },   // v0.1.109
+    { id: 564, key: "melon", name: "MELON", icon: [11, 30], stack: 64, category: :building_materials },   // v0.1.109
+    { id: 565, key: "glow_berries", name: "GLOW BERRIES", icon: [12, 30], stack: 64, category: :food },   // v0.1.109
 ])

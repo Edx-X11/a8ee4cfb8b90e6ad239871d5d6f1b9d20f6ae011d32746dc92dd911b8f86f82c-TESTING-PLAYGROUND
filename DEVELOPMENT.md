@@ -296,6 +296,7 @@ and adventure mod, a sky dimension, a giant-creature mod); everything we make is
 - v0.1.106 (DONE, test `V01106ShatteredTowerTest`): the Shattered Tower of Marshintine, one per realm, from the bottom of the Sky to Y 896, broken in the middle.
 - v0.1.107 Sky Relics: relic enchantments 18..24 (weight 0), `MarshintineSkyRelics.dress` on every Sky chest by `richness(table)`, past-the-altar levels via `MarshintineEnchants.topLevel`, effects hooked in GameApp/InputHandler/Stratosphere, anvil result line, tooltip clamp. Wiki: Enchanting-and-Relics.md.
 - v0.1.108 Sky Forge: `MarshintineSkyForge` (block 112, item 556), shares ANVIL_UI via `menu.skyForge`; enchantment 25 SKYFORGED I-V; ranks cost 2/4/6 Zephyrite then 3/6 Sunshard and 2 levels a rank; +1 blow a rank, x1.06 digging a rank, arrows ar[9].
+- v0.1.109 Sky Gardens: `MarshintineSkyFarm` (crops 4..6, glowvines, melons, farmsteads, Farmer's Logs family farm with RARE picks). Audit: per-dimension farm index (`MarshintineFarm.inDim`, saved y + 10000*dim), crop painter bounded to the valley crops.
 - Next: v0.1.40 audits from the daily runs (stack limits per item, item drops despawning); then more Hollow ideas.
 
 ### Later (after everything above) - the Hollow Cathedral

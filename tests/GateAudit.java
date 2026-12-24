@@ -76,6 +76,9 @@ public class GateAudit {
         for (int[] g : new int[][]{{454, 13}, {453}, {453, 145, 154}, {215}, {5, 5, 5, 5}, {459, 461}}) {
             int[] o = MarshintinePumpkins.recipe(g, 1, g.length); if (o == null) o = MarshintineFarm.recipe(g, 1, g.length); if (o != null) outputs.add(o[0]);
         }
+        // v0.1.109: the Sky Gardens' recipes are computed in code too
+        { int[] gold = new int[9]; java.util.Arrays.fill(gold, MarshintineStarfall.ASTRAL_GOLD); gold[4] = MarshintineSkyFarm.SKY_CARROT;
+          for (int[] o : new int[][]{MarshintineSkyFarm.recipe(new int[]{558, 558, 558}, 1, 3), MarshintineSkyFarm.recipe(gold, 3, 3), MarshintineSkyFarm.recipe(new int[]{564}, 1, 1), MarshintineSkyFarm.recipe(new int[]{563}, 1, 1)}) if (o != null) outputs.add(o[0]); }
         List<String> noRecipe = new ArrayList<>();
         for (int id = 245; id <= last; id++) {
             var d = MarshintineItemRegistry.get(id);

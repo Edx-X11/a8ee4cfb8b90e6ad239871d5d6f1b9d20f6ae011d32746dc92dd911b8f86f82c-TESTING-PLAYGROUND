@@ -2264,6 +2264,8 @@ public final class MarshintineGameApp {
         if (held == MarshintineFarm.COMPOST && MarshintineFarm.compost(chunkWorld, x, y, z)) {
             consumeHeld(); SoundEngine.playBlock(DIRT, false); chat.addMessage("THE SOIL IS RICH NOW: CROPS GROW FASTER AND GIVE MORE"); swingTimer = 1f; return true;
         }
+        { int gb = MarshintineSkyFarm.pick(chunkWorld, x, y, z, worldRng); if (gb > 0) { dropItem(x, y, z, MarshintineSkyFarm.GLOW_BERRIES, gb); SoundEngine.playPop(); swingTimer = 1f; return true; } }   /* v0.1.109 glowvines */
+        if (held == MarshintineSkyFarm.GLOW_BERRIES && y > py + 1.4 && MarshintineSkyFarm.hang(chunkWorld, x, y, z)) { consumeHeld(); SoundEngine.playBlock(GRASS, false); swingTimer = 1f; return true; }   /* held up to a ceiling: a new vine */
         java.util.List<int[]> picked = MarshintineFarm.handPick(chunkWorld, x, y, z, worldRng, season());
         if (picked != null) { for (int[] s : picked) dropItem(x, y, z, s[0], s[1]); SoundEngine.playPop(); swingTimer = 1f; return true; }
         if (MarshintineFarm.kindForItem(held) >= 0 && MarshintineFarm.plant(chunkWorld, x, y, z, held) >= 0) {
@@ -2291,7 +2293,8 @@ public final class MarshintineGameApp {
             for (int[] s : MarshintineFarm.drops(MarshintineFarm.kind(lastBrokenMeta), MarshintineFarm.age(lastBrokenMeta), MarshintineFarm.isFarmland(chunkWorld.getBlockIfLoaded(x, y - 1, z), soil) && MarshintineFarm.isRich(soil), season(), worldRng)) dropItem(x, y, z, s[0], s[1]);
             return;
         }
-        if ((id & 0xFF) == HEATHER_FERN && worldRng.nextInt(6) == 0) dropItem(x, y, z, MarshintineFarm.BARLEY_SEEDS, 1);   // v0.1.71: seeds in the grass
+        if ((id & 0xFF) == HEATHER_FERN && veil.dimension == MarshintineSky.SKY) { int r = worldRng.nextInt(20); if (r < 5) dropItem(x, y, z, r == 0 ? MarshintineSkyFarm.SKY_CARROT : MarshintineSkyFarm.BLOOM_SEEDS, 1); }   /* v0.1.109: the Sky's ferns hide bloom seeds, now and then a carrot */
+        else if ((id & 0xFF) == HEATHER_FERN && worldRng.nextInt(6) == 0) dropItem(x, y, z, MarshintineFarm.BARLEY_SEEDS, 1);   // v0.1.71: seeds in the grass
         int v17 = MarshintineMachinesGlue.dropFor(id & 0xFF, lastBrokenMeta);   // v0.1.7 rails, pistons, droppers, sensors, cages
         if (v17 >= 0) { if (v17 > 0) drops.add(new ItemDrop(v17, x + 0.5, y + 0.4, z + 0.5)); return; }
         int digTag = digTool >= 0 && digTool == menu.invIds[selectedSlot] ? menu.invTags[selectedSlot] : 0;   // v0.1.92 Silk Touch and Embertouch
@@ -3241,7 +3244,7 @@ public final class MarshintineGameApp {
             if (BetaMenuSystem.tagged(st[0])) {   // explorer journals: one per slot, each a pre-written text (v0.1.5)
                 cnts[slot] = 1;
                 // v0.1.39: two in three are written for this chest alone (unique to the world and the place); the rest are the handwritten books of its kind
-                menu.chestTags.computeIfAbsent(key, k -> new int[27])[slot] = worldRng.nextInt(3) == 0 ? -MarshintineBooks.pickJournal(table, worldRng)
+                menu.chestTags.computeIfAbsent(key, k -> new int[27])[slot] = worldRng.nextInt(3) == 0 || MarshintineSkyFarm.LOOT.equals(table) ? -MarshintineBooks.pickJournal(table, worldRng)
                         : MarshintineLoreGen.tagFor(MarshintineLoreGen.loreNumber(MarshintineBooks.familyOf(table), activeRealmSeed, wx, wy, wz, slot));
             }
             slot++;

@@ -370,6 +370,123 @@ public final class MarshintineBooks {
                     "The indigo stone in the skin of the spire rings when you strike it, like a glass with water in. Only the voidsilver picks will bite it. It is lighter than it looks and it does not dull.",
                     "Calum made a pick of it today, and it took two blocks with every swing, as if the rock wanted to be a doorway. We have tunnelled more in an afternoon than in the whole of last week.",
                     "We are going down to the roots tomorrow. If we are not back, the room is yours. Leave a lamp lit on the ledge for whoever climbs up after.\n\n- Ishbel Rennie"},
+            // v0.1.109 the Farmer's Logs of the Sky Gardens (family "farm"): 29 logs by six farmers of the High Isles; the last six are rare finds
+            {"High Croft: Good Years", "Ailsa Brannoch of the High Croft", "none",
+                    "Bloomgrain in by the second week of the long light. Nine sacks. The heads were so heavy with blossom the rows looked like snow.\n\nSent six sacks down through the Gate to the market at Strathmor. Got back iron, wool, and a letter from my sister.",
+                    "The carrots up here grow sweet as honey. Rory says it is the thin air. I say it is the soil, which has never been rained on by anything but the clouds we pass through.",
+                    "Traders came up the Gate stair with mules. They will not look over the edge. One asked how we sleep with nothing under us. I told him the same way he sleeps with nothing over him."},
+            {"High Croft: Fewer Carts", "Ailsa Brannoch of the High Croft", "none",
+                    "One cart this month. The carter says the war has reached the lowland roads and the Gate at Strathmor hums wrong. He would not stay the night.",
+                    "Copper is worth nothing below. He paid us in half coppers and apologised for it. A sack of bloomgrain for a fistful of half coppers. Before the war it was a silver.",
+                    "Rory gilded a carrot with gold from the fallen star in the north field. The old Eonfolk trick. I said he spent good gold on a carrot. He said gold does not feed anyone."},
+            {"High Croft: Gate Dark", "Ailsa Brannoch of the High Croft", "none",
+                    "The Strathmor Gate is dark. No hum, no light in the ring. We sent the boy down with a lantern on a rope and he came back saying the stair stops in the clouds.",
+                    "No more iron. Rory mends the hoes with skyroot and patience. We have the melons and the pond and the bread. We will not starve. We will not trade again either, not like before.",
+                    "The Dunvane cottage across the gap is empty. Their door is wedged and their scarecrow still stands. I took their seeds so their field would not go to waste."},
+            {"High Croft: Last Page", "Ailsa Brannoch of the High Croft", "none",
+                    "Rory says there is a way down past the edge with the glowvines for a rope. I told him the vines will not hold a man. He says they held the berries a hundred years, they can hold him a day.",
+                    "If you are reading this you came up from below, so the Gates must work again. The seeds are in the chest. The pond has trout if you are patient. The bloomgrain wants water and nothing else.",
+                    "Keep the field going. It was here before me and before the Brannochs. Someone should be here after.\n\n- A.B."},
+            {"Tormod: Why I Came Up", "Tormod Fairlie, once of the Ardmeadow", "none",
+                    "I farmed the Ardmeadow forty years, as my father did. Grass to a horse's belly, larks you could not count, barley from the river to the hills. Catriona kept the bees. The girls kept me.",
+                    "There is no Ardmeadow now. The travellers call it the Badlands. I will not call it that. It is a grave, and graves should keep their names.",
+                    "I came up the Gate with one sack of seed and my father's hoe. The air is thin. Good. It is hard to weep when you are short of breath."},
+            {"Tormod: The Red Seasons", "Tormod Fairlie, once of the Ardmeadow", "none",
+                    "The War of Realms came to us slowly, then all at once. First the levies, then the prices, then the soldiers sleeping in the barn and eating the seed corn.",
+                    "Then the mages came. Not ours, not theirs, it hardly mattered by then. They fought over the meadow for three days and the sky turned the colour of a bruise.",
+                    "When it was done the grass was glass, the river ran rust, and the stones stood up out of the ground in great red spires. Nothing grows there. Things walk there. I have seen them."},
+            {"Tormod: Eilidh, Morven", "Tormod Fairlie, once of the Ardmeadow", "none",
+                    "Eilidh was nine. She could name every bird in the Ardmeadow by its song and she wanted a pony more than she wanted to breathe.",
+                    "Morven was five and afraid of nothing. Not the bull, not the dark, not the soldiers. She told a captain his boots were dirty. He laughed.",
+                    "I was at Strathmor with the cart on the third day. I came home to a field of glass. I looked for them a year. I am still looking, I think, every time I close my eyes."},
+            {"Tormod: Bloomgrain", "Tormod Fairlie, once of the Ardmeadow", "none",
+                    "The Brannochs gave me bloom seed. It grows like barley but it flowers, white and pink, and the bees up here love it. Catriona would have loved it too.",
+                    "First harvest: four sacks. Baked a bloomer and could not eat it. Sat with it on the table until it went stale. Fed it to the gulls in the end.",
+                    "Second harvest: six sacks. Ate the bread this time. It tasted of nothing much. That is progress, Ailsa says."},
+            {"Tormod: In the Melons", "Tormod Fairlie, once of the Ardmeadow", "none",
+                    "Something came up the Gate stair last night. I heard it in the melon rows. It was not a man. It did not walk like a man.",
+                    "I know that walk. I saw it in the Ardmeadow, after. The Badlands do not stay put, I think. The magic crawls outward like damp up a wall.",
+                    "I sat up with the lantern and the hoe. It did not come again. In the morning there was a rose crystal in the soil where it had stood, and the melons round it had all split."},
+            {"Tormod: Copper", "Tormod Fairlie, once of the Ardmeadow", "none",
+                    "A woman from Lopan came up looking for seed. She said they give houses away there, free, to anyone who needs one. I thought she was mocking me. She was not.",
+                    "She said I should come. Lopara has hot springs and fishing docks and nobody asks where you came from. I said I had a field. She said fields are everywhere.",
+                    "She is wrong. This one is mine. I paid for it with everything I had and everything I was. Gave her two sacks of bloom seed and would not take her coppers."},
+            {"MacRath Ledger: Spring", "Seonag MacRath", "none",
+                    "Uisdean has dug the new channel so the water runs right down the middle of the field. Every row within four steps of it. He is very proud. I have let him be.",
+                    "Planted melons by the pond. The stems climb nowhere, they just sprawl and set fruit on the bare soil beside them, so leave room. Tell the boys. Tell them when they come home.",
+                    "No letter this month."},
+            {"MacRath Ledger: Levy", "Uisdean MacRath", "none",
+                    "They took Iain and Donnchadh for the war in the spring of the red year. Iain was seventeen. Donnchadh lied about his age to go with his brother.",
+                    "The recruiter promised they would guard the Gates and never see a battle. He promised it with his hand on the shrine of Fearghal of the Blade. I should have known that god keeps no promises but his own.",
+                    "Seonag writes to them every week. The letters go down the Gate and nothing comes back up."},
+            {"MacRath: Harvest Home", "Seonag MacRath", "none",
+                    "Best harvest we have had. Bloomgrain, carrots, eleven melons. Uisdean set the jack o' lantern on the scarecrow and we sat out till the stars came round under the isle.",
+                    "I set four places at the table without thinking. Uisdean did not say anything. He just ate his bread and held my hand under the table.",
+                    "Eleven melons and nobody to eat them."},
+            {"MacRath Ledger: Word", "Uisdean MacRath", "none",
+                    "A soldier came up the Gate today, one arm in a sling and no badge left on his coat. He had walked from the Ardmeadow front. He knew the boys' names.",
+                    "He said Donnchadh carried his brother off the field after the mages broke the line. He said they were together at the end. He said it was quick.",
+                    "I do not know if he was telling the truth or being kind. I have decided it does not matter. Seonag has stopped setting the places. I have started."},
+            {"Grizel's Accounts", "Grizel Dunvane", "none",
+                    "Bloomgrain, one sack: before the war one silver. In the first year of the war four coppers. Now a half copper and a promise, and the promise is worth more than the coin.",
+                    "The banks below have stopped trusting each other. The traders have stopped trusting the banks. Nobody has stopped trusting bread. Remember that.",
+                    "Took my bees down to the Gate to sell. Came back with my bees."},
+            {"Grizel: Leaving", "Grizel Dunvane", "none",
+                    "We are going. Lopan, if the boats still run. Free houses, they say. My knees cannot do another winter up here with no coal coming.",
+                    "I have wedged the door and left the scarecrow. Let the crows think somebody still minds the field. Somebody should.",
+                    "Ailsa, if you find this, the seeds are under the third flagstone. The good ones. Not the ones in the chest. Love to Rory."},
+            {"Grizel: On Gilding", "Grizel Dunvane", "none",
+                    "Gilded carrot, as the old folk made it: one sky carrot, eight pieces of the star-gold, a steady hand at the bench. It keeps a body going a whole day's march.",
+                    "The Gate wardens lived on them in the Eonfolk days, they say, stood a month at their posts with a pocketful and nothing else.",
+                    "We could feed a garrison with what this croft grows. Nobody has asked. I think the war has forgotten the Sky is here, and I think that is the kindest thing it ever did."},
+            {"Fionnlagh: A Blessing", "Brother Fionnlagh, keeper of Brigh's shrine", "none",
+                    "Brigh of the Furrow is the farmers' god, and a patient one. She asks a share of the first sheaf and a prayer at sowing, and she gives back the harvest twice over.",
+                    "I have blessed every field on these isles. The soil up here is old and sweet. It has never been salted by war or burned by spell. Brigh is very fond of it.",
+                    "Lay a sheaf on her bowl before you sow. It costs you nothing you will miss."},
+            {"Fionnlagh: Forbidden", "Brother Fionnlagh, keeper of Brigh's shrine", "none",
+                    "The law below bans forbidden magic now, and arrests those who use it. They are thirty years late. The Ardmeadow was burned by magic that was perfectly legal at the time.",
+                    "I walked the Badlands once, after. Rose crystal growing out of the scars like frost. Corundum where the grass was. A heat in the ground that never cools.",
+                    "The demons there are not from anywhere. They are what is left when that much magic is spent at once. I prayed for them. I do not know which of the ten gods would listen."},
+            {"Fionnlagh: Tormod", "Brother Fionnlagh, keeper of Brigh's shrine", "none",
+                    "Tormod came to the shrine today and laid a whole loaf on Brigh's bowl, not a sheaf. Then he sat on the step until dark and did not say a word.",
+                    "When he got up he said his wife used to make the harvest prayer every year, and he never learned it, and now he will never get it right.",
+                    "I told him Brigh does not need it right. She needs it said. He said it then, badly. I have never heard it said better."},
+            {"Calum's Notebook", "Calum Strachan, aged ten", "none",
+                    "My name is Calum and I live with Mistress Brannoch since my mam and da went to the war. They are coming back after. Mistress Brannoch says I can write in this.",
+                    "I am in charge of the pond. There are trout in it. If you stand still for ages they come to look at your shadow. I caught two today with the rod Rory made me.",
+                    "The glowvines under the isle light up at night like a ceiling full of lanterns. I can see them from my bed if I lean out. Mistress Brannoch says do not lean out."},
+            {"Calum: Carrots", "Calum Strachan, aged ten", "none",
+                    "You can eat a sky carrot straight out of the ground, Rory says, but you have to knock the dirt off first or it crunches wrong.",
+                    "I planted my own row. Mine are the wonky ones at the end. They are growing slower than the others but Mistress Brannoch says that is because they are thinking about it.",
+                    "I am going to gild one when I am bigger. Then I will be the first boy in the Sky to eat gold."},
+            {"Calum: Waiting", "Calum Strachan, aged ten", "none",
+                    "Still no letter. Mistress Brannoch says the Gate is broken and that is why. When it is fixed there will be a whole sack of letters all at once.",
+                    "I am keeping a list of things to tell them. Two trout. Wonky carrots. The thing in Tormod's melons. Tormod let me hold his hoe. It was his da's.",
+                    "The list is very long now. I hope they come back soon so I do not forget any of it."},
+            {"A Letter Never Sent", "Tormod Fairlie", "none",
+                    "Catriona. I am writing this because Brother Fionnlagh says I should, and because there is nobody else to tell.",
+                    "The bees took to the bloomgrain. I brought one skep up from the Ardmeadow that last autumn and it lived. Your bees. They are the only thing of ours that came through.",
+                    "I have planted a row of barley at the end of the field. It grows badly up here. I do not care. It is the Ardmeadow's barley. Tell the girls I am keeping it for them.\n\n- T."},
+            {"When the Meadows Burned", "Tormod Fairlie", "none",
+                    "I have never written this down. I will write it once and then I will put this book where nobody finds it.",
+                    "From the Strathmor road I saw the light come down on the Ardmeadow like a hand pressing a candle out. No sound. The sound came after. It knocked the horse off its feet a mile away.",
+                    "By the time I reached the river the water was red and hot. The house was a shape of glass. I sat in the road until a soldier lifted me onto a cart. I do not remember the rest of that year."},
+            {"A Battle-Mage Confesses", "unsigned", "none",
+                    "I farm melons now, on an isle no one visits, under a name that is not mine. Before that I was the third of the seven who held the line at the Ardmeadow.",
+                    "We were told the enemy had a storm-engine in the valley. There was no engine. There were farms. We burned the meadow to glass to stop an army that was not there.",
+                    "I have read that the Badlands are cursed. They are not cursed. They are exactly what we made them. If any of the seven read this: we owe a debt no harvest pays."},
+            {"The Last Harvest Fair", "a poster pasted in a ledger", "none",
+                    "THE HARVEST FAIR OF THE HIGH ISLES. Come one, come all, up the Gate stair at Strathmor. Bloomer loaves baked fresh. Melon-throwing for the young. Gilded carrots, two silvers each.",
+                    "Blessing of the fields by the keeper of Brigh's shrine. The Brannoch pipes. A dance on the Concourse of the great tower, by kind leave of nobody, for there is nobody left to ask.",
+                    "In a farmer's hand, underneath: We held it the year before the war. Two hundred came up. I counted. Next year we will hold it again if it is only the six of us and the scarecrow."},
+            {"A Traveller at the Croft", "Lady A", "none",
+                    "Notes for the next edition of the handbook. The isles above the clouds are farmed, still, by a handful of folk who came up before the last big war and never went back down.",
+                    "Free bread to any traveller who arrives hungry. Copper not accepted, or wanted. The bloomer loaf is excellent. The golden carrot is not a joke and will keep you on your feet all day.",
+                    "They asked me not to put their names in the book. I have not. But if you find a scarecrow wearing a jack o' lantern on a quiet isle, knock. You will be fed."},
+            {"The Hidden Harvest God", "Brother Fionnlagh", "none",
+                    "Everyone knows the ten. Fewer know there were older ones, and fewer still will say their names. The Eonfolk carved one on the tower's lowest gallery: a woman with a sheaf in one hand and a sickle in the other.",
+                    "The farmers here leave the first melon of the year on the tower's step for her. Nobody taught them to. They say their grandmothers did.",
+                    "I have not reported this to the temple. Old gods are not forbidden, exactly. But I would rather Brigh did not hear of it. Even gods can be jealous of a good harvest."},
     };
 
     /** v0.1.39: which family each book belongs to, index-aligned with JOURNALS (chests pick from their own family). */
@@ -385,7 +502,9 @@ public final class MarshintineBooks {
             "keepers", "keepers", "keepers",
             "classic",   // v0.1.75 Lady A's handbook travels with the classic journals
             "keepers",   // v0.1.76 the Forge-Book
-            "abyss"};    // v0.1.84 A Climber's Notes
+            "abyss",     // v0.1.84 A Climber's Notes
+            "farm", "farm", "farm", "farm", "farm", "farm", "farm", "farm", "farm", "farm", "farm", "farm", "farm", "farm", "farm", "farm", "farm", "farm", "farm", "farm", "farm", "farm", "farm",
+            "farm", "farm", "farm", "farm", "farm", "farm"};   /* v0.1.109 the Farmer's Logs (the last six are rare) */
 
     /** v0.1.39: the family of books a chest of this loot table holds. */
     public static String familyOf(String lootTable) {
@@ -396,6 +515,7 @@ public final class MarshintineBooks {
         if (t.startsWith("marshintine:shattered_echo")) return "echo";      // v0.1.61
         if (t.startsWith("marshintine:deep_sphere")) return "keepers";      // v0.1.63
         if (t.startsWith("marshintine:sky_crypt") || t.startsWith("marshintine:shattered_tower") || t.startsWith("marshintine:tower_crown")) return "crypt";   /* v0.1.105 the Eonfolk; v0.1.106 their tower */
+        if (t.startsWith("marshintine:sky_farm")) return "farm";   /* v0.1.109 the Sky farmsteads */
         if (t.startsWith("marshintine:ember_forge")) return "keepers";      // v0.1.76
         if (t.startsWith("marshintine:abyss")) return "abyss";              // v0.1.84
         if (t.startsWith("marshintine:hollow")) return "hollow";
@@ -413,12 +533,20 @@ public final class MarshintineBooks {
     public static int pickJournal(String lootTable, java.util.Random rng) {
         String fam = familyOf(lootTable);
         java.util.List<Integer> pool = new java.util.ArrayList<>();
-        for (int i = 0; i < FAMILY.length; i++) if (FAMILY[i].equals(fam)) pool.add(i + 1);
+        boolean wantRare = rng.nextInt(100) < RARE_PERCENT;   /* v0.1.109: rare, one-of-a-kind books turn up about one time in eight */
+        for (int i = 0; i < FAMILY.length; i++) if (FAMILY[i].equals(fam) && rare(i + 1) == wantRare) pool.add(i + 1);
+        if (pool.isEmpty()) for (int i = 0; i < FAMILY.length; i++) if (FAMILY[i].equals(fam)) pool.add(i + 1);
         if (pool.isEmpty()) for (int i = 0; i < CLASSIC_JOURNALS; i++) pool.add(i + 1);
         return pool.get(rng.nextInt(pool.size()));   // v0.1.39: each kind of place has its own books
     }
 
     public static int journalCount() { return JOURNALS.length; }
+
+    /** v0.1.109: books found only rarely (one chest in eight of their family picks from these). */
+    static final java.util.Set<String> RARE = java.util.Set.of("A Letter Never Sent", "When the Meadows Burned", "A Battle-Mage Confesses", "The Last Harvest Fair", "A Traveller at the Croft", "The Hidden Harvest God");
+    public static final int RARE_PERCENT = 12;
+    /** Whether the k-th journal (1-based) is a rare find. */
+    public static boolean rare(int k) { return k >= 1 && k <= JOURNALS.length && RARE.contains(JOURNALS[k - 1][0]); }
 
     /** The k-th pre-written journal (1-based) as an unsaved book; treasure stamps are added by {@link #resolve}. */
     public static Book prewritten(int k) {

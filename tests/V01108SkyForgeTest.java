@@ -15,7 +15,7 @@ public class V01108SkyForgeTest {
         int chest = -1; for (int id = 1; id <= MarshintineItemRegistry.LAST_EXTRA; id++) if (MarshintineCombatGear.slotOf(id) == 1) { chest = id; break; }
 
         MarshintineItemRegistry.ItemDef d = MarshintineItemRegistry.get(F);
-        check(d != null && MarshintineItemRegistry.LAST_EXTRA == 556 && "sky_forge".equals(d.key), "item 556 is the Sky Forge");
+        check(d != null && MarshintineItemRegistry.LAST_EXTRA >= 556 && "sky_forge".equals(d.key), "item 556 is the Sky Forge");
         check(d.placeableBlockId == MarshintineStates114.STONE_HOST && MarshintineStates114.dropFor(MarshintineStates114.STONE_HOST, MarshintineSkyForge.S_FORGE) == F, "it places as stone-host state 112 and drops itself");
         int[] top = MarshintineStates114.cubeTile(MarshintineStates114.STONE_HOST, MarshintineSkyForge.S_FORGE, 1), side = MarshintineStates114.cubeTile(MarshintineStates114.STONE_HOST, MarshintineSkyForge.S_FORGE, 3);
         check(top != null && side != null && !Arrays.equals(top, side), "it has its own top and side tiles (189, 190)");

@@ -46,9 +46,13 @@ public final class MarshintineFarm {
 
     public static final int DIRT = 2, GRASS = 1, MOSS = 94, FLOWER_HOST = MarshintineStates114.FLOWER_HOST;
     public static final int FARM = 40, WET = 1, RICH = 2;   // 40 dry, 41 wet, 42 rich dry, 43 rich wet
-    public static final int CROP_BASE = 64, KINDS = 4, AGES = 8, RIPE = 7;
-    public static final int BARLEY = 0, NEEPS = 1, TATTIES = 2, PUMPKIN_STEM = 3;
-    public static final String[] KIND_NAMES = {"BARLEY", "NEEPS", "TATTIES", "PUMPKIN"};
+    public static final int CROP_BASE = 64, KINDS = 7, AGES = 8, RIPE = 7;   /* v0.1.109: kinds 4..6 are the Sky crops (metas 96..119) */
+    public static final int BARLEY = 0, NEEPS = 1, TATTIES = 2, PUMPKIN_STEM = 3, BLOOM = 4, SKYCARROT = 5, MELON_STEM = 6;
+    public static final String[] KIND_NAMES = {"BARLEY", "NEEPS", "TATTIES", "PUMPKIN", "BLOOMGRAIN", "SKY CARROTS", "MELON"};
+    /** v0.1.109: whether a kind is a Sky crop (grows fully only in the Sky). */
+    public static boolean skyCrop(int kind) { return kind >= BLOOM; }
+    /** A Sky crop grows at this share of its pace below the clouds. */
+    public static final double LOWLAND_PACE = 0.35;
 
     public static final int T_FARM = 113;        // 113 dry, 114 wet, 115 rich dry, 116 rich wet
     public static final int T_CROP = 117;        // + kind * 4 + stage (117..132)
@@ -74,31 +78,49 @@ public final class MarshintineFarm {
     /** The picture for an age: 0-1 sprout, 2-3 young, 4-6 grown, 7 ripe. */
     public static int stage(int age) { return age >= 7 ? 3 : age >= 4 ? 2 : age >= 2 ? 1 : 0; }
 
-    public static int seedFor(int kind) { return switch (kind) { case NEEPS -> NEEP; case TATTIES -> TATTIE; case PUMPKIN_STEM -> MarshintinePumpkins.PUMPKIN_SEEDS; default -> BARLEY_SEEDS; }; }
+    public static int seedFor(int kind) { return switch (kind) { case NEEPS -> NEEP; case TATTIES -> TATTIE; case PUMPKIN_STEM -> MarshintinePumpkins.PUMPKIN_SEEDS; case BLOOM -> MarshintineSkyFarm.BLOOM_SEEDS; case SKYCARROT -> MarshintineSkyFarm.SKY_CARROT; case MELON_STEM -> MarshintineSkyFarm.MELON_SEEDS; default -> BARLEY_SEEDS; }; }
     /** What a held item plants, or -1. Heather Fern (the old barley "seed") still plants barley. */
     public static int kindForItem(int item) {
         if (item == BARLEY_SEEDS || item == HEATHER_FERN) return BARLEY;
         if (item == NEEP) return NEEPS;
         if (item == TATTIE) return TATTIES;
         if (item == MarshintinePumpkins.PUMPKIN_SEEDS) return PUMPKIN_STEM;
+        if (item == MarshintineSkyFarm.BLOOM_SEEDS) return BLOOM;   /* v0.1.109 the Sky crops */
+        if (item == MarshintineSkyFarm.SKY_CARROT) return SKYCARROT;
+        if (item == MarshintineSkyFarm.MELON_SEEDS) return MELON_STEM;
         return -1;
     }
 
     // ---- tiles -----------------------------------------------------------------------------------------------------
     public static int[] farmTop(int meta) { return isFarmMeta(meta) ? MarshintineAtlasExt.tile(T_FARM + (meta - FARM)) : null; }
-    public static int[] spriteTile(int meta) { return isCropMeta(meta) ? MarshintineAtlasExt.tile(T_CROP + kind(meta) * 4 + stage(age(meta))) : null; }
+    public static int[] spriteTile(int meta) {
+        if (!isCropMeta(meta)) return MarshintineSkyFarm.spriteTile(meta);   /* v0.1.109 glowvines */
+        int k = kind(meta);
+        return MarshintineAtlasExt.tile(skyCrop(k) ? MarshintineSkyFarm.T_CROP + (k - BLOOM) * 4 + stage(age(meta)) : T_CROP + k * 4 + stage(age(meta)));
+    }
 
     // ---- the index -------------------------------------------------------------------------------------------------
-    static final Set<Long> INDEX = ConcurrentHashMap.newKeySet();
+    /** v0.1.109 fix: each dimension keeps its own farms. Before, the farm tick in the Sky (or the Hollow) looked at the
+     *  Highland farms' coordinates there, found no farmland, and forgot them, so they never grew again. */
+    static final java.util.Map<Integer, Set<Long>> BY_DIM = new ConcurrentHashMap<>();
+    static volatile int dim = 0;
+    static volatile Set<Long> INDEX = indexOf(0);
+    static Set<Long> indexOf(int d) { return BY_DIM.computeIfAbsent(d, k -> ConcurrentHashMap.newKeySet()); }
+    /** Points the farm index at a world's dimension (every entry point that tracks or ticks calls this). */
+    public static void inDim(int d) { if (d != dim || INDEX != BY_DIM.get(d)) { dim = d; INDEX = indexOf(d); } }
+    /** Saved farm positions carry their dimension in y: y + DIM_STRIDE * dimension (heights stay within +-5000). */
+    public static final int DIM_STRIDE = 10000;
     public static long pack(int x, int y, int z) { return ((long) (x & 0x1FFFFFF) << 39) | ((long) (z & 0x1FFFFFF) << 14) | (y & 0x3FFF); }
     public static int ux(long k) { return (int) (k >> 39); }
     public static int uz(long k) { return (int) ((k << 25) >> 39); }
     public static int uy(long k) { return (int) ((k << 50) >> 50); }
     public static void track(int x, int y, int z) { INDEX.add(pack(x, y, z)); }
-    public static int tracked() { return INDEX.size(); }
-    public static void reset() { INDEX.clear(); }
-    public static List<int[]> save() { List<int[]> out = new ArrayList<>(); for (long k : INDEX) out.add(new int[]{ux(k), uy(k), uz(k)}); return out; }
-    public static void load(List<int[]> ps) { INDEX.clear(); if (ps != null) for (int[] p : ps) if (p.length >= 3) track(p[0], p[1], p[2]); }
+    public static int tracked() { int n = 0; for (Set<Long> s : BY_DIM.values()) n += s.size(); return n; }
+    /** How many farm blocks a dimension tracks. */
+    public static int tracked(int d) { Set<Long> s = BY_DIM.get(d); return s == null ? 0 : s.size(); }
+    public static void reset() { BY_DIM.clear(); dim = 0; INDEX = indexOf(0); }
+    public static List<int[]> save() { List<int[]> out = new ArrayList<>(); for (java.util.Map.Entry<Integer, Set<Long>> e : BY_DIM.entrySet()) for (long k : e.getValue()) out.add(new int[]{ux(k), uy(k) + DIM_STRIDE * e.getKey(), uz(k)}); return out; }
+    public static void load(List<int[]> ps) { reset(); if (ps != null) for (int[] p : ps) if (p.length >= 3) { int d = Math.floorDiv(p[1] + DIM_STRIDE / 2, DIM_STRIDE); indexOf(d).add(pack(p[0], p[1] - DIM_STRIDE * d, p[2])); } }
 
     // ---- actions ---------------------------------------------------------------------------------------------------
     static boolean tillTool(int held) {
@@ -108,6 +130,7 @@ public final class MarshintineFarm {
 
     /** Tills the block at (x, y, z) if it can be: grass, dirt or moss with air above. */
     public static boolean till(InfiniteChunkWorld w, int x, int y, int z, int held) {
+        inDim(w.dimension);
         if (!tillTool(held)) return false;
         int b = w.getBlockIfLoaded(x, y, z) & 0xFF;
         if (b != GRASS && b != DIRT && b != MOSS) return false;
@@ -120,6 +143,7 @@ public final class MarshintineFarm {
 
     /** Plants the held item on the farmland at (x, y, z); the crop's kind, or -1. */
     public static int plant(InfiniteChunkWorld w, int x, int y, int z, int item) {
+        inDim(w.dimension);
         int kind = kindForItem(item);
         if (kind < 0 || !isFarmland(w.getBlockIfLoaded(x, y, z), w.getMeta(x, y, z))) return -1;
         if (y + 1 >= InfiniteChunkWorld.MAX_Y || (w.getBlockIfLoaded(x, y + 1, z) & 0xFF) != 0) return -1;
@@ -130,6 +154,7 @@ public final class MarshintineFarm {
 
     /** Compost on farmland (or on a crop, for the soil beneath) makes it rich. */
     public static boolean compost(InfiniteChunkWorld w, int x, int y, int z) {
+        inDim(w.dimension);
         if (isCrop(w.getBlockIfLoaded(x, y, z), w.getMeta(x, y, z))) y--;
         int m = w.getMeta(x, y, z);
         if (!isFarmland(w.getBlockIfLoaded(x, y, z), m) || isRich(m)) return false;
@@ -142,10 +167,11 @@ public final class MarshintineFarm {
 
     /** Bone meal: a crop jumps 2..5 ages (a ripe stem tries for a pumpkin); grass sprouts flowers and ferns around. */
     public static boolean boneMeal(InfiniteChunkWorld w, int x, int y, int z, Random rng) {
+        inDim(w.dimension);
         int b = w.getBlockIfLoaded(x, y, z) & 0xFF, m = w.getMeta(x, y, z);
         if (isCrop(b, m)) {
             int k = kind(m), a = age(m);
-            if (a >= RIPE) return k == PUMPKIN_STEM && fruit(w, x, y, z, rng);
+            if (a >= RIPE) return (k == PUMPKIN_STEM || k == MELON_STEM) && fruit(w, x, y, z, rng);
             w.setMeta(x, y, z, cropMeta(k, a + 2 + rng.nextInt(4)));
             track(x, y, z);
             return true;
@@ -171,8 +197,9 @@ public final class MarshintineFarm {
 
     /** Right-click on a ripe crop: pick it, the plant stays and starts again (one seed fewer than breaking). */
     public static List<int[]> handPick(InfiniteChunkWorld w, int x, int y, int z, Random rng, MarshintineStratosphere.Season season) {
+        inDim(w.dimension);
         int m = w.getMeta(x, y, z);
-        if (!isCrop(w.getBlockIfLoaded(x, y, z), m) || age(m) < RIPE || kind(m) == PUMPKIN_STEM) return null;
+        if (!isCrop(w.getBlockIfLoaded(x, y, z), m) || age(m) < RIPE || kind(m) == PUMPKIN_STEM || kind(m) == MELON_STEM) return null;
         int below = w.getMeta(x, y - 1, z);
         if (!isFarmland(w.getBlockIfLoaded(x, y - 1, z), below)) return null;
         List<int[]> d = drops(kind(m), RIPE, isRich(below), season, rng);
@@ -193,6 +220,9 @@ public final class MarshintineFarm {
             case BARLEY -> { d.add(new int[]{WHEAT, 1 + bonus}); d.add(new int[]{BARLEY_SEEDS, 1 + rng.nextInt(3)}); }
             case NEEPS -> d.add(new int[]{NEEP, 2 + rng.nextInt(3) + bonus + (season == MarshintineStratosphere.Season.WINTER ? 1 : 0)});
             case TATTIES -> d.add(new int[]{TATTIE, 2 + rng.nextInt(3) + bonus});
+            case BLOOM -> { d.add(new int[]{MarshintineSkyFarm.BLOOMGRAIN, 1 + bonus + rng.nextInt(2)}); d.add(new int[]{MarshintineSkyFarm.BLOOM_SEEDS, 1 + rng.nextInt(3)}); }   /* v0.1.109 */
+            case SKYCARROT -> d.add(new int[]{MarshintineSkyFarm.SKY_CARROT, 2 + rng.nextInt(3) + bonus});
+            case MELON_STEM -> d.add(new int[]{MarshintineSkyFarm.MELON_SEEDS, 1 + rng.nextInt(2)});
             default -> d.add(new int[]{MarshintinePumpkins.PUMPKIN_SEEDS, 1 + rng.nextInt(2)});
         }
         return d;
@@ -256,6 +286,7 @@ public final class MarshintineFarm {
             case NEEPS -> switch (s) { case SPRING -> 1.0; case SUMMER -> 0.9; case AUTUMN -> 1.2; case WINTER -> 0.8; };
             case TATTIES -> switch (s) { case SPRING -> 1.25; case SUMMER -> 1.15; case AUTUMN -> 0.9; case WINTER -> 0.3; };
             case PUMPKIN_STEM -> switch (s) { case SPRING -> 0.9; case SUMMER -> 1.3; case AUTUMN -> 1.2; case WINTER -> 0.25; };
+            case BLOOM, SKYCARROT, MELON_STEM -> 1.0;   /* v0.1.109: above the clouds there are no seasons */
             default -> switch (s) { case SPRING -> 1.2; case SUMMER -> 1.25; case AUTUMN -> 1.0; case WINTER -> 0.35; };
         };
     }
@@ -272,7 +303,8 @@ public final class MarshintineFarm {
     /** A ripe stem sets a pumpkin on an open neighbouring spot with soil beneath, if it has none beside it already. */
     public static boolean fruit(InfiniteChunkWorld w, int x, int y, int z, Random rng) {
         int[][] side = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
-        for (int[] s : side) if (MarshintinePumpkins.isPlainPumpkin(w.getBlockIfLoaded(x + s[0], y, z + s[1]), w.getMeta(x + s[0], y, z + s[1]))) return false;
+        boolean melon = isCrop(w.getBlockIfLoaded(x, y, z), w.getMeta(x, y, z)) && kind(w.getMeta(x, y, z)) == MELON_STEM;   /* v0.1.109: a melon stem sets melons */
+        for (int[] s : side) { int sid = w.getBlockIfLoaded(x + s[0], y, z + s[1]), sm = w.getMeta(x + s[0], y, z + s[1]); if (melon ? MarshintineSkyFarm.isMelon(sid, sm) : MarshintinePumpkins.isPlainPumpkin(sid, sm)) return false; }
         int start = rng.nextInt(4);
         for (int i = 0; i < 4; i++) {
             int[] s = side[(start + i) & 3];
@@ -280,7 +312,7 @@ public final class MarshintineFarm {
             if ((w.getBlockIfLoaded(fx, y, fz) & 0xFF) != 0) continue;
             int g = w.getBlockIfLoaded(fx, y - 1, fz) & 0xFF;
             if (g != GRASS && g != DIRT && g != MOSS) continue;
-            w.setBlock(fx, y, fz, MarshintinePumpkins.STONE_HOST, MarshintinePumpkins.S_PUMPKIN);
+            w.setBlock(fx, y, fz, MarshintinePumpkins.STONE_HOST, melon ? MarshintineSkyFarm.S_MELON : MarshintinePumpkins.S_PUMPKIN);
             return true;
         }
         return false;
@@ -291,6 +323,7 @@ public final class MarshintineFarm {
      * second or so with the time since the last call.
      */
     public static void tick(InfiniteChunkWorld w, float dt, double px, double pz, boolean raining, MarshintineStratosphere.Season season, Random rng, Dropper out) {
+        inDim(w.dimension);
         if (INDEX.isEmpty()) return;
         List<Long> gone = new ArrayList<>();
         for (long k : INDEX) {
@@ -310,14 +343,21 @@ public final class MarshintineFarm {
                 if (!wet && !cropAbove && !isRich(m) && rng.nextDouble() < dt / 120.0) { w.setBlock(x, y, z, DIRT, 0); gone.add(k); }
                 continue;
             }
+            if (MarshintineSkyFarm.isVine(id, m)) {   /* v0.1.109: glowvines ripen; a vine with nothing above falls */
+                if (!MarshintineSkyFarm.vineHeld(w, x, y, z)) { w.setBlock(x, y, z, 0, 0); gone.add(k); continue; }
+                if (m == MarshintineSkyFarm.F_VINE && rng.nextDouble() < dt / MarshintineSkyFarm.RIPEN_SECONDS) w.setMeta(x, y, z, MarshintineSkyFarm.F_VINE_RIPE);
+                if (w.getMeta(x, y, z) == MarshintineSkyFarm.F_VINE_RIPE) gone.add(k);   // nothing more to do until it's picked
+                continue;
+            }
             if (isCrop(id, m)) {
                 int below = w.getMeta(x, y - 1, z);
                 if (!isFarmland(w.getBlockIfLoaded(x, y - 1, z), below)) { popCrop(w, x, y, z, out); gone.add(k); continue; }
                 int kind = kind(m), age = age(m);
                 if (age < RIPE) {
-                    double p = growthRate(kind, isWet(below), isRich(below), raining && skyOpen(w, x, y, z), season) * dt * MarshintineShrines.growthScale();   // v0.1.75: Brigh of the Furrow
+                    double p = growthRate(kind, isWet(below), isRich(below), raining && skyOpen(w, x, y, z), season) * dt * MarshintineShrines.growthScale()   // v0.1.75: Brigh of the Furrow
+                            * (skyCrop(kind) && w.dimension != MarshintineSky.SKY ? LOWLAND_PACE : 1.0);   /* v0.1.109: Sky crops sulk below the clouds */
                     if (rng.nextDouble() < p && lit(w, x, y, z)) w.setMeta(x, y, z, cropMeta(kind, age + 1));
-                } else if (kind == PUMPKIN_STEM && rng.nextDouble() < dt * seasonFactor(kind, season) / 90.0 && lit(w, x, y, z)) fruit(w, x, y, z, rng);
+                } else if ((kind == PUMPKIN_STEM || kind == MELON_STEM) && rng.nextDouble() < dt * seasonFactor(kind, season) / 90.0 && lit(w, x, y, z)) fruit(w, x, y, z, rng);
                 continue;
             }
             gone.add(k);   // nothing of ours there any more
@@ -368,7 +408,7 @@ public final class MarshintineFarm {
     // ---- textures ----------------------------------------------------------------------------------------------
     static void paintTerrain(int[] sheet, int w, int cell) {
         for (int i = 0; i < 4; i++) MarshintinePumpkins.put(sheet, w, cell, T_FARM + i, farm16((i & WET) != 0, (i & RICH) != 0));
-        for (int k = 0; k < KINDS; k++) for (int s = 0; s < 4; s++) MarshintinePumpkins.put(sheet, w, cell, T_CROP + k * 4 + s, crop16(k, s));
+        for (int k = 0; k < BLOOM; k++) for (int s = 0; s < 4; s++) MarshintinePumpkins.put(sheet, w, cell, T_CROP + k * 4 + s, crop16(k, s));   /* v0.1.109: only the four valley crops live at T_CROP; the Sky crops paint their own tiles (191..) */
     }
 
     /** Furrowed soil: ridges across with darker troughs; wet is darker and richer; rich soil has compost flecks. */

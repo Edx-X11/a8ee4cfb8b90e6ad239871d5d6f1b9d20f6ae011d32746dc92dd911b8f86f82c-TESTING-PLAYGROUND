@@ -168,6 +168,15 @@ Creature kinds 23 (Storm Sentinel) and 24 (Sky Wisp) are the citadel guardians (
 | 554 | springcloud | Springcloud | block: state 110, tile 187; 4 Cloudbank + Zephyrite -> 4; bounces (v0.1.102) |
 | 555 | driftcloud | Driftcloud | block: state 111, tile 188; 4 Cloudbank + Sunshard -> 4; slows falls (v0.1.102) |
 | 556 | sky_forge | Sky Forge | block: state 112, tiles 189/190; Sky Brick, Sunshard, Sky Brick / Zephyrite, Anvil, Zephyrite / 3 Sky Brick; tempers weapons and tools with sky ore (enchantment 25 Skyforged I-V) (v0.1.108) |
+| 557 | bloom_seeds | Bloom Seeds | plants bloomgrain (kind 4); Sky ferns, farmsteads (v0.1.109) |
+| 558 | bloomgrain | Bloomgrain | from bloomgrain; 3 in a row -> bloomer bread (v0.1.109) |
+| 559 | bloomer_bread | Bloomer Bread | food 7 (v0.1.109) |
+| 560 | sky_carrot | Sky Carrot | food 3; plants sky carrots (kind 5) (v0.1.109) |
+| 561 | golden_carrot | Golden Carrot | food 9; sky carrot ringed with 8 Astral Gold (v0.1.109) |
+| 562 | melon_seeds | Melon Seeds | plants a melon stem (kind 6); 1 slice -> 1 seeds (v0.1.109) |
+| 563 | melon_slice | Melon Slice | food 2; 1 melon -> 7 (v0.1.109) |
+| 564 | melon | Melon | block: state 113, tiles 203/204; set by melon stems (v0.1.109) |
+| 565 | glow_berries | Glow Berries | food 2; from ripe glowvines (flower host 120/121, tiles 205/206, light as torch); hangs a vine under a block (v0.1.109) |
 
 Farmland (v0.1.71) is Dirt (2) with states 40..43 (bit 0 wet, bit 1 rich), top tiles 113..116. Crops are the flower
 host (9) with state 64 + kind * 8 + age (kinds 0 barley, 1 neeps, 2 tatties, 3 pumpkin stem; ages 0..7), sprite tiles

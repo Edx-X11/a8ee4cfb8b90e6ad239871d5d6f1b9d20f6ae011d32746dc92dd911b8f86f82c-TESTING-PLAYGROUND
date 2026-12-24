@@ -92,6 +92,7 @@ public final class MarshintineStates114 {
                 case 105 -> MarshintineAstral.cubeTile(meta, dir);   /* v0.1.97 the Chunk Loader Stone */
                 case 110, 111 -> MarshintineAerclouds.cubeTile(meta, dir);   /* v0.1.102 Springcloud and Driftcloud */
                 case 112 -> MarshintineSkyForge.cubeTile(meta, dir);   /* v0.1.108 the Sky Forge */
+                case 113 -> MarshintineSkyFarm.cubeTile(meta, dir);   /* v0.1.109 melons */
                 case 106, 107, 108, 109 -> MarshintineEonTemples.cubeTile(meta, dir);   /* v0.1.98 the temples' marble, pillars, gold and mosaic */
                 case MarshintineHollowBiomes.S_MOULD -> MarshintineAtlasExt.tile(dir == 0 ? MarshintineHollowBiomes.T_MOULD_TOP : dir == 1 ? MarshintineOldKeeps.T_HOLLOW : MarshintineHollowBiomes.T_MOULD_SIDE);   // v0.1.23
                 case MarshintineHollowBiomes.S_STEM -> MarshintineAtlasExt.tile(MarshintineHollowBiomes.T_STEM);
@@ -183,6 +184,7 @@ public final class MarshintineStates114 {
             case 106, 107, 108, 109 -> MarshintineEonTemples.dropFor(meta);   /* v0.1.98 */
             case 110, 111 -> MarshintineAerclouds.dropFor(meta);   /* v0.1.102 */
             case 112 -> MarshintineSkyForge.dropFor(meta);   /* v0.1.108 */
+            case 113 -> MarshintineSkyFarm.dropFor(meta);   /* v0.1.109 */
             case MarshintineHollowBiomes.S_MOULD -> MarshintineHollowBiomes.HOLLOW_MOULD; case MarshintineHollowBiomes.S_STEM -> MarshintineHollowBiomes.FUNGAL_STEM;   // v0.1.23
             case MarshintineHollowBiomes.S_GREY_CAP -> MarshintineHollowBiomes.GREY_CAP; case MarshintineHollowBiomes.S_GLOOMCAP -> MarshintineHollowBiomes.GLOOMCAP;
             case MarshintineHollowRuins.S_BONE -> MarshintineHollowRuins.BONE_BLOCK; case MarshintineHollowRuins.S_BRICK -> MarshintineHollowRuins.HOLLOW_BRICK;   // v0.1.24
@@ -198,7 +200,7 @@ public final class MarshintineStates114 {
             default -> -1;
         };
         if (b == LOG_HOST && meta != 0) return (meta & LOG_BIRCH) != 0 ? BIRCH_LOG : LOG_HOST;
-        if (b == FLOWER_HOST) return switch (meta) { case F_GORSE -> GORSE; case F_BLUEBELLS -> BLUEBELLS; case F_THISTLE -> THISTLE; case MarshintineHollowBiomes.F_SHROOM -> MarshintineHollowBiomes.HOLLOW_SHROOM; case MarshintineHollowBiomes.F_SPORE_TUFT -> MarshintineHollowBiomes.SPORE_TUFT; default -> -1; };
+        if (b == FLOWER_HOST) return switch (meta) { case F_GORSE -> GORSE; case F_BLUEBELLS -> BLUEBELLS; case F_THISTLE -> THISTLE; case MarshintineHollowBiomes.F_SHROOM -> MarshintineHollowBiomes.HOLLOW_SHROOM; case MarshintineHollowBiomes.F_SPORE_TUFT -> MarshintineHollowBiomes.SPORE_TUFT; case MarshintineSkyFarm.F_VINE_RIPE -> MarshintineSkyFarm.GLOW_BERRIES; case MarshintineSkyFarm.F_VINE -> 0; default -> -1; };   /* v0.1.109 glowvines */
         if (b == CLUSTER_HOST && meta != 0) {
             if (clusterStage(meta) != 0) return 0;   // buds break to nothing: let them grow
             int kind = clusterKind(meta);
@@ -224,6 +226,7 @@ public final class MarshintineStates114 {
 
     /** Whether a placed plant, crystal or leaf litter has the support it needs (solid below, or above for hanging crystals). */
     public static boolean canStay(int host, int meta, boolean solidBelow, boolean solidAbove) {
+        if (host == FLOWER_HOST && (meta == MarshintineSkyFarm.F_VINE || meta == MarshintineSkyFarm.F_VINE_RIPE)) return true;   /* v0.1.109: glowvines hang (the farm tick drops one with nothing above) */
         if (host == FLOWER_HOST && meta != 0) return solidBelow;
         if (host == CLUSTER_HOST && meta != 0) return clusterHanging(meta) ? solidAbove : solidBelow;
         if (isLitter(host, meta)) return solidBelow;
