@@ -18,6 +18,32 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.103: The Crokelins
+
+The eighth update in **The Sky Opens** arc fills parts of the Sky with crowded fields of tall, sheer isles, and keeps the sun up for good.
+
+### Crokelin fields
+
+About **three regions of the Sky in ten** hold a **Crokelin field**: a stretch some six hundred blocks across where the isles crowd together and stand tall.
+
+- **Crokelins** are massive pillars of rock up to **115 blocks deep**. Their sides fall sheer, and even at the rim a Crokelin is more than half its full depth.
+- Their tops rise in **ledges and terraces**, stepping up as much as **25 blocks** towards the middle. Grass, flowers and trees grow on every step.
+- At a field's heart nearly every space holds one. They stand shoulder to shoulder, tier above tier, with sky between the tiers, and one never grows into the next one down.
+- The fields fade out gently towards their edges into the ordinary Sky. The home isle's surroundings stay open.
+- All that rock carries the Sky's ores, Zephyrite, Sunshard and cobalt, so a field holds more than twice the stone of the ordinary Sky: the richest mining above the clouds.
+- Crokelins keep their biome, trees, waterfalls, stars and towers. A Battle Tower on a Crokelin's summit is quite a sight.
+
+### Always day in the Sky
+
+Above the clouds the **sun never sets**. The Sky always stands in a bright late morning, whatever the hour below. The realm's clock still runs, so night falls in the Highlands as usual when you go back down.
+
+### Under the hood
+
+- World generation version 158. Realms made before 0.1.103 keep their sky as it was.
+- `MarshintineSky.Isle` gained a `rise` field; `crokelin()` is true when it is above 0.
+- New test `V01103CrokelinsTest` (25 checks).
+- Removed Attam.
+
 ## Alpha v0.1.102: Aerclouds
 
 The seventh update in **The Sky Opens** arc gives the Sky's cloud banks two new kinds of cloud, in the spirit of the old sky mods' aerclouds.
@@ -99,18 +125,6 @@ If you leave before the Golem falls, it comes back the next time you climb up. O
 - New world.dat record `TOWR` for the towers' state.
 - New test `V01101BattleTowersTest` (32 checks).
 - Removed Attam.
-
-Maintenance fixes made on 24 December (in v0.1.101's files and in v0.1.102):
-- **The airship fixes of 23 December are back.** A later update had overwritten them by accident, so ships were
-  again ticked, drawn and flown in every dimension, changing dimension at the helm pulled you back to the ship, and
-  packing up a cargo ship lost its goods' tags (written books, rockets). All of that works as intended again: each
-  ship stays in the dimension it was launched in (ships from older saves show everywhere until you next take the
-  helm), you let go of the helm when you change dimension, and the hold spills with every tag.
-- **Marshdust stopped working after a trip to another dimension.** Coming back through a gate (or falling out of the
-  Sky) to the same spot, levers, wires, lamps and doors in the chunks around you did nothing until you walked far away
-  and back. Signals also carried over between dimensions: a lit blasting charge could go off at the same place in
-  the dimension you had just entered. Marshdust now starts afresh in each dimension.
-- Tests: MaintenanceTest (marshdustAudit, 4 new checks; the airship checks pass again).
 
 ## Alpha v0.1.100: Domes in the Sky
 

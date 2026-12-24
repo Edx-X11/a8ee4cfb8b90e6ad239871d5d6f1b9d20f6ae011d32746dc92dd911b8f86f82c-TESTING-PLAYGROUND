@@ -28,6 +28,9 @@ public final class MarshintineSky {
     public static volatile boolean active = false;
     public static final String DIR = "the_sky";
     public static final int TOP = 900, LOWEST = -100, FALL_Y = -170;
+    /** v0.1.103: above the clouds the sun never sets. The Sky keeps this sun phase (late morning); the realm's clock runs on. */
+    public static final float DAY_PHASE = 0.06f;
+    public static float sunPhase(int dimension, float phase) { return dimension == SKY ? DAY_PHASE : phase; }
     static final int CELL = 112, LAYERS = 16, LAYER_STEP = 62, LAYER_BASE = -80, MAX_R = 72;
 
     static final int HOST = MarshintineStates114.STONE_HOST;
@@ -42,7 +45,10 @@ public final class MarshintineSky {
     // ------------------------------------------------------------------ the isles
 
     /** One isle: centre, top, radius, how deep its root hangs, and a salt for its noise. */
-    public record Isle(int x, int z, int top, int r, int depth, long salt, int biome, int peak) { }
+    public record Isle(int x, int z, int top, int r, int depth, long salt, int biome, int peak, int rise) {
+        /** v0.1.103: a Crokelin (a tall, sheer isle of a Crokelin field) when its terraced top rises above its rim. */
+        public boolean crokelin() { return rise > 0; }
+    }
 
     static long mix(long v) { v ^= v >>> 33; v *= 0xff51afd7ed558ccdL; v ^= v >>> 33; v *= 0xc4ceb9fe1a85ec53L; v ^= v >>> 33; return v; }
     static long hash(long seed, long a, long b, long c) { return mix(seed ^ (a * 0x9E3779B97F4A7C15L) ^ (b * 0xC2B2AE3D27D4EB4FL) ^ (c * 0x165667B19E3779F9L)); }
@@ -52,7 +58,10 @@ public final class MarshintineSky {
     public static Isle isle(long seed, int cx, int cz, int layer) {
         long h = hash(seed ^ 0x5C1E5L, cx, cz, layer);
         boolean home = cx == 0 && cz == 0 && layer == 7;   // there is always an isle over the world's middle
-        if (!home && unit(h) > 0.52) return null;
+        double crok = home ? 0 : MarshintineCrokelins.strength(seed, cx * CELL + CELL / 2, cz * CELL + CELL / 2);   /* v0.1.103 the Crokelin fields */
+        boolean ck = MarshintineCrokelins.in(crok);
+        if (ck && !MarshintineCrokelins.layerGrows(layer)) return null;
+        if (!home && unit(h) > (ck ? MarshintineCrokelins.density(crok) : 0.52)) return null;
         int x = cx * CELL + 16 + (int) (unit(mix(h + 1)) * (CELL - 32)), z = cz * CELL + 16 + (int) (unit(mix(h + 2)) * (CELL - 32));
         int top = LAYER_BASE + layer * LAYER_STEP + (int) (unit(mix(h + 3)) * 40);
         double mid = 1.0 - Math.abs(layer - 7.5) / 9.0;   // the middle layers hold the biggest isles
@@ -63,8 +72,11 @@ public final class MarshintineSky {
         MarshintineSkyBiomes.Biome b = MarshintineSkyBiomes.ALL[biome];
         int peak = b.mountain() > 0 && r >= 16 && !home ? (int) (b.mountain() * (0.45 + 0.55 * unit(mix(h + 7)))) : 0;   // mountain isles rise into peaks
         if (peak > 0) { r = Math.min(MAX_R - 6, r + peak / 4); depth += peak / 3; }   // mountains stand on broad shoulders
-        top = Math.min(TOP - 4 - peak, top);
-        return new Isle(x, z, top, Math.min(MAX_R - 6, r), depth, mix(h + 6), biome, peak);
+        int rise = 0;
+        if (ck) { r = 14 + (int) (unit(mix(h + 4)) * 14); depth = MarshintineCrokelins.depth(crok, unit(mix(h + 8))); peak = 0; rise = MarshintineCrokelins.rise(crok, unit(mix(h + 9))); }
+        top = Math.min(TOP - 4 - peak - rise, top);
+        if (ck) depth = Math.min(depth, top - FALL_Y - 8);   /* a Crokelin's root stops above the fall line */
+        return new Isle(x, z, top, Math.min(MAX_R - 6, r), depth, mix(h + 6), biome, peak, rise);
     }
 
     /** All the isles whose reach could touch the block area [x0..x1] x [z0..z1]. */
@@ -94,6 +106,7 @@ public final class MarshintineSky {
         if (d >= edge) return null;
         double t = d / edge;
         int top = i.top() + (int) Math.round(2.5 * noise(i.salt() + 9, x / 9.0, z / 9.0) - 2.0 * t * t);
+        if (i.rise() > 0) return MarshintineCrokelins.column(i, t, x, z, top);   /* v0.1.103 */
         if (i.peak() > 0) {   // a mountain: a craggy cone, steepest near the summit
             double cone = Math.pow(Math.max(0, 1.0 - t * 1.05), 1.15) * i.peak();
             cone *= 0.85 + 0.3 * noise(i.salt() + 29, x / 7.0, z / 7.0);

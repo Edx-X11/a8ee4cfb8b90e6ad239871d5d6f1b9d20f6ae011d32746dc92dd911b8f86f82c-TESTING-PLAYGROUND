@@ -32,6 +32,7 @@ change shape at the border of explored land:
 | 155 | biosphere rings and Sky Outposts (v0.1.100) |
 | 156 | Battle Towers (v0.1.101) |
 | 157 | Springcloud and Driftcloud banks (v0.1.102) |
+| 158 | Crokelin fields (v0.1.103) |
 
 ## Pipeline per chunk
 1. Column info from noise (biome by temperature, humidity, continentalness and river noise; height from splines).
@@ -209,3 +210,14 @@ into Driftcloud (state 111). In the player physics, landing on Springcloud sets 
 when sneaking). Falling with a Driftcloud within eight blocks below (`driftBelow`, the first solid block below decides)
 caps the fall at 3 blocks a second and resets the fall height. Both are soft. Items 554 and 555; recipes: four
 Cloudbank with a Zephyrite or a Sunshard.
+
+## Crokelins (v0.1.103, generation 158)
+`MarshintineCrokelins` splits the Sky into 640-block regions; 30% hold a field whose `strength` falls smoothly from 1
+at its heart to 0 at 300 blocks (never within 260 blocks of the origin). Where a cell's strength is 0.25 or more,
+`MarshintineSky.isle` grows isles only on every third layer, but with up to 90% density, and makes each a Crokelin:
+radius 14..27, depth 55..115, no peak, and a `rise` of up to 25 blocks. `Crokelins.column` gives sheer walls (at least
+58% of the depth even at the rim), a deeper central root, and a top stepped into 4-block ledges. The layer spacing
+(3 x 62 blocks) keeps one Crokelin from growing into the next one down.
+
+Also from v0.1.103 the Sky is always day: `MarshintineSky.sunPhase(dimension, phase)` holds the sun at phase 0.06
+there, while the realm's clock keeps running.
