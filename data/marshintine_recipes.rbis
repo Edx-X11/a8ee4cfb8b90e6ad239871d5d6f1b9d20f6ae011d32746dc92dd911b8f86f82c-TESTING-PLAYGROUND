@@ -605,3 +605,69 @@ game.recipe("marshintine:sky_brick", {   // v0.1.94 (shapeless: four smooth ston
     inputs: [{ item: "marshintine:smooth_stone", count: 4 }, { item: "marshintine:zephyrite", count: 1 }],
     output: { item: "marshintine:sky_brick", count: 4 },
 })
+
+game.recipe("marshintine:astral_alloy", {   // v0.1.97 (shapeless: two Astral Metal and an Astral Gold)
+    station: :crafting,
+    inputs: [{ item: "marshintine:astral_metal", count: 2 }, { item: "marshintine:astral_gold", count: 1 }],
+    output: { item: "marshintine:astral_alloy", count: 2 },
+})
+
+game.recipe("marshintine:chunk_loader_stone", {   // v0.1.97 (eight Meteorite round a Quantum Shard)
+    station: :crafting,
+    inputs: [{ item: "marshintine:meteorite", count: 8 }, { item: "marshintine:quantum_shard", count: 1 }],
+    output: { item: "marshintine:chunk_loader_stone", count: 1 },
+})
+
+game.recipe("marshintine:astral_pickaxe", {   // v0.1.97
+    station: :crafting,
+    inputs: [{ item: "marshintine:astral_alloy", count: 3 }, { item: "marshintine:stick", count: 2 }],
+    output: { item: "marshintine:astral_pickaxe", count: 1 },
+})
+
+game.recipe("marshintine:astral_axe", {   // v0.1.97
+    station: :crafting,
+    inputs: [{ item: "marshintine:astral_alloy", count: 3 }, { item: "marshintine:stick", count: 2 }],
+    output: { item: "marshintine:astral_axe", count: 1 },
+})
+
+game.recipe("marshintine:astral_shovel", {   // v0.1.97
+    station: :crafting,
+    inputs: [{ item: "marshintine:astral_alloy", count: 1 }, { item: "marshintine:stick", count: 2 }],
+    output: { item: "marshintine:astral_shovel", count: 1 },
+})
+
+game.recipe("marshintine:astral_hoe", {   // v0.1.97
+    station: :crafting,
+    inputs: [{ item: "marshintine:astral_alloy", count: 2 }, { item: "marshintine:stick", count: 2 }],
+    output: { item: "marshintine:astral_hoe", count: 1 },
+})
+
+game.recipe("marshintine:astral_sword", {   // v0.1.97
+    station: :crafting,
+    inputs: [{ item: "marshintine:astral_alloy", count: 2 }, { item: "marshintine:stick", count: 1 }],
+    output: { item: "marshintine:astral_sword", count: 1 },
+})
+
+game.recipe("marshintine:astral_helmet", {   // v0.1.97
+    station: :crafting,
+    inputs: [{ item: "marshintine:astral_alloy", count: 5 }],
+    output: { item: "marshintine:astral_helmet", count: 1 },
+})
+
+game.recipe("marshintine:astral_chestplate", {   // v0.1.97
+    station: :crafting,
+    inputs: [{ item: "marshintine:astral_alloy", count: 8 }],
+    output: { item: "marshintine:astral_chestplate", count: 1 },
+})
+
+game.recipe("marshintine:astral_leggings", {   // v0.1.97
+    station: :crafting,
+    inputs: [{ item: "marshintine:astral_alloy", count: 7 }],
+    output: { item: "marshintine:astral_leggings", count: 1 },
+})
+
+game.recipe("marshintine:astral_boots", {   // v0.1.97
+    station: :crafting,
+    inputs: [{ item: "marshintine:astral_alloy", count: 4 }],
+    output: { item: "marshintine:astral_boots", count: 1 },
+})

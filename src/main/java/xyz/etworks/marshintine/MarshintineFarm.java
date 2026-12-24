@@ -295,7 +295,7 @@ public final class MarshintineFarm {
         List<Long> gone = new ArrayList<>();
         for (long k : INDEX) {
             int x = ux(k), y = uy(k), z = uz(k);
-            if (Math.abs(x - px) > 160 || Math.abs(z - pz) > 160) continue;
+            if ((Math.abs(x - px) > 160 || Math.abs(z - pz) > 160) && !MarshintineAstral.covers(w.dimension, x, z)) continue;   /* v0.1.97: a chunk loader keeps its farms growing */
             if (!w.isAreaLoaded(x, z, 1)) continue;
             int id = w.getBlockIfLoaded(x, y, z) & 0xFF, m = w.getMeta(x, y, z);
             if (isFarmland(id, m)) {

@@ -18,6 +18,51 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.97: The Astral Forge
+
+The metals from the fallen stars finally have a use.
+
+### Astral Alloy
+
+Two **Astral Metal** and one **Astral Gold**, in any layout, make two **Astral Alloy**. The recipe guide lists it as soon as you carry the metals.
+
+### Astral tools
+
+Pickaxe, axe, shovel, hoe and sword are made from Astral Alloy in the usual shapes.
+
+- **Strength:** tier 6, 3,000 uses and speed 13. The pickaxe harvests everything up to voidsilver.
+- **Starlit:** astral tools **never wear while you're in the Sky**.
+
+### Astral armour
+
+Helmet, chestplate, leggings and boots are made from Astral Alloy in the usual shapes. They give 4, 9, 8 and 4 armour points.
+
+- **Starwalker:** the whole set **halves fall damage**, and **in the Sky it takes away all fall damage**. Leap from isle to isle.
+
+### Chunk Loader Stone
+
+Eight **Meteorite** around a **Quantum Shard** make a **Chunk Loader Stone**. It's a dressed meteorite block framed in astral silver, with a glowing Quantum heart.
+
+- **What it does:** it keeps the 3x3 chunks around it loaded while you're away in the same dimension, and farms in those chunks keep growing.
+- **Loading:** held chunks are loaded back one at a time, so the game never stalls.
+- **Saving:** loaders are saved with the realm (world.dat tag CLDR). Breaking a loader releases its chunks.
+- **Finding one:** ruined Sky Gates now sometimes hold one (12%), along with some Meteorite.
+
+### Ids
+
+Items 539 to 549, block state 105, textures 180 and 181.
+
+### Tests
+
+New test **V0197AstralForgeTest** (43 checks). It covers:
+- every recipe, and the recipe guide finding the alloy;
+- tool tiers, armour slots, points and colour;
+- no wear in the Sky (only for astral tools);
+- fall damage with the full set;
+- chunk loaders registering, covering their 3x3 square, ignoring other dimensions, saving, loading and being removed;
+- the loader block's faces, drop and light, and the gate loot.
+- Removed Attam.
+
 ## Alpha v0.1.96: Starfall
 
 The second update in **The Sky Opens** arc. Long ago, stars fell on the Sky, and some of its isles still carry the scars.

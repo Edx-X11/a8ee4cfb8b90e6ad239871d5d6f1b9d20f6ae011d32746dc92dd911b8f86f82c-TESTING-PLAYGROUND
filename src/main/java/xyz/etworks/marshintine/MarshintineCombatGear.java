@@ -42,6 +42,7 @@ public final class MarshintineCombatGear {
         if (k.startsWith("leather_")) return 0x8A5A34;
         if (k.startsWith("corundum_trimmed_")) return 0xB8323C;
         if (k.startsWith("voidsilver_")) return 0x6E5AA8;
+        if (k.startsWith("astral_")) return 0xA8C0EC;   /* v0.1.97 */
         if (k.startsWith("miners_lantern")) return 0x9A7A48;
         return 0x9A9AA4;
     }

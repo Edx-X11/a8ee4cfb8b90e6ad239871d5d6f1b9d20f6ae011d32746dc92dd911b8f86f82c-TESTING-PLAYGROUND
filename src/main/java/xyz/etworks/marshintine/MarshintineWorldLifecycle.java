@@ -110,6 +110,7 @@ public final class MarshintineWorldLifecycle {
         w.rifts = MarshintineVoidRifts.save();   // v0.1.81
         w.deep = MarshintineRootmother.save();   // v0.1.88
         w.ench = MarshintineEnchants.save();   // v0.1.92
+        w.loaders = MarshintineAstral.save();   /* v0.1.97 chunk loaders */
         w.farm.addAll(MarshintineFarm.save()); w.oldCrops.addAll(MarshintineFarmingEngine.saveCrops()); w.oldTilled.addAll(MarshintineFarmingEngine.TILLED_SOIL);   // v0.1.71
         for (Map.Entry<String, int[]> e : app.menu.chestIds.entrySet()) {
             if (MarshintineStorage.personal(e.getKey())) continue;   // v0.1.13: the Veil Coffer store is saved with the player
@@ -186,6 +187,7 @@ public final class MarshintineWorldLifecycle {
             app.worldGameMode = w.gameMode;
             MarshintineRootmother.load(w.deep);   // v0.1.88
             MarshintineEnchants.load(w.ench);   // v0.1.92: before any item is drawn
+            MarshintineAstral.load(w.loaders);   /* v0.1.97 */
             MarshintineVoidRifts.load(w.rifts);   // v0.1.79: no rift follows you between realms; v0.1.81: but its count of closed rifts and its Warden do
             MarshintineRiftcraft.load(w.anchor);   // v0.1.80: each realm its own anchor
             MarshintineShrines.load(w.favour);   // v0.1.75: blessings belong to their realm
@@ -251,6 +253,7 @@ public final class MarshintineWorldLifecycle {
         app.playerHealth = ToolAttributeSystem.maxPlayerHealth;
         app.playerHunger = 20; app.hungerState.reset();
         MarshintineExperience.reset(); MarshintineEnchants.resetRealm();   // v0.1.92
+        MarshintineAstral.load(null);   /* v0.1.97: no chunk loaders carried over */
         app.worldTicks = 0.0; app.worldTime = MarshintineDayCycle.sunPhase(0.0);
         app.sleepingTimer = 0f;
         app.display.clear();   // v0.1.13 frames, racks and armor stands

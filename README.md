@@ -4,7 +4,7 @@
 the old floor of the world into the deep strata, and find what was left behind: empty villages, buried halls and
 citadels floating in the high air. Build, farm, sail, fight, and share a realm with friends.
 
-*Alpha v0.1.96. Proprietary software, see [LICENSE](LICENSE) and the [EULA](EULA.md).*
+*Alpha v0.1.97. Proprietary software, see [LICENSE](LICENSE) and the [EULA](EULA.md).*
 
 ![Highland meadows](docs/screenshots/highland-meadows.jpg)
 
@@ -57,6 +57,9 @@ MarshLauncher; press **PLAY**. Step-by-step help: **[docs/](docs/README.md)**.
 
 - **Starfall** (v0.1.96+): some sky isles were struck by falling stars: craters with meteorite cores full of astral metal,
   astral gold and glowing Quantum ore, cracks through the rock, and trails of wreckage falling to the isles below.
+
+- **The Astral Forge** (v0.1.97+): astral tools that never wear in the Sky, astral armour that turns away fall damage,
+  and the Chunk Loader Stone, which keeps its farms growing while you are away.
 
 - **Recipe guide** (v0.1.95+): the panel beside your inventory lists what you can make from what you carry. Click a
   recipe to lay its items into the crafting grid (shift-click for as many as you can make).

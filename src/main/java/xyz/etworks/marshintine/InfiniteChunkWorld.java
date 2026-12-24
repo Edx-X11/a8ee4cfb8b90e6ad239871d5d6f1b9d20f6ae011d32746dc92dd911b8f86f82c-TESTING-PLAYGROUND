@@ -234,6 +234,7 @@ public final class InfiniteChunkWorld {
         MarshintineFluidEngine.onBlockChanged(this, wx, wy, wz);
         if (logic != null) logic.onBlockChanged(wx, wy, wz, id & 0xFF);   // Marshdust signal index (v0.1.6)
         MarshintineFallingBlocks.onBlockChanged(wx, wy, wz, id & 0xFF);
+        MarshintineAstral.noteBlock(dimension, wx, wy, wz);   /* v0.1.97 a replaced chunk loader */
         if (!MarshintineMeshBuilder.isCutOccluder(id)) markCutNeighborsDirty(wx, wy, wz, cx, cz);
     }
 
@@ -271,6 +272,7 @@ public final class InfiniteChunkWorld {
         int lx = Math.floorMod(wx, CHUNK_W), lz = Math.floorMod(wz, CHUNK_D);
         if (c.meta(lx, wy, lz) == (meta & 0xFF)) return;
         c.setMeta(lx, wy, lz, meta);
+        MarshintineAstral.noteMeta(dimension, wx, wy, wz, c.get(lx, wy, lz), meta & 0xFF);   /* v0.1.97 a placed chunk loader */
         ChangeListener cl = changeListener;
         if (cl != null) cl.changed(wx, wy, wz, c.get(lx, wy, lz) & 0xFF, meta & 0xFF);
         c.dirty = true; c.modified = true;

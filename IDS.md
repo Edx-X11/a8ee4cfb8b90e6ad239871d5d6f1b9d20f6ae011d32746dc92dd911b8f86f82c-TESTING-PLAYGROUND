@@ -150,6 +150,17 @@ Creature kinds 23 (Storm Sentinel) and 24 (Sky Wisp) are the citadel guardians (
 | 536 | quantum_shard | Quantum Shard | from glowing Quantum ore (state 104, tile 179); rose crystal pickaxe (v0.1.96) |
 | 537 | meteorite | Meteorite | block: state 100, tile 175; slate pickaxe (v0.1.96) |
 | 538 | scorched_rock | Scorched Rock | block: state 101, tile 176 (v0.1.96) |
+| 539 | astral_alloy | Astral Alloy | 2 Astral Metal + 1 Astral Gold (any layout) -> 2 (v0.1.97) |
+| 540 | astral_pickaxe | Astral Pickaxe | tier 6; no wear in the Sky (v0.1.97) |
+| 541 | astral_axe | Astral Axe | (v0.1.97) |
+| 542 | astral_shovel | Astral Shovel | (v0.1.97) |
+| 543 | astral_hoe | Astral Hoe | (v0.1.97) |
+| 544 | astral_sword | Astral Sword | (v0.1.97) |
+| 545 | astral_helmet | Astral Helmet | armour 4; full set halves fall damage, none in the Sky (v0.1.97) |
+| 546 | astral_chestplate | Astral Chestplate | armour 9 (v0.1.97) |
+| 547 | astral_leggings | Astral Leggings | armour 8 (v0.1.97) |
+| 548 | astral_boots | Astral Boots | armour 4 (v0.1.97) |
+| 549 | chunk_loader_stone | Chunk Loader Stone | block: state 105, tiles 180/181; 8 Meteorite round a Quantum Shard; keeps 3x3 chunks loaded (v0.1.97) |
 
 Farmland (v0.1.71) is Dirt (2) with states 40..43 (bit 0 wet, bit 1 rich), top tiles 113..116. Crops are the flower
 host (9) with state 64 + kind * 8 + age (kinds 0 barley, 1 neeps, 2 tatties, 3 pumpkin stem; ages 0..7), sprite tiles

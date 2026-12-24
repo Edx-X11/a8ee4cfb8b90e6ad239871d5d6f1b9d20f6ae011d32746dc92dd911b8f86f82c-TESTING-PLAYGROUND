@@ -157,3 +157,10 @@ direction the wreckage falls. `apply(chunk)` runs after the isles, trees and clo
   never overwrites blocks that are already there.
 
 Strikes are cached per grid cell (`cellStrikes`), and a Sky chunk generates in about 0.6 ms.
+
+## Chunk Loader Stones (v0.1.97)
+`MarshintineAstral` keeps a set of loaders (dimension, x, y, z). `InfiniteChunkWorld.setMeta` registers one when state
+105 appears on the stone host, and `setBlock` drops any loader at a replaced position. `heldChunks(dim)` is the 3x3
+square around each loader. `keepLoaded` (every 1.5 s from the game loop) loads at most one missing held chunk per call.
+`MarshintineFarm.tick` also runs farms that `covers(dim, x, z)`, however far away the player is. Loaders are saved in
+world.dat under the CLDR tag.

@@ -718,4 +718,6 @@ game.loot_table("marshintine:sky_gate_ruin", rolls: [4, 6], entries: [   // v0.1
     { item: "marshintine:rose_crystal_sword",   weight: 3,  count: [1, 1] },
     { item: "marshintine:cobalt_ingot",         weight: 12, count: [1, 4] },
     { item: "marshintine:bread",                weight: 10, count: [1, 3] },
+    { item: "marshintine:chunk_loader_stone",   chance: 0.12, count: [1, 1] },   // v0.1.97: now and then the gate-keepers left one behind
+    { item: "marshintine:meteorite",            weight: 6,  count: [1, 4] },
 ])

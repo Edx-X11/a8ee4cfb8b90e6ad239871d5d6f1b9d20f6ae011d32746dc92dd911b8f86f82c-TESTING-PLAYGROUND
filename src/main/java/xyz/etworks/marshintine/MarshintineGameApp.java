@@ -475,6 +475,7 @@ public final class MarshintineGameApp {
                 int dmg = gear.fallDamage(dropDist);   // v0.1.5: Feather Fall runestone
                 if (MarshintineSky.soft(chunkWorld.getBlock((int) Math.floor(px), (int) Math.floor(py - 0.1), (int) Math.floor(pz)), chunkWorld.getMeta((int) Math.floor(px), (int) Math.floor(py - 0.1), (int) Math.floor(pz)))) dmg = 0;   // v0.1.94: clouds are soft
                 { int ff = MarshintineEnchants.level(menu.armorTags[3], MarshintineEnchants.FEATHER_FALLING); if (ff > 0) dmg = (int) Math.floor(dmg * (1.0 - 0.18 * ff)); }   // v0.1.92
+                dmg = MarshintineAstral.fall(dmg, menu.armorIds);   /* v0.1.97: the astral set */
                 for (int s = 0; s < 9; s++) {
                     if ("FEATHER_FALLING".equals(ToolAttributeSystem.slotEnchantName.get(s))) {
                         dmg = Math.max(0, dmg - ToolAttributeSystem.slotEnchantLevel.getOrDefault(s, 1) * 2);
@@ -622,6 +623,8 @@ public final class MarshintineGameApp {
         MarshintineLeafDecay.tick(chunkWorld, dt, this::spawnLeafDrop);   // v0.1.66
         tickHotSprings(dt);   // v0.1.73
         farmTimer += dt;
+        loaderTimer += dt;
+        if (loaderTimer >= 1.5f) { loaderTimer = 0f; MarshintineAstral.keepLoaded(chunkWorld); }   /* v0.1.97 chunk loaders */
         if (farmTimer >= 0.5f) {   // v0.1.71 the farm: hydration, growth, pumpkins, crops popping off
             MarshintineFarm.tick(chunkWorld, farmTimer, px, pz, weather.current == WeatherSystem.Weather.RAIN, season(), worldRng, this::dropItem);
             farmTimer = 0f;
@@ -2108,6 +2111,7 @@ public final class MarshintineGameApp {
 
     /** The tool that broke the block being dropped (-1 = not a player's hand, e.g. explosions). */
     int breakingTool = -1;
+    float loaderTimer = 0f;   /* v0.1.97 */
     float farmTimer = 0f, springTimer = 0f; boolean springToldOnce = false;
 
     /** v0.1.73: bathing in a hot spring (in water within three blocks of a vent) heals a point every two seconds. */

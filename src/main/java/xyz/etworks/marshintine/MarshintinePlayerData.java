@@ -51,6 +51,7 @@ public final class MarshintinePlayerData {
     /** v0.1.14: "GENV" world.dat trailing tag, the terrain generation version (absent: 113, a realm from before v0.1.14). */
     public static final int GENV_TAG = 0x47454E56;
     public static final int FARM_TAG = 0x4641524D;    // "FARM" (v0.1.71: farm positions, old-style crops and tilled soil)
+    public static final int CLDR_TAG = 0x434C4452;   /* "CLDR" world: chunk loaders, dimension x y z each (v0.1.97) */
     public static final int ENCH_TAG = 0x454E4348, XPLV_TAG = 0x58504C56, ARMT_TAG = 0x41524D54;   // "ENCH" world: the realm's enchantment sets; "XPLV", "ARMT" player: experience and armour tags (v0.1.92)
     public static final int DEEP_TAG = 0x44454550;    // "DEEP" (v0.1.88: {roothearts broken, Rootmother down})
     public static final int RIFT_TAG = 0x52494654;    // "RIFT" (v0.1.81: {rifts closed, Warden down})
@@ -111,6 +112,7 @@ public final class MarshintinePlayerData {
         public int[] rifts = null;      // v0.1.81 {rifts closed, Warden down}
         public int[] deep = null;       // v0.1.88 {roothearts broken, Rootmother down}
         public int[] ench = null;       // v0.1.92 the enchantment set table (MarshintineEnchants.save)
+        public int[] loaders = null;    /* v0.1.97 chunk loaders (MarshintineAstral.save) */
         public final java.util.List<String> oldCrops = new java.util.ArrayList<>(), oldTilled = new java.util.ArrayList<>();
         /** v0.1.7 minecarts: {x, y, z, chest 0/1, id} each (trailing CART tag; chest carts keep their load under "cart:id"). */
         public final java.util.List<double[]> carts = new java.util.ArrayList<>();
@@ -295,6 +297,7 @@ public final class MarshintinePlayerData {
         if (w.rifts != null && w.rifts.length >= 2) { out.writeInt(RIFT_TAG); out.writeInt(w.rifts[0]); out.writeInt(w.rifts[1]); }   // v0.1.81
         if (w.deep != null && w.deep.length >= 2) { out.writeInt(DEEP_TAG); out.writeInt(w.deep[0]); out.writeInt(w.deep[1]); }   // v0.1.88
         if (w.ench != null && w.ench.length > 1) { out.writeInt(ENCH_TAG); out.writeInt(w.ench.length); for (int v : w.ench) out.writeInt(v); }   // v0.1.92
+        if (w.loaders != null && w.loaders.length > 0) { out.writeInt(CLDR_TAG); out.writeInt(w.loaders.length); for (int v : w.loaders) out.writeInt(v); }   /* v0.1.97 */
         if (w.favour != null && w.favour.length >= 3 && (w.favour[1] > 0f || w.favour[2] > 0f)) { out.writeInt(SHRN_TAG); out.writeInt((int) w.favour[0]); out.writeFloat(w.favour[1]); out.writeFloat(w.favour[2]); }   // v0.1.75
         writeChecked(worldFile(worldDir), buf.toByteArray());
     }
@@ -351,6 +354,7 @@ public final class MarshintinePlayerData {
                 } else if (tag == GENV_TAG) { w.genVersion = in.readInt();   // v0.1.14
                 } else if (tag == WFLAG_TAG) { w.flags = in.readInt();   // v0.1.69
                 } else if (tag == DEEP_TAG) { w.deep = new int[]{in.readInt(), in.readInt()};   // v0.1.88
+                } else if (tag == CLDR_TAG) { int n = in.readInt(); if (n < 0 || n > 400_000 || in.available() < 4L * n) break; w.loaders = new int[n]; for (int i = 0; i < n; i++) w.loaders[i] = in.readInt();   /* v0.1.97 */
                 } else if (tag == ENCH_TAG) { int n = in.readInt(); if (n < 0 || n > 4_000_000 || in.available() < 4L * n) break; w.ench = new int[n]; for (int i = 0; i < n; i++) w.ench[i] = in.readInt();   // v0.1.92
                 } else if (tag == RIFT_TAG) { w.rifts = new int[]{in.readInt(), in.readInt()};   // v0.1.81
                 } else if (tag == ANCR_TAG) { w.anchor = new int[]{in.readInt(), in.readInt(), in.readInt(), in.readInt()};   // v0.1.80

@@ -196,7 +196,7 @@ public final class BetaMenuSystem {
         if (w != 3) return null;
         int m = 0;
         for (int v : p) if (v != 0) { if (m == 0) m = v; else if (v != m) return null; }
-        int base = switch (m) { case 85 -> 122; case 87 -> 126; case 7 -> 130; case 30 -> 134; case 184 -> 258; case 48 -> 262; default -> 0; };
+        int base = switch (m) { case 85 -> 122; case 87 -> 126; case 7 -> 130; case 30 -> 134; case 184 -> 258; case 48 -> 262; case 539 -> 545; default -> 0; };   /* v0.1.97 astral alloy */
         if (base == 0) return null;
         String shape = new StringBuilder().append(h).append(':').append(java.util.Arrays.stream(p).mapToObj(v -> v == 0 ? "." : "#").reduce("", String::concat)).toString();
         return switch (shape) {
@@ -395,6 +395,8 @@ public final class BetaMenuSystem {
         if (v171 != null) return v171;
         int[] v171f = MarshintineFarm.recipe(p, h, w);   // v0.1.71 bone meal, compost, clapshot
         if (v171f != null) return v171f;
+        int[] v197 = MarshintineAstral.recipe(p, h, w);   /* v0.1.97 astral alloy, chunk loader */
+        if (v197 != null) return v197;
         int[] v194 = MarshintineSky.recipe(p, h, w);   // v0.1.94 skyroot planks
         if (v194 != null) return v194;
         int[] v192 = MarshintineAnvil.recipe(p, h, w);   // v0.1.92 repair shards and the anvil
