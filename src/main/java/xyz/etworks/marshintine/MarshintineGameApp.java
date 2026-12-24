@@ -2832,8 +2832,11 @@ public final class MarshintineGameApp {
 
     /** Ticks every nearby airship; the piloted one takes W / S (throttle), A / D (turn), Jump (climb) and Sprint (descend); Sneak leaves the helm. */
     void tickAirships(float dt, boolean fwd, boolean bck, boolean lft, boolean rgt, boolean snk, boolean up, boolean down) {
+        int dim = chunkWorld.dimension;
+        if (piloting != null && !MarshintineAirships.here(piloting, dim)) piloting = null;   // 2026-12-23: after a change of dimension the player stays where they arrived
         if (piloting != null && (snk || !airships.contains(piloting))) { leaveAirship(); }
         for (MarshintineAirships.Ship s : airships) {
+            if (!MarshintineAirships.here(s, dim)) continue;   // 2026-12-23: a ship flies only in its own dimension
             if (Math.hypot(s.x - px, s.z - pz) > 160 || !chunkWorld.isAreaLoaded((int) Math.floor(s.x), (int) Math.floor(s.z), 1)) continue;
             boolean mine = s == piloting;
             MarshintineAirships.tick(s, shipSolid, mine ? (fwd ? 1 : 0) - (bck ? 1 : 0) : 0, mine ? (rgt ? 1 : 0) - (lft ? 1 : 0) : 0, mine ? (up ? 1 : 0) - (down ? 1 : 0) : 0, dt);
@@ -2856,6 +2859,7 @@ public final class MarshintineGameApp {
         for (double t = 0; t <= reach; t += 0.25) {
             double x = px + d[0] * t, y = ey + d[1] * t, z = pz + d[2] * t;
             for (MarshintineAirships.Ship s : airships) {
+                if (!MarshintineAirships.here(s, chunkWorld.dimension)) continue;
                 double r = Math.toRadians(s.yaw), fx = Math.sin(r), fz = -Math.cos(r), dx = x - s.x, dz = z - s.z;
                 double along = dx * fx + dz * fz, across = -dx * fz + dz * fx;
                 if (Math.abs(along) <= s.halfLen() + 0.6 && Math.abs(across) <= s.halfBeam() + 0.3 && y >= s.y - 1 && y <= s.y + 6.5) return s;
@@ -2875,7 +2879,7 @@ public final class MarshintineGameApp {
             return true;
         }
         if (s != null) {
-            piloting = s; riding = null;
+            piloting = s; riding = null; s.dim = chunkWorld.dimension;   // 2026-12-23: a ship from an older save belongs from now on where it is flown
             chat.addMessage(s.kind == 0 ? "AT THE HELM OF THE HIGHLAND AIRSHIP - W/S THROTTLE, A/D TURN, JUMP CLIMBS, SPRINT DESCENDS, SNEAK LEAVES" : "AT THE HELM OF THE CARGO SHIP - W/S THROTTLE, A/D TURN, JUMP CLIMBS, SPRINT DESCENDS, SNEAK LEAVES (SNEAK+USE ON DECK: THE HOLD)");
             return true;
         }
@@ -2883,6 +2887,7 @@ public final class MarshintineGameApp {
         if ((held == MarshintineAirships.PASSENGER_KIT || held == MarshintineAirships.CARGO_KIT) && menu.invCounts[selectedSlot] > 0) {
             double r = Math.toRadians(yaw);
             MarshintineAirships.Ship n = new MarshintineAirships.Ship(px + Math.sin(r) * 7, py + 2, pz - Math.cos(r) * 7, yaw, held == MarshintineAirships.CARGO_KIT ? 1 : 0, nextShipId++);
+            n.dim = chunkWorld.dimension;   // 2026-12-23
             if (MarshintineAirships.blocked(n, shipSolid, n.x, n.y, n.z)) { chat.addMessage("NOT ENOUGH OPEN SKY HERE TO LAUNCH AN AIRSHIP"); return true; }
             airships.add(n);
             menu.invCounts[selectedSlot]--; if (menu.invCounts[selectedSlot] == 0) menu.invIds[selectedSlot] = 0;
@@ -2900,8 +2905,7 @@ public final class MarshintineGameApp {
         if (s.hits >= 5) {
             airships.remove(s);
             drops.add(new ItemDrop(s.kind == 1 ? MarshintineAirships.CARGO_KIT : MarshintineAirships.PASSENGER_KIT, s.x, s.y + 0.5, s.z));
-            int[] ids = menu.chestIds.remove(s.holdKey()), cnt = menu.chestCounts.remove(s.holdKey());
-            if (ids != null && cnt != null) for (int i = 0; i < ids.length; i++) for (int k = 0; k < Math.min(64, cnt[i]); k++) if (ids[i] != 0) drops.add(new ItemDrop(ids[i], s.x, s.y + 0.5, s.z));
+            machines.spill(s.holdKey(), s.x, s.y + 0.5, s.z);   // 2026-12-23: goods keep their tags (written books, rockets) and the hold's tags are forgotten with it
         }
         return true;
     }
@@ -2926,7 +2930,7 @@ public final class MarshintineGameApp {
         if (airships.isEmpty()) return;
         glPushAttrib(GL_ENABLE_BIT | GL_CURRENT_BIT | GL_TEXTURE_BIT);
         for (MarshintineAirships.Ship s : airships) {
-            if (Math.hypot(s.x - px, s.z - pz) > SodiumRendererOpt.renderDistance * 16 + 16) continue;
+            if (!MarshintineAirships.here(s, chunkWorld.dimension) || Math.hypot(s.x - px, s.z - pz) > SodiumRendererOpt.renderDistance * 16 + 16) continue;
             float light = Math.min(1.2f, s.light * (s.hurt > 0 ? 1.3f : 1f));
             glPushMatrix(); glTranslated(s.x, s.y + Math.sin(s.bob * 0.9) * 0.08, s.z); glRotatef(-s.yaw, 0, 1, 0);
             for (float[] p : MarshintineAirships.model(s.kind)) {
