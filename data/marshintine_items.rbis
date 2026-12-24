@@ -427,4 +427,6 @@ game.register_items([
     { id: 551, key: "eon_pillar", name: "EON PILLAR", icon: [14, 29], stack: 64, category: :building_materials },   // v0.1.98
     { id: 552, key: "astral_gold_block", name: "BLOCK OF ASTRAL GOLD", icon: [15, 29], stack: 64, category: :building_materials },   // v0.1.98
     { id: 553, key: "eon_mosaic", name: "EON MOSAIC", icon: [0, 30], stack: 64, category: :building_materials },   // v0.1.98
+    { id: 554, key: "springcloud", name: "SPRINGCLOUD", icon: [1, 30], stack: 64, category: :building_materials },   // v0.1.102
+    { id: 555, key: "driftcloud", name: "DRIFTCLOUD", icon: [2, 30], stack: 64, category: :building_materials },   // v0.1.102
 ])

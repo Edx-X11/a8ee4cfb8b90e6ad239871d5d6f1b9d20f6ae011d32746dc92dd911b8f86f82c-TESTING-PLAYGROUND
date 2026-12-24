@@ -295,13 +295,14 @@ public final class MarshintineSky {
                     if (unit(h) > 0.33) continue;
                     int cx = gx * 64 + (int) (unit(mix(h + 1)) * 64), cz = gz * 64 + (int) (unit(mix(h + 2)) * 64);
                     int cy = LAYER_BASE + l * LAYER_STEP + 30 + (int) (unit(mix(h + 3)) * 24);
+                    int kind = MarshintineAerclouds.bankKind(h);   /* v0.1.102: some banks are Springcloud or Driftcloud */
                     int rx = 6 + (int) (unit(mix(h + 4)) * 9), rz = 5 + (int) (unit(mix(h + 5)) * 8), ry = 2 + (int) (unit(mix(h + 6)) * 2);
                     for (int x = Math.max(x0, cx - rx); x <= Math.min(x0 + 15, cx + rx); x++)
                         for (int z = Math.max(z0, cz - rz); z <= Math.min(z0 + 15, cz + rz); z++)
                             for (int y = cy - ry; y <= cy + ry; y++) {
                                 double ex = (x - cx) / (double) rx, ez = (z - cz) / (double) rz, ey = (y - cy) / (double) ry;
                                 double lumpy = 0.85 + 0.25 * noise(h, x / 4.0, z / 4.0);
-                                if (ex * ex + ez * ez + ey * ey <= lumpy) put(c, x, y, z, S_CLOUD, false);
+                                if (ex * ex + ez * ez + ey * ey <= lumpy) put(c, x, y, z, kind, false);
                             }
                 }
     }
@@ -365,7 +366,7 @@ public final class MarshintineSky {
     }
 
     /** Clouds are soft: a landing on one does no harm. */
-    public static boolean soft(int id, int meta) { return (id & 0xFF) == HOST && meta == S_CLOUD; }
+    public static boolean soft(int id, int meta) { return (id & 0xFF) == HOST && (meta == S_CLOUD || MarshintineAerclouds.is(meta)); }   /* v0.1.102: and the aerclouds */
 
     /** Four planks from a log, sticks from planks: recipes (patterns trimmed to their filled bounds). */
     public static int[] recipe(int[] p, int h, int w) {

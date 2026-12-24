@@ -18,6 +18,43 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.102: Aerclouds
+
+The seventh update in **The Sky Opens** arc gives the Sky's cloud banks two new kinds of cloud, in the spirit of the old sky mods' aerclouds.
+
+### Springcloud
+
+A **blue cloud** that throws you back into the air when you land on it.
+
+- Even a small drop sends you up about **five blocks**.
+- A long fall sends you higher, up to about sixteen blocks, giving back most of the fall.
+- **Sneak** as you land to settle onto it softly.
+- Landing on it never hurts.
+
+### Driftcloud
+
+A **warm gold cloud** whose heat holds up the air above it.
+
+- Fall towards one and you **sink the last eight blocks like a feather**, at no more than three blocks a second.
+- You land unhurt, however far you fell.
+- Anything solid between you and the cloud blocks its warmth.
+
+### Where to find them
+
+About **one cloud bank in eight is Springcloud** and **one in twelve is Driftcloud**, among the plain Cloudbank drifting between the isles. Dig them with your hand and place them again to build your own launch pads and landing fields.
+
+You can also craft them:
+
+- four **Cloudbank** and a **Zephyrite** make four **Springcloud**;
+- four **Cloudbank** and a **Sunshard** make four **Driftcloud**.
+
+### Under the hood
+
+- World generation version 157. Realms made before 0.1.102 keep their plain clouds; you can still craft aerclouds there.
+- New block states 110 and 111, terrain tiles 187 and 188, items 554 and 555.
+- New test `V01102AercloudsTest` (27 checks).
+- Removed Attam.
+
 ## Alpha v0.1.101: Battle Towers
 
 The sixth update in **The Sky Opens** arc raises giant stone towers on the isles, each with a guard on every floor and a keeper at the top.
@@ -62,18 +99,6 @@ If you leave before the Golem falls, it comes back the next time you climb up. O
 - New world.dat record `TOWR` for the towers' state.
 - New test `V01101BattleTowersTest` (32 checks).
 - Removed Attam.
-
-Maintenance fixes added to v0.1.101 on 24 December:
-- **The airship fixes of 23 December are back.** A later update had overwritten them by accident, so ships were
-  again ticked, drawn and flown in every dimension, changing dimension at the helm pulled you back to the ship, and
-  packing up a cargo ship lost its goods' tags (written books, rockets). All of that works as intended again: each
-  ship stays in the dimension it was launched in (ships from older saves show everywhere until you next take the
-  helm), you let go of the helm when you change dimension, and the hold spills with every tag.
-- **Marshdust stopped working after a trip to another dimension.** Coming back through a gate (or falling out of the
-  Sky) to the same spot, levers, wires, lamps and doors in the chunks around you did nothing until you walked far away
-  and back. Signals also carried over between dimensions: a lit blasting charge could go off at the same place in
-  the dimension you had just entered. Marshdust now starts afresh in each dimension.
-- Tests: MaintenanceTest (marshdustAudit, 4 new checks; the airship checks pass again).
 
 ## Alpha v0.1.100: Domes in the Sky
 

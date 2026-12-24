@@ -397,6 +397,8 @@ public final class BetaMenuSystem {
         if (v171f != null) return v171f;
         int[] v198 = MarshintineEonTemples.recipe(p, h, w);   /* v0.1.98 marble, pillars, mosaic, astral gold blocks */
         if (v198 != null) return v198;
+        int[] v1102 = MarshintineAerclouds.recipe(p, h, w);   /* v0.1.102 Springcloud and Driftcloud */
+        if (v1102 != null) return v1102;
         int[] v197 = MarshintineAstral.recipe(p, h, w);   /* v0.1.97 astral alloy, chunk loader */
         if (v197 != null) return v197;
         int[] v194 = MarshintineSky.recipe(p, h, w);   // v0.1.94 skyroot planks

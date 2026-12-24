@@ -4,7 +4,7 @@
 the old floor of the world into the deep strata, and find what was left behind: empty villages, buried halls and
 citadels floating in the high air. Build, farm, sail, fight, and share a realm with friends.
 
-*Alpha v0.1.101. Proprietary software, see [LICENSE](LICENSE) and the [EULA](EULA.md).*
+*Alpha v0.1.102. Proprietary software, see [LICENSE](LICENSE) and the [EULA](EULA.md).*
 
 ![Highland meadows](docs/screenshots/highland-meadows.jpg)
 
@@ -72,6 +72,9 @@ MarshLauncher; press **PLAY**. Step-by-step help: **[docs/](docs/README.md)**.
 
 - **Battle Towers** (v0.1.101+): eight-floor towers of Sky Brick rise from the isles. Every floor has its guards and
   its chest; on the top floor the Tower Golem guards the hoard.
+
+- **Aerclouds** (v0.1.102+): blue Springcloud throws you back into the air; gold Driftcloud lets you sink onto it
+  like a feather. Find them among the cloud banks, or craft them.
 
 - **Recipe guide** (v0.1.95+): the panel beside your inventory lists what you can make from what you carry. Click a
   recipe to lay its items into the crafting grid (shift-click for as many as you can make).

@@ -55,7 +55,7 @@ public final class MarshintinePumpkins {
     public static int lightAs(int meta) { return isJack(meta) ? MarshintineGameApp.TORCH : 0; }
 
     /** Pumpkins are cut with an axe, about as quickly as planks; any tool or a bare hand gets the pumpkin back. */
-    public static int mineAs(int id, int meta) { int sky = MarshintineSky.mineAs(id, meta); if (sky > 0) return sky; int star = MarshintineStarfall.mineAs(id, meta); if (star > 0) return star; if ((id & 0xFF) == MarshintineStates114.STONE_HOST && (MarshintineEonTemples.is(meta) || MarshintineAstral.is(meta))) return 3;   /* v0.1.97/98: loader and marble dig like stone */ return is(id, meta) ? MarshintineGameApp.PLANKS : id & 0xFF; }   // v0.1.94: and the Sky's blocks
+    public static int mineAs(int id, int meta) { int sky = MarshintineSky.mineAs(id, meta); if (sky > 0) return sky; int star = MarshintineStarfall.mineAs(id, meta); if (star > 0) return star; if ((id & 0xFF) == MarshintineStates114.STONE_HOST && MarshintineAerclouds.is(meta)) return MarshintineGameApp.LEAVES;   /* v0.1.102 aerclouds dig like cloud */ if ((id & 0xFF) == MarshintineStates114.STONE_HOST && (MarshintineEonTemples.is(meta) || MarshintineAstral.is(meta))) return 3;   /* v0.1.97/98: loader and marble dig like stone */ return is(id, meta) ? MarshintineGameApp.PLANKS : id & 0xFF; }   // v0.1.94: and the Sky's blocks
 
     // ---- textures (16 x 16 ARGB) -------------------------------------------------------------------------------
     static final int ORANGE = 0xFFDE7A22, RIB = 0xFFA5501B, HI = 0xFFF2A048, STEM = 0xFF5E6B2B, STEM_D = 0xFF3E4A1C;

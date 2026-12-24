@@ -695,3 +695,15 @@ game.recipe("marshintine:eon_mosaic", {   // v0.1.98
     inputs: [{ item: "marshintine:eon_marble", count: 4 }, { item: "marshintine:zephyrite", count: 1 }],
     output: { item: "marshintine:eon_mosaic", count: 4 },
 })
+
+game.recipe("marshintine:springcloud", {   // v0.1.102
+    station: :crafting,
+    inputs: [{ item: "marshintine:sky_cloud_block", count: 4 }, { item: "marshintine:zephyrite", count: 1 }],
+    output: { item: "marshintine:springcloud", count: 4 },
+})
+
+game.recipe("marshintine:driftcloud", {   // v0.1.102
+    station: :crafting,
+    inputs: [{ item: "marshintine:sky_cloud_block", count: 4 }, { item: "marshintine:sunshard", count: 1 }],
+    output: { item: "marshintine:driftcloud", count: 4 },
+})

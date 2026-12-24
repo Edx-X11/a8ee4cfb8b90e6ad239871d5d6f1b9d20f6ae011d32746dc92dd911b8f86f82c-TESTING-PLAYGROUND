@@ -31,6 +31,7 @@ change shape at the border of explored land:
 | 154 | Temples of Eon (v0.1.98) |
 | 155 | biosphere rings and Sky Outposts (v0.1.100) |
 | 156 | Battle Towers (v0.1.101) |
+| 157 | Springcloud and Driftcloud banks (v0.1.102) |
 
 ## Pipeline per chunk
 1. Column info from noise (biome by temperature, humidity, continentalness and river noise; height from splines).
@@ -200,3 +201,11 @@ At run time `tick` checks the player's tower and floor twice a second. The first
 (`guards(f)`: 2 + f/3 of Skeleton Swordsmen, Crag Spiders from floor 4, Shardlings from floor 7). The top floor raises
 the **Tower Golem** (kind 39, 400 HP, hits for 9, stamps for 6 within 5 blocks every 7 s; mob tiles 137..139) until it
 has fallen. Floor bits and the Golem's fall are saved in world.dat under the `TOWR` tag as {x, z, mask} triples.
+
+## Aerclouds (v0.1.102, generation 157)
+`MarshintineAerclouds.bankKind(h)` turns about one cloud bank in eight into Springcloud (state 110) and one in twelve
+into Driftcloud (state 111). In the player physics, landing on Springcloud sets the upward speed to
+`bounceVy(vy)` (0.85 of the landing speed, between 17 and 30 blocks a second, so at least about five blocks; nothing
+when sneaking). Falling with a Driftcloud within eight blocks below (`driftBelow`, the first solid block below decides)
+caps the fall at 3 blocks a second and resets the fall height. Both are soft. Items 554 and 555; recipes: four
+Cloudbank with a Zephyrite or a Sunshard.
