@@ -52,3 +52,8 @@ as fishing treasure and in sunken lochs and sea temples.
 - Loot tables `fishing/catch`, `fishing/sky`, `fishing/hollow`, `fishing/veil` and `fishing/treasure` in
   `data/RBI_loot_tables/fishing.rbis`.
 - Enchantments 26 (`lure`) and 27 (`luck_of_the_deep`) with `Fits.ROD`.
+
+## Fishing baubles (v0.1.117)
+
+The **Angler's Charm**, **Pearl Ring**, **Tidewarden Amulet** and **Net-Maker's Belt** boost treasure, bites and catches.
+The [Baubles](Baubles.md) page has the table.

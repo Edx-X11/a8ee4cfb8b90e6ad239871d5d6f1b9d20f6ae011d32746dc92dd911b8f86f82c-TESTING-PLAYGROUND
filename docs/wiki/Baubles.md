@@ -100,3 +100,16 @@ Treasury and the Heart of the Crypt of Eons.
   builds still read the rest. `VERSION` stays 3.
 - The item sheet grew from 32 to 48 rows (`MarshintineAtlasMap.ROWS`). The atlas PNG files on disk are unchanged.
 - V01112BaublesTest runs 44 checks.
+
+## Fishing baubles (v0.1.117)
+
+| Id | Bauble | Slot | Effect | Where |
+|---|---|---|---|---|
+| 624 | Loch Pearl | (material) | set it in a Pearl Ring | fishing treasure, sunken lochs, sea temples |
+| 625 | Angler's Charm | charm | fishing treasure 3 points likelier (stacks) | crafted: string, feather, loch trout down a column; huts; fishing treasure |
+| 626 | Pearl Ring | ring | fish bite 12% sooner (stacks) | crafted: four rose gold round a Loch Pearl; sea temples |
+| 627 | Tidewarden Amulet | amulet | treasure 5 points likelier, 15% chance of one more fish | Scortin's: found only, in sea temples, sunken lochs and as rare fishing treasure |
+| 628 | Net-Maker's Belt | belt | one catch of fish in five comes up doubled | crafted: string, leather round a string buckle, string; sea temples; fishing treasure |
+
+With two Angler's Charms and the Tidewarden, treasure rises from 5% to 16%. With two Pearl Rings and the Fisher's Cap,
+fish bite almost twice as fast.

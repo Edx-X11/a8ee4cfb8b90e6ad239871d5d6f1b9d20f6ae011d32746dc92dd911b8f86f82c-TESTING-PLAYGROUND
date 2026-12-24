@@ -18,6 +18,25 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.117: Fishing Baubles
+
+Four new baubles for anglers, and the pearl to set them with:
+
+- **Angler's Charm** (charm): a little feathered fly. Fishing treasure is 3 points likelier, and two charms make 6.
+- **Pearl Ring** (ring): fish bite 12% sooner. Two rings make 24%.
+- **Tidewarden Amulet** (amulet): once Scortin Van Douric's. Treasure is 5 points likelier, and catches come up bigger. It can't be made, only found: in sea temples, sunken lochs, or as rare fishing treasure.
+- **Net-Maker's Belt** (belt): one catch of fish in five comes up doubled.
+- **Loch Pearl**: a pale pearl from the deep, found as fishing treasure and in sunken lochs and sea temples. Set one in rose gold for a Pearl Ring.
+
+Wear two Angler's Charms and the Tidewarden and treasure rises from one catch in twenty to about one in six. Add two Pearl Rings and the Fisher's Cap, and fish bite almost twice as fast.
+
+### For developers
+
+- Items 624 to 628.
+- `MarshintineBaubles.treasureBonus`, `extraFishChance` and `doubleCatchChance`.
+- V01117FishingBaublesTest runs 10 checks.
+- Removed Attam.
+
 ## Alpha v0.1.116: The Seas Open
 
 Fishing now works in every water of every world.

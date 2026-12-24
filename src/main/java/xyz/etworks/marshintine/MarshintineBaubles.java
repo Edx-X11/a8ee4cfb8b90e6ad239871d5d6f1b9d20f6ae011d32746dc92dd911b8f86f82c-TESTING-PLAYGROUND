@@ -27,6 +27,9 @@ public final class MarshintineBaubles {
     public static final int FORAGER_BELT = 586, DROVER_BELT = 587, HEARTH_GIRDLE = 588;
     public static final int FEATHER_CHARM = 589, LUCKPENNY = 590, HARE_CHARM = 591, ROWAN_CHARM = 592, WOLF_FANG = 593;
     public static final int FISHER_CAP = 594, CIRCLET = 595;
+    /** v0.1.117 the fishing baubles, and the Loch Pearl they are set with. */
+    public static final int LOCH_PEARL = 624, ANGLER_CHARM = 625, PEARL_RING = 626, TIDEWARDEN = 627, NETMAKER_BELT = 628;
+    public static final int FISH_FIRST = LOCH_PEARL, FISH_LAST = NETMAKER_BELT;
     public static final int FIRST_ITEM = HEART_SHARD, LAST_ITEM = CIRCLET;
     public static final int ROSE_CHARM = 93, BACKPACK = 41;
 
@@ -46,6 +49,7 @@ public final class MarshintineBaubles {
         if (id >= FORAGER_BELT && id <= HEARTH_GIRDLE) return BELT;
         if (id >= FEATHER_CHARM && id <= WOLF_FANG || id == ROSE_CHARM) return CHARM;
         if (id == FISHER_CAP || id == CIRCLET) return HEAD;
+        if (id == ANGLER_CHARM) return CHARM; if (id == PEARL_RING) return RING; if (id == TIDEWARDEN) return AMULET; if (id == NETMAKER_BELT) return BELT;   /* v0.1.117 */
         return -1;
     }
 
@@ -79,6 +83,11 @@ public final class MarshintineBaubles {
             case WOLF_FANG -> "CHARM: +1 DAMAGE";
             case FISHER_CAP -> "HEAD: FISH BITE SOONER";
             case CIRCLET -> "HEAD: MENDING";
+            case LOCH_PEARL -> "SET IT IN A PEARL RING";
+            case ANGLER_CHARM -> "CHARM: MORE FISHING TREASURE";
+            case PEARL_RING -> "RING: FISH BITE SOONER";
+            case TIDEWARDEN -> "AMULET: TREASURE AND BIGGER CATCHES";
+            case NETMAKER_BELT -> "BELT: SOMETIMES A DOUBLE CATCH";
             default -> "";
         };
         return s.isEmpty() ? "" : " - " + s;
@@ -173,8 +182,17 @@ public final class MarshintineBaubles {
     /** Each Luckpenny Charm gives a monster a 15% chance of an extra roll of loot. */
     public static int extraLootRolls(Random rng) { int n = 0; for (int i = 0; i < count(LUCKPENNY); i++) if (rng.nextDouble() < 0.15) n++; return n; }
 
-    /** How fast fish bite: the Fisher's Cap makes them bite 60% sooner. */
-    public static float biteScale() { return has(FISHER_CAP) ? 1.6f : 1f; }
+    /** How fast fish bite: the Fisher's Cap makes them bite 60% sooner, each Pearl Ring 12% more. */
+    public static float biteScale() { return (has(FISHER_CAP) ? 1.6f : 1f) * (1f + 0.12f * count(PEARL_RING)); }
+
+    /** v0.1.117: how much likelier treasure is: three points for each Angler's Charm, five for the Tidewarden Amulet. */
+    public static double treasureBonus() { return 0.03 * count(ANGLER_CHARM) + (has(TIDEWARDEN) ? 0.05 : 0); }
+
+    /** v0.1.117: the chance of one more fish from the Tidewarden Amulet. */
+    public static double extraFishChance() { return has(TIDEWARDEN) ? 0.15 : 0; }
+
+    /** v0.1.117: the chance the Net-Maker's Belt doubles a catch of fish. */
+    public static double doubleCatchChance() { return has(NETMAKER_BELT) ? 0.20 : 0; }
 
     static float regenClock;
 
@@ -298,6 +316,10 @@ public final class MarshintineBaubles {
             if (p[0] == ROSE_GOLD && p[4] == HEART_SHARD) return new int[]{CIRCLET, 1};
             if (p[0] == LEATHER && p[4] == FISHING_ROD) return new int[]{FISHER_CAP, 1};
         }
+        // v0.1.117 fishing baubles: the Angler's Charm (string, feather, trout), the Pearl Ring (rose gold round a Loch Pearl), the Net-Maker's Belt (string for a buckle)
+        if (p[0] == 0 && p[2] == 0 && p[3] == 0 && p[5] == 0 && p[6] == 0 && p[8] == 0 && p[1] == STRING && p[4] == FEATHER && p[7] == 46) return new int[]{ANGLER_CHARM, 1};
+        if (p[0] == 0 && p[2] == 0 && p[6] == 0 && p[8] == 0 && p[1] == ROSE_GOLD && p[3] == ROSE_GOLD && p[5] == ROSE_GOLD && p[7] == ROSE_GOLD && p[4] == LOCH_PEARL) return new int[]{PEARL_RING, 1};
+        if (p[0] == 0 && p[1] == STRING && p[2] == 0 && p[3] == LEATHER && p[4] == STRING && p[5] == LEATHER && p[6] == 0 && p[7] == STRING && p[8] == 0) return new int[]{NETMAKER_BELT, 1};
         return null;
     }
 
@@ -431,6 +453,22 @@ public final class MarshintineBaubles {
                     case WOLF_FANG -> { for (int y = 6; y <= 14; y++) { int w = Math.max(0, 3 - (y - 6) / 3); for (int x = 8 - w; x <= 8 + w - (y > 11 ? 1 : 0); x++) px(t, x, y, x == 8 - w ? 0xFFC8BCA0 : 0xFFF0EADA); } }
                     default -> { disc(t, 8, 10, 3.6, 0xFFF08CB0, 0xFFC0587C); }
                 }
+            }
+            case LOCH_PEARL -> { disc(t, 8, 8, 4.2, 0xFFF4F0EC, 0xFFC8C0D0); px(t, 6, 6, 0xFFFFFFFF); px(t, 7, 6, 0xFFFFFFFF); px(t, 6, 7, 0xFFFFFFFF); px(t, 10, 11, 0xFFB8B0C8); }
+            case PEARL_RING -> { hoop(t, 8, 9.5, 5, 1.8, GOLD, GOLD_D); disc(t, 8, 4.5, 2.4, 0xFFF4F0EC, 0xFFC8C0D0); px(t, 7, 4, 0xFFFFFFFF); }
+            case TIDEWARDEN -> {   // a sea-green pendant on a cobalt chain, a wave in its face
+                for (int k = 0; k < 6; k++) { px(t, 3 + k / 2 + k / 3, 2 + k, (k & 1) == 0 ? COB_D : COB); px(t, 12 - k / 2 - k / 3, 2 + k, (k & 1) == 0 ? COB_D : COB); }
+                disc(t, 8, 11, 3.8, 0xFF3AA89A, 0xFF1E6A62); px(t, 6, 11, 0xFFE8F8F4); px(t, 7, 10, 0xFFE8F8F4); px(t, 8, 11, 0xFFE8F8F4); px(t, 9, 10, 0xFFE8F8F4); px(t, 10, 11, 0xFFE8F8F4);
+            }
+            case NETMAKER_BELT -> {   // a strap of knotted net cord
+                for (int x = 1; x <= 14; x++) for (int y = 6; y <= 10; y++) px(t, x, y, (x + y) % 2 == 0 ? 0xFFD8CCA8 : (y == 6 || y == 10 ? 0xFF8A7A58 : 0x00000000));
+                for (int y = 5; y <= 11; y++) for (int x = 6; x <= 10; x++) if (y == 5 || y == 11 || x == 6 || x == 10) px(t, x, y, 0xFF6A8AC0);
+                px(t, 8, 8, 0xFFF4F0EC);
+            }
+            case ANGLER_CHARM -> {   // a string loop and a little feathered fly
+                for (int y = 1; y <= 5; y++) { px(t, 6 + (y > 3 ? 1 : 0), y, STR); px(t, 10 - (y > 3 ? 1 : 0), y, STR); } px(t, 7, 1, STR); px(t, 8, 1, STR); px(t, 9, 1, STR);
+                for (int y = 6; y <= 12; y++) px(t, 8, y, 0xFFB8B8C8); px(t, 7, 13, 0xFFB8B8C8); px(t, 6, 12, 0xFFB8B8C8);
+                for (int k = 0; k < 4; k++) { px(t, 9 + k / 2, 7 + k, 0xFFE8344A); px(t, 10 + k / 2, 7 + k, 0xFFF0D478); }
             }
             case FISHER_CAP -> {   // a waxed fisherman's cap with a fly hooked in the band
                 for (int y = 4; y <= 9; y++) for (int x = 4; x <= 11; x++) if (Math.hypot(x + 0.5 - 8, (y + 0.5 - 9) * 1.3) < 4.8) px(t, x, y, (x + y) % 4 == 0 ? 0xFF2E4A5E : 0xFF3E6A7E);

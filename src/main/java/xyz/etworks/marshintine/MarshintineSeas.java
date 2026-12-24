@@ -48,7 +48,7 @@ public final class MarshintineSeas {
     }
 
     /** The chance a catch is treasure: one in twenty, more with the Sky Rod and Luck of the Deep. */
-    public static double treasureChance(int rod, int luck) { return 0.05 + ((rod & 0xFFFF) == SKY_ROD ? 0.02 : 0) + 0.025 * Math.max(0, Math.min(5, luck)); }
+    public static double treasureChance(int rod, int luck) { return 0.05 + ((rod & 0xFFFF) == SKY_ROD ? 0.02 : 0) + 0.025 * Math.max(0, Math.min(5, luck)) + MarshintineBaubles.treasureBonus(); }   /* v0.1.117 the Angler's Charm and the Tidewarden */
 
     /** The catch table for a world. */
     public static String table(int dimension) {
@@ -74,7 +74,10 @@ public final class MarshintineSeas {
         List<int[]> l = MarshintineLootEngine.roll(table(dimension), rng, biome);
         if (l.isEmpty()) return null;
         int[] st = l.get(0);
-        int n = st[1] + (luck > 0 && (isRaw(st[0]) || st[0] == 46) && rng.nextDouble() < 0.12 * luck ? 1 : 0);
+        boolean fish = isRaw(st[0]) || st[0] == 46;
+        int n = st[1] + (luck > 0 && fish && rng.nextDouble() < 0.12 * luck ? 1 : 0);
+        if (fish && rng.nextDouble() < MarshintineBaubles.extraFishChance()) n++;   /* v0.1.117 the Tidewarden Amulet */
+        if (fish && rng.nextDouble() < MarshintineBaubles.doubleCatchChance()) n *= 2;   /* v0.1.117 the Net-Maker's Belt */
         return new int[]{st[0], n, 0};
     }
 

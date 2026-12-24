@@ -235,6 +235,11 @@ Creature kinds 23 (Storm Sentinel) and 24 (Sky Wisp) are the citadel guardians (
 | 621 | cooked_mistfish | Cooked Mistfish | cooked fish (v0.1.116) |
 | 622 | cobalt_rod | Cobalt Rod | rod: bites 15% sooner, 160 uses (v0.1.116) |
 | 623 | sky_rod | Sky Rod | rod: bites 35% sooner, more treasure, 320 uses (v0.1.116) |
+| 624 | loch_pearl | Loch Pearl | material: the Pearl Ring; fishing treasure, sunken lochs, sea temples (v0.1.117) |
+| 625 | anglers_charm | Angler'S Charm | bauble (charm): +3% fishing treasure (v0.1.117) |
+| 626 | pearl_ring | Pearl Ring | bauble (ring): bites 12% sooner (v0.1.117) |
+| 627 | tidewarden_amulet | Tidewarden Amulet | bauble (amulet): +5% treasure, +15% extra fish; loot only (v0.1.117) |
+| 628 | netmakers_belt | Net-Maker'S Belt | bauble (belt): 20% double catch (v0.1.117) |
 
 Farmland (v0.1.71) is Dirt (2) with states 40..43 (bit 0 wet, bit 1 rich), top tiles 113..116. Crops are the flower
 host (9) with state 64 + kind * 8 + age (kinds 0 barley, 1 neeps, 2 tatties, 3 pumpkin stem; ages 0..7), sprite tiles

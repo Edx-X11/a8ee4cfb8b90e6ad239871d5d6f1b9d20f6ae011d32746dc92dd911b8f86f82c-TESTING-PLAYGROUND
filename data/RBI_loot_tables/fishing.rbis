@@ -74,4 +74,9 @@ game.loot_table("marshintine:fishing/treasure", rolls: 1, entries: [
     { item: "marshintine:loch_ring",         weight: 3,  count: [1, 1] },
     { item: "marshintine:music_disc_currach_waltz", weight: 2, count: [1, 1] },
     { item: "marshintine:infernal_loot_bag", weight: 3,  count: [1, 1] },
+    // v0.1.117 the fishing baubles
+    { item: "marshintine:loch_pearl",        weight: 9,  count: [1, 1] },
+    { item: "marshintine:anglers_charm",     weight: 3,  count: [1, 1] },
+    { item: "marshintine:netmakers_belt",    weight: 2,  count: [1, 1] },
+    { item: "marshintine:tidewarden_amulet", weight: 1,  count: [1, 1] },
 ])
