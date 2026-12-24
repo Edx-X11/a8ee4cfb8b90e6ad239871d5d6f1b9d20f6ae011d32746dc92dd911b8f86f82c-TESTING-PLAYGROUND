@@ -395,6 +395,7 @@ public final class MarshintineBooks {
         if (t.startsWith("marshintine:hollow_capital")) return "capital";   // v0.1.50
         if (t.startsWith("marshintine:shattered_echo")) return "echo";      // v0.1.61
         if (t.startsWith("marshintine:deep_sphere")) return "keepers";      // v0.1.63
+        if (t.startsWith("marshintine:sky_crypt")) return "crypt";          /* v0.1.105 */
         if (t.startsWith("marshintine:ember_forge")) return "keepers";      // v0.1.76
         if (t.startsWith("marshintine:abyss")) return "abyss";              // v0.1.84
         if (t.startsWith("marshintine:hollow")) return "hollow";

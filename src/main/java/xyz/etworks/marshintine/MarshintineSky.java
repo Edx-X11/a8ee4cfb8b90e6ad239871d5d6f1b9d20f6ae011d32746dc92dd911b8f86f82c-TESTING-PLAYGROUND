@@ -189,6 +189,7 @@ public final class MarshintineSky {
         MarshintineEonTemples.apply(c, seed);   /* v0.1.98 the Temples of Eon */
         MarshintineSkyDomes.apply(c, seed);   /* v0.1.100 rings of biospheres and their outposts */
         MarshintineBattleTowers.apply(c, seed);   /* v0.1.101 the Battle Towers */
+        MarshintineSkyCrypts.apply(c, seed, isles);   /* v0.1.105 the Sky Crypts (last, so the grave-light shows on whatever lies on top) */
     }
 
     static void block(InfiniteChunkWorld.Chunk c, int lx, int y, int lz, int id) {

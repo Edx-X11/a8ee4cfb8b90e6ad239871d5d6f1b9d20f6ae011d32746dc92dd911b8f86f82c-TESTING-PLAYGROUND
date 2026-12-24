@@ -289,6 +289,7 @@ and adventure mod, a sky dimension, a giant-creature mod); everything we make is
 - v0.1.102 (DONE, test `V01102AercloudsTest`): Springcloud (bounces you up) and Driftcloud (lets you sink like a feather) among the Sky's cloud banks, and craftable.
 - v0.1.103 (DONE, test `V01103CrokelinsTest`): Crokelin fields of tall, sheer, terraced isles crowded together, and the Sky is always day.
 - v0.1.104 (DONE, test `V01104FluxPlainsTest`): FluxPlains, enormous long flat meadow isles; the Sky names its own places.
+- v0.1.105 (DONE, test `V01105SkyCryptsTest`): Sky Crypts of the Eonfolk, buried under grave-lights, with grave goods and their own lore books.
 - Next: v0.1.40 audits from the daily runs (stack limits per item, item drops despawning); then more Hollow ideas.
 
 ### Later (after everything above) - the Hollow Cathedral

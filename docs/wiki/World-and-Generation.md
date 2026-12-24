@@ -34,6 +34,7 @@ change shape at the border of explored land:
 | 157 | Springcloud and Driftcloud banks (v0.1.102) |
 | 158 | Crokelin fields (v0.1.103) |
 | 159 | FluxPlains (v0.1.104) |
+| 160 | Sky Crypts (v0.1.105) |
 
 ## Pipeline per chunk
 1. Column info from noise (biome by temperature, humidity, continentalness and river noise; height from splines).
@@ -231,3 +232,11 @@ the lip down past 86% of the width, and hangs 5..30 blocks below. The top is gra
 of oak and Skyroot where a slow noise runs high. `tint` turns the mesher's grass and leaf colour to the FluxPlains'
 own meadow green (fading out over 12 blocks past the edge). From v0.1.104 the wayfarer titles in the Sky name the Sky's
 own places (`MarshintineFluxPlains.title`) instead of the Highland biome under the same coordinates.
+
+## Sky Crypts (v0.1.105, generation 160)
+`MarshintineSkyCrypts.crypt(isle)`: 45% of isles with radius 14 or more (40% of Crokelins) try for a crypt; it is
+built only where every column of the footprint has the rock for it (6..12 blocks overhead, 2 below), which leaves
+about 6% of large isles with one. Never on the home isle or a struck isle. The room is 9 x 7 (13 x 9 in a Crokelin)
+and 5 high: chequered chevron floor, chevron corner pillars, Sunshard wall lamps, vault ribs, lidded sarcophagi, and
+2 (or 3) chests rolling `marshintine:sky_crypt`. It is applied last in the Sky's generation, so the grave-light (a
+lit chevron) is set on whatever lies on top. Crypt chests carry the new `crypt` lore family (FAMILIES2 index 3).

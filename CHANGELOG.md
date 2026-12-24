@@ -18,6 +18,39 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.105: The Sky Crypts
+
+The tenth update in **The Sky Opens** arc buries the dead of the Sky's builders deep in its isles.
+
+### The crypts
+
+Many of the bigger isles, and two Crokelins in five, hide a **crypt of the Eonfolk**: the people who built the Temples of Eon, the Battle Towers and the Sky Brick halls.
+
+- Nothing leads down to it. The only sign is a **grave-light**, a glowing chevron stone set in the grass. **Dig straight down beneath it.**
+- Six to twelve blocks of rock overhead hide a **vaulted room of Sky Brick**, five blocks high: 9 by 7, or 13 by 9 in a Crokelin.
+- Its floor is chequered with chevron stone, with chevron pillars at the corners and **Sunshard lamps** set in the walls.
+- **Lidded sarcophagi** lie down the middle.
+- **Two chests** (three in a Crokelin) hold the grave goods: bones, eon marble, glow dust, Sky Brick, Zephyrite, Sunshard and astral metals, sometimes astral gold blocks, quantum shards, enchanted books, Sky Keys or an astral sword.
+
+### Lore of the Eonfolk
+
+Crypt chests usually hold a **book written for that crypt alone**, in a new lore family: the Eonfolk's grave-keepers, brickwrights, lamp-wardens and star-watchers. They tell of:
+
+- why they buried their dead close to the sun;
+- the falling stars;
+- the Golems they left in the towers;
+- the morning the sun stopped;
+- and the **Tower of Marshintine**, which once ran from the highest cloud to the lowest rock.
+
+### Under the hood
+
+- World generation version 160. Realms made before 0.1.105 have no crypts.
+- The crypts are applied last in the Sky's generation, so the grave-light always sits on whatever lies on top, a fallen star's rubble included.
+- New loot table: `marshintine:sky_crypt`.
+- New lore family: `crypt`.
+- New test `V01105SkyCryptsTest` (19 checks).
+- Removed Attam.
+
 ## Alpha v0.1.104: The FluxPlains
 
 The ninth update in **The Sky Opens** arc brings the biggest isles yet: long, flat meadows that drift through the Sky.

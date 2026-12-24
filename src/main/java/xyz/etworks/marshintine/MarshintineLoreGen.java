@@ -20,7 +20,7 @@ public final class MarshintineLoreGen {
     public static final String[] FAMILIES = {"classic", "dwarven", "cathedral", "hollow", "keep", "village", "deep", "sky"};
 
     /** v0.1.50: a second set of families. Their lore numbers carry bit 29, which no earlier book has, so old books never change. */
-    public static final String[] FAMILIES2 = {"capital", "echo", "keepers"};   // v0.1.61: the Shattered Echo; v0.1.63: the Keepers of the Glass
+    public static final String[] FAMILIES2 = {"capital", "echo", "keepers", "crypt"};   /* v0.1.105: the Sky Crypts of the Eonfolk */   // v0.1.61: the Shattered Echo; v0.1.63: the Keepers of the Glass
     static final int EXT = 1 << 29;
 
     static int familyIndex(String f) {
@@ -168,6 +168,18 @@ public final class MarshintineLoreGen {
                         "Every garden was planted from the same seed vault. The heather in the void and the heather in the deep are sisters.",
                         "The glass is thicker in the deep gardens. The rock is heavier than the dark.",
                         "The Keepers went up when the work was done. The gardens did not need us any more. The sheep say otherwise."}),
+        // v0.1.105: the Eonfolk, who built the Temples of Eon and buried their dead in the isles, near the sun
+        new Family(new String[]{"the Eonfolk", "the Last Sun", "the Long Morning", "Sky Brick", "the Tower", "the Starfall", "the Quiet Rock"},
+                new String[]{"the temple of Eon", "the crypt under the meadow", "the long plains", "the Crokelins", "the battle tower", "the cloud road", "the foot of the Tower", "the crater"},
+                new String[]{"a Sky Key worn smooth", "a lamp of Sunshard", "the temple's gold", "a Zephyrite ring", "a quantum shard that hums", "the funeral bell", "a feather from a cloud ram"},
+                new String[]{"the falling stars", "the Golem in the tower", "the shardlings", "the dark below the clouds", "the ones who fell", "the sun that would not set"},
+                new String[]{"Brickwright", "Grave-keeper", "Lamp-warden", "Star-watcher", "Cloud-shepherd", "Tower Mason", "Mourner"},
+                new String[]{"We bury our dead in the rock of the isles, so they lie close to the sun and never fall.",
+                        "A grave-light in the grass marks every crypt. Dig straight down beneath it.",
+                        "The sun stopped in the long morning, the year the Tower broke. It has not moved since.",
+                        "The Tower of Marshintine ran from the highest cloud to the lowest rock. Only its pieces stand now.",
+                        "The stars still fall on the isles. Where they land the rock turns to astral metal.",
+                        "We set a Golem at the top of every watchtower. They do not know the war is over."}),
     };
 
     // ---- writing a book ---------------------------------------------------------------------------------------------------
