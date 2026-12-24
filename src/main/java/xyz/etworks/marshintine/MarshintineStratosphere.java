@@ -168,12 +168,15 @@ public final class MarshintineStratosphere {
      * convention: forward is (sin yaw, -cos yaw)) with the walking input still steering a little, and an updraft
      * (blocks/s^2, 0 for none) lifts it. Returns true while gliding.
      */
-    public static boolean glide(double[] v, double yawDeg, double updraft, double dt, boolean onGround) {
+    public static boolean glide(double[] v, double yawDeg, double updraft, double dt, boolean onGround) { return glide(v, yawDeg, updraft, dt, onGround, 1.0); }
+
+    /** The same with the glide speed scaled (v0.1.107 Galewing). */
+    public static boolean glide(double[] v, double yawDeg, double updraft, double dt, boolean onGround, double speedMult) {
         if (onGround || (v[1] > 0 && updraft <= 0)) return false;
         double yaw = Math.toRadians(yawDeg);
         double fx = Math.sin(yaw), fz = -Math.cos(yaw);
-        v[0] = v[0] * 0.3 + fx * GLIDE_SPEED * 0.7;
-        v[2] = v[2] * 0.3 + fz * GLIDE_SPEED * 0.7;
+        v[0] = v[0] * 0.3 + fx * GLIDE_SPEED * speedMult * 0.7;
+        v[2] = v[2] * 0.3 + fz * GLIDE_SPEED * speedMult * 0.7;
         if (updraft > 0) v[1] = Math.min(6.0, v[1] + updraft * dt);
         else if (v[1] < GLIDE_FALL) v[1] += (GLIDE_FALL - v[1]) * Math.min(1, dt * 6);
         return true;

@@ -18,6 +18,48 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.107: Sky Relics
+
+The twelfth update in **The Sky Opens** arc fills the Eonfolk's treasure with enchantments the altar has never known.
+
+### Seven relic enchantments
+
+These are found **only in loot in the Sky**. The altar never gives them, but the anvil joins relic books onto gear like any other.
+
+- **Skyrend** (swords and axes, I-III): +1.5 damage a level, doubled in the Sky.
+- **Eonward** (armour, I-III): 5% less damage a level, and it lifts Protection's 60% limit to 75%.
+- **Cloudstep** (boots, I-II): I halves fall damage; II takes it all.
+- **Aethermend** (anything that wears, I): mends a use every 3 seconds while you carry it.
+- **Galewing** (the Highland Glider, I-III): glides 12% faster a level.
+- **Skyharvest** (pickaxes, axes, shovels and hoes, I-II): a 12% chance a level for any block to give twice its drops. It doesn't go with Silk Touch.
+- **Starshot** (the longbow, I-III): arrows fly 15% faster and strike 2 harder a level.
+
+### Past the altar
+
+Sky gear can carry classic enchantments **two levels past their top**: Sharpness VII, Efficiency VII, Power VII, Protection VI and more. The anvil keeps these when it joins, but can't make them. Protection alone still stops at 60% off.
+
+### Where to find them
+
+Every chest opened in the Sky can hold relics. The harder the place, the richer the chest:
+
+- The Crown Treasury of the Shattered Tower always gives them.
+- Battle Tower hoards, Temples of Eon, the tower's reliquaries and sky crypts come next.
+- Dome outposts and any other Sky chest give them least often.
+
+Books in those chests become **relic books**.
+
+### Easier to read
+
+- Relic gear says **(SKY RELIC)** in its tooltip.
+- The anvil now lists every enchantment its result will carry, in gold when a relic is in it.
+- Fix: long tooltips no longer run off the right edge of the screen.
+
+### For developers
+
+- Enchantment ids 18 to 24; `MarshintineSkyRelics`; `MarshintineEnchants.topLevel` and `relic`; and a new wiki page, Enchanting and Relics.
+- V01107SkyRelicsTest runs 39 checks. V0192 now expects Sharpness to cap at VII.
+- Removed Attam.
+
 ## Alpha v0.1.106: The Shattered Tower of Marshintine
 
 The eleventh update in **The Sky Opens** arc raises the greatest work of the Eonfolk: a tower that once ran the whole height of the Sky.
@@ -221,20 +263,6 @@ If you leave before the Golem falls, it comes back the next time you climb up. O
 - New world.dat record `TOWR` for the towers' state.
 - New test `V01101BattleTowersTest` (32 checks).
 - Removed Attam.
-
-Maintenance fixes made on 24 December (in v0.1.101's files and in v0.1.102):
-- **The airship fixes of 23 December are back.** A later update had overwritten them by accident, so ships were
-  again ticked, drawn and flown in every dimension, changing dimension at the helm pulled you back to the ship, and
-  packing up a cargo ship lost its goods' tags (written books, rockets). All of that works as intended again: each
-  ship stays in the dimension it was launched in (ships from older saves show everywhere until you next take the
-  helm), you let go of the helm when you change dimension, and the hold spills with every tag.
-- **Marshdust stopped working after a trip to another dimension.** Coming back through a gate (or falling out of the
-  Sky) to the same spot, levers, wires, lamps and doors in the chunks around you did nothing until you walked far away
-  and back. Signals also carried over between dimensions: a lit blasting charge could go off at the same place in
-  the dimension you had just entered. Marshdust now starts afresh in each dimension.
-- **Nightly builds are named after the version they lead to.** The daily build is now published as, for example,
-  `v0.1.103_Nightly` (a pre-release of what comes after v0.1.102) instead of `nightly`. Only the newest one is kept.
-- Tests: MaintenanceTest (marshdustAudit and nightlyRelease, 8 new checks; the airship checks pass again).
 
 ## Alpha v0.1.100: Domes in the Sky
 

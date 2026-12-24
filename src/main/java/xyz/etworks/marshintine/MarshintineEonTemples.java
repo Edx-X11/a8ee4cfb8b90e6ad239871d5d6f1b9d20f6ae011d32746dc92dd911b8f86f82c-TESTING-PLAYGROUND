@@ -158,7 +158,7 @@ public final class MarshintineEonTemples {
             int want = 2 + rng.nextInt(2);
             for (int tries = 0; tries < 12 && set.size() < want; tries++) {
                 MarshintineEnchants.Ench e = MarshintineEnchants.ALL[rng.nextInt(MarshintineEnchants.ALL.length)];
-                if (!MarshintineEnchants.fits(e.id(), id)) continue;
+                if (MarshintineEnchants.relic(e.id()) || !MarshintineEnchants.fits(e.id(), id)) continue;   /* v0.1.107 relics come only from the Sky relic dressing */
                 boolean clash = false; for (int k : set.keySet()) clash |= MarshintineEnchants.conflict(k, e.id());
                 if (!clash) set.put(e.id(), Math.max(1, e.maxLevel() - rng.nextInt(2)));
             }

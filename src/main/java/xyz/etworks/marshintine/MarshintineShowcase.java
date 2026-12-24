@@ -118,6 +118,26 @@ public final class MarshintineShowcase {
             g.menu.anvilTags[1] = MarshintineEnchants.withSet(0, java.util.Map.of(MarshintineEnchants.SHARPNESS, 3, MarshintineEnchants.UNBREAKING, 2, MarshintineEnchants.HEARTDRINKER, 1));
             g.menu.screen = BetaMenuSystem.Screen.ANVIL_UI;
         }
+        if (s.name().contains("_relic") && g.menu.screen != BetaMenuSystem.Screen.ANVIL_UI) {   /* v0.1.107: a relic book going onto an astral sword */
+            g.menu.anvilIds[0] = MarshintineAstral.SWORD; g.menu.anvilCounts[0] = 1;
+            g.menu.anvilTags[0] = MarshintineEnchants.withSet(0, java.util.Map.of(MarshintineEnchants.SHARPNESS, 7, MarshintineEnchants.LOOTING, 3));
+            g.menu.anvilIds[1] = MarshintineEnchants.BOOK; g.menu.anvilCounts[1] = 1;
+            g.menu.anvilTags[1] = MarshintineEnchants.withSet(0, java.util.Map.of(MarshintineEnchants.SKYREND, 3, MarshintineEnchants.AETHERMEND, 1));
+            g.menu.screen = BetaMenuSystem.Screen.ANVIL_UI;
+        }
+        if (s.name().contains("_crown") && g.menu.screen != BetaMenuSystem.Screen.CHEST_UI) {   /* v0.1.107: a Crown Treasury chest, dressed with relics */
+            int[] ids = new int[27], cnts = new int[27], tags = new int[27];
+            int[][] put = {{MarshintineAstral.SWORD, 1}, {MarshintineAstral.PICKAXE, 1}, {MarshintineStratosphere.HIGHLAND_GLIDER, 1}, {74, 1}, {MarshintineEnchants.BOOK, 1}, {MarshintineEnchants.BOOK, 1}, {MarshintineStarfall.ASTRAL_GOLD, 9}, {MarshintineAstral.ALLOY, 4}, {MarshintineAstral.CHESTPLATE, 1}, {MarshintineAstral.BOOTS, 1}};
+            int[] at = {0, 1, 2, 3, 9, 10, 13, 22, 5, 6};
+            for (int i = 0; i < put.length; i++) { ids[at[i]] = put[i][0]; cnts[at[i]] = put[i][1]; }
+            java.util.Random rr = new java.util.Random(107);
+            MarshintineEonTemples.dressLoot(ids, cnts, tags, rr);
+            MarshintineSkyRelics.dress(ids, cnts, tags, rr, 1.0f);
+            g.menu.activeChestKey = "showcase,crown"; g.menu.chestIds.put("showcase,crown", ids); g.menu.chestCounts.put("showcase,crown", cnts); g.menu.chestTags.put("showcase,crown", tags);
+            for (int i = 0; i < 27; i++) if (ids[i] != 0) System.out.println("[SHOWCASE] crown " + i + ": " + MarshintineItemRegistry.get(ids[i]).displayName + " " + MarshintineEnchants.describe(tags[i]));
+            g.menu.screen = BetaMenuSystem.Screen.CHEST_UI;
+        }
+        if (s.name().contains("_crown")) { g.menu.mouseX = 602; g.menu.mouseY = 256; }   /* hover the longbow for its tooltip */
         if (s.name().contains("_altar") && g.menu.screen != BetaMenuSystem.Screen.ENCHANT_UI) {   // v0.1.92: a book on the rune altar
             g.menu.enchantSlots[0] = 144; g.menu.enchantCounts[0] = 3; g.menu.enchantSlots[2] = 185; g.menu.enchantCounts[2] = 6;
             g.menu.screen = BetaMenuSystem.Screen.ENCHANT_UI;

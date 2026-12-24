@@ -1,0 +1,59 @@
+# Enchanting and Sky Relics
+
+Enchantments live in `MarshintineEnchants`. A slot's tag holds its wear in the low 14 bits and, above them, the index
+of an enchantment *set* in the realm's set table (`intern`, `of`, `withSet`). Ids are append-only.
+
+## Where enchantments come from
+
+| Source | What it gives |
+|---|---|
+| The rune altar (`rollBook`, tiers FAINT, BRIGHT, BLAZING) | classic enchantments up to their top level, weighted by `weight` |
+| The Highland Anvil (`join`) | joins books and gear; two equal levels make one higher, up to the top level |
+| Old chests | one in four keeps an altar book |
+| Temples of Eon, Battle Tower hoards, the Crown Treasury | pristine gear with two or three good enchantments (`EonTemples.dressLoot`) |
+| **Any chest opened in the Sky** (v0.1.107) | **Sky relics** and levels **past the altar** (`MarshintineSkyRelics.dress`) |
+
+## The classic enchantments (ids 0 to 17)
+
+Unbreaking, Mending, Efficiency, Fortune, Silk Touch, Embertouch, Sharpness, Voidbane, Knockback, Fire Aspect,
+Looting, Heartdrinker, Protection, Feather Falling, Swiftness, Updraft, Tidebreath and Power.
+
+## Sky relics (v0.1.107, ids 18 to 24)
+
+Relics have an altar weight of 0, so only Sky loot gives them. The anvil joins relic books like any other.
+
+| Id | Relic | Goes on | Top | What it does |
+|---|---|---|---|---|
+| 18 | Skyrend | swords, axes | III | +1.5 damage a level, doubled in the Sky |
+| 19 | Eonward | armour | III | 5% less damage a level, and lifts Protection's 60% cap to 75% |
+| 20 | Cloudstep | boots | II | I halves fall damage, II takes it all |
+| 21 | Aethermend | things that wear | I | mends one use every 3 seconds while carried |
+| 22 | Galewing | the Highland Glider | III | glides 12% faster a level |
+| 23 | Skyharvest | pickaxes, axes, shovels, hoes | II | 12% a level for a block to give twice its drops (not with Silk Touch) |
+| 24 | Starshot | the longbow | III | arrows fly 15% faster and strike 2 harder a level |
+
+## Past the altar
+
+Sky loot can also carry classic enchantments **two levels past their top** when the top is III or more (Sharpness
+VII, Efficiency VII, Power VII, Protection VI, Fortune V, Looting V, Unbreaking V and so on). `topLevel(id)` is the
+hard cap the set table enforces. The altar and the anvil can never make these levels, but the anvil keeps them when
+it joins. Protection still stops at 60% off unless Eonward is worn.
+
+## How rich a Sky chest is
+
+`MarshintineSkyRelics.richness(table)` sets how often a chest's gear and books turn to relics:
+
+| Chest | Richness |
+|---|---|
+| The Crown Treasury | 1.0 |
+| A Battle Tower's hoard | 0.7 |
+| A Temple of Eon | 0.5 |
+| A Shattered Tower reliquary | 0.4 |
+| A sky crypt | 0.35 |
+| A Battle Tower floor | 0.25 |
+| A dome outpost | 0.22 |
+| Anything else in the Sky | 0.18 |
+
+Each enchantable item rolls a relic at that chance and a past-the-altar level at 0.6 of it. Books become relic books.
+A chest that got nothing may still keep a relic book. Relic gear says **(SKY RELIC)** in its tooltip, and the anvil
+now lists what its result will carry, in gold when a relic is in it.

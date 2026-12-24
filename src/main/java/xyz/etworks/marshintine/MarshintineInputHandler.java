@@ -380,7 +380,8 @@ public final class MarshintineInputHandler {
                             if (aSlot != -1) {
                                 app.menu.invCounts[aSlot]--; if (app.menu.invCounts[aSlot] == 0) app.menu.invIds[aSlot] = 0;
                                 double radY = Math.toRadians(app.yaw), radP = Math.toRadians(app.pitch);
-                                app.arrows.add(new double[]{app.px, app.py + 1.5, app.pz, Math.sin(radY) * Math.cos(radP) * 28.0, -Math.sin(radP) * 28.0, -Math.cos(radY) * Math.cos(radP) * 28.0, 0.0, app.heldEnch(MarshintineEnchants.POWER)});   // v0.1.92: [7] Power
+                                int ss = app.heldEnch(MarshintineEnchants.STARSHOT); double sp = 28.0 * MarshintineSkyRelics.starshotSpeed(ss);   /* v0.1.107 Starshot */
+                                app.arrows.add(new double[]{app.px, app.py + 1.5, app.pz, Math.sin(radY) * Math.cos(radP) * sp, -Math.sin(radP) * sp, -Math.cos(radY) * Math.cos(radP) * sp, 0.0, app.heldEnch(MarshintineEnchants.POWER), ss});   // v0.1.92: [7] Power
                                 MarshintineToolWear.use(app.selectedSlot, 1);   // the bow wears a little
                                 SoundEngine.playPop(); app.swingTimer = 1.0f;
                             } else app.chat.addMessage("OUT OF ROSE ARROWS!");

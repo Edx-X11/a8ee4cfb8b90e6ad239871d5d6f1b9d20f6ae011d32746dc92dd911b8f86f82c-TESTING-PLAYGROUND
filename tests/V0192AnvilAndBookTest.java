@@ -29,7 +29,7 @@ public class V0192AnvilAndBookTest {
         int t2 = MarshintineEnchants.withSet(0, set(MarshintineEnchants.UNBREAKING, 2, MarshintineEnchants.SHARPNESS, 3));
         check(t1 == t2 && t1 > 0, "the same set always gets the same number, whatever the order");
         check(MarshintineEnchants.level(t1, MarshintineEnchants.SHARPNESS) == 3 && MarshintineEnchants.level(t1, MarshintineEnchants.LOOTING) == 0, "levels read back");
-        check(MarshintineEnchants.withSet(0, set(MarshintineEnchants.SHARPNESS, 9)) == MarshintineEnchants.withSet(0, set(MarshintineEnchants.SHARPNESS, 5)), "levels cap at the top level");
+        check(MarshintineEnchants.withSet(0, set(MarshintineEnchants.SHARPNESS, 9)) == MarshintineEnchants.withSet(0, set(MarshintineEnchants.SHARPNESS, 7)), "levels cap at the top level (VII, past the altar, since v0.1.107)");
         int worn = MarshintineToolWear.withWear(t1, 40);
         check(MarshintineEnchants.level(worn, MarshintineEnchants.SHARPNESS) == 3 && MarshintineToolWear.wear(worn) == 40, "wear and enchantments share the tag without touching");
         check(t1 > 0 && worn > 0, "tags stay positive");

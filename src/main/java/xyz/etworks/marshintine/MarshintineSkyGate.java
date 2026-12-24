@@ -219,7 +219,7 @@ public final class MarshintineSkyGate {
             Map<Integer, Integer> set = new LinkedHashMap<>();
             for (int tries = 0; tries < 6 && set.size() < 1 + rng.nextInt(2); tries++) {
                 MarshintineEnchants.Ench e = MarshintineEnchants.ALL[rng.nextInt(MarshintineEnchants.ALL.length)];
-                if (!MarshintineEnchants.fits(e.id(), id)) continue;
+                if (MarshintineEnchants.relic(e.id()) || !MarshintineEnchants.fits(e.id(), id)) continue;   /* v0.1.107 relics come only from the Sky relic dressing */
                 boolean clash = false; for (int k : set.keySet()) clash |= MarshintineEnchants.conflict(k, e.id());
                 if (!clash) set.put(e.id(), 1 + rng.nextInt(e.maxLevel()));
             }

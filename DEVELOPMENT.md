@@ -20,10 +20,8 @@ suite passes, `RbisValidator` reports 0 errors, and a new suite (or new checks i
 
 Bump `version` in `build.gradle` and `MarshintineVersion.NUMBER`, add a `## Alpha vX.Y.Z: ...` section at the top of
 `CHANGELOG.md`, push to `main`. The *Build and release* workflow builds every platform and creates release `vX.Y.Z`
-with that changelog section. Pushing again to the same version refreshes its files. Every night (03:17 UTC, or by
-hand) a pre-release named after the next version, `v<next>_Nightly` (v0.1.102 released -> `v0.1.103_Nightly`), is
-rebuilt from `main`; older nightlies and the old `nightly` tag are deleted first, so only one is listed. The launcher
-never offers a nightly as an update. MarshLauncher's **Releases** tab reads the list from the GitHub API.
+with that changelog section. Pushing again to the same version refreshes its files. Every night a `nightly`
+pre-release is rebuilt from `main`. MarshLauncher's **Releases** tab reads the list from the GitHub API.
 
 ## Rules that must never be broken
 
@@ -49,8 +47,7 @@ never offers a nightly as an update. MarshLauncher's **Releases** tab reads the 
 
 ## Roadmap
 
-Status is kept in `docs/dev/STATUS.md` (newest first). Each daily maintenance run also writes `docs/dev/handoff/<yyyy-mm-dd>.md`: one
-section per fix (what broke, where, what must stay). Read the newest ones before starting a version. Remaining planned versions:
+Status is kept in `docs/dev/STATUS.md` (newest first). Remaining planned versions:
 
 ### v0.1.19 - the stratosphere and the weather (DONE)
 See CHANGELOG.md. Test: `V0119StratosphereAndWeatherTest`.
@@ -294,6 +291,7 @@ and adventure mod, a sky dimension, a giant-creature mod); everything we make is
 - v0.1.104 (DONE, test `V01104FluxPlainsTest`): FluxPlains, enormous long flat meadow isles; the Sky names its own places.
 - v0.1.105 (DONE, test `V01105SkyCryptsTest`): Sky Crypts of the Eonfolk, buried under grave-lights, with grave goods and their own lore books.
 - v0.1.106 (DONE, test `V01106ShatteredTowerTest`): the Shattered Tower of Marshintine, one per realm, from the bottom of the Sky to Y 896, broken in the middle.
+- v0.1.107 Sky Relics: relic enchantments 18..24 (weight 0), `MarshintineSkyRelics.dress` on every Sky chest by `richness(table)`, past-the-altar levels via `MarshintineEnchants.topLevel`, effects hooked in GameApp/InputHandler/Stratosphere, anvil result line, tooltip clamp. Wiki: Enchanting-and-Relics.md.
 - Next: v0.1.40 audits from the daily runs (stack limits per item, item drops despawning); then more Hollow ideas.
 
 ### Later (after everything above) - the Hollow Cathedral
@@ -304,13 +302,7 @@ and adventure mod, a sky dimension, a giant-creature mod); everything we make is
 ### Still to audit
 - Done 2026-12-21 (`MaintenanceTest`): scrolling lists and window resize; items handed to a full inventory.
 - Done 2026-12-22 (`MaintenanceTest.voidNetAudit`): the Void Storage Network (break paths, unknown ids, file reading).
-  Still open: network keys have no dimension.
-- Done 2026-12-23 (`MaintenanceTest.airshipAudit`): airships (dimensions, helm across dimensions, hold spill, stuck ships,
-  airships.dat reading). Lost in the v0.1.87 commit and restored 2026-12-24.
-- Done 2026-12-24 (`MaintenanceTest.marshdustAudit`): Marshdust across a change of dimension (fresh logic per dimension).
-  Not yet audited: mechanisms' machines (hoppers, pistons, dispensers), farming.
-- Parallel runs: fetch and rebase on `origin/main` right before committing; never commit whole files from an older
-  checkout (the v0.1.87 commit silently undid the 2026-12-23 fixes that way).
+  Still open: network keys have no dimension. Not yet audited: airships, mechanisms, farming, Marshdust.
 
 ### After v0.1.20
 Daily maintenance: audit, bug fixes and small improvements, each covered by a check, released through the workflow.

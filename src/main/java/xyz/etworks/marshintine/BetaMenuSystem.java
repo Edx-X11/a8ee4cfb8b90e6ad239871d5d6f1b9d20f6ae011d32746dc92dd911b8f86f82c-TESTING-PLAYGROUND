@@ -1023,7 +1023,7 @@ return true;
             }
         }
         if (cursorId != 0) drawIsometricBlock((int) mouseX - 12, (int) mouseY - 12, 24, cursorId);
-            else if (hoverTip != null) { int tw = hoverTip.length() * 10 + 16, tx = (int) mouseX + 12, ty = (int) mouseY - 10; glDisable(GL_TEXTURE_2D); glColor3f(0.10f, 0.08f, 0.13f); fillRect(tx, ty, tw, 24); strokeRect(tx, ty, tw, 24, 0.96f, 0.45f, 0.71f); drawText(tx + 8, ty + 6, hoverTip, 1.5f, 0.99f, 0.97f, 0.98f); }
+            else if (hoverTip != null) { int tw = hoverTip.length() * 10 + 16, tx = Math.max(4, Math.min((int) mouseX + 12, w - tw - 4)), ty = (int) mouseY - 10; glDisable(GL_TEXTURE_2D); glColor3f(0.10f, 0.08f, 0.13f); fillRect(tx, ty, tw, 24); strokeRect(tx, ty, tw, 24, 0.96f, 0.45f, 0.71f); drawText(tx + 8, ty + 6, hoverTip, 1.5f, 0.99f, 0.97f, 0.98f); }
         } else if (screen == Screen.ANVIL_UI) {
             drawAnvil(w, h);   // v0.1.92
         } else if (screen == Screen.ENCHANT_UI) {
@@ -1049,7 +1049,7 @@ return true;
             for (int i = 0; i != 27; i++) drawInvSlot(px0 + 14 + (i % 9) * 40, py0 + 148 + (i / 9) * 40, 36, invIds[9 + i], invCounts[9 + i], invTags[9 + i]);
             for (int i = 0; i != 9; i++) drawInvSlot(px0 + 14 + i * 40, py0 + 276, 36, invIds[i], invCounts[i], invTags[i]);
             if (cursorId != 0) drawIsometricBlock((int) mouseX - 12, (int) mouseY - 12, 24, cursorId);
-            else if (hoverTip != null) { int tw = hoverTip.length() * 9 + 16, tx = (int) mouseX + 12, ty = (int) mouseY - 10; glDisable(GL_TEXTURE_2D); glColor3f(0.10f, 0.08f, 0.13f); fillRect(tx, ty, tw, 24); strokeRect(tx, ty, tw, 24, 0.96f, 0.45f, 0.71f); drawText(tx + 8, ty + 6, hoverTip, 1.4f, 0.99f, 0.97f, 0.98f); }
+            else if (hoverTip != null) { int tw = hoverTip.length() * 9 + 16, tx = Math.max(4, Math.min((int) mouseX + 12, w - tw - 4)), ty = (int) mouseY - 10; glDisable(GL_TEXTURE_2D); glColor3f(0.10f, 0.08f, 0.13f); fillRect(tx, ty, tw, 24); strokeRect(tx, ty, tw, 24, 0.96f, 0.45f, 0.71f); drawText(tx + 8, ty + 6, hoverTip, 1.4f, 0.99f, 0.97f, 0.98f); }
         } else if (screen == Screen.PAUSED) { drawCentered(cx, h / 2 - 110, "GAME MENU", 2.8f, 0.99f, 0.97f, 0.98f); drawButton(cx - 160, h / 2 - 64, 320, 34, "BACK TO GAME", true); drawButton(cx - 160, h / 2 - 22, 320, 34, "OPTIONS...", true); drawButton(cx - 160, h / 2 + 20, 320, 34, (net != null && net.isHosting()) ? "LAN ACTIVE (PORT 25575)" : "OPEN TO LAN", true); drawButton(cx - 160, h / 2 + 62, 320, 34, "SAVE AND QUIT TO TITLE", true); drawButton(cx - 160, h / 2 + 104, 320, 34, "IRC CHAT (P2P)", true); }
     }
     // ---- Rose Kiln screen (v0.1.5): two inputs, fuel with a burning flame, progress arrow, output ----
@@ -1176,7 +1176,12 @@ return true;
         else if (wk.tooCostly()) { line = "TOO COSTLY (" + wk.cost() + " LEVELS)"; r = 0.95f; g = 0.35f; b = 0.35f; }
         else { boolean can = MarshintineAnvil.canPay(wk); line = "COST: " + wk.cost() + (wk.cost() == 1 ? " LEVEL" : " LEVELS") + (wk.note().isEmpty() ? "" : "  (" + wk.note() + ")"); if (!can) { r = 0.95f; g = 0.35f; b = 0.35f; } }
         drawText(px0 + 18, py0 + 100, line, 1.15f, r, g, b);
-        drawText(px0 + 18, py0 + 118, "YOUR LEVEL: " + MarshintineExperience.level, 1.0f, 0.62f, 0.98f, 0.42f);
+        String lv = "YOUR LEVEL: " + MarshintineExperience.level; drawText(px0 + 362 - lv.length() * 6, py0 + 102, lv, 1.0f, 0.62f, 0.98f, 0.42f);
+        if (show && MarshintineEnchants.any(wk.tag())) {   /* v0.1.107: what the result carries, gold when a Sky relic is in it */
+            String gives = MarshintineEnchants.describe(wk.tag()); boolean sky = MarshintineSkyRelics.isRelicTag(wk.tag());
+            if (gives.length() > 58) gives = gives.substring(0, 56) + "..";
+            drawText(px0 + 18, py0 + 120, gives, 1.0f, sky ? 0.98f : 0.70f, sky ? 0.84f : 0.80f, sky ? 0.40f : 0.95f);
+        }
         for (int i = 0; i != 27; i++) drawInvSlot(px0 + 14 + (i % 9) * 40, py0 + 148 + (i / 9) * 40, 36, invIds[9 + i], invCounts[9 + i], invTags[9 + i]);
         for (int i = 0; i != 9; i++) drawInvSlot(px0 + 14 + i * 40, py0 + 276, 36, invIds[i], invCounts[i], invTags[i]);
         if (cursorId != 0) drawIsometricBlock((int) mouseX - 12, (int) mouseY - 12, 24, cursorId);
@@ -1226,7 +1231,7 @@ return true;
         for (int i = 0; i != 27; i++) drawInvSlot(px0 + 14 + (i % 9) * 40, py0 + 148 + (i / 9) * 40, 36, invIds[9 + i], invCounts[9 + i], invTags[9 + i]);
         for (int i = 0; i != 9; i++) drawInvSlot(px0 + 14 + i * 40, py0 + 276, 36, invIds[i], invCounts[i], invTags[i]);
         if (cursorId != 0) drawIsometricBlock((int) mouseX - 12, (int) mouseY - 12, 24, cursorId);
-        else if (hoverTip != null) { int tw = hoverTip.length() * 9 + 16, tx = (int) mouseX + 12, ty = (int) mouseY - 10; glDisable(GL_TEXTURE_2D); glColor3f(0.10f, 0.05f, 0.14f); fillRect(tx, ty, tw, 22); strokeRect(tx, ty, tw, 22, 0.96f, 0.45f, 0.71f); drawText(tx + 8, ty + 5, hoverTip, 1.2f, 0.99f, 0.90f, 0.96f); }
+        else if (hoverTip != null) { int tw = hoverTip.length() * 9 + 16, tx = Math.max(4, Math.min((int) mouseX + 12, w - tw - 4)), ty = (int) mouseY - 10; glDisable(GL_TEXTURE_2D); glColor3f(0.10f, 0.05f, 0.14f); fillRect(tx, ty, tw, 22); strokeRect(tx, ty, tw, 22, 0.96f, 0.45f, 0.71f); drawText(tx + 8, ty + 5, hoverTip, 1.2f, 0.99f, 0.90f, 0.96f); }
     }
 
     /** Altar clicks: its three slots, the rune buttons, then the inventory. */
@@ -1318,8 +1323,8 @@ return true;
                 if (MarshintineToolWear.showsBar(id, tag)) { float f = MarshintineToolWear.barFill(id, tag); float[] c = MarshintineToolWear.barColourFor(id, tag);
                     glDisable(GL_TEXTURE_2D); glColor3f(0.05f, 0.05f, 0.05f); fillRect(x + 4, y + sz - 6, sz - 8, 3);
                     glColor3f(c[0], c[1], c[2]); fillRect(x + 4, y + sz - 6, Math.max(1, (int) ((sz - 8) * f)), 3); }
-                if (hovered) hoverTip = MarshintineToolWear.tip(blockFullName(id), id, tag) + (MarshintineEnchants.any(tag) ? " - " + MarshintineEnchants.describe(tag) : "");
-            } else if (MarshintineEnchants.any(tag)) { if (hovered) hoverTip = blockFullName(id) + " - " + MarshintineEnchants.describe(tag);   // v0.1.92 books and armour
+                if (hovered) hoverTip = MarshintineToolWear.tip(blockFullName(id), id, tag) + (MarshintineEnchants.any(tag) ? " - " + MarshintineEnchants.describe(tag) : "") + MarshintineSkyRelics.tipSuffix(tag);
+            } else if (MarshintineEnchants.any(tag)) { if (hovered) hoverTip = blockFullName(id) + " - " + MarshintineEnchants.describe(tag) + MarshintineSkyRelics.tipSuffix(tag);   // v0.1.92 books and armour
             } else if (ToolAttributeSystem.isToolOrWeapon(id)) {
                 int maxD = ToolAttributeSystem.getMaxDurability(id), curD = ToolAttributeSystem.getDurability(x * 31 + y, id);
                 float pct = Math.max(0f, Math.min(1f, (float) curD / Math.max(1, maxD)));

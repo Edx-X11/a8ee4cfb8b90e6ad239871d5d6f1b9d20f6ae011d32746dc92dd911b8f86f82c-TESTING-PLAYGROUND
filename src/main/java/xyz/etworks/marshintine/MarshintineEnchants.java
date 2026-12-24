@@ -24,7 +24,12 @@ public final class MarshintineEnchants {
 
     public static final int UNBREAKING = 0, MENDING = 1, EFFICIENCY = 2, FORTUNE = 3, SILK_TOUCH = 4, EMBERTOUCH = 5,
             SHARPNESS = 6, VOIDBANE = 7, KNOCKBACK = 8, FIRE_ASPECT = 9, LOOTING = 10, HEARTDRINKER = 11,
-            PROTECTION = 12, FEATHER_FALLING = 13, SWIFTNESS = 14, UPDRAFT = 15, TIDEBREATH = 16, POWER = 17;
+            PROTECTION = 12, FEATHER_FALLING = 13, SWIFTNESS = 14, UPDRAFT = 15, TIDEBREATH = 16, POWER = 17,
+            SKYREND = 18, EONWARD = 19, CLOUDSTEP = 20, AETHERMEND = 21, GALEWING = 22, SKYHARVEST = 23, STARSHOT = 24;   /* v0.1.107 the Sky relics */
+
+    /** The first Sky relic: relics never come from the altar (weight 0) and are found only in Sky loot. */
+    public static final int RELIC_FIRST = SKYREND;
+    public static boolean relic(int id) { return id >= RELIC_FIRST && id < ALL.length; }
 
     public static final Ench[] ALL = {
         new Ench(UNBREAKING, "unbreaking", "UNBREAKING", 3, Fits.WEARING, 2, 10, "SOME USES COST NOTHING"),
@@ -45,10 +50,17 @@ public final class MarshintineEnchants {
         new Ench(UPDRAFT, "updraft", "UPDRAFT", 3, Fits.GLIDER, 2, 4, "GLIDES SINK SLOWER"),
         new Ench(TIDEBREATH, "tidebreath", "TIDEBREATH", 3, Fits.HELMET, 2, 4, "HOLD YOUR BREATH LONGER"),
         new Ench(POWER, "power", "POWER", 5, Fits.BOW, 1, 8, "ARROWS HIT HARDER"),
+        new Ench(SKYREND, "skyrend", "SKYREND", 3, Fits.BLADE, 5, 0, "HITS HARDER, TWICE AS HARD IN THE SKY"),
+        new Ench(EONWARD, "eonward", "EONWARD", 3, Fits.ARMOUR, 5, 0, "THE EONFOLK'S WARD: LESS DAMAGE, PAST WHAT PROTECTION ALLOWS"),
+        new Ench(CLOUDSTEP, "cloudstep", "CLOUDSTEP", 2, Fits.BOOTS, 5, 0, "FALLS HURT HALF AS MUCH A LEVEL"),
+        new Ench(AETHERMEND, "aethermend", "AETHERMEND", 1, Fits.WEARING, 6, 0, "MENDS ITSELF WHILE YOU CARRY IT"),
+        new Ench(GALEWING, "galewing", "GALEWING", 3, Fits.GLIDER, 5, 0, "GLIDES FASTER"),
+        new Ench(SKYHARVEST, "skyharvest", "SKYHARVEST", 2, Fits.DIGGER, 6, 0, "A CHANCE OF TWICE THE DROPS FROM ANYTHING"),
+        new Ench(STARSHOT, "starshot", "STARSHOT", 3, Fits.BOW, 5, 0, "ARROWS FLY FASTER AND STRIKE HARDER"),
     };
 
     /** Pairs that never sit on one item together. */
-    static final int[][] CONFLICTS = {{FORTUNE, SILK_TOUCH}, {SILK_TOUCH, EMBERTOUCH}, {SHARPNESS, VOIDBANE}};
+    static final int[][] CONFLICTS = {{FORTUNE, SILK_TOUCH}, {SILK_TOUCH, EMBERTOUCH}, {SHARPNESS, VOIDBANE}, {SILK_TOUCH, SKYHARVEST}};
 
     public static Ench get(int id) { return id >= 0 && id < ALL.length ? ALL[id] : null; }
 
@@ -70,10 +82,13 @@ public final class MarshintineEnchants {
 
     static String keyOf(int[] set) { StringBuilder b = new StringBuilder(); for (int i = 0; i < set.length; i += 2) b.append(set[i]).append('=').append(set[i + 1]).append(';'); return b.toString(); }
 
+    /** The highest level a set may hold: the altar's top, or two past it for classics of III or more (v0.1.107: found only in the Sky). */
+    public static int topLevel(int id) { Ench e = get(id); return e == null ? 0 : !relic(id) && e.maxLevel() >= 3 ? e.maxLevel() + 2 : e.maxLevel(); }
+
     /** Sorts, drops empty levels and caps each at its top. */
     static int[] canonical(Map<Integer, Integer> m) {
         TreeMap<Integer, Integer> t = new TreeMap<>();
-        for (Map.Entry<Integer, Integer> e : m.entrySet()) { Ench en = get(e.getKey()); if (en != null && e.getValue() > 0) t.put(e.getKey(), Math.min(en.maxLevel(), e.getValue())); }
+        for (Map.Entry<Integer, Integer> e : m.entrySet()) { Ench en = get(e.getKey()); if (en != null && e.getValue() > 0) t.put(e.getKey(), Math.min(topLevel(e.getKey()), e.getValue())); }
         int[] out = new int[t.size() * 2]; int i = 0;
         for (Map.Entry<Integer, Integer> e : t.entrySet()) { out[i++] = e.getKey(); out[i++] = e.getValue(); }
         return out;
@@ -170,7 +185,7 @@ public final class MarshintineEnchants {
         return false;
     }
 
-    static final String[] ROMAN = {"", "I", "II", "III", "IV", "V"};
+    static final String[] ROMAN = {"", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"};
     public static String roman(int l) { return l >= 0 && l < ROMAN.length ? ROMAN[l] : String.valueOf(l); }
 
     /** "SHARPNESS III, UNBREAKING II" or "". */
@@ -248,8 +263,8 @@ public final class MarshintineEnchants {
 
     /** What's left of a blow after Protection on the four armour pieces: 4% a level, at most 60% off. */
     public static float protectionScale(int[] armourTags) {
-        int sum = 0; if (armourTags != null) for (int t : armourTags) sum += level(t, PROTECTION);
-        return 1f - Math.min(0.6f, 0.04f * sum);
+        int sum = 0, ward = 0; if (armourTags != null) for (int t : armourTags) { sum += level(t, PROTECTION); ward += level(t, EONWARD); }
+        return 1f - Math.min(ward > 0 ? 0.75f : 0.6f, 0.04f * sum + 0.05f * ward);   /* v0.1.107 Eonward goes past Protection's cap */
     }
 
     /** What Silk Touch gives for a block: the block itself when it has an item and normally drops something else; 0 to drop as usual. */

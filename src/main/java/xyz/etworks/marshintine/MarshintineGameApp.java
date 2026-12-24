@@ -165,6 +165,7 @@ public final class MarshintineGameApp {
     final InfiniteChunkWorld chunkWorld = new InfiniteChunkWorld(); final WeatherSystem weather = new WeatherSystem(); final LanMultiplayer net = new LanMultiplayer(); final SlashCommandSystem chat = new SlashCommandSystem(); final RbiChunkPreGenerator rbiChunk = new RbiChunkPreGenerator(); float netSyncTimer = 0f;
     final List<ItemDrop> drops = new ArrayList<>();
     final List<MobEntity> mobs = new ArrayList<>(); final List<double[]> arrows = new ArrayList<>();
+    float aetherClock;   /* v0.1.107 Aethermend's clock */
     final Random worldRng = new Random();
     double px = 8.5, py = 74.0, pz = 8.5, vx = 0, vy = 0, vz = 0, spawnX = 8.5, spawnY = 74.0, spawnZ = 8.5, lastMouseX = 640, lastMouseY = 360, walkBobTime = 0;
     float mobCallTimer = 8f;
@@ -394,7 +395,7 @@ public final class MarshintineGameApp {
             ar[0] += ar[3] * dt; ar[1] += ar[4] * dt; ar[2] += ar[5] * dt;
             boolean hit = false;
             for (MobEntity am : new java.util.ArrayList<>(mobs)) {   // v0.1.92 fix: rose arrows hit creatures now (Power adds to it)
-                if (ar[6] > 0.05 && Math.hypot(am.x - ar[0], am.z - ar[2]) <= 0.8 && ar[1] >= am.y - 0.2 && ar[1] <= am.y + 2.0) { damageMob(am, 4f + 1.5f * (float) (ar.length > 7 ? ar[7] : 0), true); hit = true; break; }
+                if (ar[6] > 0.05 && Math.hypot(am.x - ar[0], am.z - ar[2]) <= 0.8 && ar[1] >= am.y - 0.2 && ar[1] <= am.y + 2.0) { damageMob(am, 4f + 1.5f * (float) (ar.length > 7 ? ar[7] : 0) + MarshintineSkyRelics.starshotDamage(ar.length > 8 ? (int) ar[8] : 0), true); hit = true; break; }
             }
             if (!hit) for (int ci = HorizonWildlifeSystem.CRITTERS.size() - 1; ci >= 0; ci--) {
                 HorizonWildlifeSystem.Critter c = HorizonWildlifeSystem.CRITTERS.get(ci);
@@ -476,6 +477,7 @@ public final class MarshintineGameApp {
                 if (MarshintineSky.soft(chunkWorld.getBlock((int) Math.floor(px), (int) Math.floor(py - 0.1), (int) Math.floor(pz)), chunkWorld.getMeta((int) Math.floor(px), (int) Math.floor(py - 0.1), (int) Math.floor(pz)))) dmg = 0;   // v0.1.94: clouds are soft
                 { int ff = MarshintineEnchants.level(menu.armorTags[3], MarshintineEnchants.FEATHER_FALLING); if (ff > 0) dmg = (int) Math.floor(dmg * (1.0 - 0.18 * ff)); }   // v0.1.92
                 dmg = MarshintineAstral.fall(dmg, menu.armorIds);   /* v0.1.97: the astral set */
+                dmg = MarshintineSkyRelics.cloudstep(dmg, MarshintineEnchants.level(menu.armorTags[3], MarshintineEnchants.CLOUDSTEP));   /* v0.1.107 Cloudstep */
                 for (int s = 0; s < 9; s++) {
                     if ("FEATHER_FALLING".equals(ToolAttributeSystem.slotEnchantName.get(s))) {
                         dmg = Math.max(0, dmg - ToolAttributeSystem.slotEnchantLevel.getOrDefault(s, 1) * 2);
@@ -548,6 +550,7 @@ public final class MarshintineGameApp {
                 }
             }
         }
+        aetherClock += dt; if (aetherClock >= MarshintineSkyRelics.MEND_EVERY) { aetherClock = 0f; MarshintineSkyRelics.aethermend(menu); }   /* v0.1.107 Aethermend */
         boolean headSubmerged = wet(chunkWorld.getBlock((int) Math.floor(px), (int) Math.floor(py + 1.5), (int) Math.floor(pz)));
         if (headSubmerged) {
             submergedAir = Math.max(0f, submergedAir - dt / (1f + MarshintineEnchants.level(menu.armorTags[0], MarshintineEnchants.TIDEBREATH)));   // v0.1.92 Tidebreath
@@ -744,7 +747,7 @@ public final class MarshintineGameApp {
         }
         if (riding == null && !flying && !swimming && !onLadder && menu.invIds[selectedSlot] == MarshintineStratosphere.HIGHLAND_GLIDER && !MarshintineToolWear.brokenAt(selectedSlot)) {   // v0.1.19 Highland Glider
             double[] gv = {vx, vy, vz}; double wx = vx, wz = vz;
-            if (MarshintineStratosphere.glide(gv, yaw, MarshintineVerticality.updraft(vertBlocks, px, py, pz), dt, onGround)) {
+            if (MarshintineStratosphere.glide(gv, yaw, MarshintineVerticality.updraft(vertBlocks, px, py, pz), dt, onGround, MarshintineSkyRelics.galewing(heldEnch(MarshintineEnchants.GALEWING)))) {
                 vx = gv[0]; vy = gv[1]; vz = gv[2]; peakFallY = py;   // no fall damage while gliding
                 if (vy < 0) vy *= 1.0 - 0.15 * heldEnch(MarshintineEnchants.UPDRAFT);   // v0.1.92 Updraft
                 glideWear += dt; if (glideWear >= 1f && !creative) { glideWear = 0f; if (ToolAttributeSystem.damageTool(selectedSlot, MarshintineStratosphere.HIGHLAND_GLIDER)) { menu.invIds[selectedSlot] = 0; menu.invCounts[selectedSlot] = 0; chat.addMessage("YOUR GLIDER TORE"); } }   // v0.1.20 balance: 400 s of flight
@@ -1503,6 +1506,7 @@ public final class MarshintineGameApp {
         if (held == MarshintineEmberForge.GARNET_SWORD) m.smoulder = MarshintineEmberForge.SMOULDER_SECONDS;   // v0.1.76
         if (held != 0) {   // v0.1.92 enchantments on the blade
             dmg += MarshintineEnchants.extraDamage(menu.invTags[selectedSlot], m.kind, veil.dimension == MarshintineOldKeeps.HOLLOW);
+            dmg += MarshintineSkyRelics.rend(menu.invTags[selectedSlot], veil.dimension == MarshintineSky.SKY);   /* v0.1.107 Skyrend */
             int fa = MarshintineEnchants.level(menu.invTags[selectedSlot], MarshintineEnchants.FIRE_ASPECT); if (fa > 0) m.smoulder = Math.max(m.smoulder, 3f * fa);
         }
         int knock = held == 0 ? 0 : MarshintineEnchants.level(menu.invTags[selectedSlot], MarshintineEnchants.KNOCKBACK);
@@ -2303,6 +2307,7 @@ public final class MarshintineGameApp {
         for (int[] st : stacks) {
             if (st[0] <= 0 || MarshintineItemRegistry.get(st[0]) == null) continue;
             int n = Math.min(64, st[1] * Math.max(1, fortune)), dropId = MarshintineEmberForge.smelted(digTool, st[0]);
+            if (MarshintineSkyRelics.harvest(MarshintineEnchants.level(digTag, MarshintineEnchants.SKYHARVEST), worldRng)) n = Math.min(64, n * 2);   /* v0.1.107 Skyharvest */
             if (ember && dropId == st[0]) dropId = MarshintineEnchants.emberSmelt(st[0]);
             if (dropId != st[0]) MarshintineParticles.WORLD.campfire(x, y, z, 0.4f);   // a puff of heat
             if (MarshintineRiftcraft.isPocketTool(digTool)) { menu.giveOrDrop(dropId, n); continue; }   // v0.1.80: straight into the pack
@@ -2832,11 +2837,8 @@ public final class MarshintineGameApp {
 
     /** Ticks every nearby airship; the piloted one takes W / S (throttle), A / D (turn), Jump (climb) and Sprint (descend); Sneak leaves the helm. */
     void tickAirships(float dt, boolean fwd, boolean bck, boolean lft, boolean rgt, boolean snk, boolean up, boolean down) {
-        int dim = chunkWorld.dimension;
-        if (piloting != null && !MarshintineAirships.here(piloting, dim)) piloting = null;   // 2026-12-23: after a change of dimension the player stays where they arrived
         if (piloting != null && (snk || !airships.contains(piloting))) { leaveAirship(); }
         for (MarshintineAirships.Ship s : airships) {
-            if (!MarshintineAirships.here(s, dim)) continue;   // 2026-12-23: a ship flies only in its own dimension
             if (Math.hypot(s.x - px, s.z - pz) > 160 || !chunkWorld.isAreaLoaded((int) Math.floor(s.x), (int) Math.floor(s.z), 1)) continue;
             boolean mine = s == piloting;
             MarshintineAirships.tick(s, shipSolid, mine ? (fwd ? 1 : 0) - (bck ? 1 : 0) : 0, mine ? (rgt ? 1 : 0) - (lft ? 1 : 0) : 0, mine ? (up ? 1 : 0) - (down ? 1 : 0) : 0, dt);
@@ -2859,7 +2861,6 @@ public final class MarshintineGameApp {
         for (double t = 0; t <= reach; t += 0.25) {
             double x = px + d[0] * t, y = ey + d[1] * t, z = pz + d[2] * t;
             for (MarshintineAirships.Ship s : airships) {
-                if (!MarshintineAirships.here(s, chunkWorld.dimension)) continue;
                 double r = Math.toRadians(s.yaw), fx = Math.sin(r), fz = -Math.cos(r), dx = x - s.x, dz = z - s.z;
                 double along = dx * fx + dz * fz, across = -dx * fz + dz * fx;
                 if (Math.abs(along) <= s.halfLen() + 0.6 && Math.abs(across) <= s.halfBeam() + 0.3 && y >= s.y - 1 && y <= s.y + 6.5) return s;
@@ -2879,7 +2880,7 @@ public final class MarshintineGameApp {
             return true;
         }
         if (s != null) {
-            piloting = s; riding = null; s.dim = chunkWorld.dimension;   // 2026-12-23: a ship from an older save belongs from now on where it is flown
+            piloting = s; riding = null;
             chat.addMessage(s.kind == 0 ? "AT THE HELM OF THE HIGHLAND AIRSHIP - W/S THROTTLE, A/D TURN, JUMP CLIMBS, SPRINT DESCENDS, SNEAK LEAVES" : "AT THE HELM OF THE CARGO SHIP - W/S THROTTLE, A/D TURN, JUMP CLIMBS, SPRINT DESCENDS, SNEAK LEAVES (SNEAK+USE ON DECK: THE HOLD)");
             return true;
         }
@@ -2887,7 +2888,6 @@ public final class MarshintineGameApp {
         if ((held == MarshintineAirships.PASSENGER_KIT || held == MarshintineAirships.CARGO_KIT) && menu.invCounts[selectedSlot] > 0) {
             double r = Math.toRadians(yaw);
             MarshintineAirships.Ship n = new MarshintineAirships.Ship(px + Math.sin(r) * 7, py + 2, pz - Math.cos(r) * 7, yaw, held == MarshintineAirships.CARGO_KIT ? 1 : 0, nextShipId++);
-            n.dim = chunkWorld.dimension;   // 2026-12-23
             if (MarshintineAirships.blocked(n, shipSolid, n.x, n.y, n.z)) { chat.addMessage("NOT ENOUGH OPEN SKY HERE TO LAUNCH AN AIRSHIP"); return true; }
             airships.add(n);
             menu.invCounts[selectedSlot]--; if (menu.invCounts[selectedSlot] == 0) menu.invIds[selectedSlot] = 0;
@@ -2905,7 +2905,8 @@ public final class MarshintineGameApp {
         if (s.hits >= 5) {
             airships.remove(s);
             drops.add(new ItemDrop(s.kind == 1 ? MarshintineAirships.CARGO_KIT : MarshintineAirships.PASSENGER_KIT, s.x, s.y + 0.5, s.z));
-            machines.spill(s.holdKey(), s.x, s.y + 0.5, s.z);   // 2026-12-23: goods keep their tags (written books, rockets) and the hold's tags are forgotten with it
+            int[] ids = menu.chestIds.remove(s.holdKey()), cnt = menu.chestCounts.remove(s.holdKey());
+            if (ids != null && cnt != null) for (int i = 0; i < ids.length; i++) for (int k = 0; k < Math.min(64, cnt[i]); k++) if (ids[i] != 0) drops.add(new ItemDrop(ids[i], s.x, s.y + 0.5, s.z));
         }
         return true;
     }
@@ -2930,7 +2931,7 @@ public final class MarshintineGameApp {
         if (airships.isEmpty()) return;
         glPushAttrib(GL_ENABLE_BIT | GL_CURRENT_BIT | GL_TEXTURE_BIT);
         for (MarshintineAirships.Ship s : airships) {
-            if (!MarshintineAirships.here(s, chunkWorld.dimension) || Math.hypot(s.x - px, s.z - pz) > SodiumRendererOpt.renderDistance * 16 + 16) continue;
+            if (Math.hypot(s.x - px, s.z - pz) > SodiumRendererOpt.renderDistance * 16 + 16) continue;
             float light = Math.min(1.2f, s.light * (s.hurt > 0 ? 1.3f : 1f));
             glPushMatrix(); glTranslated(s.x, s.y + Math.sin(s.bob * 0.9) * 0.08, s.z); glRotatef(-s.yaw, 0, 1, 0);
             for (float[] p : MarshintineAirships.model(s.kind)) {
@@ -3249,6 +3250,7 @@ public final class MarshintineGameApp {
         if (MarshintineBattleTowers.LOOT_TOP.equals(table)) MarshintineEonTemples.dressLoot(ids, cnts, menu.chestTags.computeIfAbsent(key, k -> new int[27]), new java.util.Random(activeRealmSeed ^ key.hashCode()));   /* v0.1.101 the Golem's hoard is pristine too */
         if (MarshintineEonTemples.LOOT.equals(table)) MarshintineEonTemples.dressLoot(ids, cnts, menu.chestTags.computeIfAbsent(key, k -> new int[27]), new java.util.Random(activeRealmSeed ^ key.hashCode()));   /* v0.1.98 temple treasure is pristine */
         if (skyRuin) MarshintineSkyGate.dressLoot(ids, cnts, menu.chestTags.computeIfAbsent(key, k -> new int[27]), new java.util.Random(activeRealmSeed ^ key.hashCode()));
+        if (veil.dimension == MarshintineSky.SKY) MarshintineSkyRelics.dress(ids, cnts, menu.chestTags.computeIfAbsent(key, k -> new int[27]), new java.util.Random(activeRealmSeed ^ key.hashCode() ^ 0x5E1C5L), MarshintineSkyRelics.richness(table));   /* v0.1.107 Sky relics */
         menu.chestIds.put(key, ids); menu.chestCounts.put(key, cnts);
         InfiniteChunkWorld.Chunk ch = chunkWorld.chunks.get(InfiniteChunkWorld.key(Math.floorDiv(wx, 16), Math.floorDiv(wz, 16)));
         if (ch != null) ch.modified = true; // keep the looted chunk in the save so the chest is never re-rolled
