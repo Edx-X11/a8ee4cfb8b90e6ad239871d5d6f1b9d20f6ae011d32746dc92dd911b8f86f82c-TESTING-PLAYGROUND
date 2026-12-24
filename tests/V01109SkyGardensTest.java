@@ -30,7 +30,7 @@ public class V01109SkyGardensTest {
         String[] names = {"BLOOM SEEDS", "BLOOMGRAIN", "BLOOMER BREAD", "SKY CARROT", "GOLDEN CARROT", "MELON SEEDS", "MELON SLICE", "MELON", "GLOW BERRIES"};
         boolean named = true, icons = true;
         for (int i = 0; i < names.length; i++) { var d = MarshintineItemRegistry.get(557 + i); named &= d != null && names[i].equals(d.displayName); icons &= MarshintineAtlasExt2.icon16(557 + i) != null; }
-        check(named && MarshintineItemRegistry.LAST_EXTRA == 565, "items 557..565 are the Sky Gardens' nine");
+        check(named && MarshintineItemRegistry.LAST_EXTRA >= 565, "items 557..565 are the Sky Gardens' nine");
         check(icons, "each has its own icon");
         check(MarshintineFood.hunger(559) == 7 && MarshintineFood.hunger(561) == 9 && MarshintineFood.hunger(560) == 3 && MarshintineFood.hunger(563) == 2 && MarshintineFood.hunger(565) == 2 && !MarshintineFood.isFood(557), "bloomer bread, golden carrots, carrots, melon and glow berries are food; seeds aren't");
         check(MarshintineItemRegistry.get(564).placeableBlockId == MarshintineStates114.STONE_HOST && MarshintineStates114.dropFor(MarshintineStates114.STONE_HOST, MarshintineSkyFarm.S_MELON) == 564, "a melon places as state 113 and drops itself");

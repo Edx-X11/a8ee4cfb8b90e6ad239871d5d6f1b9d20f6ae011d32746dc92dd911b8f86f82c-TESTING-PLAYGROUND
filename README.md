@@ -4,7 +4,7 @@
 the old floor of the world into the deep strata, and find what was left behind: empty villages, buried halls and
 citadels floating in the high air. Build, farm, sail, fight, and share a realm with friends.
 
-*Alpha v0.1.109. Proprietary software, see [LICENSE](LICENSE) and the [EULA](EULA.md).*
+*Alpha v0.1.110. Proprietary software, see [LICENSE](LICENSE) and the [EULA](EULA.md).*
 
 ![Highland meadows](docs/screenshots/highland-meadows.jpg)
 
@@ -92,6 +92,11 @@ MarshLauncher; press **PLAY**. Step-by-step help: **[docs/](docs/README.md)**.
 - **Sky relics** (v0.1.107+): seven high enchantments found only in Sky loot (Skyrend, Eonward, Cloudstep,
   Aethermend, Galewing, Skyharvest and Starshot), plus classic enchantments past the altar's top, such as Sharpness VII.
   The richer the place, the more relics its chests hold.
+
+- **The Eloyion** (v0.1.110+): the stone guardians of the Shattered Tower, a Sky Forge at its crown, and, very
+  rarely, the **Eloyion Wings** in the Crown Treasury, which let you fly in Survival. Weave bloomgrain into the
+  **Harvester's set** for double harvests. Parchments in the tower tell of Lord Vesprinc, the Deronxin and the Five
+  of Yemora.
 
 - **The Sky Gardens** (v0.1.109+): bloomgrain and bloomer bread, sky carrots and golden carrots, melons, and
   glowvines hanging under the isles with glow berries to pick. Old farmsteads stand on some isles, with a cottage,

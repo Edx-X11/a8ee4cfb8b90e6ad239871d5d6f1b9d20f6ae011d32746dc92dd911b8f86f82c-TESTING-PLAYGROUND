@@ -74,3 +74,11 @@ it joins. Protection still stops at 60% off unless Eonward is worn.
 Each enchantable item rolls a relic at that chance and a past-the-altar level at 0.6 of it. Books become relic books.
 A chest that got nothing may still keep a relic book. Relic gear says **(SKY RELIC)** in its tooltip, and the anvil
 now lists what its result will carry, in gold when a relic is in it.
+
+## Armour of the Sky (v0.1.110)
+
+- **The Harvester's set** (items 566 to 569): bloomgrain in the usual armour patterns. Each worn piece gives a crop or
+  plant harvest a 15% chance to double, and the whole set 75% (`MarshintineEloyion.harvestMultiplier`). It applies to
+  crops broken or picked, glow berries, seeds from ferns and grass, and the old crops.
+- **The Eloyion Wings** (item 570, worn in the chest slot): tap jump twice to fly, as in Creative. They are found in
+  the Crown Treasury (12% a chest) and in tower reliquaries (1%), and nowhere else.

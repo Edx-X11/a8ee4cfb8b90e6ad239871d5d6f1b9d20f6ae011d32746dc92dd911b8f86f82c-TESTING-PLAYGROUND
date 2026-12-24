@@ -1820,11 +1820,11 @@ public final class MarshintineGameApp {
     void updateFlightToggle(boolean jmp, float dt) {
         jumpTapTimer = Math.max(0f, jumpTapTimer - dt);
         if (jmp && !jumpWasDown) {
-            if (creative && !spectator && jumpTapTimer > 0f) { flying = !flying; jumpTapTimer = 0f; if (flying) vy = 0; }
+            if ((creative || (menu != null && MarshintineEloyion.wingsOn(menu.armorIds))) && !spectator && jumpTapTimer > 0f) { flying = !flying; jumpTapTimer = 0f; if (flying) vy = 0; }   /* v0.1.110: or with the Eloyion Wings on */
             else jumpTapTimer = 0.3f;
         }
         jumpWasDown = jmp;
-        if (!creative) flying = false;
+        if (!MarshintineEloyion.mayFly(creative, spectator, menu == null ? null : menu.armorIds)) flying = false;   /* v0.1.110: take the wings off and you fall */
         if (spectator) flying = true;   // v0.1.70: a spectator never lands
     }
 
@@ -2264,10 +2264,10 @@ public final class MarshintineGameApp {
         if (held == MarshintineFarm.COMPOST && MarshintineFarm.compost(chunkWorld, x, y, z)) {
             consumeHeld(); SoundEngine.playBlock(DIRT, false); chat.addMessage("THE SOIL IS RICH NOW: CROPS GROW FASTER AND GIVE MORE"); swingTimer = 1f; return true;
         }
-        { int gb = MarshintineSkyFarm.pick(chunkWorld, x, y, z, worldRng); if (gb > 0) { dropItem(x, y, z, MarshintineSkyFarm.GLOW_BERRIES, gb); SoundEngine.playPop(); swingTimer = 1f; return true; } }   /* v0.1.109 glowvines */
+        { int gb = MarshintineSkyFarm.pick(chunkWorld, x, y, z, worldRng); if (gb > 0) { dropItem(x, y, z, MarshintineSkyFarm.GLOW_BERRIES, gb * MarshintineEloyion.harvestMultiplier(menu.armorIds, worldRng)); SoundEngine.playPop(); swingTimer = 1f; return true; } }   /* v0.1.109 glowvines */
         if (held == MarshintineSkyFarm.GLOW_BERRIES && y > py + 1.4 && MarshintineSkyFarm.hang(chunkWorld, x, y, z)) { consumeHeld(); SoundEngine.playBlock(GRASS, false); swingTimer = 1f; return true; }   /* held up to a ceiling: a new vine */
         java.util.List<int[]> picked = MarshintineFarm.handPick(chunkWorld, x, y, z, worldRng, season());
-        if (picked != null) { for (int[] s : picked) dropItem(x, y, z, s[0], s[1]); SoundEngine.playPop(); swingTimer = 1f; return true; }
+        if (picked != null) { int hv = MarshintineEloyion.harvestMultiplier(menu.armorIds, worldRng); for (int[] s : picked) dropItem(x, y, z, s[0], s[1] * hv); SoundEngine.playPop(); swingTimer = 1f; return true; }
         if (MarshintineFarm.kindForItem(held) >= 0 && MarshintineFarm.plant(chunkWorld, x, y, z, held) >= 0) {
             consumeHeld(); SoundEngine.playBlock(GRASS, false); swingTimer = 1f; return true;
         }
@@ -2290,11 +2290,11 @@ public final class MarshintineGameApp {
         if ((id & 0xFF) == MarshintineNewBlocks.SLATE_DOOR && (lastBrokenMeta & MarshintineBlockStates.DOOR_TOP) != 0) return;   // the lower half drops the door
         if (MarshintineFarm.isCrop(id, lastBrokenMeta)) {   // v0.1.71: a crop gives its harvest when ripe, its seed back when not
             int soil = y - 1 >= InfiniteChunkWorld.MIN_Y ? chunkWorld.getMeta(x, y - 1, z) : 0;
-            for (int[] s : MarshintineFarm.drops(MarshintineFarm.kind(lastBrokenMeta), MarshintineFarm.age(lastBrokenMeta), MarshintineFarm.isFarmland(chunkWorld.getBlockIfLoaded(x, y - 1, z), soil) && MarshintineFarm.isRich(soil), season(), worldRng)) dropItem(x, y, z, s[0], s[1]);
+            for (int[] s : MarshintineFarm.drops(MarshintineFarm.kind(lastBrokenMeta), MarshintineFarm.age(lastBrokenMeta), MarshintineFarm.isFarmland(chunkWorld.getBlockIfLoaded(x, y - 1, z), soil) && MarshintineFarm.isRich(soil), season(), worldRng)) dropItem(x, y, z, s[0], s[1] * (MarshintineFarm.age(lastBrokenMeta) >= MarshintineFarm.RIPE ? MarshintineEloyion.harvestMultiplier(menu.armorIds, worldRng) : 1));   /* v0.1.110 the Harvester's set */
             return;
         }
-        if ((id & 0xFF) == HEATHER_FERN && veil.dimension == MarshintineSky.SKY) { int r = worldRng.nextInt(20); if (r < 5) dropItem(x, y, z, r == 0 ? MarshintineSkyFarm.SKY_CARROT : MarshintineSkyFarm.BLOOM_SEEDS, 1); }   /* v0.1.109: the Sky's ferns hide bloom seeds, now and then a carrot */
-        else if ((id & 0xFF) == HEATHER_FERN && worldRng.nextInt(6) == 0) dropItem(x, y, z, MarshintineFarm.BARLEY_SEEDS, 1);   // v0.1.71: seeds in the grass
+        if ((id & 0xFF) == HEATHER_FERN && veil.dimension == MarshintineSky.SKY) { int r = worldRng.nextInt(20); if (r < 5) dropItem(x, y, z, r == 0 ? MarshintineSkyFarm.SKY_CARROT : MarshintineSkyFarm.BLOOM_SEEDS, MarshintineEloyion.harvestMultiplier(menu.armorIds, worldRng)); }   /* v0.1.109: the Sky's ferns hide bloom seeds, now and then a carrot */
+        else if ((id & 0xFF) == HEATHER_FERN && worldRng.nextInt(6) == 0) dropItem(x, y, z, MarshintineFarm.BARLEY_SEEDS, MarshintineEloyion.harvestMultiplier(menu.armorIds, worldRng));   // v0.1.71: seeds in the grass
         int v17 = MarshintineMachinesGlue.dropFor(id & 0xFF, lastBrokenMeta);   // v0.1.7 rails, pistons, droppers, sensors, cages
         if (v17 >= 0) { if (v17 > 0) drops.add(new ItemDrop(v17, x + 0.5, y + 0.4, z + 0.5)); return; }
         int digTag = digTool >= 0 && digTool == menu.invIds[selectedSlot] ? menu.invTags[selectedSlot] : 0;   // v0.1.92 Silk Touch and Embertouch
@@ -3328,7 +3328,8 @@ public final class MarshintineGameApp {
         int[] harvest = MarshintineFarmingEngine.tryHarvestCrop(chunkWorld, bx, by, bz);
         if (harvest != null) {
             SoundEngine.playPop();
-            if (harvest[0] > 0 && harvest[1] > 0) menu.giveOrDrop(harvest[0], harvest[1]);
+            int hvm = MarshintineEloyion.harvestMultiplier(menu.armorIds, worldRng);   /* v0.1.110 */
+            if (harvest[0] > 0 && harvest[1] > 0) menu.giveOrDrop(harvest[0], harvest[1] * hvm);
             if (harvest[2] > 0 && harvest[3] > 0) menu.giveOrDrop(harvest[2], harvest[3]);
             chat.addMessage("[FARMING] HARVESTED MATURE CROP!");
             return true;

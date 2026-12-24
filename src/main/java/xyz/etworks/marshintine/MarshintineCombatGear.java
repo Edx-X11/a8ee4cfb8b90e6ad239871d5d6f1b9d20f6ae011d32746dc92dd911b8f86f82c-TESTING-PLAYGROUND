@@ -23,6 +23,7 @@ public final class MarshintineCombatGear {
     public static int slotOf(int id) {
         MarshintineItemRegistry.ItemDef d = MarshintineItemRegistry.get(id);
         if (d == null || !"ARMOR".equals(d.toolClass)) return -1;
+        if (id == MarshintineEloyion.WINGS) return CHEST;   /* v0.1.110 the wings go on the back */
         String k = d.key;
         if (k.endsWith("_helmet") || k.endsWith("_helm")) return HELMET;
         if (k.endsWith("_chestplate")) return CHEST;
@@ -43,6 +44,8 @@ public final class MarshintineCombatGear {
         if (k.startsWith("corundum_trimmed_")) return 0xB8323C;
         if (k.startsWith("voidsilver_")) return 0x6E5AA8;
         if (k.startsWith("astral_")) return 0xA8C0EC;   /* v0.1.97 */
+        if (k.startsWith("harvesters_")) return 0xD8B860;   /* v0.1.110 */
+        if (k.startsWith("eloyion_")) return 0xF4F2E8;
         if (k.startsWith("miners_lantern")) return 0x9A7A48;
         return 0x9A9AA4;
     }

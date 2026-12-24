@@ -18,6 +18,36 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.110: The Eloyion
+
+The fifteenth update in **The Sky Opens** arc tells what happened to the tower, and to those who kept it.
+
+### The legend
+
+In the War of Realms, **Lord Vesprinc of the Garden of Hollow** fought to rule every realm, and every old nation fell. In the war's last days he shattered the **Tower of Marshintine** and loosed the **Deronxin**. The **anruni Eloyion**, the guardians the tower made to keep Eon, turned to stone where they stood. Every living thing below changed or died.
+
+**Five knights of Yemora** bound Vesprinc in **Escoterra**, the place between the void and light where none go and none come back. It cost them their lives and their very souls. Ten new **Eloyion parchments** tell the story, three of them rare, in the chests of the tower and the Sky Crypts. The Farmer's Logs now name Vesprinc's war too.
+
+### In the Shattered Tower
+
+- **Stone Eloyion** stand on every gallery, four to a floor, each on a glowing plinth with its wings half-spread and gilded at the tips. Two more guard the Crown Treasury.
+- **The Crown's Sky Forge** stands at the summit beside the Quantum Heart.
+
+### Eloyion Wings
+
+The last guardian's wings: wear them in the chest slot and **tap jump twice to fly**, as in Creative. They are super rare, found only in the Crown Treasury (about one chest in eight) and, almost never, in a gallery reliquary.
+
+### The Harvester's set
+
+Weave **bloomgrain** in the usual armour patterns for a straw hat, smock, breeches and boots. Each piece gives every harvest a 15% chance to double, and the whole set **75%**. That covers crops broken or picked, glow berries, and seeds from ferns and grass.
+
+### For developers
+
+- Items 566 to 570; `MarshintineEloyion`; generation version 163.
+- Towers in older realms are unchanged.
+- V01110EloyionTest runs 31 checks.
+- Removed Attam.
+
 ## Alpha v0.1.109: The Sky Gardens
 
 The fourteenth update in **The Sky Opens** arc gives the Sky its own farming, and the people who once farmed it.

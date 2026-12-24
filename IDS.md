@@ -177,6 +177,11 @@ Creature kinds 23 (Storm Sentinel) and 24 (Sky Wisp) are the citadel guardians (
 | 563 | melon_slice | Melon Slice | food 2; 1 melon -> 7 (v0.1.109) |
 | 564 | melon | Melon | block: state 113, tiles 203/204; set by melon stems (v0.1.109) |
 | 565 | glow_berries | Glow Berries | food 2; from ripe glowvines (flower host 120/121, tiles 205/206, light as torch); hangs a vine under a block (v0.1.109) |
+| 566 | harvesters_helmet | Harvester'S Helmet | armour (helmet); bloomgrain pattern; each piece 15% double harvest, the set 75% (v0.1.110) |
+| 567 | harvesters_chestplate | Harvester'S Chestplate | armour (chest); bloomgrain pattern; each piece 15% double harvest, the set 75% (v0.1.110) |
+| 568 | harvesters_leggings | Harvester'S Leggings | armour (legs); bloomgrain pattern; each piece 15% double harvest, the set 75% (v0.1.110) |
+| 569 | harvesters_boots | Harvester'S Boots | armour (boots); bloomgrain pattern; each piece 15% double harvest, the set 75% (v0.1.110) |
+| 570 | eloyion_wings | Eloyion Wings | armour (chest slot): creative-like flight (tap jump twice); Crown Treasury 12% a chest, tower reliquaries 1% (v0.1.110) |
 
 Farmland (v0.1.71) is Dirt (2) with states 40..43 (bit 0 wet, bit 1 rich), top tiles 113..116. Crops are the flower
 host (9) with state 64 + kind * 8 + age (kinds 0 barley, 1 neeps, 2 tatties, 3 pumpkin stem; ages 0..7), sprite tiles

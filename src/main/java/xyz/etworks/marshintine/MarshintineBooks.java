@@ -393,7 +393,7 @@ public final class MarshintineBooks {
                     "I came up the Gate with one sack of seed and my father's hoe. The air is thin. Good. It is hard to weep when you are short of breath."},
             {"Tormod: The Red Seasons", "Tormod Fairlie, once of the Ardmeadow", "none",
                     "The War of Realms came to us slowly, then all at once. First the levies, then the prices, then the soldiers sleeping in the barn and eating the seed corn.",
-                    "Then the mages came. Not ours, not theirs, it hardly mattered by then. They fought over the meadow for three days and the sky turned the colour of a bruise.",
+                    "Then Lord Vesprinc's host came out of the Garden of Hollow, and the last mages of the free realms met them in our meadow. They fought for three days and the sky turned the colour of a bruise.",
                     "When it was done the grass was glass, the river ran rust, and the stones stood up out of the ground in great red spires. Nothing grows there. Things walk there. I have seen them."},
             {"Tormod: Eilidh, Morven", "Tormod Fairlie, once of the Ardmeadow", "none",
                     "Eilidh was nine. She could name every bird in the Ardmeadow by its song and she wanted a pony more than she wanted to breathe.",
@@ -446,7 +446,7 @@ public final class MarshintineBooks {
             {"Fionnlagh: Forbidden", "Brother Fionnlagh, keeper of Brigh's shrine", "none",
                     "The law below bans forbidden magic now, and arrests those who use it. They are thirty years late. The Ardmeadow was burned by magic that was perfectly legal at the time.",
                     "I walked the Badlands once, after. Rose crystal growing out of the scars like frost. Corundum where the grass was. A heat in the ground that never cools.",
-                    "The demons there are not from anywhere. They are what is left when that much magic is spent at once. I prayed for them. I do not know which of the ten gods would listen."},
+                    "The scribes of Eon say the demons there are the Deronxin's work, the thing Vesprinc loosed when he broke the tower. I prayed for them anyway. I do not know which of the ten gods would listen."},
             {"Fionnlagh: Tormod", "Brother Fionnlagh, keeper of Brigh's shrine", "none",
                     "Tormod came to the shrine today and laid a whole loaf on Brigh's bowl, not a sheaf. Then he sat on the step until dark and did not say a word.",
                     "When he got up he said his wife used to make the harvest prayer every year, and he never learned it, and now he will never get it right.",
@@ -487,6 +487,47 @@ public final class MarshintineBooks {
                     "Everyone knows the ten. Fewer know there were older ones, and fewer still will say their names. The Eonfolk carved one on the tower's lowest gallery: a woman with a sheaf in one hand and a sickle in the other.",
                     "The farmers here leave the first melon of the year on the tower's step for her. Nobody taught them to. They say their grandmothers did.",
                     "I have not reported this to the temple. Old gods are not forbidden, exactly. But I would rather Brigh did not hear of it. Even gods can be jealous of a good harvest."},
+            // v0.1.110 the Eloyion parchments (family "crypt": the Shattered Tower and the Sky Crypts); the last three are rare
+            {"Of the Anruni Eloyion", "a scribe of Eon", "none",
+                    "Before the gates, before the crofts, the Tower of Marshintine stood alone above the clouds. From its heart it made the anruni Eloyion: the keepers, the guardians of Eon and of every realm beneath.",
+                    "They were tall and quiet and winged in white, and they did not eat or sleep. They walked the galleries of the tower and the isles around it, and where they walked, things grew.",
+                    "We asked them once what they guarded us from. They said: from what we might become. We did not understand them then."},
+            {"The Rise of Vesprinc", "a scribe of Eon", "none",
+                    "Lord Vesprinc came out of the Garden of Hollow with an army and a hunger. He wanted every realm under one hand, and the realms would not kneel, so he broke them one by one.",
+                    "The old nations fell in a generation. The valley kingdoms, the river lords, the hill folk of the Ardmeadow. Each had a name and a crown. Each is a line in this ledger now.",
+                    "The Eloyion would not take a side. They said the tower was not theirs to spend. Vesprinc heard that, and turned his eyes to the tower."},
+            {"The Shattering", "a scribe of Eon", "none",
+                    "In the final days of the War of Realms, Vesprinc's host climbed the tower from the root. The Eloyion held every gallery and lost every gallery, and at the break they could hold no more.",
+                    "He did not take the tower. He shattered it. The middle of it simply went, and the light that ran up its heart was laid bare to the sky, and something came out of the wound.",
+                    "We call it the Deronxin. I do not know what it is. I only know what it did."},
+            {"What the Deronxin Did", "a scribe of Eon", "none",
+                    "It passed through the anruni Eloyion first. They did not fall. They stood where they were, wings half-open, and turned to stone. You can see them still, on every gallery, facing the stair.",
+                    "Then it went down through the clouds. Everything living that it touched changed or died. Some changed and lived, and wished they had not. The beasts you meet in the dark are its work.",
+                    "The tower's heart still burns. I think that is why the Deronxin did not take it all. I think the light is still fighting."},
+            {"The Five of Yemora", "a scribe of Eon", "none",
+                    "Five knights of Yemora came up the broken stair when no one else would. They carried no banner. They went past the stone Eloyion and did not look at them.",
+                    "They found Vesprinc at the break, drinking the light. They could not kill him. Nothing could kill him by then. So they bound him instead, and carried him somewhere no one goes.",
+                    "Escoterra, they called it: the place between the void and light, where none go and none come back. The five went in with him. The binding took their lives and then their very souls. It held."},
+            {"After the Binding", "a crofter's daughter", "none",
+                    "Mother says the war ended the day the five went into Escoterra. Father says the war never ended, it just ran out of people to fight it.",
+                    "We still farm. The bloomgrain does not know there was a war. The Gate traders come less each year, and the ones who come are changed: grey in the face, quiet, wrong in the hands.",
+                    "I have started counting the families on the isles. Eleven, when I began this book. Eight now."},
+            {"On the Eloyion's Gear", "a tinker of the High Isles", "none",
+                    "Where an Eloyion stood, sometimes there is a pin or a buckle left on the gallery floor, a feather of white metal, a strap of something like leather that will not rot.",
+                    "The forge at the top of the tower is theirs. It still takes sky ore and still tempers a blade, though nobody living knows the words that went with it.",
+                    "Of their wings I have found none. The old songs say a pair lies at the crown, the last guardian's, unclaimed. The songs say a great many things."},
+            {"The Last Eloyion", "unsigned, in silver ink", "none",
+                    "I am the last of the anruni who was not on the galleries that day. I was at the crown, tending the forge. The Deronxin came up the heart and passed around me. I do not know why.",
+                    "I have taken off my wings and laid them in the treasury. A guardian with no one left to guard has no use for them.",
+                    "If you are reading this, you are alive, which means something survived us all. Take the wings. Guard something. That is all we ever were."},
+            {"A Knight's Oath", "Aonghas of Yemora, first of the Five", "none",
+                    "We are five, and we go up tomorrow. I write this so that someone knows our names: Aonghas, Bride, Seumas, Ealasaid, T\u00f2mas. Knights of Yemora, of no lord, of no land.",
+                    "We cannot win against him. We know this. We can carry him. The Eloyion taught us the binding when the tower still stood: it needs five, and it takes all five.",
+                    "To whoever finds this: do not go looking for Escoterra. Do not open what we closed. Grow something. Raise someone. Make the cost worth paying."},
+            {"Ledger of the Living", "a crofter's daughter, many years on", "none",
+                    "Two families now. Then one. Then only me and the bees and the trout in the pond.",
+                    "I do not know how long ago the war was. Longer than my life. The animals do not seem to mind that we are gone. The beasts in the dark mind less than that.",
+                    "I am leaving this book on the tower's step, where the stone guardians can watch over it. If you are the one who comes after: the fields are yours. Be kind to them."},
     };
 
     /** v0.1.39: which family each book belongs to, index-aligned with JOURNALS (chests pick from their own family). */
@@ -504,7 +545,8 @@ public final class MarshintineBooks {
             "keepers",   // v0.1.76 the Forge-Book
             "abyss",     // v0.1.84 A Climber's Notes
             "farm", "farm", "farm", "farm", "farm", "farm", "farm", "farm", "farm", "farm", "farm", "farm", "farm", "farm", "farm", "farm", "farm", "farm", "farm", "farm", "farm", "farm", "farm",
-            "farm", "farm", "farm", "farm", "farm", "farm"};   /* v0.1.109 the Farmer's Logs (the last six are rare) */
+            "farm", "farm", "farm", "farm", "farm", "farm",   /* v0.1.109 the Farmer's Logs (the last six are rare) */
+            "crypt", "crypt", "crypt", "crypt", "crypt", "crypt", "crypt", "crypt", "crypt", "crypt"};   /* v0.1.110 the Eloyion parchments (the last three are rare) */
 
     /** v0.1.39: the family of books a chest of this loot table holds. */
     public static String familyOf(String lootTable) {
@@ -543,7 +585,7 @@ public final class MarshintineBooks {
     public static int journalCount() { return JOURNALS.length; }
 
     /** v0.1.109: books found only rarely (one chest in eight of their family picks from these). */
-    static final java.util.Set<String> RARE = java.util.Set.of("A Letter Never Sent", "When the Meadows Burned", "A Battle-Mage Confesses", "The Last Harvest Fair", "A Traveller at the Croft", "The Hidden Harvest God");
+    static final java.util.Set<String> RARE = java.util.Set.of("A Letter Never Sent", "When the Meadows Burned", "A Battle-Mage Confesses", "The Last Harvest Fair", "A Traveller at the Croft", "The Hidden Harvest God", "The Last Eloyion", "A Knight's Oath", "Ledger of the Living");
     public static final int RARE_PERCENT = 12;
     /** Whether the k-th journal (1-based) is a rare find. */
     public static boolean rare(int k) { return k >= 1 && k <= JOURNALS.length && RARE.contains(JOURNALS[k - 1][0]); }

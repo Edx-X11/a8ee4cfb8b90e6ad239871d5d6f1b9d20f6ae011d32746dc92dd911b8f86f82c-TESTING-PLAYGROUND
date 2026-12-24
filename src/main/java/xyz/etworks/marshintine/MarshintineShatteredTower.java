@@ -253,6 +253,7 @@ public final class MarshintineShatteredTower {
             if (p != null) chest(c, p, LOOT);
         }
         for (int[] p : crownChests(t)) chest(c, p, LOOT_CROWN);
+        MarshintineEloyion.apply(c, t);   /* v0.1.110 the stone Eloyion and the Crown's Sky Forge */
     }
 
     static void chest(InfiniteChunkWorld.Chunk c, int[] p, String loot) {

@@ -819,6 +819,7 @@ game.loot_table("marshintine:sky_crypt", rolls: [4, 7], entries: [   // v0.1.105
 ])
 
 game.loot_table("marshintine:shattered_tower", rolls: [4, 7], entries: [   // v0.1.106 a reliquary on the galleries of the Shattered Tower
+    { item: "marshintine:eloyion_wings",  chance: 0.01, count: [1, 1] },   // v0.1.110 the last guardian's wings
     { item: "marshintine:signed_journal",    chance: 0.5,  count: [1, 1] },   // the Eonfolk's books (crypt family)
     { item: "marshintine:eon_marble",        weight: 10, count: [4, 12] },
     { item: "marshintine:sky_brick",         weight: 10, count: [4, 12] },
@@ -835,6 +836,7 @@ game.loot_table("marshintine:shattered_tower", rolls: [4, 7], entries: [   // v0
 ])
 
 game.loot_table("marshintine:tower_crown", rolls: [7, 10], entries: [   // v0.1.106 the Crown Treasury under the gold spikes
+    { item: "marshintine:eloyion_wings",  chance: 0.12, count: [1, 1] },   // v0.1.110 the last guardian's wings
     { item: "marshintine:signed_journal",    chance: 1.0,  count: [1, 1] },
     { item: "marshintine:quantum_shard",     weight: 8,  count: [2, 4] },
     { item: "marshintine:astral_gold_block", weight: 6,  count: [1, 3] },

@@ -63,7 +63,7 @@ public class GateAudit {
         for (int id = 1; id <= last; id++) { var d = MarshintineItemRegistry.get(id); if (d != null) byKey.put(d.key, id); }
         while (r.find()) { Integer id = byKey.get(r.group(1)); if (id != null) outputs.add(id); }
         // recipes computed in code rather than listed: armour sets, broadswords and fireworks
-        for (int m2 : new int[]{184, 48}) {
+        for (int m2 : new int[]{184, 48, 558}) {   /* v0.1.110: and the Harvester's bloomgrain */
             int[][] shapes = {{m2, m2, m2, m2, 0, m2}, {m2, 0, m2, m2, m2, m2, m2, m2, m2}, {m2, m2, m2, m2, 0, m2, m2, 0, m2}, {m2, 0, m2, m2, 0, m2}};
             int[] hs = {2, 3, 3, 2};
             for (int s = 0; s < 4; s++) { int[] o = BetaMenuSystem.armourRecipe(shapes[s], hs[s], 3); if (o != null) outputs.add(o[0]); }

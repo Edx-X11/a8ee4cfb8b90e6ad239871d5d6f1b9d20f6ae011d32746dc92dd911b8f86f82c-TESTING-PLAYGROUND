@@ -196,7 +196,7 @@ public final class BetaMenuSystem {
         if (w != 3) return null;
         int m = 0;
         for (int v : p) if (v != 0) { if (m == 0) m = v; else if (v != m) return null; }
-        int base = switch (m) { case 85 -> 122; case 87 -> 126; case 7 -> 130; case 30 -> 134; case 184 -> 258; case 48 -> 262; case 539 -> 545; default -> 0; };   /* v0.1.97 astral alloy */
+        int base = switch (m) { case 85 -> 122; case 87 -> 126; case 7 -> 130; case 30 -> 134; case 184 -> 258; case 48 -> 262; case 539 -> 545; case 558 -> 566; default -> 0; };   /* v0.1.110 the Harvester's set, woven of bloomgrain */   /* v0.1.97 astral alloy */
         if (base == 0) return null;
         String shape = new StringBuilder().append(h).append(':').append(java.util.Arrays.stream(p).mapToObj(v -> v == 0 ? "." : "#").reduce("", String::concat)).toString();
         return switch (shape) {

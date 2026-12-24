@@ -439,4 +439,9 @@ game.register_items([
     { id: 563, key: "melon_slice", name: "MELON SLICE", icon: [10, 30], stack: 64, category: :food },   // v0.1.109
     { id: 564, key: "melon", name: "MELON", icon: [11, 30], stack: 64, category: :building_materials },   // v0.1.109
     { id: 565, key: "glow_berries", name: "GLOW BERRIES", icon: [12, 30], stack: 64, category: :food },   // v0.1.109
+    { id: 566, key: "harvesters_helmet", name: "HARVESTER'S HELMET", icon: [13, 30], stack: 1, category: :armor },   // v0.1.110
+    { id: 567, key: "harvesters_chestplate", name: "HARVESTER'S CHESTPLATE", icon: [14, 30], stack: 1, category: :armor },   // v0.1.110
+    { id: 568, key: "harvesters_leggings", name: "HARVESTER'S LEGGINGS", icon: [15, 30], stack: 1, category: :armor },   // v0.1.110
+    { id: 569, key: "harvesters_boots", name: "HARVESTER'S BOOTS", icon: [0, 31], stack: 1, category: :armor },   // v0.1.110
+    { id: 570, key: "eloyion_wings", name: "ELOYION WINGS", icon: [1, 31], stack: 1, category: :armor },   // v0.1.110
 ])

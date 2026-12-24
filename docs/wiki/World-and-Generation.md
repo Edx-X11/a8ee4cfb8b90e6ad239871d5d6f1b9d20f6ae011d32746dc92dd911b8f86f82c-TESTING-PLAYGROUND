@@ -37,6 +37,7 @@ change shape at the border of explored land:
 | 160 | Sky Crypts (v0.1.105) |
 | 161 | the Shattered Tower of Marshintine (v0.1.106) |
 | 162 | the Sky Gardens: farmsteads and glowvines (v0.1.109) |
+| 163 | the Eloyion statues and the Crown's Sky Forge in the Shattered Tower (v0.1.110) |
 
 ## Pipeline per chunk
 1. Column info from noise (biome by temperature, humidity, continentalness and river noise; height from splines).
@@ -283,3 +284,19 @@ isle in fifty. The plan:
 
 Every book in a farmstead chest is a Farmer's Log (family `farm`, 29 logs; the six in `MarshintineBooks.RARE` are
 picked one time in eight).
+
+## The Eloyion (v0.1.110, generation 163)
+
+`MarshintineEloyion.apply` runs after the Shattered Tower is built in a chunk.
+
+- **The statues**: four on every gallery that has a floor, away from the break, the Concourse and the crown. They stand
+  at radius R - 10, at 45 and 135 degrees either side of the reliquary. Each is a lit chevron plinth, a three-block
+  marble body, and stone wings half-spread along the wall with gilded tips.
+- **At the crown**: two more statues, north and south, and the Crown's Sky Forge three blocks south of the Quantum
+  Heart, between the treasury chests.
+- Realms made before version 163 keep their towers as they were.
+
+**Lore.** In the War of Realms, Lord Vesprinc of the Garden of Hollow shattered the tower and loosed the Deronxin,
+which turned the anruni Eloyion (the guardians of Eon) to stone. Five knights of Yemora bound Vesprinc in Escoterra,
+between the void and light, at the cost of their lives and souls. The ten Eloyion parchments (family `crypt`, three
+of them rare) tell the story in the tower's and the crypts' chests.
