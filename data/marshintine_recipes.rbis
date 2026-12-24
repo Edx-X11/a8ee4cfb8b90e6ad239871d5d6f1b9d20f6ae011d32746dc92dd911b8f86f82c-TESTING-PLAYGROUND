@@ -671,3 +671,27 @@ game.recipe("marshintine:astral_boots", {   // v0.1.97
     inputs: [{ item: "marshintine:astral_alloy", count: 4 }],
     output: { item: "marshintine:astral_boots", count: 1 },
 })
+
+game.recipe("marshintine:eon_marble", {   // v0.1.98
+    station: :crafting,
+    inputs: [{ item: "marshintine:smooth_stone", count: 4 }, { item: "marshintine:astral_gold", count: 1 }],
+    output: { item: "marshintine:eon_marble", count: 4 },
+})
+
+game.recipe("marshintine:eon_pillar", {   // v0.1.98
+    station: :crafting,
+    inputs: [{ item: "marshintine:eon_marble", count: 3 }],
+    output: { item: "marshintine:eon_pillar", count: 2 },
+})
+
+game.recipe("marshintine:astral_gold_block", {   // v0.1.98
+    station: :crafting,
+    inputs: [{ item: "marshintine:astral_gold", count: 9 }],
+    output: { item: "marshintine:astral_gold_block", count: 1 },
+})
+
+game.recipe("marshintine:eon_mosaic", {   // v0.1.98
+    station: :crafting,
+    inputs: [{ item: "marshintine:eon_marble", count: 4 }, { item: "marshintine:zephyrite", count: 1 }],
+    output: { item: "marshintine:eon_mosaic", count: 4 },
+})

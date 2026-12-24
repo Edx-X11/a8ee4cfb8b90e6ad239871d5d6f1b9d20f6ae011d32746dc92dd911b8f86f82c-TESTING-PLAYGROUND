@@ -37,6 +37,7 @@ public final class MarshintineTools121 {
         if (b == MarshintineStates114.STONE_HOST && MarshintineSky.isSky(meta)) return MarshintineSky.requiredTier(meta);   // v0.1.94
         if (b == MarshintineStates114.STONE_HOST && MarshintineStarfall.is(meta)) return MarshintineStarfall.requiredTier(meta);   /* v0.1.96 */
         if (b == MarshintineStates114.STONE_HOST && MarshintineAstral.is(meta)) return 1;   /* v0.1.97 the loader: any pickaxe */
+        if (b == MarshintineStates114.STONE_HOST && MarshintineEonTemples.is(meta)) return MarshintineEonTemples.requiredTier(meta);   /* v0.1.98 */
         if (b == MarshintineStates114.STONE_HOST && (meta == MarshintineAbyss.S_ROOTHEART || meta == MarshintineLanternMoths.S_MOTH_JAR)) return 0;   // v0.1.86: a jar comes away by hand   // v0.1.85: soft pith, picked by hand
         if (b == MarshintineStates114.STONE_HOST && meta == MarshintineStates114.S_OBSIDIAN) return 4;
         if (b == MarshintineStates114.STONE_HOST && meta == MarshintineAbyss.S_ABYSSITE_ORE) return 5;   // v0.1.82: voidsilver, gloamite or rift

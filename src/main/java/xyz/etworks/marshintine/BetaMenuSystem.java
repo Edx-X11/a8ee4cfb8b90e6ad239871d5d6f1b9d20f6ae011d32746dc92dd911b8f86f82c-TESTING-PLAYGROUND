@@ -395,6 +395,8 @@ public final class BetaMenuSystem {
         if (v171 != null) return v171;
         int[] v171f = MarshintineFarm.recipe(p, h, w);   // v0.1.71 bone meal, compost, clapshot
         if (v171f != null) return v171f;
+        int[] v198 = MarshintineEonTemples.recipe(p, h, w);   /* v0.1.98 marble, pillars, mosaic, astral gold blocks */
+        if (v198 != null) return v198;
         int[] v197 = MarshintineAstral.recipe(p, h, w);   /* v0.1.97 astral alloy, chunk loader */
         if (v197 != null) return v197;
         int[] v194 = MarshintineSky.recipe(p, h, w);   // v0.1.94 skyroot planks

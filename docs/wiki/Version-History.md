@@ -2,6 +2,7 @@
 
 | Version | Headline |
 |---|---|
+| 0.1.98 | Temples of Eon |
 | 0.1.97 | The Astral Forge |
 | 0.1.96 | Starfall |
 | 0.1.95 | Helping Hands |

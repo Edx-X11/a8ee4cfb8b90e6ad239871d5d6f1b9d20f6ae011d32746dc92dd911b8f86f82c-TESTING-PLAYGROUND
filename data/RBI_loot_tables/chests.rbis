@@ -721,3 +721,20 @@ game.loot_table("marshintine:sky_gate_ruin", rolls: [4, 6], entries: [   // v0.1
     { item: "marshintine:chunk_loader_stone",   chance: 0.12, count: [1, 1] },   // v0.1.97: now and then the gate-keepers left one behind
     { item: "marshintine:meteorite",            weight: 6,  count: [1, 4] },
 ])
+
+game.loot_table("marshintine:temple_of_eon", rolls: [5, 8], entries: [   // v0.1.98 the treasure in the Temples of Eon (gear and books come enchanted)
+    { item: "marshintine:astral_alloy",         chance: 0.9,  count: [2, 6] },
+    { item: "marshintine:quantum_shard",        chance: 0.6,  count: [1, 3] },
+    { item: "marshintine:astral_gold",          weight: 16, count: [2, 8] },
+    { item: "marshintine:astral_metal",         weight: 16, count: [2, 8] },
+    { item: "marshintine:enchanted_book",       weight: 10, count: [1, 1] },
+    { item: "marshintine:sunshard",             weight: 10, count: [1, 4] },
+    { item: "marshintine:zephyrite",            weight: 10, count: [2, 6] },
+    { item: "marshintine:sky_key",              weight: 6,  count: [1, 2] },
+    { item: "marshintine:astral_sword",         weight: 3,  count: [1, 1] },
+    { item: "marshintine:astral_pickaxe",       weight: 3,  count: [1, 1] },
+    { item: "marshintine:astral_helmet",        weight: 2,  count: [1, 1] },
+    { item: "marshintine:astral_boots",         weight: 2,  count: [1, 1] },
+    { item: "marshintine:astral_gold_block",    chance: 0.3,  count: [1, 2] },
+    { item: "marshintine:chunk_loader_stone",   chance: 0.2,  count: [1, 1] },
+])

@@ -161,6 +161,10 @@ Creature kinds 23 (Storm Sentinel) and 24 (Sky Wisp) are the citadel guardians (
 | 547 | astral_leggings | Astral Leggings | armour 8 (v0.1.97) |
 | 548 | astral_boots | Astral Boots | armour 4 (v0.1.97) |
 | 549 | chunk_loader_stone | Chunk Loader Stone | block: state 105, tiles 180/181; 8 Meteorite round a Quantum Shard; keeps 3x3 chunks loaded (v0.1.97) |
+| 550 | eon_marble | Eon Marble | block: state 106, tile 182; 4 smooth stone + Astral Gold -> 4 (v0.1.98) |
+| 551 | eon_pillar | Eon Pillar | block: state 107, tiles 183/184; 3 marble in a column -> 2 (v0.1.98) |
+| 552 | astral_gold_block | Block of Astral Gold | block: state 108, tile 185; 9 Astral Gold <-> 1 (v0.1.98) |
+| 553 | eon_mosaic | Eon Mosaic | block: state 109, tile 186; 4 marble + Zephyrite -> 4 (v0.1.98) |
 
 Farmland (v0.1.71) is Dirt (2) with states 40..43 (bit 0 wet, bit 1 rich), top tiles 113..116. Crops are the flower
 host (9) with state 64 + kind * 8 + age (kinds 0 barley, 1 neeps, 2 tatties, 3 pumpkin stem; ages 0..7), sprite tiles

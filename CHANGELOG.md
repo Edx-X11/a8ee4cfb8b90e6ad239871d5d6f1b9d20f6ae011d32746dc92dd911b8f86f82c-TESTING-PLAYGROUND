@@ -18,6 +18,50 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.98: Temples of Eon
+
+The third update in **The Sky Opens** arc brings the temples of a people who lived among the isles long before the gates fell to ruin.
+
+### The temples
+
+About one big isle in nine carries a **Temple of Eon** at its middle. That means isles of radius 22 or more, never a mountain isle, never a star-struck isle and never the home isle. Each temple has:
+
+- **The platform:** three steps of white, gold-veined **Eon Marble**, 21 by 15 blocks, with a marble footing so no step hangs over a dip.
+- **The colonnade:** a ring of fluted **Eon Pillars**, six blocks tall, under a marble band with a **Block of Astral Gold** at each corner.
+- **The roof:** a stepped marble roof, five courses high.
+- **The sanctum:** a walled inner room with a doorway at the front.
+  - The floor is blue, white and gold **Eon Mosaic**.
+  - The altar is a pillar topped with Astral Gold and a glowing Sunshard, flanked by more gold blocks.
+  - Twin pillars of Sunshard and Zephyrite ore stand by the door, and four glowing Quantum stones are set in the back wall.
+- **Two treasure chests:** astral alloy, Quantum shards, astral metal and gold, Sunshard, Zephyrite, Sky Keys, sometimes astral tools and armour, a Block of Astral Gold or a Chunk Loader Stone. Temple gear comes **unworn, with two or three strong enchantments**, and the books come enchanted too.
+
+### New blocks
+
+| Block | Recipe |
+| --- | --- |
+| Eon Marble | 4 Smooth Stone + 1 Astral Gold make 4 |
+| Eon Pillar | 3 Eon Marble in a column make 2 |
+| Block of Astral Gold | 9 Astral Gold (and it breaks back into 9; needs an iron pickaxe) |
+| Eon Mosaic | 4 Eon Marble + 1 Zephyrite make 4 |
+
+Items 550 to 553, block states 106 to 109, textures 182 to 186. All are painted in code on the shared atlas.
+
+### Under the hood
+
+Only realms generated at version 154 or later get the temples. Temples are worked out once per grid cell and cached, like the struck isles.
+
+### Tests
+
+New test **V0198TemplesOfEonTest** (29 checks). It covers:
+
+- where temples stand, and where they never stand;
+- the plan's chests, gold, colonnade, mosaic and glowing stones;
+- the generated platform, floor and open sanctum, and the chest with its loot table;
+- that older realms get no temples;
+- the blocks, items and every recipe (and that the Sky Brick recipe still works);
+- that temple treasure is enchanted, and that the loot table names only real items.
+- Removed Attam.
+
 ## Alpha v0.1.97: The Astral Forge
 
 The metals from the fallen stars finally have a use.

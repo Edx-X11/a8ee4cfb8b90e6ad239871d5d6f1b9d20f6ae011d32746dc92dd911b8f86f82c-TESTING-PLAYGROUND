@@ -282,6 +282,7 @@ and adventure mod, a sky dimension, a giant-creature mod); everything we make is
 - v0.1.95 (DONE, test `V0195GuideAndWolvesTest`): the recipe guide lists what you can make from your inventory and fills the grid on a click (shift for all); wolf packs get their own spawn roll in wooded and snowy biomes.
 - v0.1.96 (DONE, test `V0196StarfallTest`): meteor-struck sky isles: craters, meteorite cores with astral metal, astral gold and Quantum ore, cracks, and wreckage trails falling to the lower isles.
 - v0.1.97 (DONE, test `V0197AstralForgeTest`): astral alloy, tools (no wear in the Sky) and armour (no fall damage in the Sky), and the Chunk Loader Stone.
+- v0.1.98 (DONE, test `V0198TemplesOfEonTest`): Temples of Eon on the big sky isles: marble, pillars, astral gold, mosaic, and enchanted treasure.
 - Next: v0.1.40 audits from the daily runs (stack limits per item, item drops despawning); then more Hollow ideas.
 
 ### Later (after everything above) - the Hollow Cathedral

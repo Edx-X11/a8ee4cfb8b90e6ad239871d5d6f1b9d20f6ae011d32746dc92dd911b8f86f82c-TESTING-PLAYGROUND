@@ -4,7 +4,7 @@
 the old floor of the world into the deep strata, and find what was left behind: empty villages, buried halls and
 citadels floating in the high air. Build, farm, sail, fight, and share a realm with friends.
 
-*Alpha v0.1.97. Proprietary software, see [LICENSE](LICENSE) and the [EULA](EULA.md).*
+*Alpha v0.1.98. Proprietary software, see [LICENSE](LICENSE) and the [EULA](EULA.md).*
 
 ![Highland meadows](docs/screenshots/highland-meadows.jpg)
 
@@ -61,12 +61,17 @@ MarshLauncher; press **PLAY**. Step-by-step help: **[docs/](docs/README.md)**.
 - **The Astral Forge** (v0.1.97+): astral tools that never wear in the Sky, astral armour that turns away fall damage,
   and the Chunk Loader Stone, which keeps its farms growing while you are away.
 
+- **Temples of Eon** (v0.1.98+): marble temples with gold-cornered colonnades crown some of the big sky isles; their
+  sanctums hold enchanted treasure.
+
 - **Recipe guide** (v0.1.95+): the panel beside your inventory lists what you can make from what you carry. Click a
   recipe to lay its items into the crafting grid (shift-click for as many as you can make).
 
 ![The isles of the Sky](docs/screenshots/sky-isles.jpg)
 
 ![A star-struck isle and its trail of wreckage](docs/screenshots/starfall.jpg)
+
+![A Temple of Eon on its sky isle](docs/screenshots/temple-of-eon.jpg)
 
 ![Two Highland Anvils in the Lowlands, with the experience bar over the hotbar](docs/screenshots/anvil-and-experience.jpg)
 

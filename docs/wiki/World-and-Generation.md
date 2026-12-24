@@ -28,6 +28,7 @@ change shape at the border of explored land:
 | 121-151 | see `MarshintineWorld114.GEN_VERSION`'s comment for each step |
 | 152 | ruined Sky Gates in the Highlands (v0.1.94) |
 | 153 | meteor-struck sky isles (v0.1.96) |
+| 154 | Temples of Eon (v0.1.98) |
 
 ## Pipeline per chunk
 1. Column info from noise (biome by temperature, humidity, continentalness and river noise; height from splines).
@@ -164,3 +165,10 @@ Strikes are cached per grid cell (`cellStrikes`), and a Sky chunk generates in a
 square around each loader. `keepLoaded` (every 1.5 s from the game loop) loads at most one missing held chunk per call.
 `MarshintineFarm.tick` also runs farms that `covers(dim, x, z)`, however far away the player is. Loaders are saved in
 world.dat under the CLDR tag.
+
+## Temples of Eon (v0.1.98, generation 154)
+`MarshintineEonTemples.temple(isle)` puts a temple on 11% of isles with radius 22 or more that are not mountains, not
+struck (`MarshintineStarfall.strike` is null) and not the home isle. The base is one above the highest ground under
+the 21 x 15 footprint. `blocks(t)` lists every block in temple-local coordinates (u along, v across, dy up), air
+included. Footing blocks (id -1) fill only air. `apply` places the blocks that fall in the chunk and registers the
+two chests with `marshintine:temple_of_eon`. `dressLoot` enchants gear and books when a chest is first opened.
