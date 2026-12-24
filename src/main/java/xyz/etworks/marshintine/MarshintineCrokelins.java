@@ -42,6 +42,7 @@ public final class MarshintineCrokelins {
     /** How strongly a point lies in a Crokelin field: 0 outside, rising smoothly to 1 at a field's heart. */
     public static double strength(long seed, int x, int z) {
         if (!on() || Math.hypot(x, z) < 260) return 0;   // never round the home isle
+        if (MarshintineShatteredTower.distance(seed, x, z) < 550) return 0;   /* v0.1.106 nor round the tower */
         int rx = Math.floorDiv(x, REGION), rz = Math.floorDiv(z, REGION);
         double best = 0;
         for (int ax = rx - 1; ax <= rx + 1; ax++) for (int az = rz - 1; az <= rz + 1; az++) {

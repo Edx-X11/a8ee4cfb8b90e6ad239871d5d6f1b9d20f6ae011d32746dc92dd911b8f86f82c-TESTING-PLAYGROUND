@@ -574,7 +574,7 @@ public final class MarshintineGameApp {
         if (MarshintineSettingsScreen.remeshRequested) { MarshintineSettingsScreen.remeshRequested = false; if (chunkWorld != null) for (var rc : chunkWorld.chunks.values()) rc.dirty = true; }
         if (menu.screen != BetaMenuSystem.Screen.IN_GAME && menu.screen != BetaMenuSystem.Screen.PAUSED) { renderFrame(window, (float) now); if (MarshintineShowcase.ON) MarshintineShowcase.afterRender(this, window); glfwSwapBuffers(window); glfwPollEvents(); double effectiveCap = (MarshintineSettingsScreen.fpsCap > 0) ? MarshintineSettingsScreen.fpsCap : 1000.0; double framePacerTarget = now + (1.0 / effectiveCap) * 0.94; while (org.lwjgl.glfw.GLFW.glfwGetTime() < framePacerTarget) { Thread.onSpinWait(); } continue; } MarshintineLuantiPolishEngine.tickControls(window, dt, chat, menu.screen == BetaMenuSystem.Screen.IN_GAME && !chat.chatOpen);
         String suiteMsg = MarshintineEngineSuite.tickQuickKeys(window, menu.screen == BetaMenuSystem.Screen.IN_GAME && !chat.isOpen()); if (suiteMsg != null) chat.addMessage(suiteMsg);
-        MarshintineMovementFeel.tick(window, dt, onGround, Math.abs(vx) + Math.abs(vz) > 0.05, GameOptions.isDown(window, GameOptions.Key.SNEAK)); MarshintineCompanionEngine.tick(dt, chunkWorld, px, py, pz, menu); if (menu.screen == BetaMenuSystem.Screen.IN_GAME) { MarshintineFluidEngine.tick(chunkWorld, dt); MarshintineFallingBlocks.tick(chunkWorld, dt, (id, dx, dy, dz) -> drops.add(new ItemDrop(id, dx, dy, dz))); } chat.tick(dt); RecipeUnlockJournal.tick(dt); handSwayX *= Math.max(0f, 1f - dt * 12f); handSwayY *= Math.max(0f, 1f - dt * 12f); slowSubsystemsAccum += dt; if (slowSubsystemsAccum >= 0.20f) { float sDt = slowSubsystemsAccum; slowSubsystemsAccum = 0f; if (RbiScriptDatapackEngine.mobSpawning) HorizonWildlifeSystem.tick(chunkWorld, px, py, pz, sDt); HighlandWeatherEngine.tick(sDt, px, py, pz); MarshintineFishingEngine.tick(sDt, px, py, pz); MarshintineForagingEngine.tick(sDt, chunkWorld); MarshintineFertilizerAndWatering.tick(sDt); MarshintineFarmingEngine.tick(sDt, chunkWorld); MarshintineHusbandryEngine.tick(sDt, menu); HorizonWildlifeSystem.tickExtendedFauna(sDt, (float) px, (float) py, (float) pz, menu.invIds[selectedSlot]); if (veil.dimension != MarshintineOldKeeps.HOLLOW) InfernalChampionSystem.tick(chunkWorld, px, py, pz, sDt);   /* v0.1.24: no Highland champions in the Hollow */ FerriteChunkPool.tickPrune(chunkWorld, px, pz, sDt); }
+        MarshintineMovementFeel.tick(window, dt, onGround, Math.abs(vx) + Math.abs(vz) > 0.05, GameOptions.isDown(window, GameOptions.Key.SNEAK)); MarshintineCompanionEngine.tick(dt, chunkWorld, px, py, pz, menu); if (menu.screen == BetaMenuSystem.Screen.IN_GAME) { MarshintineFluidEngine.tick(chunkWorld, dt); MarshintineFallingBlocks.tick(chunkWorld, dt, (id, dx, dy, dz) -> drops.add(new ItemDrop(id, dx, dy, dz))); } chat.tick(dt); RecipeUnlockJournal.tick(dt); handSwayX *= Math.max(0f, 1f - dt * 12f); handSwayY *= Math.max(0f, 1f - dt * 12f); slowSubsystemsAccum += dt; if (slowSubsystemsAccum >= 0.20f) { float sDt = slowSubsystemsAccum; slowSubsystemsAccum = 0f; if (RbiScriptDatapackEngine.mobSpawning) HorizonWildlifeSystem.tick(chunkWorld, px, py, pz, sDt); HighlandWeatherEngine.tick(sDt, px, py, pz); MarshintineFishingEngine.tick(sDt, px, py, pz); MarshintineForagingEngine.tick(sDt, chunkWorld); MarshintineFertilizerAndWatering.tick(sDt); MarshintineFarmingEngine.tick(sDt, chunkWorld); MarshintineHusbandryEngine.tick(sDt, menu); HorizonWildlifeSystem.tickExtendedFauna(sDt, (float) px, (float) py, (float) pz, menu.invIds[selectedSlot]); if (veil.dimension != MarshintineOldKeeps.HOLLOW && veil.dimension != MarshintineSky.SKY) InfernalChampionSystem.tick(chunkWorld, px, py, pz, sDt); else if (!InfernalChampionSystem.CHAMPIONS.isEmpty()) InfernalChampionSystem.clear();   /* v0.1.24: no Highland champions in the Hollow; v0.1.106: nor in the Sky */ FerriteChunkPool.tickPrune(chunkWorld, px, pz, sDt); }
 
 
 
@@ -2832,11 +2832,8 @@ public final class MarshintineGameApp {
 
     /** Ticks every nearby airship; the piloted one takes W / S (throttle), A / D (turn), Jump (climb) and Sprint (descend); Sneak leaves the helm. */
     void tickAirships(float dt, boolean fwd, boolean bck, boolean lft, boolean rgt, boolean snk, boolean up, boolean down) {
-        int dim = chunkWorld.dimension;
-        if (piloting != null && !MarshintineAirships.here(piloting, dim)) piloting = null;   // 2026-12-23: after a change of dimension the player stays where they arrived
         if (piloting != null && (snk || !airships.contains(piloting))) { leaveAirship(); }
         for (MarshintineAirships.Ship s : airships) {
-            if (!MarshintineAirships.here(s, dim)) continue;   // 2026-12-23: a ship flies only in its own dimension
             if (Math.hypot(s.x - px, s.z - pz) > 160 || !chunkWorld.isAreaLoaded((int) Math.floor(s.x), (int) Math.floor(s.z), 1)) continue;
             boolean mine = s == piloting;
             MarshintineAirships.tick(s, shipSolid, mine ? (fwd ? 1 : 0) - (bck ? 1 : 0) : 0, mine ? (rgt ? 1 : 0) - (lft ? 1 : 0) : 0, mine ? (up ? 1 : 0) - (down ? 1 : 0) : 0, dt);
@@ -2859,7 +2856,6 @@ public final class MarshintineGameApp {
         for (double t = 0; t <= reach; t += 0.25) {
             double x = px + d[0] * t, y = ey + d[1] * t, z = pz + d[2] * t;
             for (MarshintineAirships.Ship s : airships) {
-                if (!MarshintineAirships.here(s, chunkWorld.dimension)) continue;
                 double r = Math.toRadians(s.yaw), fx = Math.sin(r), fz = -Math.cos(r), dx = x - s.x, dz = z - s.z;
                 double along = dx * fx + dz * fz, across = -dx * fz + dz * fx;
                 if (Math.abs(along) <= s.halfLen() + 0.6 && Math.abs(across) <= s.halfBeam() + 0.3 && y >= s.y - 1 && y <= s.y + 6.5) return s;
@@ -2879,7 +2875,7 @@ public final class MarshintineGameApp {
             return true;
         }
         if (s != null) {
-            piloting = s; riding = null; s.dim = chunkWorld.dimension;   // 2026-12-23: a ship from an older save belongs from now on where it is flown
+            piloting = s; riding = null;
             chat.addMessage(s.kind == 0 ? "AT THE HELM OF THE HIGHLAND AIRSHIP - W/S THROTTLE, A/D TURN, JUMP CLIMBS, SPRINT DESCENDS, SNEAK LEAVES" : "AT THE HELM OF THE CARGO SHIP - W/S THROTTLE, A/D TURN, JUMP CLIMBS, SPRINT DESCENDS, SNEAK LEAVES (SNEAK+USE ON DECK: THE HOLD)");
             return true;
         }
@@ -2887,7 +2883,6 @@ public final class MarshintineGameApp {
         if ((held == MarshintineAirships.PASSENGER_KIT || held == MarshintineAirships.CARGO_KIT) && menu.invCounts[selectedSlot] > 0) {
             double r = Math.toRadians(yaw);
             MarshintineAirships.Ship n = new MarshintineAirships.Ship(px + Math.sin(r) * 7, py + 2, pz - Math.cos(r) * 7, yaw, held == MarshintineAirships.CARGO_KIT ? 1 : 0, nextShipId++);
-            n.dim = chunkWorld.dimension;   // 2026-12-23
             if (MarshintineAirships.blocked(n, shipSolid, n.x, n.y, n.z)) { chat.addMessage("NOT ENOUGH OPEN SKY HERE TO LAUNCH AN AIRSHIP"); return true; }
             airships.add(n);
             menu.invCounts[selectedSlot]--; if (menu.invCounts[selectedSlot] == 0) menu.invIds[selectedSlot] = 0;
@@ -2905,7 +2900,8 @@ public final class MarshintineGameApp {
         if (s.hits >= 5) {
             airships.remove(s);
             drops.add(new ItemDrop(s.kind == 1 ? MarshintineAirships.CARGO_KIT : MarshintineAirships.PASSENGER_KIT, s.x, s.y + 0.5, s.z));
-            machines.spill(s.holdKey(), s.x, s.y + 0.5, s.z);   // 2026-12-23: goods keep their tags (written books, rockets) and the hold's tags are forgotten with it
+            int[] ids = menu.chestIds.remove(s.holdKey()), cnt = menu.chestCounts.remove(s.holdKey());
+            if (ids != null && cnt != null) for (int i = 0; i < ids.length; i++) for (int k = 0; k < Math.min(64, cnt[i]); k++) if (ids[i] != 0) drops.add(new ItemDrop(ids[i], s.x, s.y + 0.5, s.z));
         }
         return true;
     }
@@ -2930,7 +2926,7 @@ public final class MarshintineGameApp {
         if (airships.isEmpty()) return;
         glPushAttrib(GL_ENABLE_BIT | GL_CURRENT_BIT | GL_TEXTURE_BIT);
         for (MarshintineAirships.Ship s : airships) {
-            if (!MarshintineAirships.here(s, chunkWorld.dimension) || Math.hypot(s.x - px, s.z - pz) > SodiumRendererOpt.renderDistance * 16 + 16) continue;
+            if (Math.hypot(s.x - px, s.z - pz) > SodiumRendererOpt.renderDistance * 16 + 16) continue;
             float light = Math.min(1.2f, s.light * (s.hurt > 0 ? 1.3f : 1f));
             glPushMatrix(); glTranslated(s.x, s.y + Math.sin(s.bob * 0.9) * 0.08, s.z); glRotatef(-s.yaw, 0, 1, 0);
             for (float[] p : MarshintineAirships.model(s.kind)) {
@@ -3245,6 +3241,7 @@ public final class MarshintineGameApp {
             ids[slot] = MarshintineEnchants.BOOK; cnts[slot] = 1;
             menu.chestTags.computeIfAbsent(key, k -> new int[27])[slot] = MarshintineEnchants.withSet(0, MarshintineEnchants.rollBook(tier, worldRng));
         }
+        if (MarshintineShatteredTower.LOOT_CROWN.equals(table)) MarshintineEonTemples.dressLoot(ids, cnts, menu.chestTags.computeIfAbsent(key, k -> new int[27]), new java.util.Random(activeRealmSeed ^ key.hashCode()));   /* v0.1.106 the Crown Treasury */
         if (MarshintineBattleTowers.LOOT_TOP.equals(table)) MarshintineEonTemples.dressLoot(ids, cnts, menu.chestTags.computeIfAbsent(key, k -> new int[27]), new java.util.Random(activeRealmSeed ^ key.hashCode()));   /* v0.1.101 the Golem's hoard is pristine too */
         if (MarshintineEonTemples.LOOT.equals(table)) MarshintineEonTemples.dressLoot(ids, cnts, menu.chestTags.computeIfAbsent(key, k -> new int[27]), new java.util.Random(activeRealmSeed ^ key.hashCode()));   /* v0.1.98 temple treasure is pristine */
         if (skyRuin) MarshintineSkyGate.dressLoot(ids, cnts, menu.chestTags.computeIfAbsent(key, k -> new int[27]), new java.util.Random(activeRealmSeed ^ key.hashCode()));

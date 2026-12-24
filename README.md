@@ -4,7 +4,7 @@
 the old floor of the world into the deep strata, and find what was left behind: empty villages, buried halls and
 citadels floating in the high air. Build, farm, sail, fight, and share a realm with friends.
 
-*Alpha v0.1.105. Proprietary software, see [LICENSE](LICENSE) and the [EULA](EULA.md).*
+*Alpha v0.1.106. Proprietary software, see [LICENSE](LICENSE) and the [EULA](EULA.md).*
 
 ![Highland meadows](docs/screenshots/highland-meadows.jpg)
 
@@ -84,6 +84,10 @@ MarshLauncher; press **PLAY**. Step-by-step help: **[docs/](docs/README.md)**.
 
 - **Sky Crypts** (v0.1.105+): tombs of the Eonfolk buried deep in the isles, found by digging beneath a grave-light,
   with grave goods and books written for each crypt.
+
+- **The Shattered Tower of Marshintine** (v0.1.106+): one per realm, a god-like tower of eon marble, Sky Brick, gold
+  and glass running from the bottom of the Sky to Y 896, broken in the middle with its shards hanging in the gap and a
+  core of light running through it. Climb its inner stair past reliquaries to the Crown Treasury.
 
 - **Recipe guide** (v0.1.95+): the panel beside your inventory lists what you can make from what you carry. Click a
   recipe to lay its items into the crafting grid (shift-click for as many as you can make).

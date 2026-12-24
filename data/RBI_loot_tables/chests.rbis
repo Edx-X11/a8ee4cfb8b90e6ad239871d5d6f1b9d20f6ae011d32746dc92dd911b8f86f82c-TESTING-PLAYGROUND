@@ -801,3 +801,33 @@ game.loot_table("marshintine:sky_crypt", rolls: [4, 7], entries: [   // v0.1.105
     { item: "marshintine:sky_key",         chance: 0.25, count: [1, 1] },
     { item: "marshintine:astral_sword",    chance: 0.06, count: [1, 1] },
 ])
+
+game.loot_table("marshintine:shattered_tower", rolls: [4, 7], entries: [   // v0.1.106 a reliquary on the galleries of the Shattered Tower
+    { item: "marshintine:signed_journal",    chance: 0.5,  count: [1, 1] },   // the Eonfolk's books (crypt family)
+    { item: "marshintine:eon_marble",        weight: 10, count: [4, 12] },
+    { item: "marshintine:sky_brick",         weight: 10, count: [4, 12] },
+    { item: "marshintine:zephyrite",         weight: 10, count: [2, 6] },
+    { item: "marshintine:sunshard",          weight: 10, count: [2, 5] },
+    { item: "marshintine:astral_alloy",      weight: 8,  count: [1, 4] },
+    { item: "marshintine:astral_gold",       weight: 8,  count: [2, 6] },
+    { item: "marshintine:quantum_shard",     weight: 4,  count: [1, 2] },
+    { item: "marshintine:astral_gold_block", weight: 3,  count: [1, 2] },
+    { item: "marshintine:enchanted_book",    chance: 0.4,  count: [1, 1] },
+    { item: "marshintine:sky_key",           chance: 0.3,  count: [1, 2] },
+    { item: "marshintine:springcloud",       weight: 4,  count: [2, 6] },
+    { item: "marshintine:driftcloud",        weight: 4,  count: [2, 6] },
+])
+
+game.loot_table("marshintine:tower_crown", rolls: [7, 10], entries: [   // v0.1.106 the Crown Treasury under the gold spikes
+    { item: "marshintine:signed_journal",    chance: 1.0,  count: [1, 1] },
+    { item: "marshintine:quantum_shard",     weight: 8,  count: [2, 4] },
+    { item: "marshintine:astral_gold_block", weight: 6,  count: [1, 3] },
+    { item: "marshintine:astral_alloy",      weight: 8,  count: [3, 6] },
+    { item: "marshintine:astral_sword",      weight: 3,  count: [1, 1] },
+    { item: "marshintine:astral_pickaxe",    weight: 3,  count: [1, 1] },
+    { item: "marshintine:astral_chestplate", weight: 2,  count: [1, 1] },
+    { item: "marshintine:astral_helmet",     weight: 2,  count: [1, 1] },
+    { item: "marshintine:enchanted_book",    weight: 6,  count: [1, 2] },
+    { item: "marshintine:chunk_loader_stone",chance: 0.5, count: [1, 1] },
+    { item: "marshintine:sunshard",          weight: 6,  count: [4, 8] },
+])

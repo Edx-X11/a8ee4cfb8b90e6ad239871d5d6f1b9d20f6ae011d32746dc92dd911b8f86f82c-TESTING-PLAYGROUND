@@ -2,6 +2,7 @@
 
 | Version | Headline |
 |---|---|
+| 0.1.106 | The Shattered Tower of Marshintine |
 | 0.1.105 | The Sky Crypts |
 | 0.1.104 | The FluxPlains |
 | 0.1.103 | The Crokelins |

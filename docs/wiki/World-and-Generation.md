@@ -35,6 +35,7 @@ change shape at the border of explored land:
 | 158 | Crokelin fields (v0.1.103) |
 | 159 | FluxPlains (v0.1.104) |
 | 160 | Sky Crypts (v0.1.105) |
+| 161 | the Shattered Tower of Marshintine (v0.1.106) |
 
 ## Pipeline per chunk
 1. Column info from noise (biome by temperature, humidity, continentalness and river noise; height from splines).
@@ -240,3 +241,19 @@ about 6% of large isles with one. Never on the home isle or a struck isle. The r
 and 5 high: chequered chevron floor, chevron corner pillars, Sunshard wall lamps, vault ribs, lidded sarcophagi, and
 2 (or 3) chests rolling `marshintine:sky_crypt`. It is applied last in the Sky's generation, so the grave-light (a
 lit chevron) is set on whatever lies on top. Crypt chests carry the new `crypt` lore family (FAMILIES2 index 3).
+
+## The Shattered Tower of Marshintine (v0.1.106, generation 161)
+One per realm (`MarshintineShatteredTower.tower(seed)`), 1500..2100 blocks from the origin. `radius(y)`: the root
+flares from 34 to ~61 below Y -40, the trunk narrows from 34 to 26 up to the break, the spire from 24 to 10 by Y 860,
+then a solid needle to Y 896. The break runs from about Y 400 (`breakLow`, jagged by angle) to 585 (`breakHigh`), with
+holes in the walls within 30 blocks of each edge and 40 tilted ellipsoid shards hanging in the gap. The wall is 3 thick:
+eon marble outside with a glowing chevron ring every 40 blocks between gold courses, Sky Brick inside, glass slits
+every 30 degrees and Sunshard lamps on the inner face. Eight gold ribs buttress it (flaring at the root), and eight
+gold spikes crown it at Y 840. The Quantum Heart: a 3-wide core of crystal lamps the whole height, sheathed in quantum
+ore except across the break. Inside: a 4-wide stair (step k at angle k/40 of a turn stands where
+floorMod(y - BASE, 40) == k), a mosaic gallery ring at every multiple of 40 (opened where the stair comes up), a
+reliquary chest (`marshintine:shattered_tower`) on every other gallery, the Crown Treasury (`marshintine:tower_crown`,
+dressed with enchantments) at Y 841. Round it at Y 300 lies the Concourse (radius 96, green whatever the biome), with
+four paved avenues, lamp pillars and four pointed arches into the Hall of Arrival. Isles keep 200 blocks from its axis,
+biosphere rings 260, Crokelin fields 550 and FluxPlains 900. It is applied after the clouds, so its halls stay clear.
+The Highland infernal champions no longer spawn in the Sky.

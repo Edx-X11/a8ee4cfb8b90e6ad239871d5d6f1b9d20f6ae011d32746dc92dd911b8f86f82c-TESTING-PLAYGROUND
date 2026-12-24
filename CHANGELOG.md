@@ -18,6 +18,42 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.106: The Shattered Tower of Marshintine
+
+The eleventh update in **The Sky Opens** arc raises the greatest work of the Eonfolk: a tower that once ran the whole height of the Sky.
+
+### The tower
+
+There is **one in every realm**, somewhere between 1,500 and 2,100 blocks from the home isle.
+
+- **The root** reaches down to the very bottom of the Sky and flares out to more than **110 blocks across**, held by eight great **gold buttress ribs**.
+- **The trunk** rises as a hollow shaft of **eon marble and Sky Brick**, 68 blocks across at the root and 52 at the top. A glowing chevron ring between gold courses bands it every 40 blocks, and tall glass windows pierce it.
+- **The break**: from about Y 400 to Y 585 the tower is simply gone. Its broken edges are jagged, holed and cracked, and **forty great shards** of its walls hang tilted in the air around the gap.
+- **The spire** rises from the break to a **needle at Y 896**, crowned at Y 840 by **eight gold spikes**.
+- **The Quantum Heart**: a core of living light runs up the middle from the bottom to the tip, sheathed in quantum stone. Across the empty break it shines bare, so the two halves still seem to hold each other.
+
+### Inside
+
+- A **stair four blocks wide** winds up round the inside of the wall, a full turn every 40 blocks, from the root to the crown.
+- At every turn a **mosaic gallery** rings the shaft, open where the stair comes up through it.
+- Every other gallery has a **reliquary chest**: eon marble, Sky Brick, Zephyrite, Sunshard, astral alloy and gold, quantum shards, aerclouds, enchanted books and the Eonfolk's books.
+- The **Crown Treasury**, under the gold spikes at Y 841, holds two chests of the Sky's best: quantum shards, astral gold blocks, astral weapons and armour, enchanted books and a likely Chunk Loader Stone. Their gear comes with enchantments.
+
+### The Concourse
+
+At Y 300 the tower rises through **the Concourse**, a round meadow isle 190 blocks across. Four paved avenues, lit by lamp pillars, lead to four great **pointed arches** into the **Hall of Arrival**. No other isle, FluxPlain, Crokelin field or biosphere ring comes near the tower, so it stands alone in open sky.
+
+### Fixes
+
+- **Highland champions in the Sky**: the Ultra Elder Coo and the other Highland "infernal champions" could spawn on any Sky isle low enough. They now stay in the Highlands.
+
+### Under the hood
+
+- World generation version 161. Realms made before 0.1.106 have no tower, and their isles are unchanged.
+- New loot tables: `marshintine:shattered_tower` and `marshintine:tower_crown`.
+- New test `V01106ShatteredTowerTest` (31 checks).
+- Removed Attam.
+
 ## Alpha v0.1.105: The Sky Crypts
 
 The tenth update in **The Sky Opens** arc buries the dead of the Sky's builders deep in its isles.
@@ -185,20 +221,6 @@ If you leave before the Golem falls, it comes back the next time you climb up. O
 - New world.dat record `TOWR` for the towers' state.
 - New test `V01101BattleTowersTest` (32 checks).
 - Removed Attam.
-
-Maintenance fixes made on 24 December (in v0.1.101's files and in v0.1.102):
-- **The airship fixes of 23 December are back.** A later update had overwritten them by accident, so ships were
-  again ticked, drawn and flown in every dimension, changing dimension at the helm pulled you back to the ship, and
-  packing up a cargo ship lost its goods' tags (written books, rockets). All of that works as intended again: each
-  ship stays in the dimension it was launched in (ships from older saves show everywhere until you next take the
-  helm), you let go of the helm when you change dimension, and the hold spills with every tag.
-- **Marshdust stopped working after a trip to another dimension.** Coming back through a gate (or falling out of the
-  Sky) to the same spot, levers, wires, lamps and doors in the chunks around you did nothing until you walked far away
-  and back. Signals also carried over between dimensions: a lit blasting charge could go off at the same place in
-  the dimension you had just entered. Marshdust now starts afresh in each dimension.
-- **Nightly builds are named after the version they lead to.** The daily build is now published as, for example,
-  `v0.1.103_Nightly` (a pre-release of what comes after v0.1.102) instead of `nightly`. Only the newest one is kept.
-- Tests: MaintenanceTest (marshdustAudit and nightlyRelease, 8 new checks; the airship checks pass again).
 
 ## Alpha v0.1.100: Domes in the Sky
 

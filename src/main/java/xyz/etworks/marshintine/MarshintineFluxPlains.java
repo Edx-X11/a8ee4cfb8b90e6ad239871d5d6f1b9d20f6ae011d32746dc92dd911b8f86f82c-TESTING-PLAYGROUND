@@ -54,6 +54,7 @@ public final class MarshintineFluxPlains {
         double mz = gz * CELL + MARGIN + MarshintineSky.unit(MarshintineSky.mix(h + 2)) * (CELL - 2 * MARGIN);
         if (Math.hypot(mx, mz) < 700) return null;   // keep the home isle's sky open
         if (MarshintineCrokelins.strength(seed, (int) mx, (int) mz) > 0) return null;   // a field leaves no room
+        if (MarshintineShatteredTower.distance(seed, mx, mz) < 900) return null;   /* v0.1.106 the tower stands alone */
         double len = MIN_LEN + MarshintineSky.unit(MarshintineSky.mix(h + 3)) * (MAX_LEN - MIN_LEN);
         double ang = MarshintineSky.unit(MarshintineSky.mix(h + 4)) * Math.PI;
         double bend = (MarshintineSky.unit(MarshintineSky.mix(h + 5)) * 2 - 1) * len * 0.18;
@@ -138,6 +139,8 @@ public final class MarshintineFluxPlains {
      * Sky" beneath. Equal first entries mean the same place.
      */
     public static String[] title(long seed, double x, double y, double z) {
+        String[] tw = MarshintineShatteredTower.title(seed, x, y, z);   /* v0.1.106 */
+        if (tw != null) return tw;
         int ix = (int) Math.floor(x), iz = (int) Math.floor(z);
         Plain p = on() ? plain(seed, Math.floorDiv(ix, CELL), Math.floorDiv(iz, CELL)) : null;
         if (p != null && column(p, ix, iz) != null) return new String[]{"flux" + p.salt(), "The FluxPlains", "The Sky"};
