@@ -470,6 +470,9 @@ final class MarshintineMachinesGlue {
             case MarshintineGloomrays.GLOOMRAY -> new float[]{0.24f, 0.78f, 0.68f};
             case MarshintineLanternMoths.MOTH -> new float[]{0.95f, 0.80f, 0.45f};
             case MarshintineRootmother.MOTHER -> new float[]{0.95f, 0.60f, 0.35f};   // v0.1.88
+            case MarshintineSkyCreatures.RAM -> new float[]{0.95f, 0.96f, 1.0f};   /* v0.1.99 */
+            case MarshintineSkyCreatures.RAY -> new float[]{0.50f, 0.70f, 0.95f};
+            case MarshintineSkyCreatures.SHARDLING -> new float[]{0.40f, 0.95f, 0.92f};
             default -> new float[]{0.62f, 0.50f, 0.78f};
         };
     }

@@ -333,6 +333,11 @@ public final class MarshintinePassiveMobs {
             int ox = (t % 8) * 16, oy = (t / 8) * 16;
             for (int y = 0; y < 16; y++) for (int x = 0; x < 16; x++) px[(oy + y) * S + ox + x] = MarshintineHostiles.texel(t, x, y, r.nextDouble());
         }
+        for (int t = MarshintineSkyCreatures.FIRST_TILE; t <= MarshintineSkyCreatures.LAST_TILE; t++) {   /* v0.1.99 the Sky's creatures */
+            int ox = (t % 8) * 16, oy = (t / 8) * 16;
+            Random rt = new Random(9000 + t);
+            for (int y = 0; y < 16; y++) for (int x = 0; x < 16; x++) px[(oy + y) * S + ox + x] = MarshintineSkyCreatures.texel(t, x, y, rt.nextDouble());
+        }
         for (int t = 64; t < 128; t++) {   // v0.1.67 the monsters' detailed tiles
             int ox = (t % 8) * 16, oy = (t / 8) * 16;
             Random rt = new Random(9000 + t);
@@ -359,7 +364,7 @@ public final class MarshintinePassiveMobs {
     static float light = 1f;
     static float hurt = 0f;
     /** Rows of 16 px tiles in the sheet (8 per row). */
-    static final int ROWS = 16;
+    static final int ROWS = 32;   /* v0.1.99: a second half for the Sky's creatures (tiles 128..255) */
 
     /** Draws every mob. Call with the world modelview matrix current. */
     public static void render(List<MarshintineGameApp.MobEntity> mobs, InfiniteChunkWorld w, double camX, double camZ, float day) {

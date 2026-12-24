@@ -18,6 +18,48 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.99: Wings Over the Isles
+
+The fourth update in **The Sky Opens** arc. The Sky is no longer empty: it has creatures of its own, drawn on a brand-new second half of the mob sheet.
+
+### Cloud Ram (harmless)
+
+A ram whose fleece is cloud, with gold horns curling round its ears and calm gold eyes.
+
+- **Where:** it grazes the grassy tops of the isles in small numbers, wandering and stopping to graze.
+- **Edges:** it never walks off an edge on purpose. If it's knocked off, its fleece carries it down gently, never faster than 2.5 blocks a second.
+- **Drops:** wool, mutton, and sometimes a Cloudbank.
+
+### Zephyr Ray (harmless)
+
+A broad, pale-blue ray with a band of zephyrite blue. Its wingtips ripple slowly as it glides in wide circles through the open air between the isles. If an isle is in the way, it rises and tightens its circle.
+
+- **Drops:** feathers, and sometimes Zephyrite.
+
+### Shardling (hostile)
+
+Seven shards of meteorite turning round a glowing Quantum heart.
+
+- **Where:** Shardlings are born in the craters of the fallen stars and drift lazily over their crater.
+- **Hunting:** they dart at anyone within fourteen blocks, strike for four, and pull back before the next dart. Their shards flare outwards when they strike.
+- **Peaceful:** they don't appear on peaceful.
+- **Drops:** astral metal, meteorite, and sometimes astral gold or a Quantum Shard. They're another way to gather the star metals.
+
+### Also
+
+- **Spawning:** the Sky now spawns its own creatures, at most six rams, three rays and four Shardlings at a time. The Highlands' herds (sheep, cattle, wolves and the rest) no longer turn up in the Sky.
+- **Mob sheet:** it doubles from 16 rows to 32, so there's room for many more creatures. Mob kinds 36, 37 and 38.
+
+### Tests
+
+New test **V0199SkyCreaturesTest** (31 checks). It covers:
+
+- kinds, health, harm, hunting, models, experience and the sheet;
+- where each creature appears in a generated Sky, the spawn limits, peaceful, and staying out of other dimensions;
+- the ram's slow fall, the ray's gliding and a Shardling closing in;
+- the loot tables and the game wiring.
+- Removed Attam.
+
 ## Alpha v0.1.98: Temples of Eon
 
 The third update in **The Sky Opens** arc brings the temples of a people who lived among the isles long before the gates fell to ruin.

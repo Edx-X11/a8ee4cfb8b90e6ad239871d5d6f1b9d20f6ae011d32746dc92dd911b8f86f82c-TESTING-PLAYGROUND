@@ -4,7 +4,7 @@
 the old floor of the world into the deep strata, and find what was left behind: empty villages, buried halls and
 citadels floating in the high air. Build, farm, sail, fight, and share a realm with friends.
 
-*Alpha v0.1.98. Proprietary software, see [LICENSE](LICENSE) and the [EULA](EULA.md).*
+*Alpha v0.1.99. Proprietary software, see [LICENSE](LICENSE) and the [EULA](EULA.md).*
 
 ![Highland meadows](docs/screenshots/highland-meadows.jpg)
 
@@ -63,6 +63,9 @@ MarshLauncher; press **PLAY**. Step-by-step help: **[docs/](docs/README.md)**.
 
 - **Temples of Eon** (v0.1.98+): marble temples with gold-cornered colonnades crown some of the big sky isles; their
   sanctums hold enchanted treasure.
+
+- **Wings over the isles** (v0.1.99+): the Sky's own creatures: grazing Cloud Rams that drift down on their fleece,
+  gliding Zephyr Rays, and Shardlings born in the star craters.
 
 - **Recipe guide** (v0.1.95+): the panel beside your inventory lists what you can make from what you carry. Click a
   recipe to lay its items into the crafting grid (shift-click for as many as you can make).

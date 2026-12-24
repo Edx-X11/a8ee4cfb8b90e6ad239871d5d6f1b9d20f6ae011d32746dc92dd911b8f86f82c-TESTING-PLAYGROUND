@@ -100,7 +100,7 @@ public class V0167MonstersTest {
         check(face > 2, "the skull's sockets glow like embers");
         int holes = 0; for (int y = 0; y < 16; y++) if ((MarshintineHostileModels.texel(MarshintineHostileModels.T_RIBS, 5, y, 0.5) >>> 24) == 0) holes++;
         check(holes >= 6, "you can see between the ribs");
-        check(MarshintinePassiveMobs.ROWS == 16, "the mob sheet has room for 128 tiles");
+        check(MarshintinePassiveMobs.ROWS >= 16, "the mob sheet has room for at least 128 tiles");
 
         System.out.println(fails == 0 ? "ALL V0167 CHECKS PASSED (" + n + ")" : fails + " of " + n + " V0167 CHECKS FAILED");
         System.exit(fails == 0 ? 0 : 1);

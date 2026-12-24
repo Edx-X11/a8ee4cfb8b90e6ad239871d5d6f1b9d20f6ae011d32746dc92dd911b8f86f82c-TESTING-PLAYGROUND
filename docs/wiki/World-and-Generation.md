@@ -172,3 +172,10 @@ struck (`MarshintineStarfall.strike` is null) and not the home isle. The base is
 the 21 x 15 footprint. `blocks(t)` lists every block in temple-local coordinates (u along, v across, dy up), air
 included. Footing blocks (id -1) fill only air. `apply` places the blocks that fall in the chunk and registers the
 two chests with `marshintine:temple_of_eon`. `dressLoot` enchants gear and books when a chest is first opened.
+
+## The Sky's creatures (v0.1.99)
+`MarshintineSkyCreatures` adds mob kinds 36 (Cloud Ram), 37 (Zephyr Ray) and 38 (Shardling), which run in the
+creature machinery (`MarshintineHostiles.isGuardian`; rams and rays are `isHarmless`). Every 3 s `tick` tries one
+spawn: a ram on isle grass (`ramSpot`), a ray in open air (`raySpot`) or, off peaceful, a Shardling over the nearest
+crater floor (`shardSpot`). Limits are 6, 3 and 4. Each moves itself from `MarshintineHostiles.steer`. Their tiles
+are 128..136 on the mob sheet, which now has 32 rows. The Highland herds no longer spawn in the Sky.
