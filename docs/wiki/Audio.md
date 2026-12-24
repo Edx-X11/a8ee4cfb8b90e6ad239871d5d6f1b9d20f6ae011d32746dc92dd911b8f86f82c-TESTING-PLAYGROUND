@@ -60,3 +60,37 @@ see the Version History for the soundtrack releases (v0.1.12, v0.1.16, v0.1.23).
 1.2, 1.5, 2, 2.52, 3, 4.07 of 196 Hz) with decays from 5.5 s down to 0.6 s; near bells add a 20 ms clapper knock;
 far bells drop partials above 2.6x and pass through a one-pole low-pass. Played through the mixer at
 `bellVolume(distance)`.
+
+## Skysong: the Sky's music (v0.1.114)
+
+The Sky has a soundtrack of its own. Its pieces play only there, and the Highlands' and the Hollow's never do.
+`MarshintineMusicDirector.sky` is set while you are in the Sky, and `choose` keeps the two sets apart.
+
+Two new instruments, both built from sine partials like the rest:
+
+- **Sub bass** (`Inst.SUB`): a deep sine with a touch of octave, a slow swell, a gentle breathing and a long fade.
+  It is the low warmth under the lullabies.
+- **Pluck** (`Inst.PLUCK`): a soft synth note whose odd harmonics die first, with two voices a hair apart. It leads
+  the bright pieces.
+
+Three new accompaniment patterns: `lullaby` (a sub bass swelling under each chord, with a few soft high piano notes),
+`skip` (a pluck bouncing in swung eighths over a short sub bass) and `glide` (a held sub bass with pluck chimes
+climbing the chord).
+
+| Piece | Key and tempo | Mood |
+|---|---|---|
+| Isles Asleep | A Lydian, 54 | day, a sub-bass lullaby |
+| Windward | C Mixolydian, 96 | day, bouncing pluck |
+| The Cloudbank | D major, 50 | day, slow and warm |
+| Zephyrite Glow | B Dorian, 70 | day, gliding chimes |
+| Under the Glowvines | G minor, 52 | night lullaby |
+| Eon's Last Light | E Lydian, 46 | night, sparse |
+
+Music discs (items 596 to 599, jukebox states 15 to 18):
+
+- Featherfall (Sky Crypts, outposts)
+- Lullaby for the Eloyion (the Shattered Tower)
+- The Knights of Yemora (the Archive of Yemora)
+- Through the Sky Gate (Temples of Eon)
+
+Every note is written by the game, and no existing tune is used. V01114SkysongTest runs 15 checks.

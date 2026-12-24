@@ -76,12 +76,15 @@ public final class MarshintineMusicDirector {
     /** The context's tags (also the moods scripts may set). */
     /** v0.1.23: the Hollow's biome tag ("mouldfen", "sporewood", "gloomcap", "barrens", "spires", or "warden" near it) while the player is there, else null. */
     public static volatile String hollow;
+    /** v0.1.114: true while the player is in the Sky (its own soundtrack plays there and nowhere else). */
+    public static volatile boolean sky;
 
     public static java.util.Set<String> tags(Ctx c) {
         java.util.Set<String> t = new java.util.HashSet<>();
         String h = hollow;
         if (h != null) { t.add("hollow"); t.add(h); return t; }
         if (c.veil()) { t.add("veil"); return t; }
+        if (sky) { t.add("sky"); t.add(c.day() < 0.35 ? "night" : "day"); t.add("calm"); return t; }   /* v0.1.114 */
         if (c.underground()) { t.add(c.y() < -20 ? "deep" : "cave"); if (c.y() < -20) t.add("dwarven"); return t; }
         BiomeProvider.Biome b = c.biome();
         if (c.y() > 150 || b == BiomeProvider.Biome.GLACIAL_PEAKS || b == BiomeProvider.Biome.SNOWY_CRAGS) t.add("high");
@@ -104,12 +107,14 @@ public final class MarshintineMusicDirector {
         MarshintineSoundtrack.Plan best = null; double bestScore = -1;
         java.util.List<MarshintineSoundtrack.Plan> all = new java.util.ArrayList<>(java.util.List.of(MarshintineSoundtrack.TRACKS));
         all.addAll(java.util.List.of(MarshintineSoundtrack.HOLLOW));   // v0.1.23
+        all.addAll(java.util.List.of(MarshintineSoundtrack.SKY));   /* v0.1.114 */
         for (MarshintineSoundtrack.Plan p : all) {
             double s = 0;
             for (String tg : p.tags()) if (tags.contains(tg)) s += tg.equals("veil") || tg.equals("deep") || tg.equals("cave") || tg.equals("high") || tg.equals("hollow") ? 10 : tg.equals("calm") ? 0.5 : 3;
             java.util.List<String> pt = java.util.Arrays.asList(p.tags());
             boolean special = pt.contains("veil") || pt.contains("cave") || pt.contains("deep") || pt.contains("hollow");
             if (tags.contains("hollow") && !pt.contains("hollow")) s = -2;   // nothing from the Highlands plays in the Hollow
+            if (tags.contains("sky") != pt.contains("sky")) s = -2;   /* v0.1.114: the Sky has its own music, and keeps it */
             if (pt.contains("cathedral") && !tags.contains("cathedral")) s = -1;   // v0.1.37: Vespers belongs to the cathedral alone
             if (pt.contains("capital") && !tags.contains("capital")) s = -1;       // v0.1.52: and Ardcraig's waltz to the city
             if (pt.contains("regent") && !tags.contains("regent")) s = -1;         // v0.1.52: the court only while the Regent fights

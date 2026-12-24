@@ -301,6 +301,7 @@ and adventure mod, a sky dimension, a giant-creature mod); everything we make is
 - v0.1.111 Fortress of Yemora: `MarshintineYemoraFortress` (rock, wall, keep with Archive, spiral shaft, DFS labyrinth Crypt of Eons with the Heart), 6 loot tables, 16 Archive books, gen 164.
 - v0.1.112 Baubles: `MarshintineBaubles` (8 slots, 25 items, canisters, packs, effects mirrored by `sync`), BAUB player tag, item atlas to 48 rows, stacked heart rows.
 - v0.1.113 The Grand Gateway: gen 165, a 42-block gateway of 56 Sky Gate tiles, the ruined fortress, and the terrain shader's 48-row fix.
+- v0.1.114 Skysong: the Sky's own six pieces and four discs, a sub bass and a pluck, the director keeping the Sky's music apart.
 - Next: v0.1.40 audits from the daily runs (stack limits per item, item drops despawning); then more Hollow ideas.
 
 ### Later (after everything above) - the Hollow Cathedral

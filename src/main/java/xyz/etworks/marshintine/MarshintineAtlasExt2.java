@@ -206,6 +206,8 @@ public final class MarshintineAtlasExt2 {
     static final int[] DISC_LABELS = {0xFF8A5A3A, 0xFF5E7A44, 0xFF3A78B0, 0xFFE8A6C8, 0xFFB8D068, 0xFF7ADCC8};
     /** v0.1.52: the Hollow discs' labels: Ardcraig gold, glass-garden green, voidsilver violet. */
     static final int[] HOLLOW_DISC_LABELS = {0xFFD8A43A, 0xFF8CE0B0, 0xFF9A6AE0};
+    /** v0.1.114: the Sky discs' labels: feather white, Eloyion gold, Yemora blue, Sky Gate cyan. */
+    static final int[] SKY_DISC_LABELS = {0xFFF4F6FF, 0xFFF0D478, 0xFF5E7ACC, 0xFF7CE0FF};
 
     /** A music disc: a dark grooved record with a coloured label and a sheen. */
     static int[] disc(int label) {
@@ -249,6 +251,7 @@ public final class MarshintineAtlasExt2 {
         if (id == MarshintineSkyForge.SKY_FORGE) return MarshintineSkyForge.icon16(id);   /* v0.1.108 */
         if (id >= MarshintineSkyFarm.FIRST_ITEM && id <= MarshintineSkyFarm.LAST_ITEM) return MarshintineSkyFarm.icon16(id);   /* v0.1.109 */
         if (id >= MarshintineEloyion.FIRST_ITEM && id <= MarshintineEloyion.LAST_ITEM) return MarshintineEloyion.icon16(id);   /* v0.1.110 */
+        if (id >= MarshintineMusic.FIRST_SKY_DISC && id < MarshintineMusic.FIRST_SKY_DISC + MarshintineMusic.SKY_DISC_COUNT) return disc(SKY_DISC_LABELS[id - MarshintineMusic.FIRST_SKY_DISC]);   /* v0.1.114 */
         if (id >= MarshintineBaubles.FIRST_ITEM && id <= MarshintineBaubles.LAST_ITEM) return MarshintineBaubles.icon16(id);   /* v0.1.112 */
         if (id >= MarshintineBiomes174.RUST_STONE && id <= MarshintineBiomes174.BLEACHED_STONE) return MarshintineBiomes174.icon16(id);   // v0.1.74
         if (id == MarshintineStratosphere.LIGHTNING_ROD || id == MarshintineStratosphere.CITADEL_BRICK) {   // v0.1.19 blocks

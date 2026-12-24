@@ -18,6 +18,32 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.114: Skysong
+
+The Sky now has its own music. Its six new pieces play only in the Sky, and the Highlands' music stays in the Highlands.
+
+- **Two new instruments.** A deep, warm **sub bass** that swells and breathes under the slow pieces, and a soft **synth pluck** that leads the bright ones.
+- **Lullabies.** *Isles Asleep*, *The Cloudbank* and *Under the Glowvines*: slow, warm and low, for drifting between the isles.
+- **Bright tunes.** *Windward* bounces along on the pluck, and *Zephyrite Glow* climbs in chimes.
+- **For the night.** *Eon's Last Light* is sparse and Lydian, for the tower and the fortress after dark.
+
+### Four new music discs
+
+- **Featherfall**: bright and bouncing. Found in Sky Crypts and outposts.
+- **Lullaby for the Eloyion**: a slow minor lullaby. Found in the Shattered Tower.
+- **The Knights of Yemora**: a Dorian waltz for the Five. Found in the Archive.
+- **Through the Sky Gate**: Lydian chimes. Found in the Temples of Eon.
+
+Play them in any Highland Jukebox. As always, every note is written and played by the game itself.
+
+### For developers
+
+- `Inst.SUB` and `Inst.PLUCK`, and the `lullaby`, `skip` and `glide` patterns.
+- `MarshintineSoundtrack.SKY` and `SKY_DISCS`; `MarshintineMusicDirector.sky`.
+- Items 596 to 599 use jukebox states 15 to 18.
+- V01114SkysongTest runs 15 checks.
+- Removed Attam.
+
 ## Alpha v0.1.113: The Grand Gateway
 
 ### Important fix

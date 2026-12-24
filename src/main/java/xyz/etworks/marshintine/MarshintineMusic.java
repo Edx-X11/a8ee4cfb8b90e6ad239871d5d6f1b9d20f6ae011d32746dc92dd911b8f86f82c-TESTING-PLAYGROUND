@@ -49,8 +49,11 @@ public final class MarshintineMusic {
     /** v0.1.52: the three Hollow discs (items 448..450). */
     public static final int FIRST_HOLLOW_DISC = 448, HOLLOW_DISC_COUNT = 3;
     public static MarshintineSoundtrack.Plan hollowDisc(int itemId) { int i = itemId - FIRST_HOLLOW_DISC; return i >= 0 && i < HOLLOW_DISC_COUNT ? MarshintineSoundtrack.HOLLOW_DISCS[i] : null; }
-    /** Any piano-played disc: the v0.1.16 six or the v0.1.52 Hollow three. */
-    public static MarshintineSoundtrack.Plan planDisc(int itemId) { MarshintineSoundtrack.Plan p = pianoDisc(itemId); return p != null ? p : hollowDisc(itemId); }
+    /** v0.1.114: the Sky's four discs (items 596..599). */
+    public static final int FIRST_SKY_DISC = 596, SKY_DISC_COUNT = 4;
+    public static MarshintineSoundtrack.Plan skyDisc(int itemId) { int i = itemId - FIRST_SKY_DISC; return i >= 0 && i < SKY_DISC_COUNT ? MarshintineSoundtrack.SKY_DISCS[i] : null; }
+    /** Any piano-played disc: the v0.1.16 six, the v0.1.52 Hollow three or the v0.1.114 Sky four. */
+    public static MarshintineSoundtrack.Plan planDisc(int itemId) { MarshintineSoundtrack.Plan p = pianoDisc(itemId); if (p == null) p = hollowDisc(itemId); return p != null ? p : skyDisc(itemId); }
     /** True for every music disc item (313..316, 365..370 and 448..450). */
     public static boolean isDisc(int itemId) { return disc(itemId) != null || planDisc(itemId) != null; }
     /** A disc's title, or null. */

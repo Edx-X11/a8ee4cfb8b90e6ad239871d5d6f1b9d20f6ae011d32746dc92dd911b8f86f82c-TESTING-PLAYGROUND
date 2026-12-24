@@ -27,7 +27,7 @@ public final class MarshintineSoundtrack {
     static final int[] IONIAN = {0, 2, 4, 5, 7, 9, 11}, DORIAN = {0, 2, 3, 5, 7, 9, 10}, MIXOLYDIAN = {0, 2, 4, 5, 7, 9, 10},
             AEOLIAN = {0, 2, 3, 5, 7, 8, 10}, LYDIAN = {0, 2, 4, 6, 7, 9, 11}, PHRYGIAN = {0, 1, 3, 5, 7, 8, 10};
 
-    public enum Inst { PIANO, CELESTA, PAD }
+    public enum Inst { PIANO, CELESTA, PAD, SUB, PLUCK }   /* v0.1.114: the Sky's deep sub bass and soft synth pluck */
 
     /**
      * A piece's plan. Chords are scale degrees (0 = the tonic chord) per two bars (one bar in 3/4); each section lists
@@ -159,7 +159,57 @@ public final class MarshintineSoundtrack {
                 "pulse", false, true, 0.8f, 0x5117E5L, new String[]{}),
     };
 
+    // ---- v0.1.114 "Skysong": the Sky's own six pieces (heard only in the Sky): warm sub bass, slow pads, a soft pluck ----
+    public static final Plan[] SKY = {
+        new Plan("isles_asleep", "Isles Asleep", LYDIAN, 57, 54, 4,
+                new int[][]{{0, 1, 0, 5}, {0, 1, 3, 4}, {5, 3, 1, 0}, {0, 1, 0, 0}},
+                new double[][]{{0, 2, 4}, {2, 1, 6}, {3, 1, 7}, {4, 4, 4}},
+                "lullaby", true, true, 0.45f, 0x51EE9L, new String[]{"sky", "day", "calm"}),
+        new Plan("windward", "Windward", MIXOLYDIAN, 60, 96, 4,
+                new int[][]{{0, 6, 3, 0}, {0, 6, 3, 4}, {3, 6, 0, 4}, {0, 6, 3, 0}},
+                new double[][]{{0, 0.5, 4}, {0.5, 0.5, 5}, {1, 1, 7}, {2, 0.5, 5}, {2.5, 0.5, 4}, {3, 1, 2}, {4, 1.5, 4}, {6, 1, 2}, {7, 1, 0}},
+                "skip", false, false, 0.9f, 0x3171DL, new String[]{"sky", "day"}),
+        new Plan("the_cloudbank", "The Cloudbank", IONIAN, 62, 50, 4,
+                new int[][]{{0, 3, 0, 4}, {5, 3, 0, 4}, {3, 4, 5, 0}, {0, 3, 4, 0}},
+                new double[][]{{0, 3, 4}, {3, 1, 3}, {4, 2, 2}, {6, 2, 4}},
+                "lullaby", false, true, 0.4f, 0xC10DBL, new String[]{"sky", "day", "calm"}),
+        new Plan("zephyrite_glow", "Zephyrite Glow", DORIAN, 59, 70, 4,
+                new int[][]{{0, 3, 6, 0}, {0, 3, 4, 0}, {3, 6, 2, 6}, {0, 3, 6, 0}},
+                new double[][]{{0, 1, 4}, {1, 1, 6}, {2, 2, 7}, {5, 1, 6}, {6, 2, 4}},
+                "glide", true, true, 0.6f, 0x2E9F1L, new String[]{"sky", "day"}),
+        new Plan("under_the_glowvines", "Under the Glowvines", AEOLIAN, 55, 52, 4,
+                new int[][]{{0, 5, 3, 6}, {0, 5, 6, 4}, {5, 3, 0, 6}, {0, 5, 6, 0}},
+                new double[][]{{0, 2, 7}, {2, 2, 6}, {4, 4, 4}},
+                "lullaby", true, true, 0.35f, 0x610E5L, new String[]{"sky", "night", "calm"}),
+        new Plan("eons_last_light", "Eon's Last Light", LYDIAN, 52, 46, 4,
+                new int[][]{{0, 4, 1, 0}, {5, 1, 4, 0}, {3, 1, 5, 4}, {0, 1, 0, 0}},
+                new double[][]{{0, 4, 9}, {4, 2, 8}, {6, 2, 7}},
+                "sparse", true, true, 0.3f, 0xE0A11L, new String[]{"sky", "night"}),
+    };
+
+    // ---- v0.1.114: the Sky's four music discs (items 596..599) ----
+    public static final Plan[] SKY_DISCS = {
+        new Plan("featherfall", "Featherfall", IONIAN, 64, 104, 4,
+                new int[][]{{0, 4, 5, 3}, {0, 4, 3, 4}, {5, 3, 0, 4}, {0, 4, 3, 0}},
+                new double[][]{{0, 0.5, 4}, {0.5, 0.5, 4}, {1, 0.5, 5}, {1.5, 0.5, 7}, {2, 1, 5}, {3, 1, 4}, {4, 0.5, 2}, {4.5, 0.5, 4}, {5, 1, 5}, {6, 2, 4}},
+                "skip", true, false, 1.0f, 0xFEA7L, new String[]{}),
+        new Plan("lullaby_for_the_eloyion", "Lullaby for the Eloyion", AEOLIAN, 50, 48, 4,
+                new int[][]{{0, 5, 3, 4}, {0, 5, 6, 4}, {3, 6, 0, 4}, {0, 5, 3, 0}},
+                new double[][]{{0, 3, 4}, {3, 1, 3}, {4, 2, 2}, {6, 2, 0}},
+                "lullaby", true, true, 0.45f, 0xE101L, new String[]{}),
+        new Plan("knights_of_yemora", "The Knights of Yemora", DORIAN, 50, 84, 3,
+                new int[][]{{0, 0, 6, 6, 3, 3, 4, 4}, {0, 0, 6, 6, 5, 5, 4, 4}, {3, 3, 6, 6, 0, 0, 4, 4}, {0, 0, 6, 6, 4, 4, 0, 0}},
+                new double[][]{{0, 1, 4}, {1, 1, 5}, {2, 1, 7}, {3, 2, 6}, {5, 1, 4}},
+                "waltz", false, true, 0.75f, 0x7E40AL, new String[]{}),
+        new Plan("through_the_sky_gate", "Through the Sky Gate", LYDIAN, 62, 88, 4,
+                new int[][]{{0, 1, 0, 4}, {5, 1, 0, 4}, {3, 1, 5, 1}, {0, 1, 4, 0}},
+                new double[][]{{0, 1, 4}, {1, 1, 6}, {2, 1, 7}, {3, 1, 9}, {4, 2, 7}, {6, 2, 6}},
+                "glide", true, true, 0.7f, 0x5C9A7EL, new String[]{}),
+    };
+
     public static Plan track(String id) {
+        for (Plan p : SKY) if (p.id().equals(id)) return p;
+        for (Plan p : SKY_DISCS) if (p.id().equals(id)) return p;
         for (Plan p : TRACKS) if (p.id().equals(id)) return p;
         for (Plan p : HOLLOW) if (p.id().equals(id)) return p;
         for (Plan p : DISCS) if (p.id().equals(id)) return p;
@@ -223,6 +273,21 @@ public final class MarshintineSoundtrack {
             case "octaves" -> { for (int k = 0; k < 8; k += 4) { out.add(new Note(t + k, 4.2, bass, Inst.PIANO, v * 1.1f, -0.3f)); out.add(new Note(t + k, 4.2, bass + 12, Inst.PIANO, v * 0.8f, -0.2f)); } out.add(new Note(t + 2, 2, fifth, Inst.PIANO, v * 0.6f, 0.1f)); out.add(new Note(t + 6, 2, third, Inst.PIANO, v * 0.6f, 0.1f)); }
             case "waltz" -> { out.add(new Note(t, 3.2, bass, Inst.PIANO, v, -0.35f)); out.add(new Note(t + 1, 0.9, fifth, Inst.PIANO, v * 0.65f, 0.05f)); out.add(new Note(t + 1, 0.9, third + 12, Inst.PIANO, v * 0.55f, 0.15f)); out.add(new Note(t + 2, 0.9, fifth, Inst.PIANO, v * 0.6f, 0.05f)); out.add(new Note(t + 2, 0.9, third + 12, Inst.PIANO, v * 0.5f, 0.15f)); }
             case "bounce" -> { for (int k = 0; k < 8; k++) out.add(new Note(t + k, 0.9, (k % 2 == 0) ? bass + (k % 4 == 2 ? 7 : 0) : third + 12, Inst.PIANO, (k % 2 == 0 ? v : v * 0.7f), k % 2 == 0 ? -0.35f : 0.2f)); }
+            case "lullaby" -> {   // v0.1.114: a sub bass swelling under each chord, a few soft high piano notes
+                out.add(new Note(t, slot + 0.5, bass, Inst.SUB, 0.55f, 0f));
+                int[] seq = {fifth, third + 12, ninth, fifth + 12};
+                for (int k = 0; k < 4; k++) if (k != 3 || r.nextBoolean()) out.add(new Note(t + k * 2 + (k == 0 ? 0 : 0.05), slot - k * 2 + 0.5, seq[k], Inst.PIANO, v * 0.62f, -0.35f + k * 0.22f));
+            }
+            case "skip" -> {   // v0.1.114: a bouncing pluck in swung eighths over a short sub bass
+                out.add(new Note(t, 1.6, bass, Inst.SUB, 0.6f, 0f)); out.add(new Note(t + 4, 1.6, bass + 7, Inst.SUB, 0.5f, 0f));
+                int[] seq = {third + 12, fifth + 12, ninth + 12, fifth + 24, ninth + 12, fifth + 12, third + 12, fifth + 12};
+                for (int k = 0; k < 16; k++) { double sw = (k & 1) == 1 ? 0.08 : 0; out.add(new Note(t + k * 0.5 + sw, 0.45, seq[k % 8], Inst.PLUCK, (k & 1) == 0 ? 0.30f : 0.22f, (k % 4 < 2 ? -0.35f : 0.35f))); }
+            }
+            case "glide" -> {   // v0.1.114: a held sub bass and slow pluck chimes climbing the chord
+                out.add(new Note(t, slot + 0.5, bass, Inst.SUB, 0.5f, 0f));
+                int[] seq = {third + 12, fifth + 12, ninth + 12, seventh + 24, ninth + 12};
+                for (int k = 0; k < 5; k++) out.add(new Note(t + k * 1.5, 1.3, seq[k], Inst.PLUCK, 0.26f - k * 0.02f, -0.5f + k * 0.25f));
+            }
             default -> out.add(new Note(t, slot, bass, Inst.PIANO, v, 0f));
         }
         if (p.pad()) { out.add(new Note(t, slot + 1, third, Inst.PAD, 0.22f, -0.3f)); out.add(new Note(t, slot + 1, fifth, Inst.PAD, 0.2f, 0.3f)); }
@@ -237,7 +302,8 @@ public final class MarshintineSoundtrack {
             int d = (int) m[2] + shift + (section == 3 && r.nextFloat() < 0.3f ? 1 : 0);
             int midi = pitch(p.mode(), p.root() + 12, d);
             double start = t + m[0] + (r.nextFloat() - 0.5f) * 0.04, len = m[1] + 0.6;
-            out.add(new Note(start, len, midi, Inst.PIANO, 0.5f + r.nextFloat() * 0.08f, 0.15f));
+            boolean plucked = p.lh().equals("skip") || p.lh().equals("glide");   /* v0.1.114: the Sky's bright tunes sing on the pluck */
+            out.add(new Note(start, plucked ? Math.min(len, 1.4) : len, midi, plucked ? Inst.PLUCK : Inst.PIANO, (plucked ? 0.42f : p.lh().equals("lullaby") ? 0.40f : 0.5f) + r.nextFloat() * 0.08f, 0.15f));
             if (p.celesta() && r.nextFloat() < 0.35f) out.add(new Note(start, len * 0.8, midi + 12, Inst.CELESTA, 0.28f, 0.45f));
         }
     }
@@ -364,6 +430,49 @@ public final class MarshintineSoundtrack {
         }
     }
 
+    /** v0.1.114 the sub bass: a deep sine with a touch of octave, a slow swell, a gentle breathing and a long fade. */
+    static void sub(float[] l, float[] rr, int start, double f, double hold, float vel, float pan) {
+        double rel = 1.6;
+        int samples = Math.min(l.length - start, (int) ((hold + rel) * RATE));
+        if (samples <= 0) return;
+        int att = (int) (Math.min(0.35, hold * 0.4) * RATE), holdS = (int) (hold * RATE);
+        float gl = (float) Math.sqrt(0.5 * (1 - pan)), gr = (float) Math.sqrt(0.5 * (1 + pan));
+        double[][] parts = {{1, 1.0}, {2, 0.22}, {3, 0.05}};
+        for (double[] pt : parts) {
+            double fk = f * pt[0], w = 2 * Math.PI * fk / RATE, cw = Math.cos(w), sw = Math.sin(w), c = 1, sn = 0;
+            for (int i = 0; i < samples; i++) {
+                double e = Math.min(1, i / (double) Math.max(1, att));
+                if (i > holdS) e *= 1 - (i - holdS) / (double) (samples - holdS);
+                e *= 0.92 + 0.08 * Math.sin(2 * Math.PI * 0.35 * i / RATE);   // a slow breath
+                float s = (float) (vel * 0.45 * pt[1] * e * sn);
+                l[start + i] += s * gl; rr[start + i] += s * gr;
+                double nc = c * cw - sn * sw; sn = c * sw + sn * cw; c = nc;
+                if ((i & 1023) == 1023) { double m = 1 / Math.sqrt(c * c + sn * sn); c *= m; sn *= m; }
+            }
+        }
+    }
+
+    /** v0.1.114 the pluck: a soft synth note (odd-leaning harmonics, the high ones dying first), two voices a hair apart. */
+    static void pluck(float[] l, float[] rr, int start, double f, double hold, float vel, float pan) {
+        int samples = Math.min(l.length - start, (int) (Math.min(hold + 0.9, 3.0) * RATE));
+        if (samples <= 0) return;
+        float gl = (float) Math.sqrt(0.5 * (1 - pan)), gr = (float) Math.sqrt(0.5 * (1 + pan));
+        int att = (int) (0.004 * RATE), holdS = (int) (hold * RATE);
+        for (int v = 0; v < 2; v++) for (int k = 1; k <= 6; k++) {
+            double fk = f * k * (v == 0 ? 1.0 : 1.004);
+            if (fk > TOP) continue;
+            double amp = vel * 0.30 * (k % 2 == 1 ? 1.0 : 0.45) / Math.pow(k, 1.3), tau = 0.55 / k + 0.05;
+            double w = 2 * Math.PI * fk / RATE, cw = Math.cos(w), sw = Math.sin(w), c = 1, sn = 0, e = 1, d = Math.exp(-1.0 / (tau * RATE));
+            for (int i = 0; i < samples; i++) {
+                double a = (i < att ? i / (double) att : 1) * (i > holdS ? Math.max(0, 1 - (i - holdS) / (0.25 * RATE)) : 1) * (i > samples - 64 ? (samples - i) / 64.0 : 1);
+                float s = (float) (amp * air(fk) * e * a * sn);
+                l[start + i] += s * gl * (v == 0 ? 1.1f : 0.9f); rr[start + i] += s * gr * (v == 0 ? 0.9f : 1.1f);
+                double nc = c * cw - sn * sw; sn = c * sw + sn * cw; c = nc; e *= d;
+                if ((i & 1023) == 1023) { double m = 1 / Math.sqrt(c * c + sn * sn); c *= m; sn *= m; }
+            }
+        }
+    }
+
     /** A stereo hall: four damped feedback combs per side, then two all-pass diffusers; the two sides differ slightly. */
     static void hall(float[] l, float[] r, float wet) {
         int n = l.length;
@@ -408,6 +517,8 @@ public final class MarshintineSoundtrack {
                 case PIANO -> piano(l, r, start, f, hold, note.vel(), note.pan(), noise);
                 case CELESTA -> celesta(l, r, start, f, hold, note.vel(), note.pan());
                 case PAD -> pad(l, r, start, f, hold, note.vel(), note.pan());
+                case SUB -> sub(l, r, start, f, hold, note.vel(), note.pan());
+                case PLUCK -> pluck(l, r, start, f, hold, note.vel(), note.pan());
             }
         }
         hall(l, r, 0.22f);

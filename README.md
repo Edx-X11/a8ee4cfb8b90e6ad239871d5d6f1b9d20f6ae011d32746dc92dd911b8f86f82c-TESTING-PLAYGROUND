@@ -4,7 +4,7 @@
 the old floor of the world into the deep strata, and find what was left behind: empty villages, buried halls and
 citadels floating in the high air. Build, farm, sail, fight, and share a realm with friends.
 
-*Alpha v0.1.113. Proprietary software, see [LICENSE](LICENSE) and the [EULA](EULA.md).*
+*Alpha v0.1.114. Proprietary software, see [LICENSE](LICENSE) and the [EULA](EULA.md).*
 
 ![Highland meadows](docs/screenshots/highland-meadows.jpg)
 
@@ -105,6 +105,9 @@ MarshLauncher; press **PLAY**. Step-by-step help: **[docs/](docs/README.md)**.
 - **Baubles** (v0.1.112+): eight accessory slots beside the inventory (amulet, two rings, belt, two charms, back
   and head) with 22 trinkets. **Heart canisters** raise your health for good, and packs on your back open a backpack
   of up to 36 slots. See the wiki's Baubles page.
+
+- **Skysong** (v0.1.114+): the Sky has its own soundtrack of six pieces: warm sub-bass lullabies and bright, bouncing
+  plucked tunes. There are four new Sky music discs to find.
 
 - **The Sky Gardens** (v0.1.109+): bloomgrain and bloomer bread, sky carrots and golden carrots, melons, and
   glowvines hanging under the isles with glow berries to pick. Old farmsteads stand on some isles, with a cottage,

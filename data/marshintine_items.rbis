@@ -469,4 +469,8 @@ game.register_items([
     { id: 593, key: "wolf_fang_charm", name: "WOLF-FANG CHARM", icon: [8, 32], stack: 1, category: :armor },   // v0.1.112
     { id: 594, key: "fishers_cap", name: "FISHER'S CAP", icon: [9, 32], stack: 1, category: :armor },   // v0.1.112
     { id: 595, key: "highland_circlet", name: "HIGHLAND CIRCLET", icon: [10, 32], stack: 1, category: :armor },   // v0.1.112
+    { id: 596, key: "music_disc_featherfall", name: "MUSIC DISC: FEATHERFALL", icon: [11, 32], stack: 1, category: :miscellaneous },   // v0.1.114
+    { id: 597, key: "music_disc_lullaby_for_the_eloyion", name: "MUSIC DISC: LULLABY FOR THE ELOYION", icon: [12, 32], stack: 1, category: :miscellaneous },   // v0.1.114
+    { id: 598, key: "music_disc_knights_of_yemora", name: "MUSIC DISC: THE KNIGHTS OF YEMORA", icon: [13, 32], stack: 1, category: :miscellaneous },   // v0.1.114
+    { id: 599, key: "music_disc_through_the_sky_gate", name: "MUSIC DISC: THROUGH THE SKY GATE", icon: [14, 32], stack: 1, category: :miscellaneous },   // v0.1.114
 ])

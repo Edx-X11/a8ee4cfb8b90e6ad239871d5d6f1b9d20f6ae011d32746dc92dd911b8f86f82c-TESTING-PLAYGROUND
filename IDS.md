@@ -207,6 +207,10 @@ Creature kinds 23 (Storm Sentinel) and 24 (Sky Wisp) are the citadel guardians (
 | 593 | wolf_fang_charm | Wolf-Fang Charm | bauble (charm): +1 melee damage (v0.1.112) |
 | 594 | fishers_cap | Fisher'S Cap | bauble (head): fish bite faster (v0.1.112) |
 | 595 | highland_circlet | Highland Circlet | bauble (head): regenerate 1 per 8 s (v0.1.112) |
+| 596 | music_disc_featherfall | Music Disc: Featherfall | music disc (Sky): bright pluck over sub bass, 104 bpm; jukebox state 15 (v0.1.114) |
+| 597 | music_disc_lullaby_for_the_eloyion | Music Disc: Lullaby For The Eloyion | music disc (Sky): slow sub-bass lullaby, 48 bpm; jukebox state 16 (v0.1.114) |
+| 598 | music_disc_knights_of_yemora | Music Disc: The Knights Of Yemora | music disc (Sky): Dorian waltz, 84 bpm; jukebox state 17 (v0.1.114) |
+| 599 | music_disc_through_the_sky_gate | Music Disc: Through The Sky Gate | music disc (Sky): Lydian pluck chimes, 88 bpm; jukebox state 18 (v0.1.114) |
 
 Farmland (v0.1.71) is Dirt (2) with states 40..43 (bit 0 wet, bit 1 rich), top tiles 113..116. Crops are the flower
 host (9) with state 64 + kind * 8 + age (kinds 0 barley, 1 neeps, 2 tatties, 3 pumpkin stem; ages 0..7), sprite tiles
