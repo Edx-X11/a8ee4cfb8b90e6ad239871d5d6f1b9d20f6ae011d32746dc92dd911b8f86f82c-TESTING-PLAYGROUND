@@ -239,6 +239,8 @@ jobs:
             gh release create "$GITHUB_REF_NAME" dist/* --title "Marshintine Alpha $GITHUB_REF_NAME" --notes-file notes.md --verify-tag
           elif ! gh release view "v$V" >/dev/null 2>&1; then
             gh release create "v$V" dist/* --title "Marshintine Alpha v$V" --notes-file notes.md --target "$GITHUB_SHA"
+            # the nightly that led to this version is now out of date (tonight's run makes the next one)
+            gh release delete "v${V}_Nightly" --yes --cleanup-tag 2>/dev/null || true
           elif [ "${{ github.event_name }}" = "push" ]; then
             # same version pushed again (fixes): refresh its installers and notes
             gh release upload "v$V" dist/* --clobber

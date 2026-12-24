@@ -239,6 +239,9 @@ public class MaintenanceTest {
         check(wf.indexOf("select(endswith(\"_Nightly\"))", night) > night && wf.indexOf("for t in nightly ", night) > night && wf.indexOf("gh release delete \"$t\"", night) > night,
                 "older nightlies and the old 'nightly' tag are removed first, so only one is ever listed");
         check(wf.contains("\"!v*_Nightly\""), "a nightly's v-tag never starts a release run of its own");
+        int rel = wf.indexOf("gh release create \"v$V\"");
+        check(rel > 0 && wf.indexOf("gh release delete \"v${V}_Nightly\"", rel) > rel && wf.indexOf("gh release delete \"v${V}_Nightly\"", rel) < night,
+                "publishing a version removes the nightly that led to it (v0.1.105 out -> v0.1.105_Nightly goes)");
         String j = "[{\"html_url\":\"https://github.com/a/b/releases/tag/v0.1.103_Nightly\",\"tag_name\":\"v0.1.103_Nightly\",\"name\":\"Marshintine v0.1.103_Nightly\",\"prerelease\":true,\"published_at\":\"2026-12-25T03:17:00Z\"},"
                 + "{\"html_url\":\"https://github.com/a/b/releases/tag/v0.1.102\",\"tag_name\":\"v0.1.102\",\"name\":\"Marshintine Alpha v0.1.102\",\"prerelease\":false,\"published_at\":\"2026-12-24T02:14:01Z\"}]";
         var rs = xyz.etworks.marshlauncher.LauncherContent.parseReleases(j);
