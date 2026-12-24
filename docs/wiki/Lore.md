@@ -1,0 +1,55 @@
+# Lore of Marshintine
+
+*The canon, as the author has told it, and as the game's books tell it.*
+
+## The War of Realms
+
+**Lord Vesprinc of the Garden of Hollow** fought to rule every realm, and every old nation fell. In the war's last days
+he shattered the **Tower of Marshintine** and loosed the **Deronxin**. The **anruni Eloyion**, the guardians the
+tower made to care for Eon, turned to stone. Every other living thing changed or died. The war touched every inch of
+the world, the seas and Lopan too. Some peoples survived for years after, but in time none were left except the
+player, the animals and the monsters.
+
+## The Knights of Yemora
+
+There were many knights of Yemora, hundreds at the war's start, but their names are lost to the sands of time. Five
+are remembered:
+
+| Knight | Title |
+|---|---|
+| **Ava Luvien** | the Knight of Death and Woe, the Key Keeper |
+| **Skarini Asfell** | the Knight of Light and Life, Guardian of the Meadowland |
+| **Zariel FurrTail** | the Knight of Void and Magic, Guardian of Realms |
+| **Scortin Van Douric** | the Knight of the Sea, Guardian of Lopan |
+| **Smerkin Vasteel Croti** | the Knight of Eloyion and the sky realm, the Candle of Eons |
+
+The Five sealed Vesprinc in **Escoterra**, the place between the void and light where none go and none come back. It
+cost them their lives and their very souls.
+
+## The Eloyion
+
+The caretakers of Eon, made by the Tower of Marshintine to guard the realm. They fell in the war. Only remains of their
+gear and wings are left, and they are legend on parchment now.
+
+## The Nexus
+
+Before the war, a network of portals joined the realms. When the villages could no longer live, through war, famine
+and disease, many people left through the Nexus. The rest stand empty.
+
+## Places
+
+- **The Meadowland**, Skarini's charge, burned in the war and is now the **Badlands**: leftover magic and demons.
+- **Lopan** (Scortin's charge): free housing, carriages, fishing docks and hot springs.
+- **The BurTINAIN Delta**.
+- **The Fortress of Yemora**, floating in the Sky, with its Archive and the Crypt of Eons.
+
+## The books
+
+| Collection | Where | Tells of |
+|---|---|---|
+| Archive of Yemora (22) | the Fortress of Yemora | the Five, the Rule, the binding, the lost names |
+| Eloyion parchments (10) | the Shattered Tower, Sky Crypts | the guardians and the Deronxin |
+| Farmer's Logs (29) | Sky Garden farmsteads | the farmers driven from the Meadowland |
+| Village books (8) | abandoned villages | famine, the grey cough, the last crossing of the Nexus |
+
+There are 105 books in all. Some in each collection are rare finds.

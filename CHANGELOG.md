@@ -18,6 +18,32 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.115: The Five by Name
+
+The five knights of Yemora who bound Lord Vesprinc in Escoterra now have their true names:
+
+- **Ava Luvien**, the Knight of Death and Woe and the Key Keeper
+- **Skarini Asfell**, the Knight of Light and Life, Guardian of the Meadowland
+- **Zariel FurrTail**, the Knight of Void and Magic, Guardian of Realms
+- **Scortin Van Douric**, the Knight of the Sea, Guardian of Lopan
+- **Smerkin Vasteel Croti**, the Knight of Eloyion and the sky realm, the Candle of Eons
+
+Every book in the Archive of Yemora now tells their story under their own names.
+
+### New books
+
+- **A book in each knight's own hand.** *The Key Keeper*, *Light of the Meadowland*, *Guardian of Realms*, *Tides of Lopan*, and the rare *The Candle of Eons*.
+- ***The Lost Names*.** There were hundreds of knights of Yemora once, and their names are lost to the sands of time.
+- **Six books in the abandoned villages**, which tell why they stand empty: the famine, the grey cough, and the last crossing through the **Nexus**, the old network of portals between the realms. The rare *What the Nexus Is* explains what happened to it.
+
+There are now 105 books in the game. The wiki has a new **Lore** page.
+
+### For developers
+
+- `MarshintineBooks`: the Yemora and village families grow, and the new rare titles are added to `RARE`.
+- V01115TheFiveTest runs 13 checks.
+- Removed Attam.
+
 ## Alpha v0.1.114: Skysong
 
 The Sky now has its own music. Its six new pieces play only in the Sky, and the Highlands' music stays in the Highlands.
@@ -122,7 +148,7 @@ The keep rises four storeys, joined by an open stair:
 
 - **The Great Hall**, where the knights ate at one long table under lanterns.
 - **The Archive of Yemora**, a hall of more than a thousand bookshelves in long aisles. Its chests always hold books. There are sixteen new volumes of the knights' own records, four of them rare: the War of Realms, the Eloyion, Escoterra and the oath of the Five.
-- **The Knights' Hall**, where five effigies stand for Aonghas, Bride, Seumas, Ealasaid and Tomas.
+- **The Knights' Hall**, where five effigies stand for the Five: Ava Luvien, Skarini Asfell, Zariel FurrTail, Scortin Van Douric and Smerkin Vasteel Croti (named in v0.1.115).
 - **The Chapel**, with its gold altar and pews.
 
 ### The Crypt of Eons
