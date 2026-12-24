@@ -18,6 +18,22 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.119: Bug Hunt II
+
+The second bug-hunt release.
+
+- **Wolves you tell to sit now stay where they sit.** Before, every tamed wolf in the realm followed you through any portal, including wolves left sitting at home. They kept their old coordinates, so in the Sky they often fell into the void, and in the Hollow they could end up inside rock. Sitting wolves now stay in their own world and are waiting when you come back. The save remembers which world each wolf is in.
+- **Wolves at your heel arrive with you.** A wolf following you through a portal now appears beside you on the other side, not at its old coordinates in the new world.
+- **Fishing rods wear out.** The Cobalt Rod and Sky Rod showed a durability bar but never lost any. Each catch now costs one use, and Unbreaking helps as it does on tools. A broken rod won't cast until you mend it at an anvil.
+- **Switching items reels your line in.** If you changed to another item with a line out, the bobber stayed in the water forever and the line kept trailing from your hand. Changing items now reels it in.
+- **The fishing line really is visible now.** The v0.1.118 fix looked for a slightly different shade of grey from the one the rods actually use, so the line stayed dark. The rods now show a pale line.
+
+### For developers
+
+- `MarshintineVeilGlue.parkedWolves` and `companionsPending`. `World.wolfDims` is saved in a new trailing `WDMS` tag. It's written last, so older game versions still read everything else in the file.
+- V01119BugHuntTest runs 11 checks, including a save round trip of wolves in three worlds and an old save that has no world marks.
+- Removed Attam.
+
 ## Alpha v0.1.118: Bug Hunt I
 
 The first of eight bug-hunt releases. No new features, only fixes.

@@ -193,7 +193,7 @@ public final class MarshintineSeas {
     /** A dark grey line pixel turned pale; any other colour is kept. */
     static int paleLine(int c) {
         int r = (c >> 16) & 255, g = (c >> 8) & 255, b = c & 255;
-        return Math.max(r, Math.max(g, b)) < 0x60 && Math.abs(r - g) < 14 && Math.abs(g - b) < 14 ? 0xFFD4D6DE : c;
+        return Math.max(r, Math.max(g, b)) < 0x60 && Math.abs(r - g) < 24 && Math.abs(g - b) < 24 ? 0xFFD4D6DE : c;
     }
 
     /** The new rods (the fallback when no sheet is loaded): the Fishing Rod's own icon, its rod recoloured (cobalt blue, or sky white with a gold reel). */

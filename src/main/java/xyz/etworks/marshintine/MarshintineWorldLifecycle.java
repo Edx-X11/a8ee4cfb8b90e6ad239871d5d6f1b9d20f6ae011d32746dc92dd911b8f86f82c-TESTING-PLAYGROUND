@@ -127,7 +127,9 @@ public final class MarshintineWorldLifecycle {
         for (MarshintineMistyVeil.Portal pt : app.veil.portals) w.portals.add(new int[]{pt.dim, pt.x, pt.y, pt.z, pt.alongX ? 1 : 0});
         if (app.veil.hollowReturn != null) w.portals.add(new int[]{-2, app.veil.hollowReturn[0], app.veil.hollowReturn[1], app.veil.hollowReturn[2], app.veil.hollowReturn.length > 3 ? app.veil.hollowReturn[3] : 0});   // v0.1.46: the last number is the gate's type   // v0.1.22: the gate a Hollow trip returns to
         for (Map.Entry<String, int[]> e : app.menu.chestTags.entrySet()) w.chestTags.put(e.getKey(), e.getValue().clone());
-        for (MarshintineGameApp.MobEntity m : app.mobs) if (m.tamed) w.wolves.add(new double[]{m.x, m.y, m.z, m.collar, m.sitting ? 1 : 0, m.hp < 0 ? MarshintineWildlife.WOLF_TAME_HP : m.hp});
+        for (MarshintineGameApp.MobEntity m : app.mobs) if (m.tamed) { w.wolves.add(new double[]{m.x, m.y, m.z, m.collar, m.sitting ? 1 : 0, m.hp < 0 ? MarshintineWildlife.WOLF_TAME_HP : m.hp}); w.wolfDims.add(app.veil.dimension); }
+        for (Map.Entry<Integer, java.util.List<MarshintineGameApp.MobEntity>> e : app.veil.parkedWolves.entrySet())   /* v0.1.119: wolves left sitting in other worlds */
+            for (MarshintineGameApp.MobEntity m : e.getValue()) { w.wolves.add(new double[]{m.x, m.y, m.z, m.collar, 1, m.hp < 0 ? MarshintineWildlife.WOLF_TAME_HP : m.hp}); w.wolfDims.add(e.getKey()); }
         w.signs.putAll(app.signs.texts);
         w.fires.putAll(app.campfires.saveState());
         w.pendingLoot.putAll(MarshintineLootEngine.PENDING_CHEST_LOOT);   // visual polish: unopened structure chests survive a save
@@ -179,7 +181,11 @@ public final class MarshintineWorldLifecycle {
             else if (w.dimension == MarshintineOldKeeps.HOLLOW) app.veil.switchDimension(MarshintineOldKeeps.HOLLOW);
             else if (w.dimension == MarshintineSky.SKY) app.veil.switchDimension(MarshintineSky.SKY);   // v0.1.94
             app.menu.chestTags.putAll(w.chestTags);
-            for (double[] v : w.wolves) { MarshintineGameApp.MobEntity m = new MarshintineGameApp.MobEntity(MarshintineWildlife.WOLF, v[0], v[1], v[2]); m.tamed = true; m.collar = (int) v[3]; m.sitting = v[4] != 0; m.hp = (float) v[5]; app.mobs.add(m); }
+            app.veil.parkedWolves.clear();
+            boolean dims = w.wolfDims.size() == w.wolves.size();
+            for (int i = 0; i < w.wolves.size(); i++) { double[] v = w.wolves.get(i); MarshintineGameApp.MobEntity m = new MarshintineGameApp.MobEntity(MarshintineWildlife.WOLF, v[0], v[1], v[2]); m.tamed = true; m.collar = (int) v[3]; m.sitting = v[4] != 0; m.hp = (float) v[5];
+                int d = dims ? w.wolfDims.get(i) : app.veil.dimension;
+                if (d == app.veil.dimension) app.mobs.add(m); else app.veil.parkedWolves.computeIfAbsent(d, k -> new java.util.ArrayList<>()).add(m); }   /* v0.1.119: each wolf back in its own world */
             app.signs.texts.putAll(w.signs);
             app.campfires.loadState(w.fires);
             for (Map.Entry<String, String> e : w.pendingLoot.entrySet()) MarshintineLootEngine.PENDING_CHEST_LOOT.putIfAbsent(e.getKey(), e.getValue());

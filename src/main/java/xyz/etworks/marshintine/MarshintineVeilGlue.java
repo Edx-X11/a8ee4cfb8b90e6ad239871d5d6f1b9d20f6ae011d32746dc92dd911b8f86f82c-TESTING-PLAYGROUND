@@ -11,6 +11,9 @@ import static org.lwjgl.opengl.GL11.*;
 final class MarshintineVeilGlue {
     final MarshintineGameApp app;
     int dimension = MarshintineMistyVeil.OVERWORLD;
+    /** v0.1.119: tamed wolves told to sit, kept in the world they sit in while the player is elsewhere (before, every wolf followed the player between worlds, at its old coordinates). */
+    final java.util.Map<Integer, java.util.List<MarshintineGameApp.MobEntity>> parkedWolves = new java.util.HashMap<>();
+    boolean companionsPending;
     final List<MarshintineMistyVeil.Portal> portals = new ArrayList<>();
     int defeated;               // bit 1 Colossus, bit 2 Leviathan
     int bonuses;                // bit 1 Cairn's Ward, bit 2 Loch breath (player.dat BONU)
@@ -181,6 +184,10 @@ final class MarshintineVeilGlue {
             }
         } else inSkyGate = 0;
         if (dimension == MarshintineSky.SKY && app.py < MarshintineSky.FALL_Y) fallFromSky();   // v0.1.94: off the bottom of the Sky
+        if (companionsPending && app.chunkWorld.isAreaLoaded((int) Math.floor(app.px), (int) Math.floor(app.pz), 1)) {   /* v0.1.119: following wolves arrive at the player's side, not at their old coordinates in the new world */
+            companionsPending = false;
+            for (MarshintineGameApp.MobEntity m : app.mobs) if (m.tamed && !m.sitting) { m.x = app.px + (Math.random() - 0.5); m.y = app.py; m.z = app.pz + (Math.random() - 0.5); m.vy = 0; }
+        }
         // v0.1.22: Void Gates and the Hollow
         gateScan -= dt;
         if (gateScan <= 0f) { gateScan = 0.5f; scanGates(); }
@@ -572,12 +579,17 @@ final class MarshintineVeilGlue {
         app.chunkWorld.chunks.clear();
         app.chunkWorld.logic = null;   // 2026-12-24: Marshdust starts afresh: its index, pending ticks and primed charges belonged to the dimension left behind
 
+        int from = dimension;
         dimension = to;
         MarshintineSky.active = to == MarshintineSky.SKY;   // v0.1.94: the mesher tints the Sky's grass by its own biomes
         app.chunkWorld.dimension = to;
         MarshintineRegionStorage.dimension = to == MarshintineMistyVeil.VEIL ? MarshintineMistyVeil.DIR : to == MarshintineOldKeeps.HOLLOW ? MarshintineOldKeeps.DIR : to == MarshintineSky.SKY ? MarshintineSky.DIR : null;   // v0.1.94 the Sky
         gates.clear(); inGate = 0;   // v0.1.22
-        app.mobs.removeIf(m -> !m.tamed);
+        for (MarshintineGameApp.MobEntity m : app.mobs) if (m.tamed && m.sitting && from != to) parkedWolves.computeIfAbsent(from, k -> new java.util.ArrayList<>()).add(m);
+        if (from != to) app.mobs.removeIf(m -> !m.tamed || m.sitting); else app.mobs.removeIf(m -> !m.tamed);   /* v0.1.119: sitting wolves stay where they sit */
+        java.util.List<MarshintineGameApp.MobEntity> back = from != to ? parkedWolves.remove(to) : null;
+        if (back != null) app.mobs.addAll(back);
+        companionsPending = from != to;
         app.drops.clear();
         app.machines.carts.clear();
         app.piloting = null;   // 2026-12-23: the helm is let go; the ship stays in the dimension it was flying in

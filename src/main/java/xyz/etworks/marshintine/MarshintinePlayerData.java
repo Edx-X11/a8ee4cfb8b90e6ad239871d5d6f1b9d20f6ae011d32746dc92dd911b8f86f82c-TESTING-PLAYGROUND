@@ -55,6 +55,7 @@ public final class MarshintinePlayerData {
     public static final int CLDR_TAG = 0x434C4452;   /* "CLDR" world: chunk loaders, dimension x y z each (v0.1.97) */
     /** "BAUB" (player, v0.1.112): the worn baubles {8 ids, 8 tags}, the canisters used {hearts, eons} and a pack's extra 18 slots {id, count, tag}. */
     public static final int BAUB_TAG = 0x42415542;
+    public static final int WDIM_TAG = 0x57444D53;   /* "WDMS" world (v0.1.118 bug hunt): the world each tamed wolf is in, one int per WOLF entry; written last */
     public static final int ENCH_TAG = 0x454E4348, XPLV_TAG = 0x58504C56, ARMT_TAG = 0x41524D54;   // "ENCH" world: the realm's enchantment sets; "XPLV", "ARMT" player: experience and armour tags (v0.1.92)
     public static final int DEEP_TAG = 0x44454550;    // "DEEP" (v0.1.88: {roothearts broken, Rootmother down})
     public static final int RIFT_TAG = 0x52494654;    // "RIFT" (v0.1.81: {rifts closed, Warden down})
@@ -128,6 +129,8 @@ public final class MarshintinePlayerData {
         public final Map<String, int[]> chestTags = new HashMap<>();
         /** v0.1.5 tamed wolves {x, y, z, collar, sitting (0/1), hp} (trailing WOLF tag). */
         public final java.util.List<double[]> wolves = new java.util.ArrayList<>();
+        /** v0.1.119: the dimension of each wolf, in the same order (trailing WDMS tag; empty in older saves = all in the saved dimension). */
+        public final java.util.List<Integer> wolfDims = new java.util.ArrayList<>();
         /** v0.1.5 sign texts by "x,y,z" (trailing SIGN tag) and campfire contents by "x,y,z" (FIRE tag). */
         public final Map<String, String> signs = new HashMap<>();
         public final Map<String, float[]> fires = new HashMap<>();
@@ -317,6 +320,7 @@ public final class MarshintinePlayerData {
         if (w.towers != null && w.towers.length > 0) { out.writeInt(TOWR_TAG); out.writeInt(w.towers.length); for (int v : w.towers) out.writeInt(v); }   /* v0.1.101 */
         if (w.loaders != null && w.loaders.length > 0) { out.writeInt(CLDR_TAG); out.writeInt(w.loaders.length); for (int v : w.loaders) out.writeInt(v); }   /* v0.1.97 */
         if (w.favour != null && w.favour.length >= 3 && (w.favour[1] > 0f || w.favour[2] > 0f)) { out.writeInt(SHRN_TAG); out.writeInt((int) w.favour[0]); out.writeFloat(w.favour[1]); out.writeFloat(w.favour[2]); }   // v0.1.75
+        if (!w.wolfDims.isEmpty() && w.wolfDims.size() == w.wolves.size()) { out.writeInt(WDIM_TAG); out.writeInt(w.wolfDims.size()); for (int d : w.wolfDims) out.writeInt(d); }   /* v0.1.119: last, so older readers stop here having read everything else */
         writeChecked(worldFile(worldDir), buf.toByteArray());
     }
 
@@ -353,6 +357,9 @@ public final class MarshintinePlayerData {
                         for (int j = 0; j < CHEST_SLOTS; j++) t[j] = in.readInt();
                         w.chestTags.put(k, t);
                     }
+                } else if (tag == WDIM_TAG) {   /* v0.1.119 */
+                    int n = in.readInt();
+                    for (int i = 0; i < n && in.available() >= 4; i++) w.wolfDims.add(in.readInt());
                 } else if (tag == WOLF_TAG) {
                     int n = in.readInt();
                     for (int i = 0; i < n && in.available() >= 48; i++) { double[] v = new double[6]; for (int j = 0; j < 6; j++) v[j] = in.readDouble(); if (Double.isFinite(v[0]) && Double.isFinite(v[1]) && Double.isFinite(v[2])) w.wolves.add(v); }

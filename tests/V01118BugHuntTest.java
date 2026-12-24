@@ -29,7 +29,7 @@ public class V01118BugHuntTest {
         check(r != null && MarshintineFishingEngine.isLineCast, "water round kelp and seagrass takes a cast too");
         MarshintineFishingEngine.reset();
 
-        check((MarshintineSeas.paleLine(0xFF303032) & 0xFFFFFF) > 0xC00000, "the rod's near-black line pixels are painted pale");
+        check((MarshintineSeas.paleLine(0xFF2A2230) & 0xFFFFFF) > 0xC00000, "the rod's near-black line pixels are painted pale");
         check(MarshintineSeas.paleLine(0xFF6B4423) == 0xFF6B4423 && MarshintineSeas.paleLine(0xFF7A7A7A) == 0xFF7A7A7A, "the wooden rod and the hook keep their colours");
 
         String app = src("MarshintineGameApp.java"), input = src("MarshintineInputHandler.java");
