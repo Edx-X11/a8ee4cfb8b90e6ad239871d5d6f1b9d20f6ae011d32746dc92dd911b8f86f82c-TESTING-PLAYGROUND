@@ -18,6 +18,46 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.96: Starfall
+
+The second update in **The Sky Opens** arc. Long ago, stars fell on the Sky, and some of its isles still carry the scars.
+
+### Struck isles
+
+Every big isle in the **Starfall Barrens** was hit by a falling star, and about one isle in seven anywhere else in the Sky. A struck isle has:
+
+- **A crater.** A bowl is punched into the isle's top, up to 16 blocks across, with a floor of **Scorched Rock**. A rim of thrown rock is heaped around it, and scorch marks fade out across the land beyond. The crater cuts through any trees and mountain tops in the way.
+- **The star itself.** The meteor's core lies half buried in the crater floor. It's a lump of glassy black **Meteorite**, veined with **Astral Metal** and **Astral Gold**. Deep in the middle of the bigger cores you'll find glowing **Quantum** ore.
+- **Cracks.** Three to five cracks run out from the crater through the whole isle, widening towards the edge. You can see the sky through them.
+- **A trail of wreckage.** Under the isle, lumps of meteorite and broken pieces of the isle hang in a long trail. The pieces of isle still have turf on top, soil and stone underneath. The trail falls away down and out towards the lower isles for 60 to 150 blocks, and the lumps get smaller and more scattered as it goes. It never cuts into an isle it passes.
+
+### New blocks and items
+
+| Block | Drops | Needs |
+| --- | --- | --- |
+| Meteorite | itself | slate pickaxe |
+| Scorched Rock | itself | any pickaxe |
+| Astral Metal ore | Astral Metal | iron pickaxe |
+| Astral Gold ore | Astral Gold | iron pickaxe |
+| Quantum ore (glows) | Quantum Shard | rose crystal pickaxe |
+
+Items 534 to 538, block states 100 to 104, textures 175 to 179. All the textures are new and painted in code, on the same atlas as the overworld. Astral tools and other uses for the new metals come in the next versions.
+
+### Under the hood
+
+- Only realms generated at version 153 or later get the struck isles. Older realms' Sky is unchanged.
+- The strikes are worked out once per grid cell and cached, so generating a Sky chunk stays under a millisecond.
+
+### Tests
+
+- New test **V0196StarfallTest** (28 checks). It covers:
+  - Which isles are struck.
+  - The crater and core, the astral and Quantum ores, the scorched floor and rim, and the cracks.
+  - The wreckage trail's lumps of star rock and broken isle, falling and shrinking.
+  - That realms made before v0.1.96 are left alone.
+  - The blocks' faces, drops, tool tiers and light, and the items' icons and data.
+- Removed Attam.
+
 ## Alpha v0.1.95: Helping Hands
 
 The recipe guide now works for you, and wolves are back in the woods.

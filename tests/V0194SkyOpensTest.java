@@ -35,7 +35,7 @@ public class V0194SkyOpensTest {
         int topBlock = c.get(0, y, 0) & 0xFF;
         check(topBlock == 1 || topBlock == 32 || topBlock == 6, "the top is the Highlands' own grass (or snow, or a lake) (" + topBlock + ")");
         { int b2 = c.get(0, y - 2, 0) & 0xFF, b8 = c.get(0, y - 8, 0) & 0xFF; check((b2 == 2 || b2 == 57 || b2 == host) && (b8 == 3 || b8 == host || b8 == 83), "then the Highlands' dirt and stone (" + b2 + ", " + b8 + ")"); }
-        int[] kinds = new int[100]; int stone = 0, grass = 0, logs = 0, leaves = 0;
+        int[] kinds = new int[4096]; int stone = 0, grass = 0, logs = 0, leaves = 0;
         for (int cx = -3; cx <= 3; cx++) for (int cz = -3; cz <= 3; cz++) {
             InfiniteChunkWorld.Chunk k = new InfiniteChunkWorld.Chunk(cx, cz); MarshintineSky.generate(k, seed);
             for (int lx = 0; lx < 16; lx++) for (int lz = 0; lz < 16; lz++) for (int yy = -200; yy <= 900; yy++) {

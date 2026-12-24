@@ -280,6 +280,7 @@ and adventure mod, a sky dimension, a giant-creature mod); everything we make is
 - v0.1.93 (DONE, test `V0193PlayerInInventoryTest`): player model in the inventory, recipe book toggle, pink shimmer; restored block drops lost in v0.1.92.
 - v0.1.94 (DONE, test `V0194SkyOpensTest`): the Sky (dimension 3): isles, Sky blocks and ores, Skyroot, clouds, Sky Gates, falling to the Highlands.
 - v0.1.95 (DONE, test `V0195GuideAndWolvesTest`): the recipe guide lists what you can make from your inventory and fills the grid on a click (shift for all); wolf packs get their own spawn roll in wooded and snowy biomes.
+- v0.1.96 (DONE, test `V0196StarfallTest`): meteor-struck sky isles: craters, meteorite cores with astral metal, astral gold and Quantum ore, cracks, and wreckage trails falling to the lower isles.
 - Next: v0.1.40 audits from the daily runs (stack limits per item, item drops despawning); then more Hollow ideas.
 
 ### Later (after everything above) - the Hollow Cathedral

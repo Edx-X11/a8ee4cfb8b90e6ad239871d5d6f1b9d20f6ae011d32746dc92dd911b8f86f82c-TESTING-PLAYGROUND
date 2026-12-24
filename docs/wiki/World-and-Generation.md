@@ -25,6 +25,9 @@ change shape at the border of explored land:
 | 118 | Alpine Cloud Peaks, Crimson-Gold Autumn, Petrified Sea Arches, Luminous Moss Grotto, Obsidian Ashlands, Skyward Archipelago |
 | 119 | Sky Citadels |
 | 120 | Old Keeps |
+| 121-151 | see `MarshintineWorld114.GEN_VERSION`'s comment for each step |
+| 152 | ruined Sky Gates in the Highlands (v0.1.94) |
+| 153 | meteor-struck sky isles (v0.1.96) |
 
 ## Pipeline per chunk
 1. Column info from noise (biome by temperature, humidity, continentalness and river noise; height from splines).
@@ -132,3 +135,25 @@ spawns it at `wraithSpawn` (crypt, u 35 v 2) when `nearTreasury` (within 14 bloc
 the floor) and bit `WRAITH_BIT` (8) of `defeated` is clear. While it lives and you are `inCrypt`, every 14..20 s it
 raises up to two skeleton swordsmen (at most `MAX_RISEN` 4 in the crypt). Its death sets the bit (saved with the
 realm's boss mask) and drops `marshintine:mobs/vesper_wraith`.
+
+## The Sky (v0.1.94, dimension 3)
+`MarshintineSky` generates floating isles in 16 layers on a 112-block grid, from Y 900 down to about Y -100. About
+half of the grid cells hold an isle in each layer, and there is always a home isle over 0, 0 in layer 7.
+`MarshintineSkyBiomes` assigns one of 24 biomes per 420-block Voronoi cell, and grass and leaves blend between them.
+Mountain biomes raise cone peaks up to 230 blocks. Waterfalls spill from a spring cut to the edge into a cloud pool
+below. `MarshintineSkyGate` places ruined sky-brick gates in the Highlands (generation 152). A Sky Key wakes one.
+Falling below Y -170 drops you into the Highlands.
+
+## Starfall (v0.1.96, generation 153)
+`MarshintineStarfall` strikes every isle of radius 12 or more in the Starfall Barrens, and about 14% elsewhere (never
+the home isle). `strike(isle)` picks the impact point, the crater radius (up to 16), the floor depth and the
+direction the wreckage falls. `apply(chunk)` runs after the isles, trees and clouds are placed:
+- `crater`: a bowl floored with Scorched Rock (state 101), a heaped rim and fading scorch marks;
+- `core`: a lumpy sphere of Meteorite (100) with Astral Metal (102), Astral Gold (103) and, deep inside, glowing
+  Quantum ore (104);
+- `crack`: 3 to 5 wobbling radial cracks cut right through the isle;
+- `trail`: lumps along `trailPoint(k)`, falling 4.5 blocks a step for 60 to 150 blocks and drifting out 0.55 blocks
+  a step, with up to three smaller lumps around each. 40% are broken pieces of isle with turf on top. The trail
+  never overwrites blocks that are already there.
+
+Strikes are cached per grid cell (`cellStrikes`), and a Sky chunk generates in about 0.6 ms.

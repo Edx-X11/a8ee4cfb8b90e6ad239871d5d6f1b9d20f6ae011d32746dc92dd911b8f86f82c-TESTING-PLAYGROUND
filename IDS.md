@@ -145,6 +145,11 @@ Creature kinds 23 (Storm Sentinel) and 24 (Sky Wisp) are the citadel guardians (
 | 531 | skyroot_planks | Skyroot Planks | block: state 97, tile 173; log -> 4 (v0.1.94) |
 | 532 | sky_cloud_block | Cloudbank | block: state 98, tile 174; soft landings (v0.1.94) |
 | 533 | cracked_sky_brick | Cracked Sky Brick | block: state 91, tile 165 (Skyroot leaves: state 96, tile 172) (v0.1.94) |
+| 534 | astral_metal | Astral Metal | from Astral Metal ore (state 102, tile 177) in struck sky isles; iron pickaxe (v0.1.96) |
+| 535 | astral_gold | Astral Gold | from Astral Gold ore (state 103, tile 178); iron pickaxe (v0.1.96) |
+| 536 | quantum_shard | Quantum Shard | from glowing Quantum ore (state 104, tile 179); rose crystal pickaxe (v0.1.96) |
+| 537 | meteorite | Meteorite | block: state 100, tile 175; slate pickaxe (v0.1.96) |
+| 538 | scorched_rock | Scorched Rock | block: state 101, tile 176 (v0.1.96) |
 
 Farmland (v0.1.71) is Dirt (2) with states 40..43 (bit 0 wet, bit 1 rich), top tiles 113..116. Crops are the flower
 host (9) with state 64 + kind * 8 + age (kinds 0 barley, 1 neeps, 2 tatties, 3 pumpkin stem; ages 0..7), sprite tiles

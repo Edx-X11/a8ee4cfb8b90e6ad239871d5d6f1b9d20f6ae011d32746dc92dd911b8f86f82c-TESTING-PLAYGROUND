@@ -4,7 +4,7 @@
 the old floor of the world into the deep strata, and find what was left behind: empty villages, buried halls and
 citadels floating in the high air. Build, farm, sail, fight, and share a realm with friends.
 
-*Alpha v0.1.95. Proprietary software, see [LICENSE](LICENSE) and the [EULA](EULA.md).*
+*Alpha v0.1.96. Proprietary software, see [LICENSE](LICENSE) and the [EULA](EULA.md).*
 
 ![Highland meadows](docs/screenshots/highland-meadows.jpg)
 
@@ -55,10 +55,15 @@ MarshLauncher; press **PLAY**. Step-by-step help: **[docs/](docs/README.md)**.
   from Y 900 down to Y -100 across 24 biomes, with mountains, lakes, waterfalls into cloud pools, and ores of their
   own. Fall off the bottom and you drop softly onto the Highlands below.
 
+- **Starfall** (v0.1.96+): some sky isles were struck by falling stars: craters with meteorite cores full of astral metal,
+  astral gold and glowing Quantum ore, cracks through the rock, and trails of wreckage falling to the isles below.
+
 - **Recipe guide** (v0.1.95+): the panel beside your inventory lists what you can make from what you carry. Click a
   recipe to lay its items into the crafting grid (shift-click for as many as you can make).
 
 ![The isles of the Sky](docs/screenshots/sky-isles.jpg)
+
+![A star-struck isle and its trail of wreckage](docs/screenshots/starfall.jpg)
 
 ![Two Highland Anvils in the Lowlands, with the experience bar over the hotbar](docs/screenshots/anvil-and-experience.jpg)
 

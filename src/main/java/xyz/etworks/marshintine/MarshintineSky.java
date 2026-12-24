@@ -171,6 +171,7 @@ public final class MarshintineSky {
             waterfall(c, seed, i);
         }
         clouds(c, seed);
+        MarshintineStarfall.apply(c, seed);   /* v0.1.96 the struck isles */
     }
 
     static void block(InfiniteChunkWorld.Chunk c, int lx, int y, int lz, int id) {

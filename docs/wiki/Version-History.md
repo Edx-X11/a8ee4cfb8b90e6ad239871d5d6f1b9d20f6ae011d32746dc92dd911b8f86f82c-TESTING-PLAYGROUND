@@ -2,6 +2,7 @@
 
 | Version | Headline |
 |---|---|
+| 0.1.96 | Starfall |
 | 0.1.95 | Helping Hands |
 | 0.1.94 | The Sky Opens |
 | 0.1.93 | Looking Glass |

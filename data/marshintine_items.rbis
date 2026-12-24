@@ -407,4 +407,9 @@ game.register_items([
     { id: 531, key: "skyroot_planks", name: "SKYROOT PLANKS", icon: [10, 28], stack: 64, category: :building_materials },   // v0.1.94
     { id: 532, key: "sky_cloud_block", name: "CLOUDBANK", icon: [11, 28], stack: 64, category: :building_materials },   // v0.1.94
     { id: 533, key: "cracked_sky_brick", name: "CRACKED SKY BRICK", icon: [12, 28], stack: 64, category: :building_materials },   // v0.1.94
+    { id: 534, key: "astral_metal", name: "ASTRAL METAL", icon: [13, 28], stack: 64, category: :building_materials },   // v0.1.96
+    { id: 535, key: "astral_gold", name: "ASTRAL GOLD", icon: [14, 28], stack: 64, category: :building_materials },   // v0.1.96
+    { id: 536, key: "quantum_shard", name: "QUANTUM SHARD", icon: [15, 28], stack: 64, category: :building_materials },   // v0.1.96
+    { id: 537, key: "meteorite", name: "METEORITE", icon: [0, 29], stack: 64, category: :building_materials },   // v0.1.96
+    { id: 538, key: "scorched_rock", name: "SCORCHED ROCK", icon: [1, 29], stack: 64, category: :building_materials },   // v0.1.96
 ])

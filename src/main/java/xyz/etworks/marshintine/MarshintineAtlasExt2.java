@@ -242,6 +242,7 @@ public final class MarshintineAtlasExt2 {
         if (id >= MarshintineHeartsteel.TWINHEART && id <= MarshintineHeartsteel.HS_SWORD) return MarshintineHeartsteel.icon16(id);   // v0.1.89
         if (id >= MarshintineAnvil.BOOK && id <= MarshintineAnvil.ANVIL) return MarshintineAnvil.icon16(id);   // v0.1.92
         if (id >= MarshintineSky.ZEPHYRITE && id <= MarshintineSky.CRACKED_SKY_BRICK) return MarshintineSky.icon16(id);   // v0.1.94
+        if (id >= MarshintineStarfall.FIRST_ITEM && id <= MarshintineStarfall.LAST_ITEM) return MarshintineStarfall.icon16(id);   // v0.1.96
         if (id >= MarshintineBiomes174.RUST_STONE && id <= MarshintineBiomes174.BLEACHED_STONE) return MarshintineBiomes174.icon16(id);   // v0.1.74
         if (id == MarshintineStratosphere.LIGHTNING_ROD || id == MarshintineStratosphere.CITADEL_BRICK) {   // v0.1.19 blocks
             int[] c = new int[256];
