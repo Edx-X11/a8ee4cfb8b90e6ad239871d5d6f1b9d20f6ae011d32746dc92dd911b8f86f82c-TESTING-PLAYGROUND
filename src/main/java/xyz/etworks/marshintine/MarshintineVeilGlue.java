@@ -566,6 +566,8 @@ final class MarshintineVeilGlue {
     /** Swaps the loaded world for the other dimension's (saving and loading its own regions). */
     void switchDimension(int to) {
         app.chunkWorld.chunks.clear();
+        app.chunkWorld.logic = null;   // 2026-12-24: Marshdust starts afresh: its index, pending ticks and primed charges belonged to the dimension left behind
+
         dimension = to;
         MarshintineSky.active = to == MarshintineSky.SKY;   // v0.1.94: the mesher tints the Sky's grass by its own biomes
         app.chunkWorld.dimension = to;
@@ -574,6 +576,7 @@ final class MarshintineVeilGlue {
         app.mobs.removeIf(m -> !m.tamed);
         app.drops.clear();
         app.machines.carts.clear();
+        app.piloting = null;   // 2026-12-23: the helm is let go; the ship stays in the dimension it was flying in
         MarshintineVoidRifts.leaveWorld(); MarshintineRootmother.SUMMONS.clear();   // v0.1.90: rifts and boss summons don't follow you between worlds
         MarshintineRegionStorage.loadRegionsIntoWorld(app.activeRealmName, app.activeRealmSeed, app.chunkWorld);
     }

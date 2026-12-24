@@ -296,7 +296,13 @@ and adventure mod, a sky dimension, a giant-creature mod); everything we make is
 ### Still to audit
 - Done 2026-12-21 (`MaintenanceTest`): scrolling lists and window resize; items handed to a full inventory.
 - Done 2026-12-22 (`MaintenanceTest.voidNetAudit`): the Void Storage Network (break paths, unknown ids, file reading).
-  Still open: network keys have no dimension. Not yet audited: airships, mechanisms, farming, Marshdust.
+  Still open: network keys have no dimension.
+- Done 2026-12-23 (`MaintenanceTest.airshipAudit`): airships (dimensions, helm across dimensions, hold spill, stuck ships,
+  airships.dat reading). Lost in the v0.1.87 commit and restored 2026-12-24.
+- Done 2026-12-24 (`MaintenanceTest.marshdustAudit`): Marshdust across a change of dimension (fresh logic per dimension).
+  Not yet audited: mechanisms' machines (hoppers, pistons, dispensers), farming.
+- Parallel runs: fetch and rebase on `origin/main` right before committing; never commit whole files from an older
+  checkout (the v0.1.87 commit silently undid the 2026-12-23 fixes that way).
 
 ### After v0.1.20
 Daily maintenance: audit, bug fixes and small improvements, each covered by a check, released through the workflow.

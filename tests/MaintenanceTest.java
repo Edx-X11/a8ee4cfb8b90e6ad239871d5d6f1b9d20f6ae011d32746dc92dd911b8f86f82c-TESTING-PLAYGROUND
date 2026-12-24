@@ -14,7 +14,7 @@ public class MaintenanceTest {
     static String src(String f) throws Exception { return Files.readString(ROOT.resolve("src/main/java/xyz/etworks/marshintine/" + f), StandardCharsets.UTF_8); }
 
     public static void main(String[] a) throws Exception {
-        inventory(); terminal(); voidNetAudit(); airshipAudit(); joining(); scrolling(); smallWindows();
+        inventory(); terminal(); voidNetAudit(); airshipAudit(); marshdustAudit(); joining(); scrolling(); smallWindows();
         System.out.println(fails == 0 ? "ALL MAINTENANCE CHECKS PASSED" : fails + " CHECK(S) FAILED");
         System.exit(fails > 0 ? 1 : 0);
     }
@@ -196,6 +196,38 @@ public class MaintenanceTest {
         check(glue.indexOf("app.piloting = null;", sw) > sw && glue.indexOf("app.piloting = null;", sw) < glue.indexOf("loadRegionsIntoWorld", sw), "changing dimension lets go of the helm, so the player is not pulled back to the ship");
         check(app.indexOf("machines.spill(s.holdKey()", l) > l && app.indexOf("machines.spill(s.holdKey()", l) < rr && !app.substring(l, rr).contains("Math.min(64, cnt[i])"),
                 "a packed-up cargo ship spills its hold with every item's tag (written books, rockets) and forgets the hold's tags");
+    }
+
+    /** 2026-12-24 audit of MarshintineMarshdust across a change of dimension (the loaded world is cleared and refilled, often at the same chunk keys). */
+    static InfiniteChunkWorld.Chunk slab(InfiniteChunkWorld w, int cx, int cz) {
+        InfiniteChunkWorld.Chunk c = new InfiniteChunkWorld.Chunk(cx, cz);
+        for (int x = 0; x < 16; x++) for (int z = 0; z < 16; z++) for (int y = 60; y <= 64; y++) c.set(x, y, z, (byte) 3);
+        w.chunks.put(InfiniteChunkWorld.key(cx, cz), c);
+        return c;
+    }
+
+    static void marshdustAudit() throws Exception {
+        InfiniteChunkWorld w = new InfiniteChunkWorld();
+        w.init(new RbiContentLoader.LoadedProject(0, 0, 0, 0, 0, 0, 0, List.of(), 64, 1.0, true, 99L));
+        InfiniteChunkWorld.Chunk c = slab(w, 0, 0);
+        c.set(2, 65, 2, (byte) MarshintineMarshdust.LEVER_ON); c.set(3, 65, 2, (byte) MarshintineNewBlocks.MARSH_LAMP);
+        MarshintineMarshdust old = w.logic = new MarshintineMarshdust(w);
+        for (int i = 0; i < 6; i++) w.logic.update(MarshintineMarshdust.TICK);
+        check((w.getMeta(3, 65, 2) & MarshintineBlockStates.LAMP_LIT) != 0, "(a marsh lamp beside a lever that is on lights up)");
+        // the other dimension: the same chunk key, a different lamp and lever
+        w.chunks.clear();
+        c = slab(w, 0, 0);
+        c.set(5, 65, 6, (byte) MarshintineMarshdust.LEVER_ON); c.set(6, 65, 6, (byte) MarshintineNewBlocks.MARSH_LAMP);
+        for (int i = 0; i < 6; i++) old.update(MarshintineMarshdust.TICK);
+        boolean staleDead = (w.getMeta(6, 65, 6) & MarshintineBlockStates.LAMP_LIT) == 0;
+        w.logic = new MarshintineMarshdust(w);   // what switchDimension now does (logic = null; the game makes a new one)
+        for (int i = 0; i < 6; i++) w.logic.update(MarshintineMarshdust.TICK);
+        check(staleDead && (w.getMeta(6, 65, 6) & MarshintineBlockStates.LAMP_LIT) != 0,
+                "Marshdust works in the new dimension's chunks: a kept logic never indexed them (" + staleDead + "), a fresh one does");
+        String glue = src("MarshintineVeilGlue.java");
+        int sw = glue.indexOf("void switchDimension(int to)"), nul = glue.indexOf("app.chunkWorld.logic = null;", sw), load = glue.indexOf("loadRegionsIntoWorld", sw);
+        check(sw > 0 && nul > sw && nul < load, "switchDimension drops the Marshdust logic (index, pending ticks, primed charges) before the new dimension loads");
+        check(glue.indexOf("app.piloting = null;", sw) > sw && glue.indexOf("app.piloting = null;", sw) < load, "switchDimension lets go of the airship helm (restored 2026-12-24 after a later commit dropped it)");
     }
 
     static void joining() throws Exception {
