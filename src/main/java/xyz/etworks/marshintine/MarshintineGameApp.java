@@ -913,7 +913,7 @@ public final class MarshintineGameApp {
         float ucFog = 1f;   /* v0.1.136: under the Undercity's false sky the air is clear and blue, not cave-dark */
         if (veil.dimension == MarshintineMistyVeil.OVERWORLD && !eyeSubmerged) {
             MarshintineUndercity.Station ucs = MarshintineUndercity.inside(activeRealmSeed, px, eyeY, pz);
-            if (ucs != null) { float[] uf = MarshintineUndercity.fog(ucs, px, pz, day); fogR = uf[0]; fogG = uf[1]; fogB = uf[2]; ucFog = uf[3]; }
+            if (ucs != null) { float[] uf = MarshintineUndercity.fog(ucs, px, eyeY, pz, day, MarshintineUndercityPower.powered(ucs));   /* v0.1.137 haze in the vault's lower half */ fogR = uf[0]; fogG = uf[1]; fogB = uf[2]; ucFog = uf[3]; }
         }
         MarshintineTerrainRenderer.fogScale = (veil.dimension == MarshintineMistyVeil.VEIL ? 0.45f : veil.dimension == MarshintineOldKeeps.HOLLOW ? 0.6f : 1f) * MarshintineAtmosphere.fogScale() * waterMurk * ucFog;
         MarshintineTerrainRenderer.fogR = fogR; MarshintineTerrainRenderer.fogG = fogG; MarshintineTerrainRenderer.fogB = fogB;
@@ -1640,6 +1640,7 @@ public final class MarshintineGameApp {
                 py <= InfiniteChunkWorld.SEA_LEVEL - 18 && skyExposure < 0.3f, boss, jukebox);
         MarshintineMusicDirector.tick(dt, musicCtx);
         MarshintineClarsach.tick(dt);   /* v0.1.131 */
+        if (inGame && (!MarshintineShowcase.ON || MarshintineShowcase.UC_POWER)) MarshintineUndercityPower.tick(this, dt);   /* v0.1.137 the city wakes */
         MarshintineNexus.visibility = veil == null ? 0f : veil.dimension == MarshintineMistyVeil.OVERWORLD ? 1f : veil.dimension == MarshintineSky.SKY ? 1.8f : 0f;   /* v0.1.135 the ring in the sky */
         MarshintineMusicDirector.underwater = inGame && eyeSubmerged; MarshintineAmbience.underwater = inGame && eyeSubmerged; MarshintineAmbience.openness = Math.max(0f, Math.min(1f, skyExposure * 2f));   /* v0.1.132 */
         MarshintineAmbience.update(inGame && !MarshintineShowcase.ON ? MarshintineMusicDirector.tags(musicCtx) : null, dt);   /* v0.1.130 the living land */

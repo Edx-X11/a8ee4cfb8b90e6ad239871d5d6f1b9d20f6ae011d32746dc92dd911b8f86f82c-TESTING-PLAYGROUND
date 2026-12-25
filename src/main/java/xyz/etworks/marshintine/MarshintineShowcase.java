@@ -56,6 +56,7 @@ public final class MarshintineShowcase {
                     case "book" -> GameOptions.recipeBook = Boolean.parseBoolean(p[1]);   // v0.1.93
                     case "kit" -> { KIT.clear(); for (String e : p[1].split(",")) { String[] q = e.split(":"); KIT.add(new int[]{Integer.parseInt(q[0]), q.length > 1 ? Integer.parseInt(q[1]) : 1, q.length > 2 ? Integer.parseInt(q[2]) : 0}); } }   // v0.1.91: slots from 0 as id:count:tag
                     case "title" -> { TITLE = p[1]; MarshintinePanoramaWorld.OVERRIDE = new long[]{Long.parseLong(p[2]), Long.parseLong(p[3]), Long.parseLong(p[4])}; }   // v0.1.65: the title screen over a seed and spot
+                    case "ucpower" -> UC_POWER = true;   /* v0.1.137: the Undercity Station in the shots is woken */
                     case "farmdemo" -> FARM_DEMO = true;   // v0.1.71: a farm on the stage (needs "stage")
                     case "stage" -> STAGE = new int[]{Integer.parseInt(p[1]), Integer.parseInt(p[2]), Integer.parseInt(p[3])};   // v0.1.67: an open grass yard (x y z = its centre floor)
                     case "nerodemo" -> NERO_DEMO = new int[]{Integer.parseInt(p[1]), Integer.parseInt(p[2]), Integer.parseInt(p[3])};   // v0.1.62: an underground garden lit by NeroStone
@@ -174,7 +175,7 @@ public final class MarshintineShowcase {
     static boolean neroBuilt = false;
 
     /** v0.1.62: a sealed room deep underground, a meadow inside, its ceiling studded with NeroStone. */
-    static int[] STAGE = null; static boolean FARM_DEMO = false;
+    static int[] STAGE = null; static boolean FARM_DEMO = false; static boolean UC_POWER = false;
     static final java.util.List<double[]> POSED = new java.util.ArrayList<>();
     static final java.util.List<MarshintineGameApp.MobEntity> POSED_MOBS = new java.util.ArrayList<>();
     static boolean stageBuilt = false;

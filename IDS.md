@@ -254,6 +254,10 @@ Creature kinds 23 (Storm Sentinel) and 24 (Sky Wisp) are the citadel guardians (
 | 640 | station_tile | Station Tile | Smooth Stone state 116, tile 209; cream and teal floors of the Undercity (v0.1.136) |
 | 641 | void_star | Void Star | the Undercity Stations' power: 4 voidsilver corners, 4 gloamite sides round a Void Eye; maintenance lockers (4%) (v0.1.136; the Starcradle takes it in v0.1.137) |
 
+Undercity machinery (v0.1.137), Smooth Stone states with no item and no drop: 117 empty Starcradle (tile 210), 118 dead
+portal (211), 119 breaker open (tile 212), 120 breaker closed (213, glows), 121 lit Starcradle (214, glows), 122 live
+portal (215, glows), 123 dead billboard pane (216), 124 ticket gate (217). Next free: item 642, state 125, tile 218.
+
 Farmland (v0.1.71) is Dirt (2) with states 40..43 (bit 0 wet, bit 1 rich), top tiles 113..116. Crops are the flower
 host (9) with state 64 + kind * 8 + age (kinds 0 barley, 1 neeps, 2 tatties, 3 pumpkin stem; ages 0..7), sprite tiles
 117 + kind * 4 + stage (117..132). Hot spring vents (v0.1.73) are Smooth Stone state 64 (top tile 134, calcite sides; they drop calcite).

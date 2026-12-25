@@ -29,6 +29,8 @@ public final class MarshintineUndercity {
     private MarshintineUndercity() {}
 
     public static final int GEN_VERSION = 166;
+    /** v0.1.137 "The City Wakes": the breaker cabinets, the security hall at the platforms, and billboards that wait dark for the power. */
+    public static final int WAKE_VERSION = 167;
     public static final int CELL = 2400, F = 84, LEVELS = 13, LH = 8, Y0 = -94, TOP = Y0 + LEVELS * LH, RA = 30;
     static final long S_UC = 0x55434954L;
 
@@ -40,14 +42,17 @@ public final class MarshintineUndercity {
     // ---- the station's own blocks: Smooth Stone states, with tiles painted in memory ----
     public static final int S_SKY_PANEL = 114, S_BRASS = 115, S_TILE = 116, S_CRADLE = 117, S_DEAD_PORTAL = 118;
     public static final int T_SKY_PANEL = 207, T_BRASS = 208, T_TILE = 209, T_CRADLE = 210, T_DEAD_PORTAL = 211;
+    // v0.1.137: the city's machinery
+    public static final int S_BREAKER_OFF = 119, S_BREAKER_ON = 120, S_CRADLE_LIT = 121, S_LIVE_PORTAL = 122, S_DEAD_SIGN = 123, S_GATE = 124;
+    public static final int T_BREAKER_OFF = 212, T_BREAKER_ON = 213, T_CRADLE_LIT = 214, T_LIVE_PORTAL = 215, T_DEAD_SIGN = 216, T_GATE = 217;
     public static final int SKY_PANEL = 638, BRASS_PLATE = 639, STATION_TILE = 640, VOID_STAR = 641;
     static final int VOID_EYE = 390, VOIDSILVER = 412, GLOAMITE = 413;
     public static final String LOOT_LOCKER = "marshintine:mpn_maintenance_locker";
     public static final String LOOT_MARKET = "marshintine:mpn_market_chest", LOOT_HOTEL = "marshintine:mpn_hotel_chest", LOOT_OFFICE = "marshintine:mpn_office_chest";
 
     /** The false sky glows softly, like a lantern, so the vault's ceiling reads as a bright sky (the NeroStone sun and stars give the daylight below). */
-    public static int lightAs(int meta) { return meta == S_SKY_PANEL ? LANTERN : 0; }
-    public static boolean isState(int meta) { return meta >= S_SKY_PANEL && meta <= S_DEAD_PORTAL; }
+    public static int lightAs(int meta) { return meta == S_SKY_PANEL || meta == S_BREAKER_ON || meta == S_CRADLE_LIT || meta == S_LIVE_PORTAL ? LANTERN : 0; }
+    public static boolean isState(int meta) { return meta >= S_SKY_PANEL && meta <= S_GATE; }
     public static int[] cubeTile(int meta, int dir) {
         return switch (meta) {
             case S_SKY_PANEL -> MarshintineAtlasExt.tile(T_SKY_PANEL);
@@ -55,6 +60,12 @@ public final class MarshintineUndercity {
             case S_TILE -> MarshintineAtlasExt.tile(T_TILE);
             case S_CRADLE -> MarshintineAtlasExt.tile(T_CRADLE);
             case S_DEAD_PORTAL -> MarshintineAtlasExt.tile(T_DEAD_PORTAL);
+            case S_BREAKER_OFF -> MarshintineAtlasExt.tile(dir <= 1 ? T_BRASS : T_BREAKER_OFF);
+            case S_BREAKER_ON -> MarshintineAtlasExt.tile(dir <= 1 ? T_BRASS : T_BREAKER_ON);
+            case S_CRADLE_LIT -> MarshintineAtlasExt.tile(T_CRADLE_LIT);
+            case S_LIVE_PORTAL -> MarshintineAtlasExt.tile(T_LIVE_PORTAL);
+            case S_DEAD_SIGN -> MarshintineAtlasExt.tile(T_DEAD_SIGN);
+            case S_GATE -> MarshintineAtlasExt.tile(T_GATE);
             default -> null;
         };
     }
@@ -135,7 +146,66 @@ public final class MarshintineUndercity {
         }
         return t;
     }
+    /** A breaker: a brass panel with a big lever and a lamp, dark (thrown down) or lit green (thrown up). */
+    static int[] breaker16(boolean on) {
+        int[] t = brass16();
+        for (int y = 3; y <= 13; y++) for (int x = 4; x <= 11; x++) t[y * 16 + x] = (x == 4 || x == 11 || y == 3 || y == 13) ? 0xFF5A3A16 : 0xFF2A2420;
+        for (int i = 0; i < 6; i++) { int y = on ? 5 + i : 6 + i, x = 7; t[y * 16 + x] = 0xFFD8D0C0; t[y * 16 + x + 1] = 0xFFB0A898; }
+        int ky = on ? 5 : 11;
+        for (int x = 6; x <= 9; x++) t[ky * 16 + x] = 0xFF9A1A1A;
+        int lamp = on ? 0xFF7CFF8A : 0xFF2E3A30;
+        t[1 * 16 + 7] = lamp; t[1 * 16 + 8] = lamp; t[2 * 16 + 7] = lamp; t[2 * 16 + 8] = lamp;
+        return t;
+    }
+    /** The Starcradle with a Void Star set in it: violet light pouring out of the star-shaped hollow. */
+    static int[] cradleLit16() {
+        int[] t = brass16();
+        for (int y = 0; y < 16; y++) for (int x = 0; x < 16; x++) {
+            double dx = x - 7.5, dy = y - 7.5, r = Math.hypot(dx, dy), a = Math.atan2(dy, dx);
+            double star = 3.2 + 2.2 * Math.max(0, Math.cos(a * 5));
+            if (r < star) t[y * 16 + x] = r < 1.6 ? 0xFFFFF4FF : r < 3 ? 0xFFD8B8FF : 0xFFA078F8;
+            else if (r < star + 1.3) t[y * 16 + x] = shade(0xE8C070, g(x, y, 67), 3);
+        }
+        return t;
+    }
+    /** A live portal: the swirl turning again, violet into teal, bright at the heart. */
+    static int[] livePortal16() {
+        int[] t = new int[256];
+        for (int y = 0; y < 16; y++) for (int x = 0; x < 16; x++) {
+            double dx = x - 7.5, dy = y - 7.5, r = Math.hypot(dx, dy), a = Math.atan2(dy, dx);
+            double sw = Math.abs(Math.sin(a * 2 + r * 0.7));
+            int c = sw < 0.22 ? 0x9CF0E8 : sw < 0.5 ? 0x8A5CE8 : 0x4A2A9C;
+            if (r < 2.2) c = 0xF0E8FF;
+            t[y * 16 + x] = shade(c, g(x, y, 68), 3);
+        }
+        return t;
+    }
+    /** A dead billboard pane: dark smoked glass, with the ghost of a painted letter. */
+    static int[] deadSign16() {
+        int[] t = new int[256];
+        for (int y = 0; y < 16; y++) for (int x = 0; x < 16; x++) {
+            boolean ghost = (y >= 4 && y <= 11 && (x == 4 || x == 11)) || (y == 7 && x > 4 && x < 11) || (y == 4 && x > 4 && x < 11);
+            t[y * 16 + x] = ghost ? shade(0x3A2630, g(x, y, 69), 2) : shade(0x1C1820, g(x, y, 70), 3);
+        }
+        return t;
+    }
+    /** A ticket gate: brass bars across the lane, with the Network's mark at the middle. */
+    static int[] gate16() {
+        int[] t = new int[256];
+        for (int y = 0; y < 16; y++) for (int x = 0; x < 16; x++) {
+            boolean bar = x % 4 == 1 || x % 4 == 2, rail = y == 1 || y == 14 || y == 7 || y == 8;
+            t[y * 16 + x] = rail ? 0xFF8A5A22 : bar ? shade(0xD8A04A, g(x, y, 71), 5) : 0xFF2A2018;
+            if (Math.hypot(x - 7.5, y - 7.5) < 2.2) t[y * 16 + x] = 0xFFF0C868;
+        }
+        return t;
+    }
     public static void paintTerrain(int[] sheet, int w, int cell) {
+        MarshintinePumpkins.put(sheet, w, cell, T_BREAKER_OFF, breaker16(false));
+        MarshintinePumpkins.put(sheet, w, cell, T_BREAKER_ON, breaker16(true));
+        MarshintinePumpkins.put(sheet, w, cell, T_CRADLE_LIT, cradleLit16());
+        MarshintinePumpkins.put(sheet, w, cell, T_LIVE_PORTAL, livePortal16());
+        MarshintinePumpkins.put(sheet, w, cell, T_DEAD_SIGN, deadSign16());
+        MarshintinePumpkins.put(sheet, w, cell, T_GATE, gate16());
         MarshintinePumpkins.put(sheet, w, cell, T_CRADLE, cradle16());
         MarshintinePumpkins.put(sheet, w, cell, T_DEAD_PORTAL, deadPortal16());
         MarshintinePumpkins.put(sheet, w, cell, T_SKY_PANEL, skyPanel16());
@@ -181,10 +251,27 @@ public final class MarshintineUndercity {
      * NeroStone does), a dim warm haze in the halls. {r, g, b, scale}: scale stretches the fog so the false sky, a hundred
      * blocks overhead, can be seen.
      */
-    public static float[] fog(Station s, double x, double z, float day) {
-        float d = Math.max(0.35f, day);
-        if (inVault(s, x, z)) return new float[]{0.52f * d, 0.66f * d, 0.86f * d, 2.6f};
-        return new float[]{0.10f, 0.09f, 0.08f, 1.4f};
+    public static float[] fog(Station s, double x, double z, float day) { return fog(s, x, z, day, false); }
+    /** v0.1.137: once the city wakes, the vault stays bright through the night and the halls take on a warm glow. */
+    public static float[] fog(Station s, double x, double z, float day, boolean powered) { return fog(s, x, TOP, z, day, powered); }
+    /**
+     * v0.1.137: with the eye's height. In the lower half of the vault a blue haze closes in (its end some 85 blocks off at
+     * the garden floor), so the false sky a hundred blocks up fades into distance like a real one and the far galleries
+     * soften; from the middle level up the air clears again (2.6 times the usual reach).
+     */
+    public static float[] fog(Station s, double x, double y, double z, float day, boolean powered) {
+        float d = Math.max(powered ? 0.8f : 0.35f, day);
+        if (inVault(s, x, z)) return new float[]{0.52f * d, 0.66f * d, 0.86f * d, vaultFogScale(y, SodiumRendererOpt.renderDistance)};
+        return powered ? new float[]{0.24f, 0.19f, 0.14f, 1.9f} : new float[]{0.10f, 0.09f, 0.08f, 1.4f};
+    }
+
+    /** The vault's fog reach as a multiple of the usual one: about 85 blocks at the floor, rising smoothly to 2.6 times by the middle level. */
+    public static float vaultFogScale(double y, int renderDistance) {
+        float usual = Math.max(1, renderDistance) * 15.5f;
+        float low = Math.min(2.6f, 85f / usual);
+        double t = Math.max(0, Math.min(1, (y - Y0) / (LEVELS * LH * 0.5)));
+        t = t * t * (3 - 2 * t);
+        return (float) (low + (2.6f - low) * t);
     }
 
     public static String[] title(long seed, double x, double y, double z) {
@@ -212,7 +299,9 @@ public final class MarshintineUndercity {
     }
 
     /** The block at (x, y, z) relative to a station, as {id, meta}, or null to leave the ground as it is. */
-    public static int[] block(long seed, Station st, int x, int y, int z) {
+    public static int[] block(long seed, Station st, int x, int y, int z) { return block(seed, st, x, y, z, false); }
+    /** With wakes (realms of {@link #WAKE_VERSION} and later): the breaker cabinets, the security hall and dark billboards. */
+    public static int[] block(long seed, Station st, int x, int y, int z, boolean wakes) {
         int dx = x - st.x(), dz = z - st.z();
         if (Math.abs(dx) > F || Math.abs(dz) > F || y < Y0 - 1 || y > TOP + 1) return null;
         // the way in: the shaft from the station house comes down through the roof into the top level's north-east room
@@ -223,6 +312,7 @@ public final class MarshintineUndercity {
         long h = MarshintineOldKeeps.hash(seed, x, z, S_UC ^ (k * 131L + 7));
         if (r < RA) return vault(seed, dx, y, dz, r, h, k, ly);
         if (y == TOP) return new int[]{HOST, S_BRASS};   // the vault's roof beyond the sky: brass
+        if (wakes) { int[] bc = breakerCabinet(dx, dz, k, ly); if (bc != null) return bc; }
         // stairs and the holes above them
         if (k >= 1 && ly == 0 && stairStep(dx, dz, k - 1) >= 0 && stairStep(dx, dz, k - 1) <= 6) return new int[]{AIR, 0};
         int st0 = k < LEVELS - 1 ? stairStep(dx, dz, k) : -1;
@@ -236,10 +326,10 @@ public final class MarshintineUndercity {
                 return new int[]{AIR, 0};
             }
             if (r >= RA + 4 && seg % 6 == 0) return new int[]{HOST, S_BRASS};   // brass pillars round the outer edge
-            if (r >= RA + 4) { int[] bb = billboard(seg, k, ly, h); if (bb != null) return bb; }
+            if (r >= RA + 4) { int[] bb = billboard(seg, k, ly, h); if (bb != null) return wakes && bb[0] == HOST && (bb[1] == MarshintineHollowCathedral.S_RED || bb[1] == MarshintineHollowCathedral.S_VIOLET) ? new int[]{HOST, S_DEAD_SIGN} : bb; }
             return new int[]{AIR, 0};
         }
-        if (kind == Kind.PLATFORMS) return platforms(x, y, z, dx, dz, ly, h);
+        if (kind == Kind.PLATFORMS) { if (wakes) { int[] sec = security(dx, dz, ly); if (sec != null) return sec; } return platforms(x, y, z, dx, dz, ly, h); }
         return rooms(seed, st, x, y, z, dx, dz, k, ly, kind, h);
     }
 
@@ -255,6 +345,46 @@ public final class MarshintineUndercity {
         if (ly == 3 && Math.floorMod(h >>> 13, 3) == 0) return new int[]{LEAVES, 0};           // overgrown from below
         if (ly == 3 || ly == 6 || b == 1 || b == 5) return new int[]{HOST, MarshintineHollowCathedral.S_AMBER};
         return new int[]{HOST, board == 0 ? MarshintineHollowCathedral.S_RED : MarshintineHollowCathedral.S_VIOLET};
+    }
+
+    // ---- v0.1.137: the breakers and the security hall ----
+    /** The three breakers, due east of the sun on levels 3, 8 and 12 (k = 2, 7, 11), in the order the morning trains ran. */
+    public static final int[] BREAKER_K = {2, 7, 11};
+    public static final String[] BREAKER_NAMES = {"market", "hotel", "offices"};
+    public static final int BREAKER_DX = RA + 4, BREAKER_DZ = -1, BREAKER_LY = 2;
+    /** Which breaker (0..2) a level holds, or -1. */
+    public static int breakerIndex(int k) { for (int i = 0; i < 3; i++) if (BREAKER_K[i] == k) return i; return -1; }
+    /** The world position of breaker i of a station. */
+    public static int[] breakerPos(Station st, int i) { return new int[]{st.x() + BREAKER_DX, Y0 + BREAKER_K[i] * LH + BREAKER_LY, st.z() + BREAKER_DZ}; }
+    /** A brass cabinet on the gallery's outer edge, with the breaker in its face and an amber lamp above. */
+    static int[] breakerCabinet(int dx, int dz, int k, int ly) {
+        if (breakerIndex(k) < 0 || dx != BREAKER_DX || dz < BREAKER_DZ - 1 || dz > BREAKER_DZ + 1 || ly < 1 || ly > 4) return null;
+        if (ly == 4) return dz == BREAKER_DZ ? new int[]{HOST, MarshintineHollowCathedral.S_AMBER} : new int[]{HOST, S_BRASS};
+        if (dz == BREAKER_DZ && ly == BREAKER_LY) return new int[]{HOST, S_BREAKER_OFF};
+        return new int[]{HOST, S_BRASS};
+    }
+
+    /** The security line across the platform hall, between the concourse (south) and the platforms (north). */
+    public static final int SECURITY_Z = -47;
+    /** Is dx the middle of a ticket lane (one every fourteen blocks, twelve in all)? */
+    public static boolean gateLane(int dx) { return Math.floorMod(dx + F, 14) == 7; }
+    /**
+     * Airport security, as the Network built it: a wall of glass on brass across the hall, broken by twelve lanes. Each
+     * lane has railed queues on both sides, a scanner arch of brass with an amber lamp in its lintel, and a ticket gate
+     * of brass bars that opens for a Nexus Portal Key.
+     */
+    static int[] security(int dx, int dz, int ly) {
+        if (dz < SECURITY_Z - 3 || dz > SECURITY_Z + 3 || ly == 0 || ly > 5 || Math.abs(dx) >= F) return null;
+        int a = Math.floorMod(dx + F, 14);
+        if (dz == SECURITY_Z) {
+            if (a == 7) return ly <= 2 ? new int[]{HOST, S_GATE} : ly == 4 ? new int[]{HOST, MarshintineHollowCathedral.S_AMBER} : ly == 5 ? new int[]{HOST, S_BRASS} : new int[]{AIR, 0};   // the gate, the scanner's lamp
+            if (a == 6 || a == 8) return ly <= 5 ? new int[]{HOST, S_BRASS} : new int[]{AIR, 0};   // the scanner arch's legs
+            if (ly == 1) return new int[]{HOST, S_BRASS};
+            return ly <= 3 ? new int[]{GLASS_PANE, 0} : new int[]{AIR, 0};
+        }
+        if ((a == 5 || a == 9) && ly == 1) return new int[]{GLASS_PANE, 0};   // the queue rails
+        if (a == 0 && ly == 1 && dz == SECURITY_Z + 2) return new int[]{LANTERN, 0};
+        return new int[]{AIR, 0};
     }
 
     /** The sky bridges that cross the vault: east to west on level 5, north to south on level 10. */
@@ -419,11 +549,12 @@ public final class MarshintineUndercity {
         Station st = null;
         for (int[] p : new int[][]{{bx + 8, bz + 8}, {bx, bz}, {bx + 15, bz + 15}, {bx + 15, bz}, {bx, bz + 15}}) { st = at(seed, p[0], p[1]); if (st != null) break; }
         if (st == null) return;
+        boolean wakes = s.genVersion >= WAKE_VERSION;
         for (int lx = 0; lx < 16; lx++) for (int lz = 0; lz < 16; lz++) {
             int x = bx + lx, z = bz + lz, dx = x - st.x(), dz = z - st.z();
             if (Math.abs(dx) > F || Math.abs(dz) > F) continue;
             for (int y = Y0 - 1; y <= TOP + 1; y++) {
-                int[] b = block(seed, st, x, y, z);
+                int[] b = block(seed, st, x, y, z, wakes);
                 if (b == null) continue;
                 c.set(lx, y, lz, b[0]); c.setMeta(lx, y, lz, b[1]);
             }

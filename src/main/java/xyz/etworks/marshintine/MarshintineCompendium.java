@@ -53,6 +53,9 @@ public final class MarshintineCompendium {
             new Adv("hollow_cathedral", Tab.DEPTHS, "Vespers in the Void", "Find the Hollow Cathedral (a Wayfinder knows the way).", "event:hollow_cathedral_found"),   // v0.1.37
             new Adv("drowned_capital", Tab.DEPTHS, "A City Without Lamps", "Walk through the wall of Ardcraig, the Drowned Capital.", "event:hollow_capital_found"),   // v0.1.51
             new Adv("undercity", Tab.DEPTHS, "Mind the Gap", "Find an Undercity Station of the Marshintine Portal Network.", "event:undercity_found"),   /* v0.1.136 */
+            new Adv("tickets_please", Tab.DEPTHS, "Tickets, Please", "Pass an Undercity ticket gate with a Nexus Portal Key.", "event:undercity_gate"),   /* v0.1.137 */
+            new Adv("morning_trains", Tab.DEPTHS, "The Morning Trains", "Close an Undercity Station's three breakers in the right order.", "event:undercity_breakers"),   /* v0.1.137 */
+            new Adv("city_wakes", Tab.DEPTHS, "The City Wakes", "Set a Void Star in a Starcradle and wake an Undercity Station.", "event:city_wakes"),   /* v0.1.137 */
             new Adv("kept_garden", Tab.DEPTHS, "A Garden Kept", "Find a biosphere far below the world, lit by a sun of NeroStone.", "event:deep_sphere_found"),   // v0.1.63
             new Adv("shattered_echo", Tab.DEPTHS, "Something Answered", "Find the Shattered Echo, a ruined library far below the world.", "event:shattered_echo_found"),   // v0.1.61
             new Adv("stained_light", Tab.DEPTHS, "Stained Light", "Carry an amber window from the cathedral.", "have:amber_window"),

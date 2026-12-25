@@ -18,6 +18,30 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.137: The Nexus III: The City Wakes
+
+The Undercity Stations can be woken.
+
+- **Security.** A wall of glass now runs across the platform hall, broken by twelve **ticket gates**, airport style: railed queues, a brass scanner arch with an amber lamp, and a gate of brass bars. Hold a **Nexus Portal Key** and use the gate: the scanner chimes and the gate folds back. The key is your ticket and you keep it. Without one, a worn brass voice asks for "Tickets, please."
+- **The breakers.** Three brass cabinets stand on the galleries due east of the false sun, on levels 3, 8 and 12. Throw them in the order the morning trains ran: **market, hotel, offices**. Get it wrong and the breaker sparks and trips, and every breaker in the station falls open again. The station's journals hold the clues.
+- **The Starcradle.** With all three breakers closed, set a **Void Star** in the cradle in the middle of the gardens. It blazes violet, light runs up the walls, and the city wakes:
+  - the twelve **portal arches** on the platforms hum into swirling light;
+  - the great **billboards** round the vault light up red and violet again, flickering and stuttering like old signs;
+  - the vault stays bright through the night, and the halls take on a warm glow.
+- **Haze in the vault.** On the garden floor and the lower levels, a soft blue haze now closes in, so the false sky a hundred blocks up fades into the distance like a real sky. It clears as you climb past the middle levels.
+- **New advancements:** *Tickets, Please*, *The Morning Trains* and *The City Wakes*.
+- Each station remembers its own breakers and power, saved with the realm.
+- The security hall, the breakers and the dark billboards come with new realms. In older realms' stations, the Starcradle takes the star straight away.
+
+### For developers
+
+- New class `MarshintineUndercityPower`, which keeps each station's state in `undercity.txt` in the realm folder.
+- Smooth Stone states 119 to 124 and tiles 212 to 217.
+- genVersion 167.
+- Showcase command `ucpower`.
+- V01137CityWakesTest runs 59 checks.
+- Removed Attam.
+
 ## Alpha v0.1.136: The Nexus II: The Undercity Station
 
 Beneath the Highlands the Marshintine Portal Network built its great stations. Now you can find them.

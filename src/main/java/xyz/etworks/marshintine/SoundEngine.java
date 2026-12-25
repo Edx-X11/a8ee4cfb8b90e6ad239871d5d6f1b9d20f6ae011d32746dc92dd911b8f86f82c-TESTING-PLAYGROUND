@@ -336,6 +336,43 @@ public final class SoundEngine {
         POOL.submit(() -> { try { playBuffer(22050f, cityWindFloat(22050f, 5.0, gain, seed)); } catch (Exception ignored) {} });
     }
 
+    /** v0.1.137: an Undercity breaker: a heavy clunk and a relay's tick, or a spitting spark as it trips. */
+    public static void playBreaker(boolean closed) {
+        MarshintineSubtitles.add(closed ? "Breaker closes" : "Breaker sparks and trips", 0);
+        double v = GameOptions.blockVolume;
+        if (v <= 0.005) return;
+        if (closed) { synth(90.0, 55.0, 140, v * 0.6, 0.4, true, true); synth(1500.0, 1300.0, 20, v * 0.2, 0.1, false, true); return; }
+        final double gain = masterVolume * GameOptions.blockVolume;
+        final long seed = RNG.nextLong();
+        POOL.submit(() -> { try { playBuffer(22050f, fizzFloat(22050f, 0.5, gain, seed)); } catch (Exception ignored) {} });
+        synth(2400.0, 900.0, 70, v * 0.25, 1.0, false, true);
+    }
+    /** v0.1.137: a ticket gate: a soft two-note chime and the slide of brass bars. */
+    public static void playGate() {
+        MarshintineSubtitles.add("Ticket gate opens", 0);
+        double v = GameOptions.blockVolume;
+        if (v <= 0.005) return;
+        synth(988.0, 988.0, 160, v * 0.2, 0.0, false, false); synth(1319.0, 1319.0, 260, v * 0.18, 0.0, false, false);
+        synth(220.0, 160.0, 300, v * 0.25, 0.5, true, true);
+    }
+    /** v0.1.137: the portal arches of a woken station: a deep, beating hum. */
+    public static void playPortalHum() {
+        MarshintineSubtitles.add("Portal arches hum", 0);
+        final double gain = masterVolume * GameOptions.blockVolume * 0.8;
+        if (gain <= 0.0) return;
+        final long seed = RNG.nextLong();
+        POOL.submit(() -> { try { playBuffer(22050f, droneFloat(22050f, 4.0, gain, seed)); } catch (Exception ignored) {} });
+    }
+    /** v0.1.137: a station wakes: a rising swell under a bright bell. */
+    public static void playCityWakes() {
+        MarshintineSubtitles.add("Power surges through the station", 0);
+        double v = GameOptions.blockVolume;
+        if (v <= 0.005) return;
+        synth(55.0, 220.0, 2400, v * 0.5, 0.3, true, true);
+        synth(440.0, 880.0, 1800, v * 0.15, 0.0, false, false);
+        playChime(1.0, 1.0f);
+    }
+
     /** v0.1.60: lava meeting water: a sharp hiss of steam that dies away. */
     public static void playFizz() { MarshintineSubtitles.add("Lava hisses", 0);
         final double gain = masterVolume * GameOptions.blockVolume;

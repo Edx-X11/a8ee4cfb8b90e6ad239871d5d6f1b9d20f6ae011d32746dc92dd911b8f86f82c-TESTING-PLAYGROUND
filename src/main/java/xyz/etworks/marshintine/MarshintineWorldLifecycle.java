@@ -31,6 +31,8 @@ public final class MarshintineWorldLifecycle {
         resetSessionState();
         if (app.activeRealmName != null) app.openCompendium(MarshintineRealmStorage.getRealmFolder(app.activeRealmName, app.activeRealmSeed));   // v0.1.20
         MarshintineVoidNet.state = app.activeRealmName == null ? new MarshintineVoidNet.State() : MarshintineVoidNet.load(MarshintineVoidNet.file(MarshintineRealmStorage.getRealmFolder(app.activeRealmName, app.activeRealmSeed)));   // v0.1.25
+        MarshintineUndercityPower.restoreFlicker(null);
+        MarshintineUndercityPower.load(app.activeRealmName == null ? null : MarshintineUndercityPower.file(MarshintineRealmStorage.getRealmFolder(app.activeRealmName, app.activeRealmSeed)));   /* v0.1.137 */
         app.airships.clear(); app.piloting = null;
         if (app.activeRealmName != null) { app.airships.addAll(MarshintineAirships.load(MarshintineAirships.file(MarshintineRealmStorage.getRealmFolder(app.activeRealmName, app.activeRealmSeed)))); for (MarshintineAirships.Ship sh : app.airships) app.nextShipId = Math.max(app.nextShipId, sh.id + 1); }   // v0.1.26
         if (!loadActiveRealm()) {
@@ -82,6 +84,7 @@ public final class MarshintineWorldLifecycle {
         final java.nio.file.Path dir = MarshintineRealmStorage.getRealmFolder(app.activeRealmName, app.activeRealmSeed);
         MarshintineCompendium.current.save(MarshintineCompendium.file(dir, MarshintineSession.current.uuid()));   // v0.1.20
         try { MarshintineVoidNet.save(MarshintineVoidNet.file(dir), MarshintineVoidNet.state); } catch (java.io.IOException e) { System.out.println("[VOIDNET] save failed: " + e); }   // v0.1.25
+        try { MarshintineUndercityPower.save(MarshintineUndercityPower.file(dir)); } catch (java.io.IOException e) { System.out.println("[UNDERCITY] save failed: " + e); }   /* v0.1.137 */
         try { MarshintineAirships.save(MarshintineAirships.file(dir), app.airships); } catch (java.io.IOException e) { System.out.println("[AIRSHIPS] save failed: " + e); }   // v0.1.26
         final MarshintinePlayerData.Player p = new MarshintinePlayerData.Player();
         p.x = app.px; p.y = app.py; p.z = app.pz; p.yaw = app.yaw; p.pitch = app.pitch;
