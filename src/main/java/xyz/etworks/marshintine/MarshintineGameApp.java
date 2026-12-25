@@ -1622,6 +1622,7 @@ public final class MarshintineGameApp {
                 HighlandWeatherEngine.weatherState == 1 || HighlandWeatherEngine.weatherState == 2, veil != null && veil.dimension == MarshintineMistyVeil.VEIL,
                 py <= InfiniteChunkWorld.SEA_LEVEL - 18 && skyExposure < 0.3f, boss, jukebox);
         MarshintineMusicDirector.tick(dt, musicCtx);
+        MarshintineClarsach.tick(dt);   /* v0.1.131 */
         MarshintineAmbience.update(inGame && !MarshintineShowcase.ON ? MarshintineMusicDirector.tags(musicCtx) : null, dt);   /* v0.1.130 the living land */
     }
 

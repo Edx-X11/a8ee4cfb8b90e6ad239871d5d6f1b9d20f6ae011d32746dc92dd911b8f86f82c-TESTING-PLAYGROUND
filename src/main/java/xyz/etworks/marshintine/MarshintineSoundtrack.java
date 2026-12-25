@@ -305,6 +305,12 @@ public final class MarshintineSoundtrack {
                 new int[][]{{0, 0, 5, 5, 3, 3, 4, 4}, {0, 0, 5, 5, 6, 6, 4, 4}, {5, 5, 3, 3, 0, 0, 4, 4}, {0, 0, 3, 3, 4, 4, 0, 0}},
                 new double[][]{{0, 2, 7}, {2, 1, 6}, {3, 2, 4}, {5, 1, 2}},
                 "lullaby", true, true, 0.5f, 0x0C70L, new String[]{}),
+        // v0.1.131: The Five Knights (item 635): one passage for each of the five who sealed Lord Vesprinc away,
+        // Ava, Skarini, Zariel, Scortin and Smerkin, each on its own chord, the theme carried from one to the next
+        new Plan("the_five_knights", "The Five Knights", AEOLIAN, 45, 44, 4,
+                new int[][]{{0, 0, 5, 5, 3, 3, 4, 4}, {2, 2, 5, 5, 6, 6, 4, 4}, {5, 5, 3, 3, 1, 1, 4, 4}, {3, 3, 0, 0, 5, 5, 4, 4}, {0, 0, 3, 3, 4, 4, 0, 0}},
+                new double[][]{{0, 2, 4}, {2, 1, 5}, {3, 1, 7}, {4, 3, 6}, {7, 1, 4}},
+                "octaves", true, true, 0.45f, 0x5F1E5L, new String[]{}),
     };
 
     public static Plan track(String id) {

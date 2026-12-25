@@ -34,6 +34,7 @@ public final class MarshintineSubsystemOrchestrator {
      */
     public static boolean handleRightClickAny(MarshintineGameApp app) {
         int held = app.menu.invIds[app.selectedSlot] & 0xFFFF;
+        if (held == MarshintineClarsach.ID) { MarshintineClarsach.play(app.pitch, GameOptions.isDown(app.windowHandle, GameOptions.Key.SNEAK)); return true; }   /* v0.1.131 */
         if (fishingEnabled && (held == STICK || held == FISHING_ROD) && app.handleLochFishingRightClick()) return true;
         if (husbandryEnabled && app.handleAnimalHusbandryRightClick()) return true;
         return false;

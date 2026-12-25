@@ -18,6 +18,25 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.131: Soundscapes VI: The Clarsach
+
+Play your own music in the Highlands.
+
+- **The Clarsach,** a small Highland harp you can play.
+  - Hold it and right-click to pluck a string. The note follows where you look: low when you look down, high when you look up.
+  - It covers two octaves of a pentatonic scale, so every note sounds good together. You can play a tune just by moving your view.
+  - Sneak and right-click to strum a chord.
+  - Craft it from a rose gold ingot and a plank frame strung with string, or find an old one left in an abandoned village.
+- **A new music disc, *The Five Knights*:** a slow lament in five passages, one for each knight who gave their life and soul to bind Lord Vesprinc away: Ava Luvien, Skarini Asfell, Zariel FurrTail, Scortin Van Douric and Smerkin Vasteel Croti. It lies in the Fortress of Yemora.
+- All of it is original sound, made by the game.
+
+### For developers
+
+- New class `MarshintineClarsach`. Each note is a Karplus-Strong string with a 0.14 s cooldown between notes. Pressing right-click runs through `MarshintineSubsystemOrchestrator.handleRightClickAny`.
+- Item 635 is the disc (jukebox state 25) and item 636 is the clarsach.
+- V01131ClarsachTest runs 19 checks.
+- Removed Attam.
+
 ## Alpha v0.1.130: Soundscapes V: The Living Land
 
 The land now has a sound of its own under the music.
