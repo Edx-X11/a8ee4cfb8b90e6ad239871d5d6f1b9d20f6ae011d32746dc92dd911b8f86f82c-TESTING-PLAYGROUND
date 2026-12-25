@@ -122,6 +122,8 @@ public final class MarshintineClarsach {
         if (vol <= 0f) vol = 0.4f * SoundEngine.masterVolume;   // a harp in your hands should be heard even with the music off
         MarshintineAudioMixer.playSfx(s, RATE, Math.min(1f, vol * 0.7f), 0f);
         MarshintineSubtitles.add(sneaking ? "Clarsach strummed" : "Clarsach plays", 0);
+        java.util.Map<String, Object> ev = new java.util.LinkedHashMap<>(); ev.put("step", st); ev.put("strum", sneaking);
+        MarshintineScripting.fire("clarsach_played", ev);   /* v0.1.133: the Compendium counts the notes */
         return true;
     }
 }

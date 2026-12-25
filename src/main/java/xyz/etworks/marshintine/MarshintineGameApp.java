@@ -1272,7 +1272,7 @@ public final class MarshintineGameApp {
         if (a <= 0.01f || !GameOptions.musicToasts) return;
         String s = "~ " + MarshintineMusicDirector.toastTitle().toUpperCase() + " ~";
         float tw = s.length() * 8f * 1.0f;
-        menu.drawText((int) (w - tw - 18), 14, s, 1.0f, 0.92f * a + 0.08f * (1 - a), 0.90f * a, 0.80f * a);
+        menu.drawText((int) (w - tw - 18), MarshintineCompendium.toastShowing() ? 74 : 14, s, 1.0f, 0.92f * a + 0.08f * (1 - a), 0.90f * a, 0.80f * a);
         glColor4f(1f, 1f, 1f, 1f);
     }
 

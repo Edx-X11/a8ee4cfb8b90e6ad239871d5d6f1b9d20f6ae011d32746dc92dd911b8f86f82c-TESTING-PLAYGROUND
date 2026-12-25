@@ -92,6 +92,9 @@ public final class MarshintineJukebox {
             app.chunkWorld.setMeta(x, y, z, metaFor(held));
             MarshintineMusic.playDisc(held, x, y, z, () -> distance(app, x, y, z));
             app.chat.addMessage("NOW PLAYING: " + title.toUpperCase());
+            { MarshintineSoundtrack.Plan pl = MarshintineMusic.planDisc(held); java.util.Map<String, Object> ev = new java.util.LinkedHashMap<>();
+              ev.put("disc", held); ev.put("title", title); ev.put("track", pl != null ? "marshintine:" + pl.id() : "marshintine:disc_" + held);
+              MarshintineScripting.fire("disc_played", ev); }   /* v0.1.133: discs count towards the Compendium's music too */
             return;
         }
         SoundEngine.playHighlandMelody();

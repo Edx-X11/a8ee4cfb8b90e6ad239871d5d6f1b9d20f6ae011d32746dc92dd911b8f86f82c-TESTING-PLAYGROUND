@@ -31,6 +31,9 @@ public final class MarshintineCompendium {
             new Adv("causeway", Tab.HIGHLANDS, "Giants' Steps", "Stand on the Basalt Causeway.", "biome:basalt_causeway"),
             new Adv("week_survived", Tab.HIGHLANDS, "A Week in the Glen", "Survive 7 days.", "days:7"),
             new Adv("all_seasons", Tab.HIGHLANDS, "Turn of the Year", "Survive 28 days: a whole year of seasons.", "days:28"),
+            new Adv("lend_an_ear", Tab.HIGHLANDS, "Lend an Ear", "Hear 10 different pieces of music.", "heard:10"),   /* v0.1.133 Soundscapes */
+            new Adv("every_note", Tab.HIGHLANDS, "Every Note", "Hear 40 different pieces of music.", "heard:40"),
+            new Adv("night_music", Tab.HIGHLANDS, "After Dark", "Hear one of the pieces that only play at night.", "event:night_music"),
             new Adv("angler", Tab.HIGHLANDS, "Loch Angler", "Catch a fish.", "event:fish_caught"),
             // Depths
             new Adv("below_sea", Tab.DEPTHS, "Under the Hill", "Go below Y 0.", "below:0"),
@@ -66,6 +69,9 @@ public final class MarshintineCompendium {
             new Adv("marshdust", Tab.CRAFT, "Live Wire", "Carry Marshdust.", "have:marshdust"),
             new Adv("corundum", Tab.CRAFT, "The Hardest Edge", "Carry a Corundum Pickaxe.", "have:corundum_pickaxe"),   // v0.1.22
             new Adv("builder", Tab.CRAFT, "Builder", "Place 500 blocks.", "places:500"),
+            new Adv("first_note", Tab.CRAFT, "A Tune of Your Own", "Play a note on a Clarsach.", "event:clarsach_played"),   /* v0.1.133 */
+            new Adv("bard", Tab.CRAFT, "Bard of the Glen", "Play 200 notes on a Clarsach.", "notes:200"),
+            new Adv("remembered", Tab.CRAFT, "Remembered", "Carry The Five Knights music disc.", "have:music_disc_the_five_knights"),
             new Adv("cook", Tab.CRAFT, "Hearty Fare", "Eat something.", "event:food_eaten"),
             // Battle
             new Adv("first_blood", Tab.BATTLE, "First Blood", "Defeat a hostile creature.", "kills:1"),
@@ -88,7 +94,12 @@ public final class MarshintineCompendium {
     public final Map<String, Integer> kills = new TreeMap<>();
     public final Set<String> biomes = new TreeSet<>();
     public int placed;
+    /** v0.1.133: the pieces of music heard in this realm (track ids) and the notes played on a clarsach. */
+    public final Set<String> heard = new TreeSet<>();
+    public int notes;
     final Deque<String[]> toasts = new ArrayDeque<>();
+    /** v0.1.133: an advancement toast is showing in the top-right corner (the music title moves down out of its way). */
+    public static boolean toastShowing() { return !current.toasts.isEmpty(); }
     float toastTime;
     /** Called once for each newly earned advancement (chat line, sound, co-op broadcast). */
     public java.util.function.Consumer<Adv> onEarned = a -> { };
@@ -116,6 +127,8 @@ public final class MarshintineCompendium {
                 case "kills" -> hostileKills() >= Integer.parseInt(t[1]);
                 case "kill" -> kills.getOrDefault(t[1], 0) > 0;
                 case "places" -> placed >= Integer.parseInt(t[1]);
+                case "heard" -> heard.size() >= Integer.parseInt(t[1]);   /* v0.1.133 */
+                case "notes" -> notes >= Integer.parseInt(t[1]);
                 default -> false;
             };
             if (ok) grant(a.id());
@@ -128,6 +141,8 @@ public final class MarshintineCompendium {
             case "mob_killed" -> kills.merge(String.valueOf(data.get("mob")), 1, Integer::sum);
             case "enter_biome" -> biomes.add(String.valueOf(data.get("biome")).replace("marshintine:", ""));
             case "block_placed" -> placed++;
+            case "music_track_start", "disc_played" -> { Object tr = data.get("track"); if (tr != null) heard.add(String.valueOf(tr).replace("marshintine:", "")); }   /* v0.1.133 */
+            case "clarsach_played" -> notes++;
             case "block_broken" -> {
                 String key = String.valueOf(data.get("key"));
                 for (Adv a : ALL) if (a.trigger().equals("break:" + key)) grant(a.id());
@@ -164,6 +179,8 @@ public final class MarshintineCompendium {
             for (var e : kills.entrySet()) b.append("kill ").append(e.getKey()).append(' ').append(e.getValue()).append('\n');
             for (String bi : biomes) b.append("biome ").append(bi).append('\n');
             b.append("placed ").append(placed).append('\n');
+            for (String t : heard) b.append("heard ").append(t).append('\n');   /* v0.1.133 (older versions skip these lines) */
+            b.append("notes ").append(notes).append('\n');
             Files.createDirectories(f.getParent());
             Path tmp = f.resolveSibling(f.getFileName() + ".tmp");
             Files.writeString(tmp, b, StandardCharsets.UTF_8);
@@ -182,6 +199,8 @@ public final class MarshintineCompendium {
                     case "kill" -> { if (p.length > 2) try { c.kills.put(p[1], Math.max(0, Integer.parseInt(p[2]))); } catch (NumberFormatException ignored) { } }
                     case "biome" -> c.biomes.add(p[1]);
                     case "placed" -> { try { c.placed = Math.max(0, Integer.parseInt(p[1])); } catch (NumberFormatException ignored) { } }
+                    case "heard" -> c.heard.add(p[1]);   /* v0.1.133 */
+                    case "notes" -> { try { c.notes = Math.max(0, Integer.parseInt(p[1])); } catch (NumberFormatException ignored) { } }
                     default -> { }
                 }
             }

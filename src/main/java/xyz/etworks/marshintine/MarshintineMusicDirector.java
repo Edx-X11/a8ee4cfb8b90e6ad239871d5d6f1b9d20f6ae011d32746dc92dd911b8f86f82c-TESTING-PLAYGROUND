@@ -256,5 +256,6 @@ public final class MarshintineMusicDirector {
         Map<String, Object> ev = new LinkedHashMap<>();
         ev.put("track", "marshintine:" + p.id()); ev.put("title", p.title()); ev.put("reason", pendingReason); ev.put("seconds", MarshintineSoundtrack.seconds(p));
         MarshintineScripting.fire("music_track_start", ev);
+        if (java.util.Arrays.asList(MarshintineSoundtrack.NIGHTS).contains(p)) MarshintineScripting.fire("night_music", ev);   /* v0.1.133 */
     }
 }

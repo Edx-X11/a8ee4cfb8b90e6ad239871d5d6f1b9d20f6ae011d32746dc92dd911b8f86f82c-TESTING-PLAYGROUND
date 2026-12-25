@@ -166,3 +166,19 @@ current bed and fades out the last over about four seconds. Every 18 to 58 secon
 at random: a curlew or songbird on the moor and by the water by day, songbirds in the woods, an owl on the moor or in
 the woods at night, gulls by the sea, drips in caves. Rain keeps the birds quiet. The Hollow, the Veil, the Sky and the
 snow have no calls. Loudness follows the Weather slider and the master volume; calls carry subtitles.
+
+## Every piece (v0.1.133)
+Sixty-one pieces in all, every one composed by the game. The four first discs (v0.1.12) are Heather on the Brae, Haar over Loch Brannoch, The Clachan Reel and Song of the Standing Stones.
+
+- **The Highlands** (played by the director by day and night, by place): Dawn Over the Loch, Heather & Stone, Highland Drift, Above the Cloud Deck, Starlight & Aurora, Lanterns in the Deep, Forges of the Ancients, Silver Veil.
+- **Highland nights** (after dark only): Peat Smoke & Stars, The Loch at Midnight, Owl Light.
+- **Under the hill** (caves and the deep): Drip Stone, The Long Dark, Roots of the Mountain, Where the Light Ends.
+- **The Misty Veil** (the Veil only): The Grey Tide, Skeer Glass, What the Mist Keeps.
+- **The Hollow** (the Hollow only): Mould & Mist, The Sporewood, Gloomcap Lanterns, Bones of the Barrens, Basalt Spires, The Warden Waits, Vespers in the Void, Ardcraig Without Lamps, The Regent's Court, Spore Drift, The Barrens Breathe, Gloam, Between Void and Light.
+- **The Sky** (the Sky only): Isles Asleep, Windward, The Cloudbank, Zephyrite Glow, Under the Glowvines, Eon's Last Light.
+- **Highland discs** (jukebox discs): Dwarven Echoes, Peat & Rain, Currach Waltz, Glassmaker's Lullaby, Baa in the Heather, Northern Lights.
+- **Hollow discs** (jukebox discs): The Drowned Capital, Glass Gardens, Voidsilver.
+- **Sky discs** (jukebox discs): Featherfall, Lullaby for the Eloyion, The Knights of Yemora, Through the Sky Gate.
+- **Soundscape discs** (jukebox discs): Under the Hill, Stone Lullaby, Escoterra, Five Lanterns, Silver & Salt, Highland Nocturne, The Five Knights.
+
+The Compendium keeps a list of the pieces heard in each realm (music and jukebox discs alike): *Lend an Ear* at 10 and *Every Note* at 40. *After Dark* is for hearing a night piece. The Clarsach has its own: *A Tune of Your Own* for a first note and *Bard of the Glen* for 200.

@@ -36,7 +36,7 @@ public class V0120CompendiumAndPresetsTest {
                 case "break" -> { boolean f = false; for (int i = 0; i < 256; i++) if (t[1].equals(MarshintineBlockData.key(i))) f = true; yield f; }
                 case "biome" -> biomeIds.contains(t[1]);
                 case "kill" -> MarshintineMobTuning.kindOf(t[1]) >= 0;
-                case "biomes", "kills", "places", "days", "below", "above" -> t[1].matches("-?\\d+");
+                case "biomes", "kills", "places", "days", "below", "above", "heard", "notes" -> t[1].matches("-?\\d+");
                 case "event" -> t[1].matches("[a-z_]+");
                 default -> false;
             };

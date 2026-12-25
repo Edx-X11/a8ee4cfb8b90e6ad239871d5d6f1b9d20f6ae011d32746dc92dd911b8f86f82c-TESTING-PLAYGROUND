@@ -18,6 +18,29 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.133: Soundscapes VIII: Coda
+
+The last of the Soundscapes updates. The Compendium now listens with you.
+
+- **The Compendium keeps a list of the music you've heard** in each realm, from the game itself and from jukebox discs.
+- **Six new advancements:**
+  - *Lend an Ear*: hear 10 different pieces.
+  - *Every Note*: hear 40 different pieces.
+  - *After Dark*: hear a piece that only plays at night.
+  - *A Tune of Your Own*: play your first note on a Clarsach.
+  - *Bard of the Glen*: play 200 notes on a Clarsach.
+  - *Remembered*: carry The Five Knights disc.
+- **The music title steps aside** when an advancement pops up in the corner, so the two never overlap.
+- **The wiki's Audio page now lists all 61 pieces** in the game and where each one plays.
+
+### For developers
+
+- The Compendium saves `heard <track>` and `notes N` lines, which older versions skip.
+- New trigger kinds `heard:N` and `notes:N`.
+- New script events: `disc_played` when a disc goes into a jukebox, `clarsach_played` for each note, and `night_music` when a night piece begins.
+- V01133SoundscapesCodaTest runs 20 checks. The V0120 trigger audit knows the two new kinds.
+- Removed Attam.
+
 ## Alpha v0.1.132: Soundscapes VII: Under the Surface
 
 Small touches that make the sound feel like it's in the world.
