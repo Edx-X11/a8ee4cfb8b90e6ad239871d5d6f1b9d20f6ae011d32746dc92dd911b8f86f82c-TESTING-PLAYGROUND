@@ -107,7 +107,7 @@ public class V0139LoreBooksTest {
             check(MarshintineBooks.fillIn("at {CATHEDRAL}", 9).equals("at the far edge of the isles"), "(in an older realm, with no cathedral, it stays vague)");
         } finally { MarshintineTerrainGen.active = old; MarshintineBooks.open(null); }
         String app = Files.readString(Paths.get(TestPaths.p("/home/claude/work/proj/src/main/java/xyz/etworks/marshintine/MarshintineGameApp.java")));
-        check(app.contains("MarshintineLoreGen.tagFor(MarshintineLoreGen.loreNumber(MarshintineBooks.familyOf(table), activeRealmSeed, wx, wy, wz, slot))"), "chests write two books in three for themselves");
+        check(app.contains("MarshintineLoreGen.tagFor(MarshintineLoreGen.loreNumber(MarshintineBooks.familyOf(table), activeRealmSeed, wx, wy, wz, slot))") || app.contains("MarshintineLoreGen.tagFor(MarshintineLoreGen.loreNumber(MarshintineNexus.bookFamily(table, wx, wz, slot), activeRealmSeed, wx, wy, wz, slot))"), "chests write two books in three for themselves");   /* v0.1.135: the family now goes through MarshintineNexus.bookFamily (one village book in four is the MPN's) */
         String loot = Files.readString(Paths.get(TestPaths.p("/home/claude/work/proj/data/RBI_loot_tables/chests.rbis")));
         check(loot.contains("chance: 0.80, count: [1, 1] },   // v0.1.39: the cathedral's books") && loot.contains("chance: 1.0, count: [1, 1] },   // v0.1.39: always a book in the treasury"), "the cathedral holds more books, and the treasury always one");
     }

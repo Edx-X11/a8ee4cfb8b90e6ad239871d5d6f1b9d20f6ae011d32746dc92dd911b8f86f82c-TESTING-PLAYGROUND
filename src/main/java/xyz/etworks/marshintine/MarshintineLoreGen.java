@@ -20,7 +20,7 @@ public final class MarshintineLoreGen {
     public static final String[] FAMILIES = {"classic", "dwarven", "cathedral", "hollow", "keep", "village", "deep", "sky"};
 
     /** v0.1.50: a second set of families. Their lore numbers carry bit 29, which no earlier book has, so old books never change. */
-    public static final String[] FAMILIES2 = {"capital", "echo", "keepers", "crypt"};   /* v0.1.105: the Sky Crypts of the Eonfolk */   // v0.1.61: the Shattered Echo; v0.1.63: the Keepers of the Glass
+    public static final String[] FAMILIES2 = {"capital", "echo", "keepers", "crypt", "mpn"};   /* v0.1.135: the Marshintine Portal Network */   /* v0.1.105: the Sky Crypts of the Eonfolk */   // v0.1.61: the Shattered Echo; v0.1.63: the Keepers of the Glass
     static final int EXT = 1 << 29;
 
     static int familyIndex(String f) {
@@ -180,6 +180,19 @@ public final class MarshintineLoreGen {
                         "The Tower of Marshintine ran from the highest cloud to the lowest rock. Only its pieces stand now.",
                         "The stars still fall on the isles. Where they land the rock turns to astral metal.",
                         "We set a Golem at the top of every watchtower. They do not know the war is over."}),
+        // v0.1.135: the Marshintine Portal Network, of the Kingdom of Tineri: timetables, tickets and notices from the villages
+        new Family(new String[]{"the Nexus", "the Ring", "the Network", "the Last Timetable", "Tineri", "the Brass Wheel", "the Key"},
+                new String[]{"the MPN station", "the trading post", "the hub at the crossroads", "the city gate", "the platform", "the ticket hall", "the Nexus market", "the long concourse"},
+                new String[]{"a Nexus Portal Key", "a punched ticket", "the station clock", "a timetable for the summer crossings", "a brass token of Tineri", "a porter's lamp", "the stationmaster's ledger"},
+                new String[]{"the war", "the famine", "the closing of the stations", "the dark portals", "the queue at the gate", "the last crossing"},
+                new String[]{"Stationmaster", "Porter", "Clerk of the Network", "Lamplighter", "Ticket Inspector", "Traveller", "Courier of Tineri"},
+                new String[]{"The Nexus can be seen from every field in Marshintine. On a clear night you can count its lamps.",
+                        "No one walks to the Nexus. You need a Nexus Portal Key, and a station of the Network to use it in.",
+                        "The Marshintine Portal Network runs stations at every hub, trading post and main city of the Kingdom of Tineri.",
+                        "There are great gates in the other realms that open straight onto the Nexus. Few have ever seen one.",
+                        "The Nexus is a market and a meeting place. There is no arena there, whatever the children say.",
+                        "Every portal on the Nexus goes somewhere. When the war came, one by one they went dark.",
+                        "Half the village went up to the Nexus on the last crossing. We were not on the list."}),
     };
 
     // ---- writing a book ---------------------------------------------------------------------------------------------------

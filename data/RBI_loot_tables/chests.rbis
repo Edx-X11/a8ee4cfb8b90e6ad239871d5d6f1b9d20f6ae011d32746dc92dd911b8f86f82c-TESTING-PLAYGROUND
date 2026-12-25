@@ -162,6 +162,7 @@ game.loot_table("marshintine:monolith_cache", rolls: [2, 3], entries: [
 ])
 
 game.loot_table("marshintine:watchtower_chest", rolls: [3, 5], entries: [
+    { item: "marshintine:nexus_portal_key", chance: 0.03, count: [1, 1] },   // v0.1.135 a key to the Nexus, left behind
     { item: "marshintine:music_disc_highland_nocturne", chance: 0.06, count: [1, 1] },   // v0.1.129 the Highland night's disc
     { item: "marshintine:signed_journal", chance: 0.30, count: [1, 1] },   // explorer journal (v0.1.5), some with treasure maps
     { item: "marshintine:rose_arrows",       weight: 28, count: [4, 12] },
@@ -428,6 +429,7 @@ game.loot_table("marshintine:sunken_barrel", rolls: [3, 5], entries: [
 // ---- v0.1.15: abandoned Highland villages (nobody lives in them) ----
 
 game.loot_table("marshintine:abandoned_village_chest", rolls: [2, 5], entries: [
+    { item: "marshintine:nexus_portal_key", chance: 0.02, count: [1, 1] },   // v0.1.135 a key to the Nexus, left behind
     { item: "marshintine:clarsach", chance: 0.03, count: [1, 1] },   // v0.1.131 an old harp left behind
     { item: "marshintine:music_disc_highland_nocturne", chance: 0.05, count: [1, 1] },   // v0.1.129 the Highland night's disc
     { item: "marshintine:signed_journal",    chance: 0.20, count: [1, 1] },   // explorer journal, some with treasure maps
@@ -450,6 +452,7 @@ game.loot_table("marshintine:abandoned_village_chest", rolls: [2, 5], entries: [
 
 // The cellar under one cottage in each village: something moved in beside it.
 game.loot_table("marshintine:village_cellar_chest", rolls: [4, 7], entries: [
+    { item: "marshintine:nexus_portal_key", chance: 0.02, count: [1, 1] },   // v0.1.135 a key to the Nexus, left behind
     { item: "marshintine:clarsach", chance: 0.03, count: [1, 1] },   // v0.1.131 an old harp left behind
     { item: "marshintine:music_disc_highland_nocturne", chance: 0.04, count: [1, 1] },   // v0.1.129 the Highland night's disc
     { item: "marshintine:music_disc_baa_in_the_heather", weight: 4, count: [1, 1] },   // v0.1.16

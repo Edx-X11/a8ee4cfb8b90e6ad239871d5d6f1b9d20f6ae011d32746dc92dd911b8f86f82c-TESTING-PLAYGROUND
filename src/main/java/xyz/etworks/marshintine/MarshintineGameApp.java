@@ -1635,6 +1635,7 @@ public final class MarshintineGameApp {
                 py <= InfiniteChunkWorld.SEA_LEVEL - 18 && skyExposure < 0.3f, boss, jukebox);
         MarshintineMusicDirector.tick(dt, musicCtx);
         MarshintineClarsach.tick(dt);   /* v0.1.131 */
+        MarshintineNexus.visibility = veil == null ? 0f : veil.dimension == MarshintineMistyVeil.OVERWORLD ? 1f : veil.dimension == MarshintineSky.SKY ? 1.8f : 0f;   /* v0.1.135 the ring in the sky */
         MarshintineMusicDirector.underwater = inGame && eyeSubmerged; MarshintineAmbience.underwater = inGame && eyeSubmerged; MarshintineAmbience.openness = Math.max(0f, Math.min(1f, skyExposure * 2f));   /* v0.1.132 */
         MarshintineAmbience.update(inGame && !MarshintineShowcase.ON ? MarshintineMusicDirector.tags(musicCtx) : null, dt);   /* v0.1.130 the living land */
     }
@@ -3315,7 +3316,7 @@ public final class MarshintineGameApp {
                 cnts[slot] = 1;
                 // v0.1.39: two in three are written for this chest alone (unique to the world and the place); the rest are the handwritten books of its kind
                 menu.chestTags.computeIfAbsent(key, k -> new int[27])[slot] = worldRng.nextInt(3) == 0 || MarshintineSkyFarm.LOOT.equals(table) || MarshintineYemoraFortress.LOOT_ARCHIVE.equals(table) ? -MarshintineBooks.pickJournal(table, worldRng)
-                        : MarshintineLoreGen.tagFor(MarshintineLoreGen.loreNumber(MarshintineBooks.familyOf(table), activeRealmSeed, wx, wy, wz, slot));
+                        : MarshintineLoreGen.tagFor(MarshintineLoreGen.loreNumber(MarshintineNexus.bookFamily(table, wx, wz, slot), activeRealmSeed, wx, wy, wz, slot));   /* v0.1.135: some village papers are the MPN's */
             }
             slot++;
         }

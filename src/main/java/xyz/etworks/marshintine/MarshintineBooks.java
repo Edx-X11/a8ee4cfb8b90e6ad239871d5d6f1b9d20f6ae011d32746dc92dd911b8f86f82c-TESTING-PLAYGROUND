@@ -708,6 +708,7 @@ public final class MarshintineBooks {
     /** v0.1.39: the family of books a chest of this loot table holds. */
     public static String familyOf(String lootTable) {
         String t = lootTable == null ? "" : lootTable;
+        if (t.startsWith("marshintine:mpn") || t.startsWith("marshintine:nexus")) return "mpn";   /* v0.1.135 the Marshintine Portal Network */
         if (t.startsWith("marshintine:dwarven")) return "dwarven";
         if (t.startsWith("marshintine:hollow_cathedral")) return "cathedral";
         if (t.startsWith("marshintine:hollow_capital")) return "capital";   // v0.1.50

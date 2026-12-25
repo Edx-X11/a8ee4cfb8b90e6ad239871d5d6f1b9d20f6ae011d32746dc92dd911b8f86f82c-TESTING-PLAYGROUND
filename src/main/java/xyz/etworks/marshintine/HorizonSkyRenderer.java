@@ -77,6 +77,7 @@ public final class HorizonSkyRenderer {
             }
             glEnd();
         }
+        MarshintineNexus.renderSky(day, time);   /* v0.1.135 the Nexus: a wheel of lights high in the north-east */
         glRotatef(worldTime * 360.0f, 0f, 0f, 1f);
 
         // Orbiting Golden Highland Sun (+Y at worldTime = 0.0)

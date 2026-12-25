@@ -255,6 +255,7 @@ public final class MarshintineAtlasExt2 {
         if (id >= MarshintineMusic.FIRST_SKY_DISC && id < MarshintineMusic.FIRST_SKY_DISC + MarshintineMusic.SKY_DISC_COUNT) return disc(SKY_DISC_LABELS[id - MarshintineMusic.FIRST_SKY_DISC]);   /* v0.1.114 */
         if (id >= MarshintineMusic.FIRST_DEEP_DISC && id < MarshintineMusic.FIRST_DEEP_DISC + MarshintineMusic.DEEP_DISC_COUNT) return disc(DEEP_DISC_LABELS[id - MarshintineMusic.FIRST_DEEP_DISC]);   /* v0.1.126 */
         if (id == MarshintineClarsach.ID) return MarshintineClarsach.icon16();   /* v0.1.131 */
+        if (id == MarshintineNexus.KEY) return MarshintineNexus.icon16();   /* v0.1.135 */
         if (id >= MarshintineBaubles.FIRST_ITEM && id <= MarshintineBaubles.LAST_ITEM) return MarshintineBaubles.icon16(id);   /* v0.1.112 */
         if (id >= MarshintineSeas.FIRST_ITEM && id <= MarshintineSeas.LAST_ITEM) return MarshintineSeas.icon16(id);   /* v0.1.116 */
         if (id >= MarshintineBaubles.FISH_FIRST && id <= MarshintineBaubles.FISH_LAST) return MarshintineBaubles.icon16(id);   /* v0.1.117 */

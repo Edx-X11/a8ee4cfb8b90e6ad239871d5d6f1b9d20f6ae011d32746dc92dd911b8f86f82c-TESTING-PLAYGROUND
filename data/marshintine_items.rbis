@@ -510,4 +510,5 @@ game.register_items([
     { id: 634, key: "music_disc_highland_nocturne", name: "MUSIC DISC: HIGHLAND NOCTURNE", icon: [1, 35], stack: 1, category: :miscellaneous },   // v0.1.129
     { id: 635, key: "music_disc_the_five_knights", name: "MUSIC DISC: THE FIVE KNIGHTS", icon: [2, 35], stack: 1, category: :miscellaneous },   // v0.1.131
     { id: 636, key: "clarsach", name: "CLARSACH", icon: [3, 35], stack: 1, category: :miscellaneous },   // v0.1.131 a playable harp
+    { id: 637, key: "nexus_portal_key", name: "NEXUS PORTAL KEY", icon: [4, 35], stack: 1, category: :miscellaneous },   // v0.1.135 the Nexus
 ])

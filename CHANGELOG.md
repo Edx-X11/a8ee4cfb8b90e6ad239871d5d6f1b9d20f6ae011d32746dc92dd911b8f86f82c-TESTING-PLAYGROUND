@@ -18,6 +18,22 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.135: The Nexus I: The Ring in the Sky
+
+The first Nexus update. Look up.
+
+- **The Nexus hangs in the sky.** High in the north-east, a great brass wheel turns slowly: the station of the Marshintine Portal Network, built by the Kingdom of Tineri, floating in space above the world. Its rim lamps glow warm at night, and a faint ghost of it stays even by day. If you watch long enough, one of its dead portals flickers as if it remembered. From the Sky it looks much closer.
+- **The Nexus Portal Key.** Long ago you needed one of these to reach the Nexus, from an MPN station or a great access gate. The stations are silent now, but the key still hums. Right-click it and it leans toward the ring, and sings when you look straight at it. Look for keys left behind in abandoned villages, cellars and watchtowers.
+- **The MPN's papers.** Among the books of the empty villages you'll now find the Network's own: ledgers, timetables, tickets and notices that tell of the Nexus, the stations and the last crossing.
+
+### For developers
+
+- New class `MarshintineNexus`: the sky wheel is drawn by `HorizonSkyRenderer`, and visibility is set by the game each frame.
+- Item 637 is the Nexus Portal Key.
+- New lore family `mpn`. One village book in four is an MPN paper, and `marshintine:mpn*` and `marshintine:nexus*` tables use it.
+- V01135NexusRingTest runs 18 checks.
+- Removed Attam.
+
 ## Alpha v0.1.134: Audit IX
 
 A check of everything since the last audit, plus older systems that hadn't been looked at yet.
