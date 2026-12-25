@@ -210,6 +210,7 @@ game.loot_table("marshintine:mobs/drowned_regent", rolls: 0, entries: [
 
 // ---- v0.1.9: the bosses of the Misty Veil ----
 game.loot_table("marshintine:mobs/cairn_colossus", rolls: 0, entries: [
+    { item: "marshintine:music_disc_silver_and_salt", chance: 0.5, count: [1, 1] },   // v0.1.128 the Veil's disc
     { item: "marshintine:master_runestone_cairn", chance: 1.0, count: [1, 1] },
     { item: "marshintine:runestone_block",        chance: 1.0, count: [2, 4] },
     { item: "marshintine:corundum_cluster",       chance: 1.0, count: [2, 5] },
@@ -217,6 +218,7 @@ game.loot_table("marshintine:mobs/cairn_colossus", rolls: 0, entries: [
 ])
 
 game.loot_table("marshintine:mobs/loch_leviathan", rolls: 0, entries: [
+    { item: "marshintine:music_disc_silver_and_salt", chance: 0.5, count: [1, 1] },   // v0.1.128 the Veil's disc
     { item: "marshintine:master_runestone_loch", chance: 1.0, count: [1, 1] },
     { item: "marshintine:sea_shard",             chance: 1.0, count: [4, 9] },
     { item: "marshintine:jellyfish_biolume",     chance: 1.0, count: [3, 6] },

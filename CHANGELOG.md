@@ -18,6 +18,26 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.128: Soundscapes III: Mist and Silver
+
+The third Soundscapes update. The Misty Veil had a single piece of music; now it has four.
+
+- **Three new Veil pieces**, built on a new sound called the tide: notes drift up the chord and back down again, sweeping from your left ear to your right like slow water.
+  - The Grey Tide: Phrygian, misty and uneasy.
+  - Skeer Glass: Lydian, bright and glassy, like the Veil's shards.
+  - What the Mist Keeps: a slow heartbeat under the fog.
+
+  They play only in the Veil, alongside Silver Veil.
+- **A new music disc, *Silver & Salt*.** The Veil has no chests, so it drops from its two bosses (the Cairn Colossus and the Loch Leviathan) and, very rarely, comes up on a fishing line in the Veil.
+- All original music, written by the game.
+
+### For developers
+
+- New accompaniment pattern `tide`. New piece list `MarshintineSoundtrack.VEIL`, which the music director now picks from.
+- Item 633 and jukebox state 23 (`DEEP_DISC_COUNT` is now 5).
+- V01128MistAndSilverTest runs 13 checks.
+- Removed Attam.
+
 ## Alpha v0.1.127: Soundscapes II: The Hollow Breathes
 
 The second Soundscapes update. The Hollow's music was all piano; now it breathes as well.

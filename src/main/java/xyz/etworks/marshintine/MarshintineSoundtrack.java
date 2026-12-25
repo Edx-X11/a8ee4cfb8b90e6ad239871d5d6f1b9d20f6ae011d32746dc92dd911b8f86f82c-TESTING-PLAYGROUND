@@ -244,6 +244,22 @@ public final class MarshintineSoundtrack {
                 "heartbeat", true, false, 0.2f, 0x11E7DL, new String[]{"deep"}),
     };
 
+    // ---- v0.1.128 "Soundscapes III: Mist and Silver": three more for the Misty Veil, slow tides of pluck over the drone ----
+    public static final Plan[] VEIL = {
+        new Plan("the_grey_tide", "The Grey Tide", PHRYGIAN, 52, 46, 4,
+                new int[][]{{0, 1, 0, 6}, {0, 1, 5, 6}, {1, 6, 0, 1}, {0, 1, 0, 0}},
+                new double[][]{{0, 3, 7}, {3, 1, 8}, {4, 4, 6}},
+                "tide", true, true, 0.3f, 0x67E1DEL, new String[]{"veil"}),
+        new Plan("skeer_glass", "Skeer Glass", LYDIAN, 55, 52, 4,
+                new int[][]{{0, 1, 0, 4}, {0, 1, 5, 4}, {3, 1, 0, 1}, {0, 1, 4, 0}},
+                new double[][]{{0, 2, 9}, {2, 1, 11}, {3, 3, 10}, {6, 2, 7}},
+                "tide", true, false, 0.35f, 0x5CEE6L, new String[]{"veil"}),
+        new Plan("what_the_mist_keeps", "What the Mist Keeps", AEOLIAN, 47, 40, 4,
+                new int[][]{{0, 5, 3, 6}, {0, 5, 6, 4}, {5, 3, 0, 6}, {0, 5, 6, 0}},
+                new double[][]{{0, 5, 4}, {5, 3, 2}},
+                "heartbeat", true, true, 0.2f, 0x3157EL, new String[]{"veil"}),
+    };
+
     // ---- v0.1.126: two music discs from under the hill (items 629..630) ----
     public static final Plan[] DEEP_DISCS = {
         new Plan("under_the_hill", "Under the Hill", DORIAN, 45, 58, 4,
@@ -263,9 +279,15 @@ public final class MarshintineSoundtrack {
                 new int[][]{{0, 3, 6, 0}, {0, 3, 4, 0}, {3, 6, 2, 6}, {0, 3, 4, 0}},
                 new double[][]{{0, 1, 4}, {1, 1, 5}, {2, 2, 7}, {5, 1, 5}, {6, 2, 4}},
                 "drone", true, false, 0.5f, 0x5A7EL, new String[]{}),
+        // v0.1.128: the Misty Veil's disc (item 633)
+        new Plan("silver_and_salt", "Silver & Salt", DORIAN, 54, 60, 4,
+                new int[][]{{0, 3, 6, 4}, {0, 3, 2, 4}, {3, 6, 0, 4}, {0, 3, 4, 0}},
+                new double[][]{{0, 1, 4}, {1, 1, 6}, {2, 2, 7}, {4, 1, 6}, {5, 1, 4}, {6, 2, 2}},
+                "tide", true, true, 0.55f, 0x5A175AL, new String[]{}),
     };
 
     public static Plan track(String id) {
+        for (Plan p : VEIL) if (p.id().equals(id)) return p;   /* v0.1.128 */
         for (Plan p : DEPTHS) if (p.id().equals(id)) return p;   /* v0.1.126 */
         for (Plan p : DEEP_DISCS) if (p.id().equals(id)) return p;
         for (Plan p : SKY) if (p.id().equals(id)) return p;
@@ -361,6 +383,13 @@ public final class MarshintineSoundtrack {
                 int bar = p.beatsPerBar();
                 for (double b = 0; b < slot; b += bar) { out.add(new Note(t + b, 0.7, bass, Inst.SUB, 0.62f, 0f)); out.add(new Note(t + b + 0.75, 0.6, bass, Inst.SUB, 0.40f, 0f)); }
             }
+            case "tide" -> {   // v0.1.128: the drone on the root, and a slow tide of pluck notes rising across the chord and back, sweeping left to right
+                out.add(new Note(t, slot + 0.6, bass + 12, Inst.DRONE, 0.34f, 0f));
+                out.add(new Note(t, slot * 0.5, bass, Inst.SUB, 0.36f, 0f));
+                int[] seq = {fifth, third + 12, ninth, fifth + 12, ninth + 12, fifth + 12, ninth, third + 12};
+                int steps = slot >= 8 ? 8 : slot * 2;
+                for (int k = 0; k < steps; k++) out.add(new Note(t + k * (slot / (double) steps), 1.6, seq[k % seq.length], Inst.PLUCK, 0.20f - (k % 4) * 0.02f, -0.7f + 1.4f * k / Math.max(1, steps - 1)));
+            }
             default -> out.add(new Note(t, slot, bass, Inst.PIANO, v, 0f));
         }
         if (p.pad()) { out.add(new Note(t, slot + 1, third, Inst.PAD, 0.22f, -0.3f)); out.add(new Note(t, slot + 1, fifth, Inst.PAD, 0.2f, 0.3f)); }
@@ -375,7 +404,7 @@ public final class MarshintineSoundtrack {
             int d = (int) m[2] + shift + (section == 3 && r.nextFloat() < 0.3f ? 1 : 0);
             int midi = pitch(p.mode(), p.root() + 12, d);
             double start = t + m[0] + (r.nextFloat() - 0.5f) * 0.04, len = m[1] + 0.6;
-            boolean plucked = p.lh().equals("skip") || p.lh().equals("glide") || p.lh().equals("drone");   /* v0.1.114: the Sky's bright tunes sing on the pluck; v0.1.126: so do the caves' */
+            boolean plucked = p.lh().equals("skip") || p.lh().equals("glide") || p.lh().equals("drone") || p.lh().equals("tide");   /* v0.1.114: the Sky's bright tunes sing on the pluck; v0.1.126: so do the caves' */
             out.add(new Note(start, plucked ? Math.min(len, 1.4) : len, midi, plucked ? Inst.PLUCK : Inst.PIANO, (plucked ? 0.42f : p.lh().equals("lullaby") ? 0.40f : 0.5f) + r.nextFloat() * 0.08f, 0.15f));
             if (p.celesta() && r.nextFloat() < 0.35f) out.add(new Note(start, len * 0.8, midi + 12, Inst.CELESTA, 0.28f, 0.45f));
         }

@@ -109,6 +109,7 @@ public final class MarshintineMusicDirector {
         all.addAll(java.util.List.of(MarshintineSoundtrack.HOLLOW));   // v0.1.23
         all.addAll(java.util.List.of(MarshintineSoundtrack.SKY));   /* v0.1.114 */
         all.addAll(java.util.List.of(MarshintineSoundtrack.DEPTHS));   /* v0.1.126 the caves and the deep */
+        all.addAll(java.util.List.of(MarshintineSoundtrack.VEIL));   /* v0.1.128 the Misty Veil */
         for (MarshintineSoundtrack.Plan p : all) {
             double s = 0;
             for (String tg : p.tags()) if (tags.contains(tg)) s += tg.equals("veil") || tg.equals("deep") || tg.equals("cave") || tg.equals("high") || tg.equals("hollow") ? 10 : tg.equals("calm") ? 0.5 : 3;

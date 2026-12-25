@@ -139,3 +139,19 @@ The Hollow's music was built on the piano. It now has four pieces built on the d
 - Five Lanterns (item 632, jukebox state 22): Hollow reliquaries and the cathedral, for the five knights of Yemora.
 
 V01127HollowBreathesTest runs 17 checks.
+
+## Soundscapes III: Mist and Silver (v0.1.128)
+
+Until now the Misty Veil had a single piece, Silver Veil. It now has three more, kept in `MarshintineSoundtrack.VEIL`. Like Silver Veil, they play only in the Veil.
+
+**A new accompaniment pattern, `tide`.** The drone holds the root over a soft sub. Eight pluck notes then rise up the chord and fall back, sweeping across the stereo field from left to right, like a slow tide coming in and going out.
+
+| Piece | Mode | Pattern |
+|---|---|---|
+| The Grey Tide | Phrygian, 46 bpm | tide |
+| Skeer Glass | Lydian, 52 bpm | tide |
+| What the Mist Keeps | Aeolian, 40 bpm | heartbeat |
+
+**Disc.** Silver & Salt (item 633, jukebox state 23). The Veil has no chests, so the disc comes from its two bosses (the Cairn Colossus and the Loch Leviathan, a 50% chance each) and, rarely, from fishing in the Veil.
+
+V01128MistAndSilverTest runs 13 checks.

@@ -56,6 +56,7 @@ game.loot_table("marshintine:fishing/hollow", rolls: 1, entries: [
 ])
 
 game.loot_table("marshintine:fishing/veil", rolls: 1, entries: [
+    { item: "marshintine:music_disc_silver_and_salt", weight: 1, count: [1, 1] },   // v0.1.128 the Veil's disc, rarely, on a line
     { item: "marshintine:mistfish",     weight: 70, count: [1, 1] },
     { item: "marshintine:loch_trout",   weight: 20, count: [1, 1] },
     { item: "marshintine:highland_amethyst", weight: 5, count: [1, 1] },
