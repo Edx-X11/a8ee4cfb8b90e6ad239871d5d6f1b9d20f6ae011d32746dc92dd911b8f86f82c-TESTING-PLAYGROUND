@@ -4,7 +4,7 @@
 the old floor of the world into the deep strata, and find what was left behind: empty villages, buried halls and
 citadels floating in the high air. Build, farm, sail, fight, and share a realm with friends.
 
-*Alpha v0.1.129. Proprietary software, see [LICENSE](LICENSE) and the [EULA](EULA.md).*
+*Alpha v0.1.130. Proprietary software, see [LICENSE](LICENSE) and the [EULA](EULA.md).*
 
 ![Highland meadows](docs/screenshots/highland-meadows.jpg)
 
@@ -134,5 +134,6 @@ MarshLauncher; press **PLAY**. Step-by-step help: **[docs/](docs/README.md)**.
 ## More
 
 - Technical documentation: **[docs/wiki](docs/wiki/Home.md)** (architecture, world generation, rendering, data and scripting, saves, multiplayer, modding, builds).
+- The soundtrack so far, all 60 pieces: **[Marshintine: Volume Alpha on YouTube](https://youtu.be/e94DgVthQuQ)**.
 - What changed in each version: [CHANGELOG.md](CHANGELOG.md).
 - Building from source and contributing rules: [DEVELOPMENT.md](DEVELOPMENT.md).

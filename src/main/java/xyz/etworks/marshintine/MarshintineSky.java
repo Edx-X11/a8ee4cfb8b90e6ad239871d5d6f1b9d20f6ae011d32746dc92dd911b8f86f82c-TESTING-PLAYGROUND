@@ -30,6 +30,17 @@ public final class MarshintineSky {
     public static final int TOP = 900, LOWEST = -100, FALL_Y = -170;
     /** v0.1.103: above the clouds the sun never sets. The Sky keeps this sun phase (late morning); the realm's clock runs on. */
     public static final float DAY_PHASE = 0.06f;
+    /** v0.1.130: the Sky's light and air. It is always day up here, so the sun is softened and the sky a deeper blue
+     *  than the Highlands' noon, which with the white cloud floor was glaring. */
+    public static final float LIGHT = 0.80f;
+    /** v0.1.130: the drifting cloud layer below the isles is shaded down further still: it was the brightest thing on screen. */
+    public static final float CLOUD_LIGHT = 0.70f;
+    public static final float FOG_R = 0.50f, FOG_G = 0.62f, FOG_B = 0.82f;
+    /** The Sky's fog/sky colour; ex is how much open sky the camera sees (0 under a roof, 1 in the open). */
+    public static float[] fog(float ex) {
+        float cr = 6f / 255f, cg = 6f / 255f, cb = 10f / 255f, e = Math.max(0f, Math.min(1f, ex));
+        return new float[]{cr + (FOG_R - cr) * e, cg + (FOG_G - cg) * e, cb + (FOG_B - cb) * e};
+    }
     public static float sunPhase(int dimension, float phase) { return dimension == SKY ? DAY_PHASE : phase; }
     static final int CELL = 112, LAYERS = 16, LAYER_STEP = 62, LAYER_BASE = -80, MAX_R = 72;
 
@@ -458,7 +469,9 @@ public final class MarshintineSky {
     static int[] logTop() { int[] t = new int[256]; for (int y = 0; y < 16; y++) for (int x = 0; x < 16; x++) { double d = Math.hypot(x - 7.5, y - 7.5); t[y * 16 + x] = d > 7 ? 0xFFB8B0A0 : ((int) d % 2 == 0 ? 0xFFE8E0CC : 0xFFC8BEA8); } return t; }
     static int[] leaves() { int[] t = new int[256]; for (int y = 0; y < 16; y++) for (int x = 0; x < 16; x++) { int g = px(x, y, 17); t[y * 16 + x] = g < 6 ? 0xFF3E8A6A : g > 26 ? 0xFFD6F8E4 : col(0x7CD8A8, g, 12); } return t; }
     static int[] planks() { int[] t = new int[256]; for (int y = 0; y < 16; y++) for (int x = 0; x < 16; x++) { int g = px(x, y, 18); boolean seam = y % 4 == 3 || (x == ((y / 4) * 5) % 16); t[y * 16 + x] = seam ? 0xFFA89C86 : col(0xE6DCC4, g, 6); } return t; }
-    static int[] cloud() { int[] t = new int[256]; for (int y = 0; y < 16; y++) for (int x = 0; x < 16; x++) { int g = px(x, y, 19); t[y * 16 + x] = col(0xF4F8FF, g, 3); } return t; }
+    static int[] cloud() { int[] t = new int[256]; for (int y = 0; y < 16; y++) for (int x = 0; x < 16; x++) { int g = px(x, y, 19); t[y * 16 + x] = col(CLOUD_RGB, g, 6); } return t; }
+    /** v0.1.130: the cloud floor was near pure white (F4F8FF) and glared in the endless day; now a soft grey-blue white. */
+    static final int CLOUD_RGB = 0xDCE2EC;
 
     static void paintTerrain(int[] sheet, int w, int cell) {
         MarshintinePumpkins.put(sheet, w, cell, T_SKY_BRICK, skyBrick(false));

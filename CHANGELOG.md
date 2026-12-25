@@ -18,6 +18,25 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.130: Soundscapes V: The Living Land
+
+The land now has a sound of its own under the music.
+
+- **Ambient beds that follow where you stand:** wind on the moor, water lapping at the lochs, surf on the open sea, leaves in the woods, the hush of snow, a rumble in the caves. The Hollow hums, the Veil shimmers and the Sky has a thin high wind. Walking from one to the next cross-fades between them over a few seconds.
+- **Calls over the top:** curlews and songbirds on the moor by day, birds in the woods, owls after dark, gulls by the sea and drips in the caves. Rain keeps the birds quiet, and every call has a subtitle.
+- Ambience follows the Weather volume slider.
+- **New Soundtrack button** in the launcher's Releases tab: it opens *Marshintine: Volume Alpha*, every piece of the soundtrack so far, on YouTube (https://youtu.be/e94DgVthQuQ). The link is also in the README and the wiki.
+- All of it is synthesised by the game; nothing is sampled.
+- **The Sky is easier on the eyes.** The light is softened, the sky is a deeper blue, and the cloud floor and drifting clouds are a soft grey-white instead of glaring white.
+
+### For developers
+
+- New class `MarshintineAmbience`. The pure helpers are `bedFor(tags)`, `callFor(tags, rng)`, `loop(bed)` and `render(call, rng)`, and the beds play through the `BedStream` mixer stream.
+- The music director now adds a `sea` tag over ocean biomes.
+- In the Sky, `MarshintineSky.LIGHT` (0.80) scales the terrain daylight and `CLOUD_LIGHT` (0.70) shades the cloud layer. `MarshintineSky.fog(ex)` gives the sky colour, and cloud blocks are painted `CLOUD_RGB` (DCE2EC).
+- V01130LivingLandTest runs 20 checks.
+- Removed Attam.
+
 ## Alpha v0.1.129: Soundscapes IV: Highland Nights
 
 The fourth Soundscapes update. The Highlands now have music that only plays after dark.

@@ -96,7 +96,7 @@ public final class MarshintineMusicDirector {
             case MISTY_LOCHS, VALLEY_RIVER, FROZEN_RIVER, SNOWY_SHORE, BASALT_CAUSEWAY, PEAT_BOG -> t.add("water");
             case HEATHER_MOORLAND, WINDSWEPT_CRAGS, SLEEPY_VALLEY, HIGHLAND_MEADOWS, GOLDEN_DUNES -> t.add("moor");
             case ROSEWOOD_FOREST, AUTUMN_WOODS, REDWOOD_FOREST, OLD_GROWTH_WOODLAND, SILVER_BIRCH_GLADE, MOSSY_TANGLEWOOD, SNOWY_WOODLAND -> t.add("forest");
-            default -> { if (b.ocean) t.add("water"); }
+            default -> { if (b.ocean) { t.add("water"); t.add("sea"); } }   /* v0.1.130 "sea" lets the ambience pick surf */
         }
         t.add("calm");
         return t;

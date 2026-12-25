@@ -891,6 +891,7 @@ public final class MarshintineGameApp {
         float fogR = caveR + (0.68f * day - caveR) * ex, fogG = caveG + (0.78f * day - caveG) * ex, fogB = caveB + (0.92f * day - caveB) * ex;
         if (veil.dimension == MarshintineMistyVeil.VEIL) { fogR = 0.80f * Math.max(0.35f, day); fogG = 0.78f * Math.max(0.35f, day); fogB = 0.86f * Math.max(0.35f, day); }   // v0.1.9 the white haar
         else if (veil.dimension == MarshintineOldKeeps.HOLLOW) { float[] hz = MarshintineHollowBiomes.haze(activeRealmSeed, px, py, pz); fogR = hz[0]; fogG = hz[1]; fogB = hz[2]; }   // v0.1.22 the Hollow's dark; v0.1.23 its haze, by biome
+        else if (veil.dimension == MarshintineSky.SKY) { float[] sk = MarshintineSky.fog(ex); fogR = sk[0]; fogG = sk[1]; fogB = sk[2]; }   /* v0.1.130: a softer, deeper blue up here */
         { int bxp = (int) Math.floor(px), bzp = (int) Math.floor(pz); MarshintineAtmosphere.biomeHaar = veil.dimension == MarshintineMistyVeil.OVERWORLD && MarshintineDelta.on(chunkWorld.settings()) ? MarshintineDelta.fog(BiomeProvider.getBiomeAt(activeRealmSeed, bxp, bzp), py) : 0f; }   // v0.1.72
         MarshintineAtmosphere.update(lastFrameDt, activeRealmSeed, worldTicks, py, weather.current == WeatherSystem.Weather.RAIN, veil.dimension == MarshintineMistyVeil.VEIL);   // v0.1.12 sea haar
         if (MarshintineAtmosphere.haar > 0f) { float[] hf = MarshintineAtmosphere.fogColour(fogR, fogG, fogB, day); fogR = hf[0]; fogG = hf[1]; fogB = hf[2]; }
@@ -910,7 +911,7 @@ public final class MarshintineGameApp {
         }
         MarshintineTerrainRenderer.fogScale = (veil.dimension == MarshintineMistyVeil.VEIL ? 0.45f : veil.dimension == MarshintineOldKeeps.HOLLOW ? 0.6f : 1f) * MarshintineAtmosphere.fogScale() * waterMurk;
         MarshintineTerrainRenderer.fogR = fogR; MarshintineTerrainRenderer.fogG = fogG; MarshintineTerrainRenderer.fogB = fogB;
-        MarshintineTerrainRenderer.daylight = Math.max(0.16f, day); MarshintineTerrainRenderer.sunPhase = worldTime;
+        MarshintineTerrainRenderer.daylight = Math.max(0.16f, veil.dimension == MarshintineSky.SKY ? day * MarshintineSky.LIGHT : day);   /* v0.1.130 the Sky was too bright */ MarshintineTerrainRenderer.sunPhase = worldTime;
         MarshintineTerrainRenderer.brightness = veil.nightVision() ? 1.0f : GameOptions.brightness;   // v0.1.9 Night Vision
         if (veil.nightVision()) MarshintineTerrainRenderer.daylight = Math.max(MarshintineTerrainRenderer.daylight, 0.75f);
         MarshintineTerrainRenderer.minAmbient = 0.035f + GameOptions.brightness * 0.05f;
@@ -1009,7 +1010,7 @@ public final class MarshintineGameApp {
         signs.renderWorld(menu, px, py + eyeHeight(), pz, null);
         glBindTexture(GL_TEXTURE_2D, terrainTexId); MarshintineFallingBlocks.render(chunkWorld, px, py, pz, menu.invIds[selectedSlot], time);
         glPushAttrib(GL_ENABLE_BIT | GL_CURRENT_BIT | GL_TEXTURE_BIT); HorizonWildlifeSystem.render(chunkWorld, terrainTexId); glPopAttrib(); // loch trout
-        if (MarshintineSettingsScreen.renderClouds) MarshintineCloudRenderer.render(px, py, pz, time, day, activeRealmSeed, SodiumRendererOpt.renderDistance);
+        if (MarshintineSettingsScreen.renderClouds) MarshintineCloudRenderer.render(px, py, pz, time, veil.dimension == MarshintineSky.SKY ? day * MarshintineSky.CLOUD_LIGHT : day, activeRealmSeed, SodiumRendererOpt.renderDistance);   /* v0.1.130 softer clouds in the Sky */
         if (MarshintineSettingsScreen.renderClouds) drawCirrus(time, day);   // v0.1.19 the high cirrus veil at Y 1100
         drawBolt();
         if (SodiumRendererOpt.weatherParticles && veil.dimension != MarshintineOldKeeps.HOLLOW) {   // v0.1.24: no rain or snow in the Hollow
@@ -1617,9 +1618,11 @@ public final class MarshintineGameApp {
         MarshintineMusicDirector.menus = !inGame && menu != null && !MarshintineLoadingScreen.active && !MarshintineShowcase.ON;   // v0.1.65: menu music
         MarshintineMusicDirector.hollow = veil != null && veil.dimension == MarshintineOldKeeps.HOLLOW ? hollowMusicTag() : null;   // v0.1.23
         MarshintineMusicDirector.sky = veil != null && veil.dimension == MarshintineSky.SKY;   /* v0.1.114 the Sky's own soundtrack */
-        MarshintineMusicDirector.tick(dt, new MarshintineMusicDirector.Ctx(inGame, currentBiome, py, worldTime,
+        MarshintineMusicDirector.Ctx musicCtx = new MarshintineMusicDirector.Ctx(inGame, currentBiome, py, worldTime,
                 HighlandWeatherEngine.weatherState == 1 || HighlandWeatherEngine.weatherState == 2, veil != null && veil.dimension == MarshintineMistyVeil.VEIL,
-                py <= InfiniteChunkWorld.SEA_LEVEL - 18 && skyExposure < 0.3f, boss, jukebox));
+                py <= InfiniteChunkWorld.SEA_LEVEL - 18 && skyExposure < 0.3f, boss, jukebox);
+        MarshintineMusicDirector.tick(dt, musicCtx);
+        MarshintineAmbience.update(inGame && !MarshintineShowcase.ON ? MarshintineMusicDirector.tags(musicCtx) : null, dt);   /* v0.1.130 the living land */
     }
 
     /** What kind of music fits right now (v0.1.12; v0.1.16 uses it to tell when the player is in a realm). */

@@ -3,6 +3,8 @@
 Everything the game plays is made by the game itself: synthesised sound effects, the composed soundtrack and the
 rain and wind loops. There are no recorded samples. As of v0.1.28 all of it goes through one mixer and one output.
 
+Hear the whole soundtrack so far (60 pieces, v0.1.12 to v0.1.129): **[Marshintine: Volume Alpha](https://youtu.be/e94DgVthQuQ)**.
+
 ## The mixer (`MarshintineAudioMixer`)
 The mix runs in floating point at `RATE` (22,050 Hz, the rate the soundtrack is rendered at) on one daemon thread
 (`marsh-audio-mixer`, high priority). Each call to `mix(l, r, n)` adds, in order:
@@ -155,3 +157,12 @@ Until now the Misty Veil had a single piece, Silver Veil. It now has three more,
 **Disc.** Silver & Salt (item 633, jukebox state 23). The Veil has no chests, so the disc comes from its two bosses (the Cairn Colossus and the Loch Leviathan, a 50% chance each) and, rarely, from fishing in the Veil.
 
 V01128MistAndSilverTest runs 13 checks.
+
+## The living land (`MarshintineAmbience`, v0.1.130)
+Under the music sits a quiet bed of sound chosen from the same place tags the music director builds, so the two always
+agree. Each bed is an 8-second seamless loop synthesised once: moor wind, loch lapping, sea surf, forest leaves, snow
+hush, cave rumble, the Hollow's beating hum, the Veil's shimmer and the Sky's thin wind. One mixer stream plays the
+current bed and fades out the last over about four seconds. Every 18 to 58 seconds a call may sound over it, panned
+at random: a curlew or songbird on the moor and by the water by day, songbirds in the woods, an owl on the moor or in
+the woods at night, gulls by the sea, drips in caves. Rain keeps the birds quiet. The Hollow, the Veil, the Sky and the
+snow have no calls. Loudness follows the Weather slider and the master volume; calls carry subtitles.
