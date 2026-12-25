@@ -50,6 +50,7 @@ game.loot_table("marshintine:sea_temple_chest", rolls: [4, 7], entries: [
 ])
 
 game.loot_table("marshintine:geode_chamber_chest", rolls: [4, 7], entries: [
+    { item: "marshintine:music_disc_under_the_hill", chance: 0.05, count: [1, 1] },   // v0.1.126 the discs from under the hill
     { item: "marshintine:music_disc_glassmakers_lullaby", weight: 5, count: [1, 1] },   // v0.1.16
     { item: "marshintine:rose_crystal",       weight: 30, count: [2, 5] },
     { item: "marshintine:highland_amethyst",  weight: 30, count: [3, 8] },
@@ -84,6 +85,7 @@ game.loot_table("marshintine:dungeon_chest", rolls: [3, 6], entries: [
 ])
 
 game.loot_table("marshintine:mineshaft_chest", rolls: [3, 6], entries: [
+    { item: "marshintine:music_disc_under_the_hill", chance: 0.05, count: [1, 1] },   // v0.1.126 the discs from under the hill
     { item: "marshintine:miners_band",  chance: 0.06, count: [1, 1] },   // v0.1.112 baubles
     { item: "marshintine:heart_shard",  chance: 0.15, count: [1, 1] },   // v0.1.112 baubles
     { item: "marshintine:signed_journal", chance: 0.12, count: [1, 1] },   // explorer journal (v0.1.5), some with treasure maps
@@ -352,6 +354,7 @@ game.loot_table("marshintine:dwarven_forge_chest", rolls: [4, 7], entries: [
 ])
 
 game.loot_table("marshintine:dwarven_gallery_chest", rolls: [3, 6], entries: [
+    { item: "marshintine:music_disc_stone_lullaby", chance: 0.05, count: [1, 1] },   // v0.1.126 the discs from under the hill
     { item: "marshintine:signed_journal",       chance: 0.35, count: [1, 1] },
     { item: "marshintine:treasury_key",         chance: 0.20, count: [1, 1] },
     { item: "marshintine:bread",                weight: 20, count: [1, 3] },
@@ -682,6 +685,7 @@ game.loot_table("marshintine:shattered_echo_altar", rolls: [4, 7], entries: [
 
 // v0.1.63: the Kept Gardens, biospheres far below the world
 game.loot_table("marshintine:deep_sphere_chest", rolls: [3, 6], entries: [
+    { item: "marshintine:music_disc_stone_lullaby", chance: 0.05, count: [1, 1] },   // v0.1.126 the discs from under the hill
     { item: "marshintine:signed_journal",    chance: 0.85, count: [1, 1] },   // the Keepers' own books
     { item: "marshintine:nerostone",         chance: 0.35, count: [1, 2] },
     { item: "marshintine:valley_sapling",    weight: 14, count: [1, 4] },

@@ -168,7 +168,7 @@ public class V0116MusicAndAudioTest {
         // choices by place and time (sun phase 0 = noon, 0.5 = midnight, 0.85 = early morning)
         check(pick(ctx(BiomeProvider.Biome.HIGHLAND_MEADOWS, 70, 0, false, true, false, false, 0)).equals("silver_veil"), "the Misty Veil plays Silver Veil");
         check(pick(ctx(BiomeProvider.Biome.HIGHLAND_MEADOWS, -50, 0, false, false, true, false, 0)).equals("forges_of_the_ancients"), "deep underground plays Forges of the Ancients");
-        check(pick(ctx(BiomeProvider.Biome.HIGHLAND_MEADOWS, 20, 0, false, false, true, false, 0)).equals("lanterns_in_the_deep"), "caves play Lanterns in the Deep");
+        check(java.util.Set.of("lanterns_in_the_deep", "drip_stone", "the_long_dark").contains(pick(ctx(BiomeProvider.Biome.HIGHLAND_MEADOWS, 20, 0, false, false, true, false, 0))), "caves play a cave piece (Lanterns in the Deep, or since v0.1.126 Drip Stone or The Long Dark)");
         check(pick(ctx(BiomeProvider.Biome.GLACIAL_PEAKS, 220, 0, false, false, false, false, 0)).equals("above_the_cloud_deck"), "high peaks play Above the Cloud Deck");
         check(pick(ctx(BiomeProvider.Biome.SNOWY_TUNDRA, 70, 0.5, false, false, false, false, 0)).equals("starlight_and_aurora"), "clear snowy nights play Starlight & Aurora");
         check(pick(ctx(BiomeProvider.Biome.MISTY_LOCHS, 66, 0.85, false, false, false, false, 0)).equals("dawn_over_the_loch"), "dawn by the lochs plays Dawn Over the Loch");
@@ -181,7 +181,7 @@ public class V0116MusicAndAudioTest {
         check(open, "out in the open air the Veil and cave pieces never play");
         Set<String> seen = new HashSet<>();
         for (int i = 0; i < 300; i++) seen.add(MarshintineMusicDirector.choose(MarshintineMusicDirector.tags(ctx(land[i % land.length], -60 + (i * 7) % 260, (i * 0.137) % 1, i % 5 == 0, i % 31 == 0, i % 17 == 0, false, 0)), "", r).id());
-        check(seen.size() == 8, "across the world every one of the eight pieces gets its turn (" + seen.size() + ")");
+        check(seen.containsAll(java.util.Arrays.stream(MarshintineSoundtrack.TRACKS).map(MarshintineSoundtrack.Plan::id).toList()), "across the world every one of the eight pieces gets its turn (" + seen.size() + " pieces heard, v0.1.126 cave pieces included)");
         String a = MarshintineMusicDirector.choose(Set.of("moor", "day", "calm"), "", new Random(3)).id(), b = MarshintineMusicDirector.choose(Set.of("moor", "day", "calm"), a, new Random(3)).id();
         check(!a.equals(b), "the piece just played is not chosen straight away again");
 

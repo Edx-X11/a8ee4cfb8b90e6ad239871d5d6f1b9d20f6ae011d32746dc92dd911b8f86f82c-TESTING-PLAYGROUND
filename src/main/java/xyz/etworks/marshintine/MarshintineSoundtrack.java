@@ -27,7 +27,7 @@ public final class MarshintineSoundtrack {
     static final int[] IONIAN = {0, 2, 4, 5, 7, 9, 11}, DORIAN = {0, 2, 3, 5, 7, 9, 10}, MIXOLYDIAN = {0, 2, 4, 5, 7, 9, 10},
             AEOLIAN = {0, 2, 3, 5, 7, 8, 10}, LYDIAN = {0, 2, 4, 6, 7, 9, 11}, PHRYGIAN = {0, 1, 3, 5, 7, 8, 10};
 
-    public enum Inst { PIANO, CELESTA, PAD, SUB, PLUCK }   /* v0.1.114: the Sky's deep sub bass and soft synth pluck */
+    public enum Inst { PIANO, CELESTA, PAD, SUB, PLUCK, DRONE }   /* v0.1.114: the Sky's deep sub bass and soft synth pluck; v0.1.126: the slow drone of the low places */
 
     /**
      * A piece's plan. Chords are scale degrees (0 = the tonic chord) per two bars (one bar in 3/4); each section lists
@@ -207,7 +207,41 @@ public final class MarshintineSoundtrack {
                 "glide", true, true, 0.7f, 0x5C9A7EL, new String[]{}),
     };
 
+    // ---- v0.1.126 "Soundscapes I: Under the Hill": four pieces for the caves and the deep, built on a slow drone and a sub heartbeat ----
+    public static final Plan[] DEPTHS = {
+        new Plan("drip_stone", "Drip Stone", AEOLIAN, 45, 50, 4,
+                new int[][]{{0, 5, 0, 3}, {0, 5, 6, 4}, {5, 3, 0, 4}, {0, 5, 0, 0}},
+                new double[][]{{0, 2, 4}, {3, 1, 3}, {5, 3, 2}},
+                "drone", true, false, 0.3f, 0xD21F5L, new String[]{"cave"}),
+        new Plan("the_long_dark", "The Long Dark", PHRYGIAN, 43, 44, 4,
+                new int[][]{{0, 1, 0, 6}, {0, 1, 5, 1}, {1, 0, 6, 0}, {0, 1, 0, 0}},
+                new double[][]{{0, 4, 4}, {5, 3, 5}},
+                "heartbeat", false, false, 0.25f, 0x10DA2CL, new String[]{"cave"}),
+        new Plan("roots_of_the_mountain", "Roots of the Mountain", DORIAN, 40, 46, 4,
+                new int[][]{{0, 6, 3, 0}, {0, 6, 5, 4}, {3, 6, 0, 4}, {0, 6, 0, 0}},
+                new double[][]{{0, 1, 4}, {1, 1, 3}, {2, 3, 2}, {6, 2, 0}},
+                "drone", false, false, 0.3f, 0x2007EL, new String[]{"deep", "dwarven"}),
+        new Plan("where_the_light_ends", "Where the Light Ends", AEOLIAN, 38, 40, 4,
+                new int[][]{{0, 0, 5, 0}, {0, 3, 5, 4}, {5, 0, 3, 4}, {0, 0, 0, 0}},
+                new double[][]{{0, 6, 7}, {6, 2, 6}},
+                "heartbeat", true, false, 0.2f, 0x11E7DL, new String[]{"deep"}),
+    };
+
+    // ---- v0.1.126: two music discs from under the hill (items 629..630) ----
+    public static final Plan[] DEEP_DISCS = {
+        new Plan("under_the_hill", "Under the Hill", DORIAN, 45, 58, 4,
+                new int[][]{{0, 6, 3, 4}, {0, 6, 5, 4}, {3, 6, 0, 4}, {0, 6, 3, 0}},
+                new double[][]{{0, 1, 4}, {1, 1, 5}, {2, 2, 4}, {4, 1, 2}, {5, 1, 3}, {6, 2, 0}},
+                "drone", true, false, 0.55f, 0x0D1E1L, new String[]{}),
+        new Plan("stone_lullaby", "Stone Lullaby", AEOLIAN, 48, 52, 3,
+                new int[][]{{0, 0, 5, 5, 3, 3, 4, 4}, {0, 0, 5, 5, 6, 6, 4, 4}, {5, 5, 3, 3, 0, 0, 4, 4}, {0, 0, 5, 5, 4, 4, 0, 0}},
+                new double[][]{{0, 2, 4}, {2, 1, 2}, {3, 2, 3}, {5, 1, 0}},
+                "heartbeat", true, false, 0.5f, 0x570E1AL, new String[]{}),
+    };
+
     public static Plan track(String id) {
+        for (Plan p : DEPTHS) if (p.id().equals(id)) return p;   /* v0.1.126 */
+        for (Plan p : DEEP_DISCS) if (p.id().equals(id)) return p;
         for (Plan p : SKY) if (p.id().equals(id)) return p;
         for (Plan p : SKY_DISCS) if (p.id().equals(id)) return p;
         for (Plan p : TRACKS) if (p.id().equals(id)) return p;
@@ -288,6 +322,19 @@ public final class MarshintineSoundtrack {
                 int[] seq = {third + 12, fifth + 12, ninth + 12, seventh + 24, ninth + 12};
                 for (int k = 0; k < 5; k++) out.add(new Note(t + k * 1.5, 1.3, seq[k], Inst.PLUCK, 0.26f - k * 0.02f, -0.5f + k * 0.25f));
             }
+            case "drone" -> {   // v0.1.126: a drone on the root and fifth that never stops, a soft sub under it, and drips of pluck like water in a cave
+                out.add(new Note(t, slot + 0.6, bass + 12, Inst.DRONE, 0.40f, -0.25f));
+                out.add(new Note(t, slot + 0.6, bass + 19, Inst.DRONE, 0.26f, 0.25f));
+                out.add(new Note(t, slot * 0.6, bass, Inst.SUB, 0.42f, 0f));
+                int drips = 1 + r.nextInt(3);
+                for (int k = 0; k < drips; k++) out.add(new Note(t + 1 + r.nextInt(Math.max(1, slot - 2)) + (r.nextBoolean() ? 0.5 : 0), 0.9,
+                        new int[]{fifth + 24, third + 24, ninth + 12}[r.nextInt(3)], Inst.PLUCK, 0.16f + r.nextFloat() * 0.06f, -0.6f + r.nextFloat() * 1.2f));
+            }
+            case "heartbeat" -> {   // v0.1.126: two low thumps to the bar, like something slow and large breathing in the rock, under a held drone
+                out.add(new Note(t, slot + 0.6, bass + 12, Inst.DRONE, 0.34f, 0f));
+                int bar = p.beatsPerBar();
+                for (double b = 0; b < slot; b += bar) { out.add(new Note(t + b, 0.7, bass, Inst.SUB, 0.62f, 0f)); out.add(new Note(t + b + 0.75, 0.6, bass, Inst.SUB, 0.40f, 0f)); }
+            }
             default -> out.add(new Note(t, slot, bass, Inst.PIANO, v, 0f));
         }
         if (p.pad()) { out.add(new Note(t, slot + 1, third, Inst.PAD, 0.22f, -0.3f)); out.add(new Note(t, slot + 1, fifth, Inst.PAD, 0.2f, 0.3f)); }
@@ -302,7 +349,7 @@ public final class MarshintineSoundtrack {
             int d = (int) m[2] + shift + (section == 3 && r.nextFloat() < 0.3f ? 1 : 0);
             int midi = pitch(p.mode(), p.root() + 12, d);
             double start = t + m[0] + (r.nextFloat() - 0.5f) * 0.04, len = m[1] + 0.6;
-            boolean plucked = p.lh().equals("skip") || p.lh().equals("glide");   /* v0.1.114: the Sky's bright tunes sing on the pluck */
+            boolean plucked = p.lh().equals("skip") || p.lh().equals("glide") || p.lh().equals("drone");   /* v0.1.114: the Sky's bright tunes sing on the pluck; v0.1.126: so do the caves' */
             out.add(new Note(start, plucked ? Math.min(len, 1.4) : len, midi, plucked ? Inst.PLUCK : Inst.PIANO, (plucked ? 0.42f : p.lh().equals("lullaby") ? 0.40f : 0.5f) + r.nextFloat() * 0.08f, 0.15f));
             if (p.celesta() && r.nextFloat() < 0.35f) out.add(new Note(start, len * 0.8, midi + 12, Inst.CELESTA, 0.28f, 0.45f));
         }
@@ -473,6 +520,39 @@ public final class MarshintineSoundtrack {
         }
     }
 
+    /**
+     * v0.1.126 the drone: three slightly detuned voices of soft, saw-like harmonics whose brightness rises and falls over
+     * many seconds, with a long swell and a long fade, so a held note seems to breathe in the dark.
+     */
+    static void drone(float[] l, float[] rr, int start, double f, double hold, float vel, float pan) {
+        double rel = 2.6;
+        int samples = Math.min(l.length - start, (int) ((hold + rel) * RATE));
+        if (samples <= 0) return;
+        int att = (int) (Math.min(2.0, hold * 0.5) * RATE), holdS = (int) (hold * RATE);
+        float gl = (float) Math.sqrt(0.5 * (1 - pan)), gr = (float) Math.sqrt(0.5 * (1 + pan));
+        double[] det = {0.9968, 1.0, 1.0029};
+        double phase0 = (f * 7.31) % (2 * Math.PI);
+        for (int v = 0; v < 3; v++) for (int k = 1; k <= 7; k++) {
+            double fk = f * k * det[v];
+            if (fk > 3200) break;   // the drone stays dark
+            double base = vel * 0.16 / k, w = 2 * Math.PI * fk / RATE, cw = Math.cos(w), sw = Math.sin(w), c = Math.cos(v * 1.7 + k), sn = Math.sin(v * 1.7 + k);
+            float sideL = v == 0 ? 1.3f : v == 2 ? 0.7f : 1f, sideR = 2f - sideL;
+            double bright = 1;
+            for (int i = 0; i < samples; i++) {
+                if ((i & 255) == 0) {   // the slow sweep, worked out every few milliseconds
+                    double lfo = 0.5 + 0.5 * Math.sin(2 * Math.PI * 0.06 * i / RATE + phase0 + v);
+                    bright = Math.exp(-(k - 1) * (1.1 - 0.7 * lfo));
+                }
+                double e = Math.min(1, i / (double) Math.max(1, att));
+                if (i > holdS) e *= 1 - (i - holdS) / (double) (samples - holdS);
+                float s = (float) (base * bright * e * sn);
+                l[start + i] += s * gl * sideL; rr[start + i] += s * gr * sideR;
+                double nc = c * cw - sn * sw; sn = c * sw + sn * cw; c = nc;
+                if ((i & 1023) == 1023) { double m = 1 / Math.sqrt(c * c + sn * sn); c *= m; sn *= m; }
+            }
+        }
+    }
+
     /** A stereo hall: four damped feedback combs per side, then two all-pass diffusers; the two sides differ slightly. */
     static void hall(float[] l, float[] r, float wet) {
         int n = l.length;
@@ -519,6 +599,7 @@ public final class MarshintineSoundtrack {
                 case PAD -> pad(l, r, start, f, hold, note.vel(), note.pan());
                 case SUB -> sub(l, r, start, f, hold, note.vel(), note.pan());
                 case PLUCK -> pluck(l, r, start, f, hold, note.vel(), note.pan());
+                case DRONE -> drone(l, r, start, f, hold, note.vel(), note.pan());   /* v0.1.126 */
             }
         }
         hall(l, r, 0.22f);

@@ -18,6 +18,32 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.126: Soundscapes I: Under the Hill
+
+The first of the Soundscapes updates. The caves and the deep now have music of their own, slow and low, built for the dark.
+
+- **A new instrument: the drone.** A soft, dark tone held under the music that slowly brightens and dims over many seconds, so it seems to breathe.
+- **Four new pieces underground.**
+  - Drip Stone (caves): a drone with notes falling like drips of water.
+  - The Long Dark (caves): two low thumps to the bar, like something huge asleep in the rock.
+  - Roots of the Mountain (the deep): an old, slow Dorian drone.
+  - Where the Light Ends (the deep): the lowest and slowest piece in the game.
+
+  They join Lanterns in the Deep and Forges of the Ancients and never play above ground.
+- **Two new music discs.** *Under the Hill* (mineshaft and geode chests) and *Stone Lullaby*, a lullaby in three over a slow heartbeat (dwarven galleries and deep spheres). Both play in a Highland Jukebox.
+- All of it is original music written by the game itself, as always.
+
+### Also in this release
+
+The daily maintenance fixes from 2026-12-25 are kept: the release build now falls back to the Zulu JDK when Temurin can't be fetched, hoppers and dispensers keep to their own world, and blasting charges spill containers instead of deleting them.
+
+### For developers
+
+- `MarshintineSoundtrack.Inst.DRONE` and `drone()`. New accompaniment patterns `drone` and `heartbeat`. New piece lists `DEPTHS` and `DEEP_DISCS`.
+- `MarshintineMusic.FIRST_DEEP_DISC` and `deepDisc()`. Jukebox states 19 and 20.
+- V01126UnderTheHillTest runs 24 checks.
+- Removed Attam.
+
 ## Alpha v0.1.125: Bug Hunt VIII
 
 The last of the eight bug-hunt releases (v0.1.118 to v0.1.125).

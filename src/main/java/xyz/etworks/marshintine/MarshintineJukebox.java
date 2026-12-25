@@ -20,6 +20,7 @@ public final class MarshintineJukebox {
         if (meta >= 5 && meta < 5 + MarshintineMusic.PIANO_DISC_COUNT) return MarshintineMusic.FIRST_PIANO_DISC + meta - 5;   // v0.1.16 piano discs
         if (meta >= 12 && meta < 12 + MarshintineMusic.HOLLOW_DISC_COUNT) return MarshintineMusic.FIRST_HOLLOW_DISC + meta - 12;   // v0.1.52 Hollow discs (11 stays empty)
         if (meta >= 15 && meta < 15 + MarshintineMusic.SKY_DISC_COUNT) return MarshintineMusic.FIRST_SKY_DISC + meta - 15;   /* v0.1.114 Sky discs */
+        if (meta >= 19 && meta < 19 + MarshintineMusic.DEEP_DISC_COUNT) return MarshintineMusic.FIRST_DEEP_DISC + meta - 19;   /* v0.1.126 deep discs */
         return 0;
     }
     /** The state that holds a disc item (pure). */
@@ -28,6 +29,7 @@ public final class MarshintineJukebox {
         if (MarshintineMusic.pianoDisc(disc) != null) return disc - MarshintineMusic.FIRST_PIANO_DISC + 5;
         if (MarshintineMusic.hollowDisc(disc) != null) return disc - MarshintineMusic.FIRST_HOLLOW_DISC + 12;
         if (MarshintineMusic.skyDisc(disc) != null) return disc - MarshintineMusic.FIRST_SKY_DISC + 15;   /* v0.1.114 */
+        if (MarshintineMusic.deepDisc(disc) != null) return disc - MarshintineMusic.FIRST_DEEP_DISC + 19;   /* v0.1.126 */
         return 0;
     }
 

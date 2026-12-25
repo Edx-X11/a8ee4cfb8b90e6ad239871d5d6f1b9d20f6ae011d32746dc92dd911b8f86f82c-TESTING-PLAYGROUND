@@ -94,3 +94,30 @@ Music discs (items 596 to 599, jukebox states 15 to 18):
 - Through the Sky Gate (Temples of Eon)
 
 Every note is written by the game, and no existing tune is used. V01114SkysongTest runs 15 checks.
+
+## Soundscapes I: Under the Hill (v0.1.126)
+
+The first of the Soundscapes releases gives the caves and the deep music of their own, built for the dark.
+
+**The drone** (`Inst.DRONE`) is a new instrument: three slightly detuned voices of soft, saw-like harmonics. Their brightness rises and falls over many seconds, so a held note seems to breathe. It swells in slowly and fades out slowly, and it keeps below 3.2 kHz so it stays dark.
+
+Two new accompaniment patterns use it:
+
+- `drone`: the drone holds the root and fifth for the whole chord, with a soft sub bass under it and one to three pluck notes falling at random like drips in a cave. The tune itself is played on the pluck.
+- `heartbeat`: a held drone, with two low sub thumps to every bar, like something large breathing in the rock.
+
+**Pieces.** These play underground and join the existing cave and deep pieces:
+
+| Piece | Where | Mode | Pattern |
+|---|---|---|---|
+| Drip Stone | caves | Aeolian, 50 bpm | drone |
+| The Long Dark | caves | Phrygian, 44 bpm | heartbeat |
+| Roots of the Mountain | deep (below Y -20) | Dorian, 46 bpm | drone |
+| Where the Light Ends | deep | Aeolian, 40 bpm | heartbeat |
+
+**Discs.**
+
+- Under the Hill (item 629, jukebox state 19): mineshaft and geode chests.
+- Stone Lullaby (item 630, jukebox state 20): dwarven galleries and deep spheres.
+
+Every note is written by the game, and no existing tune is used. V01126UnderTheHillTest runs 24 checks.

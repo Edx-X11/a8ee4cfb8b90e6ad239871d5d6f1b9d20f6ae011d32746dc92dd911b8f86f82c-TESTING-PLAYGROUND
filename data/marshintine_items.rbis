@@ -502,4 +502,6 @@ game.register_items([
     { id: 626, key: "pearl_ring", name: "PEARL RING", icon: [9, 34], stack: 1, category: :armor },   // v0.1.117
     { id: 627, key: "tidewarden_amulet", name: "TIDEWARDEN AMULET", icon: [10, 34], stack: 1, category: :armor },   // v0.1.117
     { id: 628, key: "netmakers_belt", name: "NET-MAKER'S BELT", icon: [11, 34], stack: 1, category: :armor },   // v0.1.117
+    { id: 629, key: "music_disc_under_the_hill", name: "MUSIC DISC: UNDER THE HILL", icon: [12, 34], stack: 1, category: :miscellaneous },   // v0.1.126
+    { id: 630, key: "music_disc_stone_lullaby", name: "MUSIC DISC: STONE LULLABY", icon: [13, 34], stack: 1, category: :miscellaneous },   // v0.1.126
 ])

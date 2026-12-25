@@ -240,6 +240,8 @@ Creature kinds 23 (Storm Sentinel) and 24 (Sky Wisp) are the citadel guardians (
 | 626 | pearl_ring | Pearl Ring | bauble (ring): bites 12% sooner (v0.1.117) |
 | 627 | tidewarden_amulet | Tidewarden Amulet | bauble (amulet): +5% treasure, +15% extra fish; loot only (v0.1.117) |
 | 628 | netmakers_belt | Net-Maker'S Belt | bauble (belt): 20% double catch (v0.1.117) |
+| 629 | music_disc_under_the_hill | Music Disc: Under The Hill | music disc (deep): drone and pluck drips over a sub, 58 bpm; jukebox state 19 (v0.1.126) |
+| 630 | music_disc_stone_lullaby | Music Disc: Stone Lullaby | music disc (deep): a slow 3/4 lullaby over a sub heartbeat; jukebox state 20 (v0.1.126) |
 
 Farmland (v0.1.71) is Dirt (2) with states 40..43 (bit 0 wet, bit 1 rich), top tiles 113..116. Crops are the flower
 host (9) with state 64 + kind * 8 + age (kinds 0 barley, 1 neeps, 2 tatties, 3 pumpkin stem; ages 0..7), sprite tiles
