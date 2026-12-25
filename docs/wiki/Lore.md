@@ -46,6 +46,21 @@ woken again.
 To reach it a traveller needed a **Nexus Portal Key**, used at the MPN stations of the hubs, trading posts and main
 cities, or at one of the great direct access gates that stand in the dimensions.
 
+### The Undercity Stations
+
+Beneath the Highlands the MPN built its great stations, each the size of a small city and thirteen levels deep. A
+station was at once a stop on the line to the Nexus, a market, a hotel and a garden. All of it was lit by a false sky and
+a false sun painted across the vault, a sun of NeroStone fed by a **Void Star** in the Starcradle at the heart of the
+gardens. Sci-fi and fantasy at once, grand and bright: brass and glass, glowing billboards, and tall portal arches to
+the Nexus along the platform walls. Travellers passed through a security hall, much like an airport's, where the Nexus
+Portal Key served as their ticket.
+
+When the war came the Directorate suspended the crossings and the last crossing left at the sixth bell. The stations
+were put to sleep, their three breakers thrown back one level at a time. Zariel FurrTail, the Knight of Void, closed the
+Nexus arches so the enemy could not follow the people up. The stations still stand, dark, overgrown and flickering. The
+Stationmaster's books say a city can be woken again: throw the breakers in the order the morning trains ran (market,
+hotel, offices) and set a Void Star in the Starcradle.
+
 ## Places
 
 - **The Meadowland**, Skarini's charge, burned in the war and is now the **Badlands**: leftover magic and demons.

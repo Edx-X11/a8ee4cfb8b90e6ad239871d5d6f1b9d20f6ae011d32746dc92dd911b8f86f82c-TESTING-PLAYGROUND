@@ -910,7 +910,12 @@ public final class MarshintineGameApp {
             float[] mk = MarshintineAtmosphere.underwaterFog(eyeY, day, SodiumRendererOpt.renderDistance * 15.5f);
             fogR = mk[0]; fogG = mk[1]; fogB = mk[2]; waterMurk = mk[3];
         }
-        MarshintineTerrainRenderer.fogScale = (veil.dimension == MarshintineMistyVeil.VEIL ? 0.45f : veil.dimension == MarshintineOldKeeps.HOLLOW ? 0.6f : 1f) * MarshintineAtmosphere.fogScale() * waterMurk;
+        float ucFog = 1f;   /* v0.1.136: under the Undercity's false sky the air is clear and blue, not cave-dark */
+        if (veil.dimension == MarshintineMistyVeil.OVERWORLD && !eyeSubmerged) {
+            MarshintineUndercity.Station ucs = MarshintineUndercity.inside(activeRealmSeed, px, eyeY, pz);
+            if (ucs != null) { float[] uf = MarshintineUndercity.fog(ucs, px, pz, day); fogR = uf[0]; fogG = uf[1]; fogB = uf[2]; ucFog = uf[3]; }
+        }
+        MarshintineTerrainRenderer.fogScale = (veil.dimension == MarshintineMistyVeil.VEIL ? 0.45f : veil.dimension == MarshintineOldKeeps.HOLLOW ? 0.6f : 1f) * MarshintineAtmosphere.fogScale() * waterMurk * ucFog;
         MarshintineTerrainRenderer.fogR = fogR; MarshintineTerrainRenderer.fogG = fogG; MarshintineTerrainRenderer.fogB = fogB;
         MarshintineTerrainRenderer.daylight = Math.max(0.16f, veil.dimension == MarshintineSky.SKY ? day * MarshintineSky.LIGHT : day);   /* v0.1.130 the Sky was too bright */ MarshintineTerrainRenderer.sunPhase = worldTime;
         MarshintineTerrainRenderer.brightness = veil.nightVision() ? 1.0f : GameOptions.brightness;   // v0.1.9 Night Vision
@@ -931,7 +936,7 @@ public final class MarshintineGameApp {
         postFx.begin(MarshintineHiDpi.fbW, MarshintineHiDpi.fbH); glClearColor(fogR, fogG, fogB, 1.0f); glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
         glEnable(GL_DEPTH_TEST); glShadeModel(GL_SMOOTH); glEnable(GL_ALPHA_TEST); glAlphaFunc(GL_GREATER, 0.2f);
         if (SodiumRendererOpt.fogEnabled) {
-            float fogEnd = SodiumRendererOpt.renderDistance * 15.5f * (veil.dimension == MarshintineMistyVeil.VEIL ? 0.45f : veil.dimension == MarshintineOldKeeps.HOLLOW ? 0.6f : 1f) * MarshintineAtmosphere.fogScale() * waterMurk;   // v0.1.9 thick haar in the Veil, v0.1.12 sea haar, visual polish murk
+            float fogEnd = SodiumRendererOpt.renderDistance * 15.5f * (veil.dimension == MarshintineMistyVeil.VEIL ? 0.45f : veil.dimension == MarshintineOldKeeps.HOLLOW ? 0.6f : 1f) * MarshintineAtmosphere.fogScale() * waterMurk * ucFog;   // v0.1.9 thick haar in the Veil, v0.1.12 sea haar, visual polish murk
             glEnable(GL_FOG); glFogi(GL_FOG_MODE, GL_LINEAR); glFogf(GL_FOG_START, fogEnd * 0.42f); glFogf(GL_FOG_END, fogEnd);
             glFogfv(GL_FOG_COLOR, new float[]{fogR, fogG, fogB, 1.0f});
         } else glDisable(GL_FOG);
@@ -2054,6 +2059,7 @@ public final class MarshintineGameApp {
         for (MobEntity m : mobs) if (MarshintineHostiles.isHostile(m.kind) && !MarshintineHostiles.isHarmless(m.kind) && Math.hypot(m.x - px, m.z - pz) < 64) near++;   // v0.1.87: moths don't fill the monsters' room
         if (near >= HOSTILE_CAP) return;
         if (veil.dimension == MarshintineMistyVeil.OVERWORLD && MarshintineDeepSpheres.near(activeRealmSeed, px, py, pz) != null) return;   // v0.1.63: the Kept Gardens keep the dark out
+        if (veil.dimension == MarshintineMistyVeil.OVERWORLD && MarshintineUndercity.inVault(MarshintineUndercity.inside(activeRealmSeed, px, py, pz), px, pz)) return;   /* v0.1.136: nothing hunts under the false sun */
         trySpawnHostile(day);
     }
 
@@ -3315,7 +3321,7 @@ public final class MarshintineGameApp {
             if (BetaMenuSystem.tagged(st[0])) {   // explorer journals: one per slot, each a pre-written text (v0.1.5)
                 cnts[slot] = 1;
                 // v0.1.39: two in three are written for this chest alone (unique to the world and the place); the rest are the handwritten books of its kind
-                menu.chestTags.computeIfAbsent(key, k -> new int[27])[slot] = worldRng.nextInt(3) == 0 || MarshintineSkyFarm.LOOT.equals(table) || MarshintineYemoraFortress.LOOT_ARCHIVE.equals(table) ? -MarshintineBooks.pickJournal(table, worldRng)
+                menu.chestTags.computeIfAbsent(key, k -> new int[27])[slot] = worldRng.nextInt(3) == 0 || (table.startsWith("marshintine:mpn_") && worldRng.nextInt(2) == 0) || MarshintineSkyFarm.LOOT.equals(table) || MarshintineYemoraFortress.LOOT_ARCHIVE.equals(table) ? -MarshintineBooks.pickJournal(table, worldRng)
                         : MarshintineLoreGen.tagFor(MarshintineLoreGen.loreNumber(MarshintineNexus.bookFamily(table, wx, wz, slot), activeRealmSeed, wx, wy, wz, slot));   /* v0.1.135: some village papers are the MPN's */
             }
             slot++;

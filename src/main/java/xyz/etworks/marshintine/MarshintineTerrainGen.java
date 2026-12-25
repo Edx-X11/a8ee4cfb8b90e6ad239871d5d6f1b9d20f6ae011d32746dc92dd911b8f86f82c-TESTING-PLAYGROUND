@@ -439,6 +439,11 @@ public final class MarshintineTerrainGen {
             c.setMeta(lx, y, lz, meta);
         }, (p, table) -> MarshintineLootEngine.registerLootChest(p[0], p[1], p[2], MarshintineLootEngine.has(table) ? table : "marshintine:dungeon_chest"));
 
+        if (MarshintineUndercity.on(s)) {   /* v0.1.136 the Undercity Stations of the Marshintine Portal Network */
+            int[] sf = new int[256];
+            for (int lx = 0; lx < 16; lx++) for (int lz = 0; lz < 16; lz++) sf[lx * 16 + lz] = col[(lx + 1) * 18 + (lz + 1)].surface;
+            MarshintineUndercity.apply(c, seed, s, sf);
+        }
         anchorSeaPlants(c);
         c.trimEmptySections();
     }

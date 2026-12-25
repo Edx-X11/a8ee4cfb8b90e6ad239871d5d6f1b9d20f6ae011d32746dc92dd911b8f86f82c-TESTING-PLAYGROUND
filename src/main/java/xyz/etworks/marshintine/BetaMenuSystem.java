@@ -477,6 +477,8 @@ public final class BetaMenuSystem {
         if (shapes != null) return shapes;
         int[] v1116 = MarshintineSeas.recipe(p, h, w);   /* v0.1.116 the Cobalt and Sky Rods */
         if (v1116 != null) return v1116;
+        int[] v1136 = MarshintineUndercity.recipe(p, h, w);   /* v0.1.136 the Void Star */
+        if (v1136 != null) return v1136;
         int[] v1131 = MarshintineClarsach.recipe(p, h, w);   /* v0.1.131 the clarsach */
         if (v1131 != null) return v1131;
         int[] v1112 = MarshintineBaubles.recipe(p, h, w);   /* v0.1.112 baubles, packs and heart canisters */

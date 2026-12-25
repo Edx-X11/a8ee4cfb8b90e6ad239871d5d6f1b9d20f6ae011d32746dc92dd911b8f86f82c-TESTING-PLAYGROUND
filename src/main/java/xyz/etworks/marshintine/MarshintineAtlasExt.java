@@ -66,6 +66,7 @@ public final class MarshintineAtlasExt {
         MarshintineAerclouds.paintTerrain(out, w, cell);   /* v0.1.102 */
         MarshintineSkyForge.paintTerrain(out, w, cell);   /* v0.1.108 */
         MarshintineSkyFarm.paintTerrain(out, w, cell);   /* v0.1.109 */
+        MarshintineUndercity.paintTerrain(out, w, cell);   /* v0.1.136 */
         return out;
     }
 

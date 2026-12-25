@@ -126,6 +126,11 @@ public final class MarshintineBaa {
             MarshintineDeepStructures.Complex c = MarshintineDeepStructures.complexFor(app.activeRealmSeed, Math.floorDiv((int) Math.floor(app.px), 16), Math.floorDiv((int) Math.floor(app.pz), 16));
             return new String[]{"complex" + f, "The Deep Complex - Floor " + (f + 1), themeName(c.themes[f])};
         }
+        String[] uc = app.veil != null && app.veil.dimension == MarshintineMistyVeil.OVERWORLD ? MarshintineUndercity.title(app.activeRealmSeed, app.px, app.py, app.pz) : null;   /* v0.1.136 the Undercity Stations */
+        if (uc != null) {
+            if (!undercityFound) { undercityFound = true; MarshintineScripting.fire("undercity_found", new java.util.LinkedHashMap<>()); }
+            return uc;
+        }
         String[] kept = MarshintineDeepSpheres.title(app.activeRealmSeed, app.px, app.py, app.pz);   // v0.1.63
         if (kept != null) {
             if (!keptFound) { keptFound = true; MarshintineScripting.fire("deep_sphere_found", new java.util.LinkedHashMap<>()); }
@@ -149,6 +154,7 @@ public final class MarshintineBaa {
     static long titleSeed = Long.MIN_VALUE;
     static boolean echoFound = false;   // v0.1.61
     static boolean keptFound = false;   // v0.1.63
+    static boolean undercityFound = false;   /* v0.1.136 */
 
     static void tickTitles(MarshintineGameApp app, float dt) {
         titleAge += dt;

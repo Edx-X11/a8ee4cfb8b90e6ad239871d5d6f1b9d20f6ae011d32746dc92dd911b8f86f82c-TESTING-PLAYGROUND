@@ -18,6 +18,33 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.136: The Nexus II: The Undercity Station
+
+Beneath the Highlands the Marshintine Portal Network built its great stations. Now you can find them.
+
+- **The Undercity Stations.** Each is a city in its own right, thirteen levels deep and 168 blocks across, buried under the hills. Look for a small brick station house on the surface with a shaft and ladder dropping into the dark. They're rare, so finding one is an expedition.
+- **The Great Vault.** A round atrium open through all thirteen levels, with a false sky painted across its ceiling and a sun of NeroStone at its heart. On the floor are gardens: lawn and flowers, six trees, a ring path and a pond. In the middle of the pond stands the empty **Starcradle**.
+- **Galleries on every level** look down into the vault, railed in glass and lit with lanterns, with stairs climbing between them. Two **sky bridges** cross the vault on levels five and ten. Greenery trails down from the edges, and the great **glowing billboards** in red and violet glass hang broken and overgrown.
+- **The platform.** Level one is an old grand train station: platforms on either side of the Nexus line, benches and lamp posts, and along the far wall twelve tall **brass portal arches** to the Nexus, dead and dark.
+- **Behind the arches,** staff doors lead into the **maintenance tunnels**, where the engineers' lockers still stand. Very rarely, one holds a spare **Void Star**.
+- **Up through the city:**
+  - Levels two to five are the **market concourse**, with traders' stalls and chests.
+  - Levels six to eleven are the **Brass Lantern hotel**: corridors of rooms with beds and lamps.
+  - Levels twelve and thirteen are the **offices of the Network**, with shelves, desks and the stationmaster's chests. The stationmaster kept a spare Nexus Portal Key or two.
+- **Twenty-five handwritten books** of the Undercity tell its story, from stationmasters, porters, traders, hotel guests, the security sergeant, the vault's painter and gardener, a girl who stayed, and the last crossing. Some hold the secret of waking the city.
+- **New blocks and items:** MPN Sky Panel, Brass Plate and Station Tile to build with, and the **Void Star**: four voidsilver at the corners and four gloamite on the sides, round a Void Eye. Its purpose comes in the next update.
+- **New advancement:** *Mind the Gap*, for finding an Undercity Station. Nothing hunts in the vault under the false sun.
+- New realms only. Older worlds are left as they were.
+
+### For developers
+
+- New class `MarshintineUndercity`.
+- Smooth Stone states 114 to 118, tiles 207 to 211, items 638 to 641, and loot tables `mpn_market_chest`, `mpn_hotel_chest`, `mpn_office_chest` and `mpn_maintenance_locker`.
+- 25 journals in family `mpn`, three of them rare.
+- genVersion 166.
+- V01136UndercityTest runs 88 checks.
+- Removed Attam.
+
 ## Alpha v0.1.135: The Nexus I: The Ring in the Sky
 
 The first Nexus update. Look up.

@@ -249,6 +249,10 @@ Creature kinds 23 (Storm Sentinel) and 24 (Sky Wisp) are the citadel guardians (
 | 635 | music_disc_the_five_knights | Music Disc: The Five Knights | music disc (Fortress of Yemora): Aeolian lament in five passages, 44 bpm; jukebox state 25 (v0.1.131) |
 | 636 | clarsach | Clarsach | playable harp: right-click plays A minor pentatonic by look pitch, sneak strums; crafted or found in village chests (v0.1.131) |
 | 637 | nexus_portal_key | Nexus Portal Key | key of the Marshintine Portal Network: hums toward the Nexus; abandoned village, cellar and watchtower chests (v0.1.135) |
+| 638 | mpn_sky_panel | MPN Sky Panel | Smooth Stone state 114, tile 207; the Undercity vaults' false sky (v0.1.136) |
+| 639 | brass_plate | Brass Plate | Smooth Stone state 115, tile 208; the Undercity Stations (v0.1.136) |
+| 640 | station_tile | Station Tile | Smooth Stone state 116, tile 209; cream and teal floors of the Undercity (v0.1.136) |
+| 641 | void_star | Void Star | the Undercity Stations' power: 4 voidsilver corners, 4 gloamite sides round a Void Eye; maintenance lockers (4%) (v0.1.136; the Starcradle takes it in v0.1.137) |
 
 Farmland (v0.1.71) is Dirt (2) with states 40..43 (bit 0 wet, bit 1 rich), top tiles 113..116. Crops are the flower
 host (9) with state 64 + kind * 8 + age (kinds 0 barley, 1 neeps, 2 tatties, 3 pumpkin stem; ages 0..7), sprite tiles
