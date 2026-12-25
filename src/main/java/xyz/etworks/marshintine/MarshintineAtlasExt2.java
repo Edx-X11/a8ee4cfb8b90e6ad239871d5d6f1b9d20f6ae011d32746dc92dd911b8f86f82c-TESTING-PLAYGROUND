@@ -208,7 +208,7 @@ public final class MarshintineAtlasExt2 {
     static final int[] HOLLOW_DISC_LABELS = {0xFFD8A43A, 0xFF8CE0B0, 0xFF9A6AE0};
     /** v0.1.114: the Sky discs' labels: feather white, Eloyion gold, Yemora blue, Sky Gate cyan. */
     static final int[] SKY_DISC_LABELS = {0xFFF4F6FF, 0xFFF0D478, 0xFF5E7ACC, 0xFF7CE0FF};
-    static final int[] DEEP_DISC_LABELS = {0xFF8A6A3C, 0xFF6E7A86, 0xFF3A2650, 0xFFE8B850, 0xFFC8D2DC};   /* v0.1.128: mist silver */   /* v0.1.126: peat brown, slate grey; v0.1.127: void purple, lantern gold */
+    static final int[] DEEP_DISC_LABELS = {0xFF8A6A3C, 0xFF6E7A86, 0xFF3A2650, 0xFFE8B850, 0xFFC8D2DC, 0xFF283C78};   /* v0.1.129: midnight blue */   /* v0.1.128: mist silver */   /* v0.1.126: peat brown, slate grey; v0.1.127: void purple, lantern gold */
 
     /** A music disc: a dark grooved record with a coloured label and a sheen. */
     static int[] disc(int label) {

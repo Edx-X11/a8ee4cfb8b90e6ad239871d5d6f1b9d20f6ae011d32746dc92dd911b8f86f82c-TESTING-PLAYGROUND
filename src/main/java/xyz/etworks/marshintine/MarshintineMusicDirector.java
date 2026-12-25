@@ -110,6 +110,7 @@ public final class MarshintineMusicDirector {
         all.addAll(java.util.List.of(MarshintineSoundtrack.SKY));   /* v0.1.114 */
         all.addAll(java.util.List.of(MarshintineSoundtrack.DEPTHS));   /* v0.1.126 the caves and the deep */
         all.addAll(java.util.List.of(MarshintineSoundtrack.VEIL));   /* v0.1.128 the Misty Veil */
+        all.addAll(java.util.List.of(MarshintineSoundtrack.NIGHTS));   /* v0.1.129 Highland nights */
         for (MarshintineSoundtrack.Plan p : all) {
             double s = 0;
             for (String tg : p.tags()) if (tags.contains(tg)) s += tg.equals("veil") || tg.equals("deep") || tg.equals("cave") || tg.equals("high") || tg.equals("hollow") ? 10 : tg.equals("calm") ? 0.5 : 3;
@@ -121,6 +122,7 @@ public final class MarshintineMusicDirector {
             if (pt.contains("capital") && !tags.contains("capital")) s = -1;       // v0.1.52: and Ardcraig's waltz to the city
             if (pt.contains("regent") && !tags.contains("regent")) s = -1;         // v0.1.52: the court only while the Regent fights
             if (special && s < 10) s = -1;   // the Veil and underground pieces never play in the open air
+            if (pt.contains("nightfall") && !tags.contains("night")) s = -1;   /* v0.1.129: the night pieces wait for dark */
             if (p.id().equals(avoid)) s -= 5;   // not the same piece twice running, unless nothing else fits
             s += rng.nextDouble() * 0.9;      // a little variety between close scores
             if (s > bestScore) { bestScore = s; best = p; }

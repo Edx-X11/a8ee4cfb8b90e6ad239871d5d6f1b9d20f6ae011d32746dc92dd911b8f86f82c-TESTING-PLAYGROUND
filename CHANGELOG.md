@@ -18,6 +18,26 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.129: Soundscapes IV: Highland Nights
+
+The fourth Soundscapes update. The Highlands now have music that only plays after dark.
+
+- **Three new night pieces.** They wait for sunset and never play by day:
+  - *Peat Smoke & Stars*: a slow Dorian lullaby for the open moor.
+  - *The Loch at Midnight*: tide-like notes drifting from ear to ear, by lochs, rivers and the sea.
+  - *Owl Light*: a low drone for woods and snowfields.
+
+  Underground, the caves keep their own music.
+- **A new music disc, *Highland Nocturne*:** a slow waltz over the sub. Look in the chests of abandoned villages, watchtowers and village cellars.
+- All original music, written by the game.
+
+### For developers
+
+- New piece list `MarshintineSoundtrack.NIGHTS`, tagged `nightfall`. The director scores a nightfall piece -1 whenever the context has no `night` tag.
+- Item 634 and jukebox state 24 (`DEEP_DISC_COUNT` is now 6).
+- V01129HighlandNightsTest runs 13 checks.
+- Removed Attam.
+
 ## Alpha v0.1.128: Soundscapes III: Mist and Silver
 
 The third Soundscapes update. The Misty Veil had a single piece of music; now it has four.

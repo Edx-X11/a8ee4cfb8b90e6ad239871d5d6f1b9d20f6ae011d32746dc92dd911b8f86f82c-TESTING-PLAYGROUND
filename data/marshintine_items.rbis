@@ -507,4 +507,5 @@ game.register_items([
     { id: 631, key: "music_disc_escoterra", name: "MUSIC DISC: ESCOTERRA", icon: [14, 34], stack: 1, category: :miscellaneous },   // v0.1.127
     { id: 632, key: "music_disc_five_lanterns", name: "MUSIC DISC: FIVE LANTERNS", icon: [15, 34], stack: 1, category: :miscellaneous },   // v0.1.127
     { id: 633, key: "music_disc_silver_and_salt", name: "MUSIC DISC: SILVER & SALT", icon: [0, 35], stack: 1, category: :miscellaneous },   // v0.1.128
+    { id: 634, key: "music_disc_highland_nocturne", name: "MUSIC DISC: HIGHLAND NOCTURNE", icon: [1, 35], stack: 1, category: :miscellaneous },   // v0.1.129
 ])

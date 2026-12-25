@@ -260,6 +260,22 @@ public final class MarshintineSoundtrack {
                 "heartbeat", true, true, 0.2f, 0x3157EL, new String[]{"veil"}),
     };
 
+    // ---- v0.1.129 "Soundscapes IV: Highland Nights": three for the Highlands after dark (tagged "nightfall": never by day) ----
+    public static final Plan[] NIGHTS = {
+        new Plan("peat_smoke_and_stars", "Peat Smoke & Stars", DORIAN, 50, 50, 4,
+                new int[][]{{0, 3, 6, 0}, {0, 3, 4, 0}, {3, 6, 0, 4}, {0, 3, 6, 0}},
+                new double[][]{{0, 2, 4}, {2, 1, 5}, {3, 1, 4}, {4, 4, 2}},
+                "lullaby", true, true, 0.4f, 0x9EA75L, new String[]{"night", "moor", "calm", "nightfall"}),
+        new Plan("the_loch_at_midnight", "The Loch at Midnight", AEOLIAN, 48, 48, 4,
+                new int[][]{{0, 5, 3, 6}, {0, 5, 6, 4}, {5, 3, 0, 6}, {0, 5, 3, 0}},
+                new double[][]{{0, 3, 7}, {3, 1, 6}, {4, 4, 4}},
+                "tide", true, true, 0.35f, 0x10C4L, new String[]{"night", "water", "calm", "nightfall"}),
+        new Plan("owl_light", "Owl Light", MIXOLYDIAN, 52, 54, 4,
+                new int[][]{{0, 6, 3, 0}, {0, 6, 3, 4}, {3, 6, 0, 4}, {0, 6, 0, 0}},
+                new double[][]{{0, 1, 4}, {1, 1, 6}, {2, 2, 7}, {5, 1, 6}, {6, 2, 4}},
+                "drone", true, false, 0.4f, 0x0471L, new String[]{"night", "forest", "snow", "nightfall"}),
+    };
+
     // ---- v0.1.126: two music discs from under the hill (items 629..630) ----
     public static final Plan[] DEEP_DISCS = {
         new Plan("under_the_hill", "Under the Hill", DORIAN, 45, 58, 4,
@@ -284,10 +300,16 @@ public final class MarshintineSoundtrack {
                 new int[][]{{0, 3, 6, 4}, {0, 3, 2, 4}, {3, 6, 0, 4}, {0, 3, 4, 0}},
                 new double[][]{{0, 1, 4}, {1, 1, 6}, {2, 2, 7}, {4, 1, 6}, {5, 1, 4}, {6, 2, 2}},
                 "tide", true, true, 0.55f, 0x5A175AL, new String[]{}),
+        // v0.1.129: the Highland night's disc (item 634)
+        new Plan("highland_nocturne", "Highland Nocturne", AEOLIAN, 52, 56, 3,
+                new int[][]{{0, 0, 5, 5, 3, 3, 4, 4}, {0, 0, 5, 5, 6, 6, 4, 4}, {5, 5, 3, 3, 0, 0, 4, 4}, {0, 0, 3, 3, 4, 4, 0, 0}},
+                new double[][]{{0, 2, 7}, {2, 1, 6}, {3, 2, 4}, {5, 1, 2}},
+                "lullaby", true, true, 0.5f, 0x0C70L, new String[]{}),
     };
 
     public static Plan track(String id) {
         for (Plan p : VEIL) if (p.id().equals(id)) return p;   /* v0.1.128 */
+        for (Plan p : NIGHTS) if (p.id().equals(id)) return p;   /* v0.1.129 */
         for (Plan p : DEPTHS) if (p.id().equals(id)) return p;   /* v0.1.126 */
         for (Plan p : DEEP_DISCS) if (p.id().equals(id)) return p;
         for (Plan p : SKY) if (p.id().equals(id)) return p;
