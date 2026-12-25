@@ -239,6 +239,15 @@ public final class MarshintineAmbience {
 
     // ---- live state (game thread writes, audio thread reads) ----
     private static volatile Bed bed = Bed.NONE;
+    /** v0.1.132: set by the game: how much open sky the camera sees (0 indoors .. 1 outside), and whether it is under water. */
+    public static volatile float openness = 1f;
+    public static volatile boolean underwater;
+    /** Pure: how loud the bed is for where the player stands. Indoors the wind and birds are muffled; under water, near silence. */
+    public static float placeScale(Bed b, float open, boolean wet) {
+        if (wet) return 0.12f;
+        if (b == Bed.CAVE || b == Bed.HOLLOW || b == Bed.VEIL) return 1f;   // these surround you anyway
+        return 0.3f + 0.7f * Math.max(0f, Math.min(1f, open));
+    }
     private static volatile Object worker;
     private static double callTimer = 25;
     private static final Random RNG = new Random();
@@ -257,7 +266,7 @@ public final class MarshintineAmbience {
         if (callTimer <= 0) {
             callTimer = nextCallDelay(RNG);
             Call c = callFor(tags, RNG);
-            if (c != null) {
+            if (c != null && !underwater && (openness > 0.25f || c == Call.DRIP)) {   /* v0.1.132: no birdsong through the walls */
                 MarshintineSubtitles.add(subtitle(c), 0);
                 MarshintineAudioMixer.playSfx(render(c, RNG), RATE, vol * 0.35f, (float) (RNG.nextDouble() * 1.4 - 0.7));
             }
@@ -287,7 +296,7 @@ public final class MarshintineAmbience {
                 on = want; a = loop(want); pa = 0; ga = 0;
             }
             double vol = GameOptions.weatherVolume * SoundEngine.masterVolume;
-            double target = a == null ? 0 : level(on) * vol;
+            double target = a == null ? 0 : level(on) * vol * placeScale(on, openness, underwater);
             double rate = 1.0 / (RATE * 4);   // ~4 s glide
             for (int i = 0; i < n; i++) {
                 ga += (target - ga) * rate * 6;

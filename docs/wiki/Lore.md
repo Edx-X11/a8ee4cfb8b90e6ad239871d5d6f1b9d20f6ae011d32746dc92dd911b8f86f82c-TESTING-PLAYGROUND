@@ -36,6 +36,16 @@ gear and wings are left, and they are legend on parchment now.
 Before the war, a network of portals joined the realms. When the villages could no longer live, through war, famine
 and disease, many people left through the Nexus. The rest stand empty.
 
+The Nexus itself is a vast station floating in space above Marshintine, so near that it could always be seen from
+the ground. It was built by the **Marshintine Portal Network (MPN)**, part of the **Kingdom of Tineri**, who ruled most of
+Marshintine. It is steampunk in spirit: brass, copper and glass, clockwork and canals, high craft rather than cold
+machinery. It was never an arena. It was a great hub for trade and for meeting: market halls, plazas, offices and
+docks, ringed with portals that go anywhere and everywhere. Since the war every portal has stood dead until it is
+woken again.
+
+To reach it a traveller needed a **Nexus Portal Key**, used at the MPN stations of the hubs, trading posts and main
+cities, or at one of the great direct access gates that stand in the dimensions.
+
 ## Places
 
 - **The Meadowland**, Skarini's charge, burned in the war and is now the **Badlands**: leftover magic and demons.

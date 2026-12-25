@@ -54,6 +54,18 @@ public final class MarshintineMusicDirector {
 
     /** v0.1.65: set by the game each frame: a menu (the title, realm list, options) is open and no realm is loading. */
     public static volatile boolean menus;
+    /** v0.1.132: set by the game: the camera is under water, so the music goes dull and a little quieter. */
+    public static volatile boolean underwater;
+    static String toast = ""; static double toastTime = -1;
+    public static final double TOAST_SECONDS = 6;
+    /** v0.1.132: the title of the piece that just began, for the small "now playing" line. */
+    public static String toastTitle() { return toast; }
+    /** 0..1: fades in over half a second, holds, fades out over the last two seconds. */
+    public static float toastAlpha() {
+        if (toastTime < 0) return 0f;
+        double t = toastTime;
+        return (float) Math.max(0, Math.min(1, Math.min(t / 0.5, (TOAST_SECONDS - t) / 2.0)));
+    }
     static boolean inMenus;
     /** What the menus play: the title's golden hour over a loch. */
     static final java.util.Set<String> MENU_TAGS = java.util.Set.of("dawn", "water", "moor", "calm");
@@ -214,6 +226,10 @@ public final class MarshintineMusicDirector {
             if (old != null) old.gain = (float) (base * duck * Math.cos(t * Math.PI / 2));
             if (t >= 1) { fade = -1; MarshintineAudioMixer.stop(1 - slot); }
         } else if (cur != null) cur.gain = base * duck;
+        float muffle = underwater ? 0.85f : 0f;   /* v0.1.132 */
+        if (cur != null) cur.muffle = muffle;
+        if (old != null) old.muffle = muffle;
+        if (toastTime >= 0) { toastTime += dt; if (toastTime > TOAST_SECONDS) toastTime = -1; }
         if (cur != null && (cur.done || cur.secondsLeft() <= 0)) {   // finished: silence, then the next
             MarshintineAudioMixer.stop(slot);
             last = current; current = "";
@@ -236,6 +252,7 @@ public final class MarshintineMusicDirector {
         fade = crossfade ? 0 : -1;
         last = current; current = p.id();
         MarshintineSubtitles.add("Music: " + p.title(), 0);
+        if (!"menu".equals(pendingReason)) { toast = p.title(); toastTime = 0; }   /* v0.1.132 */
         Map<String, Object> ev = new LinkedHashMap<>();
         ev.put("track", "marshintine:" + p.id()); ev.put("title", p.title()); ev.put("reason", pendingReason); ev.put("seconds", MarshintineSoundtrack.seconds(p));
         MarshintineScripting.fire("music_track_start", ev);

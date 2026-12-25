@@ -18,6 +18,24 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.132: Soundscapes VII: Under the Surface
+
+Small touches that make the sound feel like it's in the world.
+
+- **Under water, everything goes dull.** Dive into a loch and the music turns low and muffled, and the land's sounds fade almost to nothing. Come up for air and it all comes back clear.
+- **Walls keep the weather out.** Step inside a house or under a roof and the wind and leaves outside go quiet. The birds can't be heard through the walls. Caves, the Hollow and the Veil still surround you wherever you stand.
+- **Now playing.** When a new piece of music begins, its name fades in at the top right for a few seconds. Turn it off with **Settings → Accessibility → Music Titles**.
+
+- The Lore page of the wiki now tells of the Nexus: the Marshintine Portal Network's station above the world.
+
+### For developers
+
+- Music voices now honour `muffle` with a stereo low-pass. The music director sets it when the camera is under water.
+- `MarshintineAmbience.placeScale(bed, openness, underwater)` sets the bed's loudness from how much sky the camera sees and whether it is under water.
+- The music-title line uses the new option `audio.musicToasts`.
+- V01132SoundPolishTest runs 16 checks.
+- Removed Attam.
+
 ## Alpha v0.1.131: Soundscapes VI: The Clarsach
 
 Play your own music in the Highlands.

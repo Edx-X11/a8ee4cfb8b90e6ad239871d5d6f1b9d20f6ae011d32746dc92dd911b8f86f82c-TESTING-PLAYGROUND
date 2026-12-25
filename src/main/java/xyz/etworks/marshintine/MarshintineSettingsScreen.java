@@ -226,6 +226,8 @@ public class MarshintineSettingsScreen {
                     public String label() { return "SUBTITLE BACKGROUND: " + Math.round(GameOptions.subtitleBackground * 100f) + "%"; }
                 }));
                 y += ROW;
+                out.add(button(left, y, full, "MUSIC TITLES: " + onOff(GameOptions.musicToasts) + "  (SHOW EACH NEW PIECE'S NAME)", () -> { GameOptions.musicToasts = !GameOptions.musicToasts; GameOptions.apply(); }));   /* v0.1.132 */
+                y += ROW;
                 out.add(button(left, y, full, "COLOUR VISION: " + GameOptions.COLORBLIND_NAMES[GameOptions.colorblind] + (GameOptions.colorblind == 0 ? "" : " (FILTER + MARKERS)"),
                         () -> { GameOptions.colorblind = (GameOptions.colorblind + 1) % 4; GameOptions.apply(); }));
                 y += ROW;

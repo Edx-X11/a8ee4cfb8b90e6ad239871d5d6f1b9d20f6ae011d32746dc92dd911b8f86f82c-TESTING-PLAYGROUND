@@ -187,7 +187,12 @@ public final class MarshintineAudioMixer {
                     v.lpL += (mono - v.lpL) * a;
                     float x = v.lpL * (1f - 0.45f * v.m) * v.g;
                     outL[i] += x * pg[0]; outR[i] += x * pg[1];
-                } else { outL[i] += sl * v.g; outR[i] += sr * v.g; }
+                } else if (v.m > 0.002f) {   /* v0.1.132: muffled (under water): a low-pass on both sides, a little quieter */
+                    float a = 1f - 0.94f * v.m;
+                    v.lpL += (sl - v.lpL) * a; v.lpR += (sr - v.lpR) * a;
+                    float q = (1f - 0.35f * v.m) * v.g;
+                    outL[i] += v.lpL * q; outR[i] += v.lpR * q;
+                } else { v.lpL = sl; v.lpR = sr; outL[i] += sl * v.g; outR[i] += sr * v.g; }
             }
         }
         mixSfx(outL, outR, n);   // v0.1.28

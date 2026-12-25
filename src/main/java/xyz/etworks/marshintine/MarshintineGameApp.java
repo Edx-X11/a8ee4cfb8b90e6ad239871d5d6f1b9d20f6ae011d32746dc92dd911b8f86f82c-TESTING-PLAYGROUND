@@ -903,9 +903,10 @@ public final class MarshintineGameApp {
             float[] vf = MarshintineAtmosphere.voidFog(eyeY, SodiumRendererOpt.renderDistance * 15.5f, GameOptions.voidFog);
             if (vf[4] > 0f) { fogR = fogR + (vf[0] - fogR) * vf[4]; fogG = fogG + (vf[1] - fogG) * vf[4]; fogB = fogB + (vf[2] - fogB) * vf[4]; waterMurk = vf[3]; }
         }
+        eyeSubmerged = false;
         if (MarshintineLava.isLava(chunkWorld, (int) Math.floor(px), (int) Math.floor(eyeY), (int) Math.floor(pz))) {   // v0.1.60: eyes in lava
             float[] mk = MarshintineLava.fog(); fogR = mk[0]; fogG = mk[1]; fogB = mk[2]; waterMurk = mk[3];
-        } else if (wet(chunkWorld.getBlockIfLoaded((int) Math.floor(px), (int) Math.floor(eyeY), (int) Math.floor(pz)))) {
+        } else if (eyeSubmerged = wet(chunkWorld.getBlockIfLoaded((int) Math.floor(px), (int) Math.floor(eyeY), (int) Math.floor(pz)))) {   /* v0.1.132 the sound hears it too */
             float[] mk = MarshintineAtmosphere.underwaterFog(eyeY, day, SodiumRendererOpt.renderDistance * 15.5f);
             fogR = mk[0]; fogG = mk[1]; fogB = mk[2]; waterMurk = mk[3];
         }
@@ -1265,6 +1266,16 @@ public final class MarshintineGameApp {
     }
 
     /** v0.1.70: a small SPECTATOR tag at the bottom, and the fly speed for a moment after it changes. */
+    /** v0.1.132: when a new piece begins, its title fades in at the top right for a few seconds. */
+    private void drawNowPlaying(int w, int h) {
+        float a = MarshintineMusicDirector.toastAlpha();
+        if (a <= 0.01f || !GameOptions.musicToasts) return;
+        String s = "~ " + MarshintineMusicDirector.toastTitle().toUpperCase() + " ~";
+        float tw = s.length() * 8f * 1.0f;
+        menu.drawText((int) (w - tw - 18), 14, s, 1.0f, 0.92f * a + 0.08f * (1 - a), 0.90f * a, 0.80f * a);
+        glColor4f(1f, 1f, 1f, 1f);
+    }
+
     /** v0.1.75: the god's blessing (or the gods' anger) and the time left, at the top left. */
     private void drawFavourHud() {
         String s = MarshintineShrines.hudLine();
@@ -1365,6 +1376,7 @@ public final class MarshintineGameApp {
             if (MarshintineExperience.level > 0) { String lv = String.valueOf(MarshintineExperience.level); int lx = startX + slotSize * 9 / 2 - lv.length() * 5; menu.drawText(lx + 1, startY - 17, lv, 1.4f, 0.05f, 0.10f, 0.03f); menu.drawText(lx, startY - 18, lv, 1.4f, 0.62f, 0.98f, 0.40f); }
         }
         drawFavourHud();   // v0.1.75 blessing or anger
+        drawNowPlaying(w, h);   /* v0.1.132 */
         // Hearts from the GUI atlas (10 hearts = 20 health); Creative has no health or hunger bar
         if (!creative) for (int hIdx = 0, hMax = Math.max(10, (ToolAttributeSystem.maxPlayerHealth + 1) / 2); hIdx < hMax; hIdx++) {   /* v0.1.112: past ten hearts, rows stack upwards */
             int hx = startX + (hIdx % 10) * 17, hy = startY - 20 - (hIdx / 10) * 18;
@@ -1623,6 +1635,7 @@ public final class MarshintineGameApp {
                 py <= InfiniteChunkWorld.SEA_LEVEL - 18 && skyExposure < 0.3f, boss, jukebox);
         MarshintineMusicDirector.tick(dt, musicCtx);
         MarshintineClarsach.tick(dt);   /* v0.1.131 */
+        MarshintineMusicDirector.underwater = inGame && eyeSubmerged; MarshintineAmbience.underwater = inGame && eyeSubmerged; MarshintineAmbience.openness = Math.max(0f, Math.min(1f, skyExposure * 2f));   /* v0.1.132 */
         MarshintineAmbience.update(inGame && !MarshintineShowcase.ON ? MarshintineMusicDirector.tags(musicCtx) : null, dt);   /* v0.1.130 the living land */
     }
 
@@ -1788,6 +1801,8 @@ public final class MarshintineGameApp {
     final java.util.List<MarshintineCombatGear.Harpoon> harpoons = new java.util.ArrayList<>();
 
     /** v0.1.70 Spectator: no collision, always flying, touches nothing (see MarshintineSpectator). */
+    /** v0.1.132: the camera is under water this frame (music and the land's sound go dull). */
+    volatile boolean eyeSubmerged;
     boolean spectator = false; int spectatorSpeed = MarshintineSpectator.DEFAULT_SPEED; float spectatorToast = 0f;
 
     /** 0 Survival, 1 Creative, 3 Spectator (the number saved with the player and the realm). */

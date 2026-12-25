@@ -2,6 +2,7 @@
 
 | Version | Headline |
 |---|---|
+| 0.1.132 | Soundscapes VII: Under the Surface |
 | 0.1.131 | Soundscapes VI: The Clarsach |
 | 0.1.130 | Soundscapes V: The Living Land |
 | 0.1.129 | Soundscapes IV: Highland Nights |

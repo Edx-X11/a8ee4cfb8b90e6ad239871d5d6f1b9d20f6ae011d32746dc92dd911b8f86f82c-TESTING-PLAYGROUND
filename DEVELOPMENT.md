@@ -319,6 +319,7 @@ and adventure mod, a sky dimension, a giant-creature mod); everything we make is
 - v0.1.129 Soundscapes IV: Highland Nights: three night pieces, disc 634.
 - v0.1.130 Soundscapes V: The Living Land: biome ambience beds and calls; launcher Soundtrack button.
 - v0.1.131 Soundscapes VI: The Clarsach: a playable harp; disc 635 The Five Knights.
+- v0.1.132 Soundscapes VII: Under the Surface: under-water muffling, indoor ambience, now-playing titles.
 - Next: v0.1.40 audits from the daily runs (stack limits per item, item drops despawning); then more Hollow ideas.
 
 ### Later (after everything above) - the Hollow Cathedral
