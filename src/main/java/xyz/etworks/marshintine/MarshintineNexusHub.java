@@ -29,128 +29,260 @@ public final class MarshintineNexusHub {
 
     public static final int NEXUS = 4;
     public static final String DIR = "the_nexus";
-    public static final int BASE = 120, PLAZA = 30, RING_IN = 70, RING_OUT = 79, GATE_R = 75, TOWER = 34, LIVE_GATE = 3, FALL_Y = BASE - 60;
+    /** BASE is the concourse floor and the ring deck, at the sphere's equator. */
+    public static final int BASE = 200, R = 56, BELT = 60, RING_IN = 74, RING_OUT = 84, GATE_R = 80, LIVE_GATE = 3,
+            RING_B = 24, SPINDLE_BOTTOM = BASE - 95, ANTENNA_BOTTOM = BASE - 122, SPIRE_TOP = BASE + 112, FALL_Y = BASE - 140;
+    public static final int GALLERY_A = 14, GALLERY_B = 28;
 
     static final int AIR = 0, GRASS = 1, LOG = 4, LEAVES = 5, WATER = 6, ROSE = 9, PLANKS = 10, CHEST = 14, WOOL = 30,
             GLASS_PANE = 69, LADDER = 70, LANTERN = 82, HEATHER = 100, HOST = 25;
     static final int TILE = MarshintineUndercity.S_TILE, BRASS = MarshintineUndercity.S_BRASS, BRICK = MarshintineStates114.S_DARK_BRICKS,
             AMBER = MarshintineHollowCathedral.S_AMBER, DEAD = MarshintineUndercity.S_DEAD_PORTAL, LIVE = MarshintineUndercity.S_LIVE_PORTAL,
             NERO = MarshintineNeroStone.S_NEROSTONE;
+    /** v0.1.139: the Nexus's own riveted iron plate. */
+    public static final int S_IRON = 125, T_IRON = 218;
+    static final int IRON = S_IRON;
     public static final String LOOT_STALL = "marshintine:mpn_market_chest";
 
     static int[] h(int meta) { return new int[]{HOST, meta}; }
     static int[] b(int id) { return new int[]{id, 0}; }
+    static final double SECTOR = Math.PI / 6;
 
-    /** Where the Undercity line arrives: on the ring in front of the southern gate, facing the hub. */
+    /** Riveted iron: blue-grey steel plates with a seam and rivets at the corners. */
+    public static int[] iron16() {
+        int[] t = new int[256];
+        for (int y = 0; y < 16; y++) for (int x = 0; x < 16; x++) {
+            boolean seam = x == 0 || y == 0 || x == 15 || y == 15 || y == 8;
+            boolean rivet = (x == 2 || x == 13) && (y == 2 || y == 6 || y == 10 || y == 13);
+            int c = seam ? 0xFF2A2E36 : rivet ? 0xFF9AA2AE : MarshintineUndercity.shade(0x4C5560, MarshintineUndercity.g(x, y, 72), 5);
+            if (!seam && !rivet && y < 8 && x + y > 18) c = 0xFF5C6672;
+            t[y * 16 + x] = c;
+        }
+        return t;
+    }
+    public static int[] cubeTile(int meta) { return meta == S_IRON ? MarshintineAtlasExt.tile(T_IRON) : null; }
+    public static void paintTerrain(int[] sheet, int w, int cell) { MarshintinePumpkins.put(sheet, w, cell, T_IRON, iron16()); }
+
+    /** Where the Undercity line arrives: on the Ring of Gates in front of the southern gate, facing the sphere. */
     public static double[] arrival() { return new double[]{0.5, BASE + 1, GATE_R - 3.5}; }
 
-    /** The block at (x, y, z) of the wheel, or null for empty space. */
+    /**
+     * The block at (x, y, z) of the Nexus, or null for empty space. The Nexus is a sphere of iron and brass 112 blocks
+     * across with a belt round its equator, two rings round it (the Ring of Gates at the equator, a lantern ring above),
+     * a spire and antennae on top, and a spindle hanging beneath with a ring of its own. Inside, under a dome of skylights,
+     * the Grand Concourse with its brass globe, and two galleries round the walls.
+     */
     public static int[] block(int x, int y, int z) {
-        double r = Math.hypot(x + 0.5, z + 0.5);
-        if (r > RING_OUT + 1.5 || y < BASE - 20 || y > BASE + TOWER + 1) return null;
+        double fx = x + 0.5, fz = z + 0.5, r = Math.hypot(fx, fz);
         int ly = y - BASE;
-        double th = Math.atan2(z + 0.5, x + 0.5);
-        int spoke = (int) Math.round(th / (Math.PI / 6));
-        double ph = spoke * Math.PI / 6, along = (x + 0.5) * Math.cos(ph) + (z + 0.5) * Math.sin(ph), perp = Math.abs(-(x + 0.5) * Math.sin(ph) + (z + 0.5) * Math.cos(ph));
-        int gate = Math.floorMod(spoke, 12);
+        if (r > RING_OUT + 2 || y < ANTENNA_BOTTOM || y > SPIRE_TOP) return null;
+        double th = Math.atan2(fz, fx);
+        int spoke = (int) Math.round(th / SECTOR);
+        double ph = spoke * SECTOR, along = fx * Math.cos(ph) + fz * Math.sin(ph), perp = Math.abs(-fx * Math.sin(ph) + fz * Math.cos(ph));
+        double d = Math.sqrt(r * r + (double) ly * ly);
+        boolean doorway = ly >= 1 && ly <= 7 && perp <= 2.5 && along > 0;
 
-        if (r < PLAZA) return plaza(x, y, z, r, ly, th, along, perp);
-        if (r < RING_IN) {   // the spokes
-            if (perp <= 1.5) {
-                if (ly == 0) return perp > 1.0 ? h(BRASS) : h(TILE);
+        // above and below the sphere: spire, antennae, spindle, the lower ring
+        if (ly > R - 3 && r > 7) { int[] v = antenna(fx, fz, ly); if (v != null) return v; }
+        if (ly > R - 3) return spire(r, ly);
+        if (ly < -R + 2) return spindle(fx, fz, r, ly, th);
+
+        // the Ring of Gates and its bridges, at the equator
+        if (r >= BELT + 2 && ly <= 9 && ly >= -4) {
+            int[] v = ringOfGates(x, y, z, r, ly, th, along, perp, spoke);
+            if (v != null) return v;
+        }
+        // the lantern ring above, on six struts
+        if (ly >= RING_B - 1 && ly <= RING_B + 1 && r >= 68 && r < 76) {
+            if (ly == RING_B + 1) return r >= 75 ? h(AMBER) : h(BRASS);
+            return ly == RING_B - 1 && Math.floorMod((int) Math.round(th * 30), 4) == 0 ? h(AMBER) : h(IRON);
+        }
+        if (ly == RING_B && r > 48 && r < 68 && perp <= 1 && Math.floorMod(spoke, 2) == 1) return h(BRASS);
+        // docking arms under the ring (image of the old trade ships' berths)
+        if (ly >= -15 && ly <= -13 && r > BELT && r < 98 && perp <= 1.2 && Math.floorMod(spoke, 2) == 0) return h(BRASS);
+
+        // the belt round the equator, with its window gallery
+        if (Math.abs(ly) <= 7 && r >= R - 2 && r < BELT + 2) {
+            if (doorway && r < BELT + 2) return ly == 7 ? h(AMBER) : b(AIR);
+            if (r >= BELT + 1) {
+                if (ly == 7 || ly == -7) return h(AMBER);
+                if (ly >= 3 && ly <= 5) return Math.floorMod((int) Math.round(th * 60), 6) == 0 ? h(BRASS) : b(GLASS_PANE);
+                if (ly == 0 || ly == -1) return h(BRASS);
+                return h(IRON);
+            }
+            if (r >= R) return ly == 0 ? h(TILE) : ly > 0 && ly < 7 ? b(AIR) : h(BRICK);   // the gallery inside the belt
+        }
+        // the sphere's shell
+        if (d >= R - 2 && d < R) {
+            if (doorway) return b(AIR);
+            return shell(fx, fz, r, ly, d, th);
+        }
+        if (d >= R) return null;
+        return inside(x, y, z, r, ly, d, th, along, perp, spoke);
+    }
+
+    static int[] shell(double fx, double fz, double r, int ly, double d, double th) {
+        double lat = Math.toDegrees(Math.asin(ly / d));
+        boolean meridian = Math.abs((th / (Math.PI / 12)) - Math.round(th / (Math.PI / 12))) < 0.09 * (R / Math.max(8, r));
+        if (lat > 62) return meridian || Math.floorMod(ly, 5) == 0 ? h(BRASS) : b(GLASS_PANE);   // the dome of skylights
+        if (ly == 18 || ly == 19 || ly == -14 || ly == -13) return meridian ? h(BRASS) : b(GLASS_PANE);   // window bands
+        if (ly == 34 || ly == -26 || ly == 9) return h(AMBER);   // strips of light
+        if (Math.floorMod(ly, 7) == 0 || meridian) return h(BRASS);   // the plate seams
+        return h(IRON);
+    }
+
+    static int[] spire(double r, int ly) {
+        if (ly <= R - 3) return null;
+        if (ly < R + 18) {   // the crown on top of the dome
+            if (r < 6) return ly % 6 == 0 ? h(BRASS) : r < 4.5 ? h(IRON) : h(IRON);
+            if (r < 9 && ly < R + 2) return h(BRASS);
+            return null;
+        }
+        if (ly < R + 22) return r < 4 ? (ly == R + 21 ? h(AMBER) : h(BRASS)) : null;
+        if (ly <= SPIRE_TOP - BASE && r < 1) return ly == SPIRE_TOP - BASE ? b(LANTERN) : h(BRASS);
+        return null;
+    }
+
+    /** Two thinner masts beside the spire. */
+    static int[] antenna(double fx, double fz, int ly) {
+        for (int i = 0; i < 2; i++) {
+            double ax = i == 0 ? 8 : -9, az = i == 0 ? 3 : -2;
+            int top = i == 0 ? 95 : 82;
+            double dd = Math.hypot(fx - ax, fz - az);
+            if (dd < 0.8 && ly >= R - 8 && ly <= top) return ly == top ? b(LANTERN) : h(BRASS);
+        }
+        return null;
+    }
+
+    /** Under the sphere: the spindle with its brass bands and window slits, the lower ring, and the long antenna. */
+    static int[] spindle(double fx, double fz, double r, int ly, double th) {
+        int y = BASE + ly;
+        if (y >= SPINDLE_BOTTOM) {
+            if (r < 10) {
+                if (r >= 9 && Math.floorMod(ly, 3) == 0 && Math.floorMod((int) Math.round(th * 12), 3) == 0 && ly % 9 != 0) return h(AMBER);
+                return Math.floorMod(ly, 9) == 0 ? h(BRASS) : h(IRON);
+            }
+            if (ly >= -78 && ly <= -76 && r >= 24 && r < 32) return ly == -76 ? (r >= 31 ? h(AMBER) : h(BRASS)) : h(IRON);   // the lower ring
+            if (ly == -77 && r >= 10 && r < 24 && Math.abs((th / (Math.PI / 4)) - Math.round(th / (Math.PI / 4))) < 0.035 * 30 / Math.max(10, r)) return h(BRASS);
+            if (ly < -R + 2 && ly > -R - 6 && r < 14) return h(BRASS);   // where the spindle meets the sphere
+            return null;
+        }
+        if (y >= SPINDLE_BOTTOM - 12 && r < 6) return Math.floorMod(ly, 4) == 0 ? h(AMBER) : h(IRON);
+        if (y >= ANTENNA_BOTTOM && r < 1) return y == ANTENNA_BOTTOM ? b(LANTERN) : h(BRASS);
+        return null;
+    }
+
+    static int[] ringOfGates(int x, int y, int z, double r, int ly, double th, double along, double perp, int spoke) {
+        int gate = Math.floorMod(spoke, 12);
+        if (r < RING_IN) {   // the bridges from the belt's doorways
+            if (perp <= 2.5) {
+                if (ly == 0) return perp > 2 ? h(BRASS) : h(TILE);
                 if (ly == -1) return h(BRASS);
-                if (ly == -2 && perp < 0.8) return h(BRICK);
+                if (ly == -2 && perp < 1) return h(IRON);
                 return ly > 0 ? b(AIR) : null;
             }
-            if (perp <= 2.5) {
+            if (perp <= 3.5) {
                 if (ly == 0) return h(BRASS);
-                if (ly == 1) return Math.floorMod((int) Math.floor(along), 8) == 0 ? b(LANTERN) : b(GLASS_PANE);
+                if (ly == 1) return Math.floorMod((int) Math.floor(along), 6) == 0 ? b(LANTERN) : b(GLASS_PANE);
             }
             return null;
         }
-        // the outer ring
+        if (r >= RING_OUT) return ly == 1 && r < RING_OUT + 1 ? b(GLASS_PANE) : null;
         if (ly == 0) return r >= RING_OUT - 1 || r < RING_IN + 1 ? h(BRASS) : h(TILE);
-        if (ly == -1) return h(BRICK);
-        if (ly == -2) return Math.floorMod(x * 7 + z * 13, 23) == 0 ? h(AMBER) : h(BRASS);
+        if (ly == -1) return h(IRON);
+        if (ly == -2) return r >= RING_OUT - 2 ? h(AMBER) : h(IRON);
+        if (ly == -3 && r > RING_IN + 2 && r < RING_OUT - 2) return h(BRASS);
         if (ly < 0) return null;
-        if (ly == 1 && r >= RING_OUT) return Math.floorMod((int) Math.round(th * 40), 10) == 0 ? b(LANTERN) : b(GLASS_PANE);   // the rail round the edge
-        if (ly == 1 && r < RING_IN + 0.5 && perp > 2.5) return b(GLASS_PANE);   // the inner rail, open where the spokes come in
-        // the great gates at the spokes' ends
+        if (ly == 1 && r < RING_IN + 0.5 && perp > 3.5) return b(GLASS_PANE);
         if (r >= GATE_R && r < GATE_R + 1 && perp <= 3.5 && ly <= 8) {
             if (ly == 8 || perp > 2.5) return ly == 8 && perp < 0.6 ? h(AMBER) : h(BRASS);
             return h(gate == LIVE_GATE ? LIVE : DEAD);
         }
-        if (r >= GATE_R + 1 && r < GATE_R + 2 && perp <= 3.5 && ly <= 8) return h(BRICK);   // the gates' backs
+        if (r >= GATE_R + 1 && r < GATE_R + 2 && perp <= 3.5 && ly <= 8) return h(IRON);
         int[] st = stall(x, y, z, th, ly);
         if (st != null) return st;
-        return ly <= TOWER ? b(AIR) : null;
+        return ly <= 9 ? b(AIR) : null;
     }
 
-    static int[] plaza(int x, int y, int z, double r, int ly, double th, double along, double perp) {
-        // the keel under the plaza, tapering to a point
+    /** Inside the sphere: the floor, the Grand Concourse and its globe, the galleries and the machine decks below. */
+    static int[] inside(int x, int y, int z, double r, int ly, double d, double th, double along, double perp, int spoke) {
+        double wall = Math.sqrt(Math.max(0, (R - 2.0) * (R - 2.0) - (double) ly * ly));   // the inner wall's radius at this height
+        // under the floor: the machine decks, dark iron and brass pipework round the spindle's core
         if (ly < 0) {
-            if (ly == -1 && r >= 11.5 && r < 14.5) return h(BRASS);   // the canal's bed
-            double depth = 3 + (PLAZA - r) * 0.55;
-            if (-ly > depth) return null;
-            if (-ly > depth - 1) return Math.floorMod(x * 5 + z * 11, 17) == 0 ? h(AMBER) : h(BRASS);
-            return h(BRICK);
-        }
-        // the clock tower
-        if (r < 4.5) {
-            if (ly == 0) return h(TILE);
-            if (ly >= TOWER - 1) return r < 2.5 && ly == TOWER - 1 ? h(NERO) : ly == TOWER - 1 ? h(AMBER) : null;
-            if (ly >= TOWER - 4) return r >= 3.5 ? h(AMBER) : b(AIR);   // the crown
-            if (r >= 3.5) {
-                boolean axis = Math.abs(x + 0.5) < 1.2 || Math.abs(z + 0.5) < 1.2;
-                if (axis && ly <= 3) return b(AIR);   // four doors
-                if (axis && ly >= 22 && ly <= 26) return h(AMBER);   // the clock faces
-                if (ly % 6 == 3 && !axis) return b(GLASS_PANE);
-                return h(BRASS);
-            }
-            if (Math.abs(x + 0.5) < 0.6 && z == -1 && ly >= 1) return b(LADDER);
-            if (ly % 8 == 0 && r < 3.5) return h(TILE);   // floors inside, with the ladder's hole
+            if (ly >= -2) return ly == -1 ? h(BRICK) : h(IRON);
+            if (r < 8) return Math.floorMod(ly, 6) == 0 ? h(AMBER) : h(BRASS);   // the core
+            if (Math.floorMod(ly, 12) == 0) return h(IRON);   // deck plates
+            if (Math.abs((th / (Math.PI / 8)) - Math.round(th / (Math.PI / 8))) < 0.6 / Math.max(1, r) && r > 12 && r < wall - 2) return h(BRASS);   // pipes
             return b(AIR);
         }
         if (ly == 0) {
-            if (r >= 11.5 && r < 14.5) return b(WATER);   // the canal round the heart
-            if ((r >= 20 && r < 21) || r >= PLAZA - 1 || (r >= 10.5 && r < 11.5) || (r >= 14.5 && r < 15.5)) return h(BRASS);
-            if (r >= 16 && r < 19.5 && perp > 3) return b(GRASS);   // garden beds between the spokes' lines
+            if (r < 14) return r < 13 ? h(BRASS) : h(AMBER);
+            if (r >= 21 && r < 24) return b(WATER);
+            if ((r >= 20 && r < 21) || (r >= 24 && r < 25) || (r >= 37 && r < 38) || r >= wall - 1) return h(BRASS);
+            if (r >= 29 && r < 35 && perp > 3) return b(GRASS);
             return h(TILE);
         }
-        if (ly == -1 && r >= 11.5 && r < 14.5) return h(BRASS);
-        if (ly == 1 && r >= 16 && r < 19.5 && perp > 3) {
-            int f = Math.floorMod(x * 31 + z * 17, 9);
-            return f == 0 ? b(ROSE) : f == 1 ? b(HEATHER) : b(AIR);
+        int[] g = globe(x, z, r, ly, th);
+        if (g != null) return g;
+        // the galleries round the wall
+        for (int gl : new int[]{GALLERY_A, GALLERY_B}) {
+            double gw = Math.sqrt(Math.max(0, (R - 2.0) * (R - 2.0) - (double) gl * gl));
+            if (ly == gl && r >= gw - 6 && r < gw + 1) return r < gw - 5 ? h(BRASS) : h(TILE);
+            if (ly == gl + 1 && r >= gw - 6 && r < gw - 5) return Math.floorMod((int) Math.round(th * 40), 8) == 0 ? b(LANTERN) : b(GLASS_PANE);
+            if (ly == gl - 1 && r >= gw - 6 && r < gw + 1 && Math.floorMod((int) Math.round(th * 40), 16) == 0) return b(LANTERN);   // lamps hung under it
         }
-        // a small tree in the middle of each garden bed
-        double mid = th + Math.PI / 12, ta = Math.round((th - Math.PI / 12) / (Math.PI / 6)) * Math.PI / 6 + Math.PI / 12;
-        double tx = Math.cos(ta) * 17.75, tz = Math.sin(ta) * 17.75;
-        double dd = Math.hypot(x + 0.5 - tx, z + 0.5 - tz);
-        if (dd < 0.75 && ly >= 1 && ly <= 3) return b(LOG);
-        if (ly >= 3 && ly <= 5 && Math.sqrt(dd * dd + (ly - 4) * (ly - 4) * 1.4) < 2.2 && !(dd < 0.75 && ly == 3)) return b(LEAVES);
-        // lamp posts on the ring path, between the spokes
-        double lp = Math.abs(((th - Math.PI / 12) / (Math.PI / 6)) - Math.round((th - Math.PI / 12) / (Math.PI / 6)));
-        if (r >= 23.5 && r < 24.5 && lp < 0.04 && ly >= 1 && ly <= 4) return ly == 4 ? b(LANTERN) : h(BRASS);
-        // the twelve arches where the spokes leave the plaza
-        if (r >= PLAZA - 1.5 && perp <= 2.5 && ly >= 1 && ly <= 6) {
-            if (ly == 6) return perp < 0.6 ? h(AMBER) : h(BRASS);
-            if (perp > 1.5) return h(BRASS);
-            return b(AIR);
+        // four lift towers with ladders, from the floor to the upper gallery
+        for (int i = 0; i < 4; i++) {
+            double ta = Math.PI / 4 + i * Math.PI / 2, tx = Math.cos(ta) * 44, tz = Math.sin(ta) * 44;
+            double dd = Math.max(Math.abs(x + 0.5 - tx), Math.abs(z + 0.5 - tz));
+            if (ly <= GALLERY_B + 4 && dd < 1.6) return h(BRASS);
+            if (ly >= 1 && ly <= GALLERY_B + 1 && x == (int) Math.floor(Math.cos(ta) * 41.5) && z == (int) Math.floor(Math.sin(ta) * 41.5)) return b(LADDER);
+            if ((ly == GALLERY_A || ly == GALLERY_B) && dd < 2.6) return h(TILE);   // a landing at each gallery
         }
+        // the garden beds, their trees and flowers
+        if (ly == 1 && r >= 29 && r < 35 && perp > 3) { int f = Math.floorMod(x * 31 + z * 17, 8); return f == 0 ? b(ROSE) : f == 1 ? b(HEATHER) : b(AIR); }
+        double ta = Math.round((th - SECTOR / 2) / SECTOR) * SECTOR + SECTOR / 2;
+        double dd = Math.hypot(x + 0.5 - Math.cos(ta) * 32, z + 0.5 - Math.sin(ta) * 32);
+        if (dd < 0.75 && ly >= 1 && ly <= 4) return b(LOG);
+        if (ly >= 4 && ly <= 7 && Math.sqrt(dd * dd + (ly - 5.5) * (ly - 5.5) * 1.2) < 2.8 && !(dd < 0.75 && ly == 4)) return b(LEAVES);
+        // candles round the globe's dais, and lamp posts on the concourse
+        if (r >= 15 && r < 16 && ly == 1 && Math.floorMod((int) Math.round(th * 24), 3) == 0) return b(LANTERN);
+        double lp = Math.abs(((th - SECTOR / 2) / SECTOR) - Math.round((th - SECTOR / 2) / SECTOR));
+        if (r >= 41 && r < 42 && lp < 0.05 && ly >= 1 && ly <= 5) return ly == 5 ? b(LANTERN) : h(BRASS);
+        // the chandelier under the dome: a ring of NeroStone
+        if (ly == R - 8 && r >= 5 && r < 8) return h(NERO);
+        if (ly > R - 8 && ly < R - 3 && r < 1) return h(BRASS);
         return b(AIR);
     }
 
-    /** A trader's stall on the ring, midway between two spokes: a counter facing the hub, brass posts, a white canopy. */
+    /** The brass globe at the heart of the Concourse, on its stepped dais, with a spire of its own. */
+    static int[] globe(int x, int z, double r, int ly, double th) {
+        if (ly == 1 && r < 13) return h(BRASS);
+        if (ly == 2 && r < 10) return h(BRASS);
+        if (ly >= 3 && ly <= 5 && r < 3) return h(IRON);   // the pedestal
+        double gy = ly - 14.5, gd = Math.sqrt(r * r + gy * gy);
+        if (gd < 10.5 && gd >= 9.2) {
+            double lat = Math.toDegrees(Math.asin(gy / gd));
+            boolean band = Math.abs(lat) < 6 || Math.abs(Math.abs(lat) - 40) < 4;
+            boolean merid = Math.abs((th / (Math.PI / 6)) - Math.round(th / (Math.PI / 6))) < 0.12 * 10 / Math.max(3, r);
+            return band || merid ? h(BRASS) : h(IRON);
+        }
+        if (gd < 9.2 && Math.abs(gy) < 1 ) return h(AMBER);   // a fire burns inside it, glimpsed through the seams
+        if (r < 2 && ly >= 25 && ly <= 34) return ly == 34 ? b(LANTERN) : ly % 3 == 0 ? h(BRASS) : h(IRON);   // its little tower
+        return null;
+    }
+
+    /** A trader's stall on the ring, midway between two gates: a counter facing in, brass posts, a white canopy. */
     static int[] stall(int x, int y, int z, double th, int ly) {
-        int k = (int) Math.round((th - Math.PI / 12) / (Math.PI / 6));
-        double ps = k * Math.PI / 6 + Math.PI / 12;
+        int k = (int) Math.round((th - SECTOR / 2) / SECTOR);
+        double ps = k * SECTOR + SECTOR / 2;
         double along = (x + 0.5) * Math.cos(ps) + (z + 0.5) * Math.sin(ps), perp = (-(x + 0.5) * Math.sin(ps) + (z + 0.5) * Math.cos(ps));
-        if (along < 72 || along >= 77 || Math.abs(perp) > 3 || ly < 1 || ly > 4) return null;
-        boolean corner = Math.abs(perp) > 2.2 && (along < 73 || along >= 76);
+        if (along < 77 || along >= 82 || Math.abs(perp) > 3 || ly < 1 || ly > 4) return null;
+        boolean corner = Math.abs(perp) > 2.2 && (along < 78 || along >= 81);
         if (ly == 4) return b(WOOL);
         if (corner) return h(BRASS);
-        if (ly == 1 && along < 73) return b(PLANKS);   // the counter
-        if (ly == 1 && along >= 76 && Math.abs(perp) < 0.6) {
+        if (ly == 1 && along < 78) return b(PLANKS);
+        if (ly == 1 && along >= 81 && Math.abs(perp) < 0.6) {
             if (Math.floorMod(k * 7 + 3, 4) == 0) { MarshintineLootEngine.registerLootChest(x, y, z, LOOT_STALL); return b(CHEST); }
             return b(PLANKS);
         }
@@ -160,11 +292,13 @@ public final class MarshintineNexusHub {
     /** Writes the wheel's share of a chunk. */
     public static void generate(InfiniteChunkWorld.Chunk c, long seed) {
         int x0 = c.cx * 16, z0 = c.cz * 16;
-        if (Math.abs(x0 + 8) > RING_OUT + 12 || Math.abs(z0 + 8) > RING_OUT + 12) return;
+        if (Math.abs(x0 + 8) > 110 || Math.abs(z0 + 8) > 110) return;
         for (int lx = 0; lx < 16; lx++) for (int lz = 0; lz < 16; lz++) {
             int x = x0 + lx, z = z0 + lz;
-            if (Math.hypot(x + 0.5, z + 0.5) > RING_OUT + 1.5) continue;
-            for (int y = BASE - 20; y <= BASE + TOWER + 1; y++) {
+            double r = Math.hypot(x + 0.5, z + 0.5);
+            if (r > RING_OUT + 2) continue;
+            int lo = r < 33 ? ANTENNA_BOTTOM : BASE - R, hi = r < 10 ? SPIRE_TOP : BASE + R;
+            for (int y = lo; y <= hi; y++) {
                 int[] v = block(x, y, z);
                 if (v == null || v[0] == AIR) continue;
                 c.set(lx, y, lz, (byte) v[0]);
@@ -244,7 +378,8 @@ public final class MarshintineNexusHub {
 
     public static String[] title(double x, double y, double z) {
         double r = Math.hypot(x, z);
-        String what = r < PLAZA ? "The Grand Concourse" : r < RING_IN ? "The spokes" : "The Ring of Gates";
+        double ly = y - BASE, d = Math.sqrt(r * r + ly * ly);
+        String what = d < R ? (ly > GALLERY_A - 1 ? "The galleries" : "The Grand Concourse") : r >= RING_IN - 1 && Math.abs(ly) < 10 ? "The Ring of Gates" : r >= BELT && Math.abs(ly) < 10 ? "The bridges" : "Outside the sphere";
         return new String[]{"nexus", "The Nexus", what};
     }
 
@@ -275,7 +410,7 @@ public final class MarshintineNexusHub {
             org.lwjgl.opengl.GL11.glVertex3f(sx - s, sy, sz); org.lwjgl.opengl.GL11.glVertex3f(sx, sy + s, sz); org.lwjgl.opengl.GL11.glVertex3f(sx + s, sy, sz); org.lwjgl.opengl.GL11.glVertex3f(sx, sy - s, sz);
         }
         // Marshintine below: seas and lands under drifting cloud, curving away to a pale rim of air
-        float py = (float) cy - 180f, PR = 330f;
+        float py = (float) cy - 210f, PR = 330f;
         int N = 36;
         for (int i = -N; i < N; i++) for (int k = -N; k < N; k++) {
             float x0 = i * PR / N, z0 = k * PR / N, x1 = x0 + PR / N, z1 = z0 + PR / N;

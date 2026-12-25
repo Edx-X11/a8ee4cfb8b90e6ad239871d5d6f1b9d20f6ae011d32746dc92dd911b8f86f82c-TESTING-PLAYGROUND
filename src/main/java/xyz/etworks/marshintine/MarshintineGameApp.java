@@ -916,7 +916,7 @@ public final class MarshintineGameApp {
             MarshintineUndercity.Station ucs = MarshintineUndercity.inside(activeRealmSeed, px, eyeY, pz);
             if (ucs != null) { float[] uf = MarshintineUndercity.fog(ucs, px, eyeY, pz, day, MarshintineUndercityPower.powered(ucs));   /* v0.1.137 haze in the vault's lower half */ fogR = uf[0]; fogG = uf[1]; fogB = uf[2]; ucFog = uf[3]; }
         }
-        MarshintineTerrainRenderer.fogScale = (veil.dimension == MarshintineMistyVeil.VEIL ? 0.45f : veil.dimension == MarshintineOldKeeps.HOLLOW ? 0.6f : veil.dimension == MarshintineNexusHub.NEXUS ? 2.2f : 1f) * MarshintineAtmosphere.fogScale() * waterMurk * ucFog;
+        MarshintineTerrainRenderer.fogScale = (veil.dimension == MarshintineMistyVeil.VEIL ? 0.45f : veil.dimension == MarshintineOldKeeps.HOLLOW ? 0.6f : veil.dimension == MarshintineNexusHub.NEXUS ? 3.0f : 1f) * MarshintineAtmosphere.fogScale() * waterMurk * ucFog;
         MarshintineTerrainRenderer.fogR = fogR; MarshintineTerrainRenderer.fogG = fogG; MarshintineTerrainRenderer.fogB = fogB;
         MarshintineTerrainRenderer.daylight = veil.dimension == MarshintineNexusHub.NEXUS ? 0.82f : Math.max(0.16f, veil.dimension == MarshintineSky.SKY ? day * MarshintineSky.LIGHT : day);   /* v0.1.138 an unclouded sun in space */   /* v0.1.130 the Sky was too bright */ MarshintineTerrainRenderer.sunPhase = worldTime;
         MarshintineTerrainRenderer.brightness = veil.nightVision() ? 1.0f : GameOptions.brightness;   // v0.1.9 Night Vision

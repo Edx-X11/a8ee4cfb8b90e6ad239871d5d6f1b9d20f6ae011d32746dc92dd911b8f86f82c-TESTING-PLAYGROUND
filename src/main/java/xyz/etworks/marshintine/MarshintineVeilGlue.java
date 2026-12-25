@@ -584,6 +584,7 @@ final class MarshintineVeilGlue {
         int from = dimension;
         dimension = to;
         MarshintineStorage.dimension = to;   /* v0.1.122: container keys follow the world */
+        MarshintineMeshBuilder.noDeepCut = to == MarshintineNexusHub.NEXUS;   /* v0.1.139: the Nexus's underside must be drawn */
         MarshintineSky.active = to == MarshintineSky.SKY;   // v0.1.94: the mesher tints the Sky's grass by its own biomes
         app.chunkWorld.dimension = to;
         MarshintineRegionStorage.dimension = to == MarshintineMistyVeil.VEIL ? MarshintineMistyVeil.DIR : to == MarshintineOldKeeps.HOLLOW ? MarshintineOldKeeps.DIR : to == MarshintineSky.SKY ? MarshintineSky.DIR : to == MarshintineNexusHub.NEXUS ? MarshintineNexusHub.DIR : null;   // v0.1.94 the Sky

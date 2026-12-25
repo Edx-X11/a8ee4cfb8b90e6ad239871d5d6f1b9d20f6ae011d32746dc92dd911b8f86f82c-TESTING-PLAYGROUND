@@ -326,6 +326,7 @@ and adventure mod, a sky dimension, a giant-creature mod); everything we make is
 - v0.1.136 The Nexus II: The Undercity Station: a thirteen-level station city under the Highlands, its false sky and gardens, platforms and arches, maintenance tunnels, 25 books, the Void Star.
 - v0.1.137 The Nexus III: The City Wakes: ticket gates opened with the Nexus key, the three breakers in order, the Void Star in the Starcradle wakes the station (live portals, flickering billboards), haze in the vault's lower half.
 - v0.1.138 The Nexus IV: The Crossing: the Nexus as its own world in space: the Grand Concourse and clock tower, twelve spokes, the Ring of Gates, stalls, stars and the world below; the crossing from a woken station and back.
+- v0.1.139 The Nexus V: The Grand Nexus: the Nexus rebuilt as a true megastructure: a 112-block sphere of riveted iron and brass with a skylit dome, the Ring of Gates and a lantern ring around it, a spire and antennae above, a spindle and ring beneath; inside, the Grand Concourse with a great brass globe and two galleries.
 - Next: v0.1.40 audits from the daily runs (stack limits per item, item drops despawning); then more Hollow ideas.
 
 ### Later (after everything above) - the Hollow Cathedral

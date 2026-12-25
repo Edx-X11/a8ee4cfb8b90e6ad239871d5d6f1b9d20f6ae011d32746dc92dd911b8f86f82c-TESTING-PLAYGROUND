@@ -687,7 +687,10 @@ public final class MarshintineMeshBuilder {
      * Takes the lowest "ground top" over the chunk and its whole padded border, so hillsides, loch beds
      * and player-dug pits all pull the cut down. Any unloaded neighbour (all air) disables the split.
      */
+    /** v0.1.139: a world of floating structures with nothing beneath them to hide (the Nexus): never cut the deep away. */
+    public static volatile boolean noDeepCut = false;
     private int computeDeepCut() {
+        if (noDeepCut) return NO_CUT;
         int minTop = Integer.MAX_VALUE;
         int start = Math.min(snap.yTop() - 1, InfiniteChunkWorld.CLOUD_HEIGHT); // below the sky-island band
         for (int lx = -PAD; lx < 16 + PAD; lx++) {

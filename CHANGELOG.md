@@ -18,6 +18,31 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.139: The Nexus V: The Grand Nexus
+
+The Nexus has been rebuilt as the megastructure it was always meant to be.
+
+- **A sphere of iron and brass**, 112 blocks across, floating in space above Marshintine. It's plated in riveted iron with brass seams and ribs, banded with windows and glowing strips of amber light, and topped with a great **dome of skylights**.
+- **A belt round its middle** holds a window gallery and twelve tall doorways.
+- **The Ring of Gates** circles the sphere on twelve bridges, carrying the twelve great portal gates and the traders' stalls. A **lantern ring** floats above it on six struts, and six docking arms reach out below, where the old trade ships berthed.
+- **Above:** a brass crown and spire, with two antenna masts beside it.
+- **Below:** a long spindle with amber window slits and a ring of its own, ending in an antenna. From end to end the Nexus is over 230 blocks tall.
+- **Inside, the Grand Concourse:**
+  - beneath the skylit dome, at its heart, sits a **great riveted globe** on a stepped dais, ringed with candles, with a fire glowing through its seams and a little tower on top;
+  - around it are a canal, garden trees and lamp posts;
+  - **two galleries** ring the walls, reached by four ladder towers;
+  - a NeroStone chandelier hangs under the dome, and machine decks of brass pipework fill the space below the floor.
+- **New block:** riveted Nexus iron.
+- The underside of the Nexus now draws properly from below.
+
+### For developers
+
+- `MarshintineNexusHub` rebuilt: the sphere, rings, spire and spindle.
+- Smooth Stone state 125, tile 218.
+- `MarshintineMeshBuilder.noDeepCut` is set on the Nexus.
+- The Crossing's shape checks moved to V01139GrandNexusTest, which runs 28 checks.
+- Removed Attam.
+
 ## Alpha v0.1.138: The Nexus IV: The Crossing
 
 You can reach the Nexus.
