@@ -14,7 +14,7 @@ public class MaintenanceTest {
     static String src(String f) throws Exception { return Files.readString(ROOT.resolve("src/main/java/xyz/etworks/marshintine/" + f), StandardCharsets.UTF_8); }
 
     public static void main(String[] a) throws Exception {
-        inventory(); terminal(); voidNetAudit(); airshipAudit(); marshdustAudit(); nightlyRelease(); joining(); scrolling(); smallWindows();
+        inventory(); terminal(); voidNetAudit(); airshipAudit(); marshdustAudit(); nightlyRelease(); machinesAudit(); ciJdkFallback(); joining(); scrolling(); smallWindows();
         System.out.println(fails == 0 ? "ALL MAINTENANCE CHECKS PASSED" : fails + " CHECK(S) FAILED");
         System.exit(fails > 0 ? 1 : 0);
     }
@@ -250,6 +250,70 @@ public class MaintenanceTest {
         var forced = xyz.etworks.marshlauncher.LauncherContent.newerRelease(List.of(new xyz.etworks.marshlauncher.LauncherContent.Release("v0.1.103_Nightly", "n", "https://github.com/a", "2026-12-25", false)), "0.1.102");
         check(rs.size() == 2 && rs.get(0).prerelease() && up != null && up.tag().equals("v0.1.102") && none == null && forced == null,
                 "the launcher lists the nightly but never offers it as an update (even if it were not marked pre-release)");
+    }
+
+    /** 2026-12-25 audit of MarshintineMechanisms (hoppers, dispensers, blasting charges) and its game glue. */
+    static void machinesAudit() throws Exception {
+        Map<String, int[]> ids = new HashMap<>(), cnt = new HashMap<>(), tags = new HashMap<>();
+        List<int[]> blasted = new ArrayList<>();
+        MarshintineMechanisms.Host h = new MarshintineMechanisms.Host() {
+            @Override public int[] containerIds(String k) { return ids.computeIfAbsent(k, q -> new int[27]); }
+            @Override public int[] containerCounts(String k) { return cnt.computeIfAbsent(k, q -> new int[27]); }
+            @Override public int[] containerTags(String k) { return tags.computeIfAbsent(k, q -> new int[27]); }
+            @Override public void blockBlasted(int x, int y, int z, int id, int meta) { blasted.add(new int[]{x, y, z, id}); }
+            @Override public boolean blastProof(int x, int y, int z) { return x == 9 && y == 65 && z == 9; }
+        };
+        int before = MarshintineStorage.dimension;
+        try {
+            InfiniteChunkWorld w = new InfiniteChunkWorld();
+            w.init(new RbiContentLoader.LoadedProject(0, 0, 0, 0, 0, 0, 0, List.of(), 64, 1.0, true, 99L));
+            InfiniteChunkWorld.Chunk c = slab(w, 0, 0);
+            c.set(2, 65, 2, (byte) MarshintineNewBlocks.HOPPER); c.set(2, 66, 2, (byte) 14);
+            MarshintineMarshdust md = new MarshintineMarshdust(w); md.mech.host = h;
+            // a Highland chest at the same coordinates (plain key) and the Sky's own chest above the hopper
+            ids.put("2,66,2", new int[27]); cnt.put("2,66,2", new int[27]); ids.get("2,66,2")[0] = 3; cnt.get("2,66,2")[0] = 10;
+            MarshintineStorage.dimension = 3;
+            check(MarshintineMechanisms.key(2, 66, 2).equals("d3:2,66,2"), "machines use the world's own container key outside the Highlands (" + MarshintineMechanisms.key(2, 66, 2) + ")");
+            h.containerIds("d3:2,66,2")[0] = 4; h.containerCounts("d3:2,66,2")[0] = 5;
+            md.mech.tickHopper(1L, 2, 65, 2);
+            int[] hi = h.containerIds("d3:2,65,2"), hc = h.containerCounts("d3:2,65,2");
+            check(hi[0] == 4 && hc[0] == 1 && cnt.get("2,66,2")[0] == 10 && h.containerCounts("d3:2,66,2")[0] == 4 && !ids.containsKey("2,65,2"),
+                    "a hopper in the Sky pulls from the Sky's chest above it, never from the Highland chest at the same coordinates");
+            MarshintineStorage.dimension = 0;
+            check(MarshintineMechanisms.key(2, 66, 2).equals("2,66,2"), "Highland keys stay plain (old saves read as before)");
+            // blasts: containers are handed back to the game to spill; protected blocks stay
+            c.set(9, 65, 9, (byte) 3);
+            md.mech.explode(2.5, 65.5, 2.5, 3.6f);
+            boolean chestHanded = false, hopperHanded = false;
+            for (int[] b : blasted) { if (b[3] == 14) chestHanded = true; if (b[3] == MarshintineNewBlocks.HOPPER) hopperHanded = true; }
+            check(chestHanded && hopperHanded && (w.getBlockIfLoaded(2, 66, 2) & 0xFF) == 0, "a blast hands each chest and hopper it removes to the game (which spills their items)");
+            blasted.clear();
+            md.mech.explode(9.5, 65.5, 9.5, 3.6f);
+            boolean touched = false; for (int[] b : blasted) if (b[0] == 9 && b[1] == 65 && b[2] == 9) touched = true;
+            check(!touched && (w.getBlockIfLoaded(9, 65, 9) & 0xFF) == 3 && !blasted.isEmpty(), "a blast leaves a blast-proof block (a Void Drive holding items) in place");
+        } finally { MarshintineStorage.dimension = before; }
+        String glue = src("MarshintineMachinesGlue.java");
+        int rc = glue.indexOf("boolean rightClick(long win)"), ob = glue.indexOf("void onBroken(int id, int meta"), df = glue.indexOf("static int dropFor(");
+        check(glue.indexOf("tid == MarshintineNewBlocks.HOPPER || tid == MarshintineNewBlocks.DISPENSER) { openContainer(win, MarshintineStorage.adopt(app.menu, MarshintineStorage.chestKey(", rc) > rc
+                && glue.indexOf("MarshintineNewBlocks.DISPENSER) spill(MarshintineStorage.adopt(app.menu, MarshintineStorage.chestKey(x, y, z))", ob) > ob
+                && !glue.substring(rc, df).contains("t[0] + \",\" + t[1]") && !glue.substring(ob, df).contains("spill(x + \",\""),
+                "hoppers and dispensers open and spill under the world's own key");
+        check(glue.contains("public void blockBlasted(int x, int y, int z, int id, int meta) { onBroken(id, meta, x, y, z); }")
+                && glue.contains("public boolean blastProof(int x, int y, int z) { return MarshintineVoidNet.protectedDrive(")
+                && glue.contains("chestIds.computeIfAbsent(MarshintineStorage.adopt(app.menu, key)"),
+                "the game's machine host spills blasted blocks, guards full Void Drives and adopts old saves' keys");
+    }
+
+    /** 2026-12-25: api.adoptium.net went offline; arm64 runners have no cached Temurin, so every Linux aarch64 build failed. */
+    static void ciJdkFallback() throws Exception {
+        for (String f : new String[]{".github/workflows/release.yml", ".github/workflows/ci.yml"}) {
+            String wf = Files.readString(ROOT.resolve(f), StandardCharsets.UTF_8);
+            int setups = 0, from = 0; while ((from = wf.indexOf("distribution: temurin", from) + 1) > 0) setups++;
+            int fallbacks = 0; from = 0; while ((from = wf.indexOf("if: steps.jdk.outcome == 'failure'", from) + 1) > 0) fallbacks++;
+            int soft = 0; from = 0; while ((from = wf.indexOf("id: jdk\n        continue-on-error: true", from) + 1) > 0) soft++;
+            check(setups > 0 && setups == fallbacks && setups == soft && wf.contains("distribution: zulu"),
+                    f + ": every Temurin JDK step may fail and is followed by a Zulu fallback (" + setups + "/" + soft + "/" + fallbacks + ")");
+        }
     }
 
     static void joining() throws Exception {

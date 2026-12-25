@@ -25,6 +25,20 @@ The last of the eight bug-hunt releases (v0.1.118 to v0.1.125).
 - **One way to die.** The game had a second, leftover respawn path for drowning that could never run. It skipped the food reset and the journey home that every other death gets. It's gone; drowning goes through the same respawn as every other death.
 - **Showcase tooling:** a showcase script with no world set now starts in the Highlands, rather than in whichever world the previous run saved.
 
+Maintenance fixes made on 25 December (in v0.1.125's files):
+- **Hoppers and dispensers keep to their own world.** Like chests before v0.1.122, they were keyed by position only. A
+  hopper in the Veil, the Hollow or the Sky pulled items out of (and pushed them into) the Highland chest at the same
+  coordinates, and shared its own load with a Highland hopper there. They now use each world's own container key;
+  older saves' machines are adopted the first time they are used, as chests are.
+- **Blasting charges no longer destroy what is in a chest.** A blast removed chests, hoppers, dispensers, barrels and
+  crates without spilling them, so their items were lost (and turned up again in any chest later placed on the same
+  spot). Blasted containers now spill like broken ones, unopened loot included, and a Void Drive that still holds items
+  survives the blast.
+- **Linux arm64 builds are back.** The Temurin JDK download service went offline, and the arm64 build machines, which
+  have no copy of it cached, failed in most release builds since v0.1.106, so several releases (v0.1.125
+  among them) have no Linux aarch64 packages. The build now falls back to the Zulu build of Java 21 when Temurin can't be fetched.
+- Tests: MaintenanceTest (machinesAudit and ciJdkFallback, 9 new checks).
+
 ### The bug hunt in numbers
 
 The eight releases fixed 27 bugs: fishing (7), respawning and travel between worlds (7), wolves (2), per-world records for chests, signs, campfires and displays (6), co-op (2), loot (1), and tooling (2). Four of those were problems my own earlier fixes in this run introduced, and all four were fixed within the run. The full list is in the devlog.

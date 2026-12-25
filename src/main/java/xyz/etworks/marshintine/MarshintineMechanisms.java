@@ -39,6 +39,10 @@ public final class MarshintineMechanisms {
         default long seed() { return 0L; }
         /** 0 clear, 1 rain, 2 snow (for Wind Vanes; [[Baa Added Ideas]]). */
         default int weather() { return 0; }
+        /** Maintenance 2026-12-25: a block a blast just removed (the game spills chests, hoppers and dispensers, frees piston heads ...). */
+        default void blockBlasted(int x, int y, int z, int id, int meta) { }
+        /** Maintenance 2026-12-25: true where a blast must leave the block (a Void Drive still holding items). */
+        default boolean blastProof(int x, int y, int z) { return false; }
     }
 
     /** A lit charge counting down to its blast. */
@@ -64,7 +68,8 @@ public final class MarshintineMechanisms {
         return b == PISTON || b == HOPPER || b == DISPENSER || b == SENSOR || b == BLASTING_CHARGE || b == RAIL;
     }
 
-    static String key(int x, int y, int z) { return x + "," + y + "," + z; }
+    /** Maintenance 2026-12-25: the world's own container key (plain in the Highlands, d<dim>:x,y,z elsewhere), as chests use since v0.1.122. */
+    static String key(int x, int y, int z) { return MarshintineStorage.chestKey(x, y, z); }
 
     /** Output level 0..15 of a v0.1.7 power source at (x,y,z): sensors and active detector rails. */
     public int sourceLevel(int x, int y, int z) {
@@ -381,7 +386,7 @@ public final class MarshintineMechanisms {
             int bx = (int) Math.floor(cx) + x, by = (int) Math.floor(cy) + y, bz = (int) Math.floor(cz) + z;
             if (by <= InfiniteChunkWorld.MIN_Y || by >= InfiniteChunkWorld.MAX_Y) continue;
             int b = md.w.getBlockIfLoaded(bx, by, bz) & 0xFF;
-            if (b == 0 || b == 6 || b == 170 || b == MONSTER_CAGE) continue;
+            if (b == 0 || b == 6 || b == 170 || b == MONSTER_CAGE || host.blastProof(bx, by, bz)) continue;
             float hard = MarshintineBlockData.hardness((byte) b);
             double reach = radius * (0.75 + br.nextDouble() * 0.5) - Math.min(2.5, hard * 0.35);
             if (d > reach) continue;
@@ -397,6 +402,7 @@ public final class MarshintineMechanisms {
                 if (drop > 0) host.dropItem(drop, 1, 0, bx + 0.5, by + 0.5, bz + 0.5, 0, 2, 0);
             }
             if (m != 0 && b == PISTON) onBroken(bx, by, bz, b, m);
+            host.blockBlasted(bx, by, bz, b, m);   // maintenance 2026-12-25: a blasted chest, hopper or dispenser used to take its items with it
         }
         host.explosion(cx, cy, cz, radius);
         host.sound("blast", cx, cy, cz);

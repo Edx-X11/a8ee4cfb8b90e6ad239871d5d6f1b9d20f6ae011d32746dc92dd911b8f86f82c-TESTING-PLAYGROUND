@@ -86,9 +86,11 @@ final class MarshintineMachinesGlue {
             }
             return null;
         }
-        @Override public int[] containerIds(String key) { return app.menu.chestIds.computeIfAbsent(key, k -> new int[27]); }
-        @Override public int[] containerCounts(String key) { return app.menu.chestCounts.computeIfAbsent(key, k -> new int[27]); }
-        @Override public int[] containerTags(String key) { return app.menu.chestTags.computeIfAbsent(key, k -> new int[27]); }
+        @Override public int[] containerIds(String key) { return app.menu.chestIds.computeIfAbsent(MarshintineStorage.adopt(app.menu, key), k -> new int[27]); }   // maintenance 2026-12-25: per-world keys, old saves adopted
+        @Override public int[] containerCounts(String key) { return app.menu.chestCounts.computeIfAbsent(MarshintineStorage.adopt(app.menu, key), k -> new int[27]); }
+        @Override public int[] containerTags(String key) { return app.menu.chestTags.computeIfAbsent(MarshintineStorage.adopt(app.menu, key), k -> new int[27]); }
+        @Override public void blockBlasted(int x, int y, int z, int id, int meta) { onBroken(id, meta, x, y, z); }   // maintenance 2026-12-25: blasts spill containers like breaking does
+        @Override public boolean blastProof(int x, int y, int z) { return MarshintineVoidNet.protectedDrive(app.veil.blocks, x, y, z); }
         @Override public long seed() { return app.activeRealmSeed; }
     };
 
@@ -267,7 +269,7 @@ final class MarshintineMachinesGlue {
             }
             return false;
         }
-        if (tid == MarshintineNewBlocks.HOPPER || tid == MarshintineNewBlocks.DISPENSER) { openContainer(win, t[0] + "," + t[1] + "," + t[2]); return true; }
+        if (tid == MarshintineNewBlocks.HOPPER || tid == MarshintineNewBlocks.DISPENSER) { openContainer(win, MarshintineStorage.adopt(app.menu, MarshintineStorage.chestKey(t[0], t[1], t[2]))); return true; }   // maintenance 2026-12-25: per world
         return false;
     }
 
@@ -314,7 +316,7 @@ final class MarshintineMachinesGlue {
     void onBroken(int id, int meta, int x, int y, int z) {
         if (id == MarshintineNewBlocks.PISTON || id == MarshintineNewBlocks.PISTON_HEAD) app.logic().mech.onBroken(x, y, z, id, meta);
         if (id == MarshintineNewBlocks.RAIL) MarshintineRails.reshapeAround(railWorld, x, y, z);
-        if (id == MarshintineNewBlocks.HOPPER || id == MarshintineNewBlocks.DISPENSER) spill(x + "," + y + "," + z, x + 0.5, y + 0.4, z + 0.5);
+        if (id == MarshintineNewBlocks.HOPPER || id == MarshintineNewBlocks.DISPENSER) spill(MarshintineStorage.adopt(app.menu, MarshintineStorage.chestKey(x, y, z)), x + 0.5, y + 0.4, z + 0.5);   // maintenance 2026-12-25: per world
         if (id == MarshintineJukebox.JUKEBOX) MarshintineJukebox.onBroken(app, meta, x, y, z);   // v0.1.12 the disc pops out
         // v0.1.13: frames, racks and armor stands let their items fall; barrels and crates spill like chests
         for (int[] d : app.display.broken(id, meta, x, y, z)) { MarshintineGameApp.ItemDrop dr = new MarshintineGameApp.ItemDrop(d[0], x + 0.5, y + 0.4, z + 0.5); dr.tag = d[2]; app.drops.add(dr); }

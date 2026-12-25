@@ -327,7 +327,9 @@ and adventure mod, a sky dimension, a giant-creature mod); everything we make is
 - Done 2026-12-23 (`MaintenanceTest.airshipAudit`): airships (dimensions, helm across dimensions, hold spill, stuck ships,
   airships.dat reading). Lost in the v0.1.87 commit and restored 2026-12-24.
 - Done 2026-12-24 (`MaintenanceTest.marshdustAudit`): Marshdust across a change of dimension (fresh logic per dimension).
-  Not yet audited: mechanisms' machines (hoppers, pistons, dispensers), farming.
+- Done 2026-12-25 (`MaintenanceTest.machinesAudit`): MarshintineMechanisms machines (per-world hopper/dispenser keys,
+  blasts spill containers and spare full Void Drives); CI falls back to Zulu when Temurin can't be fetched.
+  Not yet audited: MarshintineFarmingEngine, the item pipe network (PipeRoutingEngine, HopperIntakeEngine).
 - Parallel runs: fetch and rebase on `origin/main` right before committing; never commit whole files from an older
   checkout (the v0.1.87 commit silently undid the 2026-12-23 fixes that way).
 
