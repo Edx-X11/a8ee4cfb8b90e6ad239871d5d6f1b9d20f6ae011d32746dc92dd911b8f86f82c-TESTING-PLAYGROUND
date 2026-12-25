@@ -242,6 +242,8 @@ Creature kinds 23 (Storm Sentinel) and 24 (Sky Wisp) are the citadel guardians (
 | 628 | netmakers_belt | Net-Maker'S Belt | bauble (belt): 20% double catch (v0.1.117) |
 | 629 | music_disc_under_the_hill | Music Disc: Under The Hill | music disc (deep): drone and pluck drips over a sub, 58 bpm; jukebox state 19 (v0.1.126) |
 | 630 | music_disc_stone_lullaby | Music Disc: Stone Lullaby | music disc (deep): a slow 3/4 lullaby over a sub heartbeat; jukebox state 20 (v0.1.126) |
+| 631 | music_disc_escoterra | Music Disc: Escoterra | music disc (Hollow): Phrygian heartbeat under drone and pad, 44 bpm; jukebox state 21 (v0.1.127) |
+| 632 | music_disc_five_lanterns | Music Disc: Five Lanterns | music disc (Hollow): Dorian drone with pluck melody, 54 bpm; jukebox state 22 (v0.1.127) |
 
 Farmland (v0.1.71) is Dirt (2) with states 40..43 (bit 0 wet, bit 1 rich), top tiles 113..116. Crops are the flower
 host (9) with state 64 + kind * 8 + age (kinds 0 barley, 1 neeps, 2 tatties, 3 pumpkin stem; ages 0..7), sprite tiles

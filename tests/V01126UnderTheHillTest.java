@@ -10,7 +10,7 @@ public class V01126UnderTheHillTest {
 
     public static void main(String[] a) throws Exception {
         MarshintineScripting.loadAll(Path.of("."));
-        check(MarshintineSoundtrack.DEPTHS.length == 4 && MarshintineSoundtrack.DEEP_DISCS.length == 2, "four cave and deep pieces, two discs");
+        check(MarshintineSoundtrack.DEPTHS.length == 4 && MarshintineSoundtrack.DEEP_DISCS.length >= 2, "four cave and deep pieces, two discs (more Soundscapes discs follow them)");
         for (MarshintineSoundtrack.Plan p : MarshintineSoundtrack.DEPTHS) {
             List<MarshintineSoundtrack.Note> notes = MarshintineSoundtrack.compose(p);
             long drones = notes.stream().filter(x -> x.inst() == MarshintineSoundtrack.Inst.DRONE).count(), subs = notes.stream().filter(x -> x.inst() == MarshintineSoundtrack.Inst.SUB).count();
@@ -37,7 +37,7 @@ public class V01126UnderTheHillTest {
         boolean found629 = false, found630 = false;
         for (var t : MarshintineLootEngine.TABLES.values()) for (var e : t.entries) { if (e.itemId == 629) found629 = true; if (e.itemId == 630) found630 = true; }
         check(found629 && found630, "both discs can be found in chests");
-        check(MarshintineItemRegistry.LAST_EXTRA == 630, "items end at 630");
+        check(MarshintineItemRegistry.LAST_EXTRA >= 630, "items reach 630");
         System.out.println(fails == 0 ? "ALL " + n + " V01126 CHECKS PASSED" : fails + " OF " + n + " V01126 CHECKS FAILED");
         if (fails > 0) System.exit(1);
     }

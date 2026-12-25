@@ -121,3 +121,21 @@ Two new accompaniment patterns use it:
 - Stone Lullaby (item 630, jukebox state 20): dwarven galleries and deep spheres.
 
 Every note is written by the game, and no existing tune is used. V01126UnderTheHillTest runs 24 checks.
+
+## Soundscapes II: The Hollow Breathes (v0.1.127)
+
+The Hollow's music was built on the piano. It now has four pieces built on the drone and the sub as well. They play only in the Hollow, like the rest of its music, and they lean towards the biomes in their tags:
+
+| Piece | Hollow biomes | Mode | Pattern |
+|---|---|---|---|
+| Spore Drift | Sporewood, Mouldfen | Dorian, 48 bpm | drone |
+| The Barrens Breathe | Barrens, Basalt Spires | Phrygian, 42 bpm | heartbeat |
+| Gloam | Gloomcap | Aeolian, 46 bpm | drone |
+| Between Void and Light | anywhere in the Hollow | Lydian, 38 bpm | heartbeat |
+
+**Discs.** These join the Soundscapes disc run (`MarshintineMusic.FIRST_DEEP_DISC`, `DEEP_DISC_COUNT` = 4):
+
+- Escoterra (item 631, jukebox state 21): Hollow ruins and the Abyss's resting places.
+- Five Lanterns (item 632, jukebox state 22): Hollow reliquaries and the cathedral, for the five knights of Yemora.
+
+V01127HollowBreathesTest runs 17 checks.

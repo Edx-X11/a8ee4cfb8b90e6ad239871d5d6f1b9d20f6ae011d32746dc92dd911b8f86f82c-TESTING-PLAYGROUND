@@ -141,6 +141,23 @@ public final class MarshintineSoundtrack {
                 new int[][]{{0, 1, 0, 1}, {0, 1, 6, 5}, {1, 1, 0, 6}, {0, 1, 0, 0}},
                 new double[][]{{0, 1, 0}, {1, 1, 1}, {2, 1, 0}, {3, 1, 7}, {4, 2, 5}, {6, 2, 4}},
                 "octaves", false, true, 0.75f, 0x2E6E27L, new String[]{"hollow", "regent"}),
+        // v0.1.127 "Soundscapes II: The Hollow Breathes": four more, on the drone and the sub instead of the piano
+        new Plan("spore_drift", "Spore Drift", DORIAN, 47, 48, 4,
+                new int[][]{{0, 6, 3, 0}, {0, 6, 1, 4}, {3, 1, 0, 6}, {0, 6, 0, 0}},
+                new double[][]{{0, 2, 7}, {2, 1, 9}, {3, 3, 8}, {6, 2, 6}},
+                "drone", true, false, 0.35f, 0x5D0F7L, new String[]{"hollow", "sporewood", "mouldfen"}),
+        new Plan("the_barrens_breathe", "The Barrens Breathe", PHRYGIAN, 40, 42, 4,
+                new int[][]{{0, 1, 0, 0}, {0, 1, 6, 1}, {1, 1, 0, 6}, {0, 1, 0, 0}},
+                new double[][]{{0, 5, 4}, {5, 3, 5}},
+                "heartbeat", false, false, 0.2f, 0xBA22E5L, new String[]{"hollow", "barrens", "spires"}),
+        new Plan("gloam", "Gloam", AEOLIAN, 44, 46, 4,
+                new int[][]{{0, 5, 1, 0}, {0, 5, 6, 4}, {5, 1, 0, 4}, {0, 5, 0, 0}},
+                new double[][]{{0, 3, 9}, {3, 1, 8}, {4, 4, 7}},
+                "drone", true, true, 0.3f, 0x610A3L, new String[]{"hollow", "gloomcap"}),
+        new Plan("between_void_and_light", "Between Void and Light", LYDIAN, 42, 38, 4,
+                new int[][]{{0, 1, 0, 4}, {5, 1, 0, 4}, {3, 1, 5, 4}, {0, 1, 0, 0}},
+                new double[][]{{0, 6, 11}, {6, 2, 9}},
+                "heartbeat", true, true, 0.2f, 0xE5C07EL, new String[]{"hollow"}),
     };
 
     // ---- v0.1.52: three music discs found only in the Hollow (items 448..450) ----
@@ -237,6 +254,15 @@ public final class MarshintineSoundtrack {
                 new int[][]{{0, 0, 5, 5, 3, 3, 4, 4}, {0, 0, 5, 5, 6, 6, 4, 4}, {5, 5, 3, 3, 0, 0, 4, 4}, {0, 0, 5, 5, 4, 4, 0, 0}},
                 new double[][]{{0, 2, 4}, {2, 1, 2}, {3, 2, 3}, {5, 1, 0}},
                 "heartbeat", true, false, 0.5f, 0x570E1AL, new String[]{}),
+        // v0.1.127: two Hollow discs (items 631..632)
+        new Plan("escoterra", "Escoterra", PHRYGIAN, 42, 44, 4,
+                new int[][]{{0, 1, 0, 6}, {0, 1, 5, 1}, {6, 5, 1, 0}, {0, 1, 0, 0}},
+                new double[][]{{0, 3, 7}, {3, 1, 8}, {4, 2, 7}, {6, 2, 4}},
+                "heartbeat", true, true, 0.3f, 0xE5C0L, new String[]{}),
+        new Plan("five_lanterns", "Five Lanterns", DORIAN, 50, 54, 4,
+                new int[][]{{0, 3, 6, 0}, {0, 3, 4, 0}, {3, 6, 2, 6}, {0, 3, 4, 0}},
+                new double[][]{{0, 1, 4}, {1, 1, 5}, {2, 2, 7}, {5, 1, 5}, {6, 2, 4}},
+                "drone", true, false, 0.5f, 0x5A7EL, new String[]{}),
     };
 
     public static Plan track(String id) {

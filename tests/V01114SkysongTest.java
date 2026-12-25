@@ -23,8 +23,8 @@ public class V01114SkysongTest {
         check(newMotifs, "every motif is new (none borrowed from the older pieces)");
         boolean sub = false, pluck = false; for (var p : sky) for (var note : MarshintineSoundtrack.compose(p)) { sub |= note.inst() == MarshintineSoundtrack.Inst.SUB; pluck |= note.inst() == MarshintineSoundtrack.Inst.PLUCK; }
         check(sub && pluck, "the Sky pieces use the new sub bass and the pluck");
-        boolean oldSame = true; for (var p : older) for (var note : MarshintineSoundtrack.compose(p)) oldSame &= note.inst() != MarshintineSoundtrack.Inst.SUB && note.inst() != MarshintineSoundtrack.Inst.PLUCK;
-        check(oldSame, "the older pieces are untouched (no sub bass or pluck in them)");
+        boolean oldSame = true; for (var p : older) if (!p.lh().equals("drone") && !p.lh().equals("heartbeat")) for (var note : MarshintineSoundtrack.compose(p)) oldSame &= note.inst() != MarshintineSoundtrack.Inst.SUB && note.inst() != MarshintineSoundtrack.Inst.PLUCK;
+        check(oldSame, "the older pieces are untouched (no sub bass or pluck in them; the v0.1.127 Soundscapes pieces aside)");
         boolean clean = true, lengths = true; double lowShare = 0;
         List<MarshintineSoundtrack.Plan> mine = new ArrayList<>(List.of(sky)); mine.addAll(List.of(discs));
         for (var p : mine) {

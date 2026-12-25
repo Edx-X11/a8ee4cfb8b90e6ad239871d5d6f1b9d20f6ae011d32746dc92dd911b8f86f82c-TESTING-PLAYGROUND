@@ -52,8 +52,8 @@ public final class MarshintineMusic {
     /** v0.1.114: the Sky's four discs (items 596..599). */
     public static final int FIRST_SKY_DISC = 596, SKY_DISC_COUNT = 4;
     public static MarshintineSoundtrack.Plan skyDisc(int itemId) { int i = itemId - FIRST_SKY_DISC; return i >= 0 && i < SKY_DISC_COUNT ? MarshintineSoundtrack.SKY_DISCS[i] : null; }
-    /** v0.1.126: the two discs from under the hill (items 629..630). */
-    public static final int FIRST_DEEP_DISC = 629, DEEP_DISC_COUNT = 2;
+    /** v0.1.126: the Soundscapes discs (items 629..): Under the Hill, Stone Lullaby; v0.1.127 Escoterra, Five Lanterns. */
+    public static final int FIRST_DEEP_DISC = 629, DEEP_DISC_COUNT = 4;
     public static MarshintineSoundtrack.Plan deepDisc(int itemId) { int i = itemId - FIRST_DEEP_DISC; return i >= 0 && i < DEEP_DISC_COUNT ? MarshintineSoundtrack.DEEP_DISCS[i] : null; }
     /** Any composed disc: the v0.1.16 six, the v0.1.52 Hollow three, the v0.1.114 Sky four or the v0.1.126 deep two. */
     public static MarshintineSoundtrack.Plan planDisc(int itemId) { MarshintineSoundtrack.Plan p = pianoDisc(itemId); if (p == null) p = hollowDisc(itemId); if (p == null) p = skyDisc(itemId); return p != null ? p : deepDisc(itemId); }

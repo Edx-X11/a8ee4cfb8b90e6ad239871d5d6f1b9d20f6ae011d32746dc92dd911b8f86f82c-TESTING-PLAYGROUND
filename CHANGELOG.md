@@ -18,6 +18,26 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.127: Soundscapes II: The Hollow Breathes
+
+The second Soundscapes update. The Hollow's music was all piano; now it breathes as well.
+
+- **Four new Hollow pieces**, built on the low drone and the sub:
+  - Spore Drift: drifting in the Sporewood and the Mouldfen.
+  - The Barrens Breathe: a slow heartbeat across the bone Barrens and the basalt spires.
+  - Gloam: a dark drone under the Gloomcaps.
+  - Between Void and Light: the slowest piece in the Hollow, for anywhere in it. It's named for the place where Lord Vesprinc is sealed.
+
+  As before, Hollow music only plays in the Hollow, and Highland music never does.
+- **Two new music discs.** *Escoterra*, a slow heartbeat for the place none go and none come back from, found in Hollow ruins and the Abyss's resting places. *Five Lanterns*, a drone for the five knights of Yemora, found in Hollow reliquaries and the cathedral.
+- All original music, written by the game.
+
+### For developers
+
+- The four pieces are added to `MarshintineSoundtrack.HOLLOW`, and the two discs to `DEEP_DISCS` (now 4 long, items 629 to 632, jukebox states 19 to 22).
+- V01127HollowBreathesTest runs 17 checks.
+- Removed Attam.
+
 ## Alpha v0.1.126: Soundscapes I: Under the Hill
 
 The first of the Soundscapes updates. The caves and the deep now have music of their own, slow and low, built for the dark.
