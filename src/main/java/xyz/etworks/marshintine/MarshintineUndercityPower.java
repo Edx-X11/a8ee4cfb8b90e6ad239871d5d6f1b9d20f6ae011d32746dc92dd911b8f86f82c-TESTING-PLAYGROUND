@@ -95,9 +95,14 @@ public final class MarshintineUndercityPower {
     // ---- right-click ----
     /** Breakers, the Starcradle and the ticket gates. Returns true when the click was used. */
     public static boolean rightClick(MarshintineGameApp app) {
-        if (app.targetBlock == null || app.veil == null || app.veil.dimension != MarshintineMistyVeil.OVERWORLD) return false;
+        if (app.targetBlock == null || app.veil == null) return false;
         int bx = app.targetBlock[0], by = app.targetBlock[1], bz = app.targetBlock[2];
         int meta = app.chunkWorld.getMeta(bx, by, bz);
+        if (meta == MarshintineUndercity.S_LIVE_PORTAL || meta == MarshintineUndercity.S_DEAD_PORTAL) {   /* v0.1.138 the crossing */
+            if ((app.chunkWorld.getBlock(bx, by, bz) & 0xFF) != HOST) return false;
+            return portal(app, meta == MarshintineUndercity.S_LIVE_PORTAL, bx, bz);
+        }
+        if (app.veil.dimension != MarshintineMistyVeil.OVERWORLD) return false;
         if (meta < MarshintineUndercity.S_CRADLE || meta > MarshintineUndercity.S_GATE || meta == MarshintineUndercity.S_DEAD_PORTAL || meta == MarshintineUndercity.S_DEAD_SIGN || meta == MarshintineUndercity.S_LIVE_PORTAL) return false;
         if ((app.chunkWorld.getBlock(bx, by, bz) & 0xFF) != HOST) return false;
         MarshintineUndercity.Station st = MarshintineUndercity.at(app.activeRealmSeed, bx, bz);
@@ -153,6 +158,22 @@ public final class MarshintineUndercityPower {
             }
             default -> { return false; }
         }
+    }
+
+    /** v0.1.138: a portal arch. Live, with the key, it crosses to the Nexus (or, on the Nexus, back down the line). */
+    static boolean portal(MarshintineGameApp app, boolean live, int bx, int bz) {
+        if (app.veil.travelCooldown > 0f) return true;
+        int held = app.menu.invIds[app.selectedSlot] & 0xFFFF;
+        if (app.veil.dimension == MarshintineNexusHub.NEXUS) {
+            if (!live) { app.chat.addMessage("A dead gate. Its destination is lost, and nothing answers your key."); return true; }
+            MarshintineNexusHub.goHome(app, false);
+            return true;
+        }
+        if (app.veil.dimension != MarshintineMistyVeil.OVERWORLD || MarshintineUndercity.at(app.activeRealmSeed, bx, bz) == null) return false;
+        if (!live) { app.chat.addMessage("The arch is dead glass. The station has no power to open it."); return true; }
+        if (held != MarshintineNexus.KEY) { SoundEngine.playMachine("click_fail", 0); app.chat.addMessage("The portal hums but will not open. It wants a Nexus Portal Key: hold one up to it."); return true; }
+        MarshintineNexusHub.cross(app);
+        return true;
     }
 
     // ---- keeping the blocks in line with the state ----

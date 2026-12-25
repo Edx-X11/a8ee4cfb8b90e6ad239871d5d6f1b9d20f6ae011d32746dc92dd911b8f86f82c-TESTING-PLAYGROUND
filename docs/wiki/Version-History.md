@@ -2,6 +2,7 @@
 
 | Version | Headline |
 |---|---|
+| 0.1.138 | The Nexus IV: The Crossing |
 | 0.1.137 | The Nexus III: The City Wakes |
 | 0.1.136 | The Nexus II: The Undercity Station |
 | 0.1.135 | The Nexus I: The Ring in the Sky |

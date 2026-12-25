@@ -518,7 +518,7 @@ public final class MarshintineGameApp {
                     }
                 }
             }
-            if (RbiScriptDatapackEngine.mobSpawning && mobs.size() < 12 && chunkWorld != null && veil.dimension != MarshintineOldKeeps.HOLLOW && veil.dimension != MarshintineSky.SKY) {   // v0.1.24: no Highland animals in the Hollow; v0.1.99: nor in the Sky, which has its own
+            if (RbiScriptDatapackEngine.mobSpawning && mobs.size() < 12 && chunkWorld != null && veil.dimension != MarshintineOldKeeps.HOLLOW && veil.dimension != MarshintineNexusHub.NEXUS && veil.dimension != MarshintineSky.SKY) {   // v0.1.24: no Highland animals in the Hollow; v0.1.99: nor in the Sky, which has its own
                 double sx = px + (worldRng.nextBoolean() ? 1 : -1) * (16.0 + worldRng.nextDouble() * 18.0);
                 double sz = pz + (worldRng.nextBoolean() ? 1 : -1) * (16.0 + worldRng.nextDouble() * 18.0);
                 int bx = (int) Math.floor(sx), bz = (int) Math.floor(sz);
@@ -578,7 +578,7 @@ public final class MarshintineGameApp {
         if (MarshintineSettingsScreen.remeshRequested) { MarshintineSettingsScreen.remeshRequested = false; if (chunkWorld != null) for (var rc : chunkWorld.chunks.values()) rc.dirty = true; }
         if (menu.screen != BetaMenuSystem.Screen.IN_GAME && menu.screen != BetaMenuSystem.Screen.PAUSED) { renderFrame(window, (float) now); if (MarshintineShowcase.ON) MarshintineShowcase.afterRender(this, window); glfwSwapBuffers(window); glfwPollEvents(); double effectiveCap = (MarshintineSettingsScreen.fpsCap > 0) ? MarshintineSettingsScreen.fpsCap : 1000.0; double framePacerTarget = now + (1.0 / effectiveCap) * 0.94; while (org.lwjgl.glfw.GLFW.glfwGetTime() < framePacerTarget) { Thread.onSpinWait(); } continue; } MarshintineLuantiPolishEngine.tickControls(window, dt, chat, menu.screen == BetaMenuSystem.Screen.IN_GAME && !chat.chatOpen);
         String suiteMsg = MarshintineEngineSuite.tickQuickKeys(window, menu.screen == BetaMenuSystem.Screen.IN_GAME && !chat.isOpen()); if (suiteMsg != null) chat.addMessage(suiteMsg);
-        MarshintineMovementFeel.tick(window, dt, onGround, Math.abs(vx) + Math.abs(vz) > 0.05, GameOptions.isDown(window, GameOptions.Key.SNEAK)); MarshintineCompanionEngine.tick(dt, chunkWorld, px, py, pz, menu); if (menu.screen == BetaMenuSystem.Screen.IN_GAME) { MarshintineFluidEngine.tick(chunkWorld, dt); MarshintineFallingBlocks.tick(chunkWorld, dt, (id, dx, dy, dz) -> drops.add(new ItemDrop(id, dx, dy, dz))); } chat.tick(dt); RecipeUnlockJournal.tick(dt); handSwayX *= Math.max(0f, 1f - dt * 12f); handSwayY *= Math.max(0f, 1f - dt * 12f); slowSubsystemsAccum += dt; if (slowSubsystemsAccum >= 0.20f) { float sDt = slowSubsystemsAccum; slowSubsystemsAccum = 0f; if (RbiScriptDatapackEngine.mobSpawning) HorizonWildlifeSystem.tick(chunkWorld, px, py, pz, sDt); HighlandWeatherEngine.tick(sDt, px, py, pz); MarshintineFishingEngine.tick(sDt, px, py, pz); if (MarshintineFishingEngine.isLineCast && !MarshintineSeas.isRod(menu.invIds[selectedSlot])) MarshintineFishingEngine.reset();   /* v0.1.119: switching away from the rod reels the line in */ MarshintineForagingEngine.tick(sDt, chunkWorld); MarshintineFertilizerAndWatering.tick(sDt); MarshintineFarmingEngine.tick(sDt, chunkWorld); MarshintineHusbandryEngine.tick(sDt, menu); HorizonWildlifeSystem.tickExtendedFauna(sDt, (float) px, (float) py, (float) pz, menu.invIds[selectedSlot]); if (veil.dimension != MarshintineOldKeeps.HOLLOW && veil.dimension != MarshintineSky.SKY) InfernalChampionSystem.tick(chunkWorld, px, py, pz, sDt); else if (!InfernalChampionSystem.CHAMPIONS.isEmpty()) InfernalChampionSystem.clear();   /* v0.1.24: no Highland champions in the Hollow; v0.1.106: nor in the Sky */ FerriteChunkPool.tickPrune(chunkWorld, px, pz, sDt); }
+        MarshintineMovementFeel.tick(window, dt, onGround, Math.abs(vx) + Math.abs(vz) > 0.05, GameOptions.isDown(window, GameOptions.Key.SNEAK)); MarshintineCompanionEngine.tick(dt, chunkWorld, px, py, pz, menu); if (menu.screen == BetaMenuSystem.Screen.IN_GAME) { MarshintineFluidEngine.tick(chunkWorld, dt); MarshintineFallingBlocks.tick(chunkWorld, dt, (id, dx, dy, dz) -> drops.add(new ItemDrop(id, dx, dy, dz))); } chat.tick(dt); RecipeUnlockJournal.tick(dt); handSwayX *= Math.max(0f, 1f - dt * 12f); handSwayY *= Math.max(0f, 1f - dt * 12f); slowSubsystemsAccum += dt; if (slowSubsystemsAccum >= 0.20f) { float sDt = slowSubsystemsAccum; slowSubsystemsAccum = 0f; if (RbiScriptDatapackEngine.mobSpawning && veil.dimension != MarshintineNexusHub.NEXUS) HorizonWildlifeSystem.tick(chunkWorld, px, py, pz, sDt); HighlandWeatherEngine.tick(sDt, px, py, pz); MarshintineFishingEngine.tick(sDt, px, py, pz); if (MarshintineFishingEngine.isLineCast && !MarshintineSeas.isRod(menu.invIds[selectedSlot])) MarshintineFishingEngine.reset();   /* v0.1.119: switching away from the rod reels the line in */ MarshintineForagingEngine.tick(sDt, chunkWorld); MarshintineFertilizerAndWatering.tick(sDt); MarshintineFarmingEngine.tick(sDt, chunkWorld); MarshintineHusbandryEngine.tick(sDt, menu); if (veil.dimension != MarshintineNexusHub.NEXUS) HorizonWildlifeSystem.tickExtendedFauna(sDt, (float) px, (float) py, (float) pz, menu.invIds[selectedSlot]); if (veil.dimension != MarshintineOldKeeps.HOLLOW && veil.dimension != MarshintineSky.SKY && veil.dimension != MarshintineNexusHub.NEXUS) InfernalChampionSystem.tick(chunkWorld, px, py, pz, sDt); else if (!InfernalChampionSystem.CHAMPIONS.isEmpty()) InfernalChampionSystem.clear();   /* v0.1.24: no Highland champions in the Hollow; v0.1.106: nor in the Sky */ FerriteChunkPool.tickPrune(chunkWorld, px, pz, sDt); }
 
 
 
@@ -891,7 +891,8 @@ public final class MarshintineGameApp {
         float fogR = caveR + (0.68f * day - caveR) * ex, fogG = caveG + (0.78f * day - caveG) * ex, fogB = caveB + (0.92f * day - caveB) * ex;
         if (veil.dimension == MarshintineMistyVeil.VEIL) { fogR = 0.80f * Math.max(0.35f, day); fogG = 0.78f * Math.max(0.35f, day); fogB = 0.86f * Math.max(0.35f, day); }   // v0.1.9 the white haar
         else if (veil.dimension == MarshintineOldKeeps.HOLLOW) { float[] hz = MarshintineHollowBiomes.haze(activeRealmSeed, px, py, pz); fogR = hz[0]; fogG = hz[1]; fogB = hz[2]; }   // v0.1.22 the Hollow's dark; v0.1.23 its haze, by biome
-        else if (veil.dimension == MarshintineSky.SKY) { float[] sk = MarshintineSky.fog(ex); fogR = sk[0]; fogG = sk[1]; fogB = sk[2]; }   /* v0.1.130: a softer, deeper blue up here */
+        else if (veil.dimension == MarshintineSky.SKY) { float[] sk = MarshintineSky.fog(ex); fogR = sk[0]; fogG = sk[1]; fogB = sk[2]; }
+        else if (veil.dimension == MarshintineNexusHub.NEXUS) { fogR = 0.02f; fogG = 0.025f; fogB = 0.06f; }   /* v0.1.138 space */   /* v0.1.130: a softer, deeper blue up here */
         { int bxp = (int) Math.floor(px), bzp = (int) Math.floor(pz); MarshintineAtmosphere.biomeHaar = veil.dimension == MarshintineMistyVeil.OVERWORLD && MarshintineDelta.on(chunkWorld.settings()) ? MarshintineDelta.fog(BiomeProvider.getBiomeAt(activeRealmSeed, bxp, bzp), py) : 0f; }   // v0.1.72
         MarshintineAtmosphere.update(lastFrameDt, activeRealmSeed, worldTicks, py, weather.current == WeatherSystem.Weather.RAIN, veil.dimension == MarshintineMistyVeil.VEIL);   // v0.1.12 sea haar
         if (MarshintineAtmosphere.haar > 0f) { float[] hf = MarshintineAtmosphere.fogColour(fogR, fogG, fogB, day); fogR = hf[0]; fogG = hf[1]; fogB = hf[2]; }
@@ -915,9 +916,9 @@ public final class MarshintineGameApp {
             MarshintineUndercity.Station ucs = MarshintineUndercity.inside(activeRealmSeed, px, eyeY, pz);
             if (ucs != null) { float[] uf = MarshintineUndercity.fog(ucs, px, eyeY, pz, day, MarshintineUndercityPower.powered(ucs));   /* v0.1.137 haze in the vault's lower half */ fogR = uf[0]; fogG = uf[1]; fogB = uf[2]; ucFog = uf[3]; }
         }
-        MarshintineTerrainRenderer.fogScale = (veil.dimension == MarshintineMistyVeil.VEIL ? 0.45f : veil.dimension == MarshintineOldKeeps.HOLLOW ? 0.6f : 1f) * MarshintineAtmosphere.fogScale() * waterMurk * ucFog;
+        MarshintineTerrainRenderer.fogScale = (veil.dimension == MarshintineMistyVeil.VEIL ? 0.45f : veil.dimension == MarshintineOldKeeps.HOLLOW ? 0.6f : veil.dimension == MarshintineNexusHub.NEXUS ? 2.2f : 1f) * MarshintineAtmosphere.fogScale() * waterMurk * ucFog;
         MarshintineTerrainRenderer.fogR = fogR; MarshintineTerrainRenderer.fogG = fogG; MarshintineTerrainRenderer.fogB = fogB;
-        MarshintineTerrainRenderer.daylight = Math.max(0.16f, veil.dimension == MarshintineSky.SKY ? day * MarshintineSky.LIGHT : day);   /* v0.1.130 the Sky was too bright */ MarshintineTerrainRenderer.sunPhase = worldTime;
+        MarshintineTerrainRenderer.daylight = veil.dimension == MarshintineNexusHub.NEXUS ? 0.82f : Math.max(0.16f, veil.dimension == MarshintineSky.SKY ? day * MarshintineSky.LIGHT : day);   /* v0.1.138 an unclouded sun in space */   /* v0.1.130 the Sky was too bright */ MarshintineTerrainRenderer.sunPhase = worldTime;
         MarshintineTerrainRenderer.brightness = veil.nightVision() ? 1.0f : GameOptions.brightness;   // v0.1.9 Night Vision
         if (veil.nightVision()) MarshintineTerrainRenderer.daylight = Math.max(MarshintineTerrainRenderer.daylight, 0.75f);
         MarshintineTerrainRenderer.minAmbient = 0.035f + GameOptions.brightness * 0.05f;
@@ -1016,10 +1017,11 @@ public final class MarshintineGameApp {
         signs.renderWorld(menu, px, py + eyeHeight(), pz, null);
         glBindTexture(GL_TEXTURE_2D, terrainTexId); MarshintineFallingBlocks.render(chunkWorld, px, py, pz, menu.invIds[selectedSlot], time);
         glPushAttrib(GL_ENABLE_BIT | GL_CURRENT_BIT | GL_TEXTURE_BIT); HorizonWildlifeSystem.render(chunkWorld, terrainTexId); glPopAttrib(); // loch trout
-        if (MarshintineSettingsScreen.renderClouds) MarshintineCloudRenderer.render(px, py, pz, time, veil.dimension == MarshintineSky.SKY ? day * MarshintineSky.CLOUD_LIGHT : day, activeRealmSeed, SodiumRendererOpt.renderDistance);   /* v0.1.130 softer clouds in the Sky */
-        if (MarshintineSettingsScreen.renderClouds) drawCirrus(time, day);   // v0.1.19 the high cirrus veil at Y 1100
+        if (veil.dimension == MarshintineNexusHub.NEXUS) MarshintineNexusHub.renderSpace(px, py + eyeHeight(), pz, time);   /* v0.1.138 stars and the world below */
+        if (MarshintineSettingsScreen.renderClouds && veil.dimension != MarshintineNexusHub.NEXUS) MarshintineCloudRenderer.render(px, py, pz, time, veil.dimension == MarshintineSky.SKY ? day * MarshintineSky.CLOUD_LIGHT : day, activeRealmSeed, SodiumRendererOpt.renderDistance);   /* v0.1.130 softer clouds in the Sky */
+        if (MarshintineSettingsScreen.renderClouds && veil.dimension != MarshintineNexusHub.NEXUS) drawCirrus(time, day);   // v0.1.19 the high cirrus veil at Y 1100
         drawBolt();
-        if (SodiumRendererOpt.weatherParticles && veil.dimension != MarshintineOldKeeps.HOLLOW) {   // v0.1.24: no rain or snow in the Hollow
+        if (SodiumRendererOpt.weatherParticles && veil.dimension != MarshintineOldKeeps.HOLLOW && veil.dimension != MarshintineNexusHub.NEXUS) {   // v0.1.24: no rain or snow in the Hollow
  weather.render(px, py, pz, chunkWorld, GameOptions.weatherParticleCount(260)); } if (chunkWorld.getBlockIfLoaded((int)Math.floor(px), (int)Math.floor(py + 1.5), (int)Math.floor(pz)) == WATER) HorizonSkyRenderer.renderUnderwaterCaustics(px, py, pz, day, time); InfernalChampionSystem.render3D(terrainTexId, time); MarshintineCompanionRenderer3D.renderCompanions3D(px, pz); if (thirdPerson && !sleeping) { HorizonShadowRenderer.drawContactShadow(chunkWorld, px, py, pz, 0.42f); drawAvatar(snk); }
         if (targetBlock != null && breakProgress != 0.0f) drawBreakCracks(targetBlock[0], targetBlock[1], targetBlock[2], breakProgress);
         if (showChunkBorders) {
@@ -1640,7 +1642,8 @@ public final class MarshintineGameApp {
                 py <= InfiniteChunkWorld.SEA_LEVEL - 18 && skyExposure < 0.3f, boss, jukebox);
         MarshintineMusicDirector.tick(dt, musicCtx);
         MarshintineClarsach.tick(dt);   /* v0.1.131 */
-        if (inGame && (!MarshintineShowcase.ON || MarshintineShowcase.UC_POWER)) MarshintineUndercityPower.tick(this, dt);   /* v0.1.137 the city wakes */
+        if (inGame && (!MarshintineShowcase.ON || MarshintineShowcase.UC_POWER)) MarshintineUndercityPower.tick(this, dt);
+        if (inGame) MarshintineNexusHub.tick(this);   /* v0.1.138 off the edge of the wheel */   /* v0.1.137 the city wakes */
         MarshintineNexus.visibility = veil == null ? 0f : veil.dimension == MarshintineMistyVeil.OVERWORLD ? 1f : veil.dimension == MarshintineSky.SKY ? 1.8f : 0f;   /* v0.1.135 the ring in the sky */
         MarshintineMusicDirector.underwater = inGame && eyeSubmerged; MarshintineAmbience.underwater = inGame && eyeSubmerged; MarshintineAmbience.openness = Math.max(0f, Math.min(1f, skyExposure * 2f));   /* v0.1.132 */
         MarshintineAmbience.update(inGame && !MarshintineShowcase.ON ? MarshintineMusicDirector.tags(musicCtx) : null, dt);   /* v0.1.130 the living land */
@@ -2060,7 +2063,8 @@ public final class MarshintineGameApp {
         for (MobEntity m : mobs) if (MarshintineHostiles.isHostile(m.kind) && !MarshintineHostiles.isHarmless(m.kind) && Math.hypot(m.x - px, m.z - pz) < 64) near++;   // v0.1.87: moths don't fill the monsters' room
         if (near >= HOSTILE_CAP) return;
         if (veil.dimension == MarshintineMistyVeil.OVERWORLD && MarshintineDeepSpheres.near(activeRealmSeed, px, py, pz) != null) return;   // v0.1.63: the Kept Gardens keep the dark out
-        if (veil.dimension == MarshintineMistyVeil.OVERWORLD && MarshintineUndercity.inVault(MarshintineUndercity.inside(activeRealmSeed, px, py, pz), px, pz)) return;   /* v0.1.136: nothing hunts under the false sun */
+        if (veil.dimension == MarshintineMistyVeil.OVERWORLD && MarshintineUndercity.inVault(MarshintineUndercity.inside(activeRealmSeed, px, py, pz), px, pz)) return;
+        if (veil.dimension == MarshintineNexusHub.NEXUS) return;   /* v0.1.138: the Nexus is a place of trade, not of monsters */   /* v0.1.136: nothing hunts under the false sun */
         trySpawnHostile(day);
     }
 

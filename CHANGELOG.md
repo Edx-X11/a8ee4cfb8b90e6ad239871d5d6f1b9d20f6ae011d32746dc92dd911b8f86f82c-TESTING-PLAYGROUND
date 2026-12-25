@@ -18,6 +18,27 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.138: The Nexus IV: The Crossing
+
+You can reach the Nexus.
+
+- **The crossing.** In a woken Undercity Station, hold your **Nexus Portal Key** up to one of the live portal arches on the platforms. It opens, and you step out onto the Nexus, high in space above Marshintine.
+- **The Nexus.** It's a great brass wheel floating among the stars, with the world turning far below: seas, lands and drifting cloud, with a thin rim of air at its edge.
+  - **The Grand Concourse** sits at its heart: a tiled plaza ringed in brass, a canal circling the middle, garden beds with trees, lamp posts, and a tall **brass clock tower** with amber clock faces and a light at its crown.
+  - **Twelve spokes** run out through brass arches to the **Ring of Gates**.
+- **The Ring of Gates.** Twelve great portal gates stand around the outer ring, one at the end of each spoke. Once they went everywhere. Now all are dead but one: the southern gate, the **Undercity line**, which takes you home.
+- **Traders' stalls** line the ring under white canopies, empty now, though a few still hold a chest.
+- **Falling off** the edge sends you back down to the platform where you crossed, safe and sound.
+- **No bosses, monsters, champions or wild animals on the Nexus.** It was a place of trade. Only your own tamed companions come with you.
+- **New advancement:** *The Crossing*.
+- **Undercity haze.** On the vault floor the haze is now a smoky blue-grey, so the far halls fade into murk instead of shining like open sky.
+
+### For developers
+
+- New dimension 4, `MarshintineNexusHub`, with its own region folder `the_nexus`. The return point is saved in `nexus.txt`.
+- V01138CrossingTest runs 30 checks.
+- Removed Attam.
+
 ## Alpha v0.1.137: The Nexus III: The City Wakes
 
 The Undercity Stations can be woken.

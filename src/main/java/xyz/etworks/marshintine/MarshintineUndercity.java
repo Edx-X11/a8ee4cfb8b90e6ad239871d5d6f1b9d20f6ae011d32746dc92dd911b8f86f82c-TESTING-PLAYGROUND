@@ -261,11 +261,21 @@ public final class MarshintineUndercity {
      */
     public static float[] fog(Station s, double x, double y, double z, float day, boolean powered) {
         float d = Math.max(powered ? 0.8f : 0.35f, day);
-        if (inVault(s, x, z)) return new float[]{0.52f * d, 0.66f * d, 0.86f * d, vaultFogScale(y, SodiumRendererOpt.renderDistance)};
+        if (inVault(s, x, z)) {
+            // low in the vault the haze is a dim, smoky blue-grey, so the far halls at the garden's edge sink into murk
+            // instead of shining like open sky; it brightens to the false sky's blue as the air clears higher up
+            float t = vaultHazeLift(y);
+            return new float[]{(0.24f + 0.28f * t) * d, (0.28f + 0.38f * t) * d, (0.36f + 0.50f * t) * d, vaultFogScale(y, SodiumRendererOpt.renderDistance)};
+        }
         return powered ? new float[]{0.24f, 0.19f, 0.14f, 1.9f} : new float[]{0.10f, 0.09f, 0.08f, 1.4f};
     }
 
     /** The vault's fog reach as a multiple of the usual one: about 85 blocks at the floor, rising smoothly to 2.6 times by the middle level. */
+    /** 0 at the vault floor, 1 from the middle level up (smoothstep). */
+    public static float vaultHazeLift(double y) {
+        double t = Math.max(0, Math.min(1, (y - Y0) / (LEVELS * LH * 0.5)));
+        return (float) (t * t * (3 - 2 * t));
+    }
     public static float vaultFogScale(double y, int renderDistance) {
         float usual = Math.max(1, renderDistance) * 15.5f;
         float low = Math.min(2.6f, 85f / usual);

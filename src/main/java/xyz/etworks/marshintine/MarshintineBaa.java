@@ -120,6 +120,7 @@ public final class MarshintineBaa {
             int b = MarshintineHollowBiomes.biomeAt(app.activeRealmSeed, app.px, app.pz);
             return new String[]{"hollow" + b, MarshintineHollowBiomes.NAMES[b], "The Hollow"};
         }
+        if (app.veil != null && app.veil.dimension == MarshintineNexusHub.NEXUS) return MarshintineNexusHub.title(app.px, app.py, app.pz);   /* v0.1.138 */
         if (app.veil != null && app.veil.dimension == MarshintineSky.SKY) return MarshintineFluxPlains.title(app.activeRealmSeed, app.px, app.py, app.pz);   /* v0.1.104: the Sky's own titles, never the Highlands' biomes */
         int f = complexFloor(app.activeRealmSeed, app.px, app.py, app.pz);
         if (f >= 0) {
