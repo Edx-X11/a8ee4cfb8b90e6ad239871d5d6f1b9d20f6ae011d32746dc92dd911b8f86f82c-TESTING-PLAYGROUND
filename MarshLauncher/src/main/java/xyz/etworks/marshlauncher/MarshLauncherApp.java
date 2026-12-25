@@ -385,6 +385,7 @@ public final class MarshLauncherApp {
         JPanel bar = row();
         bar.add(button("Open selected release", open));
         bar.add(button("All releases on GitHub", () -> { try { Desktop.getDesktop().browse(URI.create(LauncherContent.RELEASES_URL)); } catch (Exception e) { error("Open " + LauncherContent.RELEASES_URL + " in a browser."); } }));
+        bar.add(button("Soundtrack: Volume Alpha", () -> { try { Desktop.getDesktop().browse(URI.create(LauncherContent.SOUNDTRACK_URL)); } catch (Exception e) { error("Open " + LauncherContent.SOUNDTRACK_URL + " in a browser."); } }));   /* v0.1.130 */
         bar.add(status);
         JPanel p = new JPanel(new BorderLayout(0, 8)); p.setOpaque(false); p.add(scroll(list), BorderLayout.CENTER); p.add(bar, BorderLayout.SOUTH);
         new Thread(() -> {

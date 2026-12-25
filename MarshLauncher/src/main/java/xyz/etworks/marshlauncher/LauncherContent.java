@@ -25,6 +25,8 @@ public final class LauncherContent {
 
     /** Where the automated builds are published: every tag builds installers for each OS and lists them here. */
     public static final String REPO = "Edx-X11/a8ee4cfb8b90e6ad239871d5d6f1b9d20f6ae011d32746dc92dd911b8f86f82c-TESTING-PLAYGROUND";
+    /** v0.1.130: Marshintine: Volume Alpha, every piece of the soundtrack so far, on YouTube. */
+    public static final String SOUNDTRACK_URL = "https://youtu.be/e94DgVthQuQ";
     public static final String RELEASES_URL = "https://github.com/" + REPO + "/releases", RELEASES_API = "https://api.github.com/repos/" + REPO + "/releases?per_page=15";
 
     /** One published release: tag, title, web page, date (yyyy-mm-dd) and whether it is a pre-release. */
