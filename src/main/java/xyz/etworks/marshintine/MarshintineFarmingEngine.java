@@ -9,6 +9,8 @@ public class MarshintineFarmingEngine {
         public final int x, y, z;
         public final String cropType; // "BARLEY", "ROSEBERRY", "SUGARCANE", "APPLE_SAPLING"
         public int stage;             // 0..3 (3 = mature)
+        /** v0.1.134: the world (dimension) the crop grows in; crops only grow, and are only checked, in their own world. */
+        public int dim = MarshintineStorage.dimension;
         public float growthProgress;  // 0.0..1.0 per stage
 
         public FarmPlot(int x, int y, int z, String cropType) {
@@ -26,9 +28,9 @@ public class MarshintineFarmingEngine {
     public static void cycleSeedVariety() { selectedSeedIndex = (selectedSeedIndex + 1) % MarshintineCropRegistry.CROP_ORDER.size(); }
     public static String getSelectedCropName() { return MarshintineCropRegistry.get(MarshintineCropRegistry.CROP_ORDER.get(selectedSeedIndex)).displayName; }
     /** v0.1.71: the old-style crops ("x,y,z,TYPE,stage,progress") and tilled soil, for world.dat. */
-    public static java.util.List<String> saveCrops() { java.util.List<String> o = new java.util.ArrayList<>(); for (FarmPlot p : ACTIVE_CROPS.values()) o.add(p.x + "," + p.y + "," + p.z + "," + p.cropType + "," + p.stage + "," + p.growthProgress); return o; }
+    public static java.util.List<String> saveCrops() { java.util.List<String> o = new java.util.ArrayList<>(); for (FarmPlot p : ACTIVE_CROPS.values()) o.add(p.x + "," + p.y + "," + p.z + "," + p.cropType + "," + p.stage + "," + p.growthProgress + (p.dim != 0 ? "," + p.dim : "")); return o; }   /* v0.1.134: a seventh field for crops outside the Highlands (older versions read six) */
     public static void loadCrops(java.util.List<String> crops, java.util.List<String> tilled) {
-        for (String s : crops) { try { String[] f = s.split(","); FarmPlot p = new FarmPlot(Integer.parseInt(f[0]), Integer.parseInt(f[1]), Integer.parseInt(f[2]), f[3]); p.stage = Math.max(0, Math.min(3, Integer.parseInt(f[4]))); p.growthProgress = Float.parseFloat(f[5]); ACTIVE_CROPS.put(key(p.x, p.y, p.z), p); } catch (RuntimeException e) { /* skip a damaged entry */ } }
+        for (String s : crops) { try { String[] f = s.split(","); FarmPlot p = new FarmPlot(Integer.parseInt(f[0]), Integer.parseInt(f[1]), Integer.parseInt(f[2]), f[3]); p.stage = Math.max(0, Math.min(3, Integer.parseInt(f[4]))); p.growthProgress = Float.parseFloat(f[5]); p.dim = f.length > 6 ? Integer.parseInt(f[6]) : 0; ACTIVE_CROPS.put(keyIn(p.dim, p.x, p.y, p.z), p); } catch (RuntimeException e) { /* skip a damaged entry */ } }
         TILLED_SOIL.addAll(tilled);
     }
 
@@ -37,9 +39,13 @@ public class MarshintineFarmingEngine {
         ACTIVE_CROPS.clear();
     }
 
+    /** v0.1.134: keys carry the world they belong to (plain in the Highlands, as before; "d<dim>:x,y,z" elsewhere). */
     private static String key(int x, int y, int z) {
-        return x + "," + y + "," + z;
+        return MarshintineStorage.chestKey(x, y, z);
     }
+    static String keyIn(int dim, int x, int y, int z) { String k = x + "," + y + "," + z; return dim == 0 ? k : "d" + dim + ":" + k; }
+    /** v0.1.134: is this soil tilled, in the world the player is in? */
+    public static boolean isTilled(int x, int y, int z) { return TILLED_SOIL.contains(key(x, y, z)); }
 
     public static boolean isHydrated(InfiniteChunkWorld world, int x, int soilY, int z) {
         for (int dx = -4; dx <= 4; dx++) {
@@ -178,9 +184,10 @@ public class MarshintineFarmingEngine {
     public static void tick(float dt, InfiniteChunkWorld world) {
         if (world == null || ACTIVE_CROPS.isEmpty()) return;
 
-        ACTIVE_CROPS.values().removeIf(p -> { byte b = world.getBlockIfLoaded(p.x, p.y, p.z); return b == 0 && world.isAreaLoaded(p.x, p.z, 0); });   // v0.1.71: a broken crop no longer grows back from nothing
+        final int here = MarshintineStorage.dimension;   /* v0.1.134: crops in another world neither grow nor get cleared from here */
+        ACTIVE_CROPS.values().removeIf(p -> { if (p.dim != here) return false; byte b = world.getBlockIfLoaded(p.x, p.y, p.z); return b == 0 && world.isAreaLoaded(p.x, p.z, 0); });   // v0.1.71: a broken crop no longer grows back from nothing
         for (FarmPlot p : ACTIVE_CROPS.values()) {
-            if (p.stage >= 3) continue;
+            if (p.stage >= 3 || p.dim != here) continue;
             MarshintineCropRegistry.CropSpec spec = MarshintineCropRegistry.get(p.cropType); boolean moist = isHydrated(world, p.x, p.y - 1, p.z) || MarshintineFertilizerAndWatering.isSoilMoistOrSprinkled(p.x, p.y - 1, p.z); float rate = (moist ? spec.growthSpeed * 1.8f : spec.growthSpeed * 0.75f) * MarshintineFertilizerAndWatering.getGrowthMultiplier(p.x, p.y - 1, p.z);
             if (HighlandWeatherEngine.weatherState == 1 || HighlandWeatherEngine.weatherState == 2) rate *= 1.75f; // Crops Love Rain! // Rain waters crops!
             p.growthProgress += dt * rate;

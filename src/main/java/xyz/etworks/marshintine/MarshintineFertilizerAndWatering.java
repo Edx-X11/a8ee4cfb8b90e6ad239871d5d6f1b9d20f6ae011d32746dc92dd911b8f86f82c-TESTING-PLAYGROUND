@@ -16,8 +16,8 @@ public class MarshintineFertilizerAndWatering {
         SPRINKLERS.clear();
     }
 
-    private static String key(int x, int y, int z) {
-        return x + "," + y + "," + z;
+    private static String key(int x, int y, int z) {   /* v0.1.134: per world, like the crops */
+        return MarshintineStorage.chestKey(x, y, z);
     }
 
     // Apply Green Moss (94 -> Healthy), Sulfur Stone (96 -> Rich), or Highland Amethyst (86 -> Stable) to soil
@@ -63,7 +63,8 @@ public class MarshintineFertilizerAndWatering {
         if (SOIL_FERTILIZER.getOrDefault(k, 0) == 3) return true;
         if (WATERED_SOIL_TIMER.getOrDefault(k, 0f) > 0f) return true;
         for (String sp : SPRINKLERS) {
-            String[] p = sp.split(",");
+            if (MarshintineStorage.keyDimension(sp) != MarshintineStorage.dimension) continue;   /* v0.1.134: only this world's sprinklers */
+            String[] p = MarshintineStorage.plainKey(sp).split(",");
             int sx = Integer.parseInt(p[0]), sy = Integer.parseInt(p[1]), sz = Integer.parseInt(p[2]);
             if (Math.abs(sx - x) <= 3 && Math.abs(sz - z) <= 3 && Math.abs(sy - soilY) <= 1) return true;
         }

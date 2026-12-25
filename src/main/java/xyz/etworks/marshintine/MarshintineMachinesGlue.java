@@ -89,7 +89,7 @@ final class MarshintineMachinesGlue {
         @Override public int[] containerIds(String key) { return app.menu.chestIds.computeIfAbsent(MarshintineStorage.adopt(app.menu, key), k -> new int[27]); }   // maintenance 2026-12-25: per-world keys, old saves adopted
         @Override public int[] containerCounts(String key) { return app.menu.chestCounts.computeIfAbsent(MarshintineStorage.adopt(app.menu, key), k -> new int[27]); }
         @Override public int[] containerTags(String key) { return app.menu.chestTags.computeIfAbsent(MarshintineStorage.adopt(app.menu, key), k -> new int[27]); }
-        @Override public void blockBlasted(int x, int y, int z, int id, int meta) { onBroken(id, meta, x, y, z); }   // maintenance 2026-12-25: blasts spill containers like breaking does
+        @Override public void blockBlasted(int x, int y, int z, int id, int meta) { onBroken(id, meta, x, y, z); MarshintineVoidNet.blockEvent(app, app.veil.blocks, "block_broken", id, x, y, z); }   /* v0.1.134 audit: a blasted bus no longer keeps working from thin air */   // maintenance 2026-12-25: blasts spill containers like breaking does
         @Override public boolean blastProof(int x, int y, int z) { return MarshintineVoidNet.protectedDrive(app.veil.blocks, x, y, z); }
         @Override public long seed() { return app.activeRealmSeed; }
     };

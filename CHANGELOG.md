@@ -18,6 +18,24 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.134: Audit IX
+
+A check of everything since the last audit, plus older systems that hadn't been looked at yet.
+
+- **Fixed: crops behaved oddly between worlds.** Crops from the Highlands could keep growing while you were in the Hollow or the Sky, putting stalks into that world at the same spot, or be forgotten for good. Every crop now belongs to its own world and only grows there. Tilled soil, fertiliser, watering cans and sprinklers belong to their own world too.
+- **Fixed:** a sprinkler outside the Highlands could break watering for every crop nearby.
+- **Fixed:** a VoidNet import or export bus destroyed by an explosion kept working where it used to be.
+- **Fixed:** the title-screen music counted towards the Compendium's *Lend an Ear*.
+- **Fixed:** walking to a loch and straight back could cut the moor's wind off with a click instead of fading.
+
+### For developers
+
+- `FarmPlot.dim` is new. Crop and soil keys now use `MarshintineStorage.chestKey`, and crop save lines gain an optional seventh field (the dimension) that older versions ignore.
+- `MachinesGlue.blockBlasted` now also sends `block_broken` to `MarshintineVoidNet`.
+- V01134AuditTest runs 16 checks.
+- Known and left for a later, gated worldgen change: Hollow derelict airships appear more often than intended, because of a signed modulo in `derelictOf`. Changing it now would move existing ones.
+- Removed Attam.
+
 ## Alpha v0.1.133: Soundscapes VIII: Coda
 
 The last of the Soundscapes updates. The Compendium now listens with you.

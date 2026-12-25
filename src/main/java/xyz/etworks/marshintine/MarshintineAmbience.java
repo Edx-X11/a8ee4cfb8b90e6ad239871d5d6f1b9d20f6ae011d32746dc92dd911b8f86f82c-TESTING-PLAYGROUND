@@ -292,8 +292,9 @@ public final class MarshintineAmbience {
         @Override public boolean add(float[] outL, float[] outR, int n) {
             Bed want = bed;
             if (want != on) {   // the old bed becomes the fading one
-                off = on; b = a; pb = pa; gb = ga;
-                on = want; a = loop(want); pa = 0; ga = 0;
+                if (b == null || ga >= gb) { off = on; b = a; pb = pa; gb = ga; }   /* v0.1.134 audit: on a quick back-and-forth, keep the louder of the two fading so nothing cuts off with a click */
+                if (want == off && b != null) { Bed t = on; on = off; off = t; float[] ta = a; a = b; b = ta; int tp = pa; pa = pb; pb = tp; double tg = ga; ga = gb; gb = tg; }
+                else { on = want; a = loop(want); pa = 0; ga = 0; }
             }
             double vol = GameOptions.weatherVolume * SoundEngine.masterVolume;
             double target = a == null ? 0 : level(on) * vol * placeScale(on, openness, underwater);

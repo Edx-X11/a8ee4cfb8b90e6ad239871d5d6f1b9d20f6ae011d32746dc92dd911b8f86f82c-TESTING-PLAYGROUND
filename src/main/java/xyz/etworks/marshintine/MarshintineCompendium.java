@@ -141,7 +141,7 @@ public final class MarshintineCompendium {
             case "mob_killed" -> kills.merge(String.valueOf(data.get("mob")), 1, Integer::sum);
             case "enter_biome" -> biomes.add(String.valueOf(data.get("biome")).replace("marshintine:", ""));
             case "block_placed" -> placed++;
-            case "music_track_start", "disc_played" -> { Object tr = data.get("track"); if (tr != null) heard.add(String.valueOf(tr).replace("marshintine:", "")); }   /* v0.1.133 */
+            case "music_track_start", "disc_played" -> { if ("menu".equals(data.get("reason"))) break; Object tr = data.get("track"); if (tr != null) heard.add(String.valueOf(tr).replace("marshintine:", "")); }   /* v0.1.133 */
             case "clarsach_played" -> notes++;
             case "block_broken" -> {
                 String key = String.valueOf(data.get("key"));

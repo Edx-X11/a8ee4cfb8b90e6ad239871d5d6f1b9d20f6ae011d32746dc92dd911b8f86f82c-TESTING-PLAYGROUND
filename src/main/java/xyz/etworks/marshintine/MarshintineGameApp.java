@@ -3397,7 +3397,7 @@ public final class MarshintineGameApp {
         int heldItem = menu.invIds[selectedSlot] & 0xFFFF;
         if (chunkWorld.getBlock(bx, by, bz) == 27 && (GameOptions.isDown(org.lwjgl.glfw.GLFW.glfwGetCurrentContext(), GameOptions.Key.SNEAK) ? org.lwjgl.glfw.GLFW.GLFW_PRESS : 0) == org.lwjgl.glfw.GLFW.GLFW_PRESS) { String shipMsg = MarshintineShippingAndMarket.tryShipHeldProduce(menu, selectedSlot); if (shipMsg != null) { SoundEngine.playPop(); chat.addMessage("[SHIPPING BIN] " + shipMsg); return true; } }
         int splashed = MarshintineFertilizerAndWatering.tryWateringCanSplash(bx, by, bz, heldItem); if (splashed > 0) { SoundEngine.playPop(); chat.addMessage("[WATERING CAN] HYDRATED " + splashed + " FARMLAND PLOTS FOR 120s!"); return true; }
-        if (MarshintineFarmingEngine.TILLED_SOIL.contains(bx + "," + by + "," + bz)) { String fertMsg = MarshintineFertilizerAndWatering.tryApplySoilFertilizer(bx, by, bz, heldItem); if (fertMsg != null) { SoundEngine.playPop(); menu.invCounts[selectedSlot]--; if (menu.invCounts[selectedSlot] <= 0) { menu.invIds[selectedSlot] = 0; menu.invCounts[selectedSlot] = 0; } chat.addMessage("[FERTILIZER] APPLIED " + fertMsg); return true; } }
+        if (MarshintineFarmingEngine.isTilled(bx, by, bz)) {   /* v0.1.134: per world */ String fertMsg = MarshintineFertilizerAndWatering.tryApplySoilFertilizer(bx, by, bz, heldItem); if (fertMsg != null) { SoundEngine.playPop(); menu.invCounts[selectedSlot]--; if (menu.invCounts[selectedSlot] <= 0) { menu.invIds[selectedSlot] = 0; menu.invCounts[selectedSlot] = 0; } chat.addMessage("[FERTILIZER] APPLIED " + fertMsg); return true; } }
         int held = menu.invIds[selectedSlot] & 0xFFFF;
 
         // 1. Harvest mature crop if targeted
