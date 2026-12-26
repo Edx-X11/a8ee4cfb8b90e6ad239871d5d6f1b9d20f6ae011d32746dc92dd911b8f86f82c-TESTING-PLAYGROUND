@@ -25,7 +25,7 @@ A bee carrying pollen helps crops grow as it flies over them.
 
 | Block | Meta | Notes |
 |---|---|---|
-| Bee Nest | 140 + facing | grows on meadow, lowland and birch trees in new worlds (world generation 170+); wild nests start with 2 or 3 bees |
+| Bee Nest | 140 + facing | grows on meadow, lowland and birch trees in new worlds (world generation 170+), and in the Heather Moorland and the woods from generation 171; wild nests start with 2 or 3 bees |
 | Bee Nest (full of honey) | 144 + facing | honey drips from the opening |
 | Beehive | 148 + facing | crafted: planks / honeycomb / planks |
 | Beehive (full of honey) | 152 + facing | |
@@ -74,10 +74,10 @@ A sting does 2 damage and poisons you: for 10 seconds on easy and normal, and fo
 | Bee Jar (with a bee) | 660 | |
 | Honey Extractor | 661 | iron, a glass bottle, planks and a chest |
 
-A **Honey Block** is sticky:
-- it slows you to a crawl while you stand on it;
-- if you slide down its side, you fall slowly;
-- landing on it cancels fall damage.
+A **Honey Block** is sticky and see-through (since v0.1.151): a clear amber skin over a darker core.
+- You sink two pixels into its top, and it slows you to a crawl while you stand on it.
+- If you slide down its side, you fall at an even 1 block per second and take no fall damage.
+- Landing on it cancels fall damage.
 
 ## Honey Extractor
 
