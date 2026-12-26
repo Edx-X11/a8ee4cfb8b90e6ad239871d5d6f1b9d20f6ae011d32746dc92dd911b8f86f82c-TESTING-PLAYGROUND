@@ -41,6 +41,8 @@ public final class MarshintineAnvil {
             int left = MarshintineToolWear.withWear(ltag, Math.max(0, worn - shards * per));
             return new Work(lid, 1, left, shards, 1, shards, shards == 1 ? "1 SHARD" : shards + " SHARDS");
         }
+        // --- v0.1.145 an enchanted scroll onto an item or a book, or two scrolls
+        if (MarshintineEnchantedScrolls.is(rid)) return MarshintineEnchantedScrolls.work(lid, lcount, ltag, rid, rcount, rtag);
         // --- a book onto an item, or two books
         if (rid == BOOK) {
             Map<Integer, Integer> add = MarshintineEnchants.of(rtag);

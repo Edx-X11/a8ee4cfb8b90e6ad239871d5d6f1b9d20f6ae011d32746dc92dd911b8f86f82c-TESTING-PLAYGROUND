@@ -18,6 +18,27 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.145: Enchanted Scrolls
+
+- **Enchanted scrolls** are a cheaper, weaker cousin of enchanted books.
+  - A scroll holds **one** enchantment, at no more than **half its top level** (rounded up). For example, Sharpness tops out at III on a scroll and V on a book, and Unbreaking at II instead of III.
+  - Relic and Nexus Elder enchantments are never written on scrolls.
+- **Bind them at the rune altar.** Put a blank scroll on the altar's base instead of a book, then choose Faint, Bright or Blazing. A scroll costs about half the levels of a book, and the same rose dust or less. A scroll that has writing on it is not taken, so its words are never lost.
+- **Use them at the anvil the same way as a book:**
+  - Put a scroll onto a tool, a weapon, armour or an enchanted book. It costs about half the levels a book would.
+  - A scroll can raise an enchantment of the same level by one, but never past the scroll limit, and it never lowers a stronger enchantment.
+  - Two matching scrolls (same enchantment, same level) combine into one scroll a level higher, up to the limit.
+- One old chest in five now holds an enchanted scroll.
+- Chiseled bookshelves and lecterns take enchanted scrolls, and the tooltip says the scroll is weaker than a book.
+
+### For developers
+
+- New class `MarshintineEnchantedScrolls`.
+- Item 647. Its tag is an ordinary enchantment set.
+- The anvil checks for scrolls before books.
+- V01145EnchantedScrollsTest runs 29 checks.
+- Removed Attam.
+
 ## Alpha v0.1.144: Scrolls of the Realm
 
 - **Sealed scrolls** can now turn up in old chests in every dimension: the Highlands, the Misty Veil, the Hollow, the Sky and the Nexus. Each is one of two kinds, and the tooltip tells you which kind and which dimension before you break the seal.

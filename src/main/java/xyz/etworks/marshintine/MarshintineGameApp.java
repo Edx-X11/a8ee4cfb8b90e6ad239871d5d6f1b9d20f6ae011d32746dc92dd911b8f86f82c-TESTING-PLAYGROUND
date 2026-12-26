@@ -3356,6 +3356,10 @@ public final class MarshintineGameApp {
             menu.chestTags.computeIfAbsent(key, k -> new int[27])[slot] = MarshintineLoreScrolls.tagFor(MarshintineLoreScrolls.scrollDim(veil.dimension), worldRng.nextInt(2) == 0, activeRealmSeed, wx, wy, wz, slot);
             slot++;
         }
+        if (slot < 27 && worldRng.nextInt(5) == 0) {   /* v0.1.145: one old chest in five keeps an enchanted scroll */
+            Map<Integer, Integer> es = MarshintineEnchantedScrolls.roll(worldRng.nextInt(10) < 6 ? 0 : worldRng.nextInt(10) < 8 ? 1 : 2, worldRng);
+            if (!es.isEmpty()) { ids[slot] = MarshintineEnchantedScrolls.ENCHANTED_SCROLL; cnts[slot] = 1; menu.chestTags.computeIfAbsent(key, k -> new int[27])[slot] = MarshintineEnchants.withSet(0, es); slot++; }
+        }
         if (slot < 27 && worldRng.nextInt(4) == 0) {   // v0.1.92: one old chest in four keeps an enchanted book
             int tier = worldRng.nextInt(10) < 6 ? 0 : worldRng.nextInt(10) < 8 ? 1 : 2;
             ids[slot] = MarshintineEnchants.BOOK; cnts[slot] = 1;

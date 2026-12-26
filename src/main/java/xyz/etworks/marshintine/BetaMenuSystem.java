@@ -45,7 +45,7 @@ public final class BetaMenuSystem {
     public static int cap(int id) { return MarshintineStorage.maxStack(id); }
     public static boolean tagged(int id) { return id == 206 || id == 207 || id == MarshintineFireworks.STAR || id == MarshintineFireworks.ROCKET || MarshintineWriting.isScroll(id); }   /* v0.1.144 bug hunt: scrolls carry their writing in the tag too (moving one lost it) */
     /** v0.1.91: what keeps its tag when it moves: tagged items, and tools (their tag is their wear). */
-    public static boolean keepsTag(int id) { return tagged(id) || (id & 0xFFFF) == MarshintineEnchants.BOOK || MarshintineToolWear.wears(id) || MarshintineEnchants.enchantable(id); }   // v0.1.92: and anything that can carry enchantments
+    public static boolean keepsTag(int id) { return tagged(id) || (id & 0xFFFF) == MarshintineEnchants.BOOK || MarshintineEnchantedScrolls.is(id) || MarshintineToolWear.wears(id) || MarshintineEnchants.enchantable(id); }   // v0.1.92: and anything that can carry enchantments
     /** The open book (v0.1.5) and who signs it; bookAction gets 1 = embed map, 2 = signed. */
     public final MarshintineBookScreen book = new MarshintineBookScreen();
     public String playerName = "A Highlander";
@@ -1155,23 +1155,29 @@ return true;
 
     // ---- v0.1.92 binding books at the altar --------------------------------------------------------------------------
     /** A plain book on the altar's base binds enchantments instead of engraving a rune. */
-    public boolean bindingBook() { return enchantSlots[0] == 144 && enchantCounts[0] > 0; }
+    public boolean bindingBook() { return (enchantSlots[0] == 144 || bindingScroll()) && enchantCounts[0] > 0; }
+    /** v0.1.145: a blank scroll (nothing written on it) on the base binds an enchanted scroll, for about half the cost. */
+    public boolean bindingScroll() { return enchantSlots[0] == MarshintineWriting.SCROLL && enchantTags[0] == 0 && enchantCounts[0] > 0; }
+    public int bindLevels(int t) { return bindingScroll() ? MarshintineEnchantedScrolls.bindLevels(t) : MarshintineEnchants.TIERS[t][0]; }
+    public int bindDust(int t) { return bindingScroll() ? MarshintineEnchantedScrolls.bindDust(t) : MarshintineEnchants.TIERS[t][1]; }
     /** Whether tier t can be bound now: a book, the rose dust, and the levels (free in creative). */
     public boolean canBind(int t) {
         int[] tier = MarshintineEnchants.TIERS[t];
         int dust = enchantSlots[2] == 185 ? enchantCounts[2] : 0;
         boolean free = MarshintineToolWear.exempt.getAsBoolean();
-        return bindingBook() && dust >= tier[1] && (free || MarshintineExperience.level >= tier[0]);
+        return bindingBook() && dust >= bindDust(t) && (free || MarshintineExperience.level >= bindLevels(t));
     }
     /** Binds a book of tier t: spends the book, dust and levels and hands over an enchanted book. */
     public boolean bind(int t) {
         if (!canBind(t)) return false;
-        int tag = MarshintineEnchants.withSet(0, MarshintineEnchants.rollBook(t, bindRng));
-        if (cursorId != 0 && !addItem(MarshintineEnchants.BOOK, 1, tag)) return false;
-        if (!MarshintineToolWear.exempt.getAsBoolean()) MarshintineExperience.spend(MarshintineEnchants.TIERS[t][0]);
+        boolean scroll = bindingScroll();
+        int levels = bindLevels(t), dust = bindDust(t), out = scroll ? MarshintineEnchantedScrolls.ENCHANTED_SCROLL : MarshintineEnchants.BOOK;
+        int tag = MarshintineEnchants.withSet(0, scroll ? MarshintineEnchantedScrolls.roll(t, bindRng) : MarshintineEnchants.rollBook(t, bindRng));
+        if (cursorId != 0 && !addItem(out, 1, tag)) return false;
+        if (!MarshintineToolWear.exempt.getAsBoolean()) MarshintineExperience.spend(levels);
         enchantCounts[0]--; if (enchantCounts[0] == 0) enchantSlots[0] = 0;
-        enchantCounts[2] -= MarshintineEnchants.TIERS[t][1]; if (enchantCounts[2] <= 0) { enchantSlots[2] = 0; enchantCounts[2] = 0; }
-        if (cursorId == 0) { cursorId = MarshintineEnchants.BOOK; cursorCount = 1; cursorTag = tag; }
+        enchantCounts[2] -= dust; if (enchantCounts[2] <= 0) { enchantSlots[2] = 0; enchantCounts[2] = 0; }
+        if (cursorId == 0) { cursorId = out; cursorCount = 1; cursorTag = tag; }
         SoundEngine.playChime(1.2, 0.9f);
         lastBound = MarshintineEnchants.describe(tag);
         return true;
@@ -1262,8 +1268,8 @@ return true;
             glDisable(GL_TEXTURE_2D);
             glColor3f(ok ? 0.20f : 0.12f, ok ? 0.30f : 0.08f, ok ? 0.12f : 0.15f); fillRect(bx, by, 236, 26);
             strokeRect(bx, by, 236, 26, ok ? 0.62f : 0.36f, ok ? 0.98f : 0.22f, ok ? 0.42f : 0.40f);
-            drawText(bx + 6, by + 7, "BIND A " + MarshintineEnchants.TIER_NAMES[t] + " BOOK  " + MarshintineEnchants.TIERS[t][0] + " LV " + MarshintineEnchants.TIERS[t][1] + "D", 1.1f, ok ? 0.86f : 0.50f, ok ? 0.99f : 0.42f, ok ? 0.70f : 0.55f);
-            if (hit(mouseX, mouseY, bx, by, 236, 26)) hoverTip = t == 0 ? "ONE WEAK ENCHANTMENT" : t == 1 ? "ONE OR TWO, MIDDLING" : "UP TO THREE, STRONG";
+            drawText(bx + 6, by + 7, "BIND A " + MarshintineEnchants.TIER_NAMES[t] + (bindingScroll() ? " SCROLL  " : " BOOK  ") + bindLevels(t) + " LV " + bindDust(t) + "D", 1.1f, ok ? 0.86f : 0.50f, ok ? 0.99f : 0.42f, ok ? 0.70f : 0.55f);
+            if (hit(mouseX, mouseY, bx, by, 236, 26)) hoverTip = bindingScroll() ? (t == 0 ? "ONE ENCHANTMENT, FAINT" : t == 1 ? "ONE ENCHANTMENT, A LITTLE STRONGER" : "ONE ENCHANTMENT, AS STRONG AS A SCROLL HOLDS") : t == 0 ? "ONE WEAK ENCHANTMENT" : t == 1 ? "ONE OR TWO, MIDDLING" : "UP TO THREE, STRONG";
         }
         if (bindingBook()) drawText(px0 + 130, py0 + 124, "YOUR LEVEL: " + MarshintineExperience.level, 1.0f, 0.62f, 0.98f, 0.42f);
         else for (int r = 0; r < 4; r++) {
@@ -1402,14 +1408,14 @@ return true;
                     glColor3f(c[0], c[1], c[2]); fillRect(x + 4, y + sz - 6, Math.max(1, (int) ((sz - 8) * f)), 3); }
                 if (hovered) { hoverTip = MarshintineToolWear.tip(blockFullName(id), id, tag) + (MarshintineEnchants.any(tag) ? " - " + MarshintineEnchants.describe(tag) : "") + MarshintineSkyRelics.tipSuffix(tag);
                     richTip = MarshintineTooltip.forItem(blockFullName(id), tag, MarshintineToolWear.left(id, tag) + "/" + MarshintineToolWear.max(id), MarshintineToolWear.isBroken(id, tag), null); }
-            } else if (MarshintineEnchants.any(tag)) { if (hovered) { hoverTip = blockFullName(id) + " - " + MarshintineEnchants.describe(tag) + MarshintineSkyRelics.tipSuffix(tag); richTip = MarshintineTooltip.forItem(blockFullName(id), tag, "", false, MarshintineBaubles.tip(id)); }   // v0.1.92 books and armour
+            } else if (MarshintineEnchants.any(tag)) { if (hovered) { hoverTip = blockFullName(id) + " - " + MarshintineEnchants.describe(tag) + MarshintineSkyRelics.tipSuffix(tag); richTip = MarshintineTooltip.forItem(blockFullName(id), tag, "", false, MarshintineBaubles.tip(id) + MarshintineEnchantedScrolls.note(id)); }   // v0.1.92 books and armour (v0.1.145: and scrolls)
             } else if (ToolAttributeSystem.isToolOrWeapon(id)) {
                 int maxD = ToolAttributeSystem.getMaxDurability(id), curD = ToolAttributeSystem.getDurability(x * 31 + y, id);
                 float pct = Math.max(0f, Math.min(1f, (float) curD / Math.max(1, maxD)));
                 glDisable(GL_TEXTURE_2D); glColor3f(0.1f, 0.1f, 0.1f); fillRect(x + 4, y + sz - 6, sz - 8, 3);
                 glColor3f(1f - pct, pct, 0.25f); fillRect(x + 4, y + sz - 6, (int) ((sz - 8) * pct), 3);
                 if (hovered) { int sIdx = (y > 400) ? ((x - ((1280 - 396) / 2 + 14)) / 40) : -1; String ench = ToolAttributeSystem.slotEnchantName.containsKey(sIdx) ? " [" + ToolAttributeSystem.slotEnchantName.get(sIdx) + " " + ToolAttributeSystem.slotEnchantLevel.get(sIdx) + "]" : ""; hoverTip = blockFullName(id) + " (" + curD + "/" + maxD + ")" + ench; richTip = MarshintineTooltip.forItem(blockFullName(id), tag, curD + "/" + maxD, false, ench.isEmpty() ? null : ench.trim()); }
-            } else if (hovered) { hoverTip = blockFullName(id) + MarshintineBaubles.tip(id); richTip = MarshintineWriting.writable(id) ? MarshintineWriting.tooltip(id, tag, blockFullName(id)) : MarshintineTooltip.forItem(blockFullName(id), tag, "", false, MarshintineBaubles.tip(id)); }   // v0.1.112: what a bauble does
+            } else if (hovered) { hoverTip = blockFullName(id) + MarshintineBaubles.tip(id); richTip = MarshintineWriting.writable(id) ? MarshintineWriting.tooltip(id, tag, blockFullName(id)) : MarshintineTooltip.forItem(blockFullName(id), tag, "", false, MarshintineBaubles.tip(id) + MarshintineEnchantedScrolls.note(id)); }   // v0.1.112: what a bauble does
         }
     }
 

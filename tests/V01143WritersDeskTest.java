@@ -11,7 +11,7 @@ public class V01143WritersDeskTest {
         MarshintineScripting.loadAll(Path.of("."));
         MarshintineItemRegistry.ItemDef t = MarshintineItemRegistry.get(644), s = MarshintineItemRegistry.get(645), w = MarshintineItemRegistry.get(646);
         check(t != null && t.displayName.equals("WRITER'S TABLE") && s != null && s.displayName.equals("SCROLL") && w != null && w.displayName.equals("WRITTEN SCROLL"), "three new items: Writer's Table, Scroll, Written Scroll");
-        check(MarshintineItemRegistry.LAST_EXTRA == 646, "the item list ends at 646");
+        check(MarshintineItemRegistry.LAST_EXTRA >= 646, "the item list reaches 646");
         check(s != null && s.maxStack == 1 && w != null && w.maxStack == 1, "scrolls do not stack (each holds its own writing)");
         int S = MarshintineItemRegistry.STICK, P = MarshintineItemRegistry.PAPER, F = MarshintineItemRegistry.FEATHER, B = MarshintineItemRegistry.BOOK;
         check(Arrays.equals(MarshintineWriting.recipe(new int[]{S, P, S}, 3, 1), new int[]{645, 1}), "stick, paper, stick rolls a scroll");

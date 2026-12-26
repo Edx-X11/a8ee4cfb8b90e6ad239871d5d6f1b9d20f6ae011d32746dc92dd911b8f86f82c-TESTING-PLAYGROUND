@@ -332,6 +332,7 @@ and adventure mod, a sky dimension, a giant-creature mod); everything we make is
 - v0.1.142 Shelves and Lecterns: chiseled bookshelves that hold six books and show it, and lecterns that let anyone read the book set on them.
 - v0.1.143 The Writer's Desk: scrolls, a Writer's Table that dyes pages and ink, coloured titles in tooltips, and dyeable signs.
 - v0.1.144 Scrolls of the Realm: sealed explorer's charts and lore scrolls in every dimension, drawn from the real world, and scribe's cists on the Misty Veil.
+- v0.1.145 Enchanted Scrolls: one enchantment at half a book's strength, bound at the altar from a blank scroll for half the cost, used and combined at the anvil.
 - Next: v0.1.40 audits from the daily runs (stack limits per item, item drops despawning); then more Hollow ideas.
 
 ### Later (after everything above) - the Hollow Cathedral

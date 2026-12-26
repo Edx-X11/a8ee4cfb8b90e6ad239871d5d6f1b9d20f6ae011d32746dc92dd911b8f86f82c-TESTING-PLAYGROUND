@@ -2,6 +2,7 @@
 
 | Version | Headline |
 |---|---|
+| 0.1.145 | Enchanted Scrolls |
 | 0.1.144 | Scrolls of the Realm |
 | 0.1.143 | The Writer's Desk |
 | 0.1.142 | Shelves and Lecterns |

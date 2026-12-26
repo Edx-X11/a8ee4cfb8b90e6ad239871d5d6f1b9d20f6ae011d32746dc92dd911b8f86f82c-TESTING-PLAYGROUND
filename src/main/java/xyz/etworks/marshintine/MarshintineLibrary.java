@@ -31,7 +31,7 @@ public final class MarshintineLibrary {
     /** Any book: plain, book and quill, signed journal, enchanted book (and so Elder Tomes). */
     public static boolean isBook(int id) {
         int i = id & 0xFFFF;
-        return i == 144 || i == MarshintineItemRegistry.BOOK_AND_QUILL || i == MarshintineItemRegistry.SIGNED_JOURNAL || i == MarshintineEnchants.BOOK || MarshintineWriting.isScroll(i);   /* v0.1.143 scrolls too */
+        return i == 144 || i == MarshintineItemRegistry.BOOK_AND_QUILL || i == MarshintineItemRegistry.SIGNED_JOURNAL || i == MarshintineEnchants.BOOK || MarshintineWriting.isScroll(i) || MarshintineEnchantedScrolls.is(i);   /* v0.1.143 scrolls too */
     }
 
     // ---- the rules, on plain arrays (tested on their own) ----
@@ -195,6 +195,7 @@ public final class MarshintineLibrary {
             app.openLecternBook(tag);
             return;
         }
+        if (MarshintineEnchantedScrolls.is(i) && MarshintineEnchants.any(tag)) { app.chat.addMessage("An enchanted scroll lies unrolled: " + MarshintineEnchants.describe(tag) + "."); return; }   /* v0.1.145 */
         if (i == MarshintineEnchants.BOOK && MarshintineEnchants.any(tag)) {
             app.chat.addMessage((MarshintineElder.isElderTag(tag) ? "A Nexus Elder Tome lies open: " : "An enchanted book lies open: ") + MarshintineEnchants.describe(tag) + ".");
             return;

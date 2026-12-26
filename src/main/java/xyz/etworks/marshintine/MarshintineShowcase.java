@@ -119,6 +119,13 @@ public final class MarshintineShowcase {
         if (s.name().contains("_fill") && g.menu.tableGrid[0] == 0 && g.menu.tableGrid[1] == 0) for (MarshintineRecipeGuide.Recipe r : MarshintineRecipeGuide.latest()) if (r.out() == 15) {   /* v0.1.95: a guide click */
             MarshintineRecipeGuide.fill(r, 1, 3, g.menu.tableGrid, g.menu.tableCounts, g.menu.tableGridTags, g.menu.invIds, g.menu.invCounts, g.menu.invTags); break; }
         if (XP_LEVEL >= 0) { MarshintineExperience.level = XP_LEVEL; MarshintineExperience.points = MarshintineExperience.toNext(XP_LEVEL) * 2 / 3; }
+        if (s.name().contains("_anvil") && s.name().contains("_escroll") && g.menu.screen != BetaMenuSystem.Screen.ANVIL_UI) {   /* v0.1.145: an enchanted scroll going onto a sword */
+            g.menu.anvilIds[0] = MarshintineHeartsteel.HS_SWORD; g.menu.anvilCounts[0] = 1;
+            g.menu.anvilTags[0] = MarshintineEnchants.withSet(0, java.util.Map.of(MarshintineEnchants.SHARPNESS, 2));
+            g.menu.anvilIds[1] = MarshintineEnchantedScrolls.ENCHANTED_SCROLL; g.menu.anvilCounts[1] = 1;
+            g.menu.anvilTags[1] = MarshintineEnchants.withSet(0, java.util.Map.of(MarshintineEnchants.SHARPNESS, 2));
+            g.menu.screen = BetaMenuSystem.Screen.ANVIL_UI;
+        }
         if (s.name().contains("_anvil") && g.menu.screen != BetaMenuSystem.Screen.ANVIL_UI) {   // v0.1.92: a heartsteel sword and a book on the anvil
             g.menu.anvilIds[0] = MarshintineHeartsteel.HS_SWORD; g.menu.anvilCounts[0] = 1;
             g.menu.anvilTags[0] = MarshintineToolWear.withWear(MarshintineEnchants.withSet(0, java.util.Map.of(MarshintineEnchants.SHARPNESS, 3)), 1700);
@@ -148,6 +155,7 @@ public final class MarshintineShowcase {
             java.util.Random rr = new java.util.Random(107);
             MarshintineEonTemples.dressLoot(ids, cnts, tags, rr);
             MarshintineSkyRelics.dress(ids, cnts, tags, rr, 1.0f);
+            if (s.name().contains("_escroll")) { ids[3] = MarshintineEnchantedScrolls.ENCHANTED_SCROLL; cnts[3] = 1; tags[3] = MarshintineEnchants.withSet(0, java.util.Map.of(MarshintineEnchants.EFFICIENCY, 3)); ids[4] = MarshintineEnchantedScrolls.ENCHANTED_SCROLL; cnts[4] = 1; tags[4] = MarshintineEnchants.withSet(0, java.util.Map.of(MarshintineEnchants.UNBREAKING, 2)); }   /* v0.1.145: hover an enchanted scroll */
             if (s.name().contains("_elder")) { ids[3] = MarshintineEnchants.BOOK; cnts[3] = 1; tags[3] = MarshintineEnchants.withSet(0, java.util.Map.of(MarshintineElder.GATEWALKER, 1)); }   /* v0.1.141: hover an Elder Tome */
             g.menu.activeChestKey = "showcase,crown"; g.menu.chestIds.put("showcase,crown", ids); g.menu.chestCounts.put("showcase,crown", cnts); g.menu.chestTags.put("showcase,crown", tags);
             for (int i = 0; i < 27; i++) if (ids[i] != 0) System.out.println("[SHOWCASE] crown " + i + ": " + MarshintineItemRegistry.get(ids[i]).displayName + " " + MarshintineEnchants.describe(tags[i]));
@@ -155,7 +163,7 @@ public final class MarshintineShowcase {
         }
         if (s.name().contains("_crown")) { g.menu.mouseX = 602; g.menu.mouseY = 256; }   /* hover the longbow for its tooltip */
         if (s.name().contains("_altar") && g.menu.screen != BetaMenuSystem.Screen.ENCHANT_UI) {   // v0.1.92: a book on the rune altar
-            g.menu.enchantSlots[0] = 144; g.menu.enchantCounts[0] = 3; g.menu.enchantSlots[2] = 185; g.menu.enchantCounts[2] = 6;
+            g.menu.enchantSlots[0] = s.name().contains("_escroll") ? MarshintineWriting.SCROLL : 144; g.menu.enchantCounts[0] = 3; g.menu.enchantSlots[2] = 185; g.menu.enchantCounts[2] = 6;   /* v0.1.145: "_escroll" puts blank scrolls on the base */
             g.menu.screen = BetaMenuSystem.Screen.ENCHANT_UI;
         }
         for (int a = 0; a < 4; a++) if (ARMOUR[a] != 0) { g.menu.armorIds[a] = ARMOUR[a]; g.menu.armorTags[a] = a == 1 ? MarshintineEnchants.withSet(0, java.util.Map.of(MarshintineEnchants.PROTECTION, 4)) : 0; }   // v0.1.93 (the chest piece enchanted)
