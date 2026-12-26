@@ -329,6 +329,7 @@ and adventure mod, a sky dimension, a giant-creature mod); everything we make is
 - v0.1.139 The Nexus V: The Grand Nexus: the Nexus rebuilt as a true megastructure: a 112-block sphere of riveted iron and brass with a skylit dome, the Ring of Gates and a lantern ring around it, a spire and antennae above, a spindle and ring beneath; inside, the Grand Concourse with a great brass globe and two galleries.
 - v0.1.140 The Nexus VI: Ring Lore: twelve Nexus books (two rare), named gates that tell you where they led, the Globe of Tineri's heart-flame, and the quiet gate to Escoterra.
 - v0.1.141 The Nexus VII: The Elder Tomes: the Archive of the Network beneath the Concourse, and six elder enchantments that count as several enchantments at once, found only in its chests.
+- v0.1.142 Shelves and Lecterns: chiseled bookshelves that hold six books and show it, and lecterns that let anyone read the book set on them.
 - Next: v0.1.40 audits from the daily runs (stack limits per item, item drops despawning); then more Hollow ideas.
 
 ### Later (after everything above) - the Hollow Cathedral

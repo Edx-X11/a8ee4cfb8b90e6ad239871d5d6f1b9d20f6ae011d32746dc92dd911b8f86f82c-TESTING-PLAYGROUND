@@ -2789,8 +2789,23 @@ public final class MarshintineGameApp {
         org.lwjgl.glfw.GLFW.glfwSetInputMode(windowHandle, org.lwjgl.glfw.GLFW.GLFW_CURSOR, org.lwjgl.glfw.GLFW.GLFW_CURSOR_NORMAL); firstMouse = true;
     }
 
+    /** v0.1.142: reads a lectern's book in the book view, read only (nothing is written back). */
+    void openLecternBook(int tag) {
+        MarshintineBooks.Book b;
+        if (tag < 0) b = MarshintineBooks.resolve(tag, activeRealmSeed, (int) Math.floor(px), (int) Math.floor(pz), MarshintineTerrainGen.active);
+        else if (tag > 0) b = MarshintineBooks.load(tag);
+        else b = null;
+        if (b == null) { chat.addMessage("The book on the lectern is blank."); return; }
+        b.signed = true;
+        menu.playerName = playerName;
+        menu.book.open(b, -2);
+        menu.bookAction = act -> { };
+        menu.screen = BetaMenuSystem.Screen.BOOK_UI; cursorLocked = false;
+        org.lwjgl.glfw.GLFW.glfwSetInputMode(windowHandle, org.lwjgl.glfw.GLFW.GLFW_CURSOR, org.lwjgl.glfw.GLFW.GLFW_CURSOR_NORMAL); firstMouse = true;
+    }
+
     void closeBook() {
-        if (menu.book.book != null && !(menu.book.book.signed && menu.invIds[Math.max(0, menu.book.slot)] == MarshintineItemRegistry.SIGNED_JOURNAL && menu.book.book.pages.isEmpty())) MarshintineBooks.save(menu.book.book);
+        if (menu.book.book != null && menu.book.slot != -2 && !(menu.book.book.signed && menu.invIds[Math.max(0, menu.book.slot)] == MarshintineItemRegistry.SIGNED_JOURNAL && menu.book.book.pages.isEmpty())) MarshintineBooks.save(menu.book.book);
         menu.book.book = null; menu.book.closeRequested = false;
         menu.screen = BetaMenuSystem.Screen.IN_GAME; cursorLocked = true;
         org.lwjgl.glfw.GLFW.glfwSetInputMode(windowHandle, org.lwjgl.glfw.GLFW.GLFW_CURSOR, org.lwjgl.glfw.GLFW.GLFW_CURSOR_DISABLED); firstMouse = true;

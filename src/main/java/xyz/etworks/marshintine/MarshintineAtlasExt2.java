@@ -258,6 +258,7 @@ public final class MarshintineAtlasExt2 {
         if (id == MarshintineNexus.KEY) return MarshintineNexus.icon16();   /* v0.1.135 */
         if (id >= MarshintineUndercity.SKY_PANEL && id <= MarshintineUndercity.STATION_TILE) return MarshintineUndercity.icon16(id);   /* v0.1.136 */
         if (id == MarshintineUndercity.VOID_STAR) return MarshintineUndercity.starIcon16();   /* v0.1.136 */
+        if (id == MarshintineLibrary.CHISELED || id == MarshintineLibrary.LECTERN) return MarshintineLibrary.icon16(id);   /* v0.1.142 */
         if (id >= MarshintineBaubles.FIRST_ITEM && id <= MarshintineBaubles.LAST_ITEM) return MarshintineBaubles.icon16(id);   /* v0.1.112 */
         if (id >= MarshintineSeas.FIRST_ITEM && id <= MarshintineSeas.LAST_ITEM) return MarshintineSeas.icon16(id);   /* v0.1.116 */
         if (id >= MarshintineBaubles.FISH_FIRST && id <= MarshintineBaubles.FISH_LAST) return MarshintineBaubles.icon16(id);   /* v0.1.117 */

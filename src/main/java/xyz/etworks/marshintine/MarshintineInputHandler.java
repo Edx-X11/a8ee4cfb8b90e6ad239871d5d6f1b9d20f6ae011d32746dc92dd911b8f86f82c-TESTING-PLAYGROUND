@@ -243,7 +243,8 @@ public final class MarshintineInputHandler {
                     if (app.useCanister()) return;   /* v0.1.112 heart canisters */
                     if (MarshintineFood.isFood(heldItem) && !(heldItem == 102 && app.targetBlock != null) && app.eatHeld()) return;
                     // SUBSYSTEMS: fishing and animal husbandry (no target block needed)
-                    if (MarshintineUndercityPower.rightClick(app)) { app.swingTimer = 1.0f; return; }   /* v0.1.137 breakers, the Starcradle and the ticket gates */
+                    if (MarshintineUndercityPower.rightClick(app)) { app.swingTimer = 1.0f; return; }
+                    if (MarshintineLibrary.rightClick(app, glfwGetKey(win, GLFW_KEY_LEFT_SHIFT) == GLFW_PRESS)) { app.swingTimer = 1.0f; return; }   /* v0.1.142 chiseled bookshelves and lecterns */   /* v0.1.137 breakers, the Starcradle and the ticket gates */
                     if (MarshintineSubsystemOrchestrator.handleRightClickAny(app)) { app.swingTimer = 1.0f; return; }
             if (app.targetBlock != null) {
                         byte hitBlock = app.chunkWorld.getBlock(app.targetBlock[0], app.targetBlock[1], app.targetBlock[2]);

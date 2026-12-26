@@ -18,6 +18,28 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.142: Shelves and Lecterns
+
+- **The chiseled bookshelf** holds six books of any kind: plain books, books and quills, journals, lore books, enchanted books and Elder Tomes.
+  - Use it with a book in hand to shelve the book.
+  - Use it empty-handed, or crouching, to take the last book back.
+  - Its face fills up slot by slot, so you can see at a glance how many books it holds.
+  - Craft it from planks, planks and planks over three slabs over three more planks.
+- **The lectern** holds a book for anyone to read.
+  - Set a book on it and anyone who uses the lectern can read it without taking it. Journals and written books open in the book view, read only. Enchanted books and Elder Tomes say what they carry.
+  - Crouch and use the lectern to take your book back.
+  - Built in the round like a proper lectern: a plank base, a carved post and a sloping desk, with an open book on the desk when it holds one.
+  - Craft it from three slabs over a bookshelf over a slab.
+- **Breaking** a chiseled bookshelf or a lectern drops its books.
+- **In co-op** worlds, shelves and lecterns are shared with everyone, just like chests.
+
+### For developers
+
+- New class `MarshintineLibrary`.
+- Items 642 and 643. Smooth Stone states 126 to 134, tiles 219 to 228.
+- V01142ShelvesTest runs 27 checks.
+- Removed Attam.
+
 ## Alpha v0.1.141: The Nexus VII: The Elder Tomes
 
 Beneath the Grand Concourse, the gatewrights kept their library.

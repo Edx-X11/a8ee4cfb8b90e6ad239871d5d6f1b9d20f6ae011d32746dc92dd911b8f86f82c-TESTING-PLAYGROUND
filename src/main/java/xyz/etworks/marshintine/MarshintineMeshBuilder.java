@@ -415,6 +415,9 @@ public final class MarshintineMeshBuilder {
                     if (isSpecial(b)) {
                         opaque.light(specialSkyLight(lx, y, lz), isLightEmitter(b) ? MarshintineLightColours.pack(1f, MarshintineLightColours.of(b)) : sampleLightAtLocal(lx, y, lz));
                         emitSpecial(lx, y, lz, (byte) MarshintineWaterlogging.dryOf(b));
+                    } else if (b == (byte) MarshintineStates114.STONE_HOST && MarshintineLibrary.lectern(s.metaLocal(lx, y, lz))) {   /* v0.1.142 the lectern's model */
+                        opaque.light(specialSkyLight(lx, y, lz), sampleLightAtLocal(lx, y, lz));
+                        emitLectern(lx, y, lz, s.metaLocal(lx, y, lz));
                     }
                 }
             }
@@ -964,6 +967,7 @@ public final class MarshintineMeshBuilder {
         byte b = snap.getLocal(lx, y, lz);
         if (b == WATER) return lavaFace(lx, y, lz, dir, out);   // v0.1.60
         if (!isGenericCube(b)) return false;
+        if (b == (byte) MarshintineStates114.STONE_HOST && MarshintineLibrary.lectern(snap.metaLocal(lx, y, lz))) return false;   /* v0.1.142 drawn as a model */
         int nx = lx + (dir == 4 ? 1 : (dir == 5 ? -1 : 0));
         int ny = y + (dir == 0 ? 1 : (dir == 1 ? -1 : 0));
         int nz = lz + (dir == 2 ? 1 : (dir == 3 ? -1 : 0));
@@ -1271,7 +1275,47 @@ public final class MarshintineMeshBuilder {
         if (n == ROSE_GLASS_B) return s != ROSE_GLASS_B;   // rose glass panes join seamlessly (v0.1.5)
         if (n == WATER || WATERLOGGED[n & 0xFF]) return s != WATER;
         if (OPEN[n & 0xFF]) return true;
+        if (n == (byte) MarshintineStates114.STONE_HOST && MarshintineLibrary.lectern(snap.metaLocal(lx, y, lz))) return true;   /* v0.1.142: a lectern hides nothing behind it */
         return false;
+    }
+
+    /** v0.1.142: a lectern in the round: a plank base, a carved post, and a sloping desk (with an open book when it holds one). */
+    private void emitLectern(int lx, int y, int lz, int meta) {
+        int wx = snap.baseWx + lx, wz = snap.baseWz + lz;
+        int[] side = MarshintineLibrary.cubeTile(meta, 2), top = MarshintineLibrary.cubeTile(meta, 0), plank = side;
+        lectBox(wx, y, wz, 0f, 0f, 0f, 1f, 0.125f, 1f, plank, plank);                    // the base
+        lectBox(wx, y, wz, 0.3125f, 0.125f, 0.3125f, 0.6875f, 0.80f, 0.6875f, side, side); // the post
+        // the desk: a thick board sloping down towards +z, its top showing the desk (and the book)
+        float x0 = wx + 0.02f, x1 = wx + 0.98f, zb = wz + 0.06f, zf = wz + 0.94f, yb = y + 1.0f, yf = y + 0.72f, t = 0.12f;
+        float su0 = side[0] / 16f, sv0 = side[1] / 16f, su1 = su0 + 1f / 16f, sv1 = sv0 + 1f / 16f;
+        float tu0 = top[0] / 16f, tv0 = top[1] / 16f, tu1 = tu0 + 1f / 16f, tv1 = tv0 + 1f / 16f;
+        col(1f, 1f, 1f);   // the sloping top
+        v(x0, yb, zb, tu0, tv0); v(x0, yf, zf, tu0, tv1); v(x1, yf, zf, tu1, tv1); v(x1, yb, zb, tu1, tv0);
+        col(0.62f, 0.60f, 0.58f);   // its underside
+        v(x0, yb - t, zb, su0, sv0); v(x1, yb - t, zb, su1, sv0); v(x1, yf - t, zf, su1, sv1); v(x0, yf - t, zf, su0, sv1);
+        col(0.80f, 0.78f, 0.76f);   // back and front edges
+        v(x1, yb - t, zb, su0, sv1); v(x0, yb - t, zb, su1, sv1); v(x0, yb, zb, su1, sv0); v(x1, yb, zb, su0, sv0);
+        v(x0, yf - t, zf, su0, sv1); v(x1, yf - t, zf, su1, sv1); v(x1, yf, zf, su1, sv0); v(x0, yf, zf, su0, sv0);
+        col(0.70f, 0.68f, 0.66f);   // the two sloping sides
+        v(x1, yf - t, zf, su0, sv1); v(x1, yb - t, zb, su1, sv1); v(x1, yb, zb, su1, sv0); v(x1, yf, zf, su0, sv0);
+        v(x0, yb - t, zb, su0, sv1); v(x0, yf - t, zf, su1, sv1); v(x0, yf, zf, su1, sv0); v(x0, yb, zb, su0, sv0);
+    }
+
+    /** A box inside a cell for the lectern, its faces cropped from a tile at the box's true scale. */
+    private void lectBox(int wx, int y, int wz, float ax, float ay, float az, float bx, float by, float bz, int[] sideT, int[] topT) {
+        float x0 = wx + ax, x1 = wx + bx, y0 = y + ay, y1 = y + by, z0 = wz + az, z1 = wz + bz;
+        float su = sideT[0] / 16f, sv = sideT[1] / 16f, tu = topT[0] / 16f, tv = topT[1] / 16f, k = 1f / 16f;
+        col(1f, 1f, 1f);
+        v(x0, y1, z0, tu + ax * k, tv + az * k); v(x0, y1, z1, tu + ax * k, tv + bz * k); v(x1, y1, z1, tu + bx * k, tv + bz * k); v(x1, y1, z0, tu + bx * k, tv + az * k);
+        col(0.55f, 0.55f, 0.55f);
+        v(x0, y0, z1, tu + ax * k, tv + bz * k); v(x0, y0, z0, tu + ax * k, tv + az * k); v(x1, y0, z0, tu + bx * k, tv + az * k); v(x1, y0, z1, tu + bx * k, tv + bz * k);
+        col(0.84f, 0.82f, 0.80f);
+        float vt = sv + (1 - by) * k, vb = sv + (1 - ay) * k;
+        v(x0, y0, z1, su + ax * k, vb); v(x1, y0, z1, su + bx * k, vb); v(x1, y1, z1, su + bx * k, vt); v(x0, y1, z1, su + ax * k, vt);
+        v(x1, y0, z0, su + ax * k, vb); v(x0, y0, z0, su + bx * k, vb); v(x0, y1, z0, su + bx * k, vt); v(x1, y1, z0, su + ax * k, vt);
+        col(0.70f, 0.68f, 0.66f);
+        v(x1, y0, z1, su + az * k, vb); v(x1, y0, z0, su + bz * k, vb); v(x1, y1, z0, su + bz * k, vt); v(x1, y1, z1, su + az * k, vt);
+        v(x0, y0, z0, su + az * k, vb); v(x0, y0, z1, su + bz * k, vb); v(x0, y1, z1, su + bz * k, vt); v(x0, y1, z0, su + az * k, vt);
     }
 
     /** Six faces of a cell-local box, texture cropped to the box so posts and arms show the tile at its real scale. */
