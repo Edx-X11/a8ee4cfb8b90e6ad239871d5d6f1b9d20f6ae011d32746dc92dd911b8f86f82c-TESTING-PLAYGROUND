@@ -77,6 +77,7 @@ public final class BetaMenuSystem {
     public int terrainTexId = 0, itemsTexId = 0;
     public double mouseX = 0, mouseY = 0; public boolean shiftDown = false; public final JeiItemBrowser jei = new JeiItemBrowser(); private int lastDragSlot = -1; private long lastClickMs = 0L; private int lastClickId = 0;
     private String hoverTip = null;
+    private java.util.List<MarshintineTooltip.Line> richTip = null;   /* v0.1.140 clean item tooltips */
     public Path skinsDir, skinFile; public final List<Path> skinList = new ArrayList<>(); public int selectedSkinIdx = 0;
     public java.awt.image.BufferedImage skinImg;
     public boolean slimArms = false;
@@ -917,7 +918,7 @@ return true;
     }
 
     public void renderOverlay(int w, int h, int fps, double px, double py, double pz, float yaw, long seed, String realmName) {
-        hoverTip = null;
+        hoverTip = null; richTip = null;
         glDisable(GL_DEPTH_TEST); glDisable(GL_FOG); glDisable(GL_TEXTURE_2D);
         glMatrixMode(GL_PROJECTION); glLoadIdentity(); glOrtho(0, w, h, 0, -1, 1);
         glMatrixMode(GL_MODELVIEW); glLoadIdentity();
@@ -1056,7 +1057,7 @@ return true;
             }
         }
         if (cursorId != 0) drawIsometricBlock((int) mouseX - 12, (int) mouseY - 12, 24, cursorId);
-            else if (hoverTip != null) { int tw = hoverTip.length() * 10 + 16, tx = Math.max(4, Math.min((int) mouseX + 12, w - tw - 4)), ty = (int) mouseY - 10; glDisable(GL_TEXTURE_2D); glColor3f(0.10f, 0.08f, 0.13f); fillRect(tx, ty, tw, 24); strokeRect(tx, ty, tw, 24, 0.96f, 0.45f, 0.71f); drawText(tx + 8, ty + 6, hoverTip, 1.5f, 0.99f, 0.97f, 0.98f); }
+            else if (richTip != null || hoverTip != null) drawRichTip(richTip != null ? richTip : MarshintineTooltip.plain(hoverTip, 1.5f), mouseX, mouseY, w, h);   /* v0.1.140 clean tooltips: short wrapped lines, never across the screen */
         } else if (screen == Screen.ANVIL_UI) {
             drawAnvil(w, h);   // v0.1.92
         } else if (screen == Screen.ENCHANT_UI) {
@@ -1082,7 +1083,7 @@ return true;
             for (int i = 0; i != 27; i++) drawInvSlot(px0 + 14 + (i % 9) * 40, py0 + 148 + (i / 9) * 40, 36, invIds[9 + i], invCounts[9 + i], invTags[9 + i]);
             for (int i = 0; i != 9; i++) drawInvSlot(px0 + 14 + i * 40, py0 + 276, 36, invIds[i], invCounts[i], invTags[i]);
             if (cursorId != 0) drawIsometricBlock((int) mouseX - 12, (int) mouseY - 12, 24, cursorId);
-            else if (hoverTip != null) { int tw = hoverTip.length() * 9 + 16, tx = Math.max(4, Math.min((int) mouseX + 12, w - tw - 4)), ty = (int) mouseY - 10; glDisable(GL_TEXTURE_2D); glColor3f(0.10f, 0.08f, 0.13f); fillRect(tx, ty, tw, 24); strokeRect(tx, ty, tw, 24, 0.96f, 0.45f, 0.71f); drawText(tx + 8, ty + 6, hoverTip, 1.4f, 0.99f, 0.97f, 0.98f); }
+            else if (richTip != null || hoverTip != null) drawRichTip(richTip != null ? richTip : MarshintineTooltip.plain(hoverTip, 1.4f), mouseX, mouseY, w, h);   /* v0.1.140 clean tooltips: short wrapped lines, never across the screen */
         } else if (screen == Screen.PAUSED) { drawCentered(cx, h / 2 - 110, "GAME MENU", 2.8f, 0.99f, 0.97f, 0.98f); drawButton(cx - 160, h / 2 - 64, 320, 34, "BACK TO GAME", true); drawButton(cx - 160, h / 2 - 22, 320, 34, "OPTIONS...", true); drawButton(cx - 160, h / 2 + 20, 320, 34, (net != null && net.isHosting()) ? "LAN ACTIVE (PORT 25575)" : "OPEN TO LAN", true); drawButton(cx - 160, h / 2 + 62, 320, 34, "SAVE AND QUIT TO TITLE", true); drawButton(cx - 160, h / 2 + 104, 320, 34, "IRC CHAT (P2P)", true); }
     }
     // ---- Rose Kiln screen (v0.1.5): two inputs, fuel with a burning flame, progress arrow, output ----
@@ -1227,7 +1228,7 @@ return true;
         for (int i = 0; i != 27; i++) drawInvSlot(px0 + 14 + (i % 9) * 40, py0 + 148 + (i / 9) * 40, 36, invIds[9 + i], invCounts[9 + i], invTags[9 + i]);
         for (int i = 0; i != 9; i++) drawInvSlot(px0 + 14 + i * 40, py0 + 276, 36, invIds[i], invCounts[i], invTags[i]);
         if (cursorId != 0) drawIsometricBlock((int) mouseX - 12, (int) mouseY - 12, 24, cursorId);
-        else if (hoverTip != null) { int tw = hoverTip.length() * 9 + 16, tx = Math.min((int) mouseX + 12, w - tw - 4), ty = (int) mouseY - 10; glDisable(GL_TEXTURE_2D); glColor3f(0.08f, 0.08f, 0.10f); fillRect(tx, ty, tw, 22); strokeRect(tx, ty, tw, 22, 0.62f, 0.66f, 0.78f); drawText(tx + 8, ty + 5, hoverTip, 1.1f, 0.94f, 0.94f, 0.98f); }
+        else if (richTip != null || hoverTip != null) drawRichTip(richTip != null ? richTip : MarshintineTooltip.plain(hoverTip, 1.1f), mouseX, mouseY, w, h);   /* v0.1.140 clean tooltips: short wrapped lines, never across the screen */
     }
 
     private boolean clickAnvil(double mx, double my, int w, int h, boolean rightClick) {
@@ -1273,7 +1274,7 @@ return true;
         for (int i = 0; i != 27; i++) drawInvSlot(px0 + 14 + (i % 9) * 40, py0 + 148 + (i / 9) * 40, 36, invIds[9 + i], invCounts[9 + i], invTags[9 + i]);
         for (int i = 0; i != 9; i++) drawInvSlot(px0 + 14 + i * 40, py0 + 276, 36, invIds[i], invCounts[i], invTags[i]);
         if (cursorId != 0) drawIsometricBlock((int) mouseX - 12, (int) mouseY - 12, 24, cursorId);
-        else if (hoverTip != null) { int tw = hoverTip.length() * 9 + 16, tx = Math.max(4, Math.min((int) mouseX + 12, w - tw - 4)), ty = (int) mouseY - 10; glDisable(GL_TEXTURE_2D); glColor3f(0.10f, 0.05f, 0.14f); fillRect(tx, ty, tw, 22); strokeRect(tx, ty, tw, 22, 0.96f, 0.45f, 0.71f); drawText(tx + 8, ty + 5, hoverTip, 1.2f, 0.99f, 0.90f, 0.96f); }
+        else if (richTip != null || hoverTip != null) drawRichTip(richTip != null ? richTip : MarshintineTooltip.plain(hoverTip, 1.2f), mouseX, mouseY, w, h);   /* v0.1.140 clean tooltips: short wrapped lines, never across the screen */
     }
 
     /** Altar clicks: its three slots, the rune buttons, then the inventory. */
@@ -1395,15 +1396,16 @@ return true;
                 if (MarshintineToolWear.showsBar(id, tag)) { float f = MarshintineToolWear.barFill(id, tag); float[] c = MarshintineToolWear.barColourFor(id, tag);
                     glDisable(GL_TEXTURE_2D); glColor3f(0.05f, 0.05f, 0.05f); fillRect(x + 4, y + sz - 6, sz - 8, 3);
                     glColor3f(c[0], c[1], c[2]); fillRect(x + 4, y + sz - 6, Math.max(1, (int) ((sz - 8) * f)), 3); }
-                if (hovered) hoverTip = MarshintineToolWear.tip(blockFullName(id), id, tag) + (MarshintineEnchants.any(tag) ? " - " + MarshintineEnchants.describe(tag) : "") + MarshintineSkyRelics.tipSuffix(tag);
-            } else if (MarshintineEnchants.any(tag)) { if (hovered) hoverTip = blockFullName(id) + " - " + MarshintineEnchants.describe(tag) + MarshintineSkyRelics.tipSuffix(tag);   // v0.1.92 books and armour
+                if (hovered) { hoverTip = MarshintineToolWear.tip(blockFullName(id), id, tag) + (MarshintineEnchants.any(tag) ? " - " + MarshintineEnchants.describe(tag) : "") + MarshintineSkyRelics.tipSuffix(tag);
+                    richTip = MarshintineTooltip.forItem(blockFullName(id), tag, MarshintineToolWear.left(id, tag) + "/" + MarshintineToolWear.max(id), MarshintineToolWear.isBroken(id, tag), null); }
+            } else if (MarshintineEnchants.any(tag)) { if (hovered) { hoverTip = blockFullName(id) + " - " + MarshintineEnchants.describe(tag) + MarshintineSkyRelics.tipSuffix(tag); richTip = MarshintineTooltip.forItem(blockFullName(id), tag, "", false, MarshintineBaubles.tip(id)); }   // v0.1.92 books and armour
             } else if (ToolAttributeSystem.isToolOrWeapon(id)) {
                 int maxD = ToolAttributeSystem.getMaxDurability(id), curD = ToolAttributeSystem.getDurability(x * 31 + y, id);
                 float pct = Math.max(0f, Math.min(1f, (float) curD / Math.max(1, maxD)));
                 glDisable(GL_TEXTURE_2D); glColor3f(0.1f, 0.1f, 0.1f); fillRect(x + 4, y + sz - 6, sz - 8, 3);
                 glColor3f(1f - pct, pct, 0.25f); fillRect(x + 4, y + sz - 6, (int) ((sz - 8) * pct), 3);
-                if (hovered) { int sIdx = (y > 400) ? ((x - ((1280 - 396) / 2 + 14)) / 40) : -1; String ench = ToolAttributeSystem.slotEnchantName.containsKey(sIdx) ? " [" + ToolAttributeSystem.slotEnchantName.get(sIdx) + " " + ToolAttributeSystem.slotEnchantLevel.get(sIdx) + "]" : ""; hoverTip = blockFullName(id) + " (" + curD + "/" + maxD + ")" + ench; }
-            } else if (hovered) hoverTip = blockFullName(id) + MarshintineBaubles.tip(id);   // v0.1.112: what a bauble does
+                if (hovered) { int sIdx = (y > 400) ? ((x - ((1280 - 396) / 2 + 14)) / 40) : -1; String ench = ToolAttributeSystem.slotEnchantName.containsKey(sIdx) ? " [" + ToolAttributeSystem.slotEnchantName.get(sIdx) + " " + ToolAttributeSystem.slotEnchantLevel.get(sIdx) + "]" : ""; hoverTip = blockFullName(id) + " (" + curD + "/" + maxD + ")" + ench; richTip = MarshintineTooltip.forItem(blockFullName(id), tag, curD + "/" + maxD, false, ench.isEmpty() ? null : ench.trim()); }
+            } else if (hovered) { hoverTip = blockFullName(id) + MarshintineBaubles.tip(id); richTip = MarshintineTooltip.forItem(blockFullName(id), tag, "", false, MarshintineBaubles.tip(id)); }   // v0.1.112: what a bauble does
         }
     }
 
@@ -1452,6 +1454,26 @@ return true;
     static void fillRect(int x, int y, int w, int h) { glBegin(GL_QUADS); glVertex2f(x, y); glVertex2f(x + w, y); glVertex2f(x + w, y + h); glVertex2f(x, y + h); glEnd(); }
     static void strokeRect(int x, int y, int w, int h, float r, float g, float b) { glColor3f(r, g, b); glLineWidth(2.0f); glBegin(GL_LINE_LOOP); glVertex2f(x, y); glVertex2f(x + w, y); glVertex2f(x + w, y + h); glVertex2f(x, y + h); glEnd(); }
     public void drawCentered(int cx, int y, String text, float s, float r, float g, float b) { drawText(cx - (int) (text.length() * 6 * s) / 2, y, text, s, r, g, b); }
+    /** v0.1.140: a clean tooltip panel: dark violet glass, a two-tone violet border, and short coloured lines. */
+    private void drawRichTip(java.util.List<MarshintineTooltip.Line> lines, double mouseX, double mouseY, int w, int h) {
+        int tw = MarshintineTooltip.width(lines), th = MarshintineTooltip.height(lines);
+        int tx = (int) mouseX + 14, ty = (int) mouseY - 12;
+        if (tx + tw > w - 4) tx = (int) mouseX - tw - 14;
+        tx = Math.max(4, tx); ty = Math.max(4, Math.min(ty, h - th - 4));
+        glDisable(GL_TEXTURE_2D); glEnable(GL_BLEND); glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+        glColor4f(0.06f, 0.02f, 0.09f, 0.94f); fillRect(tx, ty, tw, th);
+        glBegin(GL_QUADS);   // the border: brighter violet at the top fading darker at the bottom
+        float[] top = {0.42f, 0.16f, 0.78f}, bot = {0.20f, 0.06f, 0.40f};
+        glColor4f(top[0], top[1], top[2], 1f); glVertex2f(tx + 1, ty + 1); glVertex2f(tx + tw - 1, ty + 1); glVertex2f(tx + tw - 1, ty + 3); glVertex2f(tx + 1, ty + 3);
+        glColor4f(bot[0], bot[1], bot[2], 1f); glVertex2f(tx + 1, ty + th - 3); glVertex2f(tx + tw - 1, ty + th - 3); glVertex2f(tx + tw - 1, ty + th - 1); glVertex2f(tx + 1, ty + th - 1);
+        for (int side = 0; side < 2; side++) { float x0 = side == 0 ? tx + 1 : tx + tw - 3;
+            glColor4f(top[0], top[1], top[2], 1f); glVertex2f(x0, ty + 1); glVertex2f(x0 + 2, ty + 1);
+            glColor4f(bot[0], bot[1], bot[2], 1f); glVertex2f(x0 + 2, ty + th - 1); glVertex2f(x0, ty + th - 1); }
+        glEnd();
+        int y = ty + 7;
+        for (MarshintineTooltip.Line l : lines) { drawText(tx + 9 + l.indent(), y, l.text(), l.scale(), l.r(), l.g(), l.b()); y += MarshintineTooltip.lineHeight(l); }
+    }
+
     public void drawText(int x, int y, String text, float s, float r, float g, float b) { drawText(x, y, text, s, r, g, b, 1f); }
     /** Vector text (v0.1.17: always drawn untextured, so a texture left bound by the caller can't hide it; alpha for fades). */
     public void drawText(int x, int y, String text, float s, float r, float g, float b, float a) {

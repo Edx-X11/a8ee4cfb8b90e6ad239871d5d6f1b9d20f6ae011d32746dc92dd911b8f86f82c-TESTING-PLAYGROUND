@@ -784,6 +784,55 @@ public final class MarshintineBooks {
                     "MPN: the Marshintine Portal Network, of the Kingdom of Tineri. The Nexus: the station in the sky. Undercity: a station of the Network under the hill. Key: your ticket. Arch: a portal. Dead arch: a closed one.",
                     "Starcradle: the seat of the Void Star, beneath the false sun. Breaker: one of three switches that carry the star's light up the levels. Trip: what a breaker does when you throw it in the wrong order. Fizz: the sound it makes.",
                     "Security hall: where a key is checked. Scanner arch: hums for a true key. Last crossing: do not ask the old porters about it. They will cry, and then they will tell you, and then you will cry."},
+            // v0.1.140 the Nexus: the Ring of Gates, the Globe of Tineri, and how the gates were closed (family "nexus"; The Quiet Gate and The Crown's Last Decree are rare)
+            {"Timetable of the Ring", "a clerk's board, the Ring of Gates", "none",
+                    "Gates of the Ring, sunwise from the east. One: Tineri, the Crown City. Two: the Seas of Lopan. Three: Meadowland. Four: the Undercity line. Five: the Sky Realm of Eon. Six: the Garden of Hollow.",
+                    "Seven: the Misty Veil. Eight: Yemora, fortress of the Knights. Nine: the BurTINAIN Delta. Ten: the Badlands. Eleven: the Tower of Mershintine. Twelve: no name is painted. The clerks call it the quiet gate.",
+                    "All gates open at the first bell and close at the twelfth. Keys are checked on the bridges. Passengers for the quiet gate will report to the Knight of Death and Woe, and to no one else. There have never been any."},
+            {"Ring Porter's Rules", "pinned inside a stall", "none",
+                    "One. Never stand in a gate when it hums. Two. Never carry a lamp through the Veil gate; it goes out and the dark remembers you. Three. Keep the sheep off the bridges. Four. Smile at the Lopan sailors. They bite.",
+                    "Five. When a gate goes dead, it is not broken. It is waiting for the far side. A gate needs both ends awake, like a conversation. You cannot shout into an empty room and call it talking.",
+                    "Six. If a passenger asks for the quiet gate, send for the Knight of Death and Woe at once, and do not let them out of your sight. Seven. Tip your porter. Eight. There is no rule eight. Nine. See rule six."},
+            {"A Tineri Trader's Ledger", "Morven Galt, stall nineteen", "none",
+                    "Sold: four bolts of Meadowland linen, a crate of Lopan pearls, nine jars of Highland honey, one brass globe (small, for a child). Bought: Delta salt, Badlands copper, a map of the Veil I am fairly sure is upside down.",
+                    "Rent to the Network: twelve coppers a week for a stall on the ring, forty for the concourse. The Crown takes a tithe on every key. The Kingdom of Tineri ran most of Marshintine, and it ran it from this ring.",
+                    "Last entry. The gates are closing one by one, sunwise. The Delta gate went at noon. They say the Knight of Void is shutting them so the enemy cannot follow. I have shut my stall. I am going down the Undercity line."},
+            {"Concourse Guidebook", "for visitors, price one copper", "none",
+                    "Welcome to the Nexus, heart of the Marshintine Portal Network, raised above the world by the Kingdom of Tineri. Pass the bridges from the Ring of Gates and enter the Grand Concourse beneath the Dome of a Thousand Lights.",
+                    "At its centre stands the Globe of Tineri, iron and brass, on which every city of the Network is marked. The flame inside it was lit by the first gatewrights and has never been allowed to go out. Please do not climb it.",
+                    "Galleries above offer the finest view in the world, which is to say, of the world. Lifts are by ladder. Meals are served on the first gallery. Sky ships berth at the docking arms below the Ring. Mind the edge."},
+            {"The Globe of Tineri", "Iselin Gow, gatewright", "none",
+                    "The globe in the Concourse is not an ornament. It is the Network's map and its heart. Every gate on the ring is tuned to a point on its iron, and the heart-flame inside keeps the tuning true.",
+                    "While the flame burns the gates remember where they lead. If it ever went out, every gate would forget at once, and the Network would be nothing but brass arches standing in the dark, humming to nobody.",
+                    "So we keep it fed, day and night, with a sliver of void star. If you are reading this and the flame still burns, then someone is still keeping it. Or something is. Thank them, whoever they are."},
+            {"Gatewright's Notes", "Iselin Gow, gatewright", "none",
+                    "A gate is two arches and a promise. The key carries the promise: it tells the arch where you mean to go and that you have paid. The arch asks the far arch if it is listening. If it is, the way opens.",
+                    "So a dead gate is not dead. It is an arch whose far side has gone to sleep. Wake the far station and the gate will wake with it, as the Undercity line woke when its city's star was set.",
+                    "I have left a list of the far stations in the Network office below the Concourse. Some are under hills, some under the sea, some in places best left asleep. Start with the near ones. Leave the quiet gate alone."},
+            {"Closing of the Gates", "Zariel FurrTail", "none",
+                    "I am closing the gates of the Nexus, sunwise, from the Crown City to the Tower. The enemy came up the Garden gate in the night and we held him on the bridges. He must not reach the Ring again.",
+                    "Each gate I close I seal with a word of the Void, so it cannot be forced from the far side, only woken from this one, by a key and a star. Our people will come home that way, one day, when it is safe.",
+                    "I leave the Undercity line till last, so the stragglers can get down. Then I go to Escoterra with the others. Keep the lamps lit, porters. Keep the flame fed. I will not be long. I am, of course, lying."},
+            {"The Quiet Gate", "Ava Luvien, Key keeper", "none",
+                    "The twelfth gate has no name because naming it would open it. It leads to Escoterra, between the void and light, where we have sealed Lord Vesprinc of the Garden of Hollow, and where I keep the only key.",
+                    "I have taken the key from the Network's vault and I carry it myself. Death and woe are my office: I am used to holding the things that no one else should hold. No porter, no clerk, no Crown may ask me for it.",
+                    "If you find this gate humming, run. If you find it open, it is too late to run, so close it behind you and come and find me. Bring a star. Bring the others, if any of us are left. Bring a sword."},
+            {"Dockmaster's Log", "the docking arms, below the Ring", "none",
+                    "Berthed today: the Lantern of Lopan, out of the Seas with pearls and salt; the Glen Rannoch, out of the Highlands with wool; two Eonfolk skiffs from the Sky Realm, crewed by people who will not tell me their names.",
+                    "The arms hold six ships. The seventh always circles until a berth is free, and complains. Sky ships are a nuisance; gates are cheaper. But you cannot put a herd of Highland cattle through an arch. We have tried.",
+                    "Last entry. No ships today. No ships yesterday. The Eonfolk skiffs left without paying and the Lopan captain wept on the arm. They say the Seas are at war. I am sealing the berths and going home."},
+            {"A Letter Home", "Kirsty, aged nine", "none",
+                    "Dear Gran. The Nexus is enormous. It is a ball made of iron the size of a mountain and there is a garden inside it and a giant globe with a fire in it. Da says the fire is older than you, which I said was not possible.",
+                    "We went up to the top gallery and looked down at the world through the window and it is BLUE. Marshintine is mostly blue. I saw Lopan and I think I saw our glen but Da says it was a cloud.",
+                    "There is a man who lights the lamps in the dome with a pole as long as a boat. He let me hold it. We are coming home on the Undercity line on Thursday. I am bringing you a brass globe. It is small. Love, Kirsty."},
+            {"The Crown's Last Decree", "sealed with the Crown of Tineri", "none",
+                    "By the Crown of Tineri, to every station of the Marshintine Portal Network: the war has reached the Ring. The Nexus is to be emptied. Every soul is to go down the lines to the stations and the stations to the hills.",
+                    "The keys are to be kept, not destroyed. The stars are to be left in their cradles. The flame in the Globe is to be fed by whoever stays. The gates are to be sealed by the Knight of Void, and opened by no one in our lifetimes.",
+                    "When the world is safe again, let the Network be woken from the bottom up, station by station, gate by gate, by whoever holds a key and the patience to use it. The Crown will not be here. The Network will."},
+            {"Lamplighter of the Dome", "Tam Baird, lamplighter", "none",
+                    "Nine hundred lamps in the Dome of a Thousand Lights. Nobody has ever counted the other hundred. I light them from the first gallery with a pole and a long arm and a longer patience, starting from the east.",
+                    "The NeroStone ring under the apex lights itself, being NeroStone, and the skylights let in the sun, being skylights, so really I am there for the lamps nobody else can reach, and for the company of the globe.",
+                    "When the Nexus empties I will stay and keep the flame. Someone has to. If you come up the line one day and find the lamps lit and the flame burning and an old man asleep on the gallery: wake him gently. He was waiting."},
     };
 
     /** v0.1.39: which family each book belongs to, index-aligned with JOURNALS (chests pick from their own family). */
@@ -805,12 +854,14 @@ public final class MarshintineBooks {
             "crypt", "crypt", "crypt", "crypt", "crypt", "crypt", "crypt", "crypt", "crypt", "crypt",   /* v0.1.110 the Eloyion parchments (the last three are rare) */
             "yemora", "yemora", "yemora", "yemora", "yemora", "yemora", "yemora", "yemora", "yemora", "yemora", "yemora", "yemora", "yemora", "yemora", "yemora", "yemora",
             "yemora", "yemora", "yemora", "yemora", "yemora", "yemora", "village", "village", "village", "village", "village", "village", "fisher", "fisher", "fisher", "fisher", "fisher", "fisher", "fisher", "fisher", "fisher", "fisher",
-            "mpn", "mpn", "mpn", "mpn", "mpn", "mpn", "mpn", "mpn", "mpn", "mpn", "mpn", "mpn", "mpn", "mpn", "mpn", "mpn", "mpn", "mpn", "mpn", "mpn", "mpn", "mpn", "mpn", "mpn", "mpn"};   /* v0.1.136 the Undercity's twenty-five */   /* v0.1.115 the Five by name; the empty villages (rare: The Candle of Eons, What the Nexus Is) */   /* v0.1.111 the Archive of Yemora (the last four are rare) */
+            "mpn", "mpn", "mpn", "mpn", "mpn", "mpn", "mpn", "mpn", "mpn", "mpn", "mpn", "mpn", "mpn", "mpn", "mpn", "mpn", "mpn", "mpn", "mpn", "mpn", "mpn", "mpn", "mpn", "mpn", "mpn",   /* v0.1.136 the Undercity's twenty-five */
+            "nexus", "nexus", "nexus", "nexus", "nexus", "nexus", "nexus", "nexus", "nexus", "nexus", "nexus", "nexus"};   /* v0.1.140 the Nexus's twelve */   /* v0.1.115 the Five by name; the empty villages (rare: The Candle of Eons, What the Nexus Is) */   /* v0.1.111 the Archive of Yemora (the last four are rare) */
 
     /** v0.1.39: the family of books a chest of this loot table holds. */
     public static String familyOf(String lootTable) {
         String t = lootTable == null ? "" : lootTable;
-        if (t.startsWith("marshintine:mpn") || t.startsWith("marshintine:nexus")) return "mpn";   /* v0.1.135 the Marshintine Portal Network */
+        if (t.startsWith("marshintine:nexus")) return "nexus";   /* v0.1.140 the Nexus's own twelve */
+        if (t.startsWith("marshintine:mpn")) return "mpn";   /* v0.1.135 the Marshintine Portal Network */
         if (t.startsWith("marshintine:dwarven")) return "dwarven";
         if (t.startsWith("marshintine:hollow_cathedral")) return "cathedral";
         if (t.startsWith("marshintine:hollow_capital")) return "capital";   // v0.1.50
@@ -847,7 +898,7 @@ public final class MarshintineBooks {
     public static int journalCount() { return JOURNALS.length; }
 
     /** v0.1.109: books found only rarely (one chest in eight of their family picks from these). */
-    static final java.util.Set<String> RARE = java.util.Set.of("Last Crossing", "For the Knight of Void", "The Engineer's Boy", "A Letter Never Sent", "When the Meadows Burned", "A Battle-Mage Confesses", "The Last Harvest Fair", "A Traveller at the Croft", "The Hidden Harvest God", "The Last Eloyion", "A Knight's Oath", "Ledger of the Living", "The Fifth Article", "Zariel to the Archive", "The Heart of Eons", "Vesprinc's Letter", "The Candle of Eons", "What the Nexus Is", "Scortin's Last Letter", "The Changed Fish");
+    static final java.util.Set<String> RARE = java.util.Set.of("Last Crossing", "For the Knight of Void", "The Engineer's Boy", "A Letter Never Sent", "When the Meadows Burned", "A Battle-Mage Confesses", "The Last Harvest Fair", "A Traveller at the Croft", "The Hidden Harvest God", "The Last Eloyion", "A Knight's Oath", "Ledger of the Living", "The Fifth Article", "Zariel to the Archive", "The Heart of Eons", "Vesprinc's Letter", "The Candle of Eons", "What the Nexus Is", "Scortin's Last Letter", "The Changed Fish", "The Quiet Gate", "The Crown's Last Decree");
     public static final int RARE_PERCENT = 12;
     /** Whether the k-th journal (1-based) is a rare find. */
     public static boolean rare(int k) { return k >= 1 && k <= JOURNALS.length && RARE.contains(JOURNALS[k - 1][0]); }

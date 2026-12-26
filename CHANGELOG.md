@@ -18,6 +18,25 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.140: The Nexus VI: Ring Lore
+
+The Nexus remembers.
+
+- **Twelve new books** from the Nexus, found in the chests on the Ring of Gates and in the Undercity Stations:
+  - *Timetable of the Ring*, *Ring Porter's Rules*, *A Tineri Trader's Ledger*, *Concourse Guidebook*, *The Globe of Tineri*, *Gatewright's Notes*;
+  - *Closing of the Gates* (written by Zariel FurrTail), *Dockmaster's Log*, *A Letter Home* and *Lamplighter of the Dome*;
+  - two rare ones: *The Quiet Gate* and *The Crown's Last Decree*.
+- **The gates have names.** Use a dead gate on the Ring and it tells you where it once led: Tineri the Crown City, the Seas of Lopan, Meadowland, the Sky Realm of Eon, the Garden of Hollow, the Misty Veil, Yemora, the BurTINAIN Delta, the Badlands, the Tower of Mershintine, and the quiet gate, which has no name painted on it at all.
+- **The Globe of Tineri** in the Concourse turns out to be the Network's heart. Its flame keeps every gate tuned, and someone has kept it burning all this time.
+- **Clean tooltips.** Item tooltips are now a neat panel of short lines instead of one long strip across the screen:
+  - the item's name, in gold when it's enchanted or a relic;
+  - its durability;
+  - an **Enchantments:** list, each enchantment in amber with what it does beneath it in grey;
+  - any note, such as Sky Relic or what a bauble does.
+  Long button hints now wrap the same way.
+- The lore wiki has a new section on the sphere and the Ring of Gates.
+- Removed Attam.
+
 ## Alpha v0.1.139: The Nexus V: The Grand Nexus
 
 The Nexus has been rebuilt as the megastructure it was always meant to be.

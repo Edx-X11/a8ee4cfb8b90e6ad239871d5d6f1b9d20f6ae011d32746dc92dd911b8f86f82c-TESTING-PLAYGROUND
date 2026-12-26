@@ -169,7 +169,7 @@ public final class MarshintineUndercityPower {
         if (app.veil.travelCooldown > 0f) return true;
         int held = app.menu.invIds[app.selectedSlot] & 0xFFFF;
         if (app.veil.dimension == MarshintineNexusHub.NEXUS) {
-            if (!live) { app.chat.addMessage("A dead gate. Its destination is lost, and nothing answers your key."); return true; }
+            if (!live) { app.chat.addMessage(MarshintineNexusHub.gateMessage(bx, bz)); return true; }   /* v0.1.140 */
             MarshintineNexusHub.goHome(app, false);
             return true;
         }

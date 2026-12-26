@@ -42,7 +42,7 @@ public final class MarshintineNexusHub {
     /** v0.1.139: the Nexus's own riveted iron plate. */
     public static final int S_IRON = 125, T_IRON = 218;
     static final int IRON = S_IRON;
-    public static final String LOOT_STALL = "marshintine:mpn_market_chest";
+    public static final String LOOT_STALL = "marshintine:nexus_stall_chest";
 
     static int[] h(int meta) { return new int[]{HOST, meta}; }
     static int[] b(int id) { return new int[]{id, 0}; }
@@ -62,6 +62,23 @@ public final class MarshintineNexusHub {
     }
     public static int[] cubeTile(int meta) { return meta == S_IRON ? MarshintineAtlasExt.tile(T_IRON) : null; }
     public static void paintTerrain(int[] sheet, int w, int cell) { MarshintinePumpkins.put(sheet, w, cell, T_IRON, iron16()); }
+
+    /** v0.1.140: where each gate of the Ring once led, sunwise from the east (index = the spoke, 0 east, 3 south). */
+    public static final String[] GATE_NAMES = {"Tineri, the Crown City", "the Seas of Lopan", "Meadowland", "the Undercity line",
+            "the Sky Realm of Eon", "the Garden of Hollow", "the Misty Veil", "Yemora, fortress of the Knights", "the BurTINAIN Delta",
+            "the Badlands", "the Tower of Mershintine", "(no name is painted here)"};
+    static final String[] GATE_LINES = {"The Crown's own gate. Its brass is the brightest on the Ring, polished by a thousand years of ceremony.",
+            "Salt has crusted on the arch. You can almost hear gulls.", "A dried sprig of heather is tucked behind the keystone.",
+            "", "The arch is cold, and faintly smells of rain far above the clouds.", "Someone has scratched a warning into the brass, and someone else has tried to scratch it out.",
+            "Mist beads on the dead glass, though there is no mist here.", "Five notches are cut in the frame, one for each Knight.",
+            "Mud from the Delta has dried on the threshold.", "The frame is scorched copper-red by a sun that is not this one.",
+            "A crack runs through the keystone, like the crack through the Tower.", "The quiet gate. The dead glass is darker than the others, and it is very, very still."};
+    /** Which gate of the Ring a block belongs to (0..11). */
+    public static int gateAt(int x, int z) { return Math.floorMod((int) Math.round(Math.atan2(z + 0.5, x + 0.5) / SECTOR), 12); }
+    public static String gateMessage(int x, int z) {
+        int g = gateAt(x, z);
+        return "The gate to " + GATE_NAMES[g] + ". Dead: its far side sleeps, and nothing answers your key. " + GATE_LINES[g];
+    }
 
     /** Where the Undercity line arrives: on the Ring of Gates in front of the southern gate, facing the sphere. */
     public static double[] arrival() { return new double[]{0.5, BASE + 1, GATE_R - 3.5}; }
