@@ -61,6 +61,35 @@ Nexus arches so the enemy could not follow the people up. The stations still sta
 Stationmaster's books say a city can be woken again: throw the breakers in the order the morning trains ran (market,
 hotel, offices) and set a Void Star in the Starcradle.
 
+### The sphere and the Ring of Gates
+
+Seen up close, the Nexus is a sphere of riveted iron and brass more than a hundred blocks across, banded with windows
+and lamps and crowned with a dome of skylights. A spire rises from its top, and a long spindle hangs beneath it. Inside,
+under the **Dome of a Thousand Lights**, lies the Grand Concourse. At its heart stands the **Globe of Tineri**, the
+Network's map and its heart. Every gate is tuned to a point on its iron, and the heart-flame inside, fed with slivers of
+void star, keeps the tuning true. Around the sphere runs the **Ring of Gates**, twelve great arches that, sunwise from the
+east, led to:
+
+1. Tineri, the Crown City
+2. the Seas of Lopan
+3. Meadowland
+4. the Undercity line
+5. the Sky Realm of Eon
+6. the Garden of Hollow
+7. the Misty Veil
+8. Yemora, fortress of the Knights
+9. the BurTINAIN Delta
+10. the Badlands
+11. the Tower of Mershintine
+12. the **quiet gate**, which has no painted name. It leads to Escoterra, where Vesprinc is sealed, and Ava Luvien, the
+    Key keeper, carries its only key herself.
+
+A gate is "two arches and a promise". A dead gate is not broken: its far side is asleep. When the enemy came up the
+Garden gate, Zariel closed the gates sunwise and sealed each one so it can only be woken from the Nexus side, by a key
+and a star. The Crown's last decree emptied the Nexus and asked that, when the world is safe, the Network be woken "from
+the bottom up, station by station, gate by gate". The Undercity line was left open till last, so the stragglers could
+get down.
+
 ## Places
 
 - **The Meadowland**, Skarini's charge, burned in the war and is now the **Badlands**: leftover magic and demons.
