@@ -1063,6 +1063,7 @@ public final class MarshintineTerrainGen {
             int margin = b == BiomeProvider.Biome.OLD_GROWTH_WOODLAND ? 3 : b == BiomeProvider.Biome.MOSSY_TANGLEWOOD ? 4 : 2;
             if (rarity > 0 && lx >= margin && lx <= 15 - margin && lz >= margin && lz <= 15 - margin && rng.nextInt(rarity) == 0) {
                 biomeTree(c, b, lx, surf, lz, rng);
+                MarshintineBees.maybeNest(c, seed, s, b, lx, surf, lz);   /* v0.1.150 bee nests on meadow trees (generation 170) */
                 continue;
             }
             if (snowy || worldType == 2) continue;

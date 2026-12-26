@@ -58,6 +58,7 @@ public final class MarshintineShowcase {
                     case "title" -> { TITLE = p[1]; MarshintinePanoramaWorld.OVERRIDE = new long[]{Long.parseLong(p[2]), Long.parseLong(p[3]), Long.parseLong(p[4])}; }   // v0.1.65: the title screen over a seed and spot
                     case "signtext" -> SIGN_TEXTS.add(new String[]{p[1], p[2], p[3], l.substring(l.indexOf(p[4], l.indexOf(p[3]) + p[3].length())).trim().replace("\\n", "\n")});   /* v0.1.143: x y z facing[,dye]|lines */
                     case "veilportal", "skygate", "voidgate" -> FX_GATES.add(new int[]{p[0].equals("veilportal") ? 0 : p[0].equals("skygate") ? 1 : 2, Integer.parseInt(p[1]), Integer.parseInt(p[2]), Integer.parseInt(p[3])});   /* v0.1.147 portals for the particle shots */
+                    case "bee" -> BEES.add(new double[]{Double.parseDouble(p[1]), Double.parseDouble(p[2]), Double.parseDouble(p[3]), Double.parseDouble(p[4]), p.length > 5 ? Double.parseDouble(p[5]) : 0});   /* v0.1.150 a bee hovering for a close-up: x y z yaw flags (1 pollen, 2 angry, 4 baby) */
                     case "hold" -> HOLD = Integer.parseInt(p[1]);   /* v0.1.147 an item in hand (the Wayfinder) */
                     case "ucpower" -> UC_POWER = true;   /* v0.1.137: the Undercity Station in the shots is woken */
                     case "farmdemo" -> FARM_DEMO = true;   // v0.1.71: a farm on the stage (needs "stage")
@@ -122,6 +123,16 @@ public final class MarshintineShowcase {
             for (int[] f : FX_GATES) {
                 if (f[0] == 2) g.veil.gates.add(new int[]{f[1], f[2], f[3]});
                 else g.veil.portals.add(new MarshintineMistyVeil.Portal(f[0] == 1 ? MarshintineSkyGate.CODE + g.veil.dimension : g.veil.dimension, f[1], f[2], f[3], true));
+            }
+        }
+        if (!BEES.isEmpty() && g.mobs.stream().noneMatch(mm -> mm.kind == MarshintineBees.BEE) && g.chunkWorld.chunks.containsKey(InfiniteChunkWorld.key(Math.floorDiv((int) Math.floor(BEES.get(0)[0]), 16), Math.floorDiv((int) Math.floor(BEES.get(0)[2]), 16)))) {   /* v0.1.150 (again if the realm's start cleared them) */
+            beesAdded = true; MarshintineBees.showcaseHover = true;
+            for (double[] b : BEES) {
+                MarshintineGameApp.MobEntity m = new MarshintineGameApp.MobEntity(MarshintineBees.BEE, b[0], b[1], b[2]);
+                m.bodyYaw = m.yaw = (float) b[3]; int fl = (int) b[4];
+                m.baby = (fl & 4) != 0; MarshintineBees.Bee st = MarshintineBees.state(m); st.nectar = (fl & 1) != 0; if ((fl & 2) != 0) st.anger = 999f;
+                m.walkPhase = (float) (b[0] * 7 + b[2] * 3);
+                g.mobs.add(m);
             }
         }
         if (HOLD != 0) { g.menu.invIds[0] = HOLD; g.menu.invCounts[0] = 1; g.selectedSlot = 0; }
@@ -243,6 +254,7 @@ public final class MarshintineShowcase {
     static int[] STAGE = null; static boolean FARM_DEMO = false; static boolean UC_POWER = false;
     static final List<String[]> SIGN_TEXTS = new ArrayList<>();
     static final List<int[]> FX_GATES = new ArrayList<>(); static int HOLD = 0; static boolean fxGatesAdded;
+    static final List<double[]> BEES = new ArrayList<>(); static boolean beesAdded;
     static String lastScroll = "";
     static final java.util.List<double[]> POSED = new java.util.ArrayList<>();
     static final java.util.List<MarshintineGameApp.MobEntity> POSED_MOBS = new java.util.ArrayList<>();

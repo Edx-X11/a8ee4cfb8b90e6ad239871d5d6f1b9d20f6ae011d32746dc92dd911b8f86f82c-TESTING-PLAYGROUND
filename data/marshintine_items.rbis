@@ -523,4 +523,16 @@ game.register_items([
     { id: 647, key: "enchanted_scroll", name: "ENCHANTED SCROLL", icon: [14, 35], stack: 1, category: :tools },   // v0.1.145 enchanted scrolls
     { id: 648, key: "waystation", name: "WAYSTATION", icon: [15, 35], stack: 64, category: :decoration },   // v0.1.146 waystations
     { id: 649, key: "warp_scroll", name: "WARP SCROLL", icon: [0, 36], stack: 1, category: :tools },   // v0.1.146
+    { id: 650, key: "bee_nest", name: "BEE NEST", icon: [1, 36], stack: 64, category: :decoration },   // v0.1.150 bees and honey
+    { id: 651, key: "beehive", name: "BEEHIVE", icon: [2, 36], stack: 64, category: :decoration },   // v0.1.150
+    { id: 652, key: "honeycomb", name: "HONEYCOMB", icon: [3, 36], stack: 64, category: :miscellaneous },   // v0.1.150
+    { id: 653, key: "honey_bottle", name: "HONEY BOTTLE", icon: [4, 36], stack: 16, category: :food },   // v0.1.150
+    { id: 654, key: "glass_bottle", name: "GLASS BOTTLE", icon: [5, 36], stack: 64, category: :tools },   // v0.1.150
+    { id: 655, key: "beeswax", name: "BEESWAX", icon: [6, 36], stack: 64, category: :miscellaneous },   // v0.1.150
+    { id: 656, key: "honey_block", name: "HONEY BLOCK", icon: [7, 36], stack: 64, category: :building_materials },   // v0.1.150
+    { id: 657, key: "honeycomb_block", name: "HONEYCOMB BLOCK", icon: [8, 36], stack: 64, category: :building_materials },   // v0.1.150
+    { id: 658, key: "beeswax_block", name: "BEESWAX BLOCK", icon: [9, 36], stack: 64, category: :building_materials },   // v0.1.150
+    { id: 659, key: "bee_jar", name: "BEE JAR", icon: [10, 36], stack: 16, category: :tools },   // v0.1.150
+    { id: 660, key: "bee_in_a_jar", name: "BEE IN A JAR", icon: [11, 36], stack: 1, category: :tools },   // v0.1.150
+    { id: 661, key: "honey_extractor", name: "HONEY EXTRACTOR", icon: [12, 36], stack: 64, category: :tools },   // v0.1.150
 ])

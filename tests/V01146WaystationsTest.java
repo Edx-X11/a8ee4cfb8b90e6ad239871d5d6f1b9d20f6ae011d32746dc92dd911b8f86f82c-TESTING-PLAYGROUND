@@ -14,7 +14,7 @@ public class V01146WaystationsTest {
         MarshintineTerrainGen.active = s;
         MarshintineItemRegistry.ItemDef w = MarshintineItemRegistry.get(648), sc = MarshintineItemRegistry.get(649);
         check(w != null && w.displayName.equals("WAYSTATION") && w.placeableBlockId == MarshintineStates114.STONE_HOST && sc != null && sc.displayName.equals("WARP SCROLL") && sc.maxStack == 1, "two new items: the Waystation (placed as a block) and the Warp Scroll");
-        check(MarshintineItemRegistry.LAST_EXTRA == 649 && MarshintineWorld114.GEN_VERSION == 169, "the item list ends at 649; new worlds are generation 169");
+        check(MarshintineItemRegistry.LAST_EXTRA >= 649 && MarshintineWorld114.GEN_VERSION >= 169, "the item list reaches 649; new worlds are generation 169 or later");
         check(Arrays.equals(MarshintineWaystations.recipe(new int[]{0, 273, 0, 3, 7, 3, 3, 3, 3}, 3, 3), new int[]{648, 1}) && MarshintineWaystations.recipe(new int[]{3, 3, 3, 3, 3, 3, 3, 3, 3}, 3, 3) == null, "crafted from a skeer shard over a rose crystal, set in Highland Slate");
         // states
         for (int m : new int[]{MarshintineWaystations.S_BASE, MarshintineWaystations.S_TOP, MarshintineWaystations.S_TOP_LIT})

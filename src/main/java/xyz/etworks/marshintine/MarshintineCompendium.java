@@ -35,6 +35,15 @@ public final class MarshintineCompendium {
             new Adv("every_note", Tab.HIGHLANDS, "Every Note", "Hear 40 different pieces of music.", "heard:40"),
             new Adv("night_music", Tab.HIGHLANDS, "After Dark", "Hear one of the pieces that only play at night.", "event:night_music"),
             new Adv("angler", Tab.HIGHLANDS, "Loch Angler", "Catch a fish.", "event:fish_caught"),
+            new Adv("stung", Tab.HIGHLANDS, "Did You Get Stung?", "Get stung by a bee.", "event:bee_stung"),   /* v0.1.150 Bees and Honey */
+            new Adv("sweet", Tab.HIGHLANDS, "Sweet as Honey", "Bottle honey from a full hive.", "have:honey_bottle"),
+            new Adv("bee_our_guest", Tab.HIGHLANDS, "Bee Our Guest", "Take honey from a hive with a campfire under it, without angering the bees.", "event:honey_calm"),
+            new Adv("busy_bees", Tab.HIGHLANDS, "The Birds and the Bees", "Breed two bees with flowers.", "event:bee_bred"),
+            new Adv("moving_house", Tab.HIGHLANDS, "Moving House", "Move a hive with its bees inside, using Silk Touch.", "event:bees_moved"),
+            new Adv("bee_in_a_jar", Tab.HIGHLANDS, "Bee in a Jar", "Catch a bee in a Bee Jar.", "event:bee_caught"),
+            new Adv("sticky", Tab.HIGHLANDS, "Sticky Situation", "Slide down the side of a Honey Block.", "event:honey_slide"),
+            new Adv("keeper", Tab.CRAFT, "Keeper of the Hive", "Have a Honey Extractor bottle honey for you.", "event:honey_extracted"),
+            new Adv("waxed", Tab.CRAFT, "Waxing Lyrical", "Render honeycomb into beeswax.", "have:beeswax"),
             // Depths
             new Adv("below_sea", Tab.DEPTHS, "Under the Hill", "Go below Y 0.", "below:0"),
             new Adv("old_floor", Tab.DEPTHS, "Past the Old Floor", "Go below Y -100, where the world once ended.", "below:-100"),

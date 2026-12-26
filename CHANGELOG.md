@@ -18,6 +18,28 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.150: Bees and Honey
+
+- **Bees.** Bees now live in the Highlands. Each one has a striped body, big dark eyes, antennae, a stinger, six legs and two pairs of see-through wings that beat as it flies. A bee carrying pollen is dusted yellow, an angry bee's eyes glow red, and a baby bee is half the size.
+- **Bees go about their day.** Bees fly out from their nest to the flowers, hover there to gather pollen, then carry it home. They stay in at night and in the rain. A bee carrying pollen helps the crops it flies over grow.
+- **Bee Nests** grow on trees in meadows, lowlands and birch woods. Each wild nest starts with two or three bees. Nests only appear in newly generated land.
+- **Beehives.** Craft a Beehive from planks and honeycomb and the bees will move in. Each nest or hive holds up to three bees. Every bee that comes home with pollen adds honey, and when the hive is full, honey drips from its opening.
+- **Harvesting honey.** Use shears on a full hive for three honeycomb, or a glass bottle for a Honey Bottle. Be careful: every bee from that hive will come after you, unless a campfire is burning underneath to calm them with its smoke.
+- **Stings.** A sting hurts and poisons you, and the bee that stung you dies soon after. Drinking a Honey Bottle cures poison and fills you up, and you keep the bottle.
+- **Moving bees.** Break a hive or nest with a Silk Touch tool and the bees and honey come with it. Catch a single bee in a Bee Jar and let it go somewhere else, or put it straight into a hive. Hold a flower and bees will follow you. Feed two bees flowers and they'll have a baby.
+- **The Honey Extractor.** Build one next to a hive, with a chest touching it. It takes glass bottles from the chest, fills them with honey and puts them back. The bees don't mind it at all. With no bottles in the chest, it collects honeycomb instead.
+- **New blocks:** the sticky Honey Block (slow to walk on, and you slide slowly down its sides and land safely), the Honeycomb Block and the Beeswax Block. Smelt honeycomb in the Kiln to make beeswax, and three glass make three Glass Bottles.
+- **Nine new advancements,** including "Did You Get Stung?", "Bee Our Guest" and "Sticky Situation".
+
+### For developers
+
+- New class `MarshintineBees`: bee mob kind 40, the bee's behaviour, homes, saving, recipes, textures and the bee model.
+- Bee homes and blocks are stone-host states 140–159 (no new block ids). The new items are 650–661.
+- Each realm saves its bee homes in `bees.txt`, written atomically.
+- New worlds use world generation 170, which adds the nests.
+- V01150BeesTest runs 124 checks, including a real bee flying from its hive to a flower and back.
+- Removed Attam.
+
 ## Alpha v0.1.149: Torches on the Wall
 
 - **Torches hang on walls,** as in Minecraft. Place a rose torch on the side of a block and it mounts on that wall, with its foot against the stone and the torch leaning out into the room. Place it on the ground and it stands up straight. Torches can't go on ceilings.

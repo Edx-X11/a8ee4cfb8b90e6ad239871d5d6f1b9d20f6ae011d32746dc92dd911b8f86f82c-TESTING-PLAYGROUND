@@ -262,6 +262,7 @@ public final class MarshintineAtlasExt2 {
         if (id >= MarshintineWriting.WRITERS_TABLE && id <= MarshintineWriting.WRITTEN_SCROLL) return MarshintineWriting.icon16(id);   /* v0.1.143 */
         if (id == MarshintineEnchantedScrolls.ENCHANTED_SCROLL) return MarshintineEnchantedScrolls.icon16();   /* v0.1.145 */
         if (id == MarshintineWaystations.WAYSTATION || id == MarshintineWaystations.WARP_SCROLL) return MarshintineWaystations.icon16(id);   /* v0.1.146 */
+        if (id >= MarshintineBees.FIRST_ITEM && id <= MarshintineBees.LAST_ITEM) return MarshintineBees.icon16(id);   /* v0.1.150 */
         if (id >= MarshintineBaubles.FIRST_ITEM && id <= MarshintineBaubles.LAST_ITEM) return MarshintineBaubles.icon16(id);   /* v0.1.112 */
         if (id >= MarshintineSeas.FIRST_ITEM && id <= MarshintineSeas.LAST_ITEM) return MarshintineSeas.icon16(id);   /* v0.1.116 */
         if (id >= MarshintineBaubles.FISH_FIRST && id <= MarshintineBaubles.FISH_LAST) return MarshintineBaubles.icon16(id);   /* v0.1.117 */

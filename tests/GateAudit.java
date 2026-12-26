@@ -79,6 +79,10 @@ public class GateAudit {
         // v0.1.109: the Sky Gardens' recipes are computed in code too
         { int[] gold = new int[9]; java.util.Arrays.fill(gold, MarshintineStarfall.ASTRAL_GOLD); gold[4] = MarshintineSkyFarm.SKY_CARROT;
           for (int[] o : new int[][]{MarshintineSkyFarm.recipe(new int[]{558, 558, 558}, 1, 3), MarshintineSkyFarm.recipe(gold, 3, 3), MarshintineSkyFarm.recipe(new int[]{564}, 1, 1), MarshintineSkyFarm.recipe(new int[]{563}, 1, 1)}) if (o != null) outputs.add(o[0]); }
+        // v0.1.150: the bees' recipes are computed in code
+        { final int P = 10, C = 652, G = 26, B = 654, H = 653, HB = 656, W = 655;
+          for (int[][] br : new int[][][]{{{P, P, P, C, C, C, P, P, P}, {3, 3}}, {{G, 0, G, 0, G, 0}, {2, 3}}, {{H, H, H, H}, {2, 2}}, {{C, C, C, C}, {2, 2}}, {{W, W, W, W}, {2, 2}}, {{0, G, 0, G, C, G, 0, G, 0}, {3, 3}}, {{0, B, 0, B, HB, B, 0, B, 0}, {3, 3}}}) {
+              int[] o = MarshintineBees.recipe(br[0], br[1][0], br[1][1]); if (o != null) outputs.add(o[0]); } }
         List<String> noRecipe = new ArrayList<>();
         for (int id = 245; id <= last; id++) {
             var d = MarshintineItemRegistry.get(id);

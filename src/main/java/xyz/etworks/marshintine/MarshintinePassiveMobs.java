@@ -338,6 +338,11 @@ public final class MarshintinePassiveMobs {
             Random rt = new Random(9000 + t);
             for (int y = 0; y < 16; y++) for (int x = 0; x < 16; x++) px[(oy + y) * S + ox + x] = MarshintineSkyCreatures.texel(t, x, y, rt.nextDouble());
         }
+        for (int t = MarshintineBees.M_FIRST; t <= MarshintineBees.M_LAST; t++) {   /* v0.1.150 the bee */
+            int ox = (t % 8) * 16, oy = (t / 8) * 16;
+            Random rt = new Random(9200 + t);
+            for (int y = 0; y < 16; y++) for (int x = 0; x < 16; x++) px[(oy + y) * S + ox + x] = MarshintineBees.texel(t, x, y, rt.nextDouble());
+        }
         for (int t = MarshintineBattleTowers.FIRST_TILE; t <= MarshintineBattleTowers.LAST_TILE; t++) {   /* v0.1.101 the Tower Golem */
             int ox = (t % 8) * 16, oy = (t / 8) * 16;
             Random rt = new Random(9100 + t);
@@ -387,7 +392,7 @@ public final class MarshintinePassiveMobs {
             if (m.kind == MarshintineHollowCathedral.WRAITH) light = Math.max(light, 0.78f + 0.08f * (float) Math.sin(m.walkPhase * 0.7));   // v0.1.38: lit by its own lantern
             if (m.kind == MarshintineCapital.REGENT) light = Math.max(light, 0.7f + 0.06f * (float) Math.sin(m.walkPhase * 0.5));   // v0.1.51: lit by its crown
             hurt = m.hurtTimer > 0 ? Math.min(1f, m.hurtTimer / 0.35f) : 0f;
-            if (m.kind != WISP && m.kind != MarshintineWildlife.JELLYFISH) HorizonShadowRenderer.drawContactShadow(w, m.x, m.y, m.z, m.kind == ELDER_COO ? 0.95f : m.kind == COO ? 0.55f : (isBird(m.kind) || m.kind == MarshintineWildlife.PUFFIN) ? 0.25f : 0.45f);
+            if (m.kind != WISP && m.kind != MarshintineWildlife.JELLYFISH) HorizonShadowRenderer.drawContactShadow(w, m.x, m.y, m.z, m.kind == MarshintineBees.BEE ? 0.14f : m.kind == ELDER_COO ? 0.95f : m.kind == COO ? 0.55f : (isBird(m.kind) || m.kind == MarshintineWildlife.PUFFIN) ? 0.25f : 0.45f);
             glEnable(GL_TEXTURE_2D); glBindTexture(GL_TEXTURE_2D, tex);
             glPushMatrix();
             glTranslated(m.x, m.y, m.z);

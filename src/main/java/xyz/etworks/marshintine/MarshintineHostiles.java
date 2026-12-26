@@ -33,9 +33,9 @@ public final class MarshintineHostiles {
     public static boolean isHostile(int kind) { return (kind >= FIRST && kind <= LAST) || isGuardian(kind); }
     /** v0.1.19: the Sky Citadel guardians (Storm Sentinel 23, Sky Wisp 24) behave as hostile creatures. */
     /** v0.1.87: creatures in this machinery that never harm anyone (the Lantern Moths): they don't count against the monster cap. */
-    public static boolean isHarmless(int kind) { return kind == MarshintineLanternMoths.MOTH || MarshintineSkyCreatures.harmless(kind); }   /* v0.1.99: and the Cloud Rams and Zephyr Rays */
+    public static boolean isHarmless(int kind) { return kind == MarshintineLanternMoths.MOTH || kind == MarshintineBees.BEE || MarshintineSkyCreatures.harmless(kind); }   /* v0.1.150: bees too (they sting only when angered) */   /* v0.1.99: and the Cloud Rams and Zephyr Rays */
 
-    public static boolean isGuardian(int kind) { return kind == MarshintineStratosphere.SENTINEL || kind == MarshintineStratosphere.WISP || kind == MarshintineOldKeeps.WARDEN || kind == MarshintineHollowCathedral.WRAITH || kind == MarshintineCapital.REGENT || kind == MarshintineHollowBiomes.CRAWLER || kind == MarshintineHollowBiomes.DRIFTER || kind == MarshintineDelta.FOG_WRAITH || kind == MarshintineVoidRifts.RIFTLING || kind == MarshintineVoidRifts.WARDEN || kind == MarshintineGloomrays.GLOOMRAY || kind == MarshintineLanternMoths.MOTH || kind == MarshintineRootmother.MOTHER || MarshintineSkyCreatures.is(kind); }   // v0.1.22 Warden, v0.1.23 Hollow creatures: and the Hollow Warden
+    public static boolean isGuardian(int kind) { return kind == MarshintineStratosphere.SENTINEL || kind == MarshintineStratosphere.WISP || kind == MarshintineOldKeeps.WARDEN || kind == MarshintineHollowCathedral.WRAITH || kind == MarshintineCapital.REGENT || kind == MarshintineHollowBiomes.CRAWLER || kind == MarshintineHollowBiomes.DRIFTER || kind == MarshintineDelta.FOG_WRAITH || kind == MarshintineVoidRifts.RIFTLING || kind == MarshintineVoidRifts.WARDEN || kind == MarshintineGloomrays.GLOOMRAY || kind == MarshintineLanternMoths.MOTH || kind == MarshintineRootmother.MOTHER || MarshintineSkyCreatures.is(kind) || kind == MarshintineBees.BEE; }   // v0.1.22 Warden, v0.1.23 Hollow creatures: and the Hollow Warden
 
     /** Melee damage per hit (Bog Slime by size: big, medium, small). */
     public static int damage(MarshintineGameApp.MobEntity m) {
@@ -69,6 +69,7 @@ public final class MarshintineHostiles {
 
     public static String deathCause(int kind) {
         if (MarshintineSkyCreatures.is(kind)) return MarshintineSkyCreatures.deathCause(kind);   /* v0.1.99 */
+        if (kind == MarshintineBees.BEE) return "STUNG BY A BEE";   /* v0.1.150 */
         return switch (kind) {
             case PALESKEER -> "TAKEN BY A PALESKEER";
             case DROVI -> "DRAGGED DOWN BY A DROVI";
@@ -133,6 +134,7 @@ public final class MarshintineHostiles {
         if (m.anger > 0) m.anger = Math.max(0f, m.anger - dt);
         if (m.hurtTimer > 0.3f) m.anger = 30f;   // anything struck fights back
         if (playerCreative) return false;
+        if (m.kind == MarshintineBees.BEE) return MarshintineBees.hunts(m);   /* v0.1.150: only an angry bee */
         switch (m.kind) {
             case PALESKEER -> { if (lookedAt(m, px, pz) && m.anger <= 0) { m.anger = 25f; SoundEngine.playMobCall(PALESKEER, dist); } return m.anger > 0; }
             case CRAG_SPIDER -> {   // calm in bright daylight unless provoked
@@ -179,6 +181,7 @@ public final class MarshintineHostiles {
         if (m.kind == MarshintineVoidRifts.WARDEN) { MarshintineVoidRifts.wardenMove(m, w, rng, px, py, pz, hunt, dt); return -1; }   // v0.1.81
         if (m.kind == MarshintineGloomrays.GLOOMRAY) { MarshintineGloomrays.move(m, w, rng, px, py, pz, hunt, dt); return -1; }   // v0.1.83
         if (m.kind == MarshintineLanternMoths.MOTH) { MarshintineLanternMoths.move(m, w, rng, px, py, pz, hunt, dt); return -1; }   // v0.1.86
+        if (m.kind == MarshintineBees.BEE) { MarshintineBees.move(m, w, rng, px, py, pz, dt); return -1; }   /* v0.1.150 */
         if (MarshintineSkyCreatures.is(m.kind)) { MarshintineSkyCreatures.move(m, w, rng, px, py, pz, hunt, dt); return -1; }   /* v0.1.99 */
         if (m.kind == MarshintineRootmother.MOTHER) { MarshintineRootmother.move(m, w, rng, px, py, pz, hunt, dt); return -1; }   // v0.1.88
         if (m.kind == MarshintineStratosphere.WISP || m.kind == MarshintineHollowBiomes.DRIFTER) { hover(m, w, rng, px, py, pz, hunt, dt); return -1; }   // v0.1.19 wisps fly; v0.1.23 so do Spore Drifters

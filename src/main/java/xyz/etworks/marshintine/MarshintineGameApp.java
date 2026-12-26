@@ -735,6 +735,7 @@ public final class MarshintineGameApp {
             vy -= 28.0 * dt;
         }
         if (spr && len != 0 && !swimming) hungerState.addExhaustion(MarshintineHunger.EX_SPRINT_BLOCK * (float) spd * dt);
+        if (!spectator) { double[] hv = MarshintineBees.honey(chunkWorld, px, py, pz, vx, vy, vz, onGround); vx = hv[0]; vy = hv[1]; vz = hv[2]; if (hv[3] > 0) peakFallY = py; }   /* v0.1.150 honey blocks */
         double[] specPos = null, specVel = null;   // v0.1.70: spectators fly through everything
         if (spectator && riding == null && piloting == null) { specVel = MarshintineSpectator.velocity(mf, ms, jmp, snk, yaw, spectatorSpeed, GameOptions.isDown(window, GameOptions.Key.SPRINT)); specPos = MarshintineSpectator.move(px, py, pz, specVel, dt); }
         double nx = px + vx * dt; boolean hitX = collidesBox(nx, py, pz); if (!hitX && (!snk || !onGround || hasSupport(nx, py, pz))) px = nx;
@@ -1569,6 +1570,7 @@ public final class MarshintineGameApp {
         if (MarshintineBosses.isBoss(m.kind) && !MarshintineBosses.vulnerable(m)) return;   // v0.1.9: the Leviathan is out of reach while it dives
         if (m.hp < 0) m.hp = (float) MarshintineWildlife.maxHp(m) * (m.baby ? 0.5f : 1f);
         m.hp -= dmg; m.hurtTimer = 0.35f;
+        if (m.kind == MarshintineBees.BEE && byPlayer) MarshintineBees.struck(this, m);   /* v0.1.150 strike one, and they all come */
         double sx = byPlayer ? px : m.x - 0.01, sz = byPlayer ? pz : m.z;
         double kx = m.x - sx, kz = m.z - sz, kl = Math.max(0.01, Math.hypot(kx, kz));
         double kb = m.kind == MarshintineHostiles.GAUNT_MINER ? 0.6 : 3.0;   // Gaunt Miners barely budge (v0.1.6)
@@ -1783,6 +1785,7 @@ public final class MarshintineGameApp {
             }
             default -> {
                 if (block == MarshintineStates114.STONE_HOST && (def.placeMeta == MarshintinePumpkins.S_CARVED || def.placeMeta == MarshintinePumpkins.S_JACK)) { meta = MarshintinePumpkins.placeState(def.placeMeta, yaw); break; }   // v0.1.71: the face turns to you
+                if (block == MarshintineStates114.STONE_HOST && MarshintineBees.turnsToPlayer(def.placeMeta)) { meta = MarshintineBees.placeState(def.placeMeta, yaw); break; }   /* v0.1.150 a hive's mouth turns to you */
                 meta = machines.placeMeta(block, def.placeMeta, dx, dy, dz, bx, by, bz);   // v0.1.7 rails and machines
                 if (meta == Integer.MIN_VALUE) return false;
                 if (block == MarshintineNewBlocks.RAIL && !MarshintineMeshBuilder.isCutOccluder(chunkWorld.getBlockIfLoaded(bx, by - 1, bz))) return true;
@@ -1799,6 +1802,7 @@ public final class MarshintineGameApp {
         chunkWorld.setBlock(bx, by, bz, block, meta);
         if (stand) { chunkWorld.setBlock(bx, by + 1, bz, block, MarshintineDecor.SHAPE_STAND_TOP); display.placeStand(bx, by, bz, yaw); }
         if (way) { chunkWorld.setBlock(bx, by + 1, bz, block, MarshintineWaystations.S_TOP); MarshintineWaystations.placed(this, bx, by, bz); }
+        if (block == MarshintineStates114.STONE_HOST && MarshintineBees.isHome(meta)) MarshintineBees.placed(this, bx, by, bz, meta, menu.invTags[selectedSlot]);   /* v0.1.150 a carried colony moves in */
         if (block == MarshintineNewBlocks.SLATE_DOOR) chunkWorld.setBlock(bx, by + 1, bz, block, meta | MarshintineBlockStates.DOOR_TOP);
         if (block == MarshintineNewBlocks.RAIL) MarshintineRails.reshapeAround(machines.railWorld, bx, by, bz);
         net.sendBlock(bx, by, bz, block);
@@ -2020,6 +2024,7 @@ public final class MarshintineGameApp {
             MarshintineLanternMoths.heartHeld = (menu.invIds[selectedSlot] & 0xFFFF) == MarshintineAbyss.ROOTHEART;   // v0.1.86: Lantern Moths round the roothearts
             boolean moths = MarshintineLanternMoths.allowed(veil.dimension, MarshintineAbyss.rootsOn(), RbiScriptDatapackEngine.mobSpawning) && !spectator;
             MarshintineLanternMoths.tick(dt, moths, chunkWorld.seed(), px, py, pz, worldRng, riftWorld);
+            MarshintineBees.tick(this, dt);   /* v0.1.150 bees, hives and honey */
             MarshintineSkyCreatures.tick(dt, MarshintineSkyCreatures.allowed(veil.dimension, RbiScriptDatapackEngine.mobSpawning) && !spectator, GameOptions.effectiveDifficulty() > 0 && !creative, chunkWorld.seed(), px, py, pz, worldRng, riftWorld);   /* v0.1.99 the Sky's creatures */
             { String tw = MarshintineBattleTowers.tick(dt, veil.dimension == MarshintineSky.SKY && !spectator && !creative && GameOptions.effectiveDifficulty() > 0, chunkWorld.seed(), px, py, pz, worldRng, riftWorld); if (tw != null) chat.addMessage(tw); }   /* v0.1.101 the Battle Towers wake */
         }
@@ -2031,7 +2036,7 @@ public final class MarshintineGameApp {
         for (MobEntity m : new java.util.ArrayList<>(mobs)) {
             if (!MarshintineHostiles.isHostile(m.kind)) continue;
             double d = Math.hypot(m.x - px, m.z - pz);
-            if (d > 80 && m.name == null) { mobs.remove(m); continue; }     // wandered off: gone (named ones stay)
+            if (d > 80 && m.name == null) { if (m.kind == MarshintineBees.BEE) MarshintineBees.sendHome(m); mobs.remove(m); continue; }     // wandered off: gone (named ones stay; v0.1.150 a bee goes back into its hive)
             if (!burnTick) continue;
             boolean sky = MarshintineHostiles.skyAbove(chunkWorld, m.x, m.y, m.z);
             boolean wet = MarshintinePassiveMobs.wetAt(chunkWorld, m.x, m.y + 0.5, m.z);
