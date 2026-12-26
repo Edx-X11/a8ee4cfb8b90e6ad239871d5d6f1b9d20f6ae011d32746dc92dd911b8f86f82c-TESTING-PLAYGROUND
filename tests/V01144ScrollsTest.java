@@ -12,7 +12,7 @@ public class V01144ScrollsTest {
         MarshintineWorldgenSettings s = MarshintineWorldgenSettings.defaults();
         MarshintineTerrainGen.active = s;
         long seed = 20261225L;
-        check(s.genVersion >= MarshintineLoreScrolls.CIST_VERSION && MarshintineWorld114.GEN_VERSION == 168, "new worlds are generation 168 (the cists)");
+        check(s.genVersion >= MarshintineLoreScrolls.CIST_VERSION && MarshintineWorld114.GEN_VERSION >= 168, "new worlds are generation 168 or later (the cists)");
         // tags
         boolean round = true, distinct = true;
         Set<Integer> seen = new HashSet<>();

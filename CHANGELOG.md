@@ -18,6 +18,34 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.146: Waystations and Warp Scrolls
+
+- **Waystations** are carved standing stones two blocks tall: a stepped plinth with a tapering shaft, a band of runes and a capstone. Use one to **wake** it. Its runes light sea-blue, and it joins the **Worlds Waystones**.
+- **The Worlds Waystones** link every waystation you have woken, in every dimension.
+  - Use a woken waystation to open the Worlds Waystones screen. It's a chest-like grid with one slot per waystation, each shown as the block it stands on.
+  - Hover a slot to see its name, dimension and coordinates. Click it to warp there.
+  - Waystations that have never been woken don't appear.
+- **Warp scrolls.** Use a waystation while holding a scroll, and the scroll is bound to it.
+  - If you signed the scroll first, it keeps your title as its name. Otherwise it takes the waystation's name.
+  - Read a warp scroll anywhere, in any dimension, to warp to its waystation. The scroll crumbles as you go.
+  - If its waystation has been broken, the scroll fizzles and you keep it.
+- **Getting waystations:**
+  - Craft one from a skeer shard over a rose crystal, set in Highland Slate.
+  - Or find one on a **waystation tower**: a small named stone tower in the Highlands with a ladder, a keeper's chest (blank scrolls, and now and then a spare waystation), lamps on its battlements, and a sleeping waystation on the roof. Towers appear only in worlds made in this version or later.
+- Every waystation has a name that fits its place, like Heather Brae or Kinloch Rest. Look at one and type `/waystone name <new name>` to rename it.
+- Breaking either half of a waystation breaks the whole stone, drops it, and takes it out of the network.
+- The old test waystones (right-clicking a crystal lamp) are gone. They were never saved.
+
+### For developers
+
+- New class `MarshintineWaystations`.
+- Items 648 and 649. Smooth Stone states 136 to 138, tiles 231 to 234.
+- New files in the realm folder: `waystations.txt` and `warp_scrolls.txt`. Older saves are unchanged.
+- New screen `WAYSTONE_UI`.
+- World generation version 169.
+- V01146WaystationsTest runs 37 checks.
+- Removed Attam.
+
 ## Alpha v0.1.145: Enchanted Scrolls
 
 - **Enchanted scrolls** are a cheaper, weaker cousin of enchanted books.

@@ -521,4 +521,6 @@ game.register_items([
     { id: 645, key: "scroll", name: "SCROLL", icon: [12, 35], stack: 1, category: :tools },   // v0.1.143
     { id: 646, key: "written_scroll", name: "WRITTEN SCROLL", icon: [13, 35], stack: 1, category: :tools },   // v0.1.143
     { id: 647, key: "enchanted_scroll", name: "ENCHANTED SCROLL", icon: [14, 35], stack: 1, category: :tools },   // v0.1.145 enchanted scrolls
+    { id: 648, key: "waystation", name: "WAYSTATION", icon: [15, 35], stack: 64, category: :decoration },   // v0.1.146 waystations
+    { id: 649, key: "warp_scroll", name: "WARP SCROLL", icon: [0, 36], stack: 1, category: :tools },   // v0.1.146
 ])

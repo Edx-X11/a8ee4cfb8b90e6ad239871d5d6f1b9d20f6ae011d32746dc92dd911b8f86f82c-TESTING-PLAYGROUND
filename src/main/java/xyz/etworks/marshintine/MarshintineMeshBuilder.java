@@ -394,7 +394,7 @@ public final class MarshintineMeshBuilder {
                         if (emitterCount >= emX.length) break;
                         continue;
                     }
-                    int glowAs = (b & 0xFF) == MarshintineStates114.FLOWER_HOST ? MarshintineSkyFarm.lightAs(s.metaLocal(lx, y, lz)) /* v0.1.109 ripe glowvines */ : (b & 0xFF) != MarshintineStates114.STONE_HOST ? 0 : s.metaLocal(lx, y, lz) == MarshintineHollowBiomes.S_GLOOMCAP ? MarshintineHollowBiomes.GLOOMCAP_LIGHT_AS : Math.max(Math.max(MarshintineHollowRuins.lightAs(s.metaLocal(lx, y, lz)), MarshintineVoidNet.lightAs(s.metaLocal(lx, y, lz))), Math.max(MarshintineHollowDepths.lightAs(s.metaLocal(lx, y, lz)), Math.max(MarshintineHollowCathedral.lightAs(s.metaLocal(lx, y, lz)), Math.max(MarshintineGreatGate.lightAs(s.metaLocal(lx, y, lz)), Math.max(MarshintineHollowHelix.lightAs(s.metaLocal(lx, y, lz)), Math.max(Math.max(MarshintineUndercity.lightAs(s.metaLocal(lx, y, lz)) /* v0.1.136 the false sky glows */, MarshintineNeroStone.lightAs(s.metaLocal(lx, y, lz))), Math.max(MarshintinePumpkins.lightAs(s.metaLocal(lx, y, lz)), Math.max(MarshintineHollowBelow.lightAs(s.metaLocal(lx, y, lz)), Math.max(MarshintineVoidRifts.lightAs(s.metaLocal(lx, y, lz)), Math.max(MarshintineRiftcraft.lightAs(s.metaLocal(lx, y, lz)), Math.max(MarshintineAbyss.lightAs(s.metaLocal(lx, y, lz)), Math.max(MarshintineLanternMoths.lightAs(s.metaLocal(lx, y, lz)), Math.max(MarshintineSky.lightAs(s.metaLocal(lx, y, lz)), Math.max(MarshintineStarfall.lightAs(s.metaLocal(lx, y, lz)), MarshintineAstral.lightAs(s.metaLocal(lx, y, lz))))))))))))))));   // v0.1.82 abyssite, v0.1.86 moth jar   // v0.1.62 NeroStone; v0.1.53 strandlight; v0.1.46 gate eyes and runes; v0.1.29 voidglass, glowmire moss; v0.1.36 stained windows
+                    int glowAs = (b & 0xFF) == MarshintineStates114.FLOWER_HOST ? MarshintineSkyFarm.lightAs(s.metaLocal(lx, y, lz)) /* v0.1.109 ripe glowvines */ : (b & 0xFF) != MarshintineStates114.STONE_HOST ? 0 : s.metaLocal(lx, y, lz) == MarshintineHollowBiomes.S_GLOOMCAP ? MarshintineHollowBiomes.GLOOMCAP_LIGHT_AS : Math.max(Math.max(MarshintineHollowRuins.lightAs(s.metaLocal(lx, y, lz)), MarshintineVoidNet.lightAs(s.metaLocal(lx, y, lz))), Math.max(MarshintineHollowDepths.lightAs(s.metaLocal(lx, y, lz)), Math.max(MarshintineHollowCathedral.lightAs(s.metaLocal(lx, y, lz)), Math.max(MarshintineGreatGate.lightAs(s.metaLocal(lx, y, lz)), Math.max(MarshintineHollowHelix.lightAs(s.metaLocal(lx, y, lz)), Math.max(Math.max(MarshintineUndercity.lightAs(s.metaLocal(lx, y, lz)) /* v0.1.136 the false sky glows */, MarshintineNeroStone.lightAs(s.metaLocal(lx, y, lz))), Math.max(MarshintinePumpkins.lightAs(s.metaLocal(lx, y, lz)), Math.max(MarshintineHollowBelow.lightAs(s.metaLocal(lx, y, lz)), Math.max(MarshintineVoidRifts.lightAs(s.metaLocal(lx, y, lz)), Math.max(MarshintineRiftcraft.lightAs(s.metaLocal(lx, y, lz)), Math.max(MarshintineAbyss.lightAs(s.metaLocal(lx, y, lz)), Math.max(MarshintineLanternMoths.lightAs(s.metaLocal(lx, y, lz)), Math.max(MarshintineSky.lightAs(s.metaLocal(lx, y, lz)), Math.max(MarshintineStarfall.lightAs(s.metaLocal(lx, y, lz)), Math.max(MarshintineAstral.lightAs(s.metaLocal(lx, y, lz)), MarshintineWaystations.lightAs(s.metaLocal(lx, y, lz)) /* v0.1.146 */)))))))))))))));   // v0.1.82 abyssite, v0.1.86 moth jar   // v0.1.62 NeroStone; v0.1.53 strandlight; v0.1.46 gate eyes and runes; v0.1.29 voidglass, glowmire moss; v0.1.36 stained windows
                     boolean gloom = glowAs != 0;   // v0.1.23 glowing caps; v0.1.24 gloamite, vents and hush veins
                     if (gloom || (isLightEmitter(b) && MarshintineBlockStates.emitsLight(b & 0xFF, s.metaLocal(lx, y, lz)))) {
                         emX[emitterCount] = baseWx + lx; emY[emitterCount] = y; emZ[emitterCount] = baseWz + lz; emId[emitterCount] = gloom ? (byte) glowAs : b;
@@ -415,6 +415,10 @@ public final class MarshintineMeshBuilder {
                     if (isSpecial(b)) {
                         opaque.light(specialSkyLight(lx, y, lz), isLightEmitter(b) ? MarshintineLightColours.pack(1f, MarshintineLightColours.of(b)) : sampleLightAtLocal(lx, y, lz));
                         emitSpecial(lx, y, lz, (byte) MarshintineWaterlogging.dryOf(b));
+                    } else if (b == (byte) MarshintineStates114.STONE_HOST && MarshintineWaystations.isState(s.metaLocal(lx, y, lz))) {   /* v0.1.146 the waystation's model */
+                        int wm = s.metaLocal(lx, y, lz);
+                        opaque.light(specialSkyLight(lx, y, lz), wm == MarshintineWaystations.S_TOP_LIT ? MarshintineLightColours.pack(1f, MarshintineLightColours.MARSHDUST) : sampleLightAtLocal(lx, y, lz));
+                        emitWaystation(lx, y, lz, wm);
                     } else if (b == (byte) MarshintineStates114.STONE_HOST && MarshintineLibrary.lectern(s.metaLocal(lx, y, lz))) {   /* v0.1.142 the lectern's model */
                         opaque.light(specialSkyLight(lx, y, lz), sampleLightAtLocal(lx, y, lz));
                         emitLectern(lx, y, lz, s.metaLocal(lx, y, lz));
@@ -968,6 +972,7 @@ public final class MarshintineMeshBuilder {
         if (b == WATER) return lavaFace(lx, y, lz, dir, out);   // v0.1.60
         if (!isGenericCube(b)) return false;
         if (b == (byte) MarshintineStates114.STONE_HOST && MarshintineLibrary.lectern(snap.metaLocal(lx, y, lz))) return false;   /* v0.1.142 drawn as a model */
+        if (b == (byte) MarshintineStates114.STONE_HOST && MarshintineWaystations.isState(snap.metaLocal(lx, y, lz))) return false;   /* v0.1.146 drawn as a model */
         int nx = lx + (dir == 4 ? 1 : (dir == 5 ? -1 : 0));
         int ny = y + (dir == 0 ? 1 : (dir == 1 ? -1 : 0));
         int nz = lz + (dir == 2 ? 1 : (dir == 3 ? -1 : 0));
@@ -1276,6 +1281,7 @@ public final class MarshintineMeshBuilder {
         if (n == WATER || WATERLOGGED[n & 0xFF]) return s != WATER;
         if (OPEN[n & 0xFF]) return true;
         if (n == (byte) MarshintineStates114.STONE_HOST && MarshintineLibrary.lectern(snap.metaLocal(lx, y, lz))) return true;   /* v0.1.142: a lectern hides nothing behind it */
+        if (n == (byte) MarshintineStates114.STONE_HOST && MarshintineWaystations.isState(snap.metaLocal(lx, y, lz))) return true;   /* v0.1.146: nor does a waystation */
         return false;
     }
 
@@ -1299,6 +1305,23 @@ public final class MarshintineMeshBuilder {
         col(0.70f, 0.68f, 0.66f);   // the two sloping sides
         v(x1, yf - t, zf, su0, sv1); v(x1, yb - t, zb, su1, sv1); v(x1, yb, zb, su1, sv0); v(x1, yf, zf, su0, sv0);
         v(x0, yb - t, zb, su0, sv1); v(x0, yf - t, zf, su1, sv1); v(x0, yf, zf, su1, sv0); v(x0, yb, zb, su0, sv0);
+    }
+
+    /** v0.1.146 a waystation: a stepped plinth under a tapering shaft with a rune band and a capstone (two cells). */
+    private void emitWaystation(int lx, int y, int lz, int meta) {
+        int wx = snap.baseWx + lx, wz = snap.baseWz + lz;
+        int[] stone = MarshintineAtlasExt.tile(MarshintineWaystations.T_STONE), cap = MarshintineAtlasExt.tile(MarshintineWaystations.T_CAP);
+        if (meta == MarshintineWaystations.S_BASE) {
+            lectBox(wx, y, wz, 0.0625f, 0f, 0.0625f, 0.9375f, 0.1875f, 0.9375f, stone, cap);        // the footing
+            lectBox(wx, y, wz, 0.1250f, 0.1875f, 0.1250f, 0.8750f, 0.3750f, 0.8750f, stone, cap);   // the step
+            lectBox(wx, y, wz, 0.2500f, 0.3750f, 0.2500f, 0.7500f, 1.0000f, 0.7500f, stone, cap);   // the shaft
+        } else {
+            int[] runes = MarshintineAtlasExt.tile(meta == MarshintineWaystations.S_TOP_LIT ? MarshintineWaystations.T_RUNES_LIT : MarshintineWaystations.T_RUNES);
+            lectBox(wx, y, wz, 0.2500f, 0f, 0.2500f, 0.7500f, 0.30f, 0.7500f, stone, cap);           // the shaft goes on
+            lectBox(wx, y, wz, 0.1875f, 0.30f, 0.1875f, 0.8125f, 0.62f, 0.8125f, runes, cap);       // the rune band, proud of the shaft
+            lectBox(wx, y, wz, 0.2813f, 0.62f, 0.2813f, 0.7188f, 0.82f, 0.7188f, stone, cap);       // tapering
+            lectBox(wx, y, wz, 0.3750f, 0.82f, 0.3750f, 0.6250f, 0.97f, 0.6250f, stone, cap);       // the capstone
+        }
     }
 
     /** A box inside a cell for the lectern, its faces cropped from a tile at the box's true scale. */

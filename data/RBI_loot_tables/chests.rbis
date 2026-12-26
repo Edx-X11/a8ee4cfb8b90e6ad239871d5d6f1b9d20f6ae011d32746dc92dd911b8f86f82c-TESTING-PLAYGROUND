@@ -1012,6 +1012,15 @@ game.loot_table("marshintine:veil_cist", rolls: [1, 3], entries: [   // v0.1.144
     { item: "marshintine:flint",             weight: 8,  count: [1, 2] },
     { item: "marshintine:half_copper",       weight: 10, count: [1, 5] },
 ])
+game.loot_table("marshintine:waystation_tower", rolls: [2, 5], entries: [   // v0.1.146 a waystation tower's keeper left these
+    { item: "marshintine:scroll",            weight: 14, count: [1, 3] },   // blank scrolls, to bind to waystations
+    { item: "marshintine:paper",             weight: 10, count: [1, 4] },
+    { item: "marshintine:bread",             weight: 10, count: [1, 3] },
+    { item: "marshintine:skeer_shard",       weight: 6,  count: [1, 2] },
+    { item: "marshintine:half_copper",       weight: 12, count: [1, 6] },
+    { item: "marshintine:copper_coin",       weight: 6,  count: [1, 3] },
+    { item: "marshintine:waystation",        chance: 0.12, count: [1, 1] },
+])
 game.loot_table("marshintine:nexus_archive_chest", rolls: [2, 5], entries: [   // v0.1.141 the Archive of the Network (an Elder Tome is always added)
     { item: "marshintine:signed_journal",    chance: 0.7,  count: [1, 1] },
     { item: "marshintine:paper",             weight: 16, count: [2, 8] },

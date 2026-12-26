@@ -11,7 +11,7 @@ public class V01145EnchantedScrollsTest {
         MarshintineScripting.loadAll(Path.of("."));
         int S = MarshintineEnchantedScrolls.ENCHANTED_SCROLL, SH = MarshintineEnchants.SHARPNESS, UB = MarshintineEnchants.UNBREAKING;
         MarshintineItemRegistry.ItemDef d = MarshintineItemRegistry.get(S);
-        check(d != null && d.displayName.equals("ENCHANTED SCROLL") && d.maxStack == 1 && MarshintineItemRegistry.LAST_EXTRA == 647, "a new item: the Enchanted Scroll (647), one per slot");
+        check(d != null && d.displayName.equals("ENCHANTED SCROLL") && d.maxStack == 1 && MarshintineItemRegistry.LAST_EXTRA >= 647, "a new item: the Enchanted Scroll (647), one per slot");
         check(BetaMenuSystem.keepsTag(S) && MarshintineLibrary.isBook(S), "it keeps its enchantment when moved, and goes on shelves and lecterns");
         // the limit
         check(MarshintineEnchantedScrolls.cap(SH) == 3 && MarshintineEnchantedScrolls.cap(UB) == 2 && MarshintineEnchantedScrolls.cap(MarshintineEnchants.MENDING) == 1, "a scroll holds at most half the top level, rounded up (Sharpness III of V, Unbreaking II of III, Mending I)");

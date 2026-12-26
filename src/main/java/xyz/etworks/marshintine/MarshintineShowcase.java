@@ -101,7 +101,7 @@ public final class MarshintineShowcase {
         g.hideHud = !s.hud();
         if (s.page() != null) { MarshintineSettingsScreen.open = true; MarshintineSettingsScreen.page = MarshintineSettingsScreen.Page.valueOf(s.page()); g.menu.screen = BetaMenuSystem.Screen.PAUSED; }
         else if (MarshintineSettingsScreen.open) { MarshintineSettingsScreen.open = false; g.menu.screen = BetaMenuSystem.Screen.IN_GAME; }
-        if (!s.name().matches(".*_(inv|table|anvil|skyforge|altar|lore|crown|relic|fill).*") && (g.menu.screen == BetaMenuSystem.Screen.INVENTORY || g.menu.screen == BetaMenuSystem.Screen.CRAFTING_TABLE || g.menu.screen == BetaMenuSystem.Screen.ANVIL_UI))
+        if (!s.name().matches(".*_(inv|table|anvil|skyforge|altar|lore|crown|relic|fill|waygui).*") && (g.menu.screen == BetaMenuSystem.Screen.INVENTORY || g.menu.screen == BetaMenuSystem.Screen.CRAFTING_TABLE || g.menu.screen == BetaMenuSystem.Screen.ANVIL_UI))
             g.menu.screen = BetaMenuSystem.Screen.IN_GAME;   /* v0.1.118: a screen opened for one shot no longer stays open for the next */
         if (s.name().contains("_inv") && g.menu.screen != BetaMenuSystem.Screen.INVENTORY) {   // v0.1.66: the inventory open over the view
             int[] ids = {24, 147, 12, 108, 85, 35, 102, 87, 41}, n = {2, 3, 8, 1, 6, 17, 5, 2, 1};
@@ -162,6 +162,20 @@ public final class MarshintineShowcase {
             g.menu.screen = BetaMenuSystem.Screen.CHEST_UI;
         }
         if (s.name().contains("_crown")) { g.menu.mouseX = 602; g.menu.mouseY = 256; }   /* hover the longbow for its tooltip */
+        if (s.name().contains("_waygui") && g.menu.screen != BetaMenuSystem.Screen.WAYSTONE_UI) {   /* v0.1.146: the Worlds Waystones with a woken network across the dimensions */
+            MarshintineWaystations.STATIONS.clear();
+            Object[][] demo = {{"Heather Brae", 0, -398, 81, 41, 1}, {"Kinloch Rest", 0, 120, 74, -60, 2}, {"Ardach Watch", 0, 1167, 80, -306, 3}, {"Haar Cairn", MarshintineMistyVeil.VEIL, 52, 73, 47, 94},
+                    {"Glassfall Steading", MarshintineOldKeeps.HOLLOW, 300, 140, 210, 25}, {"Cloudfoot Rise", MarshintineSky.SKY, 150, 322, -80, 1}, {"Concourse Gate", MarshintineNexusHub.NEXUS, 18, 201, 0, 10}, {"Morven Brae", 0, 840, 73, 964, 12}, {"Lochan Shieling", 0, -710, 79, -329, 98}};
+            for (Object[] d : demo) {
+                MarshintineWaystations.Station st = new MarshintineWaystations.Station();
+                st.id = MarshintineWaystations.STATIONS.size() + 1; st.name = (String) d[0]; st.dim = (Integer) d[1]; st.x = (Integer) d[2]; st.y = (Integer) d[3]; st.z = (Integer) d[4]; st.iconId = (Integer) d[5]; st.active = true;
+                if (st.iconId == 25) st.iconMeta = MarshintineOldKeeps.S_HOLLOWSTONE;
+                MarshintineWaystations.STATIONS.add(st);
+            }
+            g.menu.waystoneHere = 1; g.menu.waystonePage = 0; g.menu.waystoneAction = id -> { };
+            g.menu.screen = BetaMenuSystem.Screen.WAYSTONE_UI;
+        }
+        if (s.name().contains("_waygui")) { g.menu.mouseX = 640 - 198 + 18 + 4 * 40 + 18; g.menu.mouseY = 360 - 107 + 36 + 18; }   /* hover the Hollow's waystation */
         if (s.name().contains("_altar") && g.menu.screen != BetaMenuSystem.Screen.ENCHANT_UI) {   // v0.1.92: a book on the rune altar
             g.menu.enchantSlots[0] = s.name().contains("_escroll") ? MarshintineWriting.SCROLL : 144; g.menu.enchantCounts[0] = 3; g.menu.enchantSlots[2] = 185; g.menu.enchantCounts[2] = 6;   /* v0.1.145: "_escroll" puts blank scrolls on the base */
             g.menu.screen = BetaMenuSystem.Screen.ENCHANT_UI;

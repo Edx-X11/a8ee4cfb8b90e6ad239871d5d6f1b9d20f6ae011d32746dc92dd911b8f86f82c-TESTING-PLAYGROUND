@@ -123,7 +123,7 @@ public final class MarshintineInputHandler {
                     if (app.menu.screen == BetaMenuSystem.Screen.MODS) { app.menu.screen = BetaMenuSystem.Screen.TITLE; return; }
                     if (BetterStatsTracker.statsOpen) { BetterStatsTracker.statsOpen = false; app.cursorLocked = true; glfwSetInputMode(win, GLFW_CURSOR, GLFW_CURSOR_DISABLED); app.firstMouse = true; return; }
                     if (app.menu.screen == BetaMenuSystem.Screen.IN_GAME) { app.worldLifecycle.saveActiveRealm(); app.menu.screen = BetaMenuSystem.Screen.PAUSED; app.cursorLocked = false; glfwSetInputMode(win, GLFW_CURSOR, GLFW_CURSOR_NORMAL); }
-                    else if (app.menu.screen == BetaMenuSystem.Screen.PAUSED || app.menu.screen == BetaMenuSystem.Screen.INVENTORY || app.menu.screen == BetaMenuSystem.Screen.CRAFTING_TABLE || app.menu.screen == BetaMenuSystem.Screen.CHEST_UI || app.menu.screen == BetaMenuSystem.Screen.KILN_UI || app.menu.screen == BetaMenuSystem.Screen.ENCHANT_UI || app.menu.screen == BetaMenuSystem.Screen.TINKER_UI || app.menu.screen == BetaMenuSystem.Screen.ANVIL_UI) {
+                    else if (app.menu.screen == BetaMenuSystem.Screen.PAUSED || app.menu.screen == BetaMenuSystem.Screen.INVENTORY || app.menu.screen == BetaMenuSystem.Screen.CRAFTING_TABLE || app.menu.screen == BetaMenuSystem.Screen.CHEST_UI || app.menu.screen == BetaMenuSystem.Screen.KILN_UI || app.menu.screen == BetaMenuSystem.Screen.ENCHANT_UI || app.menu.screen == BetaMenuSystem.Screen.TINKER_UI || app.menu.screen == BetaMenuSystem.Screen.ANVIL_UI || app.menu.screen == BetaMenuSystem.Screen.WAYSTONE_UI) {
                         app.menu.returnAllGridItems(); app.menu.screen = BetaMenuSystem.Screen.IN_GAME; app.cursorLocked = true; glfwSetInputMode(win, GLFW_CURSOR, GLFW_CURSOR_DISABLED); app.firstMouse = true;
                     }
                 } else if (key == GLFW_KEY_R && action == GLFW_PRESS && app.menu.screen == BetaMenuSystem.Screen.IN_GAME && app.creative) {   // v0.1.27: creative only (was a free teleport in survival)
@@ -238,6 +238,7 @@ public final class MarshintineInputHandler {
                     if (app.shrineRightClick()) return;   // v0.1.75 an offering at a shrine
                     if (app.lopanRightClick()) return;   // v0.1.73 Purified Water from a Fountain of Elders
                     if (app.farmRightClick()) return;   // v0.1.71 the farm (before eating, so neeps and tatties plant)
+                    if (MarshintineWaystations.rightClick(app)) { app.swingTimer = 1.0f; return; }   /* v0.1.146 waystations and warp scrolls (before books, so a scroll in hand binds) */
                     if (app.phaseCRightClick(win)) return;   // v0.1.5: throw eggs, read books, pin the map, eat or place cake
                     // v0.1.5: food fills the hunger bar (values from data/marshintine_items.rbis); berries still plant on a block
                     if (app.useCanister()) return;   /* v0.1.112 heart canisters */

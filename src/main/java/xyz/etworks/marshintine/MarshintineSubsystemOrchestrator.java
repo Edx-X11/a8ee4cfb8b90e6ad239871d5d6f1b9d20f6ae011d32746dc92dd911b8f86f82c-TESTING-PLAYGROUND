@@ -13,7 +13,7 @@ public final class MarshintineSubsystemOrchestrator {
     private MarshintineSubsystemOrchestrator() {}
 
     public static boolean fishingEnabled = true;
-    public static boolean waystonesEnabled = true;
+    public static boolean waystonesEnabled = false;   /* v0.1.146: the prototype crystal-lamp waystones (never saved) gave way to waystations (MarshintineWaystations) */
     public static boolean foragingEnabled = true;
     public static boolean farmingEnabled = true;
     public static boolean husbandryEnabled = true;

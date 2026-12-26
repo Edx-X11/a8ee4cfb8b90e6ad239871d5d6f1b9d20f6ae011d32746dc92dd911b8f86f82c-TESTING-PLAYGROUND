@@ -1784,9 +1784,12 @@ public final class MarshintineGameApp {
         if (here != AIR && !MarshintineBlockProps.isReplaceableVegetation(here)) return true;
         if (!MarshintineStates114.canStay(block, meta, MarshintineMeshBuilder.isCutOccluder(chunkWorld.getBlockIfLoaded(bx, by - 1, bz)), MarshintineMeshBuilder.isCutOccluder(chunkWorld.getBlockIfLoaded(bx, by + 1, bz)))) return true;   // v0.1.14 flowers, crystals, leaf litter need support
         boolean stand = block == MarshintineNewBlocks.STANDING_STONE && meta == MarshintineDecor.SHAPE_STAND_FOOT;   // v0.1.13 armor stands are 2 tall
+        boolean way = block == MarshintineStates114.STONE_HOST && meta == MarshintineWaystations.S_BASE;   /* v0.1.146 waystations are 2 tall */
+        if (way && (by + 1 >= InfiniteChunkWorld.MAX_Y || chunkWorld.getBlock(bx, by + 1, bz) != AIR || collidesBoxAt(bx, by + 1, bz))) return true;
         if (stand && (by + 1 >= InfiniteChunkWorld.MAX_Y || chunkWorld.getBlock(bx, by + 1, bz) != AIR || collidesBoxAt(bx, by + 1, bz))) return true;
         chunkWorld.setBlock(bx, by, bz, block, meta);
         if (stand) { chunkWorld.setBlock(bx, by + 1, bz, block, MarshintineDecor.SHAPE_STAND_TOP); display.placeStand(bx, by, bz, yaw); }
+        if (way) { chunkWorld.setBlock(bx, by + 1, bz, block, MarshintineWaystations.S_TOP); MarshintineWaystations.placed(this, bx, by, bz); }
         if (block == MarshintineNewBlocks.SLATE_DOOR) chunkWorld.setBlock(bx, by + 1, bz, block, meta | MarshintineBlockStates.DOOR_TOP);
         if (block == MarshintineNewBlocks.RAIL) MarshintineRails.reshapeAround(machines.railWorld, bx, by, bz);
         net.sendBlock(bx, by, bz, block);
@@ -2789,6 +2792,19 @@ public final class MarshintineGameApp {
             if (act >= 100) { MarshintineWriting.dye(this, act); menu.book.dyes = MarshintineWriting.dyesCarried(this); }   /* v0.1.143 the Writer's Table */
         };
         menu.screen = BetaMenuSystem.Screen.BOOK_UI; cursorLocked = false;
+        org.lwjgl.glfw.GLFW.glfwSetInputMode(windowHandle, org.lwjgl.glfw.GLFW.GLFW_CURSOR, org.lwjgl.glfw.GLFW.GLFW_CURSOR_NORMAL); firstMouse = true;
+    }
+
+    /** v0.1.146: the Worlds Waystones screen, opened at waystation {@code hereId}. */
+    void openWaystones(int hereId) {
+        menu.waystoneHere = hereId; menu.waystonePage = 0;
+        menu.waystoneAction = id -> {
+            MarshintineWaystations.Station s = MarshintineWaystations.find(id);
+            menu.screen = BetaMenuSystem.Screen.IN_GAME; cursorLocked = true;
+            org.lwjgl.glfw.GLFW.glfwSetInputMode(windowHandle, org.lwjgl.glfw.GLFW.GLFW_CURSOR, org.lwjgl.glfw.GLFW.GLFW_CURSOR_DISABLED); firstMouse = true;
+            if (s != null) MarshintineWaystations.warp(this, s, "YOU STEP THROUGH THE WAYSTONES TO ");
+        };
+        menu.screen = BetaMenuSystem.Screen.WAYSTONE_UI; cursorLocked = false;
         org.lwjgl.glfw.GLFW.glfwSetInputMode(windowHandle, org.lwjgl.glfw.GLFW.GLFW_CURSOR, org.lwjgl.glfw.GLFW.GLFW_CURSOR_NORMAL); firstMouse = true;
     }
 

@@ -6,7 +6,7 @@ import java.util.*;
 import static org.lwjgl.opengl.GL11.*;
 
 public final class BetaMenuSystem {
-    public enum Screen { TITLE, SELECT_REALM, CREATE_REALM, IN_GAME, PAUSED, INVENTORY, CRAFTING_TABLE, CHEST_UI, KILN_UI, SKIN_WARDROBE, MULTIPLAYER, ENCHANT_UI, TINKER_UI, BOOK_UI, SIGN_UI, CATALOG, MODS, VOID_TERMINAL, ANVIL_UI } public final int[] tinkerSlots = new int[3]; public final int[] tinkerCounts = new int[3]; public final int[] enchantSlots = new int[3]; public final int[] enchantCounts = new int[3]; public int enchantSeed = 101, enchantPower = 0; public final int[] backpackIds = new int[18]; public final int[] backpackCounts = new int[18]; public String directIpInput = "127.0.0.1"; public LanMultiplayer net;
+    public enum Screen { TITLE, SELECT_REALM, CREATE_REALM, IN_GAME, PAUSED, INVENTORY, CRAFTING_TABLE, CHEST_UI, KILN_UI, SKIN_WARDROBE, MULTIPLAYER, ENCHANT_UI, TINKER_UI, BOOK_UI, SIGN_UI, CATALOG, MODS, VOID_TERMINAL, ANVIL_UI, WAYSTONE_UI } public final int[] tinkerSlots = new int[3]; public final int[] tinkerCounts = new int[3]; public final int[] enchantSlots = new int[3]; public final int[] enchantCounts = new int[3]; public int enchantSeed = 101, enchantPower = 0; public final int[] backpackIds = new int[18]; public final int[] backpackCounts = new int[18]; public String directIpInput = "127.0.0.1"; public LanMultiplayer net;
     public final int[] invIds = new int[36];
     public final int[] invCounts = new int[36];
     public final int[] craftGrid = new int[4];
@@ -45,7 +45,7 @@ public final class BetaMenuSystem {
     public static int cap(int id) { return MarshintineStorage.maxStack(id); }
     public static boolean tagged(int id) { return id == 206 || id == 207 || id == MarshintineFireworks.STAR || id == MarshintineFireworks.ROCKET || MarshintineWriting.isScroll(id); }   /* v0.1.144 bug hunt: scrolls carry their writing in the tag too (moving one lost it) */
     /** v0.1.91: what keeps its tag when it moves: tagged items, and tools (their tag is their wear). */
-    public static boolean keepsTag(int id) { return tagged(id) || (id & 0xFFFF) == MarshintineEnchants.BOOK || MarshintineEnchantedScrolls.is(id) || MarshintineToolWear.wears(id) || MarshintineEnchants.enchantable(id); }   // v0.1.92: and anything that can carry enchantments
+    public static boolean keepsTag(int id) { return tagged(id) || (id & 0xFFFF) == MarshintineEnchants.BOOK || MarshintineEnchantedScrolls.is(id) || MarshintineWaystations.isWarpScroll(id) || MarshintineToolWear.wears(id) || MarshintineEnchants.enchantable(id); }   // v0.1.92: and anything that can carry enchantments
     /** The open book (v0.1.5) and who signs it; bookAction gets 1 = embed map, 2 = signed. */
     public final MarshintineBookScreen book = new MarshintineBookScreen();
     public String playerName = "A Highlander";
@@ -478,6 +478,8 @@ public final class BetaMenuSystem {
         if (shapes != null) return shapes;
         int[] v1116 = MarshintineSeas.recipe(p, h, w);   /* v0.1.116 the Cobalt and Sky Rods */
         if (v1116 != null) return v1116;
+        int[] v1146 = MarshintineWaystations.recipe(p, h, w);   /* v0.1.146 the waystation */
+        if (v1146 != null) return v1146;
         int[] v1143 = MarshintineWriting.recipe(p, h, w);   /* v0.1.143 scrolls and the Writer's Table */
         if (v1143 != null) return v1143;
         int[] v1142 = MarshintineLibrary.recipe(p, h, w);   /* v0.1.142 the chiseled bookshelf and the lectern */
@@ -644,6 +646,8 @@ public final class BetaMenuSystem {
             }
 for (int i = 0; i != 27; i++) if (hit(mx, my, px0 + 14 + (i % 9) * 40, py0 + 148 + (i / 9) * 40, 36, 36)) { swapSlot(invIds, invCounts, rightClick, 9 + i); return true; }
 for (int i = 0; i != 9; i++) if (hit(mx, my, px0 + 14 + i * 40, py0 + 276, 36, 36)) { if (ToolAttributeSystem.slotEnchantName.containsKey(500) && cursorId == enchantSlots[0]) { ToolAttributeSystem.slotEnchantName.put(i, ToolAttributeSystem.slotEnchantName.remove(500)); ToolAttributeSystem.slotEnchantLevel.put(i, ToolAttributeSystem.slotEnchantLevel.remove(500)); } swapSlot(invIds, invCounts, rightClick, i); return true; }
+} else if (screen == Screen.WAYSTONE_UI) {
+    return clickWaystones(mx, my, w, h);   /* v0.1.146 */
 } else if (screen == Screen.ANVIL_UI) {
     return clickAnvil(mx, my, w, h, rightClick);   // v0.1.92
 } else if (screen == Screen.ENCHANT_UI) {
@@ -1062,6 +1066,8 @@ return true;
         }
         if (cursorId != 0) drawIsometricBlock((int) mouseX - 12, (int) mouseY - 12, 24, cursorId);
             else if (richTip != null || hoverTip != null) drawRichTip(richTip != null ? richTip : MarshintineTooltip.plain(hoverTip, 1.5f), mouseX, mouseY, w, h);   /* v0.1.140 clean tooltips: short wrapped lines, never across the screen */
+        } else if (screen == Screen.WAYSTONE_UI) {
+            drawWaystones(w, h);   /* v0.1.146 the Worlds Waystones */
         } else if (screen == Screen.ANVIL_UI) {
             drawAnvil(w, h);   // v0.1.92
         } else if (screen == Screen.ENCHANT_UI) {
@@ -1251,6 +1257,55 @@ return true;
         return true;
     }
 
+    // ---- v0.1.146 the Worlds Waystones ----------------------------------------------------------------------------------
+    /** The waystation the screen was opened at, the page shown, and what happens when one is clicked (set by the game). */
+    public int waystoneHere = 0, waystonePage = 0;
+    public java.util.function.IntConsumer waystoneAction = id -> { };
+    static final int WAY_W = 396, WAY_H = 214;
+
+    private void drawWaystones(int w, int h) {
+        java.util.List<MarshintineWaystations.Station> net = MarshintineWaystations.network();
+        int pages = Math.max(1, (net.size() + MarshintineWaystations.PER_PAGE - 1) / MarshintineWaystations.PER_PAGE);
+        waystonePage = Math.max(0, Math.min(pages - 1, waystonePage));
+        int px0 = w / 2 - WAY_W / 2, py0 = h / 2 - WAY_H / 2;
+        glDisable(GL_TEXTURE_2D);
+        glColor3f(0.07f, 0.06f, 0.11f); fillRect(px0, py0, WAY_W, WAY_H); strokeRect(px0, py0, WAY_W, WAY_H, 0.44f, 0.86f, 0.96f);
+        drawText(px0 + 14, py0 + 9, MarshintineWaystations.TITLE, 1.7f, 0.62f, 0.90f, 1.0f);
+        drawText(px0 + WAY_W - 120, py0 + 12, net.size() + (net.size() == 1 ? " WOKEN" : " WOKEN") + (pages > 1 ? "  " + (waystonePage + 1) + "/" + pages : ""), 1.0f, 0.55f, 0.70f, 0.80f);
+        java.util.List<MarshintineTooltip.Line> tip = null;
+        for (int i = 0; i < MarshintineWaystations.PER_PAGE; i++) {
+            int x = px0 + 18 + (i % 9) * 40, y = py0 + 36 + (i / 9) * 40, k = waystonePage * MarshintineWaystations.PER_PAGE + i;
+            MarshintineWaystations.Station s = k < net.size() ? net.get(k) : null;
+            drawInvSlot(x, y, 36, s == null ? 0 : MarshintineWaystations.iconItem(s.iconId, s.iconMeta), s == null ? 0 : 1);   /* a count of 1 shows the icon with no number */
+            if (s != null && s.id == waystoneHere) { glDisable(GL_TEXTURE_2D); strokeRect(x - 1, y - 1, 38, 38, 0.44f, 0.86f, 0.96f); }
+            if (s != null && hit(mouseX, mouseY, x, y, 36, 36)) {
+                tip = new java.util.ArrayList<>();
+                MarshintineTooltip.add(tip, s.name.toUpperCase(java.util.Locale.ROOT), new float[]{0.62f, 0.90f, 1f}, 1.5f, 0);
+                MarshintineTooltip.add(tip, s.dimName().toUpperCase(java.util.Locale.ROOT), MarshintineTooltip.LABEL, 1.15f, 0);
+                MarshintineTooltip.add(tip, "X " + s.x + "  Y " + s.y + "  Z " + s.z, MarshintineTooltip.DESC, 1.05f, 0);
+                MarshintineTooltip.add(tip, s.id == waystoneHere ? "YOU ARE HERE" : "CLICK TO WARP HERE", s.id == waystoneHere ? MarshintineTooltip.NOTE : MarshintineTooltip.ENCH, 1.1f, 0);
+            }
+        }
+        int by = py0 + WAY_H - 40;
+        drawButton(px0 + 18, by, 70, 26, "<", waystonePage > 0);
+        drawButton(px0 + WAY_W - 88, by, 70, 26, ">", waystonePage < pages - 1);
+        drawCentered(w / 2, by + 8, net.size() <= 1 ? "WAKE MORE WAYSTATIONS TO WARP BETWEEN THEM" : "CLICK A WAYSTATION TO WARP THERE", 1.0f, 0.60f, 0.74f, 0.84f);
+        if (tip != null) drawRichTip(tip, mouseX, mouseY, w, h);
+    }
+
+    private boolean clickWaystones(double mx, double my, int w, int h) {
+        java.util.List<MarshintineWaystations.Station> net = MarshintineWaystations.network();
+        int px0 = w / 2 - WAY_W / 2, py0 = h / 2 - WAY_H / 2, by = py0 + WAY_H - 40;
+        int pages = Math.max(1, (net.size() + MarshintineWaystations.PER_PAGE - 1) / MarshintineWaystations.PER_PAGE);
+        if (hit(mx, my, px0 + 18, by, 70, 26) && waystonePage > 0) { waystonePage--; return true; }
+        if (hit(mx, my, px0 + WAY_W - 88, by, 70, 26) && waystonePage < pages - 1) { waystonePage++; return true; }
+        for (int i = 0; i < MarshintineWaystations.PER_PAGE; i++) {
+            int x = px0 + 18 + (i % 9) * 40, y = py0 + 36 + (i / 9) * 40, k = waystonePage * MarshintineWaystations.PER_PAGE + i;
+            if (k < net.size() && hit(mx, my, x, y, 36, 36)) { if (net.get(k).id != waystoneHere) waystoneAction.accept(net.get(k).id); return true; }
+        }
+        return true;
+    }
+
     private void drawRuneAltar(int w, int h) {
         int cx = w / 2, px0 = cx - 190, py0 = h / 2 - 145;
         glDisable(GL_TEXTURE_2D);
@@ -1415,7 +1470,7 @@ return true;
                 glDisable(GL_TEXTURE_2D); glColor3f(0.1f, 0.1f, 0.1f); fillRect(x + 4, y + sz - 6, sz - 8, 3);
                 glColor3f(1f - pct, pct, 0.25f); fillRect(x + 4, y + sz - 6, (int) ((sz - 8) * pct), 3);
                 if (hovered) { int sIdx = (y > 400) ? ((x - ((1280 - 396) / 2 + 14)) / 40) : -1; String ench = ToolAttributeSystem.slotEnchantName.containsKey(sIdx) ? " [" + ToolAttributeSystem.slotEnchantName.get(sIdx) + " " + ToolAttributeSystem.slotEnchantLevel.get(sIdx) + "]" : ""; hoverTip = blockFullName(id) + " (" + curD + "/" + maxD + ")" + ench; richTip = MarshintineTooltip.forItem(blockFullName(id), tag, curD + "/" + maxD, false, ench.isEmpty() ? null : ench.trim()); }
-            } else if (hovered) { hoverTip = blockFullName(id) + MarshintineBaubles.tip(id); richTip = MarshintineWriting.writable(id) ? MarshintineWriting.tooltip(id, tag, blockFullName(id)) : MarshintineTooltip.forItem(blockFullName(id), tag, "", false, MarshintineBaubles.tip(id) + MarshintineEnchantedScrolls.note(id)); }   // v0.1.112: what a bauble does
+            } else if (hovered) { hoverTip = blockFullName(id) + MarshintineBaubles.tip(id); richTip = MarshintineWaystations.isWarpScroll(id) ? MarshintineWaystations.tooltip(tag) : MarshintineWriting.writable(id) ? MarshintineWriting.tooltip(id, tag, blockFullName(id)) : MarshintineTooltip.forItem(blockFullName(id), tag, "", false, MarshintineBaubles.tip(id) + MarshintineEnchantedScrolls.note(id)); }   // v0.1.112: what a bauble does
         }
     }
 
