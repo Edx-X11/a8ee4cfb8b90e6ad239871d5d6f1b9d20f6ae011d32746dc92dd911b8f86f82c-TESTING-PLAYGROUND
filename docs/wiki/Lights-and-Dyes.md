@@ -9,7 +9,9 @@ Added in Alpha v0.1.151. The code is in `MarshintineLamps` (candles, lamps, burn
 - **Crafting:** string over beeswax makes a Beeswax Candle. A candle crafted with one dye, or with two dyes (in any order), turns into one of the sixteen colours.
 - **Placing:** up to four candles of the same colour stand in one block. Place another candle on a group to add it.
 - **Lighting:** candles are placed unlit. Light them with Flint and Steel or a Rose Torch, and pinch them out with an empty hand.
-- **Light:** each lit candle gives three levels of warm light, so four candles give twelve.
+- **Light:** each lit candle gives three levels of warm light, so four candles give twelve. A candle's own flame never lights its wax past soft (v0.1.152), so candles don't glow like neon.
+- **Model (v0.1.152):** after Minecraft's candles and the Better Candles look. Each candle is a stubby stick three pixels square with a melted rim, one or two wax drips (different on each candle), a dark wick and, when lit, a small modelled flame (an amber outer flame round a pale core) drawn at full light. See `MarshintineLamps.model(meta)`.
+- **Colours (v0.1.152):** the sixteen dyed colours are soft wax shades: about two fifths of the dye's strength, with the wax's cream showing through.
 - **Breaking:** a group drops all of its candles.
 
 | Colour | Dyes |
@@ -40,7 +42,7 @@ A Bone White Candle and beeswax make a white **Dyeable Candle**. Craft it with o
 1. Take the average of the colours.
 2. Lift it until it is as bright as the average of each colour's brightest channel.
 
-A white candle takes the dyes' colour alone. An already dyed candle mixes its own colour in too, so crafting again keeps blending. Any colour from `#000000` to `#FFFFFF` can be reached, and the tooltip shows the hex code.
+A white candle takes the dyes' colour alone. An already dyed candle mixes its own colour in too, so crafting again keeps blending. Any colour from `#000000` to `#FFFFFF` can be reached, and the tooltip shows the hex code (written `HEX RRGGBB`, because the game's font has no # sign).
 
 - **In the inventory:** the colour is kept in the item tag (`0x40000000 | RRGGBB`; 0 means white). Dyeable Candles stack only with candles of exactly the same colour.
 - **In the world:** a placed group uses metas 192..199, and its colour is saved by position in the realm's `candles.txt` as a hex code.

@@ -21,11 +21,12 @@ Marshintine is a voxel sandbox set in a stylised Scottish Highlands, written in 
 | [Lore](Lore.md) | the War of Realms, the Five Knights of Yemora, the Eloyion, the Nexus, the books |
 | [Bees and Honey](Bees.md) | bees, nests and hives, honey, the Honey Extractor and moving bees |
 | [Lights and Dyes](Lights-and-Dyes.md) | candles, Dyeable Candles, sea and Marshstone lamps, burnt-out torches, the fifty dyes |
+| [Leather and Curses](Leather-and-Curses.md) | dyed leather armour, leather in chests, the five curses |
 | [Baubles](Baubles.md) | the eight accessory slots, heart canisters, packs, every bauble and its recipe |
 | [Modding](Modding.md) · [BratRBI-iAPI](BratRBI-iAPI.md) | `.rbicrate` packs and the mod manager |
 | [Building, Testing and Releasing](Building-Testing-and-Releasing.md) | Gradle, test suites, CI workflows, packaging for five platforms |
 | [Screenshots](Screenshots.md) | the world, the Hollow and the menus |
 | [Version History](Version-History.md) | a short history from v0.1.0 to today |
 
-**Current version:** Alpha v0.1.151. Ids and save formats are append-only: see
+**Current version:** Alpha v0.1.152. Ids and save formats are append-only: see
 [IDS.md](../../IDS.md).

@@ -97,3 +97,8 @@ any enchantment with no altar weight, are never written on scrolls.
   limit stays as it is. Two scrolls with the same enchantment at the same level make one scroll a level higher, up
   to the limit.
 - **Chests:** one old chest in five holds an enchanted scroll.
+
+
+## Curses (v0.1.152)
+
+Curses are enchantments 34..38 (Binding, Vanishing, Brittleness, the Bog and Hunger). They never come from the altar, they show in red, and nothing removes them. See [Leather and Curses](Leather-and-Curses.md).

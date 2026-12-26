@@ -2,6 +2,7 @@
 
 | Version | Headline |
 |---|---|
+| 0.1.152 | Leather and Curses |
 | 0.1.151 | Lights of the Realm |
 | 0.1.150 | Bees and Honey |
 | 0.1.149 | Torches on the Wall |
