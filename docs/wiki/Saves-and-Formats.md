@@ -28,3 +28,17 @@ as damaged and rewritten, and the realm opens normally.
 
 Loading refuses bad data rather than crashing: magic numbers and CRC32 checks, bounded counts, non-finite positions
 rejected, and inventory slots with a count outside 1..9999 emptied.
+
+## Books, scrolls and signs (v0.1.143)
+
+Books and journals are saved one per file under the realm's `books/` folder. Since v0.1.143 a book can carry three
+optional trailing fields, written only when they differ from a plain book:
+
+- `kind=1` marks a scroll (one tall page per side, drawn between wooden rods).
+- `paper=<0..7>` and `ink=<0..7>` are dye indexes: heather, berry, sulfur, rose pink, sea cyan, peat amber, charcoal,
+  bone. An index outside 0..7 loads as plain paper or ink.
+
+An undyed book saves exactly as it did before, so older versions can still read it.
+
+Sign text is stored as `facing|line1\nline2...`. A dyed sign stores `facing,colour|lines`, where `colour` is the same
+dye index. Signs saved before v0.1.143 have no colour and keep their dark ink.
