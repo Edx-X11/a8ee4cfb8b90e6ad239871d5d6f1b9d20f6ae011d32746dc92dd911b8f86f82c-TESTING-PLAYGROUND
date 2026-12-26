@@ -18,6 +18,29 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.141: The Nexus VII: The Elder Tomes
+
+Beneath the Grand Concourse, the gatewrights kept their library.
+
+- **The Archive of the Network.** A round library lies under the Concourse floor, reached by ladder through four hatches in the plaza. Its walls are bookshelves and twelve stacks run out from the core, lit by lamps along their tops, with reading desks at their ends. Four chests stand against the outer wall.
+- **Nexus Elder Tomes.** Every Archive chest holds an Elder Tome, and sometimes two. Each carries one of six **elder enchantments**, written by the gatewrights. They never come from the altar.
+  - **Gatewalker** (boots): the gate-porters' stride. Counts as Swiftness +2, Feather Falling +2 and Cloudstep +1.
+  - **Heartflame** I–II (swords): the Globe's flame. Sets creatures alight, and a kill heals you.
+  - **Keywright** (digging tools): Efficiency +2 and Fortune +1 (no Fortune with Silk Touch).
+  - **Tineri's Aegis** I–II (armour): the Crown's ward. Protection and Eonward.
+  - **Voidsealed** (anything that wears): Unbreaking +3, and it mends itself.
+  - **Dockmaster's Eye** I–II (bows): Power +2 and Starshot +1 per level.
+- **Elder enchantments stack** on top of what an item already has, so they can carry gear past anything the altar allows. Swiftness III boots with Gatewalker walk at Swiftness V.
+- **Tooltips:** Elder Tomes show in teal, with exactly what each elder enchantment counts as.
+
+### For developers
+
+- New class `MarshintineElder`.
+- Enchantment ids 28 to 33. `MarshintineEnchants.level()` now includes elder bonuses; the new `raw()` gives the level written on the item.
+- New loot table `nexus_archive_chest`.
+- V01141ElderTomesTest runs 28 checks.
+- Removed Attam.
+
 ## Alpha v0.1.140: The Nexus VI: Ring Lore
 
 The Nexus remembers.

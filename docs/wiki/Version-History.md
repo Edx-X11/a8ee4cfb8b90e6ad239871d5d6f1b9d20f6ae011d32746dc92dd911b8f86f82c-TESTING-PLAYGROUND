@@ -2,6 +2,7 @@
 
 | Version | Headline |
 |---|---|
+| 0.1.141 | The Nexus VII: The Elder Tomes |
 | 0.1.140 | The Nexus VI: Ring Lore |
 | 0.1.139 | The Nexus V: The Grand Nexus |
 | 0.1.138 | The Nexus IV: The Crossing |

@@ -146,6 +146,7 @@ public final class MarshintineShowcase {
             java.util.Random rr = new java.util.Random(107);
             MarshintineEonTemples.dressLoot(ids, cnts, tags, rr);
             MarshintineSkyRelics.dress(ids, cnts, tags, rr, 1.0f);
+            if (s.name().contains("_elder")) { ids[3] = MarshintineEnchants.BOOK; cnts[3] = 1; tags[3] = MarshintineEnchants.withSet(0, java.util.Map.of(MarshintineElder.GATEWALKER, 1)); }   /* v0.1.141: hover an Elder Tome */
             g.menu.activeChestKey = "showcase,crown"; g.menu.chestIds.put("showcase,crown", ids); g.menu.chestCounts.put("showcase,crown", cnts); g.menu.chestTags.put("showcase,crown", tags);
             for (int i = 0; i < 27; i++) if (ids[i] != 0) System.out.println("[SHOWCASE] crown " + i + ": " + MarshintineItemRegistry.get(ids[i]).displayName + " " + MarshintineEnchants.describe(tags[i]));
             g.menu.screen = BetaMenuSystem.Screen.CHEST_UI;

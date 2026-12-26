@@ -258,6 +258,9 @@ Undercity machinery (v0.1.137), Smooth Stone states with no item and no drop: 11
 portal (211), 119 breaker open (tile 212), 120 breaker closed (213, glows), 121 lit Starcradle (214, glows), 122 live
 portal (215, glows), 123 dead billboard pane (216), 124 ticket gate (217). The Nexus (v0.1.139): 125 riveted Nexus iron (tile 218, no item). Next free: item 642, state 126, tile 219.
 
+Elder enchantments (v0.1.141, MarshintineElder, weight 0, only from Nexus Elder Tomes): 28 Gatewalker, 29 Heartflame,
+30 Keywright, 31 Tineri's Aegis, 32 Voidsealed, 33 Dockmaster's Eye. Next free enchantment: 34.
+
 Farmland (v0.1.71) is Dirt (2) with states 40..43 (bit 0 wet, bit 1 rich), top tiles 113..116. Crops are the flower
 host (9) with state 64 + kind * 8 + age (kinds 0 barley, 1 neeps, 2 tatties, 3 pumpkin stem; ages 0..7), sprite tiles
 117 + kind * 4 + stage (117..132). Hot spring vents (v0.1.73) are Smooth Stone state 64 (top tile 134, calcite sides; they drop calcite).

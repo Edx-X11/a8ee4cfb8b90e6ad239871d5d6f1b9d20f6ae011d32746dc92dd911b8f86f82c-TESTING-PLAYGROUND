@@ -20,7 +20,7 @@ public class V01107SkyRelicsTest {
         boolean inOrder = true; for (int i = 0; i < MarshintineEnchants.ALL.length; i++) inOrder &= MarshintineEnchants.ALL[i].id() == i;
         check(inOrder, "ids stay in order (append only)");
         boolean relicsOk = true, classicOk = true;
-        for (MarshintineEnchants.Ench e : MarshintineEnchants.ALL) { if (MarshintineEnchants.relic(e.id())) relicsOk &= e.weight() == 0; else classicOk &= e.weight() > 0; }
+        for (MarshintineEnchants.Ench e : MarshintineEnchants.ALL) { if (MarshintineEnchants.relic(e.id()) || MarshintineElder.elder(e.id())) relicsOk &= e.weight() == 0; else classicOk &= e.weight() > 0; }   /* v0.1.141: the elder enchantments of the Nexus are found, never rolled, like the relics */
         check(relicsOk && classicOk && MarshintineSkyRelics.RELICS.length == 7, "the seven relics have no altar weight; the classics all do");
 
         Random rng = new Random(7);

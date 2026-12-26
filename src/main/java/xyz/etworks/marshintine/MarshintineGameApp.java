@@ -3340,6 +3340,7 @@ public final class MarshintineGameApp {
         if (MarshintineBattleTowers.LOOT_TOP.equals(table)) MarshintineEonTemples.dressLoot(ids, cnts, menu.chestTags.computeIfAbsent(key, k -> new int[27]), new java.util.Random(activeRealmSeed ^ key.hashCode()));   /* v0.1.101 the Golem's hoard is pristine too */
         if (MarshintineEonTemples.LOOT.equals(table)) MarshintineEonTemples.dressLoot(ids, cnts, menu.chestTags.computeIfAbsent(key, k -> new int[27]), new java.util.Random(activeRealmSeed ^ key.hashCode()));   /* v0.1.98 temple treasure is pristine */
         if (skyRuin) MarshintineSkyGate.dressLoot(ids, cnts, menu.chestTags.computeIfAbsent(key, k -> new int[27]), new java.util.Random(activeRealmSeed ^ key.hashCode()));
+        if (veil.dimension == MarshintineNexusHub.NEXUS && MarshintineElder.LOOT_ARCHIVE.equals(table)) MarshintineElder.dress(ids, cnts, menu.chestTags.computeIfAbsent(key, k -> new int[27]), new java.util.Random(activeRealmSeed ^ key.hashCode() ^ 0xE1DE5L));   /* v0.1.141 the Elder Tomes */
         if (veil.dimension == MarshintineSky.SKY) MarshintineSkyRelics.dress(ids, cnts, menu.chestTags.computeIfAbsent(key, k -> new int[27]), new java.util.Random(activeRealmSeed ^ key.hashCode() ^ 0x5E1C5L), MarshintineSkyRelics.richness(table));   /* v0.1.107 Sky relics */
         menu.chestIds.put(key, ids); menu.chestCounts.put(key, cnts);
         InfiniteChunkWorld.Chunk ch = chunkWorld.chunks.get(InfiniteChunkWorld.key(Math.floorDiv(wx, 16), Math.floorDiv(wz, 16)));

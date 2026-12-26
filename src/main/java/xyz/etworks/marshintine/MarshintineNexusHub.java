@@ -35,7 +35,7 @@ public final class MarshintineNexusHub {
     public static final int GALLERY_A = 14, GALLERY_B = 28;
 
     static final int AIR = 0, GRASS = 1, LOG = 4, LEAVES = 5, WATER = 6, ROSE = 9, PLANKS = 10, CHEST = 14, WOOL = 30,
-            GLASS_PANE = 69, LADDER = 70, LANTERN = 82, HEATHER = 100, HOST = 25;
+            GLASS_PANE = 69, LADDER = 70, LANTERN = 82, HEATHER = 100, HOST = 25, BOOKSHELF = 40;
     static final int TILE = MarshintineUndercity.S_TILE, BRASS = MarshintineUndercity.S_BRASS, BRICK = MarshintineStates114.S_DARK_BRICKS,
             AMBER = MarshintineHollowCathedral.S_AMBER, DEAD = MarshintineUndercity.S_DEAD_PORTAL, LIVE = MarshintineUndercity.S_LIVE_PORTAL,
             NERO = MarshintineNeroStone.S_NEROSTONE;
@@ -225,8 +225,11 @@ public final class MarshintineNexusHub {
     static int[] inside(int x, int y, int z, double r, int ly, double d, double th, double along, double perp, int spoke) {
         double wall = Math.sqrt(Math.max(0, (R - 2.0) * (R - 2.0) - (double) ly * ly));   // the inner wall's radius at this height
         // under the floor: the machine decks, dark iron and brass pipework round the spindle's core
+        if (hatch(x, z) && ly >= ARCHIVE_FLOOR + 1 && ly <= 0) return b(LADDER);   // v0.1.141 the hatches down to the Archive
         if (ly < 0) {
             if (ly >= -2) return ly == -1 ? h(BRICK) : h(IRON);
+            int[] arc = archive(x, y, z, r, ly, th);
+            if (arc != null) return arc;
             if (r < 8) return Math.floorMod(ly, 6) == 0 ? h(AMBER) : h(BRASS);   // the core
             if (Math.floorMod(ly, 12) == 0) return h(IRON);   // deck plates
             if (Math.abs((th / (Math.PI / 8)) - Math.round(th / (Math.PI / 8))) < 0.6 / Math.max(1, r) && r > 12 && r < wall - 2) return h(BRASS);   // pipes
@@ -269,6 +272,44 @@ public final class MarshintineNexusHub {
         // the chandelier under the dome: a ring of NeroStone
         if (ly == R - 8 && r >= 5 && r < 8) return h(NERO);
         if (ly > R - 8 && ly < R - 3 && r < 1) return h(BRASS);
+        return b(AIR);
+    }
+
+    // ---- v0.1.141: the Archive of the Network, under the Concourse floor ----
+    public static final int ARCHIVE_FLOOR = -12, ARCHIVE_IN = 10, ARCHIVE_OUT = 34, ARCHIVE_CHEST_R = 30;
+    /** The four hatches down to the Archive, on the plaza between the dais and the canal (r 18, east, south, west and north, clear of the stacks below). */
+    public static boolean hatch(int x, int z) {
+        for (int i = 0; i < 4; i++) { double a = i * Math.PI / 2; if (x == (int) Math.floor(Math.cos(a) * 18) && z == (int) Math.floor(Math.sin(a) * 18)) return true; }
+        return false;
+    }
+    /** Where the four Archive chests stand (east, south, west, north, against the outer shelves). */
+    public static boolean archiveChest(int x, int z) {
+        for (int i = 0; i < 4; i++) { double a = i * Math.PI / 2; if (x == (int) Math.floor(Math.cos(a) * ARCHIVE_CHEST_R) && z == (int) Math.floor(Math.sin(a) * ARCHIVE_CHEST_R)) return true; }
+        return false;
+    }
+    /**
+     * The Archive of the Network: a round library under the Concourse, between the core and the machine decks. Its floor is
+     * station tile and its walls are bookshelves. Twelve stacks of shelves run out from the core, a lamp at the end of each,
+     * and four chests stand against the outer wall with the gatewrights' Elder Tomes. It is reached by ladder through four
+     * hatches in the plaza.
+     */
+    static int[] archive(int x, int y, int z, double r, int ly, double th) {
+        if (r < ARCHIVE_IN || r >= ARCHIVE_OUT || ly < ARCHIVE_FLOOR || ly > -3) return null;
+        if (ly == ARCHIVE_FLOOR) return r >= ARCHIVE_OUT - 1 ? h(BRASS) : h(TILE);
+        if (r < ARCHIVE_IN + 1) return h(BRASS);   // round the core
+        if (r >= ARCHIVE_OUT - 1) return ly == -6 && Math.floorMod((int) Math.round(th * 40), 9) == 0 ? b(LANTERN) : b(BOOKSHELF);
+        if (ly == ARCHIVE_FLOOR + 1 && archiveChest(x, z)) { MarshintineLootEngine.registerLootChest(x, y, z, MarshintineElder.LOOT_ARCHIVE); return b(CHEST); }
+        // the stacks, between the hatches and the chests
+        double ps = Math.round((th - SECTOR / 2) / SECTOR) * SECTOR + SECTOR / 2;
+        double along = (x + 0.5) * Math.cos(ps) + (z + 0.5) * Math.sin(ps), perp = Math.abs(-(x + 0.5) * Math.sin(ps) + (z + 0.5) * Math.cos(ps));
+        if (perp < 0.8 && along >= 15 && along < 28) {
+            if (ly <= ARCHIVE_FLOOR + 5) return b(BOOKSHELF);
+            if (ly == ARCHIVE_FLOOR + 6 && Math.floorMod((int) Math.floor(along), 4) == 1) return b(LANTERN);   // lamps along each stack's top
+            return b(AIR);
+        }
+        if (perp < 0.8 && along >= 14 && along < 15 && ly == ARCHIVE_FLOOR + 1) return b(LANTERN);
+        if (perp < 0.8 && along >= 28 && along < 29 && ly == ARCHIVE_FLOOR + 1) return b(PLANKS);   // a reading desk at each stack's end
+        if (ly == -3 && Math.floorMod((int) Math.round(th * 20), 5) == 0 && Math.abs(r - 22) < 0.6) return b(LANTERN);   // lamps hung from the ceiling
         return b(AIR);
     }
 
@@ -400,7 +441,7 @@ public final class MarshintineNexusHub {
     public static String[] title(double x, double y, double z) {
         double r = Math.hypot(x, z);
         double ly = y - BASE, d = Math.sqrt(r * r + ly * ly);
-        String what = d < R ? (ly > GALLERY_A - 1 ? "The galleries" : "The Grand Concourse") : r >= RING_IN - 1 && Math.abs(ly) < 10 ? "The Ring of Gates" : r >= BELT && Math.abs(ly) < 10 ? "The bridges" : "Outside the sphere";
+        String what = d < R && ly < 0 && ly >= ARCHIVE_FLOOR && r < ARCHIVE_OUT ? "The Archive of the Network" : d < R ? (ly > GALLERY_A - 1 ? "The galleries" : "The Grand Concourse") : r >= RING_IN - 1 && Math.abs(ly) < 10 ? "The Ring of Gates" : r >= BELT && Math.abs(ly) < 10 ? "The bridges" : "Outside the sphere";
         return new String[]{"nexus", "The Nexus", what};
     }
 

@@ -19,7 +19,8 @@ public final class MarshintineTooltip {
     /** Longest line, in characters, before it wraps. */
     public static final int MAX_CHARS = 38;
     static final float[] NAME = {1f, 1f, 1f}, GOLD = {1f, 0.92f, 0.36f}, LABEL = {0.70f, 0.70f, 0.74f}, ENCH = {1f, 0.66f, 0.16f},
-            DESC = {0.52f, 0.52f, 0.56f}, RELIC = {0.80f, 0.58f, 1f}, BAD = {1f, 0.36f, 0.34f}, NOTE = {0.62f, 0.86f, 0.70f};
+            DESC = {0.52f, 0.52f, 0.56f}, RELIC = {0.80f, 0.58f, 1f}, BAD = {1f, 0.36f, 0.34f}, NOTE = {0.62f, 0.86f, 0.70f},
+            ELDER = {0.42f, 0.92f, 0.88f};
 
     static void add(List<Line> out, String text, float[] c, float scale, int indent) {
         for (String s : wrap(text, Math.max(10, (int) (MAX_CHARS * 1.3f / scale) - indent / 6))) out.add(new Line(s, c[0], c[1], c[2], scale, indent));
@@ -42,8 +43,9 @@ public final class MarshintineTooltip {
     /** The tooltip for an item. durability: "384/384", "" for none; broken: shown as needing mending; note: an extra line. */
     public static List<Line> forItem(String name, int tag, String durability, boolean broken, String note) {
         List<Line> out = new ArrayList<>();
-        boolean ench = MarshintineEnchants.any(tag), relic = MarshintineSkyRelics.isRelicTag(tag);
-        add(out, name, ench || relic ? GOLD : NAME, 1.5f, 0);
+        boolean ench = MarshintineEnchants.any(tag), relic = MarshintineSkyRelics.isRelicTag(tag), elder = MarshintineElder.isElderTag(tag);
+        if (elder && name != null && name.contains("ENCHANTED BOOK")) name = "NEXUS ELDER TOME";
+        add(out, name, elder ? ELDER : ench || relic ? GOLD : NAME, 1.5f, 0);
         if (broken) add(out, "BROKEN: MEND AT AN ANVIL", BAD, 1.15f, 0);
         else if (durability != null && !durability.isEmpty()) add(out, "DURABILITY: " + durability.replace("/", " / "), LABEL, 1.15f, 0);
         if (ench) {
@@ -51,11 +53,14 @@ public final class MarshintineTooltip {
             for (Map.Entry<Integer, Integer> e : MarshintineEnchants.of(tag).entrySet()) {
                 MarshintineEnchants.Ench d = MarshintineEnchants.get(e.getKey());
                 if (d == null) continue;
-                add(out, d.name() + " " + MarshintineEnchants.roman(e.getValue()), ENCH, 1.3f, 8);
+                boolean el = MarshintineElder.elder(e.getKey());
+                add(out, d.name() + " " + MarshintineEnchants.roman(e.getValue()), el ? ELDER : ENCH, 1.3f, 8);
                 if (d.what() != null && !d.what().isEmpty()) add(out, d.what(), DESC, 1.05f, 8);
+                if (el) add(out, MarshintineElder.countsAs(e.getKey(), e.getValue()), DESC, 1.05f, 8);
             }
         }
         if (relic) add(out, "SKY RELIC", RELIC, 1.15f, 0);
+        if (elder) add(out, "ELDER ENCHANTMENT OF THE NEXUS", ELDER, 1.15f, 0);
         if (note != null && !note.isBlank()) add(out, note.startsWith(" - ") ? note.substring(3) : note.trim(), NOTE, 1.1f, 0);
         return out;
     }

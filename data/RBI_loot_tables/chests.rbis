@@ -1005,6 +1005,14 @@ game.loot_table("marshintine:nexus_stall_chest", rolls: [3, 6], entries: [   // 
     { item: "marshintine:clarsach",          chance: 0.05, count: [1, 1] },
     { item: "marshintine:nexus_portal_key",  chance: 0.08, count: [1, 1] },
 ])
+game.loot_table("marshintine:nexus_archive_chest", rolls: [2, 5], entries: [   // v0.1.141 the Archive of the Network (an Elder Tome is always added)
+    { item: "marshintine:signed_journal",    chance: 0.7,  count: [1, 1] },
+    { item: "marshintine:paper",             weight: 16, count: [2, 8] },
+    { item: "marshintine:copper_coin",       weight: 10, count: [1, 4] },
+    { item: "marshintine:brass_plate",       weight: 8,  count: [1, 4] },
+    { item: "marshintine:highland_lantern",  weight: 4,  count: [1, 1] },
+    { item: "marshintine:nexus_portal_key",  chance: 0.1, count: [1, 1] },
+])
 game.loot_table("marshintine:mpn_hotel_chest", rolls: [2, 4], entries: [   // a guest's case, never collected
     { item: "marshintine:signed_journal",    chance: 0.35, count: [1, 1] },
     { item: "marshintine:nexus_portal_key",  chance: 0.03, count: [1, 1] },   // a traveller who never made the last crossing

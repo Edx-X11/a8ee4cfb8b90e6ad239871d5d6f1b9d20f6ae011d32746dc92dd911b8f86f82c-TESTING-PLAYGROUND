@@ -64,6 +64,13 @@ public final class MarshintineEnchants {
         new Ench(SKYFORGED, "skyforged", "SKYFORGED", 5, Fits.FORGEABLE, 3, 0, "TEMPERED AT THE SKY FORGE: HITS HARDER, DIGS FASTER"),
         new Ench(LURE, "lure", "LURE", 3, Fits.ROD, 1, 8, "FISH BITE SOONER"),   /* v0.1.116 */
         new Ench(DEEP_LUCK, "luck_of_the_deep", "LUCK OF THE DEEP", 3, Fits.ROD, 2, 5, "MORE TREASURE, AND NOW AND THEN AN EXTRA FISH"),
+        // v0.1.141 the elder enchantments of the Nexus: only from Elder Tomes in the Archive of the Network (weight 0: never the altar)
+        new Ench(MarshintineElder.GATEWALKER, "gatewalker", "GATEWALKER", 1, Fits.BOOTS, 6, 0, "THE GATE-PORTERS' STRIDE: WALK FASTER, LAND SOFTER"),
+        new Ench(MarshintineElder.HEARTFLAME, "heartflame", "HEARTFLAME", 2, Fits.SWORD, 6, 0, "THE GLOBE'S FLAME: SETS CREATURES ALIGHT, AND A KILL HEALS YOU"),
+        new Ench(MarshintineElder.KEYWRIGHT, "keywright", "KEYWRIGHT", 1, Fits.DIGGER, 6, 0, "THE GATEWRIGHTS' TOUCH: DIGS FASTER, FINDS MORE"),
+        new Ench(MarshintineElder.AEGIS, "tineris_aegis", "TINERI'S AEGIS", 2, Fits.ARMOUR, 6, 0, "THE CROWN'S WARD: LESS DAMAGE, PAST WHAT PROTECTION ALLOWS"),
+        new Ench(MarshintineElder.VOIDSEALED, "voidsealed", "VOIDSEALED", 1, Fits.WEARING, 6, 0, "SEALED WITH A WORD OF THE VOID: HARDLY WEARS, AND MENDS ITSELF"),
+        new Ench(MarshintineElder.DOCKMASTER, "dockmasters_eye", "DOCKMASTER'S EYE", 2, Fits.BOW, 6, 0, "ARROWS FLY TRUE AND STRIKE HARD"),
     };
 
     /** Pairs that never sit on one item together. */
@@ -123,7 +130,14 @@ public final class MarshintineEnchants {
     }
 
     /** The level of one enchantment in a tag. */
+    /** The level of an enchantment on an item, counting what its elder enchantments add (v0.1.141). */
     public static int level(int tag, int ench) {
+        int l = raw(tag, ench);
+        if (tag >>> MarshintineToolWear.WEAR_BITS <= 0 || MarshintineElder.elder(ench) || MarshintineElder.blocked(tag, ench)) return l;
+        return l + MarshintineElder.bonus(tag, ench);
+    }
+    /** The level written on the item itself, without elder bonuses. */
+    public static int raw(int tag, int ench) {
         int idx = tag >>> MarshintineToolWear.WEAR_BITS;
         if (idx <= 0 || idx >= SETS.size()) return 0;
         int[] s = SETS.get(idx);
