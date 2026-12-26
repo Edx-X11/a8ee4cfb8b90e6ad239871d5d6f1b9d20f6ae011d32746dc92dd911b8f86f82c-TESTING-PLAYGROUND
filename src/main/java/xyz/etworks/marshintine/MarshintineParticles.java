@@ -431,7 +431,7 @@ public final class MarshintineParticles {
 
     /** v0.1.151: a candle flame: a small steady flame, now and then a wisp of smoke. */
     public void candleAt(double x, double y, double z, float dt) {
-        if (jit(effectSeed++) < dt * 2.2f) spawnStyle(Kind.FLAME.ordinal(), x + (jit(effectSeed++) - 0.5) * 0.02, y, z + (jit(effectSeed++) - 0.5) * 0.02, 0, 0.02, 0, 0xFFD080, 0.28f, 0.3f);
+        if (jit(effectSeed++) < dt * 0.7f) spawnStyle(Kind.FLAME.ordinal(), x + (jit(effectSeed++) - 0.5) * 0.02, y, z + (jit(effectSeed++) - 0.5) * 0.02, 0, 0.03, 0, 0xFFD080, 0.18f, 0.25f);   /* v0.1.152 the flame itself is modelled now: only a flicker rises */
         if (jit(effectSeed++) < dt * 0.25f) spawn(Kind.SMOKE, x, y + 0.08, z, 0, 0.25, 0, 0x7A7674, 0.25f, 1.1f);
     }
 

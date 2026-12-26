@@ -66,10 +66,10 @@ public final class MarshintineSkyRelics {
     /** Raises one classic enchantment on the set past the altar (adding one that fits if the set has none). */
     static boolean raise(int item, Map<Integer, Integer> set, Random rng) {
         java.util.List<Integer> can = new java.util.ArrayList<>();
-        for (int k : set.keySet()) if (!MarshintineEnchants.relic(k) && beyond(k) > MarshintineEnchants.get(k).maxLevel()) can.add(k);
+        for (int k : set.keySet()) if (!MarshintineEnchants.relic(k) && !MarshintineCurses.curse(k) && beyond(k) > MarshintineEnchants.get(k).maxLevel()) can.add(k);
         if (can.isEmpty()) {
             for (MarshintineEnchants.Ench e : MarshintineEnchants.ALL)
-                if (!MarshintineEnchants.relic(e.id()) && beyond(e.id()) > e.maxLevel() && MarshintineEnchants.fits(e.id(), item) && !clashes(set, e.id())) can.add(e.id());
+                if (!MarshintineEnchants.relic(e.id()) && !MarshintineCurses.curse(e.id()) && beyond(e.id()) > e.maxLevel() && MarshintineEnchants.fits(e.id(), item) && !clashes(set, e.id())) can.add(e.id());
         }
         if (can.isEmpty()) return false;
         int k = can.get(rng.nextInt(can.size()));

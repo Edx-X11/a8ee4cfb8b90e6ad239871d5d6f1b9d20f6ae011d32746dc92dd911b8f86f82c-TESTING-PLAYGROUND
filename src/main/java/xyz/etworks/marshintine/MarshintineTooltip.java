@@ -53,8 +53,8 @@ public final class MarshintineTooltip {
             for (Map.Entry<Integer, Integer> e : MarshintineEnchants.of(tag).entrySet()) {
                 MarshintineEnchants.Ench d = MarshintineEnchants.get(e.getKey());
                 if (d == null) continue;
-                boolean el = MarshintineElder.elder(e.getKey());
-                add(out, d.name() + " " + MarshintineEnchants.roman(e.getValue()), el ? ELDER : ENCH, 1.3f, 8);
+                boolean el = MarshintineElder.elder(e.getKey()), cursed = MarshintineCurses.curse(e.getKey());
+                add(out, cursed ? d.name() : d.name() + " " + MarshintineEnchants.roman(e.getValue()), cursed ? BAD : el ? ELDER : ENCH, 1.3f, 8);   /* v0.1.152 curses in red */
                 if (d.what() != null && !d.what().isEmpty()) add(out, d.what(), DESC, 1.05f, 8);
                 if (el) add(out, MarshintineElder.countsAs(e.getKey(), e.getValue()), DESC, 1.05f, 8);
             }

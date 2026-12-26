@@ -191,6 +191,8 @@ public final class BetaMenuSystem {
         if (rp != null) return rp;
         int[] dc = MarshintineLamps.dyeCraft(craftGrid, craftGridTags);   /* v0.1.151 Dyeable Candles mix their colour */
         if (dc != null) return dc;
+        int[] lc = MarshintineCurses.dyeCraft(craftGrid, craftGridTags);   /* v0.1.152 dyed (and washed) leather */
+        if (lc != null) return lc;
         int[] fw = MarshintineFireworks.craft(craftGrid, craftGridTags);   // v0.1.7 shapeless firework recipes
         return fw != null ? fw : matchBetaRecipe(new int[]{craftGrid[0], craftGrid[1], 0, craftGrid[2], craftGrid[3], 0, 0, 0, 0});
     }
@@ -199,6 +201,8 @@ public final class BetaMenuSystem {
         if (rp != null) return rp;
         int[] dc = MarshintineLamps.dyeCraft(tableGrid, tableGridTags);   /* v0.1.151 */
         if (dc != null) return dc;
+        int[] lc = MarshintineCurses.dyeCraft(tableGrid, tableGridTags);   /* v0.1.152 */
+        if (lc != null) return lc;
         int[] fw = MarshintineFireworks.craft(tableGrid, tableGridTags);
         return fw != null ? fw : matchBetaRecipe(tableGrid);
     }
@@ -629,7 +633,8 @@ public final class BetaMenuSystem {
             if ((screen == Screen.INVENTORY || screen == Screen.CRAFTING_TABLE) && GameOptions.recipeBook && px0 - 208 >= 6 && clickRecipeGuide(mx, my, px0 - 208, py0)) return true;   /* v0.1.95 the recipe guide fills the grid */
             if ((screen == Screen.INVENTORY || screen == Screen.CRAFTING_TABLE) && hit(mx, my, px0 + BOOK_BTN_X, py0 + BOOK_BTN_Y, 26, 20)) { GameOptions.recipeBook = !GameOptions.recipeBook; GameOptions.save(); SoundEngine.playUiClick(); return true; }   // v0.1.93 the recipe book button
             if (screen == Screen.INVENTORY) for (int a = 0; a < 4; a++) if (hit(mx, my, px0 + armourSlotX(a), py0 + armourSlotY(a), 36, 36)) {   // v0.1.6 armour slots (v0.1.93: 2x2)
-                if (cursorId == 0 || MarshintineCombatGear.slotOf(cursorId) == a) { int o = armorIds[a], ot = armorTags[a]; armorIds[a] = cursorId; armorTags[a] = cursorId == 0 ? 0 : cursorTag; cursorId = o; cursorCount = o == 0 ? 0 : 1; cursorTag = o == 0 ? 0 : ot; SoundEngine.playPop(); }   // v0.1.92: armour keeps its enchantments
+                if ((cursorId == 0 || MarshintineCombatGear.slotOf(cursorId) == a) && !MarshintineCurses.canRemove(armorIds, armorTags, a)) { boundTold = MarshintineCurses.BINDING; SoundEngine.playUiClick(); }   /* v0.1.152 the Curse of Binding holds it on */
+                else if (cursorId == 0 || MarshintineCombatGear.slotOf(cursorId) == a) { if (cursorId != 0) MarshintineCurses.equipped(a); int o = armorIds[a], ot = armorTags[a]; armorIds[a] = cursorId; armorTags[a] = cursorId == 0 ? 0 : cursorTag; cursorId = o; cursorCount = o == 0 ? 0 : 1; cursorTag = o == 0 ? 0 : ot; SoundEngine.playPop(); }   // v0.1.92: armour keeps its enchantments
                 return true;
             }
             if (screen == Screen.INVENTORY) for (int i = 0; i < MarshintineBaubles.SLOTS; i++) if (hit(mx, my, px0 + baubleX(i), py0 + baubleY(i), 36, 36)) { clickBauble(i); return true; }   // v0.1.112
@@ -694,6 +699,7 @@ return true;
         if (res[0] != 0 && (cursorId == 0 || (!tagRes && cursorId == res[0] && cursorCount + res[1] <= cap(res[0])))) {
             cursorId = res[0]; cursorCount += res[1];
             if (tagRes) cursorTag = res[2];
+            if (tagRes && MarshintineCurses.isLeather(res[0]) && MarshintineCurses.dyed(res[2])) MarshintineScripting.fire("leather_dyed", Map.of("colour", MarshintineLamps.hex(MarshintineCurses.colourOf(res[2]))));   /* v0.1.152 */
             int[] gt = tagsOf(grid); if (gt != null) for (int i = 0; i != sz; i++) if (counts[i] == 1) gt[i] = 0;
             int buckets = 0; for (int i = 0; i != sz; i++) if (grid[i] == 153 && counts[i] != 0) buckets++;
             if (res[0] == 146 && buckets > 0) giveOrDrop(76, buckets);   // the cake gives its milk buckets back empty (v0.1.5)
@@ -1488,6 +1494,7 @@ return true;
         if (id != 0 && count != 0) {
             drawIsometricBlock(x + 6, y + 5, sz - 12, id);
             MarshintineLamps.swatch(this, x + 6, y + 5, sz - 12, id, tag);   /* v0.1.151 a Dyeable Candle's colour */
+            MarshintineCurses.swatch(this, x + 6, y + 5, sz - 12, id, tag);   /* v0.1.152 dyed leather */
             if (count != 1) { glDisable(GL_TEXTURE_2D); String num = String.valueOf(count); drawText(x + sz - (num.length() * 9) - 3, y + sz - 12, num, 1.4f, 0.99f, 0.97f, 0.98f); }
             if (hasItemGlint(id, x * 31 + y) || hasItemGlint(id, -1) || MarshintineEnchants.any(tag)) drawEnchantShimmer(x + 6, y + 5, sz - 12, id);   // v0.1.93: a pink shimmer over the item itself
             if (MarshintineToolWear.wears(id)) {   // v0.1.91: real wear, carried in the slot's tag
@@ -1496,15 +1503,42 @@ return true;
                     glColor3f(c[0], c[1], c[2]); fillRect(x + 4, y + sz - 6, Math.max(1, (int) ((sz - 8) * f)), 3); }
                 if (hovered) { hoverTip = MarshintineToolWear.tip(blockFullName(id), id, tag) + (MarshintineEnchants.any(tag) ? " - " + MarshintineEnchants.describe(tag) : "") + MarshintineSkyRelics.tipSuffix(tag);
                     richTip = MarshintineTooltip.forItem(blockFullName(id), tag, MarshintineToolWear.left(id, tag) + "/" + MarshintineToolWear.max(id), MarshintineToolWear.isBroken(id, tag), null); }
-            } else if (MarshintineEnchants.any(tag)) { if (hovered) { hoverTip = blockFullName(id) + " - " + MarshintineEnchants.describe(tag) + MarshintineSkyRelics.tipSuffix(tag); richTip = MarshintineTooltip.forItem(blockFullName(id), tag, "", false, MarshintineBaubles.tip(id) + MarshintineEnchantedScrolls.note(id) + MarshintineLamps.note(id, tag)); }   // v0.1.92 books and armour (v0.1.145: and scrolls)
+            } else if (MarshintineEnchants.any(tag)) { if (hovered) { hoverTip = blockFullName(id) + " - " + MarshintineEnchants.describe(tag) + MarshintineSkyRelics.tipSuffix(tag); richTip = MarshintineTooltip.forItem(blockFullName(id), tag, "", false, MarshintineBaubles.tip(id) + MarshintineEnchantedScrolls.note(id) + MarshintineLamps.note(id, tag) + MarshintineCurses.note(id, tag)); }   // v0.1.92 books and armour (v0.1.145: and scrolls)
             } else if (ToolAttributeSystem.isToolOrWeapon(id)) {
                 int maxD = ToolAttributeSystem.getMaxDurability(id), curD = ToolAttributeSystem.getDurability(x * 31 + y, id);
                 float pct = Math.max(0f, Math.min(1f, (float) curD / Math.max(1, maxD)));
                 glDisable(GL_TEXTURE_2D); glColor3f(0.1f, 0.1f, 0.1f); fillRect(x + 4, y + sz - 6, sz - 8, 3);
                 glColor3f(1f - pct, pct, 0.25f); fillRect(x + 4, y + sz - 6, (int) ((sz - 8) * pct), 3);
                 if (hovered) { int sIdx = (y > 400) ? ((x - ((1280 - 396) / 2 + 14)) / 40) : -1; String ench = ToolAttributeSystem.slotEnchantName.containsKey(sIdx) ? " [" + ToolAttributeSystem.slotEnchantName.get(sIdx) + " " + ToolAttributeSystem.slotEnchantLevel.get(sIdx) + "]" : ""; hoverTip = blockFullName(id) + " (" + curD + "/" + maxD + ")" + ench; richTip = MarshintineTooltip.forItem(blockFullName(id), tag, curD + "/" + maxD, false, ench.isEmpty() ? null : ench.trim()); }
-            } else if (hovered) { hoverTip = blockFullName(id) + MarshintineBaubles.tip(id); richTip = MarshintineWaystations.isWarpScroll(id) ? MarshintineWaystations.tooltip(tag) : MarshintineWriting.writable(id) ? MarshintineWriting.tooltip(id, tag, blockFullName(id)) : MarshintineTooltip.forItem(blockFullName(id), tag, "", false, MarshintineBaubles.tip(id) + MarshintineEnchantedScrolls.note(id) + MarshintineLamps.note(id, tag)); }   // v0.1.112: what a bauble does
+            } else if (hovered) { hoverTip = blockFullName(id) + MarshintineBaubles.tip(id); richTip = MarshintineWaystations.isWarpScroll(id) ? MarshintineWaystations.tooltip(tag) : MarshintineWriting.writable(id) ? MarshintineWriting.tooltip(id, tag, blockFullName(id)) : MarshintineTooltip.forItem(blockFullName(id), tag, "", false, MarshintineBaubles.tip(id) + MarshintineEnchantedScrolls.note(id) + MarshintineLamps.note(id, tag) + MarshintineCurses.note(id, tag)); }   // v0.1.112: what a bauble does
         }
+    }
+
+    /** v0.1.152: set when the Curse of Binding refused to let armour go (the game reads and clears it, to say why). */
+    public int boundTold = 0;
+
+    /**
+     * v0.1.152: draws a flat item's picture again in one colour over the first, at the given strength: the texture's alpha
+     * keeps its shape (texture environment BLEND, with the colour as both the fragment and the environment colour).
+     */
+    public void drawTintedIcon(int x, int y, int sz, int id, int rgb, float strength) {
+        int bid = id >= MarshintineAtlasMap.FIRST_EXTRA ? id : id & 0xFF;
+        if (bid == 0 || !MarshintineAtlasMap.isFlatItem(bid) || itemsTexId == 0) return;
+        float r = (rgb >> 16 & 255) / 255f, g = (rgb >> 8 & 255) / 255f, b = (rgb & 255) / 255f;
+        glEnable(GL_TEXTURE_2D); glBindTexture(GL_TEXTURE_2D, itemsTexId);
+        boolean wasBlend = glIsEnabled(GL_BLEND);
+        glEnable(GL_BLEND); glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+        java.nio.FloatBuffer env = org.lwjgl.BufferUtils.createFloatBuffer(4).put(new float[]{r, g, b, 1f}); env.flip();
+        glTexEnvfv(GL_TEXTURE_ENV, GL_TEXTURE_ENV_COLOR, env);
+        glTexEnvi(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_BLEND);
+        int[] uv = MarshintineAtlasMap.itemSlot(bid);
+        float u0 = uv[0] / 16f, v0 = MarshintineAtlasMap.tv(uv[1]), u1 = u0 + 1f / 16f, v1 = v0 + MarshintineAtlasMap.ROW_V;
+        glColor4f(r, g, b, strength); glBegin(GL_QUADS);
+        glTexCoord2f(u0, v0); glVertex2f(x, y); glTexCoord2f(u1, v0); glVertex2f(x + sz, y); glTexCoord2f(u1, v1); glVertex2f(x + sz, y + sz); glTexCoord2f(u0, v1); glVertex2f(x, y + sz);
+        glEnd();
+        glTexEnvi(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_MODULATE);
+        if (!wasBlend) glDisable(GL_BLEND);
+        glColor4f(1f, 1f, 1f, 1f); glDisable(GL_TEXTURE_2D);
     }
 
     public void drawIsometricBlock(int x, int y, int sz, int id) {

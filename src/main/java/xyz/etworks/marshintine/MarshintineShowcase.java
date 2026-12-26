@@ -106,13 +106,23 @@ public final class MarshintineShowcase {
         g.hideHud = !s.hud();
         if (s.page() != null) { MarshintineSettingsScreen.open = true; MarshintineSettingsScreen.page = MarshintineSettingsScreen.Page.valueOf(s.page()); g.menu.screen = BetaMenuSystem.Screen.PAUSED; }
         else if (MarshintineSettingsScreen.open) { MarshintineSettingsScreen.open = false; g.menu.screen = BetaMenuSystem.Screen.IN_GAME; }
-        if (!s.name().matches(".*_(inv|table|anvil|skyforge|altar|lore|crown|relic|fill|waygui).*") && (g.menu.screen == BetaMenuSystem.Screen.INVENTORY || g.menu.screen == BetaMenuSystem.Screen.CRAFTING_TABLE || g.menu.screen == BetaMenuSystem.Screen.ANVIL_UI))
+        if (!s.name().matches(".*_(inv|leather|table|anvil|skyforge|altar|lore|crown|relic|fill|waygui).*") && (g.menu.screen == BetaMenuSystem.Screen.INVENTORY || g.menu.screen == BetaMenuSystem.Screen.CRAFTING_TABLE || g.menu.screen == BetaMenuSystem.Screen.ANVIL_UI))
             g.menu.screen = BetaMenuSystem.Screen.IN_GAME;   /* v0.1.118: a screen opened for one shot no longer stays open for the next */
         if (s.name().contains("_inv") && g.menu.screen != BetaMenuSystem.Screen.INVENTORY) {   // v0.1.66: the inventory open over the view
             int[] ids = {24, 147, 12, 108, 85, 35, 102, 87, 41}, n = {2, 3, 8, 1, 6, 17, 5, 2, 1};
             for (int i = 0; i < ids.length; i++) { g.menu.invIds[i] = ids[i]; g.menu.invCounts[i] = n[i]; }
             g.menu.invIds[9] = 122; g.menu.invCounts[9] = 1; g.menu.invIds[12] = 147; g.menu.invCounts[12] = 12;
             g.menu.screen = BetaMenuSystem.Screen.INVENTORY;
+        }
+        if (s.name().contains("_leather") && g.menu.screen == BetaMenuSystem.Screen.INVENTORY) {   /* v0.1.152: dyed leather in natural colours, a cursed piece hovered */
+            int[] cols = {0x8E4FB8, 0x2FA9BA, 0xB3262A, 0x5E7A2A, 0xD89A1E, 0x16224E, 0xF7C2D6, 0x6E7074, 0xC77A2A};
+            for (int i = 0; i < 9; i++) { g.menu.invIds[9 + i] = 258 + (i % 4); g.menu.invCounts[9 + i] = 1; g.menu.invTags[9 + i] = MarshintineCurses.withColour(0, cols[i]); }
+            g.menu.invIds[18] = 259; g.menu.invCounts[18] = 1; g.menu.invTags[18] = MarshintineCurses.withCurse(259, MarshintineCurses.withColour(0, 0x3E2A1E), MarshintineCurses.BINDING);
+            g.menu.invIds[19] = 89; g.menu.invCounts[19] = 1; g.menu.invTags[19] = MarshintineCurses.withCurse(89, 0, MarshintineCurses.VANISHING);
+            g.menu.invIds[20] = 261; g.menu.invCounts[20] = 1; g.menu.invTags[20] = MarshintineCurses.withCurse(261, MarshintineCurses.withColour(0, 0x5E6A1E), MarshintineCurses.BOG);
+            int[] set = {0x2E5E2A, 0x2E5E2A, 0x8EA27A, 0x5E3A22};
+            for (int k = 0; k < 4; k++) { g.menu.armorIds[k] = 258 + k; g.menu.armorTags[k] = MarshintineCurses.withColour(0, set[k]); }
+            g.menu.mouseX = 450 + 14 + 18; g.menu.mouseY = 215 + 148 + 40 + 18;   // hover the bound chestplate
         }
         for (int[] cc : CANDLE_COLS) MarshintineLamps.PLACED.put(MarshintineLamps.key(0, cc[0], cc[1], cc[2]), cc[3] & 0xFFFFFF);   /* v0.1.151 */
         for (int[] pl : PLACES) if (g.chunkWorld.chunks.containsKey(InfiniteChunkWorld.key(Math.floorDiv(pl[0], 16), Math.floorDiv(pl[2], 16)))) {   // v0.1.92

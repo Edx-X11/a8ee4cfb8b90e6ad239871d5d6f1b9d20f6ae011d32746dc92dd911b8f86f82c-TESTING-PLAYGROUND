@@ -424,7 +424,7 @@ public final class MarshintineMeshBuilder {
                     byte b = s.getLocal(lx, y, lz);
                     if (b == AIR || b == WATER) continue;
                     if (isSpecial(b)) {
-                        lightCell(opaque, lx, y, lz, specialSkyLight(lx, y, lz), isLightEmitter(b) && MarshintineBlockStates.emitsLight(b & 0xFF, s.metaLocal(lx, y, lz)) && !MarshintineLamps.isCandle(b, s.metaLocal(lx, y, lz)) ? MarshintineLightColours.pack(1f, MarshintineLightColours.of(b)) : sampleLightAtLocal(lx, y, lz));   /* v0.1.151 burnt-out torches and candles take the light round them */
+                        lightCell(opaque, lx, y, lz, specialSkyLight(lx, y, lz), isLightEmitter(b) && MarshintineBlockStates.emitsLight(b & 0xFF, s.metaLocal(lx, y, lz)) && !MarshintineLamps.isCandle(b, s.metaLocal(lx, y, lz)) ? MarshintineLightColours.pack(1f, MarshintineLightColours.of(b)) : MarshintineLamps.isCandle(b, s.metaLocal(lx, y, lz)) ? softWax(sampleLightAtLocal(lx, y, lz)) : sampleLightAtLocal(lx, y, lz));   /* v0.1.151 burnt-out torches and candles take the light round them */
                         emitSpecial(lx, y, lz, (byte) MarshintineWaterlogging.dryOf(b));
                     } else if (b == (byte) 38) {   /* v0.1.147 the rune altar's model (its book floats above, drawn each frame) */
                         lightCell(opaque, lx, y, lz, specialSkyLight(lx, y, lz), sampleLightAtLocal(lx, y, lz));
@@ -1505,16 +1505,28 @@ public final class MarshintineMeshBuilder {
         seeThrough = false;
     }
 
+    /** v0.1.152: candles take the light round them, but their own flames never light the wax past soft (no neon glow). */
+    static float softWax(float packed) {
+        return MarshintineLightColours.pack(Math.min(MarshintineLightColours.levelOf(packed), 0.72f), MarshintineLightColours.colourOf(packed));
+    }
+
     /** v0.1.151 one to four beeswax candles, the wax tinted its colour, each with a dark wick. */
     private void emitCandles(int wx, int y, int wz, int meta) {
         int[] wax = MarshintineAtlasExt.tile(MarshintineAtlasExt.T_CANDLE);
         float[] k;
         if (MarshintineLamps.isCustom(meta)) { int c = MarshintineLamps.placedRgb(wx, y, wz); k = new float[]{(c >> 16 & 255) / 255f, (c >> 8 & 255) / 255f, (c & 255) / 255f}; }   /* a Dyeable Candle's own colour */
         else k = MarshintineLamps.WAX[MarshintineLamps.colour(meta)];
-        float[] wick = {0.16f, 0.13f, 0.11f};
-        for (int[] b : MarshintineLamps.boxes(meta)) {
-            float[] c = b[6] == 1 ? wick : k;
+        float[] rim = {Math.min(1f, k[0] * 1.08f + 0.04f), Math.min(1f, k[1] * 1.08f + 0.04f), Math.min(1f, k[2] * 1.08f + 0.04f)};   // melted wax catches the light
+        float[] drip = {Math.min(1f, k[0] * 1.03f + 0.02f), Math.min(1f, k[1] * 1.03f + 0.02f), Math.min(1f, k[2] * 1.03f + 0.02f)};
+        float[] wick = {0.16f, 0.13f, 0.11f}, flame = {1.0f, 0.78f, 0.30f}, core = {1.0f, 0.97f, 0.80f};
+        float sky = opaque.lSky, blk = opaque.lBlk, r0 = opaque.lR, g0 = opaque.lG, b0 = opaque.lB;
+        for (float[] b : MarshintineLamps.model(meta)) {
+            int kind = (int) b[6];
+            boolean fire = kind == MarshintineLamps.FLAME || kind == MarshintineLamps.FLAME_CORE;
+            if (fire) opaque.light(sky, MarshintineLightColours.pack(1f, MarshintineLightColours.WARM), 1f, 0.92f, 0.78f);   // the flame is its own light
+            float[] c = kind == MarshintineLamps.WICK ? wick : kind == MarshintineLamps.RIM ? rim : kind == MarshintineLamps.DRIP ? drip : kind == MarshintineLamps.FLAME ? flame : kind == MarshintineLamps.FLAME_CORE ? core : k;
             tintBox(wx, y, wz, new float[]{b[0] / 16f, b[1] / 16f, b[2] / 16f, b[3] / 16f, b[4] / 16f, b[5] / 16f}, wax[0] / 16f, wax[1] / 16f, c);
+            if (fire) opaque.light(sky, blk, r0, g0, b0);
         }
         col(1f, 1f, 1f);
     }

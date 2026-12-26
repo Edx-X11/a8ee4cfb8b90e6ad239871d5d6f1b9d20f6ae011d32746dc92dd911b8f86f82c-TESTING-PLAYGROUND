@@ -46,11 +46,12 @@ public final class MarshintineLamps {
     public static final String[] COLOUR_NAMES = {"BEESWAX", "BONE WHITE", "CHARCOAL", "HEATHER", "BERRY RED", "SULFUR YELLOW", "ROSE PINK", "SEA CYAN",
             "PEAT AMBER", "MOSS GREEN", "LOCH BLUE", "SLATE GREY", "MIST", "THISTLE", "BRACKEN", "GORSE GOLD"};
     /** Wax colour (r, g, b, 0..1). */
+    /* v0.1.152: soft, natural wax shades: about two fifths of the dye's strength, with the wax's own cream showing through (Dyeable Candles keep their exact colour) */
     public static final float[][] WAX = {
-            {0.96f, 0.80f, 0.42f}, {0.97f, 0.95f, 0.90f}, {0.24f, 0.22f, 0.22f}, {0.58f, 0.34f, 0.72f},
-            {0.78f, 0.16f, 0.18f}, {0.96f, 0.86f, 0.24f}, {0.96f, 0.56f, 0.72f}, {0.22f, 0.70f, 0.78f},
-            {0.80f, 0.48f, 0.16f}, {0.44f, 0.62f, 0.24f}, {0.24f, 0.36f, 0.74f}, {0.52f, 0.54f, 0.58f},
-            {0.76f, 0.86f, 0.90f}, {0.80f, 0.32f, 0.64f}, {0.50f, 0.32f, 0.18f}, {0.98f, 0.70f, 0.18f}};
+            {0.88f, 0.76f, 0.52f}, {0.92f, 0.89f, 0.82f}, {0.30f, 0.29f, 0.27f}, {0.61f, 0.53f, 0.60f},
+            {0.63f, 0.43f, 0.39f}, {0.89f, 0.84f, 0.62f}, {0.84f, 0.70f, 0.70f}, {0.56f, 0.68f, 0.66f},
+            {0.72f, 0.61f, 0.47f}, {0.60f, 0.64f, 0.49f}, {0.48f, 0.49f, 0.56f}, {0.63f, 0.62f, 0.59f},
+            {0.84f, 0.85f, 0.82f}, {0.70f, 0.54f, 0.59f}, {0.55f, 0.48f, 0.39f}, {0.85f, 0.75f, 0.56f}};
     static final int HEATHER_DYE = 216, BERRY_DYE = 217, SULFUR_DYE = 218, ROSE_PINK_DYE = 282, SEA_CYAN_DYE = 283, PEAT_AMBER_DYE = 347,
             CHARCOAL = 27, BONE = 215;
     /** The dyes that make each colour from a Beeswax Candle (one or two, any order). */
@@ -81,6 +82,8 @@ public final class MarshintineLamps {
     public static int rgbOfTag(int tag) { return (tag & DYED) != 0 ? tag & 0xFFFFFF : WHITE; }
     public static int tagOfRgb(int rgb) { return (rgb & 0xFFFFFF) == WHITE ? 0 : DYED | (rgb & 0xFFFFFF); }
     public static String hex(int rgb) { return String.format(java.util.Locale.ROOT, "#%06X", rgb & 0xFFFFFF); }
+    /** v0.1.152: the colour for the screen ("HEX A3C2FF": the game's font has no # sign). */
+    public static String hexLabel(int rgb) { return String.format(java.util.Locale.ROOT, "HEX %06X", rgb & 0xFFFFFF); }
     /** The colour each dye puts into a mix. */
     public static int dyeRgb(int item) {
         int fifty = MarshintineDyes.rgb(item);   /* all fifty dyes of the Highlands */
@@ -123,7 +126,7 @@ public final class MarshintineLamps {
         return new int[]{DYEABLE, 1, out == DYED + WHITE ? 0 : out};
     }
     /** The tooltip note for a Dyeable Candle: its hex colour. */
-    public static String note(int id, int tag) { return id == DYEABLE ? " - COLOUR " + hex(rgbOfTag(tag)) : ""; }
+    public static String note(int id, int tag) { return id == DYEABLE ? " - COLOUR " + hexLabel(rgbOfTag(tag)) : ""; }
 
     /** Dyeable candles placed in the world: their colour by place. */
     static final java.util.concurrent.ConcurrentHashMap<String, Integer> PLACED = new java.util.concurrent.ConcurrentHashMap<>();
@@ -256,28 +259,68 @@ public final class MarshintineLamps {
     }
 
     // ---- the candle model --------------------------------------------------------------------------------------------
-    /** Where each candle stands, in sixteenths: {x, z, height} (x, z its corner; candles are two pixels square). */
+    /**
+     * Where each candle stands, in sixteenths: {x, z, height} (x, z its corner; candles are three pixels square), as Minecraft
+     * groups them: one in the middle; two side by side; three in a triangle; four in a square, each a little shorter.
+     */
     static final int[][][] LAYOUT = {
-            {{7, 7, 6}},
-            {{5, 7, 6}, {9, 6, 5}},
-            {{5, 8, 6}, {9, 8, 5}, {7, 4, 4}},
-            {{5, 5, 6}, {9, 5, 5}, {5, 9, 5}, {9, 9, 4}}};
+            {{6, 6, 5}},
+            {{4, 6, 5}, {9, 7, 4}},
+            {{4, 8, 5}, {9, 8, 4}, {6, 3, 3}},
+            {{4, 4, 5}, {9, 4, 4}, {4, 9, 4}, {9, 9, 3}}};
+    /** v0.1.152: a candle is three pixels square, stubby, as in the Better Candles look. */
+    static final float W = 3f;
 
-    /** The candles of a state as boxes in sixteenths {x0, y0, z0, x1, y1, z1, wick (1 for the wick)}. */
-    public static List<int[]> boxes(int meta) {
-        List<int[]> out = new ArrayList<>();
-        for (int[] c : LAYOUT[count(meta) - 1]) {
-            out.add(new int[]{c[0], 0, c[1], c[0] + 2, c[2], c[1] + 2, 0});
-            out.add(new int[]{c[0], c[2], c[1], c[0] + 1, c[2] + 1, c[1] + 1, 1});   // a short dark wick, off centre as wicks are
+    /** Kinds of box in the candle model. */
+    public static final int BODY = 0, WICK = 1, RIM = 2, DRIP = 3, FLAME = 4, FLAME_CORE = 5;
+
+    /**
+     * v0.1.152 the candle model, after Minecraft's candles and the Better Candles look, as boxes in sixteenths
+     * {x0, y0, z0, x1, y1, z1, kind}: each candle a two-pixel stick; a melted rim a hair proud of its top; a drip or two
+     * running down its sides (different on each candle); a dark wick; and when lit, a little flame on the wick (an amber
+     * outer flame round a pale core), drawn at full light.
+     */
+    public static List<float[]> model(int meta) {
+        List<float[]> out = new ArrayList<>();
+        int[][] l = LAYOUT[count(meta) - 1];
+        boolean on = lit(meta);
+        for (int i = 0; i < l.length; i++) {
+            float x = l[i][0], z = l[i][1], h = l[i][2];
+            out.add(new float[]{x, 0, z, x + W, h - 0.5f, z + W, BODY});
+            out.add(new float[]{x - 0.2f, h - 0.5f, z - 0.2f, x + W + 0.2f, h, z + W + 0.2f, RIM});   // the soft melted lip
+            // drips: which faces and how long depend on the candle, so a group never looks stamped out
+            int seed = (l[i][0] * 7 + l[i][1] * 13 + i * 5) & 7;
+            float d1 = 1.5f + (seed & 1), d2 = 1f + ((seed >> 1) & 1) * 1.5f;
+            d1 = Math.min(d1, h - 1.2f); d2 = Math.min(d2, h - 1.2f);
+            if ((seed & 1) == 0) out.add(new float[]{x + 0.6f, h - 0.5f - d1, z - 0.25f, x + 1.4f, h - 0.4f, z, DRIP});          // north face
+            else out.add(new float[]{x + W, h - 0.5f - d1, z + 0.9f, x + W + 0.25f, h - 0.4f, z + 1.7f, DRIP});                    // east face
+            if ((seed & 4) != 0) out.add(new float[]{x + 1.6f, h - 0.5f - d2, z + W, x + 2.4f, h - 0.4f, z + W + 0.25f, DRIP});  // south face
+            float m = W / 2f;
+            out.add(new float[]{x + m - 0.25f, h, z + m - 0.25f, x + m + 0.25f, h + 1.0f, z + m + 0.25f, WICK});
+            if (on) {   // a slim teardrop: a wider amber body over the wick, a pale core, a narrow tip
+                out.add(new float[]{x + m - 0.45f, h + 0.8f, z + m - 0.45f, x + m + 0.45f, h + 2.2f, z + m + 0.45f, FLAME});
+                out.add(new float[]{x + m - 0.22f, h + 2.2f, z + m - 0.22f, x + m + 0.22f, h + 2.9f, z + m + 0.22f, FLAME});
+                out.add(new float[]{x + m - 0.22f, h + 0.9f, z + m - 0.22f, x + m + 0.22f, h + 1.7f, z + m + 0.22f, FLAME_CORE});
+            }
         }
         return out;
     }
 
-    /** Where the flames sit (block-local, in blocks) for a lit state. */
+    /** The candles of a state as whole-pixel boxes {x0, y0, z0, x1, y1, z1, wick (1 for the wick)} (bodies and wicks only). */
+    public static List<int[]> boxes(int meta) {
+        List<int[]> out = new ArrayList<>();
+        for (int[] c : LAYOUT[count(meta) - 1]) {
+            out.add(new int[]{c[0], 0, c[1], c[0] + 3, c[2], c[1] + 3, 0});
+            out.add(new int[]{c[0] + 1, c[2], c[1] + 1, c[0] + 2, c[2] + 1, c[1] + 2, 1});
+        }
+        return out;
+    }
+
+    /** Where the flames sit (block-local, in blocks) for a lit state: just above each flame's tip. */
     public static double[][] flames(int meta) {
         int[][] l = LAYOUT[count(meta) - 1];
         double[][] out = new double[l.length][];
-        for (int i = 0; i < l.length; i++) out[i] = new double[]{(l[i][0] + 0.5) / 16.0, (l[i][2] + 1.6) / 16.0, (l[i][1] + 0.5) / 16.0};
+        for (int i = 0; i < l.length; i++) out[i] = new double[]{(l[i][0] + W / 2) / 16.0, (l[i][2] + 2.9) / 16.0, (l[i][1] + W / 2) / 16.0};
         return out;
     }
 

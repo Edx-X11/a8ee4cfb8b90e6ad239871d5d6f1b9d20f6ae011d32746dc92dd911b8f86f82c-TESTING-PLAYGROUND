@@ -715,7 +715,7 @@ public final class MarshintineGameApp {
                 default -> SoundEngine.playCaveAmbience();
             }
         } }
-        double spd = (1.0 + 0.08 * MarshintineEnchants.level(menu.armorTags[3], MarshintineEnchants.SWIFTNESS)) * (snk ? 1.8 : (spr ? 5.612 : 4.317)) * veil.speedMult() * MarshintineShrines.speedScale(), rad = Math.toRadians(yaw), sin = Math.sin(rad), cos = Math.cos(rad);
+        double spd = (1.0 + 0.08 * MarshintineEnchants.level(menu.armorTags[3], MarshintineEnchants.SWIFTNESS)) * (snk ? 1.8 : (spr ? 5.612 : 4.317)) * veil.speedMult() * MarshintineShrines.speedScale() * MarshintineCurses.bogScale(menu.armorIds, menu.armorTags) /* v0.1.152 the Curse of the Bog */, rad = Math.toRadians(yaw), sin = Math.sin(rad), cos = Math.cos(rad);
         boolean swimming = inWater && !inQuicksand;
         spd *= MarshintineBaubles.speedScale();   /* v0.1.112 Stag's Rings */
         if (swimming) spd *= gear.swimFactor();
@@ -735,6 +735,7 @@ public final class MarshintineGameApp {
             vy -= 28.0 * dt;
         }
         if (spr && len != 0 && !swimming) hungerState.addExhaustion(MarshintineHunger.EX_SPRINT_BLOCK * (float) spd * dt);
+        if (!creative && !spectator) { float ch = MarshintineCurses.hungerPerSecond(menu.armorIds, menu.armorTags); if (ch > 0) hungerState.addExhaustion(ch * dt); }   /* v0.1.152 the Curse of Hunger */
         if (!spectator) { double[] hv = MarshintineBees.honey(chunkWorld, px, py, pz, vx, vy, vz, onGround); vx = hv[0]; vy = hv[1]; vz = hv[2]; if (hv[3] > 0) peakFallY = py; }   /* v0.1.150 honey blocks */
         double[] specPos = null, specVel = null;   // v0.1.70: spectators fly through everything
         if (spectator && riding == null && piloting == null) { specVel = MarshintineSpectator.velocity(mf, ms, jmp, snk, yaw, spectatorSpeed, GameOptions.isDown(window, GameOptions.Key.SPRINT)); specPos = MarshintineSpectator.move(px, py, pz, specVel, dt); }
@@ -1179,7 +1180,7 @@ public final class MarshintineGameApp {
         for (int a = 0; a < 4; a++) {
             int id = menu.armorIds[a];
             if (id == 0) continue;
-            int rgb = MarshintineCombatGear.colourOf(id);
+            int rgb = MarshintineCurses.isLeather(id) ? MarshintineCurses.colourOf(menu.armorTags[a]) : MarshintineCombatGear.colourOf(id);   /* v0.1.152 dyed leather */
             float r = ((rgb >> 16) & 255) / 255f, g = ((rgb >> 8) & 255) / 255f, b = (rgb & 255) / 255f;
             glColor3f(r, g, b);
             switch (a) {
@@ -1418,7 +1419,7 @@ public final class MarshintineGameApp {
             int bid = menu.invIds[i]; int bcnt = menu.invCounts[i];
             if (bid != 0 && bcnt != 0 && MarshintineToolWear.showsBar(bid, menu.invTags[i])) { float wf = MarshintineToolWear.barFill(bid, menu.invTags[i]); float[] wc = MarshintineToolWear.barColourFor(bid, menu.invTags[i]); glDisable(GL_TEXTURE_2D);   // v0.1.91 wear bar
                 glColor3f(0.05f, 0.05f, 0.05f); menu.fillRect(sx + 5, startY + slotSize - 7, slotSize - 10, 3); glColor3f(wc[0], wc[1], wc[2]); menu.fillRect(sx + 5, startY + slotSize - 7, Math.max(1, (int) ((slotSize - 10) * wf)), 3); }
-            if (bid != 0 && bcnt != 0) { menu.drawIsometricBlock(sx + 6, startY + 5, slotSize - 12, bid); MarshintineLamps.swatch(menu, sx + 6, startY + 5, slotSize - 12, bid, menu.invTags[i]); if (MarshintineEnchants.any(menu.invTags[i]) || BetaMenuSystem.hasItemGlint(bid, -1)) menu.drawEnchantShimmer(sx + 6, startY + 5, slotSize - 12, bid); /* v0.1.93 */ if (bcnt != 1) { glDisable(GL_TEXTURE_2D); String num = String.valueOf(bcnt); menu.drawText(sx + slotSize - (num.length() * 9) - 3, startY + slotSize - 13, num, 1.4f, 0.99f, 0.97f, 0.98f); } }
+            if (bid != 0 && bcnt != 0) { menu.drawIsometricBlock(sx + 6, startY + 5, slotSize - 12, bid); MarshintineLamps.swatch(menu, sx + 6, startY + 5, slotSize - 12, bid, menu.invTags[i]); MarshintineCurses.swatch(menu, sx + 6, startY + 5, slotSize - 12, bid, menu.invTags[i]); if (MarshintineEnchants.any(menu.invTags[i]) || BetaMenuSystem.hasItemGlint(bid, -1)) menu.drawEnchantShimmer(sx + 6, startY + 5, slotSize - 12, bid); /* v0.1.93 */ if (bcnt != 1) { glDisable(GL_TEXTURE_2D); String num = String.valueOf(bcnt); menu.drawText(sx + slotSize - (num.length() * 9) - 3, startY + slotSize - 13, num, 1.4f, 0.99f, 0.97f, 0.98f); } }
         }
         glDisable(GL_TEXTURE_2D);
     }
@@ -1927,9 +1928,11 @@ public final class MarshintineGameApp {
         if (!pressed || menu.invCounts[selectedSlot] <= 0) return blocking;
         int slot = MarshintineCombatGear.slotOf(held);
         if (slot >= 0) {
-            int old = menu.armorIds[slot];
-            menu.armorIds[slot] = held;
-            if (old != 0) menu.invIds[selectedSlot] = old; else { menu.invIds[selectedSlot] = 0; menu.invCounts[selectedSlot] = 0; }
+            if (!MarshintineCurses.canRemove(menu.armorIds, menu.armorTags, slot)) { chat.addMessage("THE CURSE OF BINDING HOLDS YOUR " + new String[]{"HELMET", "CHESTPLATE", "LEGGINGS", "BOOTS"}[slot] + " ON"); MarshintineScripting.fire("curse_bound", java.util.Map.of()); return true; }   /* v0.1.152 */
+            int old = menu.armorIds[slot], oldTag = menu.armorTags[slot];
+            menu.armorIds[slot] = held; menu.armorTags[slot] = menu.invTags[selectedSlot];   /* v0.1.152 fix: the tags (enchantments, curses, colour) go with the pieces */
+            MarshintineCurses.equipped(slot);
+            if (old != 0) { menu.invIds[selectedSlot] = old; menu.invTags[selectedSlot] = oldTag; } else { menu.invIds[selectedSlot] = 0; menu.invCounts[selectedSlot] = 0; menu.invTags[selectedSlot] = 0; }
             SoundEngine.playBlock(WOOL, false); swingTimer = 1f;
             return true;
         }
@@ -3288,6 +3291,8 @@ public final class MarshintineGameApp {
             homeForRespawn();   /* v0.1.118: the respawn point is in the Highlands; dying in another world brings you home first */
             px = spawnX; py = spawnY; pz = spawnZ; vx = vy = vz = 0; peakFallY = py; wasAirborne = false;
             MarshintineExperience.died();   // v0.1.92: half your levels stay
+            int vanished = MarshintineCurses.died(menu);   /* v0.1.152 bindings let go; the Curse of Vanishing takes its things */
+            if (vanished > 0) { chat.addMessage(vanished == 1 ? "SOMETHING CURSED VANISHED WITH YOUR DEATH" : vanished + " CURSED THINGS VANISHED WITH YOUR DEATH"); MarshintineScripting.fire("curse_vanished", java.util.Map.of("count", (long) vanished)); }
             chat.addMessage(cause + " - RESPAWNED AT BED"); social.playerDied(cause);   // v0.1.20 death message for everyone in the realm
         }
     }
@@ -3407,7 +3412,7 @@ public final class MarshintineGameApp {
                 int rest = cnts[slot] - cap; cnts[slot] = cap;
                 while (rest > 0 && slot + 1 < 27) { slot++; ids[slot] = st[0]; cnts[slot] = Math.min(cap, rest); rest -= cnts[slot]; }
             }
-            if (BetaMenuSystem.tagged(st[0]) && !MarshintineWriting.isScroll(st[0])) {   // explorer journals: one per slot, each a pre-written text (v0.1.5)
+            if (BetaMenuSystem.tagged(st[0]) && !BetaMenuSystem.byTag(st[0]) && !MarshintineWriting.isScroll(st[0])) {   /* v0.1.152: candles and hives are no journals */   // explorer journals: one per slot, each a pre-written text (v0.1.5)
                 cnts[slot] = 1;
                 // v0.1.39: two in three are written for this chest alone (unique to the world and the place); the rest are the handwritten books of its kind
                 menu.chestTags.computeIfAbsent(key, k -> new int[27])[slot] = worldRng.nextInt(3) == 0 || (table.startsWith("marshintine:mpn_") && worldRng.nextInt(2) == 0) || MarshintineSkyFarm.LOOT.equals(table) || MarshintineYemoraFortress.LOOT_ARCHIVE.equals(table) ? -MarshintineBooks.pickJournal(table, worldRng)
@@ -3436,6 +3441,8 @@ public final class MarshintineGameApp {
         if (skyRuin) MarshintineSkyGate.dressLoot(ids, cnts, menu.chestTags.computeIfAbsent(key, k -> new int[27]), new java.util.Random(activeRealmSeed ^ key.hashCode()));
         if (veil.dimension == MarshintineNexusHub.NEXUS && MarshintineElder.LOOT_ARCHIVE.equals(table)) MarshintineElder.dress(ids, cnts, menu.chestTags.computeIfAbsent(key, k -> new int[27]), new java.util.Random(activeRealmSeed ^ key.hashCode() ^ 0xE1DE5L));   /* v0.1.141 the Elder Tomes */
         if (veil.dimension == MarshintineSky.SKY) MarshintineSkyRelics.dress(ids, cnts, menu.chestTags.computeIfAbsent(key, k -> new int[27]), new java.util.Random(activeRealmSeed ^ key.hashCode() ^ 0x5E1C5L), MarshintineSkyRelics.richness(table));   /* v0.1.107 Sky relics */
+        boolean pristine = MarshintineShatteredTower.LOOT_CROWN.equals(table) || MarshintineBattleTowers.LOOT_TOP.equals(table) || MarshintineEonTemples.LOOT.equals(table);
+        MarshintineCurses.dressLoot(ids, menu.chestTags.computeIfAbsent(key, k -> new int[27]), new java.util.Random(activeRealmSeed ^ key.hashCode() ^ 0xC0125EL), pristine);   /* v0.1.152 dyed leather, and curses on old gear */
         menu.chestIds.put(key, ids); menu.chestCounts.put(key, cnts);
         InfiniteChunkWorld.Chunk ch = chunkWorld.chunks.get(InfiniteChunkWorld.key(Math.floorDiv(wx, 16), Math.floorDiv(wz, 16)));
         if (ch != null) ch.modified = true; // keep the looted chunk in the save so the chest is never re-rolled

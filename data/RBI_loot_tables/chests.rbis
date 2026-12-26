@@ -66,6 +66,8 @@ game.loot_table("marshintine:geode_chamber_chest", rolls: [4, 7], entries: [
 ])
 
 game.loot_table("marshintine:dungeon_chest", rolls: [3, 6], entries: [
+    { item: "marshintine:leather",          weight: 8,  count: [1, 3] },   // v0.1.152
+    { item: "marshintine:leather_boots",    chance: 0.10, count: [1, 1] },
     { item: "marshintine:heart_shard",  chance: 0.25, count: [1, 2] },   // v0.1.112 baubles
     { item: "marshintine:feather_charm",  chance: 0.06, count: [1, 1] },   // v0.1.112 baubles
     { item: "marshintine:luckpenny_charm",  chance: 0.05, count: [1, 1] },   // v0.1.112 baubles
@@ -85,6 +87,8 @@ game.loot_table("marshintine:dungeon_chest", rolls: [3, 6], entries: [
 ])
 
 game.loot_table("marshintine:mineshaft_chest", rolls: [3, 6], entries: [
+    { item: "marshintine:leather_helmet",   chance: 0.12, count: [1, 1] },   // v0.1.152 a miner's cap
+    { item: "marshintine:leather_boots",    chance: 0.12, count: [1, 1] },
     { item: "marshintine:music_disc_under_the_hill", chance: 0.05, count: [1, 1] },   // v0.1.126 the discs from under the hill
     { item: "marshintine:miners_band",  chance: 0.06, count: [1, 1] },   // v0.1.112 baubles
     { item: "marshintine:heart_shard",  chance: 0.15, count: [1, 1] },   // v0.1.112 baubles
@@ -101,6 +105,11 @@ game.loot_table("marshintine:mineshaft_chest", rolls: [3, 6], entries: [
 ])
 
 game.loot_table("marshintine:village_hut_chest", rolls: [3, 5], entries: [
+    { item: "marshintine:leather",          weight: 14, count: [1, 4] },   // v0.1.152 leather, and leather armour in old colours
+    { item: "marshintine:leather_helmet",   weight: 5,  count: [1, 1] },
+    { item: "marshintine:leather_chestplate", weight: 4, count: [1, 1] },
+    { item: "marshintine:leather_leggings", weight: 4,  count: [1, 1] },
+    { item: "marshintine:leather_boots",    weight: 5,  count: [1, 1] },
     { item: "marshintine:anglers_charm",  chance: 0.04, count: [1, 1] },   // v0.1.117 fishing baubles
     { item: "marshintine:hares_foot_charm",  chance: 0.05, count: [1, 1] },   // v0.1.112 baubles
     { item: "marshintine:highland_satchel",  chance: 0.04, count: [1, 1] },   // v0.1.112 baubles
@@ -162,6 +171,8 @@ game.loot_table("marshintine:monolith_cache", rolls: [2, 3], entries: [
 ])
 
 game.loot_table("marshintine:watchtower_chest", rolls: [3, 5], entries: [
+    { item: "marshintine:leather_helmet",   chance: 0.15, count: [1, 1] },   // v0.1.152 a watchman's old gear
+    { item: "marshintine:leather_chestplate", chance: 0.12, count: [1, 1] },
     { item: "marshintine:nexus_portal_key", chance: 0.03, count: [1, 1] },   // v0.1.135 a key to the Nexus, left behind
     { item: "marshintine:music_disc_highland_nocturne", chance: 0.06, count: [1, 1] },   // v0.1.129 the Highland night's disc
     { item: "marshintine:signed_journal", chance: 0.30, count: [1, 1] },   // explorer journal (v0.1.5), some with treasure maps
@@ -429,6 +440,9 @@ game.loot_table("marshintine:sunken_barrel", rolls: [3, 5], entries: [
 // ---- v0.1.15: abandoned Highland villages (nobody lives in them) ----
 
 game.loot_table("marshintine:abandoned_village_chest", rolls: [2, 5], entries: [
+    { item: "marshintine:leather",          weight: 12, count: [1, 3] },   // v0.1.152
+    { item: "marshintine:leather_chestplate", chance: 0.10, count: [1, 1] },
+    { item: "marshintine:leather_boots",    chance: 0.12, count: [1, 1] },
     { item: "marshintine:nexus_portal_key", chance: 0.02, count: [1, 1] },   // v0.1.135 a key to the Nexus, left behind
     { item: "marshintine:clarsach", chance: 0.03, count: [1, 1] },   // v0.1.131 an old harp left behind
     { item: "marshintine:music_disc_highland_nocturne", chance: 0.05, count: [1, 1] },   // v0.1.129 the Highland night's disc
@@ -452,6 +466,9 @@ game.loot_table("marshintine:abandoned_village_chest", rolls: [2, 5], entries: [
 
 // The cellar under one cottage in each village: something moved in beside it.
 game.loot_table("marshintine:village_cellar_chest", rolls: [4, 7], entries: [
+    { item: "marshintine:leather",          weight: 10, count: [2, 5] },   // v0.1.152
+    { item: "marshintine:leather_helmet",   chance: 0.10, count: [1, 1] },
+    { item: "marshintine:leather_leggings", chance: 0.10, count: [1, 1] },
     { item: "marshintine:nexus_portal_key", chance: 0.02, count: [1, 1] },   // v0.1.135 a key to the Nexus, left behind
     { item: "marshintine:clarsach", chance: 0.03, count: [1, 1] },   // v0.1.131 an old harp left behind
     { item: "marshintine:music_disc_highland_nocturne", chance: 0.04, count: [1, 1] },   // v0.1.129 the Highland night's disc

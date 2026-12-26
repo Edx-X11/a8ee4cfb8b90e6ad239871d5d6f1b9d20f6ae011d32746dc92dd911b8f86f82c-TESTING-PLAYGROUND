@@ -18,6 +18,33 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.152: Leather and Curses
+
+- **Dye your leather armour.** Craft any leather piece with one to eight dyes (any of the fifty) and it takes the mixed colour, the way Minecraft dyes leather. Dye it again and the colours blend. The colour shows on the piece in your inventory and on your character, and the tooltip gives its hex code. Purified Water washes it back to plain leather. Dyeing keeps the piece's enchantments.
+- **Leather in chests.** Village huts, cellars, abandoned villages, watchtowers, dungeons and mineshafts now hold leather and leather armour, most of it dyed in old colours. Highland Coos still drop leather.
+- **Curses.** Old gear and enchanted books found in chests may carry one of five curses, shown in red. Nothing removes a curse.
+  - **Curse of Binding:** once you put it on, it won't come off until you die.
+  - **Curse of Vanishing:** it's gone when you die (you keep everything else).
+  - **Curse of Brittleness:** the tool wears out twice as fast.
+  - **Curse of the Bog:** each cursed piece of armour slows you by a tenth.
+  - **Curse of Hunger:** you get hungry faster while you wear it.
+  - Treasure from the Eon temples, the Crown of the Shattered Tower and the Golem's hoard is never cursed, and the rune altar never gives curses. An anvil does carry a cursed book's curse onto an item, though.
+- **New candles.** Candles now look like Minecraft's (in the style of the Better Candles pack): chunky little candles in groups of one to four, with melted rims, wax drips and a small glowing flame on each wick.
+- **Softer candle colours.** The sixteen dyed candles are now soft, natural wax shades instead of bright ones, and a lit candle no longer makes its own wax glow. Dyeable Candles still show their exact colour.
+- **Fixed:** putting on armour by right-clicking it lost its enchantments. Now it keeps them.
+- Three new advancements: Bound for Good, Gone with the Ghost and Dressed to Dye.
+
+### For developers
+
+- New class `MarshintineCurses`, covering the five curses and dyed leather.
+- The curses are enchantments 34 to 38, with weight 0, and a new `Fits.ANY`.
+- Leather armour never wears, so the low 14 bits of its tag now hold its colour (5 bits red, 5 green, 4 blue; 0 means undyed).
+- New `BetaMenuSystem.drawTintedIcon`.
+- The candle model is now `MarshintineLamps.model(meta)`.
+- Tooltips write colours as `HEX RRGGBB`, because the game's font has no # sign.
+- V01152LeatherCursesTest runs 45 checks.
+- Removed Attam.
+
 ## Alpha v0.1.151: Lights of the Realm
 
 - **Beeswax candles in sixteen colours.** Craft a Beeswax Candle from string over beeswax, then dye it: Bone White, Charcoal, Heather, Berry Red, Sulfur Yellow, Rose Pink, Sea Cyan, Peat Amber, and eight two-dye mixes (Moss Green, Loch Blue, Slate Grey, Mist, Thistle, Bracken and Gorse Gold). Up to four candles stand in one block, as in Minecraft. They're placed unlit: light them with Flint and Steel or a Rose Torch, and pinch them out with an empty hand. Each lit candle gives a little warm light, so four give a good glow.

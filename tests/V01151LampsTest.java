@@ -79,7 +79,7 @@ public class V01151LampsTest {
         for (int rgb : new int[]{0x000000, 0x123456, 0xABCDEF, 0xFFFFFE, 0x010101}) { int t = MarshintineLamps.tagOfRgb(rgb); if (MarshintineLamps.rgbOfTag(t) != rgb) roundTag = false; if (MarshintineEnchants.any(t)) noEnch = false; }
         check(roundTag && MarshintineLamps.tagOfRgb(0xFFFFFF) == 0 && MarshintineLamps.rgbOfTag(0) == 0xFFFFFF, "colours round-trip through the tag, from #000000 to #FFFFFF (white is tag 0)");
         check(noEnch, "a candle's colour is never mistaken for enchantments");
-        check(MarshintineLamps.hex(0xA3C2FF).equals("#A3C2FF") && MarshintineLamps.note(680, MarshintineLamps.tagOfRgb(0xA3C2FF)).contains("#A3C2FF") && MarshintineLamps.note(662, 0).isEmpty(), "the tooltip shows the hex code");
+        check(MarshintineLamps.hex(0xA3C2FF).equals("#A3C2FF") && MarshintineLamps.note(680, MarshintineLamps.tagOfRgb(0xA3C2FF)).contains("HEX A3C2FF") && MarshintineLamps.note(662, 0).isEmpty(), "the tooltip shows the hex code (HEX A3C2FF: the font has no # sign)");
         check(BetaMenuSystem.byTag(680) && BetaMenuSystem.byTag(660) && BetaMenuSystem.byTag(651) && !BetaMenuSystem.byTag(662), "Dyeable Candles, filled bee jars and bee homes stack only with the same tag");
         BetaMenuSystem menu = new BetaMenuSystem(Files.createTempDirectory("lamps").resolve("realms.txt"));
         menu.addItem(680, 2, MarshintineLamps.tagOfRgb(0x112233)); menu.addItem(680, 3, MarshintineLamps.tagOfRgb(0x112233)); menu.addItem(680, 1, MarshintineLamps.tagOfRgb(0x445566));

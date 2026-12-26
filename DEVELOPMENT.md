@@ -339,6 +339,7 @@ and adventure mod, a sky dimension, a giant-creature mod); everything we make is
 - v0.1.149 Torches on the Wall: rose torches hang on walls and lean out like Minecraft's, as a real 3D model; they drop when their holder goes; the flame burns at the tip; Better Light's falloff curve gives each torch its own pool of light.
 - v0.1.150 Bees and Honey: Minecraft-style bees with a detailed model, wild nests and craftable hives, honey and honeycomb, campfire calming, Silk Touch and Bee Jars for moving bees, the Honey Extractor, honey/honeycomb/beeswax blocks, nine advancements.
 - v0.1.151 Lights of the Realm: beeswax candles in sixteen colours, Dyeable Candles in any hex colour, fifty dyes, sea and Marshstone lamps, burnt-out mineshaft torches, see-through honey you sink into and slide down.
+- v0.1.152 Leather and Curses: dyed leather armour in any colour, leather and old dyed armour in chests, five curses (Binding, Vanishing, Brittleness, the Bog, Hunger), Minecraft-style candles with modelled flames in softer colours.
 - Next: v0.1.40 audits from the daily runs (stack limits per item, item drops despawning); then more Hollow ideas.
 
 ### Later (after everything above) - the Hollow Cathedral

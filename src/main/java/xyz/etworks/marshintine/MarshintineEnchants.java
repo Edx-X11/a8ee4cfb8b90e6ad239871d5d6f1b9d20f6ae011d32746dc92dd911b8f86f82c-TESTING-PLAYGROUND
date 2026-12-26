@@ -17,7 +17,7 @@ public final class MarshintineEnchants {
     private MarshintineEnchants() {}
 
     /** Where an enchantment may go. */
-    public enum Fits { WEARING, DIGGER, PICK_SHOVEL_AXE, BLADE, SWORD, ARMOUR, BOOTS, HELMET, GLIDER, BOW, FORGEABLE, ROD }
+    public enum Fits { WEARING, DIGGER, PICK_SHOVEL_AXE, BLADE, SWORD, ARMOUR, BOOTS, HELMET, GLIDER, BOW, FORGEABLE, ROD, ANY }   /* v0.1.152 ANY: whatever can be enchanted (the Curse of Vanishing) */
 
     /** One enchantment: its saved id (append only), name, top level, where it goes, cost per level and how often books find it. */
     public record Ench(int id, String key, String name, int maxLevel, Fits fits, int cost, int weight, String what) { }
@@ -71,6 +71,12 @@ public final class MarshintineEnchants {
         new Ench(MarshintineElder.AEGIS, "tineris_aegis", "TINERI'S AEGIS", 2, Fits.ARMOUR, 6, 0, "THE CROWN'S WARD: LESS DAMAGE, PAST WHAT PROTECTION ALLOWS"),
         new Ench(MarshintineElder.VOIDSEALED, "voidsealed", "VOIDSEALED", 1, Fits.WEARING, 6, 0, "SEALED WITH A WORD OF THE VOID: HARDLY WEARS, AND MENDS ITSELF"),
         new Ench(MarshintineElder.DOCKMASTER, "dockmasters_eye", "DOCKMASTER'S EYE", 2, Fits.BOW, 6, 0, "ARROWS FLY TRUE AND STRIKE HARD"),
+        // v0.1.152 the curses (weight 0: never the altar; found on old gear and books in chests)
+        new Ench(MarshintineCurses.BINDING, "binding_curse", "CURSE OF BINDING", 1, Fits.ARMOUR, 1, 0, "ONCE WORN, IT WON'T COME OFF UNTIL YOU DIE"),
+        new Ench(MarshintineCurses.VANISHING, "vanishing_curse", "CURSE OF VANISHING", 1, Fits.ANY, 1, 0, "IT VANISHES WHEN YOU DIE"),
+        new Ench(MarshintineCurses.BRITTLENESS, "brittleness_curse", "CURSE OF BRITTLENESS", 1, Fits.WEARING, 1, 0, "IT WEARS TWICE AS FAST"),
+        new Ench(MarshintineCurses.BOG, "bog_curse", "CURSE OF THE BOG", 1, Fits.ARMOUR, 1, 0, "HEAVY AS WET PEAT: EACH CURSED PIECE SLOWS YOU A TENTH"),
+        new Ench(MarshintineCurses.HUNGER, "hunger_curse", "CURSE OF HUNGER", 1, Fits.ARMOUR, 1, 0, "WEARING IT, YOU GROW HUNGRY FASTER"),
     };
 
     /** Pairs that never sit on one item together. */
@@ -197,6 +203,7 @@ public final class MarshintineEnchants {
             case GLIDER -> glider;
             case BOW -> c.equals("BOW");
             case ROD -> c.equals("ROD");   /* v0.1.116 */
+            case ANY -> armour || glider || MarshintineToolWear.wears(item) || c.equals("BOW") || c.equals("ROD");   /* v0.1.152 */
             case FORGEABLE -> c.equals("PICKAXE") || c.equals("AXE") || c.equals("SHOVEL") || c.equals("HOE") || c.equals("SWORD") || c.equals("BOW");
         };
     }
