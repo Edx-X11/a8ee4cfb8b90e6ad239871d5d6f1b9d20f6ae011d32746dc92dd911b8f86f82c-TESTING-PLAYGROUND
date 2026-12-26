@@ -929,6 +929,12 @@ public final class MarshintineBooks {
      * (x, z). Returns the new book (already saved).
      */
     public static Book resolve(int tag, long worldSeed, int x, int z, MarshintineWorldgenSettings s) {
+        if (MarshintineLoreScrolls.isSealed(tag)) {   // v0.1.144: a sealed scroll, its seal broken here
+            Book g = MarshintineLoreScrolls.write(tag, worldSeed, x, z, s);
+            g.id = newId(); maxIssued = g.id;
+            save(g);
+            return g;
+        }
         if (MarshintineLoreGen.isGenerated(tag)) {   // v0.1.39: a book written for this one chest
             Book g = MarshintineLoreGen.generate(MarshintineLoreGen.loreNumberOf(tag));
             g.id = newId(); maxIssued = g.id;

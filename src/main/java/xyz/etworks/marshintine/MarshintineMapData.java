@@ -20,7 +20,10 @@ public final class MarshintineMapData {
             ROCK = 8, SNOW = 9, ICE = 10;
     /** ARGB colours of the codes (index 11 is the coastline ink). */
     public static final int[] COLORS = {0x00000000, 0xFF2D4F86, 0xFF4F8FC2, 0xFF5AA6D8, 0xFFE3CF97, 0xFF8DB86A, 0xFFB2C784,
-            0xFF4F7A45, 0xFF9C9690, 0xFFF4F6F8, 0xFFCFE6F2, 0xFF3A2F25};
+            0xFF4F7A45, 0xFF9C9690, 0xFFF4F6F8, 0xFFCFE6F2, 0xFF3A2F25,
+            /* v0.1.144 scroll charts of the other dimensions (MarshintineLoreScrolls): void, hollowstone, mould, moor, loch, cloud floor, sky isle, Nexus iron, brass, ash */
+            0xFF231F2E, 0xFF6E6478, 0xFF5C7A5E, 0xFFA3A982, 0xFFB9CBD2, 0xFFE6ECF3, 0xFF8DBF78, 0xFF5A4A3A, 0xFFC9A04A, 0xFF8A8478,
+            0xFFE8DCC0};   /* 22: pale trail ink on dark charts */
     public static final int COAST_INK = 11;
     public static final int MAX_PINS = 16;
 

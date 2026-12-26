@@ -1005,6 +1005,13 @@ game.loot_table("marshintine:nexus_stall_chest", rolls: [3, 6], entries: [   // 
     { item: "marshintine:clarsach",          chance: 0.05, count: [1, 1] },
     { item: "marshintine:nexus_portal_key",  chance: 0.08, count: [1, 1] },
 ])
+game.loot_table("marshintine:veil_cist", rolls: [1, 3], entries: [   // v0.1.144 a scribe's cist on the Misty Veil (a sealed scroll is always added)
+    { item: "marshintine:skeer_shard",       weight: 10, count: [1, 2] },
+    { item: "marshintine:paper",             weight: 14, count: [1, 4] },
+    { item: "marshintine:bone",              weight: 10, count: [1, 3] },
+    { item: "marshintine:flint",             weight: 8,  count: [1, 2] },
+    { item: "marshintine:half_copper",       weight: 10, count: [1, 5] },
+])
 game.loot_table("marshintine:nexus_archive_chest", rolls: [2, 5], entries: [   // v0.1.141 the Archive of the Network (an Elder Tome is always added)
     { item: "marshintine:signed_journal",    chance: 0.7,  count: [1, 1] },
     { item: "marshintine:paper",             weight: 16, count: [2, 8] },

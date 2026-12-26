@@ -184,6 +184,7 @@ public final class MarshintineBookScreen {
             }
         }
         String head = book.signed ? (book.title.isEmpty() ? (scroll() ? "SCROLL" : "JOURNAL") : book.title) + "  BY " + book.author : scroll() ? "SCROLL" : "BOOK & QUILL";
+        if (scroll() && book.signed && head.length() > 38) head = book.title.isEmpty() ? "SCROLL" : book.title;   /* v0.1.144: a long author would run the heading off the screen over the narrow scroll */
         ui.drawCentered(w / 2, ty - 30, head, 1.6f, 0.98f, 0.86f, 0.70f);
         int by = ty + PAGE_H + 12, bx = lx + 90;
         ui.drawButton(lx, by, 80, 26, "< PREV", spread > 0);
@@ -245,7 +246,8 @@ public final class MarshintineBookScreen {
                 glBegin(GL_QUADS); glVertex2f(px - 4, py - 4); glVertex2f(px + 4, py - 4); glVertex2f(px + 4, py + 4); glVertex2f(px - 4, py + 4); glEnd();
                 glLineWidth(2f); glBegin(GL_LINES); glVertex2f(px - 6, py - 6); glVertex2f(px + 6, py + 6); glVertex2f(px + 6, py - 6); glVertex2f(px - 6, py + 6); glEnd();
             }
-            ui.drawText(mx, y + 32 * cell + 6, st.label, 1.0f, 0.42f, 0.30f, 0.22f);
+            float[] lk = book.ink < 0 ? new float[]{0.42f, 0.30f, 0.22f} : MarshintineWriting.ink(book);   /* v0.1.144: the label in the scroll's ink, so it reads on dark paper */
+            ui.drawText(mx, y + 32 * cell + 6, st.label, 1.0f, lk[0], lk[1], lk[2]);
             y += 32 * cell + 22;
         }
         List<String> lines = wrap(book.pages.get(page));

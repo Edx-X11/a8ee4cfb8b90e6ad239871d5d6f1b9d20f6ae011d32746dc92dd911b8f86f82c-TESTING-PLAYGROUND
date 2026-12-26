@@ -43,7 +43,7 @@ public final class BetaMenuSystem {
     public final Map<String, int[]> chestTags = new HashMap<>();
     /** v0.1.40: how many of an item fit in one slot (its own limit: beds, tools, buckets and runestones stack lower than 64). */
     public static int cap(int id) { return MarshintineStorage.maxStack(id); }
-    public static boolean tagged(int id) { return id == 206 || id == 207 || id == MarshintineFireworks.STAR || id == MarshintineFireworks.ROCKET; }
+    public static boolean tagged(int id) { return id == 206 || id == 207 || id == MarshintineFireworks.STAR || id == MarshintineFireworks.ROCKET || MarshintineWriting.isScroll(id); }   /* v0.1.144 bug hunt: scrolls carry their writing in the tag too (moving one lost it) */
     /** v0.1.91: what keeps its tag when it moves: tagged items, and tools (their tag is their wear). */
     public static boolean keepsTag(int id) { return tagged(id) || (id & 0xFFFF) == MarshintineEnchants.BOOK || MarshintineToolWear.wears(id) || MarshintineEnchants.enchantable(id); }   // v0.1.92: and anything that can carry enchantments
     /** The open book (v0.1.5) and who signs it; bookAction gets 1 = embed map, 2 = signed. */

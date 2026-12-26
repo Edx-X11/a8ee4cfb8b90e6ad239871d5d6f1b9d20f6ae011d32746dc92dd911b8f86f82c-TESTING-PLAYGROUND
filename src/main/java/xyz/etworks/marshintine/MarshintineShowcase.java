@@ -162,6 +162,20 @@ public final class MarshintineShowcase {
         System.arraycopy(BAUBLES, 0, g.menu.baubleIds, 0, 8); g.menu.heartCanisters = CANISTERS[0]; g.menu.eonCanisters = CANISTERS[1];   /* v0.1.112 */
         for (int i = 0; i < KIT.size() && i < 36; i++) { int[] k = KIT.get(i); g.menu.invIds[i] = k[0]; g.menu.invCounts[i] = k[1]; g.menu.invTags[i] = k[2]; }   // v0.1.91
         if (s.name().contains("_ench")) for (int i = 0; i < 9; i++) if (g.menu.invIds[i] != 0 && MarshintineEnchants.enchantable(g.menu.invIds[i])) g.menu.invTags[i] = MarshintineToolWear.withWear(MarshintineEnchants.withSet(0, java.util.Map.of(MarshintineEnchants.UNBREAKING, 3)), MarshintineToolWear.wear(g.menu.invTags[i]));
+        java.util.regex.Matcher lm = java.util.regex.Pattern.compile("_lscroll(\\d)_(\\d)").matcher(s.name());   /* v0.1.144: "_lscroll<dim>_<1 chart|0 lore>" breaks the seal of a scroll of that dimension here */
+        if (lm.find() && !s.name().equals(lastScroll)) {
+            lastScroll = s.name();
+            int dim = Integer.parseInt(lm.group(1)); boolean chart = lm.group(2).equals("1");
+            int ox = (int) Math.floor(g.px), oz = (int) Math.floor(g.pz);
+            int tag = MarshintineLoreScrolls.tagFor(dim, chart, g.activeRealmSeed, ox, 64, oz, 0);
+            MarshintineBooks.Book b = MarshintineLoreScrolls.write(tag, g.activeRealmSeed, ox, oz, g.chunkWorld.settings());
+            g.menu.playerName = "Showcase";
+            g.menu.book.open(b, -2);
+            if (s.name().contains("_map") && !b.stamps.isEmpty()) { g.menu.book.spread = b.pages.size() - 1; g.menu.book.focus = g.menu.book.spread; }
+            g.menu.screen = BetaMenuSystem.Screen.BOOK_UI;
+            System.out.println("[SHOWCASE] scroll " + s.name() + ": " + b.title + " / " + String.join(" | ", b.pages));
+            return;
+        }
         java.util.regex.Matcher sm = java.util.regex.Pattern.compile("_scroll(\\d)_(\\d)").matcher(s.name());   /* v0.1.143: "_scroll<paper>_<ink>" (9 = plain); "_desk" opens it at the Writer's Table */
         if (sm.find() && !s.name().equals(lastScroll)) {
             lastScroll = s.name();
@@ -186,7 +200,7 @@ public final class MarshintineShowcase {
             g.menu.playerName = "Showcase";
             g.menu.book.open(b, -1);
             g.menu.screen = BetaMenuSystem.Screen.BOOK_UI;
-        } else if (!bm.reset().find() && !s.name().contains("_scroll") && g.menu.screen == BetaMenuSystem.Screen.BOOK_UI) g.menu.screen = BetaMenuSystem.Screen.IN_GAME;
+        } else if (!bm.reset().find() && !s.name().contains("scroll") && g.menu.screen == BetaMenuSystem.Screen.BOOK_UI) g.menu.screen = BetaMenuSystem.Screen.IN_GAME;
     }
 
     static int[] NERO_DEMO = null;

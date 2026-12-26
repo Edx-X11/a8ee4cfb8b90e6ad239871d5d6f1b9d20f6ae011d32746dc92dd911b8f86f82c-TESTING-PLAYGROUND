@@ -3342,12 +3342,18 @@ public final class MarshintineGameApp {
                 int rest = cnts[slot] - cap; cnts[slot] = cap;
                 while (rest > 0 && slot + 1 < 27) { slot++; ids[slot] = st[0]; cnts[slot] = Math.min(cap, rest); rest -= cnts[slot]; }
             }
-            if (BetaMenuSystem.tagged(st[0])) {   // explorer journals: one per slot, each a pre-written text (v0.1.5)
+            if (BetaMenuSystem.tagged(st[0]) && !MarshintineWriting.isScroll(st[0])) {   // explorer journals: one per slot, each a pre-written text (v0.1.5)
                 cnts[slot] = 1;
                 // v0.1.39: two in three are written for this chest alone (unique to the world and the place); the rest are the handwritten books of its kind
                 menu.chestTags.computeIfAbsent(key, k -> new int[27])[slot] = worldRng.nextInt(3) == 0 || (table.startsWith("marshintine:mpn_") && worldRng.nextInt(2) == 0) || MarshintineSkyFarm.LOOT.equals(table) || MarshintineYemoraFortress.LOOT_ARCHIVE.equals(table) ? -MarshintineBooks.pickJournal(table, worldRng)
                         : MarshintineLoreGen.tagFor(MarshintineLoreGen.loreNumber(MarshintineNexus.bookFamily(table, wx, wz, slot), activeRealmSeed, wx, wy, wz, slot));   /* v0.1.135: some village papers are the MPN's */
             }
+            slot++;
+        }
+        boolean nexusPapers = MarshintineNexusHub.LOOT_STALL.equals(table) || MarshintineElder.LOOT_ARCHIVE.equals(table);
+        if (slot < 27 && (MarshintineLoreScrolls.CIST_LOOT.equals(table) || worldRng.nextInt(nexusPapers ? 2 : 6) == 0)) {   /* v0.1.144: a sealed scroll, a chart or lore of the dimension the chest stands in */
+            ids[slot] = MarshintineWriting.WRITTEN_SCROLL; cnts[slot] = 1;
+            menu.chestTags.computeIfAbsent(key, k -> new int[27])[slot] = MarshintineLoreScrolls.tagFor(MarshintineLoreScrolls.scrollDim(veil.dimension), worldRng.nextInt(2) == 0, activeRealmSeed, wx, wy, wz, slot);
             slot++;
         }
         if (slot < 27 && worldRng.nextInt(4) == 0) {   // v0.1.92: one old chest in four keeps an enchanted book

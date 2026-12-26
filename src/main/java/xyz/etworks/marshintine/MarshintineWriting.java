@@ -138,6 +138,13 @@ public final class MarshintineWriting {
     }
     /** A tooltip for a book or scroll: a signed one shows its title in its ink, with who wrote it. */
     public static List<MarshintineTooltip.Line> tooltip(int id, int tag, String name) {
+        if (MarshintineLoreScrolls.isSealed(tag)) {   /* v0.1.144: a sealed scroll says what it is and where it is from, not what it says */
+            List<MarshintineTooltip.Line> out = new java.util.ArrayList<>();
+            MarshintineTooltip.add(out, MarshintineLoreScrolls.isChart(tag) ? "SEALED EXPLORER'S CHART" : "SEALED LORE SCROLL", MarshintineTooltip.NAME, 1.5f, 0);
+            MarshintineTooltip.add(out, "FROM " + MarshintineLoreScrolls.DIM_NAMES[MarshintineLoreScrolls.dimOf(tag)].toUpperCase(java.util.Locale.ROOT), MarshintineTooltip.LABEL, 1.15f, 0);
+            MarshintineTooltip.add(out, MarshintineLoreScrolls.isChart(tag) ? "Break the seal to see where it leads. It is drawn from where you open it." : "Break the seal to read it.", MarshintineTooltip.DESC, 1.05f, 0);
+            return out;
+        }
         MarshintineBooks.Book b = cached(tag);
         List<MarshintineTooltip.Line> out = new java.util.ArrayList<>();
         if (b != null && b.signed && !b.title.isBlank()) {

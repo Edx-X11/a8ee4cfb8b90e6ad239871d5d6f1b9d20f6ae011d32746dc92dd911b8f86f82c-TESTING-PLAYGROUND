@@ -18,6 +18,28 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.144: Scrolls of the Realm
+
+- **Sealed scrolls** can now turn up in old chests in every dimension: the Highlands, the Misty Veil, the Hollow, the Sky and the Nexus. Each is one of two kinds, and the tooltip tells you which kind and which dimension before you break the seal.
+- **Explorer's charts** work like explorer maps.
+  - Open one and it points to a real place near where you broke the seal. That could be an Old Keep, a sunken sea temple, a sky island, a dwarven treasury, a ruined Sky Gate or a wayside shrine in the Highlands. In the Hollow it could be the Hollow Cathedral, the Drowned Capital, the Thorns or a Void Strand; in the Sky, a Sky Crypt or a Sky Outpost; on the Veil, the Great Cairn, the Great Loch or a scribe's cist. On the Nexus it could be the Archive, any gate of the Ring or a trader's stall.
+  - The first page says how far it is and which way. The second page holds a drawn map with an X on the place, a dotted line from where you opened it, and its coordinates.
+  - The map is drawn from the world's real terrain. Outside the Highlands it uses the dimension's own colours: isles over the void in the Hollow, isles over the cloud floor in the Sky, the moor and its lochs on the Veil, and the iron sphere and the Ring on the Nexus.
+- **Lore scrolls** are two or three pages in the voice of their dimension: Highland travellers, cairn-singers of the Veil, Keepers of the Glass, Eonfolk skywrights, and the Nexus's Ring surveyors. Each one mentions a real place nearby.
+- Each dimension's scrolls are written on their own paper in their own ink.
+- **Scribe's cists** now stand on the Misty Veil: little cairns of mossy stone with a lichen-lit marker beside them. Lift the capstone to find a chest, and there is always a scroll inside. They appear only in worlds made in this version or later.
+- The Nexus's trader stalls and the Archive hold scrolls more often than other chests.
+- **Bug fix:** picking up or shift-clicking a written scroll could wipe its writing. Scrolls now keep it, the same as journals.
+
+### For developers
+
+- New class `MarshintineLoreScrolls`.
+- A sealed scroll is item 646 with a negative tag in lore family slot 5, which holds its dimension and kind.
+- Eleven map colours are appended to `MarshintineMapData.COLORS` (codes 12 to 22, including a pale trail ink for dark charts).
+- World generation version 168.
+- V01144ScrollsTest runs 55 checks.
+- Removed Attam.
+
 ## Alpha v0.1.143: The Writer's Desk
 
 - **Scrolls** are a new thing to write on.

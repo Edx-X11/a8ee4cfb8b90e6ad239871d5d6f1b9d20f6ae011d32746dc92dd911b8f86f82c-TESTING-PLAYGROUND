@@ -354,7 +354,7 @@ public final class InfiniteChunkWorld {
         Chunk c = chunks.get(k);
         if (c != null) return c;
         c = new Chunk(cx, cz);
-        if (dimension == MarshintineMistyVeil.VEIL) MarshintineMistyVeil.generate(c, seed());   // v0.1.9
+        if (dimension == MarshintineMistyVeil.VEIL) { MarshintineMistyVeil.generate(c, seed()); MarshintineLoreScrolls.buildCists(c, seed(), settings); }   // v0.1.9; v0.1.144 the scribes' cists
         else if (dimension == MarshintineOldKeeps.HOLLOW) MarshintineOldKeeps.generateHollow(c, seed());   // v0.1.22
         else if (dimension == MarshintineSky.SKY) MarshintineSky.generate(c, seed());   // v0.1.94 the Sky
         else if (dimension == MarshintineNexusHub.NEXUS) MarshintineNexusHub.generate(c, seed());   /* v0.1.138 the Nexus */
