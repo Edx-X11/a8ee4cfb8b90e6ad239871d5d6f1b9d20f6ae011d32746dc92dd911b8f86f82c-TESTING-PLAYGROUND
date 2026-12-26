@@ -1958,12 +1958,26 @@ public final class MarshintineMeshBuilder {
         v(cx - hw, y0, cz + hw, u0, v1); v(cx + hw, y0, cz - hw, u1, v1); v(cx + hw, y1, cz - hw, u1, v0); v(cx - hw, y1, cz + hw, u0, v0);
     }
 
+    /** v0.1.149: the rose torch model (see {@link MarshintineTorches}): a stick box and a crossed head, leaning on a wall. */
+    private void emitTorch(int wx, int y, int wz, int meta) {
+        int[] t = tileUv((byte) MarshintineTorches.TORCH, 0);
+        for (MarshintineTorches.Quad q : MarshintineTorches.quads(meta)) {
+            col(q.shade(), q.shade(), q.shade());
+            for (double[] p : q.p()) {
+                float pu = (float) Math.max(0.02, Math.min(15.98, p[3])), pv = (float) Math.max(0.02, Math.min(15.98, p[4]));
+                v(wx + (float) p[0], y + (float) p[1], wz + (float) p[2], (t[0] + pu / 16f) / 16f, (t[1] + pv / 16f) / 16f);
+            }
+        }
+        col(1f, 1f, 1f);
+    }
+
     private void emitSpecial(int lx, int y, int lz, byte b) {
         int wx = snap.baseWx + lx, wz = snap.baseWz + lz;
         col(1f, 1f, 1f);
         if (b == GLOW_LICHEN && emitLichen(lx, y, lz, wx, wz)) return;
         if (emitDecor(lx, y, lz, wx, wz, b & 0xFF)) return;   // v0.1.13 roofs, panes, chandeliers, sconces, frames, racks
         if (MarshintineNewBlocks.isShaped(b)) { emitShaped016(lx, y, lz, wx, wz, b & 0xFF, snap.metaLocal(lx, y, lz)); return; }
+        if ((b & 0xFF) == MarshintineTorches.TORCH) { emitTorch(wx, y, wz, snap.metaLocal(lx, y, lz)); return; }   /* v0.1.149 a torch in the round, standing or on a wall */
         if (CROSS[b & 0xFF]) { int[] cuv = tileUv(b, 0); float u0 = cuv[0]/16f, v0 = cuv[1]/16f, u1 = u0+1/16f, v1 = v0+1/16f;
             col(1f, 1f, 1f); v(wx+0.15f,y,wz+0.15f,u0,v1); v(wx+0.85f,y,wz+0.85f,u1,v1); v(wx+0.85f,y+0.9f,wz+0.85f,u1,v0); v(wx+0.15f,y+0.9f,wz+0.15f,u0,v0); v(wx+0.85f,y,wz+0.15f,u0,v1); v(wx+0.15f,y,wz+0.85f,u1,v1); v(wx+0.15f,y+0.9f,wz+0.85f,u1,v0); v(wx+0.85f,y+0.9f,wz+0.15f,u0,v0); return; }
         if (b == BED || b == BED_HEAD) {

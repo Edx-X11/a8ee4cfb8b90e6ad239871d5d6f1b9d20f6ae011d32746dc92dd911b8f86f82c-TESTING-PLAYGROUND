@@ -18,6 +18,24 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.149: Torches on the Wall
+
+- **Torches hang on walls,** as in Minecraft. Place a rose torch on the side of a block and it mounts on that wall, with its foot against the stone and the torch leaning out into the room. Place it on the ground and it stands up straight. Torches can't go on ceilings.
+- **A real 3D torch.** The torch is now a solid stick with its glowing head on top, not a flat cross standing in the middle of its block.
+- **Torches need something to hold them.** A torch stands on solid ground or hangs on a solid wall. Break the block holding it, by mining or by a blast, and the torch drops.
+- **The flame burns at the tip.** Flames, sparks and smoke now rise from the torch's tip, wherever the torch leans.
+- **Better pools of light.** With Better Light, torchlight stays full beside the flame and falls away faster further off, so each torch throws its own pool of light instead of a flat wash across a wall.
+- Torches placed before this version stay standing where they are.
+
+### For developers
+
+- New class `MarshintineTorches`: the model (`quads`, `place`, `tip`), the placement and support rules (`mountFor`, `holder`, `heldBy`) and `popAround`.
+- A rose torch's state uses the same mount numbers as Marshdust torches: 0 for the floor; 1, 2, 3 and 4 when it hangs on the north, south, west or east side of the block holding it.
+- New `MarshintineParticles.torchAt(x, y, z, dt)`.
+- New uniform `uLightCurve` (block light to the power 1.7 under Better Light) and `MarshintineBetterLight.curve()`.
+- V01149TorchesTest runs 40 checks, including meshes of a standing torch and a wall torch.
+- Removed Attam.
+
 ## Alpha v0.1.148: BratRBI-iAPI and Better Light
 
 - **Better Light.** The light from torches, lamps and crystals now fades smoothly across walls and floors instead of stepping block by block. Light is worked out at each corner of every face, and it never leaks round a solid edge. It's on by default; switch it in Options > Video > Water, Bloom, Haar... > **Better Light**. This brings over the ideas of the Better Light mod for Minecraft Beta 1.7.3, rebuilt for Marshintine.

@@ -1758,6 +1758,13 @@ public final class MarshintineGameApp {
                 if (!MarshintineMeshBuilder.isCutOccluder(chunkWorld.getBlockIfLoaded(bx, by - 1, bz))) return true;   // needs solid ground
                 meta = block == MarshintineNewBlocks.MARSHDUST_REPEATER ? MarshintineBlockStates.repeater(facing, 1, false) : def.placeMeta;
             }
+            case MarshintineTorches.TORCH -> {   /* v0.1.149: on the floor, or hung on the wall clicked; never on a ceiling */
+                int mt = MarshintineTorches.mountFor(dx, dy, dz);
+                if (mt < 0) return true;
+                if (mt == 0 && !MarshintineMeshBuilder.isCutOccluder(chunkWorld.getBlockIfLoaded(bx, by - 1, bz))) return true;   // needs something solid to stand on
+                if (mt != 0 && !MarshintineMeshBuilder.isCutOccluder(chunkWorld.getBlockIfLoaded(targetBlock[0], targetBlock[1], targetBlock[2]))) return true;   // and a solid wall to hang on
+                meta = mt;
+            }
             case MarshintineNewBlocks.MARSHDUST_TORCH, MarshintineNewBlocks.BUTTON -> {
                 if (dy > 0 && block == MarshintineNewBlocks.MARSHDUST_TORCH) return true;      // torches don't hang from ceilings
                 if (dy > 0) return true;
@@ -2532,7 +2539,7 @@ public final class MarshintineGameApp {
             }
         }
         if (GameOptions.ambientParticles) for (int[] s : particleSources) switch (s[0]) {
-            case 0 -> P.torch(s[1], s[2], s[3], dt);
+            case 0 -> { if ((chunkWorld.getBlockIfLoaded(s[1], s[2], s[3]) & 0xFF) == MarshintineTorches.TORCH) { double[] tp = MarshintineTorches.tip(chunkWorld.getMeta(s[1], s[2], s[3])); P.torchAt(s[1] + tp[0], s[2] + tp[1], s[3] + tp[2], dt); } else P.torch(s[1], s[2], s[3], dt); }   /* v0.1.149 the flame burns at the tip */
             case 1 -> P.kiln(s[1], s[2], s[3], dt);
             case 2 -> MarshintineParticleFx.play(P, "marshintine:rune_altar", s[1] + 0.5, s[2] + 1.0, s[3] + 0.5, true, dt);   /* v0.1.147 glyphs drawn into the floating book */
             case 6 -> MarshintineParticleFx.play(P, "marshintine:nexus_portal", s[1] + 0.5, s[2], s[3] + 0.5, true, dt / 6f);   /* v0.1.147 (a live portal is about six blocks: share the rate) */

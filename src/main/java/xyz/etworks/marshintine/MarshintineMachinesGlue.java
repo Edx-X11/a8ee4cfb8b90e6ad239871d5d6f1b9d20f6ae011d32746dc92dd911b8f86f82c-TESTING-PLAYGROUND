@@ -314,6 +314,7 @@ final class MarshintineMachinesGlue {
 
     /** After a v0.1.7 block was broken. */
     void onBroken(int id, int meta, int x, int y, int z) {
+        MarshintineTorches.popAround(app, x, y, z);   /* v0.1.149: torches standing on it or hung on it come off */
         if (id == MarshintineNewBlocks.PISTON || id == MarshintineNewBlocks.PISTON_HEAD) app.logic().mech.onBroken(x, y, z, id, meta);
         if (id == MarshintineNewBlocks.RAIL) MarshintineRails.reshapeAround(railWorld, x, y, z);
         if (id == MarshintineNewBlocks.HOPPER || id == MarshintineNewBlocks.DISPENSER) spill(MarshintineStorage.adopt(app.menu, MarshintineStorage.chestKey(x, y, z)), x + 0.5, y + 0.4, z + 0.5);   // maintenance 2026-12-25: per world

@@ -2,6 +2,7 @@
 
 | Version | Headline |
 |---|---|
+| 0.1.149 | Torches on the Wall |
 | 0.1.148 | BratRBI-iAPI and Better Light |
 | 0.1.147 | Particles of the Realm |
 | 0.1.146 | Waystations and Warp Scrolls |

@@ -22,7 +22,7 @@ public final class MarshintineTerrainRenderer {
     private int terrainProgram = 0, terrainTexUniform = -1, terrainColorUniform = -1,
             terrainFogColorUniform = -1, terrainFogRangeUniform = -1, terrainFogEnabledUniform = -1,
             uDaylight = -1, uMinAmbient = -1, uBrightness = -1, uPlayerPos = -1, uHeld = -1, uHeldRadius = -1, uFires = -1, uFireRgb = -1,
-            uRgbLight = -1, uLightPal = -1, uBlendLight = -1, uHeldColor = -1, uSunShade = -1, uSunDir = -1, uTimeMain = -1, uFlicker = -1;
+            uRgbLight = -1, uLightPal = -1, uBlendLight = -1, uLightCurve = -1, uHeldColor = -1, uSunShade = -1, uSunDir = -1, uTimeMain = -1, uFlicker = -1;
     /** v0.1.5 campfire lights: up to 8 x {x, y, z, flicker strength} (strength 0 = unused). Set by the game each frame. */
     public static final float[] FIRES = new float[32];
     /** v0.1.148: each moving light's colour (8 x r, g, b), so a dropped marshdust torch glows blue and a rift violet. */
@@ -176,6 +176,7 @@ public final class MarshintineTerrainRenderer {
                 """ + MarshintineLightColours.glsl() + """
                 uniform vec3 uHeldColor;
                 uniform float uBlendLight;
+                uniform float uLightCurve;
                 varying vec3 vBlkRgb;
                 uniform float uSunShade;
                 uniform vec3 uSunDir;
@@ -190,6 +191,10 @@ public final class MarshintineTerrainRenderer {
                     if (uBlendLight > 0.5) {   // v0.1.148 Better Light: the colour blended from every light, per vertex
                         float bl = max(vBlkRgb.r, max(vBlkRgb.g, vBlkRgb.b));
                         blkRgb = mix(vec3(bl), vBlkRgb, uRgbLight);
+                        // v0.1.149: a falloff curve (level to the power 1.7): full beside a light and falling away faster
+                        // with distance, so each torch throws its own pool of light instead of a flat wash
+                        float curved = pow(bl, 1.7);
+                        blkRgb *= mix(1.0, curved / max(bl, 0.0001), uLightCurve);
                     }
                     float blk = max(blkRgb.r, max(blkRgb.g, blkRgb.b));
                     float held = 0.0;
@@ -272,7 +277,7 @@ public final class MarshintineTerrainRenderer {
         uHeld = GL20.glGetUniformLocation(prog, "uHeld");
         uHeldRadius = GL20.glGetUniformLocation(prog, "uHeldRadius");
         uFires = GL20.glGetUniformLocation(prog, "uFires"); uFireRgb = GL20.glGetUniformLocation(prog, "uFireRgb");
-        uRgbLight = GL20.glGetUniformLocation(prog, "uRgbLight"); uLightPal = GL20.glGetUniformLocation(prog, "uLightPal"); uBlendLight = GL20.glGetUniformLocation(prog, "uBlendLight");   /* v0.1.148 */ uHeldColor = GL20.glGetUniformLocation(prog, "uHeldColor");
+        uRgbLight = GL20.glGetUniformLocation(prog, "uRgbLight"); uLightPal = GL20.glGetUniformLocation(prog, "uLightPal"); uBlendLight = GL20.glGetUniformLocation(prog, "uBlendLight"); uLightCurve = GL20.glGetUniformLocation(prog, "uLightCurve");   /* v0.1.148 */ uHeldColor = GL20.glGetUniformLocation(prog, "uHeldColor");
         uSunShade = GL20.glGetUniformLocation(prog, "uSunShade"); uSunDir = GL20.glGetUniformLocation(prog, "uSunDir");
         uTimeMain = GL20.glGetUniformLocation(prog, "uTime"); uFlicker = GL20.glGetUniformLocation(prog, "uFlicker");   // v0.1.21
         System.out.println("[RENDER] Terrain VBO shader initialized (id=" + terrainProgram + ")");
@@ -363,7 +368,8 @@ public final class MarshintineTerrainRenderer {
         if (uFireRgb >= 0) GL20.glUniform3fv(uFireRgb, FIRE_RGB);   // v0.1.148
         if (uRgbLight >= 0) GL20.glUniform1f(uRgbLight, rgbLight);
         if (uLightPal >= 0) GL20.glUniform3fv(uLightPal, MarshintineLightColours.PALETTE);
-        if (uBlendLight >= 0) GL20.glUniform1f(uBlendLight, MarshintineMeshBuilder.blendLight() ? 1f : 0f);   /* v0.1.148: 16 colours, 8 of them given by BratRBI-iAPI */
+        if (uBlendLight >= 0) GL20.glUniform1f(uBlendLight, MarshintineMeshBuilder.blendLight() ? 1f : 0f);
+        if (uLightCurve >= 0) GL20.glUniform1f(uLightCurve, MarshintineBetterLight.lightCurve);   // v0.1.149   /* v0.1.148: 16 colours, 8 of them given by BratRBI-iAPI */
         if (uHeldColor >= 0) GL20.glUniform3f(uHeldColor, heldR, heldG, heldB);
         if (uSunShade >= 0) GL20.glUniform1f(uSunShade, sunShade);
         if (uSunDir >= 0) GL20.glUniform3f(uSunDir, sunX, sunY, sunZ);

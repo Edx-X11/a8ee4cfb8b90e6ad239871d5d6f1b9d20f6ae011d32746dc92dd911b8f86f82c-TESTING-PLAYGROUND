@@ -422,6 +422,13 @@ public final class MarshintineParticles {
         if (jit(effectSeed++) < dt * 0.9f) spawn(Kind.SMOKE, kx + 0.5, ky + 1.05, kz + 0.5, 0, 0.6, 0, 0x5E5A58, 0.8f, 0f);
     }
 
+    /** v0.1.149: a torch flame at a point (the tip of a standing or wall torch): a flickering flame, sparks and smoke. */
+    public void torchAt(double x, double y, double z, float dt) {
+        if (jit(effectSeed++) < dt * 3.0f) spawnStyle(Kind.FLAME.ordinal(), x + (jit(effectSeed++) - 0.5) * 0.04, y, z + (jit(effectSeed++) - 0.5) * 0.04, 0, 0.05, 0, 0xFFC070, 0.55f, 0.35f);
+        if (jit(effectSeed++) < dt * 0.8f) spawn(Kind.SPARK, x, y + 0.05, z, (jit(effectSeed++) - 0.5) * 0.8, 1.1 + jit(effectSeed++) * 0.6, (jit(effectSeed++) - 0.5) * 0.8);
+        if (jit(effectSeed++) < dt * 0.6f) spawn(Kind.SMOKE, x, y + 0.1, z, 0, 0.35, 0, 0x6C6866, 0.45f, 1.4f);
+    }
+
     public void torch(int tx, int ty, int tz, float dt) {
         if (jit(effectSeed++) < dt * 0.8f) spawn(Kind.SPARK, tx + 0.5, ty + 0.78, tz + 0.5, (jit(effectSeed++) - 0.5) * 0.8, 1.1 + jit(effectSeed++) * 0.6, (jit(effectSeed++) - 0.5) * 0.8);
         if (jit(effectSeed++) < dt * 0.6f) spawn(Kind.SMOKE, tx + 0.5, ty + 0.85, tz + 0.5, 0, 0.35, 0, 0x6C6866, 0.45f, 1.4f);

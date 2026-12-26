@@ -32,6 +32,13 @@ import java.util.Map;
 public final class MarshintineBetterLight implements BratMod {
     /** Smooth per-corner light (the option). */
     public static volatile boolean enabled = true;
+    /**
+     * v0.1.149: how far block light follows the falloff curve (0 = straight falloff as before, 1 = the full curve, level
+     * to the power 1.7). Full beside a light and falling away faster, so each torch throws its own pool of light.
+     */
+    public static volatile float lightCurve = 1f;
+    /** The curve itself, for a light level 0..1 (as the shader applies it). */
+    public static float curve(float level) { return (float) Math.pow(Math.max(0f, level), 1.7); }
     /** How much the colour of a texture is pushed away from grey (1 = as the texture is). */
     public static final float SATURATION = 1.35f;
     /** The terrain sheet as the game draws it (set when the texture loads; null in tests and on the server). */
