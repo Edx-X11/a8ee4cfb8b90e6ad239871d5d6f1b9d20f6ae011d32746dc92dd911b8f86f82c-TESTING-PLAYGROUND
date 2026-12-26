@@ -14,7 +14,7 @@ public class MaintenanceTest {
     static String src(String f) throws Exception { return Files.readString(ROOT.resolve("src/main/java/xyz/etworks/marshintine/" + f), StandardCharsets.UTF_8); }
 
     public static void main(String[] a) throws Exception {
-        inventory(); terminal(); voidNetAudit(); airshipAudit(); marshdustAudit(); nightlyRelease(); machinesAudit(); ciJdkFallback(); joining(); scrolling(); smallWindows();
+        inventory(); terminal(); voidNetAudit(); airshipAudit(); marshdustAudit(); nightlyRelease(); machinesAudit(); nexusAudit(); ciJdkFallback(); joining(); scrolling(); smallWindows();
         System.out.println(fails == 0 ? "ALL MAINTENANCE CHECKS PASSED" : fails + " CHECK(S) FAILED");
         System.exit(fails > 0 ? 1 : 0);
     }
@@ -298,13 +298,53 @@ public class MaintenanceTest {
                 && glue.indexOf("MarshintineNewBlocks.DISPENSER) spill(MarshintineStorage.adopt(app.menu, MarshintineStorage.chestKey(x, y, z))", ob) > ob
                 && !glue.substring(rc, df).contains("t[0] + \",\" + t[1]") && !glue.substring(ob, df).contains("spill(x + \",\""),
                 "hoppers and dispensers open and spill under the world's own key");
-        check(glue.contains("public void blockBlasted(int x, int y, int z, int id, int meta) { onBroken(id, meta, x, y, z); }")
+        // v0.1.134 extended blockBlasted to tell the Void Storage Network too (fine): keep onBroken first in it
+        check(glue.contains("public void blockBlasted(int x, int y, int z, int id, int meta) { onBroken(id, meta, x, y, z);")
                 && glue.contains("public boolean blastProof(int x, int y, int z) { return MarshintineVoidNet.protectedDrive(")
                 && glue.contains("chestIds.computeIfAbsent(MarshintineStorage.adopt(app.menu, key)"),
                 "the game's machine host spills blasted blocks, guards full Void Drives and adopts old saves' keys");
     }
 
     /** 2026-12-25: api.adoptium.net went offline; arm64 runners have no cached Temurin, so every Linux aarch64 build failed. */
+    /** 2026-12-26: the Nexus and the Undercity (v0.1.135..139): co-op, and their realm files. */
+    static void nexusAudit() throws Exception {
+        String glue = src("MarshintineMachinesGlue.java");
+        check(glue.contains("MarshintineVoidNet.blockEvent(app, app.veil.blocks, \"block_broken\", id, x, y, z); }"), "a blast tells the Void Storage Network about each block it removes (v0.1.134)");
+        Path dir = Files.createTempDirectory("nexus");
+        Path nf = MarshintineNexusHub.file(dir);
+        double[] keep = MarshintineNexusHub.returnPos;
+        try {
+            MarshintineNexusHub.returnPos = new double[]{-1203.5, 11.0, 84.25};
+            MarshintineNexusHub.save(nf);
+            MarshintineNexusHub.returnPos = null; MarshintineNexusHub.load(nf);
+            check(MarshintineNexusHub.returnPos != null && MarshintineNexusHub.returnPos[0] == -1203.5 && MarshintineNexusHub.returnPos[1] == 11.0 && MarshintineNexusHub.returnPos[2] == 84.25
+                    && !Files.exists(nf.resolveSibling(nf.getFileName() + ".tmp")), "nexus.txt keeps the crossing point through a save and load, written atomically");
+            for (String bad : new String[]{"return NaN 70 4", "return 4 Infinity 4", "return 1e300 70 4", "return 4 -Infinity NaN"}) {
+                Files.writeString(nf, "# damaged\n" + bad + "\n");
+                MarshintineNexusHub.load(nf);
+                check(MarshintineNexusHub.returnPos == null, "a damaged nexus.txt (" + bad + ") is ignored, so the way home falls back to the spawn");
+            }
+            Files.writeString(nf, "return 10.5 99999 -3.5\n"); MarshintineNexusHub.load(nf);
+            check(MarshintineNexusHub.returnPos != null && MarshintineNexusHub.returnPos[1] <= InfiniteChunkWorld.MAX_Y - 2, "an out-of-range height is pulled back inside the world");
+            MarshintineNexusHub.returnPos = null; MarshintineNexusHub.save(nf);
+            check(!Files.exists(nf), "with no crossing point the file is removed");
+        } finally { MarshintineNexusHub.returnPos = keep; }
+        String nexus = src("MarshintineNexusHub.java"), power = src("MarshintineUndercityPower.java");
+        int sv = nexus.indexOf("public static void save(Path f)"), sv2 = power.indexOf("public static void save(Path f)");
+        check(nexus.indexOf("MarshintineRegionStorage.writeAtomic(f,", sv) > sv && nexus.indexOf("Files.write(f,", sv) < 0
+                && power.indexOf("MarshintineRegionStorage.writeAtomic(f, lines)", sv2) > sv2 && power.indexOf("Files.write(f,", sv2) < 0,
+                "nexus.txt and undercity.txt are written atomically (a crash mid-save keeps the old file)");
+        Path uf = MarshintineUndercityPower.file(dir);
+        Files.writeString(uf, "# test\n2400 -4800 3 1\n7200 2400 2 0\n");
+        MarshintineUndercityPower.load(uf); MarshintineUndercityPower.save(uf); MarshintineUndercityPower.load(uf);
+        List<String> ul = Files.readAllLines(uf);
+        check(ul.contains("2400 -4800 3 1") && ul.contains("7200 2400 2 0") && !Files.exists(uf.resolveSibling(uf.getFileName() + ".tmp")), "undercity.txt keeps every station's breakers and power through a save and load " + ul);
+        MarshintineUndercityPower.load(null);
+        int pt = power.indexOf("static boolean portal(MarshintineGameApp app"), co = power.indexOf("if (inCoop(app))", pt), cr = power.indexOf("MarshintineNexusHub.cross(app);", pt), home = power.indexOf("MarshintineNexusHub.goHome(app, false);", pt);
+        check(pt > 0 && co > pt && cr > co && home > pt && home < co, "the Nexus portal refuses to cross while hosting or joined to co-op (going home is always allowed)");
+        check(power.contains("app.social.coop.hosting() || app.social.coop.connected()"), "co-op is hosting or connected, as at the other gates");
+    }
+
     static void ciJdkFallback() throws Exception {
         for (String f : new String[]{".github/workflows/release.yml", ".github/workflows/ci.yml"}) {
             String wf = Files.readString(ROOT.resolve(f), StandardCharsets.UTF_8);

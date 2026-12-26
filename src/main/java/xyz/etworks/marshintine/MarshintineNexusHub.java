@@ -318,15 +318,19 @@ public final class MarshintineNexusHub {
             for (String line : Files.readAllLines(f, StandardCharsets.UTF_8)) {
                 String[] p = line.trim().split("\\s+");
                 if (p.length >= 4 && p[0].equals("return")) {
-                    try { returnPos = new double[]{Double.parseDouble(p[1]), Double.parseDouble(p[2]), Double.parseDouble(p[3])}; } catch (NumberFormatException ignored) { }
+                    try {
+                        double x = Double.parseDouble(p[1]), y = Double.parseDouble(p[2]), z = Double.parseDouble(p[3]);
+                        /* maintenance 2026-12-26: a damaged file ("NaN", "Infinity", a wild height) never puts the player nowhere; goHome falls back to the spawn */
+                        if (Double.isFinite(x) && Double.isFinite(y) && Double.isFinite(z) && Math.abs(x) < 3.0e7 && Math.abs(z) < 3.0e7)
+                            returnPos = new double[]{x, Math.max(InfiniteChunkWorld.MIN_Y + 2, Math.min(InfiniteChunkWorld.MAX_Y - 2, y)), z};
+                    } catch (NumberFormatException ignored) { }
                 }
             }
         } catch (IOException e) { System.out.println("[NEXUS] load failed: " + e); }
     }
     public static void save(Path f) throws IOException {
         if (returnPos == null) { Files.deleteIfExists(f); return; }
-        Files.createDirectories(f.getParent());
-        Files.write(f, ("# The Nexus (v0.1.138)\nreturn " + returnPos[0] + " " + returnPos[1] + " " + returnPos[2] + "\n").getBytes(StandardCharsets.UTF_8));
+        MarshintineRegionStorage.writeAtomic(f, java.util.List.of("# The Nexus (v0.1.138)", "return " + returnPos[0] + " " + returnPos[1] + " " + returnPos[2]));   /* maintenance 2026-12-26: atomic, like every other realm file */
     }
 
     /** From a live portal in a woken station, with the key, to the Nexus. */

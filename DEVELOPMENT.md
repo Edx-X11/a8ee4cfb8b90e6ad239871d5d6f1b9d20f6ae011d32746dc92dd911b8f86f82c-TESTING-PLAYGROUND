@@ -344,6 +344,9 @@ and adventure mod, a sky dimension, a giant-creature mod); everything we make is
 - Done 2026-12-25 (`MaintenanceTest.machinesAudit`): MarshintineMechanisms machines (per-world hopper/dispenser keys,
   blasts spill containers and spare full Void Drives); CI falls back to Zulu when Temurin can't be fetched.
   Not yet audited: MarshintineFarmingEngine, the item pipe network (PipeRoutingEngine, HopperIntakeEngine).
+- Done 2026-12-26 (`MaintenanceTest.nexusAudit`): the Nexus and the Undercity (co-op refused at the portals, atomic
+  nexus.txt/undercity.txt, damaged nexus.txt ignored). The item pipe network, apiaries and minecart stations are not
+  wired into the game (dead code): nothing to audit until they are. FarmingEngine was audited in v0.1.134.
 - Parallel runs: fetch and rebase on `origin/main` right before committing; never commit whole files from an older
   checkout (the v0.1.87 commit silently undid the 2026-12-23 fixes that way).
 

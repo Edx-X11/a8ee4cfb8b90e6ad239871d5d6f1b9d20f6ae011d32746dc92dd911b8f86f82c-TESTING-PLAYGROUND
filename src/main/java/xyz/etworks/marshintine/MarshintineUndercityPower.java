@@ -59,15 +59,14 @@ public final class MarshintineUndercityPower {
         } catch (IOException e) { System.out.println("[UNDERCITY] load failed: " + e); }
     }
     public static void save(Path f) throws IOException {
-        StringBuilder sb = new StringBuilder("# Undercity Stations: x z breakers powered (v0.1.137)\n");
+        List<String> lines = new ArrayList<>(); lines.add("# Undercity Stations: x z breakers powered (v0.1.137)");
         for (Map.Entry<Long, int[]> e : STATE.entrySet()) {
             int[] v = e.getValue();
             if (v[0] == 0 && v[1] == 0) continue;
             int x = (int) (e.getKey() >> 32), z = e.getKey().intValue();
-            sb.append(x).append(' ').append(z).append(' ').append(v[0]).append(' ').append(v[1]).append('\n');
+            lines.add(x + " " + z + " " + v[0] + " " + v[1]);
         }
-        Files.createDirectories(f.getParent());
-        Files.write(f, sb.toString().getBytes(StandardCharsets.UTF_8));
+        MarshintineRegionStorage.writeAtomic(f, lines);   /* maintenance 2026-12-26: atomic: a crash mid-save no longer empties every woken station */
     }
 
     // ---- the rules, apart from the world (tested on their own) ----
@@ -160,6 +159,11 @@ public final class MarshintineUndercityPower {
         }
     }
 
+    /** Maintenance 2026-12-26: hosting or joined to a co-op game (co-op runs only in the Highlands). */
+    static boolean inCoop(MarshintineGameApp app) {
+        return app.social != null && app.social.coop != null && (app.social.coop.hosting() || app.social.coop.connected());
+    }
+
     /** v0.1.138: a portal arch. Live, with the key, it crosses to the Nexus (or, on the Nexus, back down the line). */
     static boolean portal(MarshintineGameApp app, boolean live, int bx, int bz) {
         if (app.veil.travelCooldown > 0f) return true;
@@ -171,6 +175,7 @@ public final class MarshintineUndercityPower {
         }
         if (app.veil.dimension != MarshintineMistyVeil.OVERWORLD || MarshintineUndercity.at(app.activeRealmSeed, bx, bz) == null) return false;
         if (!live) { app.chat.addMessage("The arch is dead glass. The station has no power to open it."); return true; }
+        if (inCoop(app)) { app.chat.addMessage("THE NEXUS WON'T TAKE YOU WHILE YOU ARE IN CO-OP (LEAVE OR STOP HOSTING FIRST)"); app.veil.travelCooldown = 4f; return true; }   /* maintenance 2026-12-26: like every other gate; co-op runs only in the Highlands */
         if (held != MarshintineNexus.KEY) { SoundEngine.playMachine("click_fail", 0); app.chat.addMessage("The portal hums but will not open. It wants a Nexus Portal Key: hold one up to it."); return true; }
         MarshintineNexusHub.cross(app);
         return true;

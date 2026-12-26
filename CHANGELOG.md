@@ -43,6 +43,18 @@ The Nexus has been rebuilt as the megastructure it was always meant to be.
 - The Crossing's shape checks moved to V01139GrandNexusTest, which runs 28 checks.
 - Removed Attam.
 
+
+Maintenance fixes made on 26 December (in v0.1.139's files):
+- **No crossing to the Nexus in co-op.** Every other gate refuses a player who is hosting or joined to a co-op game
+  (co-op only runs in the Highlands), but the Undercity's live portals took you to the Nexus anyway. They now refuse
+  too, with the same message; coming home from the Nexus always works.
+- **Safer Nexus and Undercity saves.** `nexus.txt` (where you crossed) and `undercity.txt` (every station's breakers
+  and whether its city is awake) were written straight over the old file, so a crash mid-save could leave them empty
+  and put every woken station back to sleep. Both are now written atomically, like every other realm file. A damaged
+  `nexus.txt` ("NaN" or an absurd number) is ignored instead of placing you nowhere.
+- **CI is green again.** A maintenance check was stricter than it needed to be: v0.1.134 rightly made blasts tell the
+  Void Storage Network about removed blocks, and the check now allows that.
+- Tests: MaintenanceTest (nexusAudit, 12 new checks).
 ## Alpha v0.1.138: The Nexus IV: The Crossing
 
 You can reach the Nexus.
