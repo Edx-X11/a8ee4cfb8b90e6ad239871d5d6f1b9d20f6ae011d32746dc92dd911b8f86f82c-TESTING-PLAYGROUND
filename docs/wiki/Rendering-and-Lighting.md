@@ -5,7 +5,11 @@
   (grass, leaves, water; v0.1.19 adds a seasonal tint).
 - **Terrain shader**: GLSL in `MarshintineTerrainRenderer`. The block-light channel carries level and colour
   together (`level + 2 * colour`); `MarshintineLightColours.glsl()` emits `blockRgb()` to decode it into one of
-  eight palette colours. Uniforms: `uRgbLight`, `uHeldColor`, `uSunShade`, `uSunDir`.
+  sixteen palette colours (v0.1.148: eight fixed, eight given through [BratRBI-iAPI](BratRBI-iAPI.md), read from the
+  uniform `uLightPal[16]`). Uniforms: `uRgbLight`, `uLightPal`, `uHeldColor`, `uSunShade`, `uSunDir`.
+- **Better Light** (v0.1.148): smooth light set corner by corner, with the corner rule, and blended light colour per
+  vertex (15 floats a vertex; the last three are the block-light RGB); see
+  [BratRBI-iAPI](BratRBI-iAPI.md).
   Note: identifiers must avoid GLSL reserved words (`packed` broke strict drivers until v0.1.19).
 - **Light engine**: sky light floods down and sideways (`StarlightNibbleEngine`), block light from emitters, capped
   at 1024 emitters per update; magma glows at level 10.

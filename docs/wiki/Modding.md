@@ -12,3 +12,6 @@ Sign one: `LauncherContent sign-mod MOD.rbicrate KEYDIR`.
 (`mods/disabled.txt`, switched-off crates are not opened) and reloads.
 
 Item ids from 1024 up are assigned dynamically per world from namespaced names, so mods never collide.
+
+**BratRBI-iAPI** (v0.1.148): the game's modding interface. It has staged mods, events, registries and light
+colours. Script mods get its stages as `:iapi_*` events. See [BratRBI-iAPI](BratRBI-iAPI.md).

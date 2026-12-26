@@ -20,7 +20,7 @@ Marshintine is a voxel sandbox set in a stylised Scottish Highlands, written in 
 | [Fishing](Fishing.md) | every world's fish, treasure, rods, Lure and Luck of the Deep, the Fisher's Logs |
 | [Lore](Lore.md) | the War of Realms, the Five Knights of Yemora, the Eloyion, the Nexus, the books |
 | [Baubles](Baubles.md) | the eight accessory slots, heart canisters, packs, every bauble and its recipe |
-| [Modding](Modding.md) | `.rbicrate` packs and the mod manager |
+| [Modding](Modding.md) · [BratRBI-iAPI](BratRBI-iAPI.md) | `.rbicrate` packs and the mod manager |
 | [Building, Testing and Releasing](Building-Testing-and-Releasing.md) | Gradle, test suites, CI workflows, packaging for five platforms |
 | [Screenshots](Screenshots.md) | the world, the Hollow and the menus |
 | [Version History](Version-History.md) | a short history from v0.1.0 to today |

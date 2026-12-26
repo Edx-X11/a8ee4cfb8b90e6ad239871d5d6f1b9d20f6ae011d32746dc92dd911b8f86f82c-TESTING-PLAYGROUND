@@ -66,3 +66,13 @@ White pixels take the particle's colour.
 **The enchanting script** (`MarshintineRunes`) is a set of runes after the Elder and Younger Futhark and the
 Anglo-Saxon futhorc, plus the marked letters æ ß œ ī ë ï à ē ñ ō â é. Each is drawn on a 5 x 7 grid. The rune
 particles use sixteen of its letters (sprites `glyph_0` to `glyph_15`).
+
+## Light colours (v0.1.148)
+
+`data/marshintine_lights.rbis` holds `game.light_source(id, { block, color })` entries.
+
+- `block` is a block name or number.
+- `color` is `"#RRGGBB"` or `"texture"` (the colour of the block's own texture, as Better Light does).
+
+The entries set the colour a light-giving block shines in. They take effect on /reload. The game's own lights keep
+their built-in colours, so the file holds only commented examples.
