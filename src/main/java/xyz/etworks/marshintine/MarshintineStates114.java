@@ -98,6 +98,7 @@ public final class MarshintineStates114 {
                 case 126, 127, 128, 129, 130, 131, 132, 133, 134 -> MarshintineLibrary.cubeTile(meta, dir);   /* v0.1.142 */
                 case MarshintineWriting.S_TABLE -> MarshintineWriting.cubeTile(meta, dir);   /* v0.1.143 */
                 case 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159 -> MarshintineBees.cubeTile(meta, dir);   /* v0.1.150 nests, hives, honey, comb, wax, the extractor */
+                case 160, 161 -> MarshintineLamps.cubeTile(meta, dir);   /* v0.1.151 the Sea Lamp and the Marshstone Lamp */
                 case MarshintineWaystations.S_BASE, MarshintineWaystations.S_TOP, MarshintineWaystations.S_TOP_LIT -> MarshintineWaystations.cubeTile(meta, dir);   /* v0.1.146 */   /* v0.1.139 the Nexus's riveted iron */   /* v0.1.136 the Undercity's sky panels, brass and tiles */
                 case 106, 107, 108, 109 -> MarshintineEonTemples.cubeTile(meta, dir);   /* v0.1.98 the temples' marble, pillars, gold and mosaic */
                 case MarshintineHollowBiomes.S_MOULD -> MarshintineAtlasExt.tile(dir == 0 ? MarshintineHollowBiomes.T_MOULD_TOP : dir == 1 ? MarshintineOldKeeps.T_HOLLOW : MarshintineHollowBiomes.T_MOULD_SIDE);   // v0.1.23
@@ -144,6 +145,7 @@ public final class MarshintineStates114 {
             case MarshintineHollowBiomes.F_SPORE_TUFT -> MarshintineAtlasExt.tile(MarshintineHollowBiomes.T_SPORE_TUFT);
             default -> MarshintineFarm.spriteTile(meta);   // v0.1.71 crops
         };
+        if (b == CLUSTER_HOST && MarshintineLamps.isCandleMeta(meta)) return null;   /* v0.1.151 candles are a model */
         if (b == CLUSTER_HOST && meta != 0) {
             int kind = clusterKind(meta), stage = clusterStage(meta);
             int base = kind == C_ROSE ? MarshintineAtlasExt2.T_ROSE_CLUSTER : kind == C_MARSHDUST ? MarshintineAtlasExt2.T_MARSH_CLUSTER : MarshintineAtlasExt2.T_COR_CLUSTER;
@@ -162,6 +164,8 @@ public final class MarshintineStates114 {
     /** Item dropped by a v0.1.14 state (0 nothing), or -1 when the state is not one of these. */
     public static int dropFor(int id, int meta) {
         int b = MarshintineWaterlogging.dryOf(id & 0xFF);
+        int lamps = MarshintineLamps.dropFor(b, meta);   /* v0.1.151 candles, lamps, burnt-out torches */
+        if (lamps != -1) return lamps;
         if (b == STONE_HOST) return switch (meta) {
             case S_BASALT -> BASALT; case S_GRANITE -> GRANITE; case S_CALCITE -> CALCITE; case S_DARK_BRICKS -> DARK_SLATE_BRICKS;
             case S_OBSIDIAN -> MarshintineVerticality.OBSIDIAN; case S_ASH -> MarshintineVerticality.HIGHLAND_ASH;   // v0.1.18
@@ -229,7 +233,8 @@ public final class MarshintineStates114 {
         switch (host) {
             case LOG_HOST: { int axis = dy != 0 ? LOG_AXIS_Y : dx != 0 ? LOG_AXIS_X : LOG_AXIS_Z; return (itemMeta & ~3) | axis; }
             case FLOWER_HOST: return itemMeta == 0 ? Integer.MIN_VALUE : itemMeta;
-            case CLUSTER_HOST: return itemMeta == 0 ? Integer.MIN_VALUE : (itemMeta & ~C_HANGING) | (dy > 0 ? C_HANGING : 0);
+            case CLUSTER_HOST: if (MarshintineLamps.isCandleMeta(itemMeta)) return itemMeta;   /* v0.1.151 candles stand (canStay wants a floor) */
+                return itemMeta == 0 ? Integer.MIN_VALUE : (itemMeta & ~C_HANGING) | (dy > 0 ? C_HANGING : 0);
             case STONE_HOST: return itemMeta >= S_BASALT && itemMeta <= S_BUDDING_CORUNDUM ? itemMeta : Integer.MIN_VALUE;
             default: return Integer.MIN_VALUE;
         }
@@ -239,6 +244,7 @@ public final class MarshintineStates114 {
     public static boolean canStay(int host, int meta, boolean solidBelow, boolean solidAbove) {
         if (host == FLOWER_HOST && (meta == MarshintineSkyFarm.F_VINE || meta == MarshintineSkyFarm.F_VINE_RIPE)) return true;   /* v0.1.109: glowvines hang (the farm tick drops one with nothing above) */
         if (host == FLOWER_HOST && meta != 0) return solidBelow;
+        if (host == CLUSTER_HOST && MarshintineLamps.isCandleMeta(meta)) return solidBelow;   /* v0.1.151 */
         if (host == CLUSTER_HOST && meta != 0) return clusterHanging(meta) ? solidAbove : solidBelow;
         if (isLitter(host, meta)) return solidBelow;
         return true;
@@ -263,9 +269,7 @@ public final class MarshintineStates114 {
         if (h == 1 && w == 1 && p[0] == BIRCH_LOG) return new int[]{10, 4};                 // birch logs saw into timber planks
         if (h == 1 && w == 1 && p[0] == ROSE_CLUSTER) return new int[]{186, 3};             // rose crystal shards
         if (h == 1 && w == 1 && p[0] == MARSHDUST_CLUSTER) return new int[]{237, 4};        // marshdust
-        if (h == 1 && w == 1 && p[0] == GORSE) return new int[]{218, 1};                    // gorse flowers give sulfur-yellow dye
-        if (h == 1 && w == 1 && p[0] == BLUEBELLS) return new int[]{283, 1};                // sea cyan dye
-        if (h == 1 && w == 1 && p[0] == THISTLE) return new int[]{216, 1};                  // heather purple dye
+        // v0.1.151: gorse, bluebells and thistles grind into their own dyes now (MarshintineDyes: two each)
         if (h == 3 && w == 3 && BetaMenuSystem.eq(p, CORUNDUM, INGOT, CORUNDUM, 0, STICK, 0, 0, STICK, 0)) return new int[]{DWARVEN_MATTOCK, 1};
         if (h == 3 && w == 2 && BetaMenuSystem.eq(p, CORUNDUM, INGOT, CORUNDUM, STICK, 0, STICK)) return new int[]{DWARVEN_WAR_AXE, 1};
         return null;

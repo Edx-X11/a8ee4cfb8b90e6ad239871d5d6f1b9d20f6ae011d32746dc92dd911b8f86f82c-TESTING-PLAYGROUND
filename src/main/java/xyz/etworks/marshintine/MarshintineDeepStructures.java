@@ -37,6 +37,8 @@ public final class MarshintineDeepStructures {
     static final class Painter {
         final Chunk c; final int x0, z0;
         Painter(Chunk c) { this.c = c; this.x0 = c.cx * 16; this.z0 = c.cz * 16; }
+        /** v0.1.151: the world's generation version (0 when the caller did not say). */
+        int gen;
         boolean in(int x, int y, int z) { return x >= x0 && x < x0 + 16 && z >= z0 && z < z0 + 16 && y > InfiniteChunkWorld.MIN_Y && y < InfiniteChunkWorld.MAX_Y; }
         byte get(int x, int y, int z) { return in(x, y, z) ? c.get(x - x0, y, z - z0) : AIR; }
         /** Never under the sea: cells of water, and cells right under water, are left alone. */
@@ -57,8 +59,12 @@ public final class MarshintineDeepStructures {
     static long mix(long z) { z = (z ^ (z >>> 33)) * 0xff51afd7ed558ccdL; z = (z ^ (z >>> 33)) * 0xc4ceb9fe1a85ec53L; return z ^ (z >>> 33); }
 
     /** Runs every v0.1.7 generator for a chunk (called from the terrain generator after caves and ores). */
-    public static void generate(Chunk c, long seed, int roof, boolean shafts, boolean dungeons) {
+    public static void generate(Chunk c, long seed, int roof, boolean shafts, boolean dungeons) { generate(c, seed, roof, shafts, dungeons, 0); }
+
+    /** v0.1.151: as above, knowing the generation version (171 and up: the mineshafts' old torches). */
+    public static void generate(Chunk c, long seed, int roof, boolean shafts, boolean dungeons, int genVersion) {
         Painter p = new Painter(c);
+        p.gen = genVersion;
         if (dungeons) slateRoom(p, seed, roof);
         if (shafts) mineshafts(p, seed);
         complex(p, seed);
@@ -420,6 +426,25 @@ public final class MarshintineDeepStructures {
         }
     }
 
+    /**
+     * v0.1.151: an old torch on a corridor wall, beside a timber set: most went out long ago (burnt out, to be lit again),
+     * about one in four still burns. Placed only where the wall is solid rock in this chunk; decided by a hash of the spot.
+     */
+    static void shaftTorch(Painter p, long seed, boolean ns, int ax, int y, int az, int side) {
+        int tx = ns ? ax + side : ax, tz = ns ? az : az + side;
+        int wx = ns ? ax + 2 * side : ax, wz = ns ? az : az + 2 * side;
+        if (!p.in(tx, y, tz) || !p.in(wx, y, wz) || p.get(tx, y, tz) != AIR || !MarshintineMeshBuilder.isCutOccluder(p.get(wx, y, wz))) return;
+        int want0 = wx - tx, want2 = wz - tz;
+        for (int m = 1; m <= 4; m++) {
+            int[] h = MarshintineTorches.holder(m);
+            if (h[0] != want0 || h[1] != 0 || h[2] != want2) continue;
+            long hv = MarshintineNoise.hash(seed ^ 0x70C4L, tx, tz * 31 + y);
+            boolean burnt = (hv & 3) != 0;
+            p.set(tx, y, tz, MarshintineTorches.TORCH, m | (burnt ? MarshintineLamps.BURNT : 0));
+            return;
+        }
+    }
+
     static void paintPiece(Painter p, Piece pc, Random r, long seed, int index) {
         switch (pc.type) {
             case 1 -> {   // crossing: open 5x4x5 with posts in the corners
@@ -467,6 +492,7 @@ public final class MarshintineDeepStructures {
                         if (r.nextInt(5) == 0) p.set(ax, fy + 1, az, AIR);
                     }
                     if (railed && i == len / 2 && r.nextInt(3) == 0 && p.in(ax, fy, az)) PENDING_CARTS.add(new int[]{ax, fy, az});
+                    if (p.gen >= MarshintineLamps.GEN_VERSION && pc.type == 0 && i % 8 == 6) shaftTorch(p, seed, ns, ax, fy + 1, az, (i / 8) % 2 == 0 ? 1 : -1);   /* v0.1.151 */
                 }
             }
         }

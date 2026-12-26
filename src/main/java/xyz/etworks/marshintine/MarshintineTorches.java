@@ -104,9 +104,10 @@ public final class MarshintineTorches {
         for (int[] o : around) {
             int tx = x + o[0], ty = y + o[1], tz = z + o[2];
             if ((app.chunkWorld.getBlockIfLoaded(tx, ty, tz) & 0xFF) != TORCH) continue;
-            if (!heldBy(app.chunkWorld.getMeta(tx, ty, tz), o[0], o[1], o[2])) continue;
+            int tm = app.chunkWorld.getMeta(tx, ty, tz);
+            if (!heldBy(tm, o[0], o[1], o[2])) continue;
             app.chunkWorld.setBlock(tx, ty, tz, (byte) 0);
-            if (!app.creative) app.drops.add(new MarshintineGameApp.ItemDrop(TORCH, tx + 0.5, ty + 0.3, tz + 0.5));
+            if (!app.creative) app.drops.add(new MarshintineGameApp.ItemDrop((tm & MarshintineLamps.BURNT) != 0 ? MarshintineLamps.STICK : TORCH, tx + 0.5, ty + 0.3, tz + 0.5));   /* v0.1.151 a burnt-out torch is only a stick */
             n++;
         }
         return n;

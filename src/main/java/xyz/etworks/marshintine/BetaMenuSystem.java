@@ -43,7 +43,9 @@ public final class BetaMenuSystem {
     public final Map<String, int[]> chestTags = new HashMap<>();
     /** v0.1.40: how many of an item fit in one slot (its own limit: beds, tools, buckets and runestones stack lower than 64). */
     public static int cap(int id) { return MarshintineStorage.maxStack(id); }
-    public static boolean tagged(int id) { return id == 206 || id == 207 || id == MarshintineFireworks.STAR || id == MarshintineFireworks.ROCKET || MarshintineWriting.isScroll(id); }   /* v0.1.144 bug hunt: scrolls carry their writing in the tag too (moving one lost it) */
+    /** v0.1.151: items that stack only with the same tag (Dyeable Candles by colour, bee homes by their colony, filled bee jars). */
+    public static boolean byTag(int id) { int i = id & 0xFFFF; return i == MarshintineLamps.DYEABLE || i == MarshintineBees.BEE_NEST || i == MarshintineBees.BEEHIVE || i == MarshintineBees.BEE_JAR_FULL; }
+    public static boolean tagged(int id) { return byTag(id) || id == 206 || id == 207 || id == MarshintineFireworks.STAR || id == MarshintineFireworks.ROCKET || MarshintineWriting.isScroll(id); }   /* v0.1.144 bug hunt: scrolls carry their writing in the tag too (moving one lost it) */
     /** v0.1.91: what keeps its tag when it moves: tagged items, and tools (their tag is their wear). */
     public static boolean keepsTag(int id) { return tagged(id) || (id & 0xFFFF) == MarshintineEnchants.BOOK || MarshintineEnchantedScrolls.is(id) || MarshintineWaystations.isWarpScroll(id) || MarshintineToolWear.wears(id) || MarshintineEnchants.enchantable(id); }   // v0.1.92: and anything that can carry enchantments
     /** The open book (v0.1.5) and who signs it; bookAction gets 1 = embed map, 2 = signed. */
@@ -147,6 +149,10 @@ public final class BetaMenuSystem {
         if (id < 0) id &= 0xFF;   // an old byte-sized id above 127
         if (id == 0 || count <= 0) return 0;
         int left = count;
+        if (byTag(id)) {   /* v0.1.151: onto a stack with the same tag first */
+            int cap = cap(id);
+            for (int i = 0; i != 36 && left > 0; i++) if (invIds[i] == id && invTags[i] == tag && invCounts[i] < cap) { int add = Math.min(cap - invCounts[i], left); invCounts[i] += add; left -= add; }
+        }
         if (keepsTag(id)) {
             for (int i = 0; i != 36 && left > 0; i++) if (invIds[i] == 0) { invIds[i] = id; invCounts[i] = Math.min(cap(id), left); invTags[i] = tag; left -= invCounts[i]; }
         } else {
@@ -183,12 +189,16 @@ public final class BetaMenuSystem {
     public int[] getCraftResult() {
         int[] rp = MarshintineToolWear.repair(craftGrid, craftGridTags);   // v0.1.91: two worn tools make one
         if (rp != null) return rp;
+        int[] dc = MarshintineLamps.dyeCraft(craftGrid, craftGridTags);   /* v0.1.151 Dyeable Candles mix their colour */
+        if (dc != null) return dc;
         int[] fw = MarshintineFireworks.craft(craftGrid, craftGridTags);   // v0.1.7 shapeless firework recipes
         return fw != null ? fw : matchBetaRecipe(new int[]{craftGrid[0], craftGrid[1], 0, craftGrid[2], craftGrid[3], 0, 0, 0, 0});
     }
     public int[] getTableResult() {
         int[] rp = MarshintineToolWear.repair(tableGrid, tableGridTags);   // v0.1.91
         if (rp != null) return rp;
+        int[] dc = MarshintineLamps.dyeCraft(tableGrid, tableGridTags);   /* v0.1.151 */
+        if (dc != null) return dc;
         int[] fw = MarshintineFireworks.craft(tableGrid, tableGridTags);
         return fw != null ? fw : matchBetaRecipe(tableGrid);
     }
@@ -478,6 +488,8 @@ public final class BetaMenuSystem {
         if (shapes != null) return shapes;
         int[] v1116 = MarshintineSeas.recipe(p, h, w);   /* v0.1.116 the Cobalt and Sky Rods */
         if (v1116 != null) return v1116;
+        int[] v1151 = MarshintineLamps.recipe(p, h, w);   /* v0.1.151 candles (and their dyes), sea lamps, Marshstone lamps */
+        if (v1151 != null) return v1151;
         int[] v1150 = MarshintineBees.recipe(p, h, w);   /* v0.1.150 hives, bottles, honey and wax blocks, the bee jar, the extractor */
         if (v1150 != null) return v1150;
         int[] v1146 = MarshintineWaystations.recipe(p, h, w);   /* v0.1.146 the waystation */
@@ -492,6 +504,8 @@ public final class BetaMenuSystem {
         if (v1131 != null) return v1131;
         int[] v1112 = MarshintineBaubles.recipe(p, h, w);   /* v0.1.112 baubles, packs and heart canisters */
         if (v1112 != null) return v1112;
+        int[] dyes = MarshintineDyes.recipe(p, h, w);   /* v0.1.151 a source on its own makes two of its dye (after every older recipe) */
+        if (dyes != null) return dyes;
         int[] padded = paddedModuleRecipe(p, h, w);   // v0.1.76 fix: axes and hoes of the later materials in the grid
         if (padded != null) return padded;
         return new int[]{0, 0};
@@ -896,7 +910,7 @@ return true;
         }
         if (cursorId == 0) { cursorId = ids[idx]; cursorCount = counts[idx]; cursorTag = tagAt(tg, idx); ids[idx] = 0; counts[idx] = 0; setTag(tg, idx, 0); }
         else if (ids[idx] == 0) { ids[idx] = cursorId; counts[idx] = cursorCount; setTag(tg, idx, cursorTag); cursorId = 0; cursorCount = 0; cursorTag = 0; }
-        else if (ids[idx] == cursorId && !tagged(cursorId)) { int m = Math.max(0, Math.min(cap(cursorId) - counts[idx], cursorCount)); counts[idx] += m; cursorCount -= m; if (cursorCount == 0) cursorId = 0; }
+        else if (ids[idx] == cursorId && (!tagged(cursorId) || (byTag(cursorId) && tagAt(tg, idx) == cursorTag))) { int m = Math.max(0, Math.min(cap(cursorId) - counts[idx], cursorCount)); counts[idx] += m; cursorCount -= m; if (cursorCount == 0) cursorId = 0; }
         else { int tid = ids[idx]; int tc = counts[idx]; int tt = tagAt(tg, idx); ids[idx] = cursorId; counts[idx] = cursorCount; setTag(tg, idx, cursorTag); cursorId = tid; cursorCount = tc; cursorTag = tt; }
     }
     private static boolean hit(double mx, double my, int x, int y, int w, int h) {
@@ -1473,6 +1487,7 @@ return true;
         strokeRect(x, y, sz, sz, hovered ? 0.96f : 0.32f, hovered ? 0.45f : 0.24f, hovered ? 0.71f : 0.39f);
         if (id != 0 && count != 0) {
             drawIsometricBlock(x + 6, y + 5, sz - 12, id);
+            MarshintineLamps.swatch(this, x + 6, y + 5, sz - 12, id, tag);   /* v0.1.151 a Dyeable Candle's colour */
             if (count != 1) { glDisable(GL_TEXTURE_2D); String num = String.valueOf(count); drawText(x + sz - (num.length() * 9) - 3, y + sz - 12, num, 1.4f, 0.99f, 0.97f, 0.98f); }
             if (hasItemGlint(id, x * 31 + y) || hasItemGlint(id, -1) || MarshintineEnchants.any(tag)) drawEnchantShimmer(x + 6, y + 5, sz - 12, id);   // v0.1.93: a pink shimmer over the item itself
             if (MarshintineToolWear.wears(id)) {   // v0.1.91: real wear, carried in the slot's tag
@@ -1481,14 +1496,14 @@ return true;
                     glColor3f(c[0], c[1], c[2]); fillRect(x + 4, y + sz - 6, Math.max(1, (int) ((sz - 8) * f)), 3); }
                 if (hovered) { hoverTip = MarshintineToolWear.tip(blockFullName(id), id, tag) + (MarshintineEnchants.any(tag) ? " - " + MarshintineEnchants.describe(tag) : "") + MarshintineSkyRelics.tipSuffix(tag);
                     richTip = MarshintineTooltip.forItem(blockFullName(id), tag, MarshintineToolWear.left(id, tag) + "/" + MarshintineToolWear.max(id), MarshintineToolWear.isBroken(id, tag), null); }
-            } else if (MarshintineEnchants.any(tag)) { if (hovered) { hoverTip = blockFullName(id) + " - " + MarshintineEnchants.describe(tag) + MarshintineSkyRelics.tipSuffix(tag); richTip = MarshintineTooltip.forItem(blockFullName(id), tag, "", false, MarshintineBaubles.tip(id) + MarshintineEnchantedScrolls.note(id)); }   // v0.1.92 books and armour (v0.1.145: and scrolls)
+            } else if (MarshintineEnchants.any(tag)) { if (hovered) { hoverTip = blockFullName(id) + " - " + MarshintineEnchants.describe(tag) + MarshintineSkyRelics.tipSuffix(tag); richTip = MarshintineTooltip.forItem(blockFullName(id), tag, "", false, MarshintineBaubles.tip(id) + MarshintineEnchantedScrolls.note(id) + MarshintineLamps.note(id, tag)); }   // v0.1.92 books and armour (v0.1.145: and scrolls)
             } else if (ToolAttributeSystem.isToolOrWeapon(id)) {
                 int maxD = ToolAttributeSystem.getMaxDurability(id), curD = ToolAttributeSystem.getDurability(x * 31 + y, id);
                 float pct = Math.max(0f, Math.min(1f, (float) curD / Math.max(1, maxD)));
                 glDisable(GL_TEXTURE_2D); glColor3f(0.1f, 0.1f, 0.1f); fillRect(x + 4, y + sz - 6, sz - 8, 3);
                 glColor3f(1f - pct, pct, 0.25f); fillRect(x + 4, y + sz - 6, (int) ((sz - 8) * pct), 3);
                 if (hovered) { int sIdx = (y > 400) ? ((x - ((1280 - 396) / 2 + 14)) / 40) : -1; String ench = ToolAttributeSystem.slotEnchantName.containsKey(sIdx) ? " [" + ToolAttributeSystem.slotEnchantName.get(sIdx) + " " + ToolAttributeSystem.slotEnchantLevel.get(sIdx) + "]" : ""; hoverTip = blockFullName(id) + " (" + curD + "/" + maxD + ")" + ench; richTip = MarshintineTooltip.forItem(blockFullName(id), tag, curD + "/" + maxD, false, ench.isEmpty() ? null : ench.trim()); }
-            } else if (hovered) { hoverTip = blockFullName(id) + MarshintineBaubles.tip(id); richTip = MarshintineWaystations.isWarpScroll(id) ? MarshintineWaystations.tooltip(tag) : MarshintineWriting.writable(id) ? MarshintineWriting.tooltip(id, tag, blockFullName(id)) : MarshintineTooltip.forItem(blockFullName(id), tag, "", false, MarshintineBaubles.tip(id) + MarshintineEnchantedScrolls.note(id)); }   // v0.1.112: what a bauble does
+            } else if (hovered) { hoverTip = blockFullName(id) + MarshintineBaubles.tip(id); richTip = MarshintineWaystations.isWarpScroll(id) ? MarshintineWaystations.tooltip(tag) : MarshintineWriting.writable(id) ? MarshintineWriting.tooltip(id, tag, blockFullName(id)) : MarshintineTooltip.forItem(blockFullName(id), tag, "", false, MarshintineBaubles.tip(id) + MarshintineEnchantedScrolls.note(id) + MarshintineLamps.note(id, tag)); }   // v0.1.112: what a bauble does
         }
     }
 

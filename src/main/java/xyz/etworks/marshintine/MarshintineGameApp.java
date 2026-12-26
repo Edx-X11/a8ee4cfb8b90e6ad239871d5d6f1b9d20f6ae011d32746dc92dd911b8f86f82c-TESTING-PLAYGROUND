@@ -1418,7 +1418,7 @@ public final class MarshintineGameApp {
             int bid = menu.invIds[i]; int bcnt = menu.invCounts[i];
             if (bid != 0 && bcnt != 0 && MarshintineToolWear.showsBar(bid, menu.invTags[i])) { float wf = MarshintineToolWear.barFill(bid, menu.invTags[i]); float[] wc = MarshintineToolWear.barColourFor(bid, menu.invTags[i]); glDisable(GL_TEXTURE_2D);   // v0.1.91 wear bar
                 glColor3f(0.05f, 0.05f, 0.05f); menu.fillRect(sx + 5, startY + slotSize - 7, slotSize - 10, 3); glColor3f(wc[0], wc[1], wc[2]); menu.fillRect(sx + 5, startY + slotSize - 7, Math.max(1, (int) ((slotSize - 10) * wf)), 3); }
-            if (bid != 0 && bcnt != 0) { menu.drawIsometricBlock(sx + 6, startY + 5, slotSize - 12, bid); if (MarshintineEnchants.any(menu.invTags[i]) || BetaMenuSystem.hasItemGlint(bid, -1)) menu.drawEnchantShimmer(sx + 6, startY + 5, slotSize - 12, bid); /* v0.1.93 */ if (bcnt != 1) { glDisable(GL_TEXTURE_2D); String num = String.valueOf(bcnt); menu.drawText(sx + slotSize - (num.length() * 9) - 3, startY + slotSize - 13, num, 1.4f, 0.99f, 0.97f, 0.98f); } }
+            if (bid != 0 && bcnt != 0) { menu.drawIsometricBlock(sx + 6, startY + 5, slotSize - 12, bid); MarshintineLamps.swatch(menu, sx + 6, startY + 5, slotSize - 12, bid, menu.invTags[i]); if (MarshintineEnchants.any(menu.invTags[i]) || BetaMenuSystem.hasItemGlint(bid, -1)) menu.drawEnchantShimmer(sx + 6, startY + 5, slotSize - 12, bid); /* v0.1.93 */ if (bcnt != 1) { glDisable(GL_TEXTURE_2D); String num = String.valueOf(bcnt); menu.drawText(sx + slotSize - (num.length() * 9) - 3, startY + slotSize - 13, num, 1.4f, 0.99f, 0.97f, 0.98f); } }
         }
         glDisable(GL_TEXTURE_2D);
     }
@@ -1802,7 +1802,8 @@ public final class MarshintineGameApp {
         chunkWorld.setBlock(bx, by, bz, block, meta);
         if (stand) { chunkWorld.setBlock(bx, by + 1, bz, block, MarshintineDecor.SHAPE_STAND_TOP); display.placeStand(bx, by, bz, yaw); }
         if (way) { chunkWorld.setBlock(bx, by + 1, bz, block, MarshintineWaystations.S_TOP); MarshintineWaystations.placed(this, bx, by, bz); }
-        if (block == MarshintineStates114.STONE_HOST && MarshintineBees.isHome(meta)) MarshintineBees.placed(this, bx, by, bz, meta, menu.invTags[selectedSlot]);   /* v0.1.150 a carried colony moves in */
+        if (block == MarshintineStates114.STONE_HOST && MarshintineBees.isHome(meta)) MarshintineBees.placed(this, bx, by, bz, meta, menu.invTags[selectedSlot]);
+        if (block == MarshintineStates114.CLUSTER_HOST && MarshintineLamps.isCustom(meta)) MarshintineLamps.placed(this, bx, by, bz, menu.invTags[selectedSlot]);   /* v0.1.151 a Dyeable Candle keeps its colour */   /* v0.1.150 a carried colony moves in */
         if (block == MarshintineNewBlocks.SLATE_DOOR) chunkWorld.setBlock(bx, by + 1, bz, block, meta | MarshintineBlockStates.DOOR_TOP);
         if (block == MarshintineNewBlocks.RAIL) MarshintineRails.reshapeAround(machines.railWorld, bx, by, bz);
         net.sendBlock(bx, by, bz, block);
@@ -2536,6 +2537,8 @@ public final class MarshintineGameApp {
                 if (y < InfiniteChunkWorld.MIN_Y || y >= InfiniteChunkWorld.MAX_Y) continue;
                 int b = chunkWorld.getBlockIfLoaded(x, y, z) & 0xFF;
                 int kind = b == 13 || b == MarshintineNewBlocks.MARSHDUST_TORCH ? 0 : b == 8 ? 1 : b == 38 ? 2 : b == 48 ? 3 : -1;
+                if (b == 13 && (chunkWorld.getMeta(x, y, z) & MarshintineLamps.BURNT) != 0) kind = -1;   /* v0.1.151 a burnt-out torch is cold */
+                if (b == 48 && MarshintineLamps.isCandleMeta(chunkWorld.getMeta(x, y, z))) kind = MarshintineLamps.lit(chunkWorld.getMeta(x, y, z)) ? 8 : -1;   /* v0.1.151 candle flames */
                 if (b == MarshintineStates114.STONE_HOST && veil.dimension == MarshintineOldKeeps.HOLLOW && chunkWorld.getMeta(x, y, z) == MarshintineHollowRuins.S_VENT) kind = 4;   // v0.1.24 ember vents
                 if (b == MarshintineStates114.STONE_HOST && veil.dimension == MarshintineMistyVeil.OVERWORLD && chunkWorld.getMeta(x, y, z) == MarshintineLopan.S_VENT) kind = 5;   // v0.1.73 hot spring vents
                 if (b == MarshintineStates114.STONE_HOST) { int mm = chunkWorld.getMeta(x, y, z); if (mm == MarshintineUndercity.S_LIVE_PORTAL) kind = 6; else if (mm == MarshintineWaystations.S_TOP_LIT) kind = 7; }   /* v0.1.147 live portals, woken waystations */
@@ -2546,6 +2549,7 @@ public final class MarshintineGameApp {
         if (GameOptions.ambientParticles) for (int[] s : particleSources) switch (s[0]) {
             case 0 -> { if ((chunkWorld.getBlockIfLoaded(s[1], s[2], s[3]) & 0xFF) == MarshintineTorches.TORCH) { double[] tp = MarshintineTorches.tip(chunkWorld.getMeta(s[1], s[2], s[3])); P.torchAt(s[1] + tp[0], s[2] + tp[1], s[3] + tp[2], dt); } else P.torch(s[1], s[2], s[3], dt); }   /* v0.1.149 the flame burns at the tip */
             case 1 -> P.kiln(s[1], s[2], s[3], dt);
+            case 8 -> { int cm = chunkWorld.getMeta(s[1], s[2], s[3]); if (MarshintineLamps.isCandleMeta(cm) && MarshintineLamps.lit(cm)) for (double[] f : MarshintineLamps.flames(cm)) P.candleAt(s[1] + f[0], s[2] + f[1], s[3] + f[2], dt); }   /* v0.1.151 */
             case 2 -> MarshintineParticleFx.play(P, "marshintine:rune_altar", s[1] + 0.5, s[2] + 1.0, s[3] + 0.5, true, dt);   /* v0.1.147 glyphs drawn into the floating book */
             case 6 -> MarshintineParticleFx.play(P, "marshintine:nexus_portal", s[1] + 0.5, s[2], s[3] + 0.5, true, dt / 6f);   /* v0.1.147 (a live portal is about six blocks: share the rate) */
             case 7 -> MarshintineParticleFx.play(P, "marshintine:waystation", s[1] + 0.5, s[2] + 0.5, s[3] + 0.5, true, dt);   /* v0.1.147 */

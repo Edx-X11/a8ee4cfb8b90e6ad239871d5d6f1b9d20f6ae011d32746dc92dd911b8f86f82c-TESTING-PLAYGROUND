@@ -18,6 +18,29 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.151: Lights of the Realm
+
+- **Beeswax candles in sixteen colours.** Craft a Beeswax Candle from string over beeswax, then dye it: Bone White, Charcoal, Heather, Berry Red, Sulfur Yellow, Rose Pink, Sea Cyan, Peat Amber, and eight two-dye mixes (Moss Green, Loch Blue, Slate Grey, Mist, Thistle, Bracken and Gorse Gold). Up to four candles stand in one block, as in Minecraft. They're placed unlit: light them with Flint and Steel or a Rose Torch, and pinch them out with an empty hand. Each lit candle gives a little warm light, so four give a good glow.
+- **Dyeable Candles in any colour.** A Bone White Candle and beeswax make a white Dyeable Candle. Craft it with one to eight dyes and they mix into a new colour, the way Minecraft dyes leather. Craft it again to keep mixing. Any colour from #000000 to #FFFFFF is possible, the tooltip shows its hex code, and a placed candle keeps its exact colour.
+- **Fifty dyes.** Forty-four new dyes join the old six, each ground from something that could really give a colour: gorse, bluebells, thistles, blossom, autumn leaves, moss, lichen, kelp, lily pads, vines, coral, mushrooms, toadstools, neeps, tatties, carved pumpkins, melons, glow berries, clay, sandstone, flint, ash, iron scraps, cobalt, amethyst, garnet, rose crystal, marshdust, abyssite, gloamite and more. One source makes two dyes; a melon takes two slices.
+- **Sea Lamps** give full, cool sea-green light, above water or under it. Ruined sea temples in new worlds have them on their corner towers and set into their floors.
+- **Marshstone Lamps**: carved slate round a glowing Marshdust heart. Always lit, no power needed.
+- **Burnt-out torches** hang on the walls of mineshafts in new worlds. Most went out long ago; light one again with Flint and Steel or a lit Rose Torch. A burnt-out torch breaks into a stick.
+- **Honey blocks are see-through:** a clear amber skin over a darker core. You sink a little way into the top, and you slide slowly and evenly down the sides without taking fall damage.
+- **More wild bee nests**: new worlds also have them in the Heather Moorland and the woods.
+- **Fixed:** moving a Bee in a Jar, or a hive picked up with Silk Touch, between slots could lose the bees inside. These items now only stack with identical ones.
+- Five new advancements: Candlelight, Four Wicks, Rekindled, Light Beneath the Waves and A Heart of Marshdust.
+
+### For developers
+
+- New class `MarshintineLamps` (candles, lamps, burnt-out torches, Dyeable Candles, colour mixing) and `MarshintineDyes` (the fifty dyes).
+- Candles are states of the crystal-cluster host (48), metas 64..199. The lamps are stone-host states 160 and 161. A burnt-out torch is the Rose Torch with bit 8 set.
+- An emitter can now carry its own light level and colour (`MarshintineLamps.enc`), which the mesher reads. Colours of its own claim a palette slot through `MarshintineLightColours.claim`.
+- A Dyeable Candle's colour lives in its item tag; placed candles keep theirs in the realm's `candles.txt`.
+- New worlds use world generation 171.
+- V01151LampsTest runs 83 checks.
+- Removed Attam.
+
 ## Alpha v0.1.150: Bees and Honey
 
 - **Bees.** Bees now live in the Highlands. Each one has a striped body, big dark eyes, antennae, a stinger, six legs and two pairs of see-through wings that beat as it flies. A bee carrying pollen is dusted yellow, an angry bee's eyes glow red, and a baby bee is half the size.

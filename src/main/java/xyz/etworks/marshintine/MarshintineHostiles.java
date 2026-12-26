@@ -404,6 +404,7 @@ public final class MarshintineHostiles {
             int b = w.getBlockIfLoaded(x + dx, y + dy, z + dz) & 0xFF;
             if (b == 0) continue;
             int l = MarshintineBlockData.lightLevel(b);
+            if (b == MarshintineStates114.STONE_HOST || b == MarshintineStates114.CLUSTER_HOST) { int sl = MarshintineLamps.spawnLight(b, w.getMeta(x + dx, y + dy, z + dz)); if (sl > 0) { block = Math.max(block, sl - d); continue; } }   /* v0.1.151 lamps and candles keep the dark things off */
             if (l > 0 && MarshintineBlockStates.emitsLight(b, w.getMeta(x + dx, y + dy, z + dz))) block = Math.max(block, l - d);
         }
         return Math.max(sky, block);

@@ -233,6 +233,7 @@ public final class MarshintineInputHandler {
                     if (app.verticalityRightClick(glfwGetKey(win, GLFW_KEY_LEFT_SHIFT) == GLFW_PRESS)) return;   // v0.1.18 rope, grapple, waystone lifts
                     if (app.machines.rightClick(win)) return;
                     if (MarshintineBaa.rightClick(app)) return;   // [[Baa Added Ideas]]: stew pots and lifts
+                    if (MarshintineLamps.rightClick(app)) return;   /* v0.1.151 candles and burnt-out torches */
                     if (app.veil.rightClick()) return;   // v0.1.9: portals, cauldrons, potions, splash vials, master runestones   // v0.1.7: minecarts, rockets, name tags, charges, sensors, machines
                     if (app.riftRecall()) return;   // v0.1.80 back to the Rift Anchor
                     if (app.shrineRightClick()) return;   // v0.1.75 an offering at a shrine

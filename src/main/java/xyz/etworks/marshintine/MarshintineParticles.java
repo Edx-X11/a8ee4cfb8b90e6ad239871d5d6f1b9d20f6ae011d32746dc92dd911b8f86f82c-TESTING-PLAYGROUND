@@ -429,6 +429,12 @@ public final class MarshintineParticles {
         if (jit(effectSeed++) < dt * 0.6f) spawn(Kind.SMOKE, x, y + 0.1, z, 0, 0.35, 0, 0x6C6866, 0.45f, 1.4f);
     }
 
+    /** v0.1.151: a candle flame: a small steady flame, now and then a wisp of smoke. */
+    public void candleAt(double x, double y, double z, float dt) {
+        if (jit(effectSeed++) < dt * 2.2f) spawnStyle(Kind.FLAME.ordinal(), x + (jit(effectSeed++) - 0.5) * 0.02, y, z + (jit(effectSeed++) - 0.5) * 0.02, 0, 0.02, 0, 0xFFD080, 0.28f, 0.3f);
+        if (jit(effectSeed++) < dt * 0.25f) spawn(Kind.SMOKE, x, y + 0.08, z, 0, 0.25, 0, 0x7A7674, 0.25f, 1.1f);
+    }
+
     public void torch(int tx, int ty, int tz, float dt) {
         if (jit(effectSeed++) < dt * 0.8f) spawn(Kind.SPARK, tx + 0.5, ty + 0.78, tz + 0.5, (jit(effectSeed++) - 0.5) * 0.8, 1.1 + jit(effectSeed++) * 0.6, (jit(effectSeed++) - 0.5) * 0.8);
         if (jit(effectSeed++) < dt * 0.6f) spawn(Kind.SMOKE, tx + 0.5, ty + 0.85, tz + 0.5, 0, 0.35, 0, 0x6C6866, 0.45f, 1.4f);

@@ -273,12 +273,75 @@ Creature kinds 23 (Storm Sentinel) and 24 (Sky Wisp) are the citadel guardians (
 | 659 | bee_jar | Bee Jar | item; glass round honeycomb; catches a bee (v0.1.150) |
 | 660 | bee_in_a_jar | Bee in a Jar | item: a caught bee (item tag); release it in the air or into a hive (v0.1.150) |
 | 661 | honey_extractor | Honey Extractor | block: Smooth Stone state 159; bottles a full hive's honey into a touching chest (v0.1.150) |
+| 662 | beeswax_candle | Beeswax Candle | Craft: String over Beeswax. Place up to four in a block; light with Flint and Steel or a Rose Torch, snuff with an empty hand (v0.1.151) |
+| 663 | bone_candle | Bone White Candle | Craft: any candle + Bone. Up to four in a block; each lit candle gives a little warm light (v0.1.151) |
+| 664 | charcoal_candle | Charcoal Candle | Craft: any candle + Charcoal. Up to four in a block; each lit candle gives a little warm light (v0.1.151) |
+| 665 | heather_candle | Heather Candle | Craft: any candle + Heather Dye. Up to four in a block; each lit candle gives a little warm light (v0.1.151) |
+| 666 | berry_candle | Berry Red Candle | Craft: any candle + Berry Dye. Up to four in a block; each lit candle gives a little warm light (v0.1.151) |
+| 667 | sulfur_candle | Sulfur Yellow Candle | Craft: any candle + Sulfur Dye. Up to four in a block; each lit candle gives a little warm light (v0.1.151) |
+| 668 | rose_pink_candle | Rose Pink Candle | Craft: any candle + Rose Pink Dye. Up to four in a block; each lit candle gives a little warm light (v0.1.151) |
+| 669 | sea_cyan_candle | Sea Cyan Candle | Craft: any candle + Sea Cyan Dye. Up to four in a block; each lit candle gives a little warm light (v0.1.151) |
+| 670 | peat_amber_candle | Peat Amber Candle | Craft: any candle + Peat Amber Dye. Up to four in a block; each lit candle gives a little warm light (v0.1.151) |
+| 671 | moss_candle | Moss Green Candle | Craft: any candle + Sulfur Dye + Sea Cyan Dye. Up to four in a block; each lit candle gives a little warm light (v0.1.151) |
+| 672 | loch_blue_candle | Loch Blue Candle | Craft: any candle + Sea Cyan Dye + Heather Dye. Up to four in a block; each lit candle gives a little warm light (v0.1.151) |
+| 673 | slate_grey_candle | Slate Grey Candle | Craft: any candle + Bone + Charcoal. Up to four in a block; each lit candle gives a little warm light (v0.1.151) |
+| 674 | mist_candle | Mist Candle | Craft: any candle + Bone + Sea Cyan Dye. Up to four in a block; each lit candle gives a little warm light (v0.1.151) |
+| 675 | thistle_candle | Thistle Candle | Craft: any candle + Heather Dye + Rose Pink Dye. Up to four in a block; each lit candle gives a little warm light (v0.1.151) |
+| 676 | bracken_candle | Bracken Candle | Craft: any candle + Peat Amber Dye + Charcoal. Up to four in a block; each lit candle gives a little warm light (v0.1.151) |
+| 677 | gorse_candle | Gorse Gold Candle | Craft: any candle + Sulfur Dye + Peat Amber Dye. Up to four in a block; each lit candle gives a little warm light (v0.1.151) |
+| 678 | sea_lamp | Sea Lamp | Craft: 4 Glass, 4 Sea Shards round Glow Dust. Full, cool sea-green light, under water or above it (v0.1.151) |
+| 679 | marshstone_lamp | Marshstone Lamp | Craft: 4 Slate, 4 Marshdust round Glow Dust -> 2. A Marshdust heart in carved slate: always lit, needs no power (v0.1.151) |
+| 680 | dyeable_candle | Dyeable Candle | Craft: Bone White Candle + Beeswax. White; craft it with 1 to 8 dyes to mix any colour from #000000 to #FFFFFF (v0.1.151) |
+| 681 | bone_white_dye | Bone White Dye | Craft: Bone Meal -> 2. Mixes into Dyeable Candles (v0.1.151) |
+| 682 | charcoal_black_dye | Charcoal Black Dye | Craft: Charcoal -> 2. Mixes into Dyeable Candles (v0.1.151) |
+| 683 | flint_grey_dye | Flint Grey Dye | Craft: Flint -> 2. Mixes into Dyeable Candles (v0.1.151) |
+| 684 | ash_grey_dye | Ash Grey Dye | Craft: Highland Ash -> 2. Mixes into Dyeable Candles (v0.1.151) |
+| 685 | tattie_cream_dye | Tattie Cream Dye | Craft: Tattie -> 2. Mixes into Dyeable Candles (v0.1.151) |
+| 686 | straw_dye | Straw Dye | Craft: Highland Wheat -> 2. Mixes into Dyeable Candles (v0.1.151) |
+| 687 | sandstone_buff_dye | Sandstone Buff Dye | Craft: Sandstone -> 2. Mixes into Dyeable Candles (v0.1.151) |
+| 688 | gorse_yellow_dye | Gorse Yellow Dye | Craft: Gorse -> 2. Mixes into Dyeable Candles (v0.1.151) |
+| 689 | autumn_gold_dye | Autumn Gold Dye | Craft: Golden Leaf Litter -> 2. Mixes into Dyeable Candles (v0.1.151) |
+| 690 | glowberry_gold_dye | Glowberry Gold Dye | Craft: Glow Berries -> 2. Mixes into Dyeable Candles (v0.1.151) |
+| 691 | lichen_lime_dye | Lichen Lime Dye | Craft: Glowing Cave Lichen -> 2. Mixes into Dyeable Candles (v0.1.151) |
+| 692 | pumpkin_orange_dye | Pumpkin Orange Dye | Craft: Carved Pumpkin -> 2. Mixes into Dyeable Candles (v0.1.151) |
+| 693 | tangerine_dye | Tangerine Dye | Craft: Sky Carrot -> 2. Mixes into Dyeable Candles (v0.1.151) |
+| 694 | terracotta_dye | Terracotta Dye | Craft: Sea Clay -> 2. Mixes into Dyeable Candles (v0.1.151) |
+| 695 | rust_dye | Rust Dye | Craft: Iron Scraps -> 2. Mixes into Dyeable Candles (v0.1.151) |
+| 696 | mushroom_brown_dye | Mushroom Brown Dye | Craft: Brown Mushroom Cap -> 2. Mixes into Dyeable Candles (v0.1.151) |
+| 697 | fawn_dye | Fawn Dye | Craft: Brown Toadstool -> 2. Mixes into Dyeable Candles (v0.1.151) |
+| 698 | reed_khaki_dye | Reed Khaki Dye | Craft: Loch Sugar Reeds -> 2. Mixes into Dyeable Candles (v0.1.151) |
+| 699 | toadstool_scarlet_dye | Toadstool Scarlet Dye | Craft: Red Toadstool -> 2. Mixes into Dyeable Candles (v0.1.151) |
+| 700 | garnet_crimson_dye | Garnet Crimson Dye | Craft: Ember Garnet -> 2. Mixes into Dyeable Candles (v0.1.151) |
+| 701 | watermelon_dye | Watermelon Dye | Craft: 2 Melon Slices side by side -> 2. Mixes into Dyeable Candles (v0.1.151) |
+| 702 | coral_pink_dye | Coral Pink Dye | Craft: Pink Coral -> 2. Mixes into Dyeable Candles (v0.1.151) |
+| 703 | coral_salmon_dye | Coral Salmon Dye | Craft: Coral Fan -> 2. Mixes into Dyeable Candles (v0.1.151) |
+| 704 | blossom_pink_dye | Blossom Pink Dye | Craft: Cherry Blossom Leaves -> 2. Mixes into Dyeable Candles (v0.1.151) |
+| 705 | rose_quartz_dye | Rose Quartz Dye | Craft: Rose Crystal Shard -> 2. Mixes into Dyeable Candles (v0.1.151) |
+| 706 | thistle_mauve_dye | Thistle Mauve Dye | Craft: Thistle -> 2. Mixes into Dyeable Candles (v0.1.151) |
+| 707 | amethyst_violet_dye | Amethyst Violet Dye | Craft: Highland Amethyst -> 2. Mixes into Dyeable Candles (v0.1.151) |
+| 708 | neep_plum_dye | Neep Plum Dye | Craft: Neep -> 2. Mixes into Dyeable Candles (v0.1.151) |
+| 709 | gloamite_dusk_dye | Gloamite Dusk Dye | Craft: Gloamite Shard -> 2. Mixes into Dyeable Candles (v0.1.151) |
+| 710 | spore_lilac_dye | Spore Lilac Dye | Craft: Spore Tuft -> 2. Mixes into Dyeable Candles (v0.1.151) |
+| 711 | gloomcap_indigo_dye | Gloomcap Indigo Dye | Craft: Gloomcap -> 2. Mixes into Dyeable Candles (v0.1.151) |
+| 712 | bluebell_blue_dye | Bluebell Blue Dye | Craft: Bluebells -> 2. Mixes into Dyeable Candles (v0.1.151) |
+| 713 | cobalt_blue_dye | Cobalt Blue Dye | Craft: Cobalt Ingot -> 2. Mixes into Dyeable Candles (v0.1.151) |
+| 714 | abyss_navy_dye | Abyss Navy Dye | Craft: Abyssite -> 2. Mixes into Dyeable Candles (v0.1.151) |
+| 715 | coral_blue_dye | Coral Blue Dye | Craft: Blue Coral -> 2. Mixes into Dyeable Candles (v0.1.151) |
+| 716 | periwinkle_dye | Periwinkle Dye | Craft: Marshdust -> 2. Mixes into Dyeable Candles (v0.1.151) |
+| 717 | lumen_aqua_dye | Lumen Aqua Dye | Craft: Lumen Moss -> 2. Mixes into Dyeable Candles (v0.1.151) |
+| 718 | shroom_teal_dye | Shroom Teal Dye | Craft: Hollow Shroom -> 2. Mixes into Dyeable Candles (v0.1.151) |
+| 719 | leaf_green_dye | Leaf Green Dye | Craft: Valley Leaves -> 2. Mixes into Dyeable Candles (v0.1.151) |
+| 720 | moss_green_dye | Moss Green Dye | Craft: Moss Clump -> 2. Mixes into Dyeable Candles (v0.1.151) |
+| 721 | kelp_olive_dye | Kelp Olive Dye | Craft: Kelp -> 2. Mixes into Dyeable Candles (v0.1.151) |
+| 722 | lily_jade_dye | Lily Jade Dye | Craft: Lily Pad -> 2. Mixes into Dyeable Candles (v0.1.151) |
+| 723 | vine_forest_dye | Vine Forest Dye | Craft: Climbing Vines -> 2. Mixes into Dyeable Candles (v0.1.151) |
+| 724 | scrub_sage_dye | Scrub Sage Dye | Craft: Scrub Bush -> 2. Mixes into Dyeable Candles (v0.1.151) |
 
 Undercity machinery (v0.1.137), Smooth Stone states with no item and no drop: 117 empty Starcradle (tile 210), 118 dead
 portal (211), 119 breaker open (tile 212), 120 breaker closed (213, glows), 121 lit Starcradle (214, glows), 122 live
 portal (215, glows), 123 dead billboard pane (216), 124 ticket gate (217). The Nexus (v0.1.139): 125 riveted Nexus iron (tile 218, no item). Shelves and lecterns (v0.1.142, MarshintineLibrary): items 642 Chiseled Bookshelf, 643 Lectern; states 126..132 chiseled
 bookshelf holding 0..6 books (tiles 219..225), 133 lectern, 134 lectern with a book (tiles 226 side, 227 top, 228 top with
-book). Next free: item 662, state 160, tile 249 (mob tile 148, mob kind 41). v0.1.150 Bees and Honey: Smooth Stone states 140..159, terrain tiles 235..248, mob tiles 140..147, mob kind 40 (bee). Earlier: next free item 650, state 139, tile 235. v0.1.146: states 136 waystation base, 137 top, 138 woken top; tiles 231 stone, 232 cap, 233 runes, 234 lit runes. v0.1.143: state 135 the Writer's Table, tiles 229 (desk top) and 230 (side).
+book). Next free: item 725, stone state 162, cluster-host meta 200, tile 254 (mob tile 148, mob kind 41). v0.1.151 Lights of the Realm: items 662..677 candles, 678 Sea Lamp, 679 Marshstone Lamp, 680 Dyeable Candle, 681..724 the new dyes (50 with the older six); Smooth Stone states 160 Sea Lamp, 161 Marshstone Lamp; crystal-cluster host (48) metas 64..191 candles (64 + colour*8 + (count-1)*2 + lit) and 192..199 Dyeable Candles (colours in candles.txt); Rose Torch bit 8 = burnt out; tiles 249..253 (sea lamp, marshstone side/top, burnt torch, honey core). v0.1.150 Bees and Honey: Smooth Stone states 140..159, terrain tiles 235..248, mob tiles 140..147, mob kind 40 (bee). Earlier: next free item 650, state 139, tile 235. v0.1.146: states 136 waystation base, 137 top, 138 woken top; tiles 231 stone, 232 cap, 233 runes, 234 lit runes. v0.1.143: state 135 the Writer's Table, tiles 229 (desk top) and 230 (side).
 
 Elder enchantments (v0.1.141, MarshintineElder, weight 0, only from Nexus Elder Tomes): 28 Gatewalker, 29 Heartflame,
 30 Keywright, 31 Tineri's Aegis, 32 Voidsealed, 33 Dockmaster's Eye. Next free enchantment: 34.

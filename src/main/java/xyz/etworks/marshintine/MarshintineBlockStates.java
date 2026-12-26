@@ -102,6 +102,7 @@ public final class MarshintineBlockStates {
 
     /** Lit emitters only: a burned-out Marshdust torch and an unpowered Marsh Lamp give no light. */
     public static boolean emitsLight(int id, int meta) {
+        if (!MarshintineLamps.emitsLight(id, meta)) return false;   /* v0.1.151 unlit candles, burnt-out torches */
         if (id == MarshintineNewBlocks.MARSHDUST_TORCH) return (meta & TORCH_OFF) == 0;
         if (id == MarshintineNewBlocks.MARSH_LAMP) return (meta & LAMP_LIT) != 0;
         if (id == MarshintineNewBlocks.RAIL) return railKind(meta) == 1 && (meta & RAIL_ACTIVE) != 0;

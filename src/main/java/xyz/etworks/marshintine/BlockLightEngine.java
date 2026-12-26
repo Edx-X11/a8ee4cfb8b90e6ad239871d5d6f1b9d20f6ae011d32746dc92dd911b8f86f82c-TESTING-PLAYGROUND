@@ -25,6 +25,8 @@ public final class BlockLightEngine {
                     for (int dz = -6; dz <= 6; dz++) {
                         byte b = world.getBlockIfLoaded(bx + dx, wy, bz + dz);
                         int lvl = MarshintineBlockData.lightLevel(b);   // data-driven emitters (v0.1.4)
+                        if (lvl > 0 && !MarshintineBlockStates.emitsLight(b & 0xFF, world.getMeta(bx + dx, wy, bz + dz))) lvl = 0;   /* v0.1.151 burnt-out torches, unlit candles */
+                        if ((b & 0xFF) == MarshintineStates114.STONE_HOST || (b & 0xFF) == MarshintineStates114.CLUSTER_HOST) { int sl = MarshintineLamps.spawnLight(b & 0xFF, world.getMeta(bx + dx, wy, bz + dz)); if (sl > 0) lvl = sl; }
                         if (lvl > 0) {
                             double dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
                             float rad = lvl >= 14 ? 8.5f : lvl * 0.54f;

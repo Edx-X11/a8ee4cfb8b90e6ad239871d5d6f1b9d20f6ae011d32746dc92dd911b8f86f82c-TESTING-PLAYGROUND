@@ -47,6 +47,11 @@ public final class MarshintineBees {
     public static final int T_NEST_TOP = 235, T_NEST_SIDE = 236, T_NEST_FRONT = 237, T_NEST_FRONT_HONEY = 238, T_NEST_BOTTOM = 239,
             T_HIVE_TOP = 240, T_HIVE_SIDE = 241, T_HIVE_FRONT = 242, T_HIVE_FRONT_HONEY = 243, T_HONEY = 244, T_COMB = 245, T_WAX = 246,
             T_EXTRACTOR_SIDE = 247, T_EXTRACTOR_TOP = 248;
+    /** v0.1.151: the honey block's darker core, seen through its clear outer skin. */
+    public static final int T_HONEY_CORE = 253;
+    /** v0.1.151: the honey block's collision box in sixteenths {x0, y0, z0, x1, y1, z1}: you sink two pixels into its top, and it is a pixel in from each side, so you settle against its walls and slide. */
+    public static final float[] HONEY_BOX = {1 / 16f, 0f, 1 / 16f, 15 / 16f, 14 / 16f, 15 / 16f};
+    public static boolean isHoneyState(int id, int meta) { return (id & 0xFF) == STONE_HOST && meta == S_HONEY; }
     public static final int FIRST_TILE = 235, LAST_TILE = 248;
     /** Mob-sheet tiles for the bee. */
     public static final int M_STRIPES = 140, M_FACE = 141, M_WING = 142, M_LEG = 143, M_FUZZ = 144, M_STING = 145, M_POLLEN = 146, M_EYE = 147;
@@ -647,7 +652,7 @@ public final class MarshintineBees {
             int by = (int) Math.floor(py + 0.5);
             boolean side = isHoney(w, (int) Math.floor(px + r), by, fz) || isHoney(w, (int) Math.floor(px - r), by, fz) || isHoney(w, fx, by, (int) Math.floor(pz + r)) || isHoney(w, fx, by, (int) Math.floor(pz - r));
             if (side) {
-                vy = Math.max(vy, -1.2); reset = 1;
+                vy = Math.max(vy, -1.0); reset = 1;   /* v0.1.151 a slow, even slide, as in Minecraft */
                 if (!slideTold) { slideTold = true; MarshintineScripting.fire("honey_slide", Map.of()); }
                 if (Math.random() < 0.15) MarshintineParticles.WORLD.spawnStyle(MarshintineParticles.Kind.GENERIC.ordinal(), px, py + 0.4, pz, 0, -0.4, 0, 0xE8A020, 0.4f, 0.8f);
             }
@@ -674,15 +679,29 @@ public final class MarshintineBees {
     static boolean nestBiome(BiomeProvider.Biome b) {
         return b == BiomeProvider.Biome.HIGHLAND_MEADOWS || b == BiomeProvider.Biome.LOWLANDS || b == BiomeProvider.Biome.SILVER_BIRCH_GLADE;
     }
+    /** v0.1.151 (generation 171): wild nests in the heather moors and the woods too, a little rarer in the woods. */
+    public static final int WIDER_NEST_VERSION = 171;
+    static boolean heathOrWood(BiomeProvider.Biome b) {
+        return b == BiomeProvider.Biome.HEATHER_MOORLAND || b == BiomeProvider.Biome.AUTUMN_WOODS || b == BiomeProvider.Biome.OLD_GROWTH_WOODLAND
+                || b == BiomeProvider.Biome.REDWOOD_FOREST || b == BiomeProvider.Biome.ROSEWOOD_FOREST || b == BiomeProvider.Biome.MOSSY_TANGLEWOOD;
+    }
+    /** Nest chance out of 32 for a tree in this biome (0 = none). */
+    static int nestChance(BiomeProvider.Biome b, int gen) {
+        if (gen < NEST_GEN_VERSION) return 0;
+        if (nestBiome(b)) return 2;
+        if (gen >= WIDER_NEST_VERSION && heathOrWood(b)) return b == BiomeProvider.Biome.HEATHER_MOORLAND ? 2 : 1;
+        return 0;
+    }
 
     /**
      * After a tree grows in the meadows, the lowlands or a birch glade: about one tree in twenty (generation 170 and up) has
      * a bee nest hung on its trunk just under the leaves, its mouth facing out. Decided by a hash, so nothing else moves.
      */
     public static boolean maybeNest(InfiniteChunkWorld.Chunk c, long seed, MarshintineWorldgenSettings s, BiomeProvider.Biome b, int lx, int surf, int lz) {
-        if (s == null || s.genVersion < NEST_GEN_VERSION || !nestBiome(b)) return false;
+        int chance = s == null ? 0 : nestChance(b, s.genVersion);
+        if (chance <= 0) return false;
         long h = MarshintineNoise.hash(seed ^ 0xBEE5L, c.cx * 16 + lx, c.cz * 16 + lz);
-        if ((h & 31) >= 2) return false;   // 2 in 32
+        if ((h & 31) >= chance) return false;   // 2 in 32 in the meadows and moors, 1 in 32 in the woods
         int top = surf;
         while (c.get(lx, top + 1, lz) == (byte) 4) top++;   // the trunk (timber log)
         if (top - surf < 3) return false;
@@ -796,14 +815,28 @@ public final class MarshintineBees {
     }
     /** A honey block: a clear amber rim round a deeper amber heart. */
     static int[] honey16() {
+        // v0.1.151: the clear outer skin, see-through amber with a brighter rim and a highlight (drawn in the see-through pass)
         int[] t = new int[256];
         for (int y = 0; y < 16; y++) for (int x = 0; x < 16; x++) {
-            boolean rim = x <= 1 || x >= 14 || y <= 1 || y >= 14;
+            boolean rim = x == 0 || x == 15 || y == 0 || y == 15;
             double sheen = (x + y) < 9 ? 1 : 0;
-            int r = rim ? 250 : 226, g = rim ? 190 : 140, b = rim ? 60 : 20;
-            g += (int) (n(x, y, 5) * 14) + (int) (sheen * 22); r = Math.min(255, r + (int) (sheen * 10));
-            if (x == 3 && y >= 3 && y <= 6 || y == 3 && x >= 3 && x <= 6) { r = 255; g = 236; b = 150; }   // a highlight
-            t[y * 16 + x] = rgb(r, g, b);
+            int r = rim ? 250 : 238, g = rim ? 184 : 158, b = rim ? 52 : 30;
+            g += (int) (n(x, y, 5) * 12) + (int) (sheen * 18); r = Math.min(255, r + (int) (sheen * 8));
+            int a = rim ? 200 : 120 + (int) (n(x, y, 15) * 18);
+            if (x == 3 && y >= 3 && y <= 6 || y == 3 && x >= 3 && x <= 6) { r = 255; g = 240; b = 160; a = 220; }   // a highlight
+            t[y * 16 + x] = argb(a, r, g, b);
+        }
+        return t;
+    }
+    /** v0.1.151: the honey block's core: deeper amber, still a little see-through, with slow bubbles. */
+    static int[] honeyCore16() {
+        int[] t = new int[256];
+        for (int y = 0; y < 16; y++) for (int x = 0; x < 16; x++) {
+            double d = n(x / 3, y / 3, 21);
+            int r = (int) (214 + d * 20), g = (int) (118 + d * 26), b = (int) (14 + d * 10);
+            boolean bubble = (x == 5 && y == 10) || (x == 11 && y == 4) || (x == 9 && y == 12) || (x == 3 && y == 4);
+            if (bubble) { r = 252; g = 214; b = 110; }
+            t[y * 16 + x] = argb(bubble ? 230 : 200, r, g, b);
         }
         return t;
     }
@@ -859,6 +892,7 @@ public final class MarshintineBees {
         MarshintinePumpkins.put(sheet, w, cell, T_HIVE_FRONT, hiveSide16(true, false));
         MarshintinePumpkins.put(sheet, w, cell, T_HIVE_FRONT_HONEY, hiveSide16(true, true));
         MarshintinePumpkins.put(sheet, w, cell, T_HONEY, honey16());
+        MarshintinePumpkins.put(sheet, w, cell, T_HONEY_CORE, honeyCore16());   /* v0.1.151 */
         MarshintinePumpkins.put(sheet, w, cell, T_COMB, comb16(false));
         MarshintinePumpkins.put(sheet, w, cell, T_WAX, comb16(true));
         MarshintinePumpkins.put(sheet, w, cell, T_EXTRACTOR_SIDE, extractor16(false));

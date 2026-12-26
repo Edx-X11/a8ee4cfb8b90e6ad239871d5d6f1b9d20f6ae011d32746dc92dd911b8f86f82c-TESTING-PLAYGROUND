@@ -48,6 +48,13 @@ public final class MarshintineLightColours {
      * shades of it); when the eight slots are full it takes the nearest existing colour. Returns the slot used.
      */
     public static synchronized int give(int id, float r, float g, float b) {
+        int slot = claim(r, g, b);
+        GIVEN[id & 0xFF] = (byte) slot;
+        return slot;
+    }
+
+    /** v0.1.151: a slot for a colour, as give() finds one, without tying it to a block id (candles' and lamps' own colours). */
+    public static synchronized int claim(float r, float g, float b) {
         float m = Math.max(0.001f, Math.max(r, Math.max(g, b)));
         r /= m; g /= m; b /= m;   // brightest channel 1, like the fixed colours
         int best = -1; float bestD = Float.MAX_VALUE, freeAt = -1;
@@ -61,8 +68,7 @@ public final class MarshintineLightColours {
         if (best >= 0 && bestD < 0.004f) slot = best;            // already there (or near enough to share)
         else if (freeAt >= 0) { slot = (int) freeAt; PALETTE[slot * 3] = r; PALETTE[slot * 3 + 1] = g; PALETTE[slot * 3 + 2] = b; usedSlot[slot] = true; }
         else slot = best;                                          // full: the nearest colour there is
-        GIVEN[id & 0xFF] = (byte) slot;
-        revision++;
+        if (slot == freeAt) revision++;
         return slot;
     }
     private static final boolean[] usedSlot = new boolean[SLOTS];

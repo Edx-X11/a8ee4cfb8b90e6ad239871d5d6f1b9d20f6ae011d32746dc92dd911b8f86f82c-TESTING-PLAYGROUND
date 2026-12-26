@@ -164,7 +164,7 @@ public final class MarshintineGeodes {
         int tid = w.getBlockIfLoaded(x, ty, z) & 0xFF, tm = w.getMeta(x, ty, z);
         int kind = meta == MarshintineStates114.S_BUDDING_ROSE ? MarshintineStates114.C_ROSE : MarshintineStates114.C_CORUNDUM;
         if (tid == 0) { w.setBlock(x, ty, z, CLUSTER, MarshintineStates114.clusterMeta(kind, 1, !up)); return true; }
-        if (tid == CLUSTER && MarshintineStates114.clusterStage(tm) != 0) {
+        if (tid == CLUSTER && MarshintineStates114.clusterStage(tm) != 0 && !MarshintineLamps.isCandleMeta(tm)) {   /* v0.1.151 never grow a candle */
             int stage = MarshintineStates114.clusterStage(tm), next = stage == 3 ? 0 : stage + 1;   // large bud -> full cluster
             w.setMeta(x, ty, z, MarshintineStates114.clusterMeta(MarshintineStates114.clusterKind(tm), next, MarshintineStates114.clusterHanging(tm)));
             return true;

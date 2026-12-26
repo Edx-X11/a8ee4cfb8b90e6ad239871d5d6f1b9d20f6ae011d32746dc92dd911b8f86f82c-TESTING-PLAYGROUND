@@ -83,6 +83,14 @@ public class GateAudit {
         { final int P = 10, C = 652, G = 26, B = 654, H = 653, HB = 656, W = 655;
           for (int[][] br : new int[][][]{{{P, P, P, C, C, C, P, P, P}, {3, 3}}, {{G, 0, G, 0, G, 0}, {2, 3}}, {{H, H, H, H}, {2, 2}}, {{C, C, C, C}, {2, 2}}, {{W, W, W, W}, {2, 2}}, {{0, G, 0, G, C, G, 0, G, 0}, {3, 3}}, {{0, B, 0, B, HB, B, 0, B, 0}, {3, 3}}}) {
               int[] o = MarshintineBees.recipe(br[0], br[1][0], br[1][1]); if (o != null) outputs.add(o[0]); } }
+        // v0.1.151: candles, lamps and the fifty dyes are computed in code
+        { int[][] gs = {{140, 655}, {663, 655}};
+          int[][] hw = {{2, 1}, {1, 2}};
+          for (int k = 0; k < gs.length; k++) { int[] o = MarshintineLamps.recipe(gs[k], hw[k][0], hw[k][1]); if (o != null) outputs.add(o[0]); }
+          int[] o1 = MarshintineLamps.recipe(new int[]{26, 275, 26, 275, 185, 275, 26, 275, 26}, 3, 3); if (o1 != null) outputs.add(o1[0]);
+          int[] o2 = MarshintineLamps.recipe(new int[]{3, 237, 3, 237, 185, 237, 3, 237, 3}, 3, 3); if (o2 != null) outputs.add(o2[0]);
+          for (int c = 1; c < 16; c++) { int[] dy = MarshintineLamps.DYES[c]; int[] g = new int[1 + dy.length]; g[0] = 662; System.arraycopy(dy, 0, g, 1, dy.length); int[] o = MarshintineLamps.recipe(g, 1, g.length); if (o != null) outputs.add(o[0]); }
+          for (MarshintineDyes.Dye d : MarshintineDyes.ALL) { int[] o = d.source() == 563 ? MarshintineDyes.recipe(new int[]{563, 563}, 1, 2) : MarshintineDyes.recipe(new int[]{d.source()}, 1, 1); if (o != null) outputs.add(o[0]); } }
         List<String> noRecipe = new ArrayList<>();
         for (int id = 245; id <= last; id++) {
             var d = MarshintineItemRegistry.get(id);

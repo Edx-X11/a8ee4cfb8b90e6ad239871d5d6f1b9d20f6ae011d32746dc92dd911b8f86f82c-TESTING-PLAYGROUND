@@ -338,6 +338,7 @@ and adventure mod, a sky dimension, a giant-creature mod); everything we make is
 - v0.1.148 BratRBI-iAPI and Better Light: the game's modding interface (staged mods, events, registries, light colours) and smooth corner light after the Better Light mod for Beta 1.7.3, with 16 light colours and texture-coloured lights.
 - v0.1.149 Torches on the Wall: rose torches hang on walls and lean out like Minecraft's, as a real 3D model; they drop when their holder goes; the flame burns at the tip; Better Light's falloff curve gives each torch its own pool of light.
 - v0.1.150 Bees and Honey: Minecraft-style bees with a detailed model, wild nests and craftable hives, honey and honeycomb, campfire calming, Silk Touch and Bee Jars for moving bees, the Honey Extractor, honey/honeycomb/beeswax blocks, nine advancements.
+- v0.1.151 Lights of the Realm: beeswax candles in sixteen colours, Dyeable Candles in any hex colour, fifty dyes, sea and Marshstone lamps, burnt-out mineshaft torches, see-through honey you sink into and slide down.
 - Next: v0.1.40 audits from the daily runs (stack limits per item, item drops despawning); then more Hollow ideas.
 
 ### Later (after everything above) - the Hollow Cathedral

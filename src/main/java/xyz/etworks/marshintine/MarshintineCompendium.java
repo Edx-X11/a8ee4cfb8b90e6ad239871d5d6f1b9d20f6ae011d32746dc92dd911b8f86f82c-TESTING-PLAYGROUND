@@ -44,6 +44,11 @@ public final class MarshintineCompendium {
             new Adv("sticky", Tab.HIGHLANDS, "Sticky Situation", "Slide down the side of a Honey Block.", "event:honey_slide"),
             new Adv("keeper", Tab.CRAFT, "Keeper of the Hive", "Have a Honey Extractor bottle honey for you.", "event:honey_extracted"),
             new Adv("waxed", Tab.CRAFT, "Waxing Lyrical", "Render honeycomb into beeswax.", "have:beeswax"),
+            new Adv("candlelight", Tab.HIGHLANDS, "Candlelight", "Light a beeswax candle.", "event:candle_lit"),   /* v0.1.151 Lights of the Realm */
+            new Adv("four_wicks", Tab.CRAFT, "Four Wicks", "Stand four candles together in one block.", "event:candles_four"),
+            new Adv("rekindled", Tab.HIGHLANDS, "Rekindled", "Light an old burnt-out torch again.", "event:torch_relit"),
+            new Adv("sea_glow", Tab.HIGHLANDS, "Light Beneath the Waves", "Hold a Sea Lamp.", "have:sea_lamp"),
+            new Adv("marsh_heart", Tab.CRAFT, "A Heart of Marshdust", "Make a Marshstone Lamp.", "have:marshstone_lamp"),
             // Depths
             new Adv("below_sea", Tab.DEPTHS, "Under the Hill", "Go below Y 0.", "below:0"),
             new Adv("old_floor", Tab.DEPTHS, "Past the Old Floor", "Go below Y -100, where the world once ended.", "below:-100"),

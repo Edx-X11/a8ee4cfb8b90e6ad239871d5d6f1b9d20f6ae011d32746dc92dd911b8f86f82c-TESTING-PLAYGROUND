@@ -160,7 +160,8 @@ public final class MarshintineWorldLifecycle {
         MarshintineScripting.loadState(dir.resolve("scripts_state.properties"));
         MarshintineBooks.open(dir);                          // v0.1.5: books/book_<id>.dat
         MarshintineWaystations.open(dir);
-        MarshintineBees.open(dir);                           /* v0.1.150 bees.txt: the hives and the bees in them */                    /* v0.1.146 waystations.txt and warp_scrolls.txt */
+        MarshintineBees.open(dir);
+        MarshintineLamps.open(app, dir);                     /* v0.1.151 candles.txt: the colours of placed Dyeable Candles */                           /* v0.1.150 bees.txt: the hives and the bees in them */                    /* v0.1.146 waystations.txt and warp_scrolls.txt */
         app.mapData.open(dir, app.activeRealmSeed);          // v0.1.5: maps/region_*.dat and pins
         MarshintinePlayerData.World w = MarshintinePlayerData.readWorld(dir);
         // v0.1.17: the realm's id palette: items whose ids moved since it was saved are renumbered below
@@ -261,7 +262,7 @@ public final class MarshintineWorldLifecycle {
         app.currachs.boats.clear(); app.riding = null; app.airships.clear(); app.piloting = null;   /* v0.1.26 */ app.signs.texts.clear(); app.campfires.clear();
         app.machines.reset(app.activeRealmSeed);   // v0.1.7 carts, rockets, cages
         app.veil.reset(); app.chunkWorld.dimension = 0; MarshintineRegionStorage.dimension = null;   // v0.1.9
-        app.mapData.open(null, 0L); MarshintineBooks.open(null); MarshintineWaystations.open(null); MarshintineBees.open(null); app.thrownEggs.clear(); MarshintinePassiveMobs.pendingDrops.clear();
+        app.mapData.open(null, 0L); MarshintineBooks.open(null); MarshintineWaystations.open(null); MarshintineBees.open(null); MarshintineLamps.open(app, null); app.thrownEggs.clear(); MarshintinePassiveMobs.pendingDrops.clear();
         app.drops.clear();
         MarshintineFluidEngine.reset();
         MarshintineFallingBlocks.clear();

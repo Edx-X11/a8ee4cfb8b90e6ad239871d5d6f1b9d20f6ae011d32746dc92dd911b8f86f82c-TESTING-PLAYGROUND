@@ -535,4 +535,67 @@ game.register_items([
     { id: 659, key: "bee_jar", name: "BEE JAR", icon: [10, 36], stack: 16, category: :tools },   // v0.1.150
     { id: 660, key: "bee_in_a_jar", name: "BEE IN A JAR", icon: [11, 36], stack: 1, category: :tools },   // v0.1.150
     { id: 661, key: "honey_extractor", name: "HONEY EXTRACTOR", icon: [12, 36], stack: 64, category: :tools },   // v0.1.150
+    { id: 662, key: "beeswax_candle", name: "BEESWAX CANDLE", icon: [13, 36], stack: 64, category: :decoration },   // v0.1.151 lights of the realm and the fifty dyes
+    { id: 663, key: "bone_candle", name: "BONE WHITE CANDLE", icon: [14, 36], stack: 64, category: :decoration },   // v0.1.151
+    { id: 664, key: "charcoal_candle", name: "CHARCOAL CANDLE", icon: [15, 36], stack: 64, category: :decoration },   // v0.1.151
+    { id: 665, key: "heather_candle", name: "HEATHER CANDLE", icon: [0, 37], stack: 64, category: :decoration },   // v0.1.151
+    { id: 666, key: "berry_candle", name: "BERRY RED CANDLE", icon: [1, 37], stack: 64, category: :decoration },   // v0.1.151
+    { id: 667, key: "sulfur_candle", name: "SULFUR YELLOW CANDLE", icon: [2, 37], stack: 64, category: :decoration },   // v0.1.151
+    { id: 668, key: "rose_pink_candle", name: "ROSE PINK CANDLE", icon: [3, 37], stack: 64, category: :decoration },   // v0.1.151
+    { id: 669, key: "sea_cyan_candle", name: "SEA CYAN CANDLE", icon: [4, 37], stack: 64, category: :decoration },   // v0.1.151
+    { id: 670, key: "peat_amber_candle", name: "PEAT AMBER CANDLE", icon: [5, 37], stack: 64, category: :decoration },   // v0.1.151
+    { id: 671, key: "moss_candle", name: "MOSS GREEN CANDLE", icon: [6, 37], stack: 64, category: :decoration },   // v0.1.151
+    { id: 672, key: "loch_blue_candle", name: "LOCH BLUE CANDLE", icon: [7, 37], stack: 64, category: :decoration },   // v0.1.151
+    { id: 673, key: "slate_grey_candle", name: "SLATE GREY CANDLE", icon: [8, 37], stack: 64, category: :decoration },   // v0.1.151
+    { id: 674, key: "mist_candle", name: "MIST CANDLE", icon: [9, 37], stack: 64, category: :decoration },   // v0.1.151
+    { id: 675, key: "thistle_candle", name: "THISTLE CANDLE", icon: [10, 37], stack: 64, category: :decoration },   // v0.1.151
+    { id: 676, key: "bracken_candle", name: "BRACKEN CANDLE", icon: [11, 37], stack: 64, category: :decoration },   // v0.1.151
+    { id: 677, key: "gorse_candle", name: "GORSE GOLD CANDLE", icon: [12, 37], stack: 64, category: :decoration },   // v0.1.151
+    { id: 678, key: "sea_lamp", name: "SEA LAMP", icon: [13, 37], stack: 64, category: :decoration },   // v0.1.151
+    { id: 679, key: "marshstone_lamp", name: "MARSHSTONE LAMP", icon: [14, 37], stack: 64, category: :decoration },   // v0.1.151
+    { id: 680, key: "dyeable_candle", name: "DYEABLE CANDLE", icon: [15, 37], stack: 64, category: :decoration },   // v0.1.151
+    { id: 681, key: "bone_white_dye", name: "BONE WHITE DYE", icon: [0, 38], stack: 64, category: :decoration },   // v0.1.151
+    { id: 682, key: "charcoal_black_dye", name: "CHARCOAL BLACK DYE", icon: [1, 38], stack: 64, category: :decoration },   // v0.1.151
+    { id: 683, key: "flint_grey_dye", name: "FLINT GREY DYE", icon: [2, 38], stack: 64, category: :decoration },   // v0.1.151
+    { id: 684, key: "ash_grey_dye", name: "ASH GREY DYE", icon: [3, 38], stack: 64, category: :decoration },   // v0.1.151
+    { id: 685, key: "tattie_cream_dye", name: "TATTIE CREAM DYE", icon: [4, 38], stack: 64, category: :decoration },   // v0.1.151
+    { id: 686, key: "straw_dye", name: "STRAW DYE", icon: [5, 38], stack: 64, category: :decoration },   // v0.1.151
+    { id: 687, key: "sandstone_buff_dye", name: "SANDSTONE BUFF DYE", icon: [6, 38], stack: 64, category: :decoration },   // v0.1.151
+    { id: 688, key: "gorse_yellow_dye", name: "GORSE YELLOW DYE", icon: [7, 38], stack: 64, category: :decoration },   // v0.1.151
+    { id: 689, key: "autumn_gold_dye", name: "AUTUMN GOLD DYE", icon: [8, 38], stack: 64, category: :decoration },   // v0.1.151
+    { id: 690, key: "glowberry_gold_dye", name: "GLOWBERRY GOLD DYE", icon: [9, 38], stack: 64, category: :decoration },   // v0.1.151
+    { id: 691, key: "lichen_lime_dye", name: "LICHEN LIME DYE", icon: [10, 38], stack: 64, category: :decoration },   // v0.1.151
+    { id: 692, key: "pumpkin_orange_dye", name: "PUMPKIN ORANGE DYE", icon: [11, 38], stack: 64, category: :decoration },   // v0.1.151
+    { id: 693, key: "tangerine_dye", name: "TANGERINE DYE", icon: [12, 38], stack: 64, category: :decoration },   // v0.1.151
+    { id: 694, key: "terracotta_dye", name: "TERRACOTTA DYE", icon: [13, 38], stack: 64, category: :decoration },   // v0.1.151
+    { id: 695, key: "rust_dye", name: "RUST DYE", icon: [14, 38], stack: 64, category: :decoration },   // v0.1.151
+    { id: 696, key: "mushroom_brown_dye", name: "MUSHROOM BROWN DYE", icon: [15, 38], stack: 64, category: :decoration },   // v0.1.151
+    { id: 697, key: "fawn_dye", name: "FAWN DYE", icon: [0, 39], stack: 64, category: :decoration },   // v0.1.151
+    { id: 698, key: "reed_khaki_dye", name: "REED KHAKI DYE", icon: [1, 39], stack: 64, category: :decoration },   // v0.1.151
+    { id: 699, key: "toadstool_scarlet_dye", name: "TOADSTOOL SCARLET DYE", icon: [2, 39], stack: 64, category: :decoration },   // v0.1.151
+    { id: 700, key: "garnet_crimson_dye", name: "GARNET CRIMSON DYE", icon: [3, 39], stack: 64, category: :decoration },   // v0.1.151
+    { id: 701, key: "watermelon_dye", name: "WATERMELON DYE", icon: [4, 39], stack: 64, category: :decoration },   // v0.1.151
+    { id: 702, key: "coral_pink_dye", name: "CORAL PINK DYE", icon: [5, 39], stack: 64, category: :decoration },   // v0.1.151
+    { id: 703, key: "coral_salmon_dye", name: "CORAL SALMON DYE", icon: [6, 39], stack: 64, category: :decoration },   // v0.1.151
+    { id: 704, key: "blossom_pink_dye", name: "BLOSSOM PINK DYE", icon: [7, 39], stack: 64, category: :decoration },   // v0.1.151
+    { id: 705, key: "rose_quartz_dye", name: "ROSE QUARTZ DYE", icon: [8, 39], stack: 64, category: :decoration },   // v0.1.151
+    { id: 706, key: "thistle_mauve_dye", name: "THISTLE MAUVE DYE", icon: [9, 39], stack: 64, category: :decoration },   // v0.1.151
+    { id: 707, key: "amethyst_violet_dye", name: "AMETHYST VIOLET DYE", icon: [10, 39], stack: 64, category: :decoration },   // v0.1.151
+    { id: 708, key: "neep_plum_dye", name: "NEEP PLUM DYE", icon: [11, 39], stack: 64, category: :decoration },   // v0.1.151
+    { id: 709, key: "gloamite_dusk_dye", name: "GLOAMITE DUSK DYE", icon: [12, 39], stack: 64, category: :decoration },   // v0.1.151
+    { id: 710, key: "spore_lilac_dye", name: "SPORE LILAC DYE", icon: [13, 39], stack: 64, category: :decoration },   // v0.1.151
+    { id: 711, key: "gloomcap_indigo_dye", name: "GLOOMCAP INDIGO DYE", icon: [14, 39], stack: 64, category: :decoration },   // v0.1.151
+    { id: 712, key: "bluebell_blue_dye", name: "BLUEBELL BLUE DYE", icon: [15, 39], stack: 64, category: :decoration },   // v0.1.151
+    { id: 713, key: "cobalt_blue_dye", name: "COBALT BLUE DYE", icon: [0, 40], stack: 64, category: :decoration },   // v0.1.151
+    { id: 714, key: "abyss_navy_dye", name: "ABYSS NAVY DYE", icon: [1, 40], stack: 64, category: :decoration },   // v0.1.151
+    { id: 715, key: "coral_blue_dye", name: "CORAL BLUE DYE", icon: [2, 40], stack: 64, category: :decoration },   // v0.1.151
+    { id: 716, key: "periwinkle_dye", name: "PERIWINKLE DYE", icon: [3, 40], stack: 64, category: :decoration },   // v0.1.151
+    { id: 717, key: "lumen_aqua_dye", name: "LUMEN AQUA DYE", icon: [4, 40], stack: 64, category: :decoration },   // v0.1.151
+    { id: 718, key: "shroom_teal_dye", name: "SHROOM TEAL DYE", icon: [5, 40], stack: 64, category: :decoration },   // v0.1.151
+    { id: 719, key: "leaf_green_dye", name: "LEAF GREEN DYE", icon: [6, 40], stack: 64, category: :decoration },   // v0.1.151
+    { id: 720, key: "moss_green_dye", name: "MOSS GREEN DYE", icon: [7, 40], stack: 64, category: :decoration },   // v0.1.151
+    { id: 721, key: "kelp_olive_dye", name: "KELP OLIVE DYE", icon: [8, 40], stack: 64, category: :decoration },   // v0.1.151
+    { id: 722, key: "lily_jade_dye", name: "LILY JADE DYE", icon: [9, 40], stack: 64, category: :decoration },   // v0.1.151
+    { id: 723, key: "vine_forest_dye", name: "VINE FOREST DYE", icon: [10, 40], stack: 64, category: :decoration },   // v0.1.151
+    { id: 724, key: "scrub_sage_dye", name: "SCRUB SAGE DYE", icon: [11, 40], stack: 64, category: :decoration },   // v0.1.151
 ])

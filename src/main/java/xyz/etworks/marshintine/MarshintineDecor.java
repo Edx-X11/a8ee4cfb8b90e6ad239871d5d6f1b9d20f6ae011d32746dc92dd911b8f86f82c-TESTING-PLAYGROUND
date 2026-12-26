@@ -105,7 +105,7 @@ public final class MarshintineDecor {
     public static int[] roofTile(int material) { return MarshintineAtlasExt.tile(material == MAT_MOSSY ? MarshintineAtlasExt.T_ROOF_MOSSY : material == MAT_THATCH ? MarshintineAtlasExt.T_ROOF_THATCH : MarshintineAtlasExt.T_ROOF_DARK); }
 
     /** True for block ids whose collision may depend on their state (roof hosts and the standing stone). */
-    public static boolean mayCollide(int id) { int b = dry(id); return b == ROOF_HOST || b == SHAPE_HOST; }
+    public static boolean mayCollide(int id) { int b = dry(id); return b == ROOF_HOST || b == SHAPE_HOST || b == STONE_HOST; }   /* v0.1.151: stone too, for the honey block */
 
     /**
      * State-dependent collision: 1 when the box (world coordinates) hits the block at (x, y, z), 0 when it misses,
@@ -115,6 +115,7 @@ public final class MarshintineDecor {
         List<float[]> boxes;
         if (isRoof(id, meta)) { int[] s = roofShape(c, x, y, z); boxes = roofBoxes(s[0], roofFacing(meta), s[1]); }
         else if (dry(id) == SHAPE_HOST && (meta == SHAPE_STAND_FOOT || meta == SHAPE_STAND_TOP)) boxes = List.of(new float[]{0.25f, 0, 0.25f, 0.75f, 1, 0.75f});
+        else if (MarshintineBees.isHoneyState(dry(id), meta)) boxes = List.of(MarshintineBees.HONEY_BOX);   /* v0.1.151 you sink into honey and settle against its sides */
         else return -1;
         for (float[] q : boxes)
             if (x1 > x + q[0] && x0 < x + q[3] && y1 > y + q[1] && y0 < y + q[4] && z1 > z + q[2] && z0 < z + q[5]) return 1;

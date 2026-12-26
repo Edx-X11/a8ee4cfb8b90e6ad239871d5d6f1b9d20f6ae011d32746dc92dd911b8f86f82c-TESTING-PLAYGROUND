@@ -404,10 +404,11 @@ public final class MarshintineMeshBuilder {
                         if (emitterCount >= emX.length) break;
                         continue;
                     }
-                    int glowAs = (b & 0xFF) == MarshintineStates114.FLOWER_HOST ? MarshintineSkyFarm.lightAs(s.metaLocal(lx, y, lz)) /* v0.1.109 ripe glowvines */ : (b & 0xFF) != MarshintineStates114.STONE_HOST ? 0 : s.metaLocal(lx, y, lz) == MarshintineHollowBiomes.S_GLOOMCAP ? MarshintineHollowBiomes.GLOOMCAP_LIGHT_AS : Math.max(Math.max(MarshintineHollowRuins.lightAs(s.metaLocal(lx, y, lz)), MarshintineVoidNet.lightAs(s.metaLocal(lx, y, lz))), Math.max(MarshintineHollowDepths.lightAs(s.metaLocal(lx, y, lz)), Math.max(MarshintineHollowCathedral.lightAs(s.metaLocal(lx, y, lz)), Math.max(MarshintineGreatGate.lightAs(s.metaLocal(lx, y, lz)), Math.max(MarshintineHollowHelix.lightAs(s.metaLocal(lx, y, lz)), Math.max(Math.max(MarshintineUndercity.lightAs(s.metaLocal(lx, y, lz)) /* v0.1.136 the false sky glows */, MarshintineNeroStone.lightAs(s.metaLocal(lx, y, lz))), Math.max(MarshintinePumpkins.lightAs(s.metaLocal(lx, y, lz)), Math.max(MarshintineHollowBelow.lightAs(s.metaLocal(lx, y, lz)), Math.max(MarshintineVoidRifts.lightAs(s.metaLocal(lx, y, lz)), Math.max(MarshintineRiftcraft.lightAs(s.metaLocal(lx, y, lz)), Math.max(MarshintineAbyss.lightAs(s.metaLocal(lx, y, lz)), Math.max(MarshintineLanternMoths.lightAs(s.metaLocal(lx, y, lz)), Math.max(MarshintineSky.lightAs(s.metaLocal(lx, y, lz)), Math.max(MarshintineStarfall.lightAs(s.metaLocal(lx, y, lz)), Math.max(MarshintineAstral.lightAs(s.metaLocal(lx, y, lz)), MarshintineWaystations.lightAs(s.metaLocal(lx, y, lz)) /* v0.1.146 */)))))))))))))));   // v0.1.82 abyssite, v0.1.86 moth jar   // v0.1.62 NeroStone; v0.1.53 strandlight; v0.1.46 gate eyes and runes; v0.1.29 voidglass, glowmire moss; v0.1.36 stained windows
+                    int lampAs = MarshintineLamps.emitAs(b & 0xFF, s.metaLocal(lx, y, lz));   /* v0.1.151 candles and lamps: their own level and colour */
+                    int glowAs = lampAs != 0 ? lampAs : (b & 0xFF) == MarshintineStates114.FLOWER_HOST ? MarshintineSkyFarm.lightAs(s.metaLocal(lx, y, lz)) /* v0.1.109 ripe glowvines */ : (b & 0xFF) != MarshintineStates114.STONE_HOST ? 0 : s.metaLocal(lx, y, lz) == MarshintineHollowBiomes.S_GLOOMCAP ? MarshintineHollowBiomes.GLOOMCAP_LIGHT_AS : Math.max(Math.max(MarshintineHollowRuins.lightAs(s.metaLocal(lx, y, lz)), MarshintineVoidNet.lightAs(s.metaLocal(lx, y, lz))), Math.max(MarshintineHollowDepths.lightAs(s.metaLocal(lx, y, lz)), Math.max(MarshintineHollowCathedral.lightAs(s.metaLocal(lx, y, lz)), Math.max(MarshintineGreatGate.lightAs(s.metaLocal(lx, y, lz)), Math.max(MarshintineHollowHelix.lightAs(s.metaLocal(lx, y, lz)), Math.max(Math.max(MarshintineUndercity.lightAs(s.metaLocal(lx, y, lz)) /* v0.1.136 the false sky glows */, MarshintineNeroStone.lightAs(s.metaLocal(lx, y, lz))), Math.max(MarshintinePumpkins.lightAs(s.metaLocal(lx, y, lz)), Math.max(MarshintineHollowBelow.lightAs(s.metaLocal(lx, y, lz)), Math.max(MarshintineVoidRifts.lightAs(s.metaLocal(lx, y, lz)), Math.max(MarshintineRiftcraft.lightAs(s.metaLocal(lx, y, lz)), Math.max(MarshintineAbyss.lightAs(s.metaLocal(lx, y, lz)), Math.max(MarshintineLanternMoths.lightAs(s.metaLocal(lx, y, lz)), Math.max(MarshintineSky.lightAs(s.metaLocal(lx, y, lz)), Math.max(MarshintineStarfall.lightAs(s.metaLocal(lx, y, lz)), Math.max(MarshintineAstral.lightAs(s.metaLocal(lx, y, lz)), MarshintineWaystations.lightAs(s.metaLocal(lx, y, lz)) /* v0.1.146 */)))))))))))))));   // v0.1.82 abyssite, v0.1.86 moth jar   // v0.1.62 NeroStone; v0.1.53 strandlight; v0.1.46 gate eyes and runes; v0.1.29 voidglass, glowmire moss; v0.1.36 stained windows
                     boolean gloom = glowAs != 0;   // v0.1.23 glowing caps; v0.1.24 gloamite, vents and hush veins
                     if (gloom || (isLightEmitter(b) && MarshintineBlockStates.emitsLight(b & 0xFF, s.metaLocal(lx, y, lz)))) {
-                        emX[emitterCount] = baseWx + lx; emY[emitterCount] = y; emZ[emitterCount] = baseWz + lz; emId[emitterCount] = gloom ? (byte) glowAs : b;
+                        emX[emitterCount] = baseWx + lx; emY[emitterCount] = y; emZ[emitterCount] = baseWz + lz; emId[emitterCount] = gloom ? (MarshintineLamps.encoded(glowAs) ? glowAs : (byte) glowAs) : b;
                         emitterCount++;
                         if (emitterCount >= emX.length) break;
                     }
@@ -423,7 +424,7 @@ public final class MarshintineMeshBuilder {
                     byte b = s.getLocal(lx, y, lz);
                     if (b == AIR || b == WATER) continue;
                     if (isSpecial(b)) {
-                        lightCell(opaque, lx, y, lz, specialSkyLight(lx, y, lz), isLightEmitter(b) ? MarshintineLightColours.pack(1f, MarshintineLightColours.of(b)) : sampleLightAtLocal(lx, y, lz));
+                        lightCell(opaque, lx, y, lz, specialSkyLight(lx, y, lz), isLightEmitter(b) && MarshintineBlockStates.emitsLight(b & 0xFF, s.metaLocal(lx, y, lz)) && !MarshintineLamps.isCandle(b, s.metaLocal(lx, y, lz)) ? MarshintineLightColours.pack(1f, MarshintineLightColours.of(b)) : sampleLightAtLocal(lx, y, lz));   /* v0.1.151 burnt-out torches and candles take the light round them */
                         emitSpecial(lx, y, lz, (byte) MarshintineWaterlogging.dryOf(b));
                     } else if (b == (byte) 38) {   /* v0.1.147 the rune altar's model (its book floats above, drawn each frame) */
                         lightCell(opaque, lx, y, lz, specialSkyLight(lx, y, lz), sampleLightAtLocal(lx, y, lz));
@@ -432,6 +433,9 @@ public final class MarshintineMeshBuilder {
                         int wm = s.metaLocal(lx, y, lz);
                         lightCell(opaque, lx, y, lz, specialSkyLight(lx, y, lz), wm == MarshintineWaystations.S_TOP_LIT ? MarshintineLightColours.pack(1f, MarshintineLightColours.MARSHDUST) : sampleLightAtLocal(lx, y, lz));
                         emitWaystation(lx, y, lz, wm);
+                    } else if (b == (byte) MarshintineStates114.STONE_HOST && s.metaLocal(lx, y, lz) == MarshintineBees.S_HONEY) {   /* v0.1.151 the honey block: a clear skin round a darker core */
+                        lightCell(opaque, lx, y, lz, specialSkyLight(lx, y, lz), sampleLightAtLocal(lx, y, lz));
+                        emitHoney(lx, y, lz);
                     } else if (b == (byte) MarshintineStates114.STONE_HOST && MarshintineLibrary.lectern(s.metaLocal(lx, y, lz))) {   /* v0.1.142 the lectern's model */
                         lightCell(opaque, lx, y, lz, specialSkyLight(lx, y, lz), sampleLightAtLocal(lx, y, lz));
                         emitLectern(lx, y, lz, s.metaLocal(lx, y, lz));
@@ -1005,6 +1009,7 @@ public final class MarshintineMeshBuilder {
         if (!isGenericCube(b)) return false;
         if (b == (byte) MarshintineStates114.STONE_HOST && MarshintineLibrary.lectern(snap.metaLocal(lx, y, lz))) return false;   /* v0.1.142 drawn as a model */
         if (b == (byte) MarshintineStates114.STONE_HOST && MarshintineWaystations.isState(snap.metaLocal(lx, y, lz))) return false;   /* v0.1.146 drawn as a model */
+        if (b == (byte) MarshintineStates114.STONE_HOST && snap.metaLocal(lx, y, lz) == MarshintineBees.S_HONEY) return false;   /* v0.1.151 drawn see-through (emitHoney) */
         if (b == (byte) 38) return false;   /* v0.1.147 the rune altar is drawn as a model */
         int nx = lx + (dir == 4 ? 1 : (dir == 5 ? -1 : 0));
         int ny = y + (dir == 0 ? 1 : (dir == 1 ? -1 : 0));
@@ -1165,7 +1170,7 @@ public final class MarshintineMeshBuilder {
             float rad = emitterRadius(emId[e]);
             if (dist >= rad) continue;
             float lv = (float) (1.0 - dist / rad) * flicker;
-            float[] c = MarshintineBetterLight.emitterRgb(emId[e] == LAVA_LIGHT ? -1 : emId[e] & 0xFF);   /* ids over 127 are stored as negative bytes */
+            float[] c = MarshintineLamps.rgbOf(emId[e]); if (c == null) c = MarshintineBetterLight.emitterRgb(emId[e] == LAVA_LIGHT ? -1 : emId[e] & 0xFF);   /* ids over 127 are stored as negative bytes */
             float l2 = lv * lv, wgt = l2 * l2;   // the fourth power: the nearest light clearly leads, and hues stay vivid
             sr += wgt * c[0]; sg += wgt * c[1]; sb += wgt * c[2];
             if (lv > strongest) strongest = lv;
@@ -1308,7 +1313,8 @@ public final class MarshintineMeshBuilder {
 
     /** Reach of a block light in blocks: torches (14+) 8.5, a level-12 emitter about 6.5, dimmer ones less. */
     static float emitterRadius(int id) {
-        if (id == LAVA_LIGHT) return 8.5f;   // v0.1.61: lava shines as brightly as anything
+        if (id == LAVA_LIGHT) return 8.5f;
+        if (MarshintineLamps.encoded(id)) return MarshintineLamps.radius(id);   /* v0.1.151 a candle's or lamp's own level */   // v0.1.61: lava shines as brightly as anything
         int l = MarshintineBlockData.lightLevel(id);
         return l >= 14 ? 8.5f : l * 0.54f;
     }
@@ -1327,7 +1333,7 @@ public final class MarshintineMeshBuilder {
             if (dx < -6 || dx > 6 || dy < -5 || dy > 5 || dz < -6 || dz > 6) continue;
             double dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
             float rad = emitterRadius(emId[e]);
-            if (dist < rad) { float lv = (float) (1.0 - dist / rad) * flicker; if (lv > max) { max = lv; col = emId[e] == LAVA_LIGHT ? MarshintineLightColours.MAGMA : MarshintineLightColours.of(emId[e]); } }
+            if (dist < rad) { float lv = (float) (1.0 - dist / rad) * flicker; if (lv > max) { max = lv; col = emId[e] == LAVA_LIGHT ? MarshintineLightColours.MAGMA : MarshintineLamps.colourSlot(emId[e]); } }
         }
         // v0.1.18 RGB light: the value carries the strongest light's colour too (see MarshintineLightColours.pack)
         float packed = MarshintineLightColours.pack(Math.min(1.0f, max), col);
@@ -1421,6 +1427,7 @@ public final class MarshintineMeshBuilder {
         if (OPEN[n & 0xFF]) return true;
         if (n == (byte) MarshintineStates114.STONE_HOST && MarshintineLibrary.lectern(snap.metaLocal(lx, y, lz))) return true;   /* v0.1.142: a lectern hides nothing behind it */
         if (n == (byte) MarshintineStates114.STONE_HOST && MarshintineWaystations.isState(snap.metaLocal(lx, y, lz))) return true;   /* v0.1.146: nor does a waystation */
+        if (n == (byte) MarshintineStates114.STONE_HOST && snap.metaLocal(lx, y, lz) == MarshintineBees.S_HONEY) return true;   /* v0.1.151: honey is see-through */
         if (n == (byte) 38) return true;   /* v0.1.147: nor the rune altar */
         return false;
     }
@@ -1473,6 +1480,59 @@ public final class MarshintineMeshBuilder {
             lectBox(wx, y, wz, 0.2813f, 0.62f, 0.2813f, 0.7188f, 0.82f, 0.7188f, stone, cap);       // tapering
             lectBox(wx, y, wz, 0.3750f, 0.82f, 0.3750f, 0.6250f, 0.97f, 0.6250f, stone, cap);       // the capstone
         }
+    }
+
+    /**
+     * v0.1.151 the honey block, in the see-through pass: a clear amber skin over the whole cell (its faces hidden against
+     * other honey and against solid blocks, so a wall of honey reads as one piece) round a deeper core a pixel in.
+     */
+    private void emitHoney(int lx, int y, int lz) {
+        int wx = snap.baseWx + lx, wz = snap.baseWz + lz;
+        translucent.light(opaque.lSky, opaque.lBlk, opaque.lR, opaque.lG, opaque.lB);
+        seeThrough = true;
+        int[][] nb = {{0, 1, 0}, {0, -1, 0}, {0, 0, 1}, {0, 0, -1}, {1, 0, 0}, {-1, 0, 0}};
+        boolean[] show = new boolean[6];
+        for (int f = 0; f < 6; f++) {
+            int nx = lx + nb[f][0], ny = y + nb[f][1], nz = lz + nb[f][2];
+            byte n = snap.getLocal(nx, ny, nz);
+            boolean honey = n == (byte) MarshintineStates114.STONE_HOST && snap.metaLocal(nx, ny, nz) == MarshintineBees.S_HONEY;
+            show[f] = !honey && !occludesLocal(nx, ny, nz);
+        }
+        int[] skin = MarshintineAtlasExt.tile(MarshintineBees.T_HONEY), core = MarshintineAtlasExt.tile(MarshintineBees.T_HONEY_CORE);
+        float p = 1f / 16f;
+        maskBox(wx, y, wz, p, p, p, 1 - p, 1 - p, 1 - p, core, core, new boolean[]{true, true, true, true, true, true});
+        maskBox(wx, y, wz, 0f, 0f, 0f, 1f, 1f, 1f, skin, skin, show);
+        seeThrough = false;
+    }
+
+    /** v0.1.151 one to four beeswax candles, the wax tinted its colour, each with a dark wick. */
+    private void emitCandles(int wx, int y, int wz, int meta) {
+        int[] wax = MarshintineAtlasExt.tile(MarshintineAtlasExt.T_CANDLE);
+        float[] k;
+        if (MarshintineLamps.isCustom(meta)) { int c = MarshintineLamps.placedRgb(wx, y, wz); k = new float[]{(c >> 16 & 255) / 255f, (c >> 8 & 255) / 255f, (c & 255) / 255f}; }   /* a Dyeable Candle's own colour */
+        else k = MarshintineLamps.WAX[MarshintineLamps.colour(meta)];
+        float[] wick = {0.16f, 0.13f, 0.11f};
+        for (int[] b : MarshintineLamps.boxes(meta)) {
+            float[] c = b[6] == 1 ? wick : k;
+            tintBox(wx, y, wz, new float[]{b[0] / 16f, b[1] / 16f, b[2] / 16f, b[3] / 16f, b[4] / 16f, b[5] / 16f}, wax[0] / 16f, wax[1] / 16f, c);
+        }
+        col(1f, 1f, 1f);
+    }
+
+    /** Like lectBox, with each face drawn only when asked (order: top, bottom, +z, -z, +x, -x). */
+    private void maskBox(int wx, int y, int wz, float ax, float ay, float az, float bx, float by, float bz, int[] sideT, int[] topT, boolean[] show) {
+        float x0 = wx + ax, x1 = wx + bx, y0 = y + ay, y1 = y + by, z0 = wz + az, z1 = wz + bz;
+        float su = sideT[0] / 16f, sv = sideT[1] / 16f, tu = topT[0] / 16f, tv = topT[1] / 16f, k = 1f / 16f;
+        float vt = sv + (1 - by) * k, vb = sv + (1 - ay) * k;
+        if (show[0]) { col(1f, 1f, 1f); v(x0, y1, z0, tu + ax * k, tv + az * k); v(x0, y1, z1, tu + ax * k, tv + bz * k); v(x1, y1, z1, tu + bx * k, tv + bz * k); v(x1, y1, z0, tu + bx * k, tv + az * k); }
+        if (show[1]) { col(0.55f, 0.55f, 0.55f); v(x0, y0, z1, tu + ax * k, tv + bz * k); v(x0, y0, z0, tu + ax * k, tv + az * k); v(x1, y0, z0, tu + bx * k, tv + az * k); v(x1, y0, z1, tu + bx * k, tv + bz * k); }
+        col(0.84f, 0.82f, 0.80f);
+        if (show[2]) { v(x0, y0, z1, su + ax * k, vb); v(x1, y0, z1, su + bx * k, vb); v(x1, y1, z1, su + bx * k, vt); v(x0, y1, z1, su + ax * k, vt); }
+        if (show[3]) { v(x1, y0, z0, su + ax * k, vb); v(x0, y0, z0, su + bx * k, vb); v(x0, y1, z0, su + bx * k, vt); v(x1, y1, z0, su + ax * k, vt); }
+        col(0.70f, 0.68f, 0.66f);
+        if (show[4]) { v(x1, y0, z1, su + az * k, vb); v(x1, y0, z0, su + bz * k, vb); v(x1, y1, z0, su + bz * k, vt); v(x1, y1, z1, su + az * k, vt); }
+        if (show[5]) { v(x0, y0, z0, su + az * k, vb); v(x0, y0, z1, su + bz * k, vb); v(x0, y1, z1, su + bz * k, vt); v(x0, y1, z0, su + az * k, vt); }
+        col(1f, 1f, 1f);
     }
 
     /** A box inside a cell for the lectern, its faces cropped from a tile at the box's true scale. */
@@ -1960,7 +2020,7 @@ public final class MarshintineMeshBuilder {
 
     /** v0.1.149: the rose torch model (see {@link MarshintineTorches}): a stick box and a crossed head, leaning on a wall. */
     private void emitTorch(int wx, int y, int wz, int meta) {
-        int[] t = tileUv((byte) MarshintineTorches.TORCH, 0);
+        int[] t = (meta & MarshintineLamps.BURNT) != 0 ? MarshintineAtlasExt.tile(MarshintineLamps.T_BURNT_TORCH) : tileUv((byte) MarshintineTorches.TORCH, 0);   /* v0.1.151 burnt out */
         for (MarshintineTorches.Quad q : MarshintineTorches.quads(meta)) {
             col(q.shade(), q.shade(), q.shade());
             for (double[] p : q.p()) {
@@ -1975,6 +2035,7 @@ public final class MarshintineMeshBuilder {
         int wx = snap.baseWx + lx, wz = snap.baseWz + lz;
         col(1f, 1f, 1f);
         if (b == GLOW_LICHEN && emitLichen(lx, y, lz, wx, wz)) return;
+        if ((b & 0xFF) == MarshintineLamps.CLUSTER && MarshintineLamps.isCandleMeta(snap.metaLocal(lx, y, lz))) { emitCandles(wx, y, wz, snap.metaLocal(lx, y, lz)); return; }   /* v0.1.151 */
         if (emitDecor(lx, y, lz, wx, wz, b & 0xFF)) return;   // v0.1.13 roofs, panes, chandeliers, sconces, frames, racks
         if (MarshintineNewBlocks.isShaped(b)) { emitShaped016(lx, y, lz, wx, wz, b & 0xFF, snap.metaLocal(lx, y, lz)); return; }
         if ((b & 0xFF) == MarshintineTorches.TORCH) { emitTorch(wx, y, wz, snap.metaLocal(lx, y, lz)); return; }   /* v0.1.149 a torch in the round, standing or on a wall */

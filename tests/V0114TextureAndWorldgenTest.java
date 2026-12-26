@@ -155,8 +155,8 @@ public class V0114TextureAndWorldgenTest {
                 && !MarshintineStates114.canStay(48, MarshintineStates114.clusterMeta(1, 0, true), true, false) && MarshintineStates114.canStay(9, 1, true, false) && !MarshintineStates114.canStay(9, 1, false, false),
                 "crystals placed against a ceiling hang from it; flowers and crystals need support");
         check(Arrays.equals(craft(349, 349, 0, 349, 349, 0, 0, 0, 0), new int[]{352, 4}) && Arrays.equals(craft(361, 0, 0, 0, 0, 0, 0, 0, 0), new int[]{10, 4})
-                && Arrays.equals(craft(48, 85, 48, 0, 12, 0, 0, 12, 0), new int[]{362, 1}) && Arrays.equals(craft(357, 0, 0, 0, 0, 0, 0, 0, 0), new int[]{218, 1}),
-                "recipes: basalt to dark slate bricks, birch to planks, the Dwarven Mattock, gorse to dye");
+                && Arrays.equals(craft(48, 85, 48, 0, 12, 0, 0, 12, 0), new int[]{362, 1}) && craft(357, 0, 0, 0, 0, 0, 0, 0, 0) == null && Arrays.equals(MarshintineDyes.recipe(new int[]{357}, 1, 1), new int[]{688, 2}),   /* v0.1.151: gorse grinds into its own Gorse Yellow Dye */
+                "recipes: basalt to dark slate bricks, birch to planks, the Dwarven Mattock, gorse to Gorse Yellow Dye");
         int[] menu; try { var mm = BetaMenuSystem.class.getDeclaredMethod("matchBetaRecipe", int[].class); mm.setAccessible(true); menu = (int[]) mm.invoke(null, (Object) new int[]{349, 349, 0, 349, 349, 0, 0, 0, 0}); } catch (Exception e) { menu = null; }
         check(menu != null && menu[0] == 352, "the crafting grid finds the v0.1.14 recipes");
     }

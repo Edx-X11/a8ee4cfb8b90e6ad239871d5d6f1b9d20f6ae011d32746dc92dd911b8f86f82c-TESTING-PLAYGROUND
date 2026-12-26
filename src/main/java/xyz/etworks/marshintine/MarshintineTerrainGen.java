@@ -405,7 +405,7 @@ public final class MarshintineTerrainGen {
         if (MarshintineWorld114.on(s)) MarshintineGeodes.generate(c, seed, worldType, roof);   // v0.1.14 Crystal and Corundum Geodes
         else geode(c, seed, worldType, roof);
         // v0.1.7: branching timbered mineshafts replace the old straight shafts; slate rooms, complexes, speleothems
-        MarshintineDeepStructures.generate(c, seed, roof, s.useMineShafts, s.useDungeons);
+        MarshintineDeepStructures.generate(c, seed, roof, s.useMineShafts, s.useDungeons, s.genVersion);   /* v0.1.151 knows the version */
         if (MarshintineWorld114.on(s) && s.useDungeons) MarshintineDwarvenCity.generate(c, seed);   // v0.1.14 Abandoned Dwarven Cities
         boolean structures = MarshintineWorldStart.structures(s);   // v0.1.69: STRUCTURES: OFF
         if (structures) MarshintineUndergroundDungeonGen.carveSubterraneanBossArena(c, seed, roof);
@@ -995,7 +995,11 @@ public final class MarshintineTerrainGen {
                 byte m = corner ? SLATE_WALL : (r.nextInt(3) == 0 ? MOSSY_COBBLESTONE : COBBLESTONE);
                 c.set(lx, y0 + k, lz, m);
             }
-            if (corner && c.get(lx, y0 + 7, lz) == SLATE_WALL) c.set(lx, y0 + 8, lz, CRYSTAL_LAMP);
+            if (corner && c.get(lx, y0 + 7, lz) == SLATE_WALL) {
+                if (s.genVersion >= MarshintineLamps.GEN_VERSION) { c.set(lx, y0 + 8, lz, (byte) MarshintineLamps.STONE); c.setMeta(lx, y0 + 8, lz, MarshintineLamps.S_SEA_LAMP); }   /* v0.1.151 sea lamps crown the corners */
+                else c.set(lx, y0 + 8, lz, CRYSTAL_LAMP);
+            }
+            if (s.genVersion >= MarshintineLamps.GEN_VERSION && (lx == 4 || lx == 10) && (lz == 4 || lz == 10)) { c.set(lx, y0, lz, (byte) MarshintineLamps.STONE); c.setMeta(lx, y0, lz, MarshintineLamps.S_SEA_LAMP); }   /* v0.1.151 and light the floor from below */
             // Inner roof, half fallen in
             if (lx >= 5 && lx <= 9 && lz >= 5 && lz <= 9 && r.nextInt(2) == 0) c.set(lx, y0 + 5, lz, COBBLESTONE);
         }
