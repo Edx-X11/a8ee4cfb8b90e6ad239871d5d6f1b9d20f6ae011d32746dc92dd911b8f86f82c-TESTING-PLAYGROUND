@@ -51,3 +51,16 @@ before. The payload is `seed22 << 4 | chart << 3 | dimension` (0 Highlands, 1 Mi
 The scroll is written out the first time it is opened, at the place where it is opened, and saved as an ordinary
 book file (kind 1) from then on. Explorer's charts keep their map as a book stamp. Codes 12 to 22 in a stamp are the
 other dimensions' chart colours.
+
+## Waystations (v0.1.146)
+
+Each realm folder holds two text files for the Worlds Waystones network:
+
+- `waystations.txt`: one line per waystation, `id|dimension|x|y|z|woken|iconId|iconMeta|name`. The coordinates are
+  the base block. `woken` is 1 once the waystation has been used. `iconId` and `iconMeta` record the block it
+  stands on, which is the icon shown in the Worlds Waystones screen. A damaged line or a repeated id is skipped.
+- `warp_scrolls.txt`: one line per bound warp scroll, `id|station|name`. A Warp Scroll (item 649) carries the
+  scroll id as its stack tag. The line is removed when the scroll is used.
+
+Names are at most 24 characters, and `|` and line breaks are stripped from them. Both files are written through a
+temporary file and an atomic move.

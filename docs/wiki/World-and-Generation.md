@@ -341,3 +341,17 @@ The Veil is divided into cells 112 blocks across, and two cells in three hold a 
 in a loch or within twenty blocks of the Great Cairn. It is a little cairn of mossy and plain cobble over a chest,
 with a capstone and a lichen-lit marker stone three blocks to the east. The chest uses the loot table
 `marshintine:veil_cist` and always holds a sealed scroll. Veils made before generation 168 have no cists.
+
+## Waystation towers (v0.1.146, generation 169)
+
+In Highland worlds (the default world type), the land is divided into cells 448 blocks across, and one cell in two
+holds a waystation tower on dry, fairly level ground. A tower is a 5 by 5 shaft of mossy cobble, nine blocks tall:
+
+- a door on the south side and windows halfway up;
+- a ladder up the north wall through a hatch in the plank roof;
+- a chest with the loot table `marshintine:waystation_tower`;
+- battlements with a crystal lamp on each corner;
+- a sleeping waystation in the middle of the roof.
+
+The tower's name comes from the same name generator as the waystation, so the stone takes the tower's name when it
+is woken.
