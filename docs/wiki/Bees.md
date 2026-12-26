@@ -81,21 +81,21 @@ A **Honey Block** is sticky:
 
 ## Honey Extractor
 
-Place a Honey Extractor right beside a hive, with a chest touching the extractor. When the hive is full and the extractor has a Glass Bottle in it, the extractor bottles the honey into the chest. Collecting this way doesn't anger the bees. The chest is updated through `MarshintineStorage.chestKey`, so in co-op everyone sees the same thing.
+Place a Honey Extractor right beside a hive, with a chest touching the extractor. When the hive is full, the extractor takes a Glass Bottle from the chest, fills it and puts the Honey Bottle back in the same chest. If the chest has no bottles, it collects Honeycomb instead. Collecting this way doesn't anger the bees. The chest is updated through `MarshintineStorage.chestKey`, so in co-op everyone sees the same thing.
 
 ## Advancements
 
 | Id | Name | How |
 |---|---|---|
 | `stung` | Did You Get Stung? | get stung by a bee |
-| `sweet` | Sweet Dreams | drink a Honey Bottle |
-| `bee_our_guest` | Bee Our Guest | bottle honey with a campfire under the home |
-| `busy_bees` | Busy Bees | watch a bee carry pollen home |
+| `sweet` | Sweet as Honey | bottle honey from a full hive |
+| `bee_our_guest` | Bee Our Guest | take honey with a campfire under the home, without angering the bees |
+| `busy_bees` | The Birds and the Bees | breed two bees with flowers |
 | `moving_house` | Moving House | move a home with its bees using Silk Touch |
-| `bee_in_a_jar` | Bee in a Jar | catch a bee |
-| `sticky` | Sticky Situation | slide down a Honey Block |
-| `keeper` | Beekeeper | craft a Beehive |
-| `waxed` | Waxed | craft a Honey Extractor |
+| `bee_in_a_jar` | Bee in a Jar | catch a bee in a Bee Jar |
+| `sticky` | Sticky Situation | slide down the side of a Honey Block |
+| `keeper` | Keeper of the Hive | have a Honey Extractor bottle honey for you |
+| `waxed` | Waxing Lyrical | render honeycomb into beeswax |
 
 ## Tests
 
