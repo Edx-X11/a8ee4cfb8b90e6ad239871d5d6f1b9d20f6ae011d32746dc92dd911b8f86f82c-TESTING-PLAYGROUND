@@ -334,3 +334,10 @@ FluxPlains keep clear of it.
   about three merlons in ten knocked off, one corner tower thrown down to a jagged stump, two holes where the keep's
   roof fell in, and rubble in the courtyard below the breaches. Chests, paths, the stair and the crypt are untouched.
 - Realms made at 164 keep the whole fortress and its small gate.
+
+## Scribe's cists on the Misty Veil (v0.1.144, generation 168)
+
+The Veil is divided into cells 112 blocks across, and two cells in three hold a scribe's cist. A cist is never placed
+in a loch or within twenty blocks of the Great Cairn. It is a little cairn of mossy and plain cobble over a chest,
+with a capstone and a lichen-lit marker stone three blocks to the east. The chest uses the loot table
+`marshintine:veil_cist` and always holds a sealed scroll. Veils made before generation 168 have no cists.

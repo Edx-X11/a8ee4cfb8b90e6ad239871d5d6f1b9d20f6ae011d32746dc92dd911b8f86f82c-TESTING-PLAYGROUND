@@ -42,3 +42,12 @@ An undyed book saves exactly as it did before, so older versions can still read 
 
 Sign text is stored as `facing|line1\nline2...`. A dyed sign stores `facing,colour|lines`, where `colour` is the same
 dye index. Signs saved before v0.1.143 have no colour and keep their dark ink.
+
+## Sealed scrolls (v0.1.144)
+
+A sealed scroll in a chest is item 646 (Written Scroll) with a negative stack tag, the same way generated lore books
+are stored. Its lore number is `EXT | payload << 3 | 5`, where family slot 5 of the second family set was never used
+before. The payload is `seed22 << 4 | chart << 3 | dimension` (0 Highlands, 1 Misty Veil, 2 Hollow, 3 Sky, 4 Nexus).
+The scroll is written out the first time it is opened, at the place where it is opened, and saved as an ordinary
+book file (kind 1) from then on. Explorer's charts keep their map as a book stamp. Codes 12 to 22 in a stamp are the
+other dimensions' chart colours.
