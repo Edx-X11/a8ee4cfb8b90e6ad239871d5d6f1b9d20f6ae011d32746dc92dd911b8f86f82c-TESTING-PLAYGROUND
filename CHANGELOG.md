@@ -18,6 +18,38 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.148: BratRBI-iAPI and Better Light
+
+- **Better Light.** The light from torches, lamps and crystals now fades smoothly across walls and floors instead of stepping block by block. Light is worked out at each corner of every face, and it never leaks round a solid edge. It's on by default; switch it in Options > Video > Water, Bloom, Haar... > **Better Light**. This brings over the ideas of the Better Light mod for Minecraft Beta 1.7.3, rebuilt for Marshintine.
+- **Coloured lights that blend.** With Better Light, every corner of every face carries its own light colour. Where two lights overlap, their colours mix: a rose torch beside a marshdust torch gives a soft gold-to-blue wash across the floor, with no hard edges where one light's colour ends. Light still never goes past full brightness. A light given an exact colour shines in that colour. The nearest light leads the colour, so hues stay rich and don't wash out to white, and a light block glows evenly in its own colour.
+- **Dynamic coloured light.** Moving lights now shine in their own colours and mix with the lights around them, as you walk:
+  - a torch or lamp in your hand;
+  - torches and lamps dropped on the ground (a dropped marshdust torch lights the floor blue);
+  - campfires;
+  - Void Rifts (violet);
+  - Sky Wisps (pale cyan);
+  - Lost Miners' lanterns.
+- **More light colours.** The palette now has 16 colours instead of 8. The new ones come from mods and data files, and a light can take its colour straight from its own texture.
+- **BratRBI-iAPI, Marshintine's modding interface.** Mods now load in stages (pre-init, init, post-init), listen to game events (light sources, world load and unload, tick, reload) and add to registries whose numbers never shift. One broken mod is reported and skipped instead of stopping the game. Type `/iapi` in chat to list the loaded mods.
+- **Light colours for modders.** `data/marshintine_lights.rbis` gives a light-giving block its colour with `game.light_source(id, { block, color })`. The colour can be `"#RRGGBB"` or `"texture"`.
+
+### For developers
+
+- New package `xyz.etworks.bratrbi.iapi`: `BratMod`, `BratRBI`, `BratEvent`, `BratEvents`, `BratRegistry`, `BratIdentifier` and `BratLightSources`.
+- `MarshintineBratGlue` connects the iAPI to the game. Script mods get the stage events `:iapi_pre_init`, `:iapi_init`, `:iapi_post_init` and `:iapi_reload`.
+- `MarshintineBetterLight` is the first built-in iAPI mod.
+- The light palette is now the uniform `uLightPal[16]`. Colours pack as `level + 2 * colour` with colour 0..15.
+- Each vertex now has 15 floats. The last three are the blended block-light colour (`aBlkRgb`), which the terrain shader uses when `uBlendLight` is on.
+- Lights combine with brightness from the strongest light and hue from every light, weighted by its strength to the fourth power. The mesher does this per cell (cached) and the shader per pixel for moving lights.
+- `MarshintineDynamicLights.Light` now carries a colour, and `pick(..., rgb)` fills the new `uFireRgb[8]` uniform.
+- Fixed: block ids above 127 were read as negative while blending colours, so a marshdust torch was mistaken for lava.
+- Faces whose four corners have the same light still merge; faces whose corners differ carry light per vertex.
+- New RBIScript kind: `light_source`. New option: `video.betterLight`.
+- Credits for Better Light (CC0) and StationAPI (MIT, design only) are in THIRD_PARTY_NOTICES.md.
+- V01148BratLightTest runs 64 checks, including real meshes with Better Light on and off, two lights blending, moving lights' colours, and a lamp glowing in its own colour.
+- RenderTest's ice check now runs with Better Light off. With it on, the underside may split where stone shades it.
+- Removed Attam.
+
 ## Alpha v0.1.147: Particles of the Realm
 
 - **A new particle engine.** Particles are now drawn as sprites, not plain squares: soft motes, sparkles, letters of the enchanting script, leaves, feathers, smoke puffs, rings, bubbles, snowflakes, petals, brass cogs, flame tongues and more. They can spin, sway as they fall, change colour over their life, and settle on the ground.

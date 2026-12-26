@@ -231,6 +231,7 @@ final class MarshintineSocialGlue {
             if (c.equals("/rejoin")) { if (lastHost == null) return "NO REALM TO REJOIN"; if (coop.connected()) coop.leave(); return join(lastHost, lastPort); }   // v0.1.20
             if (c.equals("/friend")) return friendCommand(raw);
             if (c.equals("/waystone") || c.equals("/waystation")) return MarshintineWaystations.command(app, raw);   /* v0.1.146 */
+            if (c.equals("/iapi")) { java.util.List<String> r = MarshintineBratGlue.report(); for (int i = 1; i < r.size(); i++) app.chat.addMessage(r.get(i).toUpperCase(Locale.ROOT)); return r.get(0).toUpperCase(Locale.ROOT); }   /* v0.1.148 BratRBI-iAPI mods */
             if ((c.equals("/me") || c.equals("/msg") || c.equals("/tell") || c.equals("/w")) && (coop.connected() || coop.hosting())) return coopChatCommand(c, raw);   // v0.1.20
             if (coop.hosting() && (c.equals("/list") || c.equals("/kick") || c.equals("/ban") || c.equals("/pardon") || c.equals("/whitelist") || c.equals("/tp") && raw.trim().split("\\s+").length >= 2 && !raw.trim().split("\\s+")[1].matches("-?\\d.*")))
                 return coop.command(raw, new double[]{app.px, app.py, app.pz});

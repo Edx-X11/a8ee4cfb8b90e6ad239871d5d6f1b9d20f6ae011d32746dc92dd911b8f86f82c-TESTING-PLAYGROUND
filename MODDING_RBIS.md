@@ -301,3 +301,26 @@ Loot tables added: `marshintine:slate_dungeon_chest`, `marshintine:complex_floor
   x25519, added, permission })`) and `blocked.rbis` (`game.blocked(uuid, { name })`). Edit them only with the
   launcher or the game: entries whose key doesn't match their UUID are ignored.
 - Co-op checks a SHA-256 of `data/`, `scripts/` and `mods/`: every player needs the same files to join.
+
+## BratRBI-iAPI and light colours (v0.1.148)
+
+BratRBI-iAPI is the game's modding interface. Built-in modules (and future Java mods) are `BratMod`s with three
+start-up stages, `preInit`, `init` and `postInit`; every mod finishes one stage before any mod starts the next.
+Script mods see the same stages as events:
+
+- `:iapi_pre_init`, `:iapi_init`, `:iapi_post_init`: start-up, each with `{ api, version, mods }`;
+- `:iapi_reload`: after a successful /reload.
+
+Register them in `on init` with `self.register_event(:iapi_init)`.
+
+**Light colours** (`data/marshintine_lights.rbis`): `game.light_source(id, { block, color })` sets the colour a
+light-giving block shines in.
+
+- `block` is a name (`"monster_cage"`, `"marshintine:monster_cage"`) or a number.
+- `color` is `"#RRGGBB"`, or `"texture"` for the colour of the block's own texture (its brightest pixels, made a
+  little more vivid).
+
+This sets colour, not brightness. Eight colour slots are free beside the game's own eight; once they are full, a new
+colour shares the nearest existing one.
+
+`/iapi` in chat lists the loaded iAPI mods and any problems.

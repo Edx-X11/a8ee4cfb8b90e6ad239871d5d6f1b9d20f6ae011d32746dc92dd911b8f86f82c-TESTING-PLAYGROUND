@@ -197,6 +197,7 @@ public class MarshintineSettingsScreen {
                 }));
                 y += ROW;
                 out.add(button(left, y, BW, "LIGHTING QUALITY: " + new String[]{"LOW", "MEDIUM", "HIGH"}[GameOptions.lightingQuality], () -> { GameOptions.lightingQuality = (GameOptions.lightingQuality + 1) % 3; GameOptions.apply(); }));   // v0.1.18
+                out.add(button(right, y, BW, "BETTER LIGHT: " + onOff(GameOptions.betterLight), () -> { GameOptions.betterLight = !GameOptions.betterLight; GameOptions.apply(); remeshRequested = true; }));   // v0.1.148
                 y += ROW;
                 out.add(button(left, y, BW, "SHOW COORDINATES: " + onOff(GameOptions.showCoordinates), () -> { GameOptions.showCoordinates = !GameOptions.showCoordinates; GameOptions.apply(); }));
                 out.add(button(right, y, BW, "VOID FOG: " + onOff(GameOptions.voidFog), () -> { GameOptions.voidFog = !GameOptions.voidFog; GameOptions.apply(); }));   // v0.1.18

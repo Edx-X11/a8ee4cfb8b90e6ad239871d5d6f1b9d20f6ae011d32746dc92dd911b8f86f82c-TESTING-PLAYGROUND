@@ -28,7 +28,7 @@ public final class MarshintineMeshBuilder {
         GLASS_PANE = 69, LADDER = 70, FENCE_GATE_OPEN = 71, CAMPFIRE = 72, SIGNPOST = 73, LANTERN = 82, GLOW_LICHEN = 95, SUGAR_REEDS = 99,
         HEATHER_FERN = 100, BERRY_BUSH = 101, WOODEN_LADDER = 21, OLD_FENCE = 22, COBALT_ORE = 83, AMETHYST_ORE = 84, ROSE_DIAMOND_UNUSED = 85, SKY_CLOUD = 51, TINKER_STATION = 88;
 
-    public static final int FLOATS_PER_VERTEX = 12; // x,y,z, localU, localV, r,g,b, tileU, tileV, skyLight, blockLight
+    public static final int FLOATS_PER_VERTEX = 15; // x,y,z, localU, localV, r,g,b, tileU, tileV, skyLight, blockLight, + v0.1.148 block light r,g,b
     public static final int PAD = 6;                              // covers light radius (6) + AO border (1)
     public static final int SPAN = 16 + PAD * 2;                  // 28 columns per side
     /** Value of {@link MeshData#deepCutY} when a chunk has no separate cave section. */
@@ -292,11 +292,19 @@ public final class MarshintineMeshBuilder {
         void addRange(float[] src, int off, int len) { ensure(len); System.arraycopy(src, off, a, n, len); n += len; }
         /** Light written with every vertex: sky light (0..1, before the time of day) and block light (level 0..1 + 2 x colour, v0.1.18). */
         float lSky = 1f, lBlk = 0f;
-        void light(float sky, float blk) { lSky = sky; lBlk = blk; }
+        /** v0.1.148 Better Light: the block light as a colour (blended from every light that reaches it). */
+        float lR = 0f, lG = 0f, lB = 0f;
+        /** Sets the light; the colour comes from the packed value (one palette colour at that level). */
+        void light(float sky, float blk) {
+            lSky = sky; lBlk = blk;
+            int c = MarshintineLightColours.colourOf(blk); float l = MarshintineLightColours.levelOf(blk);
+            lR = l * MarshintineLightColours.PALETTE[c * 3]; lG = l * MarshintineLightColours.PALETTE[c * 3 + 1]; lB = l * MarshintineLightColours.PALETTE[c * 3 + 2];
+        }
+        void light(float sky, float blk, float r, float g, float b) { lSky = sky; lBlk = blk; lR = r; lG = g; lB = b; }
         void add10(float x, float y, float z, float lu, float lv, float r, float g, float b, float tu, float tv) {
-            ensure(12);
+            ensure(15);
             a[n++] = x; a[n++] = y; a[n++] = z; a[n++] = lu; a[n++] = lv; a[n++] = r; a[n++] = g; a[n++] = b; a[n++] = tu; a[n++] = tv;
-            a[n++] = lSky; a[n++] = lBlk;
+            a[n++] = lSky; a[n++] = lBlk; a[n++] = lR; a[n++] = lG; a[n++] = lB;
         }
         float[] toArray() { return Arrays.copyOf(a, n); }   // always a copy: the buffer itself goes back to the pool
     }
@@ -323,7 +331,8 @@ public final class MarshintineMeshBuilder {
     // Greedy mask buffers, sized per build for the tallest plane (16 x meshed height)
     private long[] maskSig = new long[256];
     private long[] maskLight = new long[256];
-    private float[] maskCol = new float[256 * 11];
+    private float[] maskCol = new float[256 * 34];   /* v0.1.148: + 8 corner lights, face colour, 12 corner colours */
+    private boolean[] maskSmooth = new boolean[256];
     private boolean[] maskNoMerge = new boolean[256];
     private final float[] aoTmp = new float[4];
 
@@ -351,8 +360,9 @@ public final class MarshintineMeshBuilder {
         this.yMin = skipDeep ? Math.max(s.yBase + 1, deepCut - 1) : s.yBase + 1;
         if (yMax < yMin) yMax = yMin;
         int cells = 16 * Math.max(16, yMax - yMin);
-        if (maskSig.length < cells) { maskSig = new long[cells]; maskLight = new long[cells]; maskCol = new float[cells * 11]; maskNoMerge = new boolean[cells]; }
+        if (maskSig.length < cells) { maskSig = new long[cells]; maskLight = new long[cells]; maskCol = new float[cells * 34]; maskNoMerge = new boolean[cells]; maskSmooth = new boolean[cells]; }
         lightCache = new float[16 * 16 * s.yCount];
+        rgbCache = new float[16 * 16 * s.yCount * 3]; Arrays.fill(rgbCache, -1f);   /* v0.1.148 */
         Arrays.fill(lightCache, -1f);
         BiomeProvider.Biome wb = BiomeProvider.getBiomeAt(s.seed, s.baseWx + 8, s.baseWz + 8);
         waterR = wb.waterR; waterG = wb.waterG; waterB = wb.waterB;
@@ -413,17 +423,17 @@ public final class MarshintineMeshBuilder {
                     byte b = s.getLocal(lx, y, lz);
                     if (b == AIR || b == WATER) continue;
                     if (isSpecial(b)) {
-                        opaque.light(specialSkyLight(lx, y, lz), isLightEmitter(b) ? MarshintineLightColours.pack(1f, MarshintineLightColours.of(b)) : sampleLightAtLocal(lx, y, lz));
+                        lightCell(opaque, lx, y, lz, specialSkyLight(lx, y, lz), isLightEmitter(b) ? MarshintineLightColours.pack(1f, MarshintineLightColours.of(b)) : sampleLightAtLocal(lx, y, lz));
                         emitSpecial(lx, y, lz, (byte) MarshintineWaterlogging.dryOf(b));
                     } else if (b == (byte) 38) {   /* v0.1.147 the rune altar's model (its book floats above, drawn each frame) */
-                        opaque.light(specialSkyLight(lx, y, lz), sampleLightAtLocal(lx, y, lz));
+                        lightCell(opaque, lx, y, lz, specialSkyLight(lx, y, lz), sampleLightAtLocal(lx, y, lz));
                         emitAltar(lx, y, lz);
                     } else if (b == (byte) MarshintineStates114.STONE_HOST && MarshintineWaystations.isState(s.metaLocal(lx, y, lz))) {   /* v0.1.146 the waystation's model */
                         int wm = s.metaLocal(lx, y, lz);
-                        opaque.light(specialSkyLight(lx, y, lz), wm == MarshintineWaystations.S_TOP_LIT ? MarshintineLightColours.pack(1f, MarshintineLightColours.MARSHDUST) : sampleLightAtLocal(lx, y, lz));
+                        lightCell(opaque, lx, y, lz, specialSkyLight(lx, y, lz), wm == MarshintineWaystations.S_TOP_LIT ? MarshintineLightColours.pack(1f, MarshintineLightColours.MARSHDUST) : sampleLightAtLocal(lx, y, lz));
                         emitWaystation(lx, y, lz, wm);
                     } else if (b == (byte) MarshintineStates114.STONE_HOST && MarshintineLibrary.lectern(s.metaLocal(lx, y, lz))) {   /* v0.1.142 the lectern's model */
-                        opaque.light(specialSkyLight(lx, y, lz), sampleLightAtLocal(lx, y, lz));
+                        lightCell(opaque, lx, y, lz, specialSkyLight(lx, y, lz), sampleLightAtLocal(lx, y, lz));
                         emitLectern(lx, y, lz, s.metaLocal(lx, y, lz));
                     }
                 }
@@ -725,6 +735,10 @@ public final class MarshintineMeshBuilder {
         long sig;
         boolean noMerge;
         float r, g, b, a0, a1, a2, a3, ox, oy, su, sv, sky, blk;
+        /** v0.1.148 Better Light: light at each corner (block level 0..1, sky 0..1) when they differ; smooth says so. */
+        boolean smooth; final float[] cb = new float[4], cs = new float[4];
+        /** v0.1.148: the face's light colour, and each corner's (r, g, b per corner) when Better Light blends colours. */
+        float fr, fg, fb; final float[] crgb = new float[12];
     }
     private final FaceOut faceOut = new FaceOut();
 
@@ -782,7 +796,11 @@ public final class MarshintineMeshBuilder {
                         maskSig[cell] = fo.sig;
                         maskLight[cell] = ((long) MarshintineLightColours.colourOf(fo.blk) << 16) | ((long) Math.round(clamp01(fo.sky) * 255f) << 8) | Math.round(clamp01(MarshintineLightColours.levelOf(fo.blk)) * 255f);   // v0.1.18: + light colour
                         maskNoMerge[cell] = fo.noMerge;
-                        int o = cell * 11;
+                        int o = cell * 34;
+                        maskSmooth[cell] = fo.smooth;
+                        if (fo.smooth) { for (int k = 0; k < 4; k++) { maskCol[o + 11 + k] = fo.cb[k]; maskCol[o + 15 + k] = fo.cs[k]; } System.arraycopy(fo.crgb, 0, maskCol, o + 22, 12); }
+                        maskCol[o + 19] = fo.fr; maskCol[o + 20] = fo.fg; maskCol[o + 21] = fo.fb;
+                        if (blendLight()) maskLight[cell] |= ((long) q8(fo.fr) << 24) | ((long) q8(fo.fg) << 32) | ((long) q8(fo.fb) << 40);   /* faces of different colour never merge */
                         maskCol[o] = fo.r; maskCol[o + 1] = fo.g; maskCol[o + 2] = fo.b;
                         maskCol[o + 3] = fo.a0; maskCol[o + 4] = fo.a1; maskCol[o + 5] = fo.a2; maskCol[o + 6] = fo.a3;
                         maskCol[o + 7] = fo.ox; maskCol[o + 8] = fo.oy; maskCol[o + 9] = fo.su; maskCol[o + 10] = fo.sv;
@@ -813,17 +831,27 @@ public final class MarshintineMeshBuilder {
                             h++;
                         }
                     }
-                    int o = (j * na + i) * 11;
+                    int o = (j * na + i) * 34;
                     float ox = maskCol[o + 7], oy = maskCol[o + 8], su = maskCol[o + 9], sv = maskCol[o + 10];
                     float X, Y, Z;
                     if (dir <= 1) { X = snap.baseWx + i; Y = pv; Z = snap.baseWz + j; }
                     else if (dir <= 3) { X = snap.baseWx + i; Y = yMin + j; Z = snap.baseWz + pv; }
                     else { X = snap.baseWx + pv; Y = yMin + j; Z = snap.baseWz + i; }
                     target = ((sig & 0xFFL) == (ICE & 0xFFL) || MarshintineAtlasExt.translucent((int) ((sig >>> 8) & 31), (int) ((sig >>> 13) & 31))) ? translucent : opaque;   // ice and v0.1.13 stained glass
-                    target.light(((lsig >>> 8) & 0xFF) / 255f, MarshintineLightColours.pack((lsig & 0xFF) / 255f, (int) ((lsig >>> 16) & 7)));
+                    target.light(((lsig >>> 8) & 0xFF) / 255f, MarshintineLightColours.pack((lsig & 0xFF) / 255f, (int) ((lsig >>> 16) & 15)));
+                    if (blendLight()) target.light(target.lSky, target.lBlk, maskCol[o + 19], maskCol[o + 20], maskCol[o + 21]);   /* v0.1.148 the blended colour */
+                    if (maskSmooth[j * na + i]) {   /* v0.1.148 Better Light: light set corner by corner (a smooth face never merges) */
+                        int colour = (int) ((lsig >>> 16) & 15);
+                        for (int k = 0; k < 4; k++) {
+                            vSky[k] = maskCol[o + 15 + k]; vBlk[k] = MarshintineLightColours.pack(maskCol[o + 11 + k], colour);
+                            vR[k] = maskCol[o + 22 + k * 3]; vG[k] = maskCol[o + 23 + k * 3]; vB[k] = maskCol[o + 24 + k * 3];
+                        }
+                        perVertex = true;
+                    }
                     emitQuad(dir, X, Y, Z, w, h, ox, oy, su * w, sv * h,
                             maskCol[o], maskCol[o + 1], maskCol[o + 2],
                             maskCol[o + 3], maskCol[o + 4], maskCol[o + 5], maskCol[o + 6]);
+                    perVertex = false;
                     target = opaque;
                     for (int jj = j; jj < j + h; jj++) for (int ii = i; ii < i + w; ii++) { maskSig[jj * na + ii] = 0L; maskNoMerge[jj * na + ii] = false; }
                     i += w;
@@ -909,7 +937,7 @@ public final class MarshintineMeshBuilder {
                         h++;
                     }
                     float ty = y + ((sig - 1L) % 1000L) / 100f;
-                    water.light(((sig - 1L) / 1000L) / 15f, MarshintineLightColours.pack((lsig & 0xFF) / 15f, (int) ((lsig >>> 8) & 7)));
+                    water.light(((sig - 1L) / 1000L) / 15f, MarshintineLightColours.pack((lsig & 0xFF) / 15f, (int) ((lsig >>> 8) & 15)));
                     float x0 = snap.baseWx + i, z0 = snap.baseWz + j;
                     waterQuad(x0, ty, z0, x0 + w, ty, z0 + h, w * 0.936f, h * 0.936f, 1f);
                     for (int jj = j; jj < j + h; jj++) for (int ii = i; ii < i + w; ii++) maskSig[jj * 16 + ii] = 0L;
@@ -922,7 +950,7 @@ public final class MarshintineMeshBuilder {
             for (int y = yMin; y < yMax; y++) {
                 for (int lz = 0; lz < 16; lz++) {
                     if (!waterLike(lx, y, lz)) continue;
-                    water.light(skyLight(lx, y, lz), sampleLightAtLocal(lx, y, lz));
+                    lightCell(water, lx, y, lz, skyLight(lx, y, lz), sampleLightAtLocal(lx, y, lz));
                     // Fully submerged cells (water or plants on every side and above, water or rock below) draw nothing
                     if (waterLike(lx, y + 1, lz) && waterLike(lx + 1, y, lz) && waterLike(lx - 1, y, lz)
                             && waterLike(lx, y, lz + 1) && waterLike(lx, y, lz - 1) && !waterFaceOpen(lx, y - 1, lz)) continue;
@@ -970,6 +998,7 @@ public final class MarshintineMeshBuilder {
     }
 
     private boolean computeGenericFace(int lx, int y, int lz, int dir, FaceOut out) {
+        out.smooth = false;   /* v0.1.148: the face object is reused; only smoothCorners sets this */
         if (skipDeep && y + 1 <= deepCut) return false;
         byte b = snap.getLocal(lx, y, lz);
         if (b == WATER) return lavaFace(lx, y, lz, dir, out);   // v0.1.60
@@ -1013,6 +1042,7 @@ public final class MarshintineMeshBuilder {
             out.sky = skyLight(nx, ny, nz); out.blk = sampleLightAtLocal(lx, y, lz);
             out.noMerge = true;
             out.sig = packSig(b, uv[0], uv[1], false, shade, shade, shade, 1f, 1f, 1f, 1f);
+            smoothCorners(lx, y, lz, dir, out);
             return true;
         }
 
@@ -1062,8 +1092,105 @@ public final class MarshintineMeshBuilder {
         out.r = baseR; out.g = baseG; out.b = baseB;
         out.a0 = aoTmp[0]; out.a1 = aoTmp[1]; out.a2 = aoTmp[2]; out.a3 = aoTmp[3];
         out.sig = packSig(b, uTile, vTile, betterGrassSide, baseR, baseG, baseB, aoTmp[0], aoTmp[1], aoTmp[2], aoTmp[3]);
+        smoothCorners(lx, y, lz, dir, out);
         return true;
     }
+
+    /**
+     * v0.1.148 Better Light: light worked out at each corner of the face (see {@link MarshintineBetterLight#corner}).
+     * When all four corners agree the face keeps one value (and still merges with its neighbours); when they differ the
+     * face is drawn on its own with light set corner by corner.
+     */
+    private void smoothCorners(int lx, int y, int lz, int dir, FaceOut out) {
+        out.smooth = false;
+        int colour = MarshintineLightColours.colourOf(out.blk); float lvl = MarshintineLightColours.levelOf(out.blk);
+        out.fr = lvl * MarshintineLightColours.PALETTE[colour * 3]; out.fg = lvl * MarshintineLightColours.PALETTE[colour * 3 + 1]; out.fb = lvl * MarshintineLightColours.PALETTE[colour * 3 + 2];
+        if (!MarshintineBetterLight.enabled || !OptifineVisualEngine.smoothLighting) return;
+        byte self = snap.getLocal(lx, y, lz);
+        if (isLightEmitter(self) && MarshintineBlockStates.emitsLight(self & 0xFF, snap.metaLocal(lx, y, lz))) {   // a light glows in its own colour, evenly
+            float[] own = MarshintineBetterLight.emitterRgb(self & 0xFF);
+            out.fr = own[0]; out.fg = own[1]; out.fb = own[2];
+            out.blk = MarshintineLightColours.pack(1f, MarshintineLightColours.of(self & 0xFF));
+            return;
+        }
+        blkCells.set(lx, y, lz, 0); skyCells.set(lx, y, lz, 1);
+        rCells.set(lx, y, lz, 2); gCells.set(lx, y, lz, 3); bCells.set(lx, y, lz, 4);
+        boolean same = true;
+        final float eps = 0.5f / 255f;
+        for (int k = 0; k < 4; k++) {
+            out.cb[k] = MarshintineBetterLight.corner(dir, k, blkCells);
+            out.cs[k] = MarshintineBetterLight.corner(dir, k, skyCells);
+            out.crgb[k * 3] = MarshintineBetterLight.corner(dir, k, rCells);
+            out.crgb[k * 3 + 1] = MarshintineBetterLight.corner(dir, k, gCells);
+            out.crgb[k * 3 + 2] = MarshintineBetterLight.corner(dir, k, bCells);
+            if (k > 0 && (Math.abs(out.cb[k] - out.cb[0]) > eps || Math.abs(out.cs[k] - out.cs[0]) > eps
+                    || Math.abs(out.crgb[k * 3] - out.crgb[0]) > eps || Math.abs(out.crgb[k * 3 + 1] - out.crgb[1]) > eps || Math.abs(out.crgb[k * 3 + 2] - out.crgb[2]) > eps)) same = false;
+        }
+        out.fr = out.crgb[0]; out.fg = out.crgb[1]; out.fb = out.crgb[2];
+        if (same) { out.blk = MarshintineLightColours.pack(out.cb[0], colour); out.sky = out.cs[0]; }
+        else { out.smooth = true; out.noMerge = true; }
+    }
+
+    /** v0.1.148: Better Light blends light colours per vertex (the shader reads the r, g, b channel instead of the palette). */
+    static boolean blendLight() { return MarshintineBetterLight.enabled && OptifineVisualEngine.smoothLighting; }
+    private static int q8(float v) { return Math.round(clamp01(v) * 255f); }
+
+    /** Light for a whole special block (torch, plant, model): the level as before, and with Better Light the blended colour there. */
+    private void lightCell(FloatList t, int lx, int y, int lz, float sky, float blk) {
+        t.light(sky, blk);
+        if (blendLight()) { sampleRgbAtLocal(lx, y, lz, rgbTmp); t.light(sky, blk, rgbTmp[0], rgbTmp[1], rgbTmp[2]); }
+    }
+    private final float[] rgbTmp = new float[3];
+
+    /**
+     * v0.1.148 Better Light: the colour of the block light in a cell. The brightness is that of the strongest light
+     * (as it always was), and the hue is a mix of every light in reach, each weighted by its strength to the fourth power,
+     * so the nearest light leads and overlapping lights blend (a rose torch beside a marshdust torch fades gold to
+     * blue). Mixing hues this way keeps colours rich instead of washing out towards white. Lights keep their full
+     * colour: a block given a colour through BratRBI-iAPI shines in exactly that colour, not the nearest palette slot.
+     * Cached per cell like the level.
+     */
+    void sampleRgbAtLocal(int lx, int y, int lz, float[] out) {
+        int ry = y - snap.yBase;
+        int ci = (lx >= 0 && lx < 16 && lz >= 0 && lz < 16 && ry >= 0 && ry < snap.yCount) ? (lx * 16 + lz) * snap.yCount + ry : -1;
+        if (ci >= 0 && rgbCache[ci * 3] >= 0f) { out[0] = rgbCache[ci * 3]; out[1] = rgbCache[ci * 3 + 1]; out[2] = rgbCache[ci * 3 + 2]; return; }
+        float fx = snap.baseWx + lx + 0.5f, fz = snap.baseWz + lz + 0.5f;
+        float flicker = 0.94f + (float) Math.sin(snap.lightTime * 11.0 + fx * 1.7 + fz * 2.3) * 0.06f;
+        int bx = snap.baseWx + lx, by = y, bz = snap.baseWz + lz;
+        float sr = 0f, sg = 0f, sb = 0f, strongest = 0f;   // weighted hue sums, and the brightest light
+        for (int e = 0; e < emitterCount; e++) {
+            int dx = emX[e] - bx, dy = emY[e] - by, dz = emZ[e] - bz;
+            if (dx < -6 || dx > 6 || dy < -5 || dy > 5 || dz < -6 || dz > 6) continue;
+            double dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
+            float rad = emitterRadius(emId[e]);
+            if (dist >= rad) continue;
+            float lv = (float) (1.0 - dist / rad) * flicker;
+            float[] c = MarshintineBetterLight.emitterRgb(emId[e] == LAVA_LIGHT ? -1 : emId[e] & 0xFF);   /* ids over 127 are stored as negative bytes */
+            float l2 = lv * lv, wgt = l2 * l2;   // the fourth power: the nearest light clearly leads, and hues stay vivid
+            sr += wgt * c[0]; sg += wgt * c[1]; sb += wgt * c[2];
+            if (lv > strongest) strongest = lv;
+        }
+        float peak = Math.max(sr, Math.max(sg, sb)), k = peak > 1e-6f ? Math.min(1f, strongest) / peak : 0f;
+        out[0] = sr * k; out[1] = sg * k; out[2] = sb * k;   // the brightest channel equals the strongest light
+        if (ci >= 0) { rgbCache[ci * 3] = out[0]; rgbCache[ci * 3 + 1] = out[1]; rgbCache[ci * 3 + 2] = out[2]; }
+    }
+    private float[] rgbCache = new float[0];
+
+    /** The mesher's view of the cells round a block, for the corner sums: solid means a light-stopping cube. */
+    private final class SnapCells implements MarshintineBetterLight.Cells {
+        int bx, by, bz, what;   // 0 block level, 1 sky, 2..4 block colour r, g, b
+        final float[] c = new float[3];
+        void set(int x, int y, int z, int what) { bx = x; by = y; bz = z; this.what = what; }
+        public boolean solid(int dx, int dy, int dz) { return occludesLocal(bx + dx, by + dy, bz + dz); }
+        public float light(int dx, int dy, int dz) {
+            return switch (what) {
+                case 0 -> MarshintineLightColours.levelOf(sampleLightAtLocal(bx + dx, by + dy, bz + dz));
+                case 1 -> skyLight(bx + dx, by + dy, bz + dz);
+                default -> { sampleRgbAtLocal(bx + dx, by + dy, bz + dz, c); yield c[what - 2]; }
+            };
+        }
+    }
+    private final SnapCells blkCells = new SnapCells(), skyCells = new SnapCells(), rCells = new SnapCells(), gCells = new SnapCells(), bCells = new SnapCells();
 
     private static long packSig(byte b, int uTile, int vTile, boolean betterGrass, float r, float g, float bl, float a0, float a1, float a2, float a3) {
         int qr = (int) Math.round(clamp01(r) * 255f), qg = (int) Math.round(clamp01(g) * 255f), qb = (int) Math.round(clamp01(bl) * 255f);
@@ -1095,42 +1222,50 @@ public final class MarshintineMeshBuilder {
         float r3 = r * a3, g3 = g * a3, b3 = b * a3;
         switch (dir) {
             case 0 -> {
-                target.add10(X, Y + 1, Z, 0f, 0f, r0, g0, b0, ox, oy);
-                target.add10(X, Y + 1, Z + h, 0f, sv, r1, g1, b1, ox, oy);
-                target.add10(X + w, Y + 1, Z + h, su, sv, r2, g2, b2, ox, oy);
-                target.add10(X + w, Y + 1, Z, su, 0f, r3, g3, b3, ox, oy);
+                qv(0, X, Y + 1, Z, 0f, 0f, r0, g0, b0, ox, oy);
+                qv(1, X, Y + 1, Z + h, 0f, sv, r1, g1, b1, ox, oy);
+                qv(2, X + w, Y + 1, Z + h, su, sv, r2, g2, b2, ox, oy);
+                qv(3, X + w, Y + 1, Z, su, 0f, r3, g3, b3, ox, oy);
             }
             case 1 -> {
-                target.add10(X, Y, Z + h, 0f, 0f, r0, g0, b0, ox, oy);
-                target.add10(X, Y, Z, 0f, sv, r1, g1, b1, ox, oy);
-                target.add10(X + w, Y, Z, su, sv, r2, g2, b2, ox, oy);
-                target.add10(X + w, Y, Z + h, su, 0f, r3, g3, b3, ox, oy);
+                qv(0, X, Y, Z + h, 0f, 0f, r0, g0, b0, ox, oy);
+                qv(1, X, Y, Z, 0f, sv, r1, g1, b1, ox, oy);
+                qv(2, X + w, Y, Z, su, sv, r2, g2, b2, ox, oy);
+                qv(3, X + w, Y, Z + h, su, 0f, r3, g3, b3, ox, oy);
             }
             case 2 -> {
-                target.add10(X, Y, Z + 1, 0f, sv, r0, g0, b0, ox, oy);
-                target.add10(X + w, Y, Z + 1, su, sv, r1, g1, b1, ox, oy);
-                target.add10(X + w, Y + h, Z + 1, su, 0f, r2, g2, b2, ox, oy);
-                target.add10(X, Y + h, Z + 1, 0f, 0f, r3, g3, b3, ox, oy);
+                qv(0, X, Y, Z + 1, 0f, sv, r0, g0, b0, ox, oy);
+                qv(1, X + w, Y, Z + 1, su, sv, r1, g1, b1, ox, oy);
+                qv(2, X + w, Y + h, Z + 1, su, 0f, r2, g2, b2, ox, oy);
+                qv(3, X, Y + h, Z + 1, 0f, 0f, r3, g3, b3, ox, oy);
             }
             case 3 -> {
-                target.add10(X + w, Y, Z, su, sv, r0, g0, b0, ox, oy);
-                target.add10(X, Y, Z, 0f, sv, r1, g1, b1, ox, oy);
-                target.add10(X, Y + h, Z, 0f, 0f, r2, g2, b2, ox, oy);
-                target.add10(X + w, Y + h, Z, su, 0f, r3, g3, b3, ox, oy);
+                qv(0, X + w, Y, Z, su, sv, r0, g0, b0, ox, oy);
+                qv(1, X, Y, Z, 0f, sv, r1, g1, b1, ox, oy);
+                qv(2, X, Y + h, Z, 0f, 0f, r2, g2, b2, ox, oy);
+                qv(3, X + w, Y + h, Z, su, 0f, r3, g3, b3, ox, oy);
             }
             case 4 -> { // +X face: width runs along Z (w), height along Y (h)
-                target.add10(X + 1, Y, Z + w, 0f, sv, r0, g0, b0, ox, oy);
-                target.add10(X + 1, Y, Z, su, sv, r1, g1, b1, ox, oy);
-                target.add10(X + 1, Y + h, Z, su, 0f, r2, g2, b2, ox, oy);
-                target.add10(X + 1, Y + h, Z + w, 0f, 0f, r3, g3, b3, ox, oy);
+                qv(0, X + 1, Y, Z + w, 0f, sv, r0, g0, b0, ox, oy);
+                qv(1, X + 1, Y, Z, su, sv, r1, g1, b1, ox, oy);
+                qv(2, X + 1, Y + h, Z, su, 0f, r2, g2, b2, ox, oy);
+                qv(3, X + 1, Y + h, Z + w, 0f, 0f, r3, g3, b3, ox, oy);
             }
             case 5 -> {
-                target.add10(X, Y, Z, 0f, sv, r0, g0, b0, ox, oy);
-                target.add10(X, Y, Z + w, su, sv, r1, g1, b1, ox, oy);
-                target.add10(X, Y + h, Z + w, su, 0f, r2, g2, b2, ox, oy);
-                target.add10(X, Y + h, Z, 0f, 0f, r3, g3, b3, ox, oy);
+                qv(0, X, Y, Z, 0f, sv, r0, g0, b0, ox, oy);
+                qv(1, X, Y, Z + w, su, sv, r1, g1, b1, ox, oy);
+                qv(2, X, Y + h, Z + w, su, 0f, r2, g2, b2, ox, oy);
+                qv(3, X, Y + h, Z, 0f, 0f, r3, g3, b3, ox, oy);
             }
         }
+    }
+
+    /** v0.1.148 Better Light: per-corner light for the next quad (set by the greedy sweep for a smooth face). */
+    private final float[] vSky = new float[4], vBlk = new float[4], vR = new float[4], vG = new float[4], vB = new float[4];
+    private boolean perVertex;
+    private void qv(int k, float x, float y, float z, float lu, float lv, float r, float g, float b, float tu, float tv) {
+        if (perVertex) target.light(vSky[k], vBlk[k], vR[k], vG[k], vB[k]);
+        target.add10(x, y, z, lu, lv, r, g, b, tu, tv);
     }
 
     /** Single full face with lighting + AO, used by special blocks that embed a solid cube face. */
@@ -2285,7 +2420,7 @@ public final class MarshintineMeshBuilder {
         boolean stained = m >= 1 && m <= 5;
         int[] t = stained ? MarshintineAtlasExt.tile(MarshintineAtlasExt.T_STAINED) : tileUv((byte) b, 0);
         float[] tint = stained ? MarshintineDecor.glassTint(m) : new float[]{1, 1, 1};
-        if (stained) { translucent.light(opaque.lSky, opaque.lBlk); seeThrough = true; }
+        if (stained) { translucent.light(opaque.lSky, opaque.lBlk, opaque.lR, opaque.lG, opaque.lB); seeThrough = true; }
         for (float[] bx : MarshintineConnectShapes.boxes(b, (x, yy, z) -> snap.getLocal(x, yy, z), lx, y, lz)) tintBox(wx, y, wz, bx, t[0] * T16, t[1] * T16, tint);
         seeThrough = false;
     }

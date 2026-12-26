@@ -12,8 +12,16 @@ public final class MarshintineDynamicLights {
     private MarshintineDynamicLights() { }
     public static final int SLOTS = 8;
 
-    /** A light: position, radius (blocks) and strength (0..1). */
-    public record Light(double x, double y, double z, int radius, float strength) { }
+    /** A light: position, radius (blocks), strength (0..1) and (v0.1.148) its colour, brightest channel about 1. */
+    public record Light(double x, double y, double z, int radius, float strength, float r, float g, float b) {
+        /** A light in the warm torch colour. */
+        public Light(double x, double y, double z, int radius, float strength) { this(x, y, z, radius, strength, 1.00f, 0.82f, 0.58f); }
+        /** A light in a given colour. */
+        public Light(double x, double y, double z, int radius, float strength, float[] rgb) { this(x, y, z, radius, strength, rgb[0], rgb[1], rgb[2]); }
+    }
+
+    /** v0.1.148: colours of some moving lights (Better Light makes them mix with block light). */
+    public static final float[] RIFT = {0.78f, 0.46f, 1.00f}, WISP = {0.70f, 0.95f, 1.00f};
 
     /** Encodes radius and strength in one float (see the class notes). */
     public static float pack(int radius, float strength) { return Math.max(1, Math.min(15, radius)) + Math.max(0f, Math.min(0.99f, strength)); }
@@ -29,8 +37,12 @@ public final class MarshintineDynamicLights {
     }
 
     /** Fills {@code out} (8 x vec4) with the lights nearest to (px, py, pz) within 48 blocks; the rest are zero. */
-    public static int pick(List<Light> candidates, double px, double py, double pz, float[] out) {
+    public static int pick(List<Light> candidates, double px, double py, double pz, float[] out) { return pick(candidates, px, py, pz, out, null); }
+
+    /** As above, and (v0.1.148) fills {@code rgb} (8 x vec3) with each chosen light's colour. */
+    public static int pick(List<Light> candidates, double px, double py, double pz, float[] out, float[] rgb) {
         Arrays.fill(out, 0f);
+        if (rgb != null) Arrays.fill(rgb, 1f);
         List<Light> near = new ArrayList<>();
         for (Light l : candidates) if (l.strength() > 0.01f && Math.abs(l.x() - px) < 48 && Math.abs(l.z() - pz) < 48 && Math.abs(l.y() - py) < 48) near.add(l);
         near.sort(Comparator.comparingDouble(l -> (l.x() - px) * (l.x() - px) + (l.y() - py) * (l.y() - py) + (l.z() - pz) * (l.z() - pz)));
@@ -38,6 +50,7 @@ public final class MarshintineDynamicLights {
         for (int i = 0; i < n; i++) {
             Light l = near.get(i);
             out[i * 4] = (float) l.x(); out[i * 4 + 1] = (float) l.y(); out[i * 4 + 2] = (float) l.z(); out[i * 4 + 3] = pack(l.radius(), l.strength());
+            if (rgb != null) { rgb[i * 3] = l.r(); rgb[i * 3 + 1] = l.g(); rgb[i * 3 + 2] = l.b(); }
         }
         return n;
     }

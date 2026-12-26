@@ -35,7 +35,10 @@ public final class MarshintineScripting {
     public static MarshintineRbisHost.Result reload() {
         if (!available) return null;
         MarshintineParticleSprites.loadCustom(spriteRoot == null ? null : spriteRoot.resolve("data"));   /* v0.1.147 /reload reads your sprites again */
-        try { return MarshintineRbisHost.reload(); } catch (LinkageError e) { missing(e); return null; }
+        MarshintineRbisHost.Result r;
+        try { r = MarshintineRbisHost.reload(); } catch (LinkageError e) { missing(e); return null; }
+        if (r != null && r.ok()) MarshintineBratGlue.reloaded();   /* v0.1.148 BratRBI-iAPI light colours and iapi_reload */
+        return r;
     }
 
     public static long fire(String event, Map<String, Object> data) {

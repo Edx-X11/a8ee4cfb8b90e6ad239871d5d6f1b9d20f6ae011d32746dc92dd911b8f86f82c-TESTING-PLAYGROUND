@@ -335,6 +335,7 @@ and adventure mod, a sky dimension, a giant-creature mod); everything we make is
 - v0.1.145 Enchanted Scrolls: one enchantment at half a book's strength, bound at the altar from a blank scroll for half the cost, used and combined at the anvil.
 - v0.1.146 Waystations and Warp Scrolls: woken waystations linked in the Worlds Waystones, warp scrolls that work across dimensions, and waystation towers.
 - v0.1.147 Particles of the Realm: a textured, data-driven particle engine with your own sprites; every portal and way of travel with its own particles; a 3D rune altar with a floating book; the enchanting script; falling leaves that really fall; the Wayfinder's compass needle.
+- v0.1.148 BratRBI-iAPI and Better Light: the game's modding interface (staged mods, events, registries, light colours) and smooth corner light after the Better Light mod for Beta 1.7.3, with 16 light colours and texture-coloured lights.
 - Next: v0.1.40 audits from the daily runs (stack limits per item, item drops despawning); then more Hollow ideas.
 
 ### Later (after everything above) - the Hollow Cathedral

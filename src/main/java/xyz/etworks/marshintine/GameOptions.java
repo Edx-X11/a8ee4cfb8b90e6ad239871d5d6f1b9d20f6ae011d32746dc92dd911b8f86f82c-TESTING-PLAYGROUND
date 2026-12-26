@@ -92,6 +92,8 @@ public final class GameOptions {
     /** v0.1.18: ambient occlusion 0 OFF, 1 CLASSIC, 2 ENHANCED (smoothLighting stays as "AO on" for older code), and
      *  lighting quality 0 LOW (single warm block light), 1 MEDIUM (RGB block light), 2 HIGH (RGB + sun-side shading). */
     public static int aoMode = 1, lightingQuality = 2;
+    /** v0.1.148 Better Light: smooth corner light (a BratRBI-iAPI built-in mod). */
+    public static boolean betterLight = true;
     /** X / Y / Z and the facing in the corner of the screen. */
     public static boolean showCoordinates = false;
     /** Subtitle text size (0.8..1.6) and background opacity (0..1). */
@@ -151,7 +153,7 @@ public final class GameOptions {
         mouseSensitivity = 0.5f; invertMouseY = false; autoJump = false; uiScale = 1.0f;
         toggleSneak = false; toggleSprint = false; toggleAttack = false; ctrlClickUse = MarshintineControls.isMac(); rawMouse = false;
         scrollSensitivity = 1f; invertScroll = false; damageTilt = true; showHand = true; recipeBook = true; musicToasts = true;
-        fancyWater = true; bloom = true; seaHaar = true; viewBobbing = true; itemSway = true; subtitles = false; gamepad = true; menuPanorama = true; panoramaSpeed = 1f; ambientParticles = true; voidFog = true; seasons = true; lightFlicker = true; aoMode = 1; lightingQuality = 2; showCoordinates = false; subtitleScale = 1f; subtitleBackground = 0.6f; colorblind = 0; gamepadLook = 0.5f; wayfarerTitles = true; snowDrifts = true; difficulty = 2;
+        fancyWater = true; bloom = true; seaHaar = true; viewBobbing = true; itemSway = true; subtitles = false; gamepad = true; menuPanorama = true; panoramaSpeed = 1f; ambientParticles = true; voidFog = true; seasons = true; lightFlicker = true; aoMode = 1; lightingQuality = 2; betterLight = true; showCoordinates = false; subtitleScale = 1f; subtitleBackground = 0.6f; colorblind = 0; gamepadLook = 0.5f; wayfarerTitles = true; snowDrifts = true; difficulty = 2;
         resetKeys();
     }
 
@@ -206,6 +208,7 @@ public final class GameOptions {
             lightFlicker = bool(p, "fx.lightFlicker", lightFlicker);
             aoMode = (int) floatIn(p, "video.aoMode", smoothLighting ? aoMode : 0, 0f, 2f);
             lightingQuality = (int) floatIn(p, "video.lightingQuality", lightingQuality, 0f, 2f);
+            betterLight = bool(p, "video.betterLight", betterLight);
             showCoordinates = bool(p, "hud.coordinates", showCoordinates);
             colorblind = intIn(p, "access.colorblind", colorblind, 0, 3);
             gamepad = bool(p, "gamepad.enabled", gamepad);
@@ -276,6 +279,7 @@ public final class GameOptions {
         p.setProperty("fx.lightFlicker", Boolean.toString(lightFlicker));
         p.setProperty("video.aoMode", Integer.toString(aoMode));
         p.setProperty("video.lightingQuality", Integer.toString(lightingQuality));
+        p.setProperty("video.betterLight", Boolean.toString(betterLight));
         p.setProperty("hud.coordinates", Boolean.toString(showCoordinates));
         p.setProperty("access.colorblind", Integer.toString(colorblind));
         p.setProperty("gamepad.enabled", Boolean.toString(gamepad));
@@ -331,6 +335,7 @@ public final class GameOptions {
         smoothLighting = aoMode > 0;   // v0.1.18
         OptifineVisualEngine.smoothLighting = smoothLighting;
         MarshintineMeshBuilder.aoEnhanced = aoMode == 2;
+        MarshintineBetterLight.enabled = betterLight;   // v0.1.148
         MarshintineTerrainRenderer.rgbLight = lightingQuality >= 1 ? 1f : 0f;
         MarshintineTerrainRenderer.sunShade = lightingQuality >= 2 ? 1f : 0f;
         OptifineVisualEngine.betterGrass = betterGrass;

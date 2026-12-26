@@ -21,10 +21,13 @@ public final class MarshintineTerrainRenderer {
 
     private int terrainProgram = 0, terrainTexUniform = -1, terrainColorUniform = -1,
             terrainFogColorUniform = -1, terrainFogRangeUniform = -1, terrainFogEnabledUniform = -1,
-            uDaylight = -1, uMinAmbient = -1, uBrightness = -1, uPlayerPos = -1, uHeld = -1, uHeldRadius = -1, uFires = -1,
-            uRgbLight = -1, uHeldColor = -1, uSunShade = -1, uSunDir = -1, uTimeMain = -1, uFlicker = -1;
+            uDaylight = -1, uMinAmbient = -1, uBrightness = -1, uPlayerPos = -1, uHeld = -1, uHeldRadius = -1, uFires = -1, uFireRgb = -1,
+            uRgbLight = -1, uLightPal = -1, uBlendLight = -1, uHeldColor = -1, uSunShade = -1, uSunDir = -1, uTimeMain = -1, uFlicker = -1;
     /** v0.1.5 campfire lights: up to 8 x {x, y, z, flicker strength} (strength 0 = unused). Set by the game each frame. */
     public static final float[] FIRES = new float[32];
+    /** v0.1.148: each moving light's colour (8 x r, g, b), so a dropped marshdust torch glows blue and a rift violet. */
+    public static final float[] FIRE_RGB = new float[24];
+    static { java.util.Arrays.fill(FIRE_RGB, 1f); }
 
     /**
      * Per-frame lighting, set by the game before {@link #renderTerrain}. Meshes carry time-independent sky
@@ -129,6 +132,8 @@ public final class MarshintineTerrainRenderer {
                 attribute vec3 aColor;
                 attribute vec2 aTile;
                 attribute vec2 aLight;
+                attribute vec3 aBlkRgb;
+                varying vec3 vBlkRgb;
                 varying vec2 vLocal;
                 varying vec2 vTile;
                 varying vec3 vColor;
@@ -143,6 +148,7 @@ public final class MarshintineTerrainRenderer {
                     vTile = aTile;
                     vColor = aColor;
                     vLight = aLight;
+                    vBlkRgb = aBlkRgb;
                     vWorld = aPos;
                 }
                 """;
@@ -160,6 +166,7 @@ public final class MarshintineTerrainRenderer {
                 uniform float uHeld;
                 uniform float uHeldRadius;
                 uniform vec4 uFires[8];
+                uniform vec3 uFireRgb[8];
                 varying vec2 vLocal;
                 varying vec2 vTile;
                 varying vec3 vColor;
@@ -168,6 +175,8 @@ public final class MarshintineTerrainRenderer {
                 varying float vFogZ;
                 """ + MarshintineLightColours.glsl() + """
                 uniform vec3 uHeldColor;
+                uniform float uBlendLight;
+                varying vec3 vBlkRgb;
                 uniform float uSunShade;
                 uniform vec3 uSunDir;
                 uniform float uTime;
@@ -178,19 +187,30 @@ public final class MarshintineTerrainRenderer {
                     if (tex.a < 0.1) discard;
                     float sky = vLight.x * uDaylight;
                     vec3 blkRgb = blockRgb(vLight.y);   // v0.1.18 RGB block light
+                    if (uBlendLight > 0.5) {   // v0.1.148 Better Light: the colour blended from every light, per vertex
+                        float bl = max(vBlkRgb.r, max(vBlkRgb.g, vBlkRgb.b));
+                        blkRgb = mix(vec3(bl), vBlkRgb, uRgbLight);
+                    }
                     float blk = max(blkRgb.r, max(blkRgb.g, blkRgb.b));
                     float held = 0.0;
+                    // v0.1.148 Better Light: moving lights mix their colours with the block light, each weighted by
+                    // its strength to the fourth power, as in the mesher (the nearest light leads); brightness stays that of the strongest
+                    vec3 dynMix = blkRgb * (blk * blk * blk);
+                    float dynTop = blk;
                     if (uHeld > 0.0) {
                         float d = distance(vWorld, uPlayerPos);
                         float f = clamp(1.0 - d / uHeldRadius, 0.0, 1.0);
                         held = f * f * (3.0 - 2.0 * f) * uHeld;
+                        float h2 = held * held; dynMix += uHeldColor * h2 * h2; dynTop = max(dynTop, held);
                     }
                     for (int i = 0; i < 8; i++) {   // moving lights: campfires, dropped torches, wisps (v0.1.5, v0.1.21)
                         if (uFires[i].w > 0.0) {
                             float fr = max(1.0, floor(uFires[i].w)), fs = fract(uFires[i].w);
                             float fd = distance(vWorld, uFires[i].xyz);
                             float ff = clamp(1.0 - fd / fr, 0.0, 1.0);
-                            held = max(held, ff * ff * (3.0 - 2.0 * ff) * fs);
+                            float fl = ff * ff * (3.0 - 2.0 * ff) * fs;
+                            held = max(held, fl);
+                            float f2 = fl * fl; dynMix += uFireRgb[i] * f2 * f2; dynTop = max(dynTop, fl);
                         }
                     }
                     if (uFlicker > 0.0 && blk > sky) {   // v0.1.21: torch and lamp light breathes a little
@@ -203,6 +223,7 @@ public final class MarshintineTerrainRenderer {
                     // v0.1.18: where block or held light beats the sky, take on its colour (torches warm, magma red,
                     // marshdust blue...); uRgbLight 0 gives the old single warm tint
                     vec3 src = held > blk ? uHeldColor * held : blkRgb;
+                    if (uBlendLight > 0.5 && dynTop > 0.001) src = dynMix / max(0.0001, max(dynMix.r, max(dynMix.g, dynMix.b))) * dynTop;   // v0.1.148
                     vec3 hue = src / max(0.001, max(src.r, max(src.g, src.b)));
                     float warm = clamp(max(blk, held) - sky, 0.0, 1.0);
                     vec3 tint = mix(vec3(1.0), mix(vec3(1.12, 1.0, 0.84), hue * 1.08, uRgbLight), warm);
@@ -228,6 +249,7 @@ public final class MarshintineTerrainRenderer {
         GL20.glBindAttribLocation(prog, 2, "aColor");
         GL20.glBindAttribLocation(prog, 3, "aTile");
         GL20.glBindAttribLocation(prog, 4, "aLight");
+        GL20.glBindAttribLocation(prog, 5, "aBlkRgb");   // v0.1.148
         GL20.glLinkProgram(prog);
         if (GL20.glGetProgrami(prog, GL20.GL_LINK_STATUS) == 0) {
             System.err.println("[SHADER] terrain link failed: " + GL20.glGetProgramInfoLog(prog));
@@ -249,8 +271,8 @@ public final class MarshintineTerrainRenderer {
         uPlayerPos = GL20.glGetUniformLocation(prog, "uPlayerPos");
         uHeld = GL20.glGetUniformLocation(prog, "uHeld");
         uHeldRadius = GL20.glGetUniformLocation(prog, "uHeldRadius");
-        uFires = GL20.glGetUniformLocation(prog, "uFires");
-        uRgbLight = GL20.glGetUniformLocation(prog, "uRgbLight"); uHeldColor = GL20.glGetUniformLocation(prog, "uHeldColor");
+        uFires = GL20.glGetUniformLocation(prog, "uFires"); uFireRgb = GL20.glGetUniformLocation(prog, "uFireRgb");
+        uRgbLight = GL20.glGetUniformLocation(prog, "uRgbLight"); uLightPal = GL20.glGetUniformLocation(prog, "uLightPal"); uBlendLight = GL20.glGetUniformLocation(prog, "uBlendLight");   /* v0.1.148 */ uHeldColor = GL20.glGetUniformLocation(prog, "uHeldColor");
         uSunShade = GL20.glGetUniformLocation(prog, "uSunShade"); uSunDir = GL20.glGetUniformLocation(prog, "uSunDir");
         uTimeMain = GL20.glGetUniformLocation(prog, "uTime"); uFlicker = GL20.glGetUniformLocation(prog, "uFlicker");   // v0.1.21
         System.out.println("[RENDER] Terrain VBO shader initialized (id=" + terrainProgram + ")");
@@ -263,7 +285,7 @@ public final class MarshintineTerrainRenderer {
         if (v == 0 || f == 0) { if (v != 0) GL20.glDeleteShader(v); if (f != 0) GL20.glDeleteShader(f); System.err.println("[RENDER] fancy water unavailable, using fast water"); return; }
         int prog = GL20.glCreateProgram();
         GL20.glAttachShader(prog, v); GL20.glAttachShader(prog, f);
-        String[] attrs = {"aPos", "aLocal", "aColor", "aTile", "aLight"};
+        String[] attrs = {"aPos", "aLocal", "aColor", "aTile", "aLight", "aBlkRgb"};
         for (int i = 0; i < attrs.length; i++) GL20.glBindAttribLocation(prog, i, attrs[i]);
         GL20.glLinkProgram(prog);
         GL20.glDeleteShader(v); GL20.glDeleteShader(f);
@@ -338,7 +360,10 @@ public final class MarshintineTerrainRenderer {
         GL20.glUniform1f(uHeld, heldStrength);
         GL20.glUniform1f(uHeldRadius, Math.max(1f, heldRadius));
         if (uFires >= 0) GL20.glUniform4fv(uFires, FIRES);
+        if (uFireRgb >= 0) GL20.glUniform3fv(uFireRgb, FIRE_RGB);   // v0.1.148
         if (uRgbLight >= 0) GL20.glUniform1f(uRgbLight, rgbLight);
+        if (uLightPal >= 0) GL20.glUniform3fv(uLightPal, MarshintineLightColours.PALETTE);
+        if (uBlendLight >= 0) GL20.glUniform1f(uBlendLight, MarshintineMeshBuilder.blendLight() ? 1f : 0f);   /* v0.1.148: 16 colours, 8 of them given by BratRBI-iAPI */
         if (uHeldColor >= 0) GL20.glUniform3f(uHeldColor, heldR, heldG, heldB);
         if (uSunShade >= 0) GL20.glUniform1f(uSunShade, sunShade);
         if (uSunDir >= 0) GL20.glUniform3f(uSunDir, sunX, sunY, sunZ);
@@ -351,7 +376,7 @@ public final class MarshintineTerrainRenderer {
         } else {
             GL20.glUniform1f(terrainFogEnabledUniform, 0f);
         }
-        for (int i = 0; i < 5; i++) GL20.glEnableVertexAttribArray(i);
+        for (int i = 0; i < 6; i++) GL20.glEnableVertexAttribArray(i);
     }
 
     /** The terrain program's uniforms survive a program switch, so only the colour needs resetting. */
@@ -365,7 +390,7 @@ public final class MarshintineTerrainRenderer {
             glDisableClientState(GL_COLOR_ARRAY);
             return;
         }
-        for (int i = 0; i < 5; i++) GL20.glDisableVertexAttribArray(i);
+        for (int i = 0; i < 6; i++) GL20.glDisableVertexAttribArray(i);
         GL20.glUseProgram(0);
     }
 
@@ -391,6 +416,7 @@ public final class MarshintineTerrainRenderer {
             GL20.glVertexAttribPointer(2, 3, GL_FLOAT, false, VERTEX_STRIDE_BYTES, 20L);
             GL20.glVertexAttribPointer(3, 2, GL_FLOAT, false, VERTEX_STRIDE_BYTES, 32L);
             GL20.glVertexAttribPointer(4, 2, GL_FLOAT, false, VERTEX_STRIDE_BYTES, 40L);
+            GL20.glVertexAttribPointer(5, 3, GL_FLOAT, false, VERTEX_STRIDE_BYTES, 48L);   // v0.1.148 blended light colour
         } else {
             glVertexPointer(3, GL_FLOAT, VERTEX_STRIDE_BYTES, 0L);
             glTexCoordPointer(2, GL_FLOAT, VERTEX_STRIDE_BYTES, 12L);

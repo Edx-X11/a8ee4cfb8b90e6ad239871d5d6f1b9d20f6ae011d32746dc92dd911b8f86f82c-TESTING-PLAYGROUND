@@ -195,6 +195,7 @@ public final class MarshintineGameApp {
 
     /** Samples the player's biome twice a second, updates rule globals and sends :enter_biome on a change. */
     void tickScripting(float dt) {
+        MarshintineBratGlue.tick((long) worldTicks);   /* v0.1.148 BratRBI-iAPI tick listeners */
         scriptStateTimer -= dt;
         if (scriptStateTimer > 0f && scriptBiome != null) return;
         scriptStateTimer = 0.5f;
@@ -339,7 +340,7 @@ public final class MarshintineGameApp {
         playerName = MarshintineSession.current.username();
         System.out.println("[PROFILE] " + MarshintineSession.current.display() + (MarshintineSession.current.verified ? " (verified)" : " - " + MarshintineSession.current.problem));
         Path gameRoot = Paths.get("").toAbsolutePath().normalize();
-        System.out.println("[STEP 1] Loading project..."); RbiNbtStructureEngine.loadAllStructures(); MarshintineScripting.setWorld(scriptWorld()); MarshintineScripting.loadAll(gameRoot); baseProject = RbiContentLoader.loadProject(gameRoot, seedArg); RbisValidator.validateAndLog(gameRoot); System.out.println("[STEP 2] Project loaded.");
+        System.out.println("[STEP 1] Loading project..."); RbiNbtStructureEngine.loadAllStructures(); MarshintineScripting.setWorld(scriptWorld()); MarshintineScripting.loadAll(gameRoot); MarshintineBratGlue.start();   /* v0.1.148 BratRBI-iAPI: mods start, then light colours */ baseProject = RbiContentLoader.loadProject(gameRoot, seedArg); RbisValidator.validateAndLog(gameRoot); System.out.println("[STEP 2] Project loaded.");
         activeRealmSeed = baseProject.resolvedSeed();
         menu = new BetaMenuSystem(gameRoot);
         menu.avatarDrawer = this::drawInventoryAvatar;   // v0.1.93 the player in the inventory
@@ -369,7 +370,7 @@ public final class MarshintineGameApp {
         System.out.println("[STEP 6] Window created: " + window); glfwMakeContextCurrent(window); glfwShowWindow(window); GameOptions.applyVsync(window); GL.createCapabilities(); org.lwjgl.glfw.GLFW.glfwSetFramebufferSizeCallback(window, (winH, nw, nh) -> { if (nw > 0 && nh > 0) glViewport(0, 0, nw, nh); });
 
         // DISABLED_BY_UWU: MarshintineAtlasGenerator.ensureAtlases(gameRoot.resolve("textures"));
-        terrainTexId = loadPngTexture(gameRoot.resolve("textures/terrain_atlas.png")); menu.terrainTexId = terrainTexId;
+        terrainTexId = loadPngTexture(gameRoot.resolve("textures/terrain_atlas.png")); MarshintineBratGlue.texturesReady(); menu.terrainTexId = terrainTexId;
         guiTexId = loadPngTexture(gameRoot.resolve("textures/gui_atlas.png")); widgetsTexId = guiTexId;
         itemsTexId = loadPngTexture(gameRoot.resolve("textures/items_atlas.png")); ExtrudedItemMesh.init(gameRoot.resolve("textures/items_atlas.png")); menu.itemsTexId = itemsTexId;
         skinTexId = loadPngTexture(menu.skinFile);
@@ -925,8 +926,8 @@ public final class MarshintineGameApp {
         // Held light: a local glow round the player's eyes (never a global boost)
         float heldRadius = held == 13 ? 14f : (held == 82 || held == 175 ? 12f : (held == 7 || held == 8 ? 10f : (held == 238 ? 9f : 0f)));
         {   // v0.1.18: the held light takes its block's colour, and the sun's direction drives the Lighting Quality High shading
-            int hc = MarshintineLightColours.of(held == 8 ? 13 : held);
-            MarshintineTerrainRenderer.heldR = MarshintineLightColours.PALETTE[hc * 3]; MarshintineTerrainRenderer.heldG = MarshintineLightColours.PALETTE[hc * 3 + 1]; MarshintineTerrainRenderer.heldB = MarshintineLightColours.PALETTE[hc * 3 + 2];
+            float[] hc = MarshintineBetterLight.emitterRgb(held == 8 ? 13 : held & 0xFF);   /* v0.1.148: exact given colours too */
+            MarshintineTerrainRenderer.heldR = hc[0]; MarshintineTerrainRenderer.heldG = hc[1]; MarshintineTerrainRenderer.heldB = hc[2];
             double sa = worldTime * Math.PI * 2.0;
             MarshintineTerrainRenderer.sunX = (float) Math.sin(sa); MarshintineTerrainRenderer.sunY = (float) Math.cos(sa); MarshintineTerrainRenderer.sunZ = 0.3f;
         }
@@ -2383,7 +2384,7 @@ public final class MarshintineGameApp {
     }
 
     private static int[] tileUv(int b, int fg) { return MarshintineAtlasMap.terrainTile(b & 0xFF, fg); }
-    static int loadPngTexture(Path path) { int texId = glGenTextures(); glBindTexture(GL_TEXTURE_2D, texId); glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST); glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST); glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, org.lwjgl.opengl.GL12.GL_CLAMP_TO_EDGE); glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, org.lwjgl.opengl.GL12.GL_CLAMP_TO_EDGE); try { BufferedImage img = ImageIO.read(path.toFile()); int w = img.getWidth(), h = img.getHeight(); int[] pixels = new int[w * h]; img.getRGB(0, 0, w, h, pixels, 0, w); if (path.getFileName() != null && path.getFileName().toString().equals("terrain_atlas.png")) { int[] items = null; int iw = 0, ih = 0; try { BufferedImage it = ImageIO.read(path.resolveSibling("items_atlas.png").toFile()); if (it != null) { iw = it.getWidth(); ih = it.getHeight(); items = new int[iw * ih]; it.getRGB(0, 0, iw, ih, items, 0, iw); } } catch (Exception ignoredItems) {} MarshintineTextureFixups.fixTerrain(pixels, w, h, items, iw, ih); pixels = MarshintineAtlasExt.extendTerrain(pixels, w, h); h = pixels.length / w;   /* v0.1.13: 16 x 32 sheet in memory */ } else if (path.getFileName() != null && path.getFileName().toString().equals("items_atlas.png")) { int[][] terr = MarshintineTextureFixups.readSiblingTerrain(path); if (terr != null) MarshintineTextureFixups.fixItems(pixels, w, h, terr[0], terr[1][0], terr[1][1]); else MarshintineTextureFixups.fixItems(pixels, w, h); pixels = MarshintineAtlasExt.extendItems(pixels, w, h); h = pixels.length / w; } ByteBuffer buf = MemoryUtil.memAlloc(w * h * 4); for (int argb : pixels) buf.put((byte) ((argb >>> 16) & 0xFF)).put((byte) ((argb >>> 8) & 0xFF)).put((byte) (argb & 0xFF)).put((byte) ((argb >>> 24) & 0xFF)); buf.flip(); glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, w, h, 0, GL_RGBA, GL_UNSIGNED_BYTE, buf); MemoryUtil.memFree(buf); } catch (Exception e) { ByteBuffer fb = MemoryUtil.memAlloc(4).put((byte) 244).put((byte) 114).put((byte) 182).put((byte) 255).flip(); glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, 1, 1, 0, GL_RGBA, GL_UNSIGNED_BYTE, fb); MemoryUtil.memFree(fb); } return texId; }
+    static int loadPngTexture(Path path) { int texId = glGenTextures(); glBindTexture(GL_TEXTURE_2D, texId); glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST); glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST); glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, org.lwjgl.opengl.GL12.GL_CLAMP_TO_EDGE); glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, org.lwjgl.opengl.GL12.GL_CLAMP_TO_EDGE); try { BufferedImage img = ImageIO.read(path.toFile()); int w = img.getWidth(), h = img.getHeight(); int[] pixels = new int[w * h]; img.getRGB(0, 0, w, h, pixels, 0, w); if (path.getFileName() != null && path.getFileName().toString().equals("terrain_atlas.png")) { int[] items = null; int iw = 0, ih = 0; try { BufferedImage it = ImageIO.read(path.resolveSibling("items_atlas.png").toFile()); if (it != null) { iw = it.getWidth(); ih = it.getHeight(); items = new int[iw * ih]; it.getRGB(0, 0, iw, ih, items, 0, iw); } } catch (Exception ignoredItems) {} MarshintineTextureFixups.fixTerrain(pixels, w, h, items, iw, ih); pixels = MarshintineAtlasExt.extendTerrain(pixels, w, h); h = pixels.length / w; MarshintineBetterLight.terrainPixels = pixels; MarshintineBetterLight.terrainW = w;   /* v0.1.148 texture light colours */   /* v0.1.13: 16 x 32 sheet in memory */ } else if (path.getFileName() != null && path.getFileName().toString().equals("items_atlas.png")) { int[][] terr = MarshintineTextureFixups.readSiblingTerrain(path); if (terr != null) MarshintineTextureFixups.fixItems(pixels, w, h, terr[0], terr[1][0], terr[1][1]); else MarshintineTextureFixups.fixItems(pixels, w, h); pixels = MarshintineAtlasExt.extendItems(pixels, w, h); h = pixels.length / w; } ByteBuffer buf = MemoryUtil.memAlloc(w * h * 4); for (int argb : pixels) buf.put((byte) ((argb >>> 16) & 0xFF)).put((byte) ((argb >>> 8) & 0xFF)).put((byte) (argb & 0xFF)).put((byte) ((argb >>> 24) & 0xFF)); buf.flip(); glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, w, h, 0, GL_RGBA, GL_UNSIGNED_BYTE, buf); MemoryUtil.memFree(buf); } catch (Exception e) { ByteBuffer fb = MemoryUtil.memAlloc(4).put((byte) 244).put((byte) 114).put((byte) 182).put((byte) 255).flip(); glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, 1, 1, 0, GL_RGBA, GL_UNSIGNED_BYTE, fb); MemoryUtil.memFree(fb); } return texId; }
 
     /**
      * Buried camera (v0.1.5): with the eyes inside a solid block the whole view is covered by that block's own texture,
@@ -2433,20 +2434,20 @@ public final class MarshintineGameApp {
         java.util.List<MarshintineDynamicLights.Light> lights = new java.util.ArrayList<>();
         for (int[] f : nearFires) {   // flickering firelight for the terrain shader
             float flick = 0.78f + 0.12f * (float) Math.sin(t * 9.3 + f[0] * 1.7) + 0.07f * (float) Math.sin(t * 23.1 + f[2] * 2.9) + 0.03f * (float) Math.sin(t * 41.0);
-            lights.add(new MarshintineDynamicLights.Light(f[0] + 0.5, f[1] + 0.6, f[2] + 0.5, 9, flick));
+            lights.add(new MarshintineDynamicLights.Light(f[0] + 0.5, f[1] + 0.6, f[2] + 0.5, 9, flick, MarshintineBetterLight.emitterRgb(72)));
         }
         { int[] hl = spectator ? null : MarshintineHollowBelow.heldLight(menu.invIds[selectedSlot] & 0xFFFF);   // v0.1.77: light in hand
-          if (hl != null) lights.add(new MarshintineDynamicLights.Light(px, py + 1.2, pz, hl[0], hl[1] / 100f)); }
-        for (MarshintineVoidRifts.Rift r : MarshintineVoidRifts.RIFTS) lights.add(new MarshintineDynamicLights.Light(r.x + 0.5, r.y + 2.0, r.z + 0.5, 11, 0.85f));   // v0.1.79: a rift glows
+          if (hl != null) lights.add(new MarshintineDynamicLights.Light(px, py + 1.2, pz, hl[0], hl[1] / 100f, MarshintineBetterLight.emitterRgb(95) /* the Hollow's glows: lichen green */)); }
+        for (MarshintineVoidRifts.Rift r : MarshintineVoidRifts.RIFTS) lights.add(new MarshintineDynamicLights.Light(r.x + 0.5, r.y + 2.0, r.z + 0.5, 11, 0.85f, MarshintineDynamicLights.RIFT));   // v0.1.79: a rift glows
         for (ItemDrop d : drops) {   // v0.1.21: a dropped torch, lantern or lamp lights the ground around it
             int[] il = MarshintineDynamicLights.itemLight(d.blockId);
-            if (il != null) lights.add(new MarshintineDynamicLights.Light(d.x, d.y + 0.3, d.z, il[0], il[1] / 100f));
+            if (il != null) lights.add(new MarshintineDynamicLights.Light(d.x, d.y + 0.3, d.z, il[0], il[1] / 100f, MarshintineBetterLight.emitterRgb(d.blockId & 0xFF)));   /* v0.1.148 in its own colour */
         }
         for (MobEntity m : mobs) {   // v0.1.21: glowing creatures
-            if (m.kind == MarshintineStratosphere.WISP) lights.add(new MarshintineDynamicLights.Light(m.x, m.y + 0.6, m.z, 6, 0.6f));
-            else if (m.kind == MarshintineHostiles.LOST_MINER) lights.add(new MarshintineDynamicLights.Light(m.x, m.y + 1.0, m.z, 5, 0.5f));
+            if (m.kind == MarshintineStratosphere.WISP) lights.add(new MarshintineDynamicLights.Light(m.x, m.y + 0.6, m.z, 6, 0.6f, MarshintineDynamicLights.WISP));
+            else if (m.kind == MarshintineHostiles.LOST_MINER) lights.add(new MarshintineDynamicLights.Light(m.x, m.y + 1.0, m.z, 5, 0.5f, MarshintineBetterLight.emitterRgb(82)));   /* a lantern */
         }
-        MarshintineDynamicLights.pick(lights, px, py, pz, MarshintineTerrainRenderer.FIRES);
+        MarshintineDynamicLights.pick(lights, px, py, pz, MarshintineTerrainRenderer.FIRES, MarshintineTerrainRenderer.FIRE_RGB);
         boolean night = Math.cos(worldTime * Math.PI * 2.0) < -0.2;
         boolean warm = MarshintineShrines.blessed(MarshintineShrines.AODH);   // v0.1.75: Aodh of the Hearth
         for (int[] f : nearFires) if (Math.hypot(f[0] + 0.5 - px, f[2] + 0.5 - pz) <= MarshintineCampfires.WARM_RADIUS && Math.abs(f[1] - py) < 4) warm = true;

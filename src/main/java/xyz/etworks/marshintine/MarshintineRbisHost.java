@@ -67,7 +67,7 @@ public final class MarshintineRbisHost {
 
     static final String[] KINDS = {"biome", "structure", "worldgen", "ore", "achievement", "recipe", "trades", "tool_tier",
             "harvest", "feature", "atmosphere", "classic_feel", "mob", "quest", "poi", "item_def", "network",
-            "particle", "particle_effect"};   /* v0.1.147 data-driven particle styles and effects (data/marshintine_particles.rbis) */
+            "particle", "particle_effect", "light_source"};   /* v0.1.147 data-driven particle styles and effects (data/marshintine_particles.rbis) */
 
     private static volatile Interpreter in;
     private static volatile World world;

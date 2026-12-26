@@ -74,6 +74,7 @@ public final class MarshintineWorldLifecycle {
             boolean water = chunkWorld.getBlock(mx, my, mz) == MarshintineGameApp.WATER;
             app.mobs.add(new MarshintineGameApp.MobEntity(water || (i % 3 == 0), mx + 0.5, my + (water ? 2.2 : 1.1), mz + 0.5));
         }
+        MarshintineBratGlue.worldLoaded(app.activeRealmName);   /* v0.1.148 BratRBI-iAPI */
     }
 
     /**
@@ -279,6 +280,7 @@ public final class MarshintineWorldLifecycle {
 
     /** Queues all realm saves for the active game and waits for the writer thread to finish (window shutdown). */
     public void saveOnExit() {
+        MarshintineBratGlue.worldUnloading(app.activeRealmName);   /* v0.1.148 BratRBI-iAPI */
         if (app.menu != null && app.menu.screen != BetaMenuSystem.Screen.TITLE) {
             app.menu.returnAllGridItems();   // the window closed with items on the cursor or in a grid: keep them
             MarshintineRealmStorage.saveRealmState(app.activeRealmName, app.activeRealmSeed, app.px, app.py, app.pz, app.yaw, app.pitch, app.playerHealth, app.playerHunger, 0);
@@ -290,6 +292,7 @@ public final class MarshintineWorldLifecycle {
 
     /** Saves realm files when returning to the title screen, then clears the session so nothing carries over. */
     public void saveForQuitToTitle() {
+        MarshintineBratGlue.worldUnloading(app.activeRealmName);   /* v0.1.148 BratRBI-iAPI */
         MarshintineRealmStorage.saveRealmState(app.activeRealmName, app.activeRealmSeed, app.px, app.py, app.pz, app.yaw, app.pitch, app.playerHealth, app.playerHunger, 0);
         MarshintineRegionStorage.saveFullRealm(app.activeRealmName, app.activeRealmSeed, app.chunkWorld, app.px, app.py, app.pz, app.yaw, app.pitch, app.playerHealth, app.playerHunger, app.menu.invIds, app.menu.invCounts);
         saveActiveRealm();

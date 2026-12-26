@@ -1,0 +1,17 @@
+// data/marshintine_lights.rbis - light colours (Alpha v0.1.148, BratRBI-iAPI + Better Light)
+//
+// LIGHT SOURCES: game.light_source(id, { block: ..., color: ... }) gives a block that already gives off light the
+// colour its light shines in.
+//   block: the block's name ("marshintine:monster_cage", "monster_cage") or its number.
+//   color: "#RRGGBB", or "texture" to take the colour from the block's own texture (the average of its brightest
+//          pixels, made a little more vivid), as the Better Light mod for Beta 1.7.3 does.
+// This sets colour, not brightness. There are eight free colour slots beside the game's own eight; when they are
+// full, a new colour shares the nearest one there is. Changes take effect on /reload.
+//
+// Script mods also get the BratRBI-iAPI start-up stages as events: :iapi_pre_init, :iapi_init, :iapi_post_init and
+// :iapi_reload, each with { api, version, mods }. Register them in `on init` with self.register_event(...).
+//
+// The game's own lights keep their built-in colours, so this file only holds examples. Remove the // to try one:
+//
+// game.light_source("marshintine:monster_cage_glow", { block: "monster_cage", color: "texture" })
+// game.light_source("marshintine:toadstool_glow", { block: "brown_toadstool", color: "#FFB070" })
