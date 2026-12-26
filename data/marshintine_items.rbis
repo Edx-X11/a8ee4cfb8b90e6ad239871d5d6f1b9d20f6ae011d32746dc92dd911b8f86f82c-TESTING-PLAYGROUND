@@ -517,4 +517,7 @@ game.register_items([
     { id: 641, key: "void_star", name: "VOID STAR", icon: [8, 35], stack: 1, category: :miscellaneous },   // v0.1.136 the Undercity's power
     { id: 642, key: "chiseled_bookshelf", name: "CHISELED BOOKSHELF", icon: [9, 35], stack: 64, category: :building_materials },   // v0.1.142 shelves and lecterns
     { id: 643, key: "lectern", name: "LECTERN", icon: [10, 35], stack: 64, category: :building_materials },   // v0.1.142
+    { id: 644, key: "writers_table", name: "WRITER'S TABLE", icon: [11, 35], stack: 64, category: :decoration },   // v0.1.143 the Writer's Desk
+    { id: 645, key: "scroll", name: "SCROLL", icon: [12, 35], stack: 1, category: :tools },   // v0.1.143
+    { id: 646, key: "written_scroll", name: "WRITTEN SCROLL", icon: [13, 35], stack: 1, category: :tools },   // v0.1.143
 ])

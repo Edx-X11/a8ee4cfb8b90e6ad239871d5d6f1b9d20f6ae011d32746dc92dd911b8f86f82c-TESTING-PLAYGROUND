@@ -18,6 +18,30 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.143: The Writer's Desk
+
+- **Scrolls** are a new thing to write on.
+  - A scroll is one long page between two wooden rods, so it holds more writing per page than a book.
+  - Scrolls can carry an embedded map, just like books and quills.
+  - Sign a scroll to turn it into a Written Scroll that keeps its title and author.
+  - Roll one from a stick, a sheet of paper and another stick, in a column.
+- **The Writer's Table** lets you dye pages and ink.
+  - Use it while holding a book, a journal or a scroll. The book opens with two new buttons: DYE PAPER and DYE INK.
+  - Pick one of eight dyes: heather, berry, sulfur, rose pink, sea cyan, peat amber, charcoal or bone. Each use spends one dye.
+  - Dyes you are not carrying are shown dimmed.
+  - Craft it from a feather on a book, with planks around it.
+- **Dyed titles.** A signed journal or scroll shows its title in its ink colour in the tooltip, along with who wrote it, what it is dyed with and whether it holds a map.
+- **Dyeable signs.** Use any of the eight dyes on a sign to change the colour of its writing. Old signs keep their dark ink.
+- Scrolls can go on chiseled bookshelves and lecterns.
+
+### For developers
+
+- New class `MarshintineWriting`.
+- Items 644 to 646. Smooth Stone state 135, tiles 229 and 230.
+- Books gain optional trailing fields `kind`, `paper` and `ink`. Signs store `facing,colour|lines`, and older saves still load.
+- V01143WritersDeskTest runs 35 checks.
+- Removed Attam.
+
 ## Alpha v0.1.142: Shelves and Lecterns
 
 - **The chiseled bookshelf** holds six books of any kind: plain books, books and quills, journals, lore books, enchanted books and Elder Tomes.

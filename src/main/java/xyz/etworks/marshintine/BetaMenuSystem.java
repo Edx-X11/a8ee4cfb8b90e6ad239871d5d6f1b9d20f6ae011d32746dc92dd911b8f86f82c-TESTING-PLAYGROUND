@@ -478,6 +478,8 @@ public final class BetaMenuSystem {
         if (shapes != null) return shapes;
         int[] v1116 = MarshintineSeas.recipe(p, h, w);   /* v0.1.116 the Cobalt and Sky Rods */
         if (v1116 != null) return v1116;
+        int[] v1143 = MarshintineWriting.recipe(p, h, w);   /* v0.1.143 scrolls and the Writer's Table */
+        if (v1143 != null) return v1143;
         int[] v1142 = MarshintineLibrary.recipe(p, h, w);   /* v0.1.142 the chiseled bookshelf and the lectern */
         if (v1142 != null) return v1142;
         int[] v1136 = MarshintineUndercity.recipe(p, h, w);   /* v0.1.136 the Void Star */
@@ -1407,7 +1409,7 @@ return true;
                 glDisable(GL_TEXTURE_2D); glColor3f(0.1f, 0.1f, 0.1f); fillRect(x + 4, y + sz - 6, sz - 8, 3);
                 glColor3f(1f - pct, pct, 0.25f); fillRect(x + 4, y + sz - 6, (int) ((sz - 8) * pct), 3);
                 if (hovered) { int sIdx = (y > 400) ? ((x - ((1280 - 396) / 2 + 14)) / 40) : -1; String ench = ToolAttributeSystem.slotEnchantName.containsKey(sIdx) ? " [" + ToolAttributeSystem.slotEnchantName.get(sIdx) + " " + ToolAttributeSystem.slotEnchantLevel.get(sIdx) + "]" : ""; hoverTip = blockFullName(id) + " (" + curD + "/" + maxD + ")" + ench; richTip = MarshintineTooltip.forItem(blockFullName(id), tag, curD + "/" + maxD, false, ench.isEmpty() ? null : ench.trim()); }
-            } else if (hovered) { hoverTip = blockFullName(id) + MarshintineBaubles.tip(id); richTip = MarshintineTooltip.forItem(blockFullName(id), tag, "", false, MarshintineBaubles.tip(id)); }   // v0.1.112: what a bauble does
+            } else if (hovered) { hoverTip = blockFullName(id) + MarshintineBaubles.tip(id); richTip = MarshintineWriting.writable(id) ? MarshintineWriting.tooltip(id, tag, blockFullName(id)) : MarshintineTooltip.forItem(blockFullName(id), tag, "", false, MarshintineBaubles.tip(id)); }   // v0.1.112: what a bauble does
         }
     }
 

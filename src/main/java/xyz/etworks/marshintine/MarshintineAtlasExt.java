@@ -69,6 +69,7 @@ public final class MarshintineAtlasExt {
         MarshintineUndercity.paintTerrain(out, w, cell);   /* v0.1.136 */
         MarshintineNexusHub.paintTerrain(out, w, cell);   /* v0.1.139 */
         MarshintineLibrary.paintTerrain(out, w, cell);   /* v0.1.142 */
+        MarshintineWriting.paintTerrain(out, w, cell);   /* v0.1.143 */
         return out;
     }
 

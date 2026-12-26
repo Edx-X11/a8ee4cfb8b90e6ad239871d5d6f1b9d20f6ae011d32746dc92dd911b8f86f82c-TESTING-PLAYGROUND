@@ -255,12 +255,15 @@ Creature kinds 23 (Storm Sentinel) and 24 (Sky Wisp) are the citadel guardians (
 | 641 | void_star | Void Star | the Undercity Stations' power: 4 voidsilver corners, 4 gloamite sides round a Void Eye; maintenance lockers (4%) (v0.1.136; the Starcradle takes it in v0.1.137) |
 | 642 | chiseled_bookshelf | Chiseled Bookshelf | holds six books, its face fills as they go in; planks over slabs over planks (v0.1.142) |
 | 643 | lectern | Lectern | holds one book for anyone to read; crouch to take it back; slabs round a bookshelf (v0.1.142) |
+| 644 | writers_table | Writer's Table | open a book or scroll at it to dye the paper or the ink with any of eight dyes (v0.1.143) |
+| 645 | scroll | Scroll | one tall page per side, rolled on wooden rods; can embed a map; stick, paper, stick (v0.1.143) |
+| 646 | written_scroll | Written Scroll | a signed scroll; its title shows in its ink colour (v0.1.143) |
 
 Undercity machinery (v0.1.137), Smooth Stone states with no item and no drop: 117 empty Starcradle (tile 210), 118 dead
 portal (211), 119 breaker open (tile 212), 120 breaker closed (213, glows), 121 lit Starcradle (214, glows), 122 live
 portal (215, glows), 123 dead billboard pane (216), 124 ticket gate (217). The Nexus (v0.1.139): 125 riveted Nexus iron (tile 218, no item). Shelves and lecterns (v0.1.142, MarshintineLibrary): items 642 Chiseled Bookshelf, 643 Lectern; states 126..132 chiseled
 bookshelf holding 0..6 books (tiles 219..225), 133 lectern, 134 lectern with a book (tiles 226 side, 227 top, 228 top with
-book). Next free: item 644, state 135, tile 229.
+book). Next free: item 647, state 136, tile 231. v0.1.143: state 135 the Writer's Table, tiles 229 (desk top) and 230 (side).
 
 Elder enchantments (v0.1.141, MarshintineElder, weight 0, only from Nexus Elder Tomes): 28 Gatewalker, 29 Heartflame,
 30 Keywright, 31 Tineri's Aegis, 32 Voidsealed, 33 Dockmaster's Eye. Next free enchantment: 34.

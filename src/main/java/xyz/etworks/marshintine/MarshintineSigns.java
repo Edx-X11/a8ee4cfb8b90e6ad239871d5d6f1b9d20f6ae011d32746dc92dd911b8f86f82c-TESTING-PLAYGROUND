@@ -67,7 +67,10 @@ public final class MarshintineSigns {
     }
 
     public static int decodeFacing(String s) {
-        try { return s == null || s.indexOf('|') < 0 ? 4 : Integer.parseInt(s.substring(0, s.indexOf('|'))); } catch (NumberFormatException e) { return 4; }
+        if (s == null || s.indexOf('|') < 0) return 4;
+        String head = s.substring(0, s.indexOf('|'));
+        if (head.indexOf(',') >= 0) head = head.substring(0, head.indexOf(','));   /* v0.1.143: "facing,colour" */
+        try { return Integer.parseInt(head); } catch (NumberFormatException e) { return 4; }
     }
 
     public void beginEdit(int x, int y, int z, int facing) {
@@ -100,7 +103,8 @@ public final class MarshintineSigns {
     public void finishEdit() {
         if (editingKey == null) return;
         boolean empty = true; for (String l : lines) empty &= l.isBlank();
-        if (empty) texts.remove(editingKey); else texts.put(editingKey, encode(facing, lines));
+        int colour = MarshintineWriting.signColour(texts.get(editingKey));   /* v0.1.143: rewriting a dyed sign keeps its colour */
+        if (empty) texts.remove(editingKey); else texts.put(editingKey, MarshintineWriting.withSignColour(encode(facing, lines), colour));
         editingKey = null; closeRequested = false;
     }
 
@@ -162,10 +166,12 @@ public final class MarshintineSigns {
                 glRotatef(rot, 0, 1, 0);
                 float k = 0.0085f;
                 glScalef(k, -k, k);
+                int dye = MarshintineWriting.signColour(e.getValue());   /* v0.1.143 dyed letters */
+                float[] ink = dye < 0 ? new float[]{0.16f, 0.10f, 0.05f} : MarshintineWriting.inkOf(dye);
                 for (int i = 0; i < LINES; i++) {
                     String t = ls[i];
                     int wpx = t.length() * 6;
-                    ui.drawText(-wpx / 2, -26 + i * 13, t, 1.0f, 0.16f, 0.10f, 0.05f);
+                    ui.drawText(-wpx / 2, -26 + i * 13, t, 1.0f, ink[0], ink[1], ink[2]);
                 }
                 glPopMatrix();
             }

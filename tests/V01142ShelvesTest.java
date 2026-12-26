@@ -11,7 +11,7 @@ public class V01142ShelvesTest {
         MarshintineScripting.loadAll(Path.of("."));
         MarshintineItemRegistry.ItemDef c = MarshintineItemRegistry.get(MarshintineLibrary.CHISELED), l = MarshintineItemRegistry.get(MarshintineLibrary.LECTERN);
         check(c != null && c.displayName.equals("CHISELED BOOKSHELF") && l != null && l.displayName.equals("LECTERN"), "two new items: Chiseled Bookshelf (642) and Lectern (643)");
-        check(MarshintineItemRegistry.LAST_EXTRA == 643, "the item list ends at 643");
+        check(MarshintineItemRegistry.LAST_EXTRA >= 643, "the item list reaches 643");
         int[] shelfGrid = {10, 10, 10, 65, 65, 65, 10, 10, 10}, lecternGrid = {65, 65, 65, 0, 40, 0, 0, 65, 0};
         check(Arrays.equals(MarshintineLibrary.recipe(shelfGrid, 3, 3), new int[]{642, 1}) && Arrays.equals(MarshintineLibrary.recipe(lecternGrid, 3, 3), new int[]{643, 1}), "crafted from planks and slabs, and slabs round a bookshelf");
         check(MarshintineLibrary.recipe(new int[]{10, 10, 10, 10, 10, 10, 10, 10, 10}, 3, 3) == null, "other grids make nothing here");

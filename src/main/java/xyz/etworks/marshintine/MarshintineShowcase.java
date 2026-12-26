@@ -56,6 +56,7 @@ public final class MarshintineShowcase {
                     case "book" -> GameOptions.recipeBook = Boolean.parseBoolean(p[1]);   // v0.1.93
                     case "kit" -> { KIT.clear(); for (String e : p[1].split(",")) { String[] q = e.split(":"); KIT.add(new int[]{Integer.parseInt(q[0]), q.length > 1 ? Integer.parseInt(q[1]) : 1, q.length > 2 ? Integer.parseInt(q[2]) : 0}); } }   // v0.1.91: slots from 0 as id:count:tag
                     case "title" -> { TITLE = p[1]; MarshintinePanoramaWorld.OVERRIDE = new long[]{Long.parseLong(p[2]), Long.parseLong(p[3]), Long.parseLong(p[4])}; }   // v0.1.65: the title screen over a seed and spot
+                    case "signtext" -> SIGN_TEXTS.add(new String[]{p[1], p[2], p[3], l.substring(l.indexOf(p[4], l.indexOf(p[3]) + p[3].length())).trim().replace("\\n", "\n")});   /* v0.1.143: x y z facing[,dye]|lines */
                     case "ucpower" -> UC_POWER = true;   /* v0.1.137: the Undercity Station in the shots is woken */
                     case "farmdemo" -> FARM_DEMO = true;   // v0.1.71: a farm on the stage (needs "stage")
                     case "stage" -> STAGE = new int[]{Integer.parseInt(p[1]), Integer.parseInt(p[2]), Integer.parseInt(p[3])};   // v0.1.67: an open grass yard (x y z = its centre floor)
@@ -113,6 +114,7 @@ public final class MarshintineShowcase {
             if (py < Integer.MIN_VALUE + 1000) { int off = py - Integer.MIN_VALUE; py = 0; for (int yy = 400; yy > 0; yy--) { int b = g.chunkWorld.getBlockIfLoaded(pl[0], yy, pl[2]) & 0xFF; if (b != 0 && b != 5 && b != 97 && !(b == MarshintineStates114.STONE_HOST && yy > 0 && false)) { py = yy + off; break; } } pl[1] = py; System.out.println("[SHOWCASE] placed at y " + py); }
             g.chunkWorld.setBlock(pl[0], py, pl[2], pl[3], pl[4]);
         }
+        for (String[] st : SIGN_TEXTS) g.signs.texts.put(MarshintineSigns.key(Integer.parseInt(st[0]), Integer.parseInt(st[1]), Integer.parseInt(st[2])), st[3]);   /* v0.1.143 */
         if (s.name().contains("_table") && g.menu.screen != BetaMenuSystem.Screen.CRAFTING_TABLE) g.menu.screen = BetaMenuSystem.Screen.CRAFTING_TABLE;   /* v0.1.95: the workbench and its recipe guide */
         if (s.name().contains("_fill") && g.menu.tableGrid[0] == 0 && g.menu.tableGrid[1] == 0) for (MarshintineRecipeGuide.Recipe r : MarshintineRecipeGuide.latest()) if (r.out() == 15) {   /* v0.1.95: a guide click */
             MarshintineRecipeGuide.fill(r, 1, 3, g.menu.tableGrid, g.menu.tableCounts, g.menu.tableGridTags, g.menu.invIds, g.menu.invCounts, g.menu.invTags); break; }
@@ -160,6 +162,21 @@ public final class MarshintineShowcase {
         System.arraycopy(BAUBLES, 0, g.menu.baubleIds, 0, 8); g.menu.heartCanisters = CANISTERS[0]; g.menu.eonCanisters = CANISTERS[1];   /* v0.1.112 */
         for (int i = 0; i < KIT.size() && i < 36; i++) { int[] k = KIT.get(i); g.menu.invIds[i] = k[0]; g.menu.invCounts[i] = k[1]; g.menu.invTags[i] = k[2]; }   // v0.1.91
         if (s.name().contains("_ench")) for (int i = 0; i < 9; i++) if (g.menu.invIds[i] != 0 && MarshintineEnchants.enchantable(g.menu.invIds[i])) g.menu.invTags[i] = MarshintineToolWear.withWear(MarshintineEnchants.withSet(0, java.util.Map.of(MarshintineEnchants.UNBREAKING, 3)), MarshintineToolWear.wear(g.menu.invTags[i]));
+        java.util.regex.Matcher sm = java.util.regex.Pattern.compile("_scroll(\\d)_(\\d)").matcher(s.name());   /* v0.1.143: "_scroll<paper>_<ink>" (9 = plain); "_desk" opens it at the Writer's Table */
+        if (sm.find() && !s.name().equals(lastScroll)) {
+            lastScroll = s.name();
+            MarshintineBooks.Book b = MarshintineLoreGen.generate(3);
+            b.signed = !s.name().contains("_desk"); b.kind = 1;
+            if (bookText != null) { b.pages.clear(); b.pages.add(bookText); }
+            if (bookTitle != null) b.title = bookTitle;
+            int pp = Integer.parseInt(sm.group(1)), ii = Integer.parseInt(sm.group(2));
+            b.paper = MarshintineWriting.validDye(pp); b.ink = MarshintineWriting.validDye(ii);
+            g.menu.playerName = "Showcase";
+            g.menu.book.open(b, -2);
+            if (s.name().contains("_desk")) { g.menu.book.atTable = true; g.menu.book.palette = 2; java.util.Arrays.fill(g.menu.book.dyes, true); }
+            g.menu.screen = BetaMenuSystem.Screen.BOOK_UI;
+            return;
+        }
         java.util.regex.Matcher bm = java.util.regex.Pattern.compile("_lore(\\d+)").matcher(s.name());   // v0.1.39: "..._lore<n>" opens that generated book over the view
         if (bm.find() && g.menu.screen != BetaMenuSystem.Screen.BOOK_UI) {
             MarshintineBooks.Book b = MarshintineLoreGen.generate(Integer.parseInt(bm.group(1)));
@@ -169,7 +186,7 @@ public final class MarshintineShowcase {
             g.menu.playerName = "Showcase";
             g.menu.book.open(b, -1);
             g.menu.screen = BetaMenuSystem.Screen.BOOK_UI;
-        } else if (!bm.reset().find() && g.menu.screen == BetaMenuSystem.Screen.BOOK_UI) g.menu.screen = BetaMenuSystem.Screen.IN_GAME;
+        } else if (!bm.reset().find() && !s.name().contains("_scroll") && g.menu.screen == BetaMenuSystem.Screen.BOOK_UI) g.menu.screen = BetaMenuSystem.Screen.IN_GAME;
     }
 
     static int[] NERO_DEMO = null;
@@ -177,6 +194,8 @@ public final class MarshintineShowcase {
 
     /** v0.1.62: a sealed room deep underground, a meadow inside, its ceiling studded with NeroStone. */
     static int[] STAGE = null; static boolean FARM_DEMO = false; static boolean UC_POWER = false;
+    static final List<String[]> SIGN_TEXTS = new ArrayList<>();
+    static String lastScroll = "";
     static final java.util.List<double[]> POSED = new java.util.ArrayList<>();
     static final java.util.List<MarshintineGameApp.MobEntity> POSED_MOBS = new java.util.ArrayList<>();
     static boolean stageBuilt = false;

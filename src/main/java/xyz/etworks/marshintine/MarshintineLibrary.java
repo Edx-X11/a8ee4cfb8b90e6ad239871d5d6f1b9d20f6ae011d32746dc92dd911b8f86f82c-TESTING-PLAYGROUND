@@ -31,7 +31,7 @@ public final class MarshintineLibrary {
     /** Any book: plain, book and quill, signed journal, enchanted book (and so Elder Tomes). */
     public static boolean isBook(int id) {
         int i = id & 0xFFFF;
-        return i == 144 || i == MarshintineItemRegistry.BOOK_AND_QUILL || i == MarshintineItemRegistry.SIGNED_JOURNAL || i == MarshintineEnchants.BOOK;
+        return i == 144 || i == MarshintineItemRegistry.BOOK_AND_QUILL || i == MarshintineItemRegistry.SIGNED_JOURNAL || i == MarshintineEnchants.BOOK || MarshintineWriting.isScroll(i);   /* v0.1.143 scrolls too */
     }
 
     // ---- the rules, on plain arrays (tested on their own) ----
@@ -191,7 +191,7 @@ public final class MarshintineLibrary {
     /** Reads the lectern's book: a journal or written book opens in the book view, read only; anything else is described. */
     static void read(MarshintineGameApp app, int id, int tag) {
         int i = id & 0xFFFF;
-        if (i == MarshintineItemRegistry.SIGNED_JOURNAL || i == MarshintineItemRegistry.BOOK_AND_QUILL) {
+        if (i == MarshintineItemRegistry.SIGNED_JOURNAL || i == MarshintineItemRegistry.BOOK_AND_QUILL || MarshintineWriting.isScroll(i)) {
             app.openLecternBook(tag);
             return;
         }

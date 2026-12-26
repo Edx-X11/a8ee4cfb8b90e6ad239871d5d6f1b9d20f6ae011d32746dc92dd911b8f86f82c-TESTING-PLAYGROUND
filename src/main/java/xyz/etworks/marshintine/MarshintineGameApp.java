@@ -2756,7 +2756,7 @@ public final class MarshintineGameApp {
             mapRevisionShown = -1;
             return true;
         }
-        if (held == MarshintineItemRegistry.BOOK_AND_QUILL || held == MarshintineItemRegistry.SIGNED_JOURNAL) { openBook(selectedSlot); return true; }
+        if (held == MarshintineItemRegistry.BOOK_AND_QUILL || held == MarshintineItemRegistry.SIGNED_JOURNAL || MarshintineWriting.isScroll(held)) { openBook(selectedSlot); return true; }   /* v0.1.143 scrolls */
         if (held == MarshintineItemRegistry.CAKE && placeBlock != null) {
             int bx = placeBlock[0], by = placeBlock[1], bz = placeBlock[2];
             if (by <= InfiniteChunkWorld.MIN_Y || by >= InfiniteChunkWorld.MAX_Y - 1 || collidesBoxAt(bx, by, bz)) return true;
@@ -2775,15 +2775,18 @@ public final class MarshintineGameApp {
     void openBook(int slot) {
         int tag = menu.invTags[slot];
         MarshintineBooks.Book b;
-        if (tag == 0) { b = MarshintineBooks.create(); menu.invTags[slot] = b.id; }
+        if (tag == 0) { b = MarshintineBooks.create(); if (MarshintineWriting.isScroll(menu.invIds[slot])) { b.kind = 1; MarshintineBooks.save(b); } menu.invTags[slot] = b.id; }
         else if (tag < 0) { b = MarshintineBooks.resolve(tag, activeRealmSeed, (int) Math.floor(px), (int) Math.floor(pz), MarshintineTerrainGen.active); menu.invTags[slot] = b.id; }
         else b = MarshintineBooks.load(tag);
-        if (menu.invIds[slot] == MarshintineItemRegistry.SIGNED_JOURNAL) b.signed = true;
+        if (menu.invIds[slot] == MarshintineItemRegistry.SIGNED_JOURNAL || menu.invIds[slot] == MarshintineWriting.WRITTEN_SCROLL) b.signed = true;
+        if (MarshintineWriting.isScroll(menu.invIds[slot])) b.kind = 1;
         menu.playerName = playerName;
         menu.book.open(b, slot);
         menu.bookAction = act -> {
             if (act == 1) MarshintineBooks.embedMap(menu.book.book, menu.book.focus, mapData, (int) Math.floor(px), (int) Math.floor(pz), mapData.pins);
             if (act == 2 && menu.book.slot >= 0 && menu.invIds[menu.book.slot] == MarshintineItemRegistry.BOOK_AND_QUILL) menu.invIds[menu.book.slot] = MarshintineItemRegistry.SIGNED_JOURNAL;
+            if (act == 2 && menu.book.slot >= 0 && menu.invIds[menu.book.slot] == MarshintineWriting.SCROLL) menu.invIds[menu.book.slot] = MarshintineWriting.WRITTEN_SCROLL;   /* v0.1.143 */
+            if (act >= 100) { MarshintineWriting.dye(this, act); menu.book.dyes = MarshintineWriting.dyesCarried(this); }   /* v0.1.143 the Writer's Table */
         };
         menu.screen = BetaMenuSystem.Screen.BOOK_UI; cursorLocked = false;
         org.lwjgl.glfw.GLFW.glfwSetInputMode(windowHandle, org.lwjgl.glfw.GLFW.GLFW_CURSOR, org.lwjgl.glfw.GLFW.GLFW_CURSOR_NORMAL); firstMouse = true;
@@ -2806,7 +2809,8 @@ public final class MarshintineGameApp {
 
     void closeBook() {
         if (menu.book.book != null && menu.book.slot != -2 && !(menu.book.book.signed && menu.invIds[Math.max(0, menu.book.slot)] == MarshintineItemRegistry.SIGNED_JOURNAL && menu.book.book.pages.isEmpty())) MarshintineBooks.save(menu.book.book);
-        menu.book.book = null; menu.book.closeRequested = false;
+        if (menu.book.book != null) MarshintineWriting.forget(menu.book.book.id);   /* v0.1.143 tooltips read the saved title again */
+        menu.book.book = null; menu.book.closeRequested = false; menu.book.atTable = false;
         menu.screen = BetaMenuSystem.Screen.IN_GAME; cursorLocked = true;
         org.lwjgl.glfw.GLFW.glfwSetInputMode(windowHandle, org.lwjgl.glfw.GLFW.GLFW_CURSOR, org.lwjgl.glfw.GLFW.GLFW_CURSOR_DISABLED); firstMouse = true;
     }
