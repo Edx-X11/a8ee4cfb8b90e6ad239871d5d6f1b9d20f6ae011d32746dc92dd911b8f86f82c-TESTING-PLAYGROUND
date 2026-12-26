@@ -82,3 +82,18 @@ now lists what its result will carry, in gold when a relic is in it.
   crops broken or picked, glow berries, seeds from ferns and grass, and the old crops.
 - **The Eloyion Wings** (item 570, worn in the chest slot): tap jump twice to fly, as in Creative. They are found in
   the Crown Treasury (12% a chest) and in tower reliquaries (1%), and nowhere else.
+
+## Enchanted scrolls (v0.1.145)
+
+An enchanted scroll (item 647) holds a single enchantment, at no more than half that enchantment's top level, rounded
+up. Its tag is an ordinary enchantment set, the same as an enchanted book's. Relic and Nexus Elder enchantments, and
+any enchantment with no altar weight, are never written on scrolls.
+
+- **Altar:** a blank scroll (a scroll with no writing, tag 0) on the base binds a scroll instead of a book. The cost
+  is half the book's levels and half its rose dust, each rounded up. The scroll carries the first enchantment a book
+  of that tier would roll, at half strength.
+- **Anvil:** a scroll in the right-hand slot goes onto an enchantable item or an enchanted book like a book does, for
+  half the cost. Each enchantment it adds is held to the scroll limit, and an enchantment already stronger than the
+  limit stays as it is. Two scrolls with the same enchantment at the same level make one scroll a level higher, up
+  to the limit.
+- **Chests:** one old chest in five holds an enchanted scroll.
