@@ -18,6 +18,35 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.147: Particles of the Realm
+
+- **A new particle engine.** Particles are now drawn as sprites, not plain squares: soft motes, sparkles, letters of the enchanting script, leaves, feathers, smoke puffs, rings, bubbles, snowflakes, petals, brass cogs, flame tongues and more. They can spin, sway as they fall, change colour over their life, and settle on the ground.
+- **Every portal and way of travel has its own particles:**
+  - **Misty Veil portals:** haar curling in the opening, silver motes and a lichen glint.
+  - **Sky Gates:** feathers lifting, cloud puffs and sun glints.
+  - **Void Gates:** violet motes drawn down into the dark, with runes turning above.
+  - **The Great Gate:** motes and runes drifting into its arch.
+  - **Nexus and Undercity portals:** brass cogs, steam, teal glints and a widening ring.
+  - **Woken waystations:** sea-blue runes rising round the stone.
+  - **Arriving or leaving** by any of these gives a burst in its own colours, and so does warping with a waystation or a warp scroll, or recalling to a Rift Anchor.
+- **The rune altar is now 3D**, with a book floating above it. The book bobs and drifts slowly round. Within eight blocks it turns to follow you, it opens only once you are within three, and it slowly turns its pages. Runes drift in from round about to the book, and binding a book or scroll sends up a burst.
+- **The enchanting script.** The altar has its own written language: runes after the old Norse and Anglo-Saxon alphabets, plus marked letters like æ, ß, œ, ñ and ō. Each binding shows a phrase in it (something like "uré mōæ vâl"). The rune particles are its letters, and the floating book's pages are written in it.
+- **Falling leaves** now really fall. They drift down from leaves near you, coloured like the leaves and the season, and fall most in autumn. Cherry blossom drops pink petals. The old falling-leaves code had never been switched on.
+- **The Wayfinder is a compass.** While you hold it, a dial appears beside its reading. The needle points at the nearest Old Keep, or at the Hollow Cathedral when you're in the Hollow. It spins when you're standing right over the keep, and drifts where there's nothing to find.
+- **Change particles yourself:**
+  - Every particle style and effect is defined in `data/marshintine_particles.rbis`, and you can edit or add to it.
+  - Drop your own 16 x 16 PNG sprites into `data/particle_sprites/`. A file with a built-in sprite's name replaces that sprite; any other name adds a new one you can use by name.
+  - Scripts can play effects with `game.particles.effect(id, x, y, z)`.
+
+### For developers
+
+- New classes `MarshintineParticleSprites`, `MarshintineParticleFx`, `MarshintineAltarBook`, `MarshintineRunes` and `MarshintineWayfinderDial`.
+- New RBIScript kinds `particle` and `particle_effect`.
+- New particle kinds are appended to the end of the list.
+- The build now compiles sources as UTF-8.
+- V01147ParticlesTest runs 55 checks.
+- Removed Attam.
+
 ## Alpha v0.1.146: Waystations and Warp Scrolls
 
 - **Waystations** are carved standing stones two blocks tall: a stepped plinth with a tapering shaft, a band of runes and a capstone. Use one to **wake** it. Its runes light sea-blue, and it joins the **Worlds Waystones**.

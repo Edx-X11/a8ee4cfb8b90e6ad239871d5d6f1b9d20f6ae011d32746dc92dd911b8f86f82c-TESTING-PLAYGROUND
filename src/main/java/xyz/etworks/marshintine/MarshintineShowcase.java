@@ -57,6 +57,8 @@ public final class MarshintineShowcase {
                     case "kit" -> { KIT.clear(); for (String e : p[1].split(",")) { String[] q = e.split(":"); KIT.add(new int[]{Integer.parseInt(q[0]), q.length > 1 ? Integer.parseInt(q[1]) : 1, q.length > 2 ? Integer.parseInt(q[2]) : 0}); } }   // v0.1.91: slots from 0 as id:count:tag
                     case "title" -> { TITLE = p[1]; MarshintinePanoramaWorld.OVERRIDE = new long[]{Long.parseLong(p[2]), Long.parseLong(p[3]), Long.parseLong(p[4])}; }   // v0.1.65: the title screen over a seed and spot
                     case "signtext" -> SIGN_TEXTS.add(new String[]{p[1], p[2], p[3], l.substring(l.indexOf(p[4], l.indexOf(p[3]) + p[3].length())).trim().replace("\\n", "\n")});   /* v0.1.143: x y z facing[,dye]|lines */
+                    case "veilportal", "skygate", "voidgate" -> FX_GATES.add(new int[]{p[0].equals("veilportal") ? 0 : p[0].equals("skygate") ? 1 : 2, Integer.parseInt(p[1]), Integer.parseInt(p[2]), Integer.parseInt(p[3])});   /* v0.1.147 portals for the particle shots */
+                    case "hold" -> HOLD = Integer.parseInt(p[1]);   /* v0.1.147 an item in hand (the Wayfinder) */
                     case "ucpower" -> UC_POWER = true;   /* v0.1.137: the Undercity Station in the shots is woken */
                     case "farmdemo" -> FARM_DEMO = true;   // v0.1.71: a farm on the stage (needs "stage")
                     case "stage" -> STAGE = new int[]{Integer.parseInt(p[1]), Integer.parseInt(p[2]), Integer.parseInt(p[3])};   // v0.1.67: an open grass yard (x y z = its centre floor)
@@ -114,6 +116,14 @@ public final class MarshintineShowcase {
             if (py < Integer.MIN_VALUE + 1000) { int off = py - Integer.MIN_VALUE; py = 0; for (int yy = 400; yy > 0; yy--) { int b = g.chunkWorld.getBlockIfLoaded(pl[0], yy, pl[2]) & 0xFF; if (b != 0 && b != 5 && b != 97 && !(b == MarshintineStates114.STONE_HOST && yy > 0 && false)) { py = yy + off; break; } } pl[1] = py; System.out.println("[SHOWCASE] placed at y " + py); }
             g.chunkWorld.setBlock(pl[0], py, pl[2], pl[3], pl[4]);
         }
+        if (!fxGatesAdded && !FX_GATES.isEmpty()) {   /* v0.1.147 */
+            fxGatesAdded = true;
+            for (int[] f : FX_GATES) {
+                if (f[0] == 2) g.veil.gates.add(new int[]{f[1], f[2], f[3]});
+                else g.veil.portals.add(new MarshintineMistyVeil.Portal(f[0] == 1 ? MarshintineSkyGate.CODE + g.veil.dimension : g.veil.dimension, f[1], f[2], f[3], true));
+            }
+        }
+        if (HOLD != 0) { g.menu.invIds[0] = HOLD; g.menu.invCounts[0] = 1; g.selectedSlot = 0; }
         for (String[] st : SIGN_TEXTS) g.signs.texts.put(MarshintineSigns.key(Integer.parseInt(st[0]), Integer.parseInt(st[1]), Integer.parseInt(st[2])), st[3]);   /* v0.1.143 */
         if (s.name().contains("_table") && g.menu.screen != BetaMenuSystem.Screen.CRAFTING_TABLE) g.menu.screen = BetaMenuSystem.Screen.CRAFTING_TABLE;   /* v0.1.95: the workbench and its recipe guide */
         if (s.name().contains("_fill") && g.menu.tableGrid[0] == 0 && g.menu.tableGrid[1] == 0) for (MarshintineRecipeGuide.Recipe r : MarshintineRecipeGuide.latest()) if (r.out() == 15) {   /* v0.1.95: a guide click */
@@ -231,6 +241,7 @@ public final class MarshintineShowcase {
     /** v0.1.62: a sealed room deep underground, a meadow inside, its ceiling studded with NeroStone. */
     static int[] STAGE = null; static boolean FARM_DEMO = false; static boolean UC_POWER = false;
     static final List<String[]> SIGN_TEXTS = new ArrayList<>();
+    static final List<int[]> FX_GATES = new ArrayList<>(); static int HOLD = 0; static boolean fxGatesAdded;
     static String lastScroll = "";
     static final java.util.List<double[]> POSED = new java.util.ArrayList<>();
     static final java.util.List<MarshintineGameApp.MobEntity> POSED_MOBS = new java.util.ArrayList<>();

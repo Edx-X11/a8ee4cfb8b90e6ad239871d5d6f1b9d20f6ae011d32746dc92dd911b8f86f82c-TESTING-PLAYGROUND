@@ -1186,10 +1186,20 @@ return true;
         if (cursorId == 0) { cursorId = out; cursorCount = 1; cursorTag = tag; }
         SoundEngine.playChime(1.2, 0.9f);
         lastBound = MarshintineEnchants.describe(tag);
+        lastPhrase = MarshintineRunes.phrase(tag * 31L + bindRng.nextInt());   /* v0.1.147 the altar speaks the binding in the enchanting tongue */
+        if (onBound != null) onBound.run();
         return true;
     }
     /** What the last book bound held (shown under the buttons). */
     public String lastBound = "";
+    /** v0.1.147: the phrase the altar wrote for the last binding, and what the game does when something is bound (a burst over the altar). */
+    public String lastPhrase = "";
+    public Runnable onBound;
+    /** v0.1.147: writes a phrase in the enchanting script, a pixel square per stroke (s pixels each). */
+    public void drawRunes(int x, int y, String text, int s, float r, float g, float b) {
+        glDisable(GL_TEXTURE_2D); glColor3f(r, g, b);
+        for (int[] p : MarshintineRunes.pixels(text)) fillRect(x + p[0] * s, y + p[1] * s, s, s);
+    }
 
     // ---- v0.1.92 the anvil -------------------------------------------------------------------------------------------
     /** v0.1.108: whether the anvil screen is showing the Sky Forge. */
@@ -1326,7 +1336,13 @@ return true;
             drawText(bx + 6, by + 7, "BIND A " + MarshintineEnchants.TIER_NAMES[t] + (bindingScroll() ? " SCROLL  " : " BOOK  ") + bindLevels(t) + " LV " + bindDust(t) + "D", 1.1f, ok ? 0.86f : 0.50f, ok ? 0.99f : 0.42f, ok ? 0.70f : 0.55f);
             if (hit(mouseX, mouseY, bx, by, 236, 26)) hoverTip = bindingScroll() ? (t == 0 ? "ONE ENCHANTMENT, FAINT" : t == 1 ? "ONE ENCHANTMENT, A LITTLE STRONGER" : "ONE ENCHANTMENT, AS STRONG AS A SCROLL HOLDS") : t == 0 ? "ONE WEAK ENCHANTMENT" : t == 1 ? "ONE OR TWO, MIDDLING" : "UP TO THREE, STRONG";
         }
-        if (bindingBook()) drawText(px0 + 130, py0 + 124, "YOUR LEVEL: " + MarshintineExperience.level, 1.0f, 0.62f, 0.98f, 0.42f);
+        if (bindingBook()) {
+            drawText(px0 + 130, py0 + 124, "YOUR LEVEL: " + MarshintineExperience.level, 1.0f, 0.62f, 0.98f, 0.42f);
+            String ph = lastPhrase.isEmpty() ? MarshintineRunes.phrase(enchantSeed) : lastPhrase;   /* v0.1.147 the enchanting tongue */
+            int pw = MarshintineRunes.width(ph);
+            if (pw * 2 <= 170) drawRunes(px0 + 364 - pw * 2, py0 + 122, ph, 2, 0.78f, 0.55f, 0.98f);
+            else drawRunes(px0 + 364 - pw, py0 + 125, ph, 1, 0.78f, 0.55f, 0.98f);
+        }
         else for (int r = 0; r < 4; r++) {
             boolean ok = canEngrave(r);
             int bx = px0 + 128, by = py0 + 32 + r * 26;

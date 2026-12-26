@@ -66,7 +66,8 @@ public final class MarshintineRbisHost {
     public static volatile java.util.function.BiFunction<String, String, Boolean> IRC_SEND;
 
     static final String[] KINDS = {"biome", "structure", "worldgen", "ore", "achievement", "recipe", "trades", "tool_tier",
-            "harvest", "feature", "atmosphere", "classic_feel", "mob", "quest", "poi", "item_def", "network"};
+            "harvest", "feature", "atmosphere", "classic_feel", "mob", "quest", "poi", "item_def", "network",
+            "particle", "particle_effect"};   /* v0.1.147 data-driven particle styles and effects (data/marshintine_particles.rbis) */
 
     private static volatile Interpreter in;
     private static volatile World world;
@@ -544,7 +545,8 @@ public final class MarshintineRbisHost {
             int color = (int) optNum(ca, 7, -1);
             return MarshintineParticles.WORLD.spawn(k, optNum(ca, 1, 0), optNum(ca, 2, 0), optNum(ca, 3, 0), optNum(ca, 4, 0), optNum(ca, 5, 0), optNum(ca, 6, 0),
                     color, (float) optNum(ca, 8, 0), (float) optNum(ca, 9, 0)) >= 0;
-        }));
+        }).fn("effect", ca -> (long) MarshintineParticleFx.burst(MarshintineParticles.WORLD, ca.str(0), optNum(ca, 1, 0), optNum(ca, 2, 0), optNum(ca, 3, 0)))   /* v0.1.147: game.particles.effect(id, x, y, z) plays a burst */
+          .fn("style", ca -> (long) MarshintineParticles.WORLD.spawnStyle(MarshintineParticles.styleIndex(ca.str(0)), optNum(ca, 1, 0), optNum(ca, 2, 0), optNum(ca, 3, 0), optNum(ca, 4, 0), optNum(ca, 5, 0), optNum(ca, 6, 0), (int) optNum(ca, 7, -1), (float) optNum(ca, 8, 0), (float) optNum(ca, 9, 0))));   /* game.particles.style(id, x, y, z, ...) spawns one of a named style */
         // v0.1.20: game.advancements.grant(id) -> true when newly earned; game.advancements.has(id)
         g.val("advancements", new RModule("advancements", "Highland Compendium")
                 .fn("grant", ca -> MarshintineCompendium.current.grant(String.valueOf(ca.get(0)).replace("marshintine:", "").replace(":", "")))

@@ -415,6 +415,9 @@ public final class MarshintineMeshBuilder {
                     if (isSpecial(b)) {
                         opaque.light(specialSkyLight(lx, y, lz), isLightEmitter(b) ? MarshintineLightColours.pack(1f, MarshintineLightColours.of(b)) : sampleLightAtLocal(lx, y, lz));
                         emitSpecial(lx, y, lz, (byte) MarshintineWaterlogging.dryOf(b));
+                    } else if (b == (byte) 38) {   /* v0.1.147 the rune altar's model (its book floats above, drawn each frame) */
+                        opaque.light(specialSkyLight(lx, y, lz), sampleLightAtLocal(lx, y, lz));
+                        emitAltar(lx, y, lz);
                     } else if (b == (byte) MarshintineStates114.STONE_HOST && MarshintineWaystations.isState(s.metaLocal(lx, y, lz))) {   /* v0.1.146 the waystation's model */
                         int wm = s.metaLocal(lx, y, lz);
                         opaque.light(specialSkyLight(lx, y, lz), wm == MarshintineWaystations.S_TOP_LIT ? MarshintineLightColours.pack(1f, MarshintineLightColours.MARSHDUST) : sampleLightAtLocal(lx, y, lz));
@@ -973,6 +976,7 @@ public final class MarshintineMeshBuilder {
         if (!isGenericCube(b)) return false;
         if (b == (byte) MarshintineStates114.STONE_HOST && MarshintineLibrary.lectern(snap.metaLocal(lx, y, lz))) return false;   /* v0.1.142 drawn as a model */
         if (b == (byte) MarshintineStates114.STONE_HOST && MarshintineWaystations.isState(snap.metaLocal(lx, y, lz))) return false;   /* v0.1.146 drawn as a model */
+        if (b == (byte) 38) return false;   /* v0.1.147 the rune altar is drawn as a model */
         int nx = lx + (dir == 4 ? 1 : (dir == 5 ? -1 : 0));
         int ny = y + (dir == 0 ? 1 : (dir == 1 ? -1 : 0));
         int nz = lz + (dir == 2 ? 1 : (dir == 3 ? -1 : 0));
@@ -1282,6 +1286,7 @@ public final class MarshintineMeshBuilder {
         if (OPEN[n & 0xFF]) return true;
         if (n == (byte) MarshintineStates114.STONE_HOST && MarshintineLibrary.lectern(snap.metaLocal(lx, y, lz))) return true;   /* v0.1.142: a lectern hides nothing behind it */
         if (n == (byte) MarshintineStates114.STONE_HOST && MarshintineWaystations.isState(snap.metaLocal(lx, y, lz))) return true;   /* v0.1.146: nor does a waystation */
+        if (n == (byte) 38) return true;   /* v0.1.147: nor the rune altar */
         return false;
     }
 
@@ -1305,6 +1310,17 @@ public final class MarshintineMeshBuilder {
         col(0.70f, 0.68f, 0.66f);   // the two sloping sides
         v(x1, yf - t, zf, su0, sv1); v(x1, yb - t, zb, su1, sv1); v(x1, yb, zb, su1, sv0); v(x1, yf, zf, su0, sv0);
         v(x0, yb - t, zb, su0, sv1); v(x0, yf - t, zf, su1, sv1); v(x0, yf, zf, su1, sv0); v(x0, yb, zb, su0, sv0);
+    }
+
+    /** v0.1.147 the rune altar: a footing, a recessed body, an overhanging top slab and four rune-stone knobs (12 of 16 tall, like a table). */
+    private void emitAltar(int lx, int y, int lz) {
+        int wx = snap.baseWx + lx, wz = snap.baseWz + lz;
+        int[] side = tileUv((byte) 38, 1), top = tileUv((byte) 38, 0), bottom = tileUv((byte) 38, 2);
+        lectBox(wx, y, wz, 0f, 0f, 0f, 1f, 0.125f, 1f, side, bottom);                              // the footing
+        lectBox(wx, y, wz, 0.0625f, 0.125f, 0.0625f, 0.9375f, 0.625f, 0.9375f, side, top);       // the body, set back
+        lectBox(wx, y, wz, 0f, 0.625f, 0f, 1f, 0.75f, 1f, side, top);                             // the top slab
+        for (float[] k : new float[][]{{0.03f, 0.03f}, {0.84f, 0.03f}, {0.03f, 0.84f}, {0.84f, 0.84f}})
+            lectBox(wx, y, wz, k[0], 0.75f, k[1], k[0] + 0.13f, 0.86f, k[1] + 0.13f, side, top);   // rune-stone knobs on the corners
     }
 
     /** v0.1.146 a waystation: a stepped plinth under a tapering shaft with a rune band and a capstone (two cells). */

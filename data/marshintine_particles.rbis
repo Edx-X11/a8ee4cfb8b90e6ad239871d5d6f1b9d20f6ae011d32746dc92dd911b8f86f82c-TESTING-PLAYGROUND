@@ -1,0 +1,145 @@
+// data/marshintine_particles.rbis - particle styles and effects (Alpha v0.1.147)
+//
+// STYLES: game.particle(id, { ... }) - how a particle looks and moves.
+//   base:       a built-in kind to start from (rune, wisp, sparkle, ember, smoke, spark, debris, splash, bubble, rain,
+//               snow, generic, leaf, feather, mote, steam, glint, cog, petal, flame). Using a built-in's own id
+//               (for example "marshintine:leaf") changes that built-in everywhere it is used.
+//   sprite:     dot, square, sparkle, streak, rune_a..rune_d, leaf_a, leaf_b, feather, puff, ring, bubble, snowflake,
+//               mote, petal, cog, flame, drop, star, diamond, curl, crescent, glyph_0..glyph_15 (the enchanting script),
+//               or the name of your own 16 x 16 PNG in data/particle_sprites/.
+//   frames:     how many sprites after "sprite" to pick from at random (1..16).
+//   glow:       true = additive (it shines).  collide: true = it settles on blocks.
+//   gravity (+ falls), drag, growth (size change over its life), life (seconds), size (blocks), spin (radians a
+//   second), sway (side-to-side drift) and sway_rate, color and color_end ("#RRGGBB").
+//
+// EFFECTS: game.particle_effect(id, { layers: [ ... ] }) - what portals, altars and teleports give off.
+//   Each layer: particle (a style), shape (point, box, plane, ring, column, disc, sphere), rate (per second, for
+//   effects that run all the time) or count (for bursts), size [w, h, d], radius, velocity [x, y, z], spread,
+//   inward (pull towards the middle; negative pushes out), swirl (round the middle), offset [x, y, z], colors [...],
+//   scale and life (0 = the style's own).
+//   The game plays: veil_portal, sky_gate, void_gate, great_gate, nexus_portal, waystation, rune_altar (all the
+//   time, near the player), and the bursts warp_arrive, veil_cross, sky_cross, hollow_cross, nexus_cross,
+//   rift_recall, altar_bind. Scripts can play any effect: game.particles.effect("marshintine:sky_cross", x, y, z),
+//   or one particle of a style: game.particles.style("marshintine:portal_ring", x, y, z).
+//
+// Everything here is also built into the game, so deleting this file changes nothing; editing it changes the look.
+
+game.particle("marshintine:portal_ring", {
+    sprite: "ring", glow: true, gravity: 0, drag: 0.5,
+    growth: 3, life: 1.1, size: 0.25, spin: 0, sway: 0,
+    color: "#7FF0F0", color_end: "#2F6F9F",
+})
+
+game.particle("marshintine:haar_mist", {
+    sprite: "puff", glow: false, gravity: -0.05, drag: 0.8,
+    growth: 2.5, life: 4, size: 0.3, spin: 0.2, sway: 0.2,
+    color: "#E6E8F2",
+})
+
+game.particle_effect("marshintine:veil_portal", {
+    layers: [
+        { particle: "wisp", shape: "plane", rate: 7, size: [2, 3, 0.3], velocity: [0, 0.22, 0], spread: 0.25, swirl: 0.15, colors: ["#E8ECF8", "#D8CCF2"] },
+        { particle: "mote", shape: "plane", rate: 3, size: [2, 3, 0.4], velocity: [0, -0.1, 0], spread: 0.15, colors: ["#DDE6FF"] },
+        { particle: "glint", shape: "plane", rate: 0.8, size: [2, 3, 0.3], spread: 0.2, colors: ["#CFFFE0"] },
+    ],
+})
+
+game.particle_effect("marshintine:sky_gate", {
+    layers: [
+        { particle: "feather", shape: "plane", rate: 1.6, size: [2, 3, 0.4], velocity: [0, 0.7, 0], spread: 0.3, colors: ["#FFFFFF", "#F2F6FF"] },
+        { particle: "steam", shape: "plane", rate: 3, size: [2, 3, 0.3], velocity: [0, 0.5, 0], spread: 0.2, colors: ["#F4F8FF", "#DCEBFF"] },
+        { particle: "glint", shape: "plane", rate: 2.5, size: [2, 3, 0.3], spread: 0.2, colors: ["#FFE08A", "#FFF6D0"] },
+    ],
+})
+
+game.particle_effect("marshintine:void_gate", {
+    layers: [
+        { particle: "mote", shape: "box", rate: 10, size: [3.4, 1.2, 3.4], velocity: [0, -0.6, 0], spread: 0.1, inward: 0.7, offset: [0, 0.6, 0], colors: ["#9A6CF0", "#6A48C8", "#D6C2FF"] },
+        { particle: "rune", shape: "ring", rate: 2.2, size: [1, 0.4, 1], radius: 1.6, velocity: [0, 0.1, 0], spread: 0.05, swirl: 0.9, offset: [0, 0.8, 0], colors: ["#8A5CF0"] },
+        { particle: "glint", shape: "box", rate: 0.9, size: [3, 0.6, 3], spread: 0.2, colors: ["#E4D2FF"] },
+    ],
+})
+
+game.particle_effect("marshintine:great_gate", {
+    layers: [
+        { particle: "mote", shape: "plane", rate: 8, size: [7, 9, 0.5], velocity: [0, 0.15, 0], spread: 0.12, inward: 0.25, colors: ["#B8A8FF", "#8F7CFF"] },
+        { particle: "rune", shape: "plane", rate: 1.5, size: [7, 9, 0.3], velocity: [0, 0.3, 0], spread: 0.1, colors: ["#C7B6FF", "#9A7CF0"] },
+    ],
+})
+
+game.particle_effect("marshintine:nexus_portal", {
+    layers: [
+        { particle: "cog", shape: "plane", rate: 1.2, size: [2, 3, 0.4], velocity: [0, 1.4, 0], spread: 0.9, colors: ["#C9A04A", "#E0B860", "#8A6A30"] },
+        { particle: "steam", shape: "plane", rate: 2.5, size: [2, 3, 0.4], velocity: [0, 0.6, 0], spread: 0.2, colors: ["#E8ECEF"] },
+        { particle: "glint", shape: "plane", rate: 4, size: [2, 3, 0.4], spread: 0.2, colors: ["#7FF0F0", "#C8FFF8"] },
+        { particle: "portal_ring", shape: "point", rate: 0.7, spread: 0.2, colors: ["#7FF0F0"] },
+    ],
+})
+
+game.particle_effect("marshintine:waystation", {
+    layers: [
+        { particle: "rune", shape: "ring", rate: 2.6, size: [1, 1.1, 1], radius: 0.55, velocity: [0, 0.35, 0], spread: 0.04, swirl: 0.8, offset: [0, -0.6, 0], colors: ["#6FE0F6", "#BFF4FF"] },
+        { particle: "mote", shape: "column", rate: 1.5, size: [1, 1.4, 1], velocity: [0, 0.2, 0], spread: 0.1, colors: ["#BFF4FF"] },
+    ],
+})
+
+game.particle_effect("marshintine:rune_altar", {
+    layers: [
+        { particle: "rune", shape: "ring", rate: 2.8, size: [1, 0.8, 1], radius: 1.9, velocity: [0, 0.15, 0], spread: 0.05, inward: 0.55, offset: [0, 0.6, 0], colors: ["#B98CFF", "#F472B6", "#E8D8FF"] },
+        { particle: "glint", shape: "box", rate: 1.6, size: [0.6, 0.3, 0.6], spread: 0.2, colors: ["#FFD6F2"] },
+        { particle: "mote", shape: "box", rate: 1, size: [0.8, 0.2, 0.8], velocity: [0, 0.2, 0], spread: 0.05, colors: ["#C9A8FF"] },
+    ],
+})
+
+game.particle_effect("marshintine:warp_arrive", {
+    layers: [
+        { particle: "rune", shape: "sphere", count: 36, radius: 0.8, velocity: [0, 0.4, 0], spread: 1.4, swirl: 1.2, colors: ["#6FE0F6", "#BFF4FF"] },
+        { particle: "portal_ring", shape: "point", count: 3, spread: 0.2, colors: ["#6FE0F6"] },
+        { particle: "glint", shape: "sphere", count: 18, velocity: [0, 0.5, 0], spread: 1.2, colors: ["#E6FBFF"] },
+    ],
+})
+
+game.particle_effect("marshintine:veil_cross", {
+    layers: [
+        { particle: "wisp", shape: "sphere", count: 40, velocity: [0, 0.3, 0], spread: 1, colors: ["#E8ECF8", "#D8CCF2"] },
+        { particle: "mote", shape: "sphere", count: 30, spread: 1.2, colors: ["#DDE6FF"] },
+    ],
+})
+
+game.particle_effect("marshintine:sky_cross", {
+    layers: [
+        { particle: "feather", shape: "sphere", count: 24, velocity: [0, 1.2, 0], spread: 1.5, colors: ["#FFFFFF"] },
+        { particle: "steam", shape: "sphere", count: 26, velocity: [0, 0.6, 0], spread: 1, colors: ["#F4F8FF"] },
+        { particle: "glint", shape: "sphere", count: 16, velocity: [0, 0.5, 0], spread: 1.3, colors: ["#FFE08A"] },
+    ],
+})
+
+game.particle_effect("marshintine:hollow_cross", {
+    layers: [
+        { particle: "mote", shape: "sphere", count: 50, radius: 1.2, spread: 1.6, colors: ["#9A6CF0", "#D6C2FF"] },
+        { particle: "rune", shape: "sphere", count: 18, velocity: [0, 0.4, 0], spread: 1, colors: ["#8A5CF0"] },
+    ],
+})
+
+game.particle_effect("marshintine:nexus_cross", {
+    layers: [
+        { particle: "cog", shape: "sphere", count: 18, velocity: [0, 2, 0], spread: 2, colors: ["#C9A04A", "#E0B860"] },
+        { particle: "steam", shape: "sphere", count: 22, velocity: [0, 0.8, 0], spread: 1, colors: ["#E8ECEF"] },
+        { particle: "glint", shape: "sphere", count: 26, velocity: [0, 0.4, 0], spread: 1.5, colors: ["#7FF0F0"] },
+        { particle: "portal_ring", shape: "point", count: 2, spread: 0.2, colors: ["#7FF0F0"] },
+    ],
+})
+
+game.particle_effect("marshintine:rift_recall", {
+    layers: [
+        { particle: "rune", shape: "sphere", count: 40, velocity: [0, 0.2, 0], spread: 1.6, colors: ["#B070F0", "#F070D0", "#F4E6FF"] },
+    ],
+})
+
+game.particle_effect("marshintine:altar_bind", {
+    layers: [
+        { particle: "rune", shape: "sphere", count: 30, velocity: [0, 0.8, 0], spread: 1.4, colors: ["#B98CFF", "#F472B6"] },
+        { particle: "sparkle", shape: "sphere", count: 20, velocity: [0, 0.6, 0], spread: 1.2, colors: ["#FFE6F6"] },
+    ],
+})
+

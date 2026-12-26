@@ -425,6 +425,7 @@ public final class MarshintineNexusHub {
 
     static void place(MarshintineGameApp app, double x, double y, double z) {
         app.px = x; app.py = y + 0.05; app.pz = z;
+        MarshintineParticleFx.burst("marshintine:nexus_cross", x, y + 1.05, z);   /* v0.1.147 */
         app.vx = app.vy = app.vz = 0; app.peakFallY = app.py; app.wasAirborne = false;
     }
 

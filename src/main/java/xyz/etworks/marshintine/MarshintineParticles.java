@@ -38,7 +38,16 @@ public final class MarshintineParticles {
         BUBBLE(-2.2f, 1.5f, false, 0.1f, 1.6f, 0.05f, 0xD8F4FF),
         RAIN(9f, 0.1f, false, -0.5f, 0.35f, 0.04f, 0xA9C8E8),
         SNOW(0.9f, 1.4f, false, 0f, 4.0f, 0.05f, 0xF4F8FF),
-        GENERIC(0f, 0.5f, false, 0f, 1.5f, 0.10f, 0xFFFFFF);
+        GENERIC(0f, 0.5f, false, 0f, 1.5f, 0.10f, 0xFFFFFF),
+        // v0.1.147: more built-in kinds (appended, so older ordinals stay put)
+        LEAF(0.55f, 1.5f, false, 0f, 7.0f, 0.09f, 0x5FA048),
+        FEATHER(0.25f, 2.0f, false, 0f, 4.5f, 0.10f, 0xF4F8FF),
+        MOTE(0.25f, 0.8f, true, -0.4f, 2.4f, 0.06f, 0xC9B8FF),
+        STEAM(-0.9f, 1.3f, false, 2.2f, 2.0f, 0.14f, 0xEDF1F4),
+        GLINT(0f, 3.0f, true, -0.9f, 0.55f, 0.07f, 0xFFF2B0),
+        COG(1.2f, 0.6f, false, 0f, 1.6f, 0.08f, 0xC9A04A),
+        PETAL(0.40f, 1.6f, false, 0f, 5.0f, 0.07f, 0xFFC0DA),
+        FLAME(-1.0f, 1.0f, true, -0.5f, 0.7f, 0.09f, 0xFF9A3C);
 
         public final float gravity, drag, growth, life, size; public final boolean glow; public final int rgb;
         Kind(float gravity, float drag, boolean glow, float growth, float life, float size, int rgb) {
@@ -60,9 +69,83 @@ public final class MarshintineParticles {
     /** Asks whether a block cell is solid (for landing); the game passes a loaded-only lookup, never terrain generation. */
     public interface Solid { boolean solid(int x, int y, int z); }
 
+    // ---- v0.1.147 styles: every particle has one (built-in kinds first, then styles from data/marshintine_particles.rbis) ----
+    /**
+     * How a particle looks and moves: gravity (+ down), drag, glow (additive), growth over life, default life and size,
+     * colour and the colour it fades to (-1 none), its sprite (and how many sprites after it to pick from), spin
+     * (radians a second, either way), sway (side-to-side drift and its rate) and whether it settles on blocks.
+     */
+    public static final class Style {
+        public final String id;
+        public float gravity, drag, growth, life, size, spin, sway, swayFreq = 2f;
+        public boolean glow, collide;
+        public int rgb, rgbEnd = -1, sprite, frames = 1;
+        public Style(String id) { this.id = id; }
+        Style copy(String nid) { Style c = new Style(nid); c.gravity = gravity; c.drag = drag; c.growth = growth; c.life = life; c.size = size; c.spin = spin; c.sway = sway; c.swayFreq = swayFreq; c.glow = glow; c.collide = collide; c.rgb = rgb; c.rgbEnd = rgbEnd; c.sprite = sprite; c.frames = frames; return c; }
+    }
+    /** All styles by index; the first {@code Kind.values().length} are the built-in kinds. */
+    public static final java.util.List<Style> STYLES = new java.util.ArrayList<>();
+    static final java.util.Map<String, Integer> STYLE_INDEX = new java.util.HashMap<>();
+    public static final int BUILTIN = Kind.values().length;
+    static { for (Kind k : Kind.values()) { Style st = builtin(k); STYLES.add(st); STYLE_INDEX.put(st.id, STYLES.size() - 1); } }
+
+    /** The built-in style of a kind: its sprite and motion. */
+    public static Style builtin(Kind k) {
+        Style st = new Style("marshintine:" + k.name().toLowerCase(Locale.ROOT));
+        st.gravity = k.gravity; st.drag = k.drag; st.glow = k.glow; st.growth = k.growth; st.life = k.life; st.size = k.size; st.rgb = k.rgb;
+        st.collide = k.gravity > 0;
+        switch (k) {
+            case RUNE -> { st.sprite = MarshintineParticleSprites.GLYPH; st.frames = MarshintineParticleSprites.GLYPHS; st.size = 0.11f; }   /* the enchanting script */
+            case WISP -> { st.sprite = MarshintineParticleSprites.PUFF; st.sway = 0.4f; }
+            case SPARKLE -> { st.sprite = MarshintineParticleSprites.SPARKLE; st.size = 0.09f; st.spin = 1.2f; }
+            case EMBER -> st.sprite = MarshintineParticleSprites.DOT;
+            case SMOKE -> { st.sprite = MarshintineParticleSprites.PUFF; st.spin = 0.4f; st.size = 0.18f; }
+            case SPARK -> st.sprite = MarshintineParticleSprites.DOT;
+            case DEBRIS -> st.sprite = MarshintineParticleSprites.SQUARE;
+            case SPLASH -> st.sprite = MarshintineParticleSprites.SQUARE;
+            case BUBBLE -> { st.sprite = MarshintineParticleSprites.BUBBLE; st.size = 0.06f; st.sway = 0.3f; }
+            case RAIN -> st.sprite = MarshintineParticleSprites.DROP;
+            case SNOW -> { st.sprite = MarshintineParticleSprites.SNOWFLAKE; st.size = 0.06f; st.spin = 0.8f; st.sway = 0.35f; st.swayFreq = 1.1f; }
+            case LEAF -> { st.sprite = MarshintineParticleSprites.LEAF_A; st.frames = 2; st.spin = 1.6f; st.sway = 1.4f; st.swayFreq = 2.2f; st.collide = true; }
+            case FEATHER -> { st.sprite = MarshintineParticleSprites.FEATHER; st.spin = 0.9f; st.sway = 1.0f; st.swayFreq = 1.6f; }
+            case MOTE -> st.sprite = MarshintineParticleSprites.MOTE;
+            case STEAM -> { st.sprite = MarshintineParticleSprites.PUFF; st.spin = 0.3f; }
+            case GLINT -> { st.sprite = MarshintineParticleSprites.STAR; st.spin = 2.0f; }
+            case COG -> { st.sprite = MarshintineParticleSprites.COG; st.spin = 4.0f; st.collide = true; }
+            case PETAL -> { st.sprite = MarshintineParticleSprites.PETAL; st.spin = 2.0f; st.sway = 1.2f; st.collide = true; }
+            case FLAME -> { st.sprite = MarshintineParticleSprites.FLAME; st.rgbEnd = 0xC0302A; }
+            default -> st.sprite = MarshintineParticleSprites.DOT;
+        }
+        return st;
+    }
+    /** The index of a style by id ("marshintine:ember", "ember", ":haar_mist"), or -1. Kind names and aliases work too. */
+    public static int styleIndex(String id) {
+        if (id == null) return -1;
+        String n = id.trim().toLowerCase(Locale.ROOT).replace('-', '_');
+        if (n.startsWith(":")) n = n.substring(1);
+        Integer i = STYLE_INDEX.get(n.contains(":") ? n : "marshintine:" + n);
+        if (i != null) return i;
+        Kind k = Kind.named(n);
+        return k == Kind.GENERIC && !n.endsWith("generic") ? -1 : k.ordinal();
+    }
+    /** Replaces the data styles: built-ins return to their defaults, then each entry overrides a built-in or is added. */
+    public static synchronized void setDataStyles(java.util.List<Style> data) {
+        while (STYLES.size() > BUILTIN) STYLES.remove(STYLES.size() - 1);
+        STYLE_INDEX.clear();
+        for (Kind k : Kind.values()) { STYLES.set(k.ordinal(), builtin(k)); STYLE_INDEX.put(STYLES.get(k.ordinal()).id, k.ordinal()); }
+        for (Style d : data) {
+            Integer at = STYLE_INDEX.get(d.id);
+            if (at != null) STYLES.set(at, d);
+            else if (STYLES.size() < Short.MAX_VALUE) { STYLES.add(d); STYLE_INDEX.put(d.id, STYLES.size() - 1); }
+        }
+    }
+
     public final int capacity;
     final float[] x, y, z, vx, vy, vz, age, life, size, r, g, b, a;
     final byte[] kind;
+    final short[] style;
+    final float[] rot, spin, phase;
+    final byte[] frame;
     int live;
     /** Spawned since the pool was made, dropped by the Particles setting, and oldest particles replaced when full. */
     public long spawned, thinned, recycled;
@@ -77,6 +160,7 @@ public final class MarshintineParticles {
         age = new float[capacity]; life = new float[capacity]; size = new float[capacity];
         r = new float[capacity]; g = new float[capacity]; b = new float[capacity]; a = new float[capacity];
         kind = new byte[capacity];
+        style = new short[capacity]; rot = new float[capacity]; spin = new float[capacity]; phase = new float[capacity]; frame = new byte[capacity];
     }
 
     /** The game's pool. */
@@ -92,6 +176,13 @@ public final class MarshintineParticles {
      * Returns its slot, or -1 when the Particles setting thinned it out. Deterministic: the same calls give the same pool.
      */
     public int spawn(Kind k, double px, double py, double pz, double svx, double svy, double svz, int rgb, float scale, float lifetime) {
+        return spawnStyle(k.ordinal(), px, py, pz, svx, svy, svz, rgb, scale, lifetime);
+    }
+
+    /** v0.1.147: spawns one particle of a style by index (see {@link #styleIndex}). Same rules as {@link #spawn}. */
+    public int spawnStyle(int st, double px, double py, double pz, double svx, double svy, double svz, int rgb, float scale, float lifetime) {
+        if (st < 0 || st >= STYLES.size()) st = Kind.GENERIC.ordinal();
+        Style k = STYLES.get(st);
         if (!Double.isFinite(px) || !Double.isFinite(py) || !Double.isFinite(pz) || !Double.isFinite(svx) || !Double.isFinite(svy) || !Double.isFinite(svz) || !Float.isFinite(scale) || !Float.isFinite(lifetime)) return -1;
         svx = Math.max(-64, Math.min(64, svx)); svy = Math.max(-64, Math.min(64, svy)); svz = Math.max(-64, Math.min(64, svz));
         double keep = share(GameOptions.particles);
@@ -107,7 +198,12 @@ public final class MarshintineParticles {
         x[i] = (float) px; y[i] = (float) py; z[i] = (float) pz; vx[i] = (float) svx; vy[i] = (float) svy; vz[i] = (float) svz;
         age[i] = 0f; life[i] = lifetime > 0 ? Math.min(lifetime, 60f) : k.life; size[i] = (scale > 0 ? Math.min(scale, 8f) : 1f) * k.size;
         r[i] = ((c >> 16) & 0xFF) / 255f; g[i] = ((c >> 8) & 0xFF) / 255f; b[i] = (c & 0xFF) / 255f; a[i] = 1f;
-        kind[i] = (byte) k.ordinal();
+        kind[i] = (byte) (st < BUILTIN ? st : Kind.GENERIC.ordinal());
+        style[i] = (short) st;
+        long h = spawned * 0x9E3779B97F4A7C15L + i;
+        float j1 = jit(h), j2 = jit(h + 1), j3 = jit(h + 2);
+        rot[i] = j1 * 6.2831855f; spin[i] = k.spin * (j2 < 0.5f ? -1f : 1f) * (0.6f + j3 * 0.8f); phase[i] = j3 * 6.2831855f;
+        frame[i] = (byte) (k.frames > 1 ? (int) (j2 * k.frames) % k.frames : 0);
         spawned++;
         return i;
     }
@@ -123,19 +219,20 @@ public final class MarshintineParticles {
     /** Moves everything on by dt seconds; dead particles leave the pool. solid may be null (no landing). */
     public void update(float dt, Solid solid) {
         if (dt <= 0f) return;
-        Kind[] kinds = Kind.values();
         for (int i = 0; i < live; ) {
             age[i] += dt;
             if (age[i] >= life[i]) { kill(i); continue; }
-            Kind k = kinds[kind[i]];
+            Style k = STYLES.get(Math.min(style[i], STYLES.size() - 1));
             vy[i] -= k.gravity * dt;
+            if (k.sway != 0f) { float w = phase[i] + age[i] * k.swayFreq; vx[i] += (float) Math.cos(w) * k.sway * dt; vz[i] += (float) Math.sin(w * 0.83f) * k.sway * dt; }
+            rot[i] += spin[i] * dt;
             float d = Math.max(0f, 1f - k.drag * dt);
             vx[i] *= d; vy[i] *= d; vz[i] *= d;
             float nx = x[i] + vx[i] * dt, ny = y[i] + vy[i] * dt, nz = z[i] + vz[i] * dt;
-            if (solid != null && vy[i] < 0 && k.gravity > 0 && solid.solid((int) Math.floor(nx), (int) Math.floor(ny), (int) Math.floor(nz))) {
+            if (solid != null && vy[i] < 0 && k.gravity > 0 && k.collide && solid.solid((int) Math.floor(nx), (int) Math.floor(ny), (int) Math.floor(nz))) {
                 ny = (float) Math.floor(ny) + 1.001f;                     // land on top of the block
-                vy[i] = 0f; vx[i] *= 0.5f; vz[i] *= 0.5f;
-                if (k == Kind.RAIN || k == Kind.SPLASH) life[i] = Math.min(life[i], age[i] + 0.12f);
+                vy[i] = 0f; vx[i] *= 0.5f; vz[i] *= 0.5f; spin[i] *= 0.2f;
+                if (style[i] == Kind.RAIN.ordinal() || style[i] == Kind.SPLASH.ordinal()) life[i] = Math.min(life[i], age[i] + 0.12f);
             }
             x[i] = nx; y[i] = ny; z[i] = nz;
             i++;
@@ -147,6 +244,7 @@ public final class MarshintineParticles {
         if (i != last) {
             x[i] = x[last]; y[i] = y[last]; z[i] = z[last]; vx[i] = vx[last]; vy[i] = vy[last]; vz[i] = vz[last];
             age[i] = age[last]; life[i] = life[last]; size[i] = size[last]; r[i] = r[last]; g[i] = g[last]; b[i] = b[last]; a[i] = a[last]; kind[i] = kind[last];
+            style[i] = style[last]; rot[i] = rot[last]; spin[i] = spin[last]; phase[i] = phase[last]; frame[i] = frame[last];
         }
     }
 
@@ -164,17 +262,16 @@ public final class MarshintineParticles {
      * (right and up vectors). Returns the number of quads. Pure (no GL), so tests can call it.
      */
     public int fill(FloatBuffer dst, boolean glowPass, float rx, float ry, float rz, float ux, float uy, float uz) {
-        Kind[] kinds = Kind.values();
         int quads = 0;
         for (int i = 0; i < live; i++) {
-            Kind k = kinds[kind[i]];
+            Style k = STYLES.get(Math.min(style[i], STYLES.size() - 1));
             if (k.glow != glowPass) continue;
             if (dst.remaining() < 28) break;
             float t = age[i] / life[i];
             float s = Math.max(0.005f, size[i] * (1f + k.growth * t));
             float al = alpha(i);
             float sx = rx * s, sy = ry * s, sz = rz * s, tx = ux * s, ty = uy * s, tz = uz * s;
-            if (k == Kind.RAIN) { tx *= 2.2f; ty *= 2.2f; tz *= 2.2f; }   // streaks
+            if (style[i] == Kind.RAIN.ordinal()) { tx *= 2.2f; ty *= 2.2f; tz *= 2.2f; }   // streaks
             put(dst, x[i] - sx - tx, y[i] - sy - ty, z[i] - sz - tz, i, al);
             put(dst, x[i] + sx - tx, y[i] + sy - ty, z[i] + sz - tz, i, al);
             put(dst, x[i] + sx + tx, y[i] + sy + ty, z[i] + sz + tz, i, al);
@@ -188,6 +285,54 @@ public final class MarshintineParticles {
 
     public int quadsLastFrame() { return quadsLastFrame; }
 
+    /**
+     * v0.1.147: the textured pass. Like {@link #fill} but 9 floats a vertex (x, y, z, r, g, b, a, u, v), each quad turned
+     * by the particle's spin and showing its sprite, its colour fading towards the style's end colour. Pure (no GL).
+     */
+    public int fillTextured(FloatBuffer dst, boolean glowPass, float rx, float ry, float rz, float ux, float uy, float uz) {
+        int quads = 0;
+        for (int i = 0; i < live; i++) {
+            Style k = STYLES.get(Math.min(style[i], STYLES.size() - 1));
+            if (k.glow != glowPass) continue;
+            if (dst.remaining() < 36) break;
+            float t = age[i] / life[i];
+            float s = Math.max(0.005f, size[i] * (1f + k.growth * t));
+            float al = alpha(i);
+            float c = (float) Math.cos(rot[i]), sn = (float) Math.sin(rot[i]);
+            if (style[i] == Kind.RAIN.ordinal()) { c = 1f; sn = 0f; }   // rain stays upright
+            float arx = rx * c + ux * sn, ary = ry * c + uy * sn, arz = rz * c + uz * sn;   // right and up turned by the spin
+            float aux = -rx * sn + ux * c, auy = -ry * sn + uy * c, auz = -rz * sn + uz * c;
+            float stretch = style[i] == Kind.RAIN.ordinal() ? 2.2f : 1f;
+            float sx = arx * s, sy = ary * s, sz = arz * s, tx = aux * s * stretch, ty = auy * s * stretch, tz = auz * s * stretch;
+            float cr = r[i], cg = g[i], cb = b[i];
+            if (k.rgbEnd >= 0) { float e = t; cr += ((((k.rgbEnd >> 16) & 255) / 255f) - cr) * e; cg += ((((k.rgbEnd >> 8) & 255) / 255f) - cg) * e; cb += (((k.rgbEnd & 255) / 255f) - cb) * e; }
+            float[] uv = MarshintineParticleSprites.uv(k.sprite + frame[i]);
+            putT(dst, x[i] - sx - tx, y[i] - sy - ty, z[i] - sz - tz, cr, cg, cb, al, uv[0], uv[3]);
+            putT(dst, x[i] + sx - tx, y[i] + sy - ty, z[i] + sz - tz, cr, cg, cb, al, uv[2], uv[3]);
+            putT(dst, x[i] + sx + tx, y[i] + sy + ty, z[i] + sz + tz, cr, cg, cb, al, uv[2], uv[1]);
+            putT(dst, x[i] - sx + tx, y[i] - sy + ty, z[i] - sz + tz, cr, cg, cb, al, uv[0], uv[1]);
+            quads++;
+        }
+        return quads;
+    }
+    private static void putT(FloatBuffer d, float px, float py, float pz, float r, float g, float b, float a, float u, float v) { d.put(px).put(py).put(pz).put(r).put(g).put(b).put(a).put(u).put(v); }
+
+    private int spriteTex = 0, spriteRev = 0;
+    /** Uploads the sprite sheet when it is new or has changed (your own sprites read again). Needs a GL context. */
+    private void ensureSprites() {
+        if (spriteTex != 0 && spriteRev == MarshintineParticleSprites.revision) return;
+        int[] px = MarshintineParticleSprites.sheet();
+        java.nio.ByteBuffer buf = org.lwjgl.BufferUtils.createByteBuffer(px.length * 4);
+        for (int p : px) buf.put((byte) ((p >> 16) & 255)).put((byte) ((p >> 8) & 255)).put((byte) (p & 255)).put((byte) ((p >>> 24) & 255));
+        buf.flip();
+        if (spriteTex == 0) spriteTex = glGenTextures();
+        glBindTexture(GL_TEXTURE_2D, spriteTex);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, MarshintineParticleSprites.SIZE, MarshintineParticleSprites.SIZE, 0, GL_RGBA, GL_UNSIGNED_BYTE, buf);
+        spriteRev = MarshintineParticleSprites.revision;
+    }
+
     /** Draws every live particle: two batched draw calls (soft, then glowing). Call with the world camera set up. */
     public void render(float yawDeg, float pitchDeg) {
         if (live == 0) { quadsLastFrame = 0; return; }
@@ -197,21 +342,26 @@ public final class MarshintineParticles {
         float ux = ry * fz - rz * fy, uy = rz * fx - rx * fz, uz = rx * fy - ry * fx;                 // camera up = right x forward
         float ul = (float) Math.sqrt(ux * ux + uy * uy + uz * uz); if (ul > 1e-4f) { ux /= ul; uy /= ul; uz /= ul; } else { ux = 0; uy = 1; uz = 0; }
         if (uy < 0) { ux = -ux; uy = -uy; uz = -uz; }
-        if (verts == null) verts = org.lwjgl.BufferUtils.createFloatBuffer(capacity * 28);
-        glPushAttrib(GL_ENABLE_BIT | GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_CURRENT_BIT);
+        if (verts == null) verts = org.lwjgl.BufferUtils.createFloatBuffer(capacity * 36);
+        glPushAttrib(GL_ENABLE_BIT | GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_CURRENT_BIT | GL_TEXTURE_BIT);
         glPushClientAttrib(GL_CLIENT_VERTEX_ARRAY_BIT);
-        glDisable(GL_TEXTURE_2D); glDisable(GL_CULL_FACE); glEnable(GL_BLEND); glDepthMask(false);
-        glEnableClientState(GL_VERTEX_ARRAY); glEnableClientState(GL_COLOR_ARRAY);
+        ensureSprites();   /* v0.1.147 textured sprites */
+        glEnable(GL_TEXTURE_2D); glBindTexture(GL_TEXTURE_2D, spriteTex);
+        glTexEnvi(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_MODULATE);
+        glDisable(GL_CULL_FACE); glEnable(GL_BLEND); glDepthMask(false);
+        glEnable(GL_ALPHA_TEST); glAlphaFunc(GL_GREATER, 0.01f);
+        glEnableClientState(GL_VERTEX_ARRAY); glEnableClientState(GL_COLOR_ARRAY); glEnableClientState(GL_TEXTURE_COORD_ARRAY);
         int total = 0;
         for (int pass = 0; pass < 2; pass++) {
             boolean glow = pass == 1;
             verts.clear();
-            int q = fill(verts, glow, rx, ry, rz, ux, uy, uz);
+            int q = fillTextured(verts, glow, rx, ry, rz, ux, uy, uz);
             if (q == 0) continue;
             verts.flip();
             glBlendFunc(GL_SRC_ALPHA, glow ? GL_ONE : GL_ONE_MINUS_SRC_ALPHA);
-            verts.position(0); glVertexPointer(3, GL_FLOAT, 28, verts);
-            verts.position(3); glColorPointer(4, GL_FLOAT, 28, verts);
+            verts.position(0); glVertexPointer(3, GL_FLOAT, 36, verts);
+            verts.position(3); glColorPointer(4, GL_FLOAT, 36, verts);
+            verts.position(7); glTexCoordPointer(2, GL_FLOAT, 36, verts);
             verts.position(0);
             glDrawArrays(GL_QUADS, 0, q * 4);
             total += q;

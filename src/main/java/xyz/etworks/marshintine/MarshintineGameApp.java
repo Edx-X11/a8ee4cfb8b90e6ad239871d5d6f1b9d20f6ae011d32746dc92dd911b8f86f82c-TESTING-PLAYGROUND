@@ -992,6 +992,7 @@ public final class MarshintineGameApp {
         machines.render(SodiumRendererOpt.renderDistance * 16 + 8);   // v0.1.7 carts, charges, cages, sparks
         social.renderWorld();                                          // v0.1.8 co-op avatars
         veil.render();                                                 // v0.1.9 veils, brews, splashes, boulders
+        MarshintineAltarBook.render(this);                             /* v0.1.147 the rune altars' floating books */
         altarBooks.render(time, day);                                  // visual polish: books over enchanting tables
         display.render(this, px, py, pz, day, time);                   // v0.1.13 framed items, racked weapons, dressed armor stands
         renderVentBubbles(time);
@@ -2229,6 +2230,7 @@ public final class MarshintineGameApp {
             chat.addMessage("THE VOID HEART PULLS YOU ACROSS THE WORLDS");
         }
         px = to[0]; py = to[1]; pz = to[2]; vx = vy = vz = 0; peakFallY = py;
+        MarshintineParticleFx.burst("marshintine:rift_recall", px, py + 1, pz);   /* v0.1.147 */
         MarshintineParticles.WORLD.portal((int) Math.floor(px), (int) Math.floor(py), (int) Math.floor(pz), true, 1f);
         SoundEngine.playChime(0.7, 0.9f); chat.addMessage("YOU STEP THROUGH TO YOUR RIFT ANCHOR"); swingTimer = 1f;
         return true;
@@ -2494,6 +2496,17 @@ public final class MarshintineGameApp {
 
     // ---- v0.1.17 particles ----------------------------------------------------------------------
     final java.util.List<int[]> particleSources = new java.util.ArrayList<>();   // {kind, x, y, z}: 0 torch, 1 kiln, 2 altar, 3 crystal
+    final java.util.List<int[]> leafSources = new java.util.ArrayList<>();   /* v0.1.147 {block, x, y, z}: leaves with air under them */
+    /** v0.1.147: a falling leaf's colour: the leaf block's own colour, tinted for the season (cherry blossom stays pink). */
+    int leafColour(int block) {
+        int c = debrisColors[block & 0xFF];
+        if (block == 97) return c != 0 ? c : 0xF4B6CE;
+        if (c == 0) c = 0x5FA048;
+        float[] t = MarshintineMeshBuilder.seasonTint;
+        if (t == null) return c;
+        int r = Math.min(255, (int) (((c >> 16) & 255) * t[0])), g = Math.min(255, (int) (((c >> 8) & 255) * t[1])), b = Math.min(255, (int) ((c & 255) * t[2]));
+        return (r << 16) | (g << 8) | b;
+    }
     float particleScanTimer = 0f;
     int[] atlasPixels; int atlasW, atlasH; final int[] debrisColors = new int[256];
 
@@ -2504,7 +2517,7 @@ public final class MarshintineGameApp {
         particleScanTimer -= dt;
         if (particleScanTimer <= 0f) {
             particleScanTimer = 0.5f;
-            particleSources.clear();
+            particleSources.clear(); leafSources.clear();
             int cx = (int) Math.floor(px), cy = (int) Math.floor(py), cz = (int) Math.floor(pz);
             for (int x = cx - 12; x <= cx + 12; x++) for (int z = cz - 12; z <= cz + 12; z++) for (int y = cy - 6; y <= cy + 8; y++) {
                 if (y < InfiniteChunkWorld.MIN_Y || y >= InfiniteChunkWorld.MAX_Y) continue;
@@ -2512,18 +2525,37 @@ public final class MarshintineGameApp {
                 int kind = b == 13 || b == MarshintineNewBlocks.MARSHDUST_TORCH ? 0 : b == 8 ? 1 : b == 38 ? 2 : b == 48 ? 3 : -1;
                 if (b == MarshintineStates114.STONE_HOST && veil.dimension == MarshintineOldKeeps.HOLLOW && chunkWorld.getMeta(x, y, z) == MarshintineHollowRuins.S_VENT) kind = 4;   // v0.1.24 ember vents
                 if (b == MarshintineStates114.STONE_HOST && veil.dimension == MarshintineMistyVeil.OVERWORLD && chunkWorld.getMeta(x, y, z) == MarshintineLopan.S_VENT) kind = 5;   // v0.1.73 hot spring vents
+                if (b == MarshintineStates114.STONE_HOST) { int mm = chunkWorld.getMeta(x, y, z); if (mm == MarshintineUndercity.S_LIVE_PORTAL) kind = 6; else if (mm == MarshintineWaystations.S_TOP_LIT) kind = 7; }   /* v0.1.147 live portals, woken waystations */
+                if ((b == 5 || b == 97) && leafSources.size() < 64 && (chunkWorld.getBlockIfLoaded(x, y - 1, z) & 0xFF) == 0) leafSources.add(new int[]{b, x, y, z});   /* v0.1.147 falling leaves */
                 if (kind >= 0 && particleSources.size() < 96) particleSources.add(new int[]{kind, x, y, z});
             }
         }
         if (GameOptions.ambientParticles) for (int[] s : particleSources) switch (s[0]) {
             case 0 -> P.torch(s[1], s[2], s[3], dt);
             case 1 -> P.kiln(s[1], s[2], s[3], dt);
-            case 2 -> P.altar(s[1], s[2], s[3], dt);
+            case 2 -> MarshintineParticleFx.play(P, "marshintine:rune_altar", s[1] + 0.5, s[2] + 1.0, s[3] + 0.5, true, dt);   /* v0.1.147 glyphs drawn into the floating book */
+            case 6 -> MarshintineParticleFx.play(P, "marshintine:nexus_portal", s[1] + 0.5, s[2], s[3] + 0.5, true, dt / 6f);   /* v0.1.147 (a live portal is about six blocks: share the rate) */
+            case 7 -> MarshintineParticleFx.play(P, "marshintine:waystation", s[1] + 0.5, s[2] + 0.5, s[3] + 0.5, true, dt);   /* v0.1.147 */
             case 4 -> P.campfire(s[1], s[2], s[3], dt);   // v0.1.24 an ember vent breathes smoke and sparks
             case 5 -> P.steam(s[1], s[2], s[3], dt);   // v0.1.73 a hot spring steams
             default -> P.crystal(s[1], s[2], s[3], dt, 0xFFB8EE);
         }
         for (int[] f : nearFires) P.campfire(f[0], f[1], f[2], dt);
+        MarshintineParticleFx.sync();   /* v0.1.147 data-driven styles and effects */
+        if (GameOptions.ambientParticles) {   /* v0.1.147: the portals' own particles, and leaves falling */
+            for (MarshintineMistyVeil.Portal p : veil.portals) {
+                boolean sky = p.dim == MarshintineSkyGate.CODE + veil.dimension;
+                if ((p.dim != veil.dimension && !sky) || Math.abs(p.cx() - px) > 40 || Math.abs(p.cz() - pz) > 40) continue;
+                MarshintineParticleFx.play(P, sky ? "marshintine:sky_gate" : "marshintine:veil_portal", p.alongX ? p.x + 1.0 : p.x + 0.5, p.y, p.alongX ? p.z + 0.5 : p.z + 1.0, p.alongX, dt);
+            }
+            for (int[] g : veil.gates) {
+                if (Math.abs(g[0] - px) > 48 || Math.abs(g[2] - pz) > 48) continue;
+                if (g.length > 3 && g[3] != MarshintineGreatGate.RING) MarshintineParticleFx.play(P, "marshintine:great_gate", g[0] + 0.5, g[1] + 1, MarshintineGreatGate.plane(g) + 1.0, true, dt);
+                else MarshintineParticleFx.play(P, "marshintine:void_gate", g[0] + 0.5, g[1] + 0.2, g[2] + 0.5, true, dt);
+            }
+            float leafRate = MarshintineParticleFx.leafRate(season());
+            for (int[] l : leafSources) MarshintineParticleFx.leaves(P, l[1], l[2], l[3], leafColour(l[0]), leafRate, dt, l[0] == 97);   /* cherry blossom drops petals */
+        }
         if (veil.dimension == MarshintineOldKeeps.HOLLOW && GameOptions.ambientParticles) {   // v0.1.23: spores drifting through the Hollow's haze
             int rgb = MarshintineHollowBiomes.sporeColour(activeRealmSeed, px, pz), hb = MarshintineHollowBiomes.biomeAt(activeRealmSeed, px, pz);
             double rise = MarshintineHollowDepths.moteRise(hb), rate = MarshintineHollowDepths.moteRate(hb);   // v0.1.29: ash falls in the Ashen Hush

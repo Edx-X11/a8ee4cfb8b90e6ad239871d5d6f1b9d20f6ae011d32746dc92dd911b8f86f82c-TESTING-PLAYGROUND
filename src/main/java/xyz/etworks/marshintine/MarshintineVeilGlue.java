@@ -344,6 +344,7 @@ final class MarshintineVeilGlue {
         app.vx = app.vy = app.vz = 0; app.peakFallY = app.py; app.wasAirborne = false;   /* v0.1.120: no fall damage carried through a teleport */
         travelCooldown = 4f; inGate = 0; wardenTimer = 0;
         app.chat.addMessage("YOU FALL THROUGH THE VOID GATE INTO THE HOLLOW");
+        MarshintineParticleFx.burst("marshintine:hollow_cross", app.px, app.py + 1, app.pz);   /* v0.1.147 */
         MarshintineScripting.fire("hollow_entered", new java.util.LinkedHashMap<>());
     }
 
@@ -362,6 +363,7 @@ final class MarshintineVeilGlue {
         }
         app.vx = app.vy = app.vz = 0; app.peakFallY = app.py; app.wasAirborne = false;   /* v0.1.120 */
         travelCooldown = 4f; inGate = 0;
+        MarshintineParticleFx.burst("marshintine:hollow_cross", app.px, app.py + 1, app.pz);   /* v0.1.147 */
         app.chat.addMessage(r != null && r.length > 3 && r[3] == MarshintineGreatGate.KEEP ? "YOU STEP OUT OF THE GREAT GATE INTO THE OLD KEEP" : "YOU CLIMB OUT OF THE PIT INTO THE OLD KEEP");
     }
 
@@ -529,6 +531,7 @@ final class MarshintineVeilGlue {
         app.vx = app.vy = app.vz = 0; app.peakFallY = app.py; app.wasAirborne = false;   /* v0.1.120 */
         travelCooldown = 4f; inPortal = 0;
         app.chat.addMessage(to == MarshintineMistyVeil.VEIL ? "YOU STEP THROUGH INTO THE MISTY VEIL" : "YOU STEP BACK INTO THE OLD VALLEY");
+        MarshintineParticleFx.burst("marshintine:veil_cross", app.px, app.py + 1, app.pz);   /* v0.1.147 */
     }
 
     float inSkyGate;
@@ -559,6 +562,7 @@ final class MarshintineVeilGlue {
         app.vx = app.vy = app.vz = 0; app.peakFallY = app.py; app.wasAirborne = false;   /* v0.1.120 */
         travelCooldown = 4f; inSkyGate = 0; inPortal = 0;
         app.chat.addMessage(to == MarshintineSky.SKY ? "YOU RISE THROUGH THE GATE INTO THE SKY" : "YOU STEP DOWN THROUGH THE GATE INTO THE OLD VALLEY");
+        MarshintineParticleFx.burst("marshintine:sky_cross", app.px, app.py + 1, app.pz);   /* v0.1.147 */
         MarshintineScripting.fire(to == MarshintineSky.SKY ? "sky_entered" : "sky_left", new java.util.LinkedHashMap<>());
     }
 
@@ -681,6 +685,8 @@ final class MarshintineVeilGlue {
                     : dimension == MarshintineOldKeeps.HOLLOW ? MarshintineHollowCathedral.wayfinderText(app.chunkWorld.seed(), app.px, app.py, app.pz)   // v0.1.37: in the Hollow it finds the cathedral
                     : "THE WAYFINDER SPINS IDLY: NO KEEP LIES IN THIS PLACE";
             m.drawText(w / 2 - s.length() * 4, bossBar != null ? 48 : 30, s, 1.2f, 0.82f, 0.74f, 1f);
+            MarshintineWayfinderDial.draw(app, w / 2, (bossBar != null ? 48 : 30) + 46);   /* v0.1.147 the needle points the way */
+            glEnable(GL_TEXTURE_2D);
         }
         if (inGate > 0.2f) { glDisable(GL_TEXTURE_2D); glEnable(GL_BLEND); glColor4f(0.05f, 0.02f, 0.1f, Math.min(0.9f, inGate / 1.6f)); BetaMenuSystem.fillRect(0, 0, w, h); glDisable(GL_BLEND); glEnable(GL_TEXTURE_2D); }
         int y = h - 120;

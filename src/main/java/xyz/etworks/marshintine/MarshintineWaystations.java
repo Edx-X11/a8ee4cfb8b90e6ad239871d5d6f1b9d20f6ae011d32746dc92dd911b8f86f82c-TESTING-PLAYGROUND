@@ -88,8 +88,8 @@ public final class MarshintineWaystations {
         for (Scroll s : SCROLLS.values()) b.append(s.id()).append('|').append(s.station()).append('|').append(clean(s.name())).append('\n');
         try {
             Files.createDirectories(dir);
-            write(dir.resolve("waystations.txt"), a.toString());
-            write(dir.resolve("warp_scrolls.txt"), b.toString());
+            MarshintineRegionStorage.writeAtomic(dir.resolve("waystations.txt"), a.toString().lines().toList());   /* atomic, like every realm file (maintenance 2026-12-26) */
+            MarshintineRegionStorage.writeAtomic(dir.resolve("warp_scrolls.txt"), b.toString().lines().toList());
         } catch (IOException ignored) { }
     }
     static void write(Path f, String text) throws IOException {
@@ -208,6 +208,7 @@ public final class MarshintineWaystations {
 
     /** Warps to a waystation, across dimensions when it stands in another. Lands on the side away from where it was approached, clear of the stone. */
     public static void warp(MarshintineGameApp app, Station s, String how) {
+        if (s.dim == app.veil.dimension) MarshintineParticleFx.burst("marshintine:warp_arrive", app.px, app.py + 1, app.pz);   /* v0.1.147 where you leave from */
         if (s.dim != app.veil.dimension) {
             app.worldLifecycle.saveActiveRealm();
             MarshintineSaveManager.flush();
@@ -218,6 +219,7 @@ public final class MarshintineWaystations {
         app.vx = app.vy = app.vz = 0; app.peakFallY = app.py; app.wasAirborne = false;
         app.veil.travelCooldown = 3f;
         SoundEngine.playPortalHum();
+        MarshintineParticleFx.burst("marshintine:warp_arrive", app.px, app.py + 1, app.pz);   /* v0.1.147 and where you arrive */
         app.chat.addMessage(how + s.name.toUpperCase(Locale.ROOT) + " (" + s.dimName().toUpperCase(Locale.ROOT) + ").");
     }
 

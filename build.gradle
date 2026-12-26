@@ -4,7 +4,7 @@ plugins {
 }
 
 group = 'xyz.etworks'
-version = '0.1.146'
+version = '0.1.147'
 
 repositories {
     mavenCentral()
@@ -49,6 +49,9 @@ application {
     // GLFW must own the first thread on macOS
     if (osName.contains('mac')) applicationDefaultJvmArgs = ['-XstartOnFirstThread']
 }
+
+// v0.1.147: sources are UTF-8 (the enchanting script's letters); never the platform's own encoding
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
 
 tasks.named('run') {
     workingDir = projectDir   // data/, scripts/ and mods/ are read from the program folder

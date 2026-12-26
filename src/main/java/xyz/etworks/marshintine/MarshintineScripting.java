@@ -26,11 +26,15 @@ public final class MarshintineScripting {
 
     public static MarshintineRbisHost.Result loadAll(Path root) {
         if (!available) return null;
+        spriteRoot = root;
+        MarshintineParticleSprites.loadCustom(root == null ? null : root.resolve("data"));   /* v0.1.147 your own particle sprites (data/particle_sprites) */
         try { return MarshintineRbisHost.loadAll(root); } catch (LinkageError e) { missing(e); return null; }
     }
 
+    static Path spriteRoot;
     public static MarshintineRbisHost.Result reload() {
         if (!available) return null;
+        MarshintineParticleSprites.loadCustom(spriteRoot == null ? null : spriteRoot.resolve("data"));   /* v0.1.147 /reload reads your sprites again */
         try { return MarshintineRbisHost.reload(); } catch (LinkageError e) { missing(e); return null; }
     }
 
