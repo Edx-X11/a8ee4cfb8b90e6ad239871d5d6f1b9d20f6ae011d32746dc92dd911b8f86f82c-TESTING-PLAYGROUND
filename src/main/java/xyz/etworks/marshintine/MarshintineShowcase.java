@@ -31,7 +31,19 @@ public final class MarshintineShowcase {
     static int XP_LEVEL = -1;
     static final int[] ARMOUR = new int[4];
     static final int[] BAUBLES = new int[8]; static int[] CANISTERS = {0, 0};   /* v0.1.112 */
-    static long seed = 1L; static int dimension; static final List<double[]> SHIPS = new ArrayList<>(); static Path out = Paths.get("showcase"); static double settle = 20; static String bookText, bookTitle; static String ANVIL_NAME = null;   /* v0.1.162 */
+    static long seed = 1L; static int dimension; static final List<double[]> SHIPS = new ArrayList<>(); static Path out = Paths.get("showcase"); static double settle = 20; static String bookText, bookTitle; static String ANVIL_NAME = null;   /* v0.1.162 */ public static boolean CLEAN = false;   /* v0.1.163 */
+    static int[] ANCHOR = null; static int ANCHOR_Y = Integer.MIN_VALUE;
+    static final int ANCHORED = Integer.MIN_VALUE + 4000;
+    /** "a3" is three above the anchor's ground (kept as a marker until the land is there), anything else a plain height. */
+    static int anchorY(String v) { return v.startsWith("a") ? ANCHORED + Integer.parseInt(v.substring(1)) : Integer.parseInt(v); }
+    static boolean anchorReady(MarshintineGameApp g) {
+        if (ANCHOR == null) return true;
+        if (ANCHOR_Y != Integer.MIN_VALUE) return true;
+        if (!g.chunkWorld.chunks.containsKey(InfiniteChunkWorld.key(Math.floorDiv(ANCHOR[0], 16), Math.floorDiv(ANCHOR[1], 16)))) return false;
+        for (int yy = 900; yy > 0; yy--) { int b = g.chunkWorld.getBlockIfLoaded(ANCHOR[0], yy, ANCHOR[1]) & 0xFF; if (b != 0 && b != 5 && b != 97 && b != 9 && b != 13) { ANCHOR_Y = yy; System.out.println("[SHOWCASE] anchor ground " + yy); return true; } }
+        return false;
+    }
+    static int resolveY(int y) { return y >= ANCHORED - 1000 && y < ANCHORED + 1000 ? ANCHOR_Y + (y - ANCHORED) : y; }
     static int index = -1, frames; static double shotStart; static boolean started;
 
     static void load() {
@@ -56,7 +68,7 @@ public final class MarshintineShowcase {
                     case "signink" -> SIGN_INKS.add(new int[]{Integer.parseInt(p[1]), Integer.parseInt(p[2]), Integer.parseInt(p[3]), Integer.parseInt(p[4])});   /* v0.1.161 x y z flags (1 glow, 2 wax) */
                     case "cloudheight" -> MarshintineVolumetricClouds.cloudHeightPath = p[1];   /* v0.1.159 and a painted height map */
                     case "distance" -> { GameOptions.renderDistance = Integer.parseInt(p[1]); SodiumRendererOpt.renderDistance = MarshintineFarTerrain.nearChunks(GameOptions.renderDistance); }   /* v0.1.157 up to 100 */
-                    case "place" -> PLACES.add(new int[]{Integer.parseInt(p[1]), p[2].startsWith("g") ? Integer.MIN_VALUE + Integer.parseInt(p[2].substring(1)) : Integer.parseInt(p[2]), Integer.parseInt(p[3]), Integer.parseInt(p[4]), p.length > 5 ? Integer.parseInt(p[5]) : 0});   // v0.1.92: x y z id meta (y "g1" = one above the ground)
+                    case "place" -> PLACES.add(new int[]{Integer.parseInt(p[1]), p[2].startsWith("g") ? Integer.MIN_VALUE + Integer.parseInt(p[2].substring(1)) : anchorY(p[2]), Integer.parseInt(p[3]), Integer.parseInt(p[4]), p.length > 5 ? Integer.parseInt(p[5]) : 0});   // v0.1.92: x y z id meta (y "g1" = one above the ground)
                     case "baubles" -> { String[] q = p[1].split(","); for (int i = 0; i < 8 && i < q.length; i++) BAUBLES[i] = Integer.parseInt(q[i]); }   /* v0.1.112: amulet,ring,ring,belt,charm,charm,back,head */
                     case "canisters" -> CANISTERS = new int[]{Integer.parseInt(p[1]), Integer.parseInt(p[2])};
                     case "xp" -> XP_LEVEL = Integer.parseInt(p[1]);   // v0.1.92
@@ -70,6 +82,11 @@ public final class MarshintineShowcase {
                     case "stand" -> STANDS.add(new int[]{Integer.parseInt(p[1]), Integer.parseInt(p[2]), Integer.parseInt(p[3]), Integer.parseInt(p[4]), Integer.parseInt(p[5]), p[6].equals("-") ? -1 : p[6].startsWith("@") ? -2 - Integer.parseInt(p[6].substring(1)) : Integer.parseInt(p[6].replace("#", ""), 16)});   /* v0.1.153 @id: a set of four armour ids from id (helmet, chest, legs, boots) */   /* v0.1.152 an armour stand in a dyed leather set: x y z facing pose RRGGBB (- for plain) */
                     case "candlecol" -> CANDLE_COLS.add(new int[]{Integer.parseInt(p[1]), Integer.parseInt(p[2]), Integer.parseInt(p[3]), Integer.parseInt(p[4].replace("#", ""), 16)});   /* v0.1.151 a Dyeable Candle's colour: x y z RRGGBB */
                     case "bee" -> BEES.add(new double[]{Double.parseDouble(p[1]), Double.parseDouble(p[2]), Double.parseDouble(p[3]), Double.parseDouble(p[4]), p.length > 5 ? Double.parseDouble(p[5]) : 0});   /* v0.1.150 a bee hovering for a close-up: x y z yaw flags (1 pollen, 2 angry, 4 baby) */
+                    case "anchor" -> ANCHOR = new int[]{Integer.parseInt(p[1]), Integer.parseInt(p[2])};   /* v0.1.163 heights written a<N> are N above the ground at this column */
+                    case "fill" -> { int x0 = Integer.parseInt(p[1]), x1 = Integer.parseInt(p[4]), z0 = Integer.parseInt(p[3]), z1 = Integer.parseInt(p[6]);   /* v0.1.163 fill x0 y0 z0 x1 y1 z1 id [meta] */
+                        int y0 = anchorY(p[2]), y1 = anchorY(p[5]), id = Integer.parseInt(p[7]), mt = p.length > 8 ? Integer.parseInt(p[8]) : 0;
+                        for (int x = Math.min(x0, x1); x <= Math.max(x0, x1); x++) for (int z = Math.min(z0, z1); z <= Math.max(z0, z1); z++) for (int y = Math.min(y0, y1); y <= Math.max(y0, y1); y++) PLACES.add(new int[]{x, y, z, id, mt}); }
+                    case "clean" -> CLEAN = true;   /* v0.1.163 beauty shots: no HUD, no titles, no chat or toasts */
                     case "hold" -> HOLD = Integer.parseInt(p[1]);   /* v0.1.147 an item in hand (the Wayfinder) */
                     case "ucpower" -> UC_POWER = true;   /* v0.1.137: the Undercity Station in the shots is woken */
                     case "farmdemo" -> FARM_DEMO = true;   // v0.1.71: a farm on the stage (needs "stage")
@@ -211,13 +228,15 @@ public final class MarshintineShowcase {
             g.display.data.put(MarshintineDisplay.key('s', st[0], st[1], st[2]), sv);
         }
         for (int[] cc : CANDLE_COLS) MarshintineLamps.PLACED.put(MarshintineLamps.key(0, cc[0], cc[1], cc[2]), cc[3] & 0xFFFFFF);   /* v0.1.151 */
-        for (int[] pl : PLACES) if (g.chunkWorld.chunks.containsKey(InfiniteChunkWorld.key(Math.floorDiv(pl[0], 16), Math.floorDiv(pl[2], 16)))) {   // v0.1.92
-            int py = pl[1];
+        boolean anchored = anchorReady(g);
+        for (int[] pl : PLACES) if (anchored && g.chunkWorld.chunks.containsKey(InfiniteChunkWorld.key(Math.floorDiv(pl[0], 16), Math.floorDiv(pl[2], 16)))) {   // v0.1.92
+            int py = resolveY(pl[1]); pl[1] = py;
             if (py < Integer.MIN_VALUE + 1000) { int off = py - Integer.MIN_VALUE; py = 0; for (int yy = 400; yy > 0; yy--) { int b = g.chunkWorld.getBlockIfLoaded(pl[0], yy, pl[2]) & 0xFF; if (b != 0 && b != 5 && b != 97 && !(b == MarshintineStates114.STONE_HOST && yy > 0 && false)) { py = yy + off; break; } } pl[1] = py; System.out.println("[SHOWCASE] placed at y " + py); }
             g.chunkWorld.setBlock(pl[0], py, pl[2], pl[3], pl[4]);
         }
         for (String[] q : MASONS) {   /* v0.1.160 carved blocks for the masonry shots */
-            int x = Integer.parseInt(q[1]), y = Integer.parseInt(q[2]), z = Integer.parseInt(q[3]);
+            if (!anchored) break;
+            int x = Integer.parseInt(q[1]), y = resolveY(anchorY(q[2])), z = Integer.parseInt(q[3]);
             if (!g.chunkWorld.chunks.containsKey(InfiniteChunkWorld.key(Math.floorDiv(x, 16), Math.floorDiv(z, 16)))) continue;
             if (STAGE != null && !stageBuilt) break;   // after the yard is cleared, or it clears them
             if (MarshintineMasonry.get(x, y, z) != null && MarshintineMasonry.isCarved(g.chunkWorld.getBlock(x, y, z), g.chunkWorld.getMeta(x, y, z))) continue;
@@ -244,6 +263,7 @@ public final class MarshintineShowcase {
                 g.mobs.add(m);
             }
         }
+        if (CLEAN) g.hideHud = true;
         if (HOLD != 0) { g.menu.invIds[0] = HOLD; g.menu.invCounts[0] = 1; g.selectedSlot = 0; }
         for (int[] si : SIGN_INKS) MarshintineInk.FLAGS.put(MarshintineSigns.key(si[0], si[1], si[2]), si[3]);   /* v0.1.161 */
         for (String[] st : SIGN_TEXTS) g.signs.texts.put(MarshintineSigns.key(Integer.parseInt(st[0]), Integer.parseInt(st[1]), Integer.parseInt(st[2])), st[3]);   /* v0.1.143 */
@@ -440,6 +460,7 @@ public final class MarshintineShowcase {
         double y;
         if (s.height().startsWith("y=")) y = Double.parseDouble(s.height().substring(2));
         else if (s.height().startsWith("c=")) y = 0;   // set below from the cathedral
+        else if (s.height().startsWith("a=")) y = (ANCHOR_Y == Integer.MIN_VALUE ? 100 : ANCHOR_Y) + 1 + Double.parseDouble(s.height().substring(2));   /* v0.1.163 above the anchor's ground */
         else {
             int top = InfiniteChunkWorld.BASE_MIN_Y;
             for (int yy = 1400; yy > InfiniteChunkWorld.BASE_MIN_Y; yy--) if (g.chunkWorld.getBlockIfLoaded((int) Math.floor(s.x()), yy, (int) Math.floor(s.z())) != 0) { top = yy; break; }

@@ -495,7 +495,7 @@ public final class MarshintineMeshBuilder {
                     int sm = snap.metaLocal(lx, y, lz);
                     if (sm >= 1 && sm <= 5) { if (stainedAbove == null) stainedAbove = new int[SPAN * SPAN]; int si = (lx + PAD) * SPAN + (lz + PAD); if (stainedAbove[si] == 0) stainedAbove[si] = sm; }
                 }
-                if (OCCLUDER[b & 0xFF]) { top = y; break; }
+                if (OCCLUDER[b & 0xFF] || carvedShade(b, lx, y, lz)) { top = y; break; }   /* v0.1.162 carved roofs cast shade */
             }
             int i = (lx + PAD) * SPAN + (lz + PAD);
             skyTop[i] = top; waterTop[i] = wt;
@@ -538,6 +538,7 @@ public final class MarshintineMeshBuilder {
             int l = skyLvl[idx];
             if (l <= 1) continue;
             int ry = idx % lyN, i = idx / lyN, ax = i / SPAN, az = i % SPAN;
+            if (carvedShade(snap.getLocal(ax - PAD, ry + lyLo, az - PAD), ax - PAD, ry + lyLo, az - PAD)) continue;   /* v0.1.162 light reaches a carved roof but does not pass through it */
             for (int d = 0; d < 6; d++) {
                 int n;
                 switch (d) {
@@ -1341,6 +1342,45 @@ public final class MarshintineMeshBuilder {
         return packed;
     }
 
+    /** v0.1.162: a carved block whose parts cover its whole footprint stops the sun like a full block (a carved roof casts shade). */
+    private boolean carvedShade(byte b, int lx, int y, int lz) {
+        if ((b & 0xFF) != MarshintineNewBlocks.STANDING_STONE || snap.meta == null || snap.metaLocal(lx, y, lz) != MarshintineMasonry.S_CARVED) return false;
+        MarshintineMasonry.Carve c = MarshintineMasonry.get(snap.baseWx + lx, y, snap.baseWz + lz);
+        return c != null && c.shades();
+    }
+
+    /** v0.1.162: whether a part-sized cell next to a carving's face is filled: inside the carving by its parts, beyond it by the block there (or that block's own parts). */
+    private boolean partFilled(MarshintineMasonry.Carve c, int lx, int y, int lz, int x, int py, int z) {
+        int r = c.res;
+        if (x >= 0 && py >= 0 && z >= 0 && x < r && py < r && z < r) return c.at(x, py, z);
+        int ox = Math.floorDiv(x, r), oy = Math.floorDiv(py, r), oz = Math.floorDiv(z, r);
+        int nlx = lx + ox, ny = y + oy, nlz = lz + oz;
+        byte b = snap.getLocal(nlx, ny, nlz);
+        if ((b & 0xFF) == MarshintineNewBlocks.STANDING_STONE && snap.meta != null && snap.metaLocal(nlx, ny, nlz) == MarshintineMasonry.S_CARVED) {
+            MarshintineMasonry.Carve n = MarshintineMasonry.get(snap.baseWx + nlx, ny, snap.baseWz + nlz);
+            if (n == null) return true;
+            int k = n.res;
+            return n.at(Math.floorMod(x, r) * k / r, Math.floorMod(py, r) * k / r, Math.floorMod(z, r) * k / r);
+        }
+        return OCCLUDER[b & 0xFF] && !OPEN[b & 0xFF];
+    }
+
+    /** v0.1.162: soft shade in a carving's corners, like the rest of the world: how much of what lies before a face's corner is filled. */
+    private float carveAo(MarshintineMasonry.Carve c, int lx, int y, int lz, int dir, int front, int ca, int cb, int ia, int ib) {
+        int oa = ia == ca ? ca - 1 : ca, ob = ib == cb ? cb - 1 : cb;
+        boolean s1 = aoAt(c, lx, y, lz, dir, front, oa, ib), s2 = aoAt(c, lx, y, lz, dir, front, ia, ob);
+        boolean cr = s1 && s2 || aoAt(c, lx, y, lz, dir, front, oa, ob);
+        int n = (s1 ? 1 : 0) + (s2 ? 1 : 0) + (cr ? 1 : 0);
+        return n == 0 ? 1f : n == 1 ? 0.86f : n == 2 ? 0.74f : 0.62f;
+    }
+    private boolean aoAt(MarshintineMasonry.Carve c, int lx, int y, int lz, int dir, int front, int a, int b) {
+        return switch (dir) {
+            case 0, 1 -> partFilled(c, lx, y, lz, a, front, b);
+            case 2, 3 -> partFilled(c, lx, y, lz, a, b, front);
+            default -> partFilled(c, lx, y, lz, front, b, a);
+        };
+    }
+
     private boolean occludesLocal(int lx, int y, int lz) {
         return OCCLUDER[snap.getLocal(lx, y, lz) & 0xFF];
     }
@@ -1652,26 +1692,43 @@ public final class MarshintineMeshBuilder {
             hidden[d] = slabCovers(lx + (d == 4 ? 1 : d == 5 ? -1 : 0), y + (d == 0 ? 1 : d == 1 ? -1 : 0), lz + (d == 2 ? 1 : d == 3 ? -1 : 0));
         }
         float inv = 1f / c.res, t = 0.9999f / 16f;
+        /* v0.1.163 light per face: each face takes the light of the cell it looks towards (a carved roof's underside is as
+           dim as the room below it); corners get soft shade */
+        float cellSky = specialSkyLight(lx, y, lz), cellBlk = sampleLightAtLocal(lx, y, lz);
+        int lastLit = -2;
         for (int i = 0; i + 6 < f.length; i += 7) {
             int dir = f[i], layer = f[i + 1];
             if (f[i + 6] == 1 && hidden[dir]) continue;
-            float A0 = f[i + 2] * inv, B0 = f[i + 3] * inv, A1 = f[i + 4] * inv, B1 = f[i + 5] * inv;
+            /* a face's light comes from the side it looks to (a top slab's underside from the room below, a stair's tread
+               from above); a face deep inside that looks at a solid neighbour (a rune's wall) keeps the carving's own */
+            boolean edge = dir == 0 || dir == 2 || dir == 4 ? layer == c.res - 1 : layer == 0;
+            int nx = lx + (dir == 4 ? 1 : dir == 5 ? -1 : 0), ny = y + (dir == 0 ? 1 : dir == 1 ? -1 : 0), nz = lz + (dir == 2 ? 1 : dir == 3 ? -1 : 0);
+            int lit = edge || !occludesLocal(nx, ny, nz) ? dir : -1;
+            if (lit != lastLit) {
+                if (lit >= 0) lightCell(opaque, nx, ny, nz, LEVEL_CURVE[Math.max(0, Math.min(15, skyLevel(nx, ny, nz)))], sampleLightAtLocal(nx, ny, nz));
+                else lightCell(opaque, lx, y, lz, cellSky, cellBlk);
+                lastLit = lit;
+            }
+            int a0 = f[i + 2], b0 = f[i + 3], a1 = f[i + 4], b1 = f[i + 5];
+            float A0 = a0 * inv, B0 = b0 * inv, A1 = a1 * inv, B1 = b1 * inv;
             float tu = tiles[dir][0] / 16f, tv = tiles[dir][1] / 16f;
             float shade = (dir == 0 ? 1f : dir == 1 ? 0.5f : dir <= 3 ? 0.8f : 0.6f) * (f[i + 6] == 2 ? 0.56f : 1f);   /* the floor of a rune lies in shade */
-            col(shade, shade, shade);
+            int front = dir == 0 || dir == 2 || dir == 4 ? layer + 1 : layer - 1;
+            float k00 = shade * carveAo(c, lx, y, lz, dir, front, a0, b0, a0, b0), k01 = shade * carveAo(c, lx, y, lz, dir, front, a0, b1, a0, b1 - 1),
+                  k10 = shade * carveAo(c, lx, y, lz, dir, front, a1, b0, a1 - 1, b0), k11 = shade * carveAo(c, lx, y, lz, dir, front, a1, b1, a1 - 1, b1 - 1);
             switch (dir) {
                 case 0 -> { float yy = y + (layer + 1) * inv, x0 = wx + A0, x1 = wx + A1, z0 = wz + B0, z1 = wz + B1;
-                    v(x0, yy, z0, tu + A0 * t, tv + B0 * t); v(x0, yy, z1, tu + A0 * t, tv + B1 * t); v(x1, yy, z1, tu + A1 * t, tv + B1 * t); v(x1, yy, z0, tu + A1 * t, tv + B0 * t); }
+                    col(k00, k00, k00); v(x0, yy, z0, tu + A0 * t, tv + B0 * t); col(k01, k01, k01); v(x0, yy, z1, tu + A0 * t, tv + B1 * t); col(k11, k11, k11); v(x1, yy, z1, tu + A1 * t, tv + B1 * t); col(k10, k10, k10); v(x1, yy, z0, tu + A1 * t, tv + B0 * t); }
                 case 1 -> { float yy = y + layer * inv, x0 = wx + A0, x1 = wx + A1, z0 = wz + B0, z1 = wz + B1;
-                    v(x0, yy, z1, tu + A0 * t, tv + B1 * t); v(x0, yy, z0, tu + A0 * t, tv + B0 * t); v(x1, yy, z0, tu + A1 * t, tv + B0 * t); v(x1, yy, z1, tu + A1 * t, tv + B1 * t); }
+                    col(k01, k01, k01); v(x0, yy, z1, tu + A0 * t, tv + B1 * t); col(k00, k00, k00); v(x0, yy, z0, tu + A0 * t, tv + B0 * t); col(k10, k10, k10); v(x1, yy, z0, tu + A1 * t, tv + B0 * t); col(k11, k11, k11); v(x1, yy, z1, tu + A1 * t, tv + B1 * t); }
                 case 2 -> { float zz = wz + (layer + 1) * inv, x0 = wx + A0, x1 = wx + A1, y0 = y + B0, y1 = y + B1;
-                    v(x0, y0, zz, tu + A0 * t, tv + (1 - B0) * t); v(x1, y0, zz, tu + A1 * t, tv + (1 - B0) * t); v(x1, y1, zz, tu + A1 * t, tv + (1 - B1) * t); v(x0, y1, zz, tu + A0 * t, tv + (1 - B1) * t); }
+                    col(k00, k00, k00); v(x0, y0, zz, tu + A0 * t, tv + (1 - B0) * t); col(k10, k10, k10); v(x1, y0, zz, tu + A1 * t, tv + (1 - B0) * t); col(k11, k11, k11); v(x1, y1, zz, tu + A1 * t, tv + (1 - B1) * t); col(k01, k01, k01); v(x0, y1, zz, tu + A0 * t, tv + (1 - B1) * t); }
                 case 3 -> { float zz = wz + layer * inv, x0 = wx + A0, x1 = wx + A1, y0 = y + B0, y1 = y + B1;
-                    v(x1, y0, zz, tu + (1 - A1) * t, tv + (1 - B0) * t); v(x0, y0, zz, tu + (1 - A0) * t, tv + (1 - B0) * t); v(x0, y1, zz, tu + (1 - A0) * t, tv + (1 - B1) * t); v(x1, y1, zz, tu + (1 - A1) * t, tv + (1 - B1) * t); }
+                    col(k10, k10, k10); v(x1, y0, zz, tu + (1 - A1) * t, tv + (1 - B0) * t); col(k00, k00, k00); v(x0, y0, zz, tu + (1 - A0) * t, tv + (1 - B0) * t); col(k01, k01, k01); v(x0, y1, zz, tu + (1 - A0) * t, tv + (1 - B1) * t); col(k11, k11, k11); v(x1, y1, zz, tu + (1 - A1) * t, tv + (1 - B1) * t); }
                 case 4 -> { float xx = wx + (layer + 1) * inv, z0 = wz + A0, z1 = wz + A1, y0 = y + B0, y1 = y + B1;
-                    v(xx, y0, z1, tu + (1 - A1) * t, tv + (1 - B0) * t); v(xx, y0, z0, tu + (1 - A0) * t, tv + (1 - B0) * t); v(xx, y1, z0, tu + (1 - A0) * t, tv + (1 - B1) * t); v(xx, y1, z1, tu + (1 - A1) * t, tv + (1 - B1) * t); }
+                    col(k10, k10, k10); v(xx, y0, z1, tu + (1 - A1) * t, tv + (1 - B0) * t); col(k00, k00, k00); v(xx, y0, z0, tu + (1 - A0) * t, tv + (1 - B0) * t); col(k01, k01, k01); v(xx, y1, z0, tu + (1 - A0) * t, tv + (1 - B1) * t); col(k11, k11, k11); v(xx, y1, z1, tu + (1 - A1) * t, tv + (1 - B1) * t); }
                 default -> { float xx = wx + layer * inv, z0 = wz + A0, z1 = wz + A1, y0 = y + B0, y1 = y + B1;
-                    v(xx, y0, z0, tu + A0 * t, tv + (1 - B0) * t); v(xx, y0, z1, tu + A1 * t, tv + (1 - B0) * t); v(xx, y1, z1, tu + A1 * t, tv + (1 - B1) * t); v(xx, y1, z0, tu + A0 * t, tv + (1 - B1) * t); }
+                    col(k00, k00, k00); v(xx, y0, z0, tu + A0 * t, tv + (1 - B0) * t); col(k10, k10, k10); v(xx, y0, z1, tu + A1 * t, tv + (1 - B0) * t); col(k11, k11, k11); v(xx, y1, z1, tu + A1 * t, tv + (1 - B1) * t); col(k01, k01, k01); v(xx, y1, z0, tu + A0 * t, tv + (1 - B1) * t); }
             }
         }
     }

@@ -55,6 +55,11 @@ public class V01162HammerTest {
         MarshintineMasonry.Carve post = MarshintineMasonry.shaped(1, 0, 8, 0, false);
         float[] pb = MarshintineMasonry.bounds(post);
         check("a post's outline hugs the post", pb[0] > 0 && pb[3] < 1 && pb[4] == 1);
+        check("a slab shades what lies beneath it", slab.shades() && MarshintineMasonry.shaped(1, 0, 0, 0, true).shades() && MarshintineMasonry.shaped(1, 0, 2, 0, false).shades());
+        check("a post or a wall lets the sun past", !post.shades() && !MarshintineMasonry.shaped(1, 0, 5, 0, false).shades());
+        MarshintineMasonry.Carve holed = MarshintineMasonry.full(1, 0, 8);
+        for (int y = 7; y >= 0 && holed != null; y--) { Object[] r = MarshintineMasonry.cut(holed, 3, y, 3, 0, 0); holed = r == null ? null : (MarshintineMasonry.Carve) r[0]; }
+        check("a block with a hole right through lets light in", holed != null && !holed.shades() && MarshintineMasonry.full(1, 0, 8).shades());
         float[] none = MarshintineMasonry.bounds(null);
         check("an unknown carving keeps the whole block", none[3] == 1 && none[4] == 1 && none[5] == 1);
 

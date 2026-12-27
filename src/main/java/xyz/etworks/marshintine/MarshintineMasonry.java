@@ -66,6 +66,13 @@ public final class MarshintineMasonry {
         final long[] bits;
         private volatile int[] faces;
         private volatile List<float[]> boxes;
+        private volatile int shades = -1;
+        /** v0.1.162: whether it shades what lies beneath: every column of it holds a part (a slab, stairs, a panel lying flat), so the sun can't get through. */
+        public boolean shades() {
+            int s = shades;
+            if (s < 0) { s = 1; cols: for (int z = 0; z < res; z++) for (int x = 0; x < res; x++) { boolean any = false; for (int y = 0; y < res && !any; y++) any = at(x, y, z); if (!any) { s = 0; break cols; } } shades = s; }
+            return s == 1;
+        }
         Carve(int mat, int matMeta, int res, int shape, long[] bits) { this.mat = mat & 0xFF; this.matMeta = matMeta & 0xFF; this.res = res; this.shape = shape; this.bits = bits; }
         public boolean at(int x, int y, int z) {
             if (x < 0 || y < 0 || z < 0 || x >= res || y >= res || z >= res) return false;

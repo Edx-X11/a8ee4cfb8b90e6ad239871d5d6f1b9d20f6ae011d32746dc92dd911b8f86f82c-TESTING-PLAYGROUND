@@ -18,6 +18,27 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.163: True Shade
+
+- **Carved blocks cast shade.**
+  - A roof of carved slabs or stairs now shades the room beneath it, as a roof of whole blocks does.
+  - Before, the sun shone straight through carvings.
+  - Posts, walls and anything with a gap right through still let light past.
+- **Carved blocks are lit face by face.**
+  - Each face takes the light from the side it faces, so a slab's underside is as dim as the room below it and its top is in the sun.
+  - Before, the whole block took one light, which gave carvings odd, flat shadows.
+- **Soft corners.**
+  - Where a stair's step meets its riser, or a carving meets the wall behind it, the corner falls into soft shade like the rest of the world.
+  - This works across neighbouring blocks and their carvings too.
+
+### For developers
+
+- **`MarshintineMasonry.Carve.shades()`:** true when every column of the carving holds a part. Such a carving counts as the sky's top for its column. The sky light reaches it but does not pass through.
+- **`MarshintineMeshBuilder.emitCarved`:** lights each face from the cell it faces, and gives every corner ambient occlusion through `carveAo` and `partFilled`.
+- **Showcase:** `clean` hides the HUD, titles, chat and toasts for beauty shots. `anchor x z` makes heights written `a<N>` count from the ground there. `fill x0 y0 z0 x1 y1 z1 id` fills a box of blocks.
+- **Tests:** V01163ShadeTest runs 8 checks on a meshed chunk.
+- Removed Attam.
+
 ## Alpha v0.1.162: Hammer and Names
 
 - **Mason's Hammer** (two Cobalt Ingots over a stick).

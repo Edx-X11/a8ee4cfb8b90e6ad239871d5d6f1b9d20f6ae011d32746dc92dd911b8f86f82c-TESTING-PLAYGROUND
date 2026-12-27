@@ -456,7 +456,7 @@ public final class MarshintineBaa {
     }
 
     public static void renderHud(MarshintineGameApp app, BetaMenuSystem menu, int w, int h) {
-        renderTitle(menu, w, h);
+        if (!MarshintineShowcase.CLEAN) renderTitle(menu, w, h);   /* v0.1.163 clean showcase shots */
         int[] t = app.targetBlock;
         if (t != null && app.chunkWorld != null) {
             int id = app.chunkWorld.getBlockIfLoaded(t[0], t[1], t[2]) & 0xFF;
