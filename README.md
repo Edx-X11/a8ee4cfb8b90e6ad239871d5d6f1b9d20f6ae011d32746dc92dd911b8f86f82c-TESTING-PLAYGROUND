@@ -38,7 +38,7 @@ MarshLauncher; press **PLAY**. Step-by-step help: **[docs/](docs/README.md)**.
 - A tall, varied world: dozens of biomes, oceans and reefs, caves and deep strata, and islands in the sky.
 - See up to 100 chunks: past the full chunks, the far land is built in blocks from the real generator and from the land you have already seen, mountains, lochs, towns and all, to the horizon, down to single blocks, with the textures' own speckle and round tree crowns.
 - Torches in thirteen colours that light the land in their colour, and signs in every dye with colour codes, glowing letters and wax seals.
-- Name any sword, tool, armour or stack at the anvil, in colour, and write books and scrolls in colour too.
+- Name any sword, tool, armour, book or banner at the anvil, in colour, and write books and scrolls in colour too.
 - Seasons and storms, full heaped clouds that catch the sunset (shaped by a cloud map Māddie painted, and paintable in a resource pack), coloured light, a soundtrack the game plays itself.
 - Land that climbs in natural half steps, so hillsides are gentle to walk and soft to look at.
 - Survival and Creative, crafting and building, machines, boats and gliders.
