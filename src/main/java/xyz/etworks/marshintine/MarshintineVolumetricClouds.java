@@ -247,6 +247,44 @@ public final class MarshintineVolumetricClouds {
         for (int i = 0; i < v.length; i++) v[i] = (v[i] - lo) * k;
     }
 
+    // ---- a painted cloud map (v0.1.158) --------------------------------------------------------------------------
+    /** A cloud map file to shape the clouds by (the showcase sets it); else textures/environment/cloud_map.png in a resource pack or the game. */
+    public static volatile String cloudMapPath = null;
+
+    static java.awt.image.BufferedImage cloudMap() {
+        try {
+            if (cloudMapPath != null) { java.io.File f = new java.io.File(cloudMapPath); if (f.isFile()) return javax.imageio.ImageIO.read(f); }
+            try (java.io.InputStream in = MarshintineVolumetricClouds.class.getResourceAsStream("/textures/environment/cloud_map.png")) { if (in != null) return javax.imageio.ImageIO.read(in); }
+        } catch (Exception e) { System.err.println("[CLOUDS] cloud map: " + e); }
+        return null;
+    }
+
+    /**
+     * Puts a painted cloud map (any size; light = cloud) into the sheet: its brightness becomes the clouds' shape and,
+     * blurred, their broad coverage, both evened out by rank like the generated noise. The fine detail stays generated.
+     */
+    static int[] withMap(int[] gen, java.awt.image.BufferedImage map, int n) {
+        float[] lum = new float[n * n];
+        int w = map.getWidth(), h = map.getHeight();
+        for (int y = 0; y < n; y++) for (int x = 0; x < n; x++) {
+            int x0 = x * w / n, x1 = Math.max(x0 + 1, (x + 1) * w / n), y0 = y * h / n, y1 = Math.max(y0 + 1, (y + 1) * h / n);
+            double sum = 0; int c = 0;
+            for (int yy = y0; yy < y1; yy++) for (int xx = x0; xx < x1; xx++) { int p = map.getRGB(xx, yy); sum += 0.299 * (p >> 16 & 255) + 0.587 * (p >> 8 & 255) + 0.114 * (p & 255); c++; }
+            lum[y * n + x] = (float) (sum / c / 255.0);
+        }
+        float[] blur = lum.clone();
+        for (int pass = 0; pass < 3; pass++) {
+            float[] t = new float[n * n];
+            int r = n / 32;
+            for (int y = 0; y < n; y++) { float acc = 0; for (int k = -r; k <= r; k++) acc += blur[y * n + Math.floorMod(k, n)]; for (int x = 0; x < n; x++) { t[y * n + x] = acc / (2 * r + 1); acc += blur[y * n + Math.floorMod(x + r + 1, n)] - blur[y * n + Math.floorMod(x - r, n)]; } }
+            for (int x = 0; x < n; x++) { float acc = 0; for (int k = -r; k <= r; k++) acc += t[Math.floorMod(k, n) * n + x]; for (int y = 0; y < n; y++) { blur[y * n + x] = acc / (2 * r + 1); acc += t[Math.floorMod(y + r + 1, n) * n + x] - t[Math.floorMod(y - r, n) * n + x]; } }
+        }
+        float[] shape = equalize(lum), cover = equalize(blur);
+        int[] out = new int[n * n];
+        for (int i = 0; i < n * n; i++) out[i] = (gen[i] & 0xFF0000FF) | (byte8(cover[i]) << 16) | (byte8(shape[i]) << 8);
+        return out;
+    }
+
     // ---- light and weather (pure, so they can be tested) ---------------------------------------------------------
     /** The sun's direction for a sun phase (0 = noon overhead), as the sky draws it. */
     public static float[] sunDir(float worldTime) {
@@ -327,7 +365,11 @@ public final class MarshintineVolumetricClouds {
             GL20.glAttachShader(prog, v); GL20.glAttachShader(prog, f); GL20.glLinkProgram(prog);
             GL20.glDeleteShader(v); GL20.glDeleteShader(f);
             if (GL20.glGetProgrami(prog, GL20.GL_LINK_STATUS) == 0) { System.err.println("[CLOUDS] link: " + GL20.glGetProgramInfoLog(prog)); failed = true; return; }
-            int[] px = noiseTexels(NOISE_SIZE, 0x4D415253484C4EL);
+            int size = NOISE_SIZE;
+            int[] px = null;
+            java.awt.image.BufferedImage map = cloudMap();
+            if (map != null) { size = 512; px = withMap(noiseTexels(size, 0x4D415253484C4EL), map, size); System.out.println("[CLOUDS] shaped by the cloud map " + map.getWidth() + "x" + map.getHeight()); }
+            if (px == null) px = noiseTexels(size, 0x4D415253484C4EL);
             ByteBuffer buf = org.lwjgl.system.MemoryUtil.memAlloc(px.length * 4);
             for (int c : px) buf.put((byte) (c >> 16)).put((byte) (c >> 8)).put((byte) c).put((byte) (c >>> 24));
             buf.flip();
@@ -335,7 +377,7 @@ public final class MarshintineVolumetricClouds {
             glBindTexture(GL_TEXTURE_2D, tex);
             glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR); glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
             glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT); glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
-            glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, NOISE_SIZE, NOISE_SIZE, 0, GL_RGBA, GL_UNSIGNED_BYTE, buf);
+            glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, size, size, 0, GL_RGBA, GL_UNSIGNED_BYTE, buf);
             org.lwjgl.system.MemoryUtil.memFree(buf);
             System.out.println("[CLOUDS] volumetric clouds ready");
         } catch (Throwable t) { System.err.println("[CLOUDS] " + t); failed = true; }

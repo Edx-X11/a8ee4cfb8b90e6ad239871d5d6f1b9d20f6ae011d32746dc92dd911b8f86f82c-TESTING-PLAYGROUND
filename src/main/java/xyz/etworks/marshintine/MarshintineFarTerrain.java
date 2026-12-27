@@ -42,14 +42,39 @@ public final class MarshintineFarTerrain {
     /** True when this render distance draws far terrain. */
     public static boolean far(int renderDistance) { return renderDistance > NEAR_CAP; }
     /** Sample spacing for a tile whose centre is this far (blocks) from the player. */
-    public static int step(double dist) { return dist < 512 ? 4 : dist < 1024 ? 8 : 16; }
+    /** v0.1.158 FAR LAND DETAIL: 0 LOW, 1 MEDIUM, 2 HIGH (GameOptions.farDetail). */
+    public static int step(double dist) { return step(dist, GameOptions.farDetail); }
+    public static int step(double dist, int detail) {
+        if (detail >= 2) return dist < 256 ? 1 : dist < 512 ? 2 : dist < 1024 ? 4 : 8;
+        if (detail == 1) return dist < 384 ? 2 : dist < 896 ? 4 : 8;
+        return dist < 512 ? 4 : dist < 1024 ? 8 : 16;
+    }
+    public static final String[] DETAIL_NAMES = {"LOW", "MEDIUM", "HIGH"};
     /** How far the eye sees (blocks) for a render distance, in the overworld or elsewhere. */
     public static float viewBlocks(int renderDistance, boolean overworld) { return (overworld ? Math.max(MIN_DISTANCE, Math.min(MAX_DISTANCE, renderDistance)) : nearChunks(renderDistance)) * 16f; }
 
     // ---- colours (pure, for tests) ----------------------------------------------------------------------------
     static final int SAND = 0xD9C899, SNOW = 0xEEF2F6, STONE = 0x8C8F93;
 
-    /** The far colour (0xRRGGBB) and height of the ground at one column: {rgb, y}. */
+    // ---- block colours: the real textures' own colours (v0.1.158) --------------------------------------------------
+    /** Average colour of every block's top and side picture in the terrain atlas (0 until the game has filled them). */
+    static final int[] TOP = new int[256], SIDE = new int[256];
+    static volatile boolean coloursReady;
+    /** Fills the block colours once from the terrain atlas (main thread: atlas(id, face) reads the texture). */
+    public static void fillColours(java.util.function.IntBinaryOperator atlas) {
+        if (coloursReady) return;
+        for (int id = 0; id < 256; id++) { TOP[id] = atlas.applyAsInt(id, 0) & 0xFFFFFF; SIDE[id] = atlas.applyAsInt(id, 1) & 0xFFFFFF; }
+        coloursReady = true;
+    }
+    static int top(int id, int fallback) { return coloursReady && TOP[id & 0xFF] != 0 ? TOP[id & 0xFF] : fallback; }
+    static int sideOf(int id, int fallback) { return coloursReady && SIDE[id & 0xFF] != 0 ? SIDE[id & 0xFF] : fallback; }
+    /** A grey texture tinted the way the near terrain tints it (grass and leaves take the biome's colour). */
+    static int tint(int texture, float r, float g, float b) { return rgb((texture >> 16 & 255) / 255f * r, (texture >> 8 & 255) / 255f * g, (texture & 255) / 255f * b); }
+
+    static final int T_GROUND = 0, T_WATER = 1, T_SNOW = 2, T_SAND = 3, T_ROCK = 4, T_CLAY = 5;
+    static final int DIRT = 0x6E5236;
+
+    /** The far look of one column: {rgb, ground y, type, tree rarity (999 for none)}. */
     public static int[] sample(long seed, int x, int z, MarshintineWorldgenSettings s, MarshintineTerrainGen.ColumnInfo ci) {
         MarshintineTerrainGen.column(seed, x, z, s, ci);
         BiomeProvider.Biome b = ci.biome;
@@ -57,64 +82,227 @@ public final class MarshintineFarTerrain {
         if (ci.ocean) {
             float deep = Math.max(0f, Math.min(1f, (sea - ci.surface) / 30f));
             float k = 0.96f - 0.30f * deep;
-            return new int[]{rgb(b.waterR * k, b.waterG * k, b.waterB * k), sea};
+            return new int[]{rgb(b.waterR * k, b.waterG * k, b.waterB * k), sea, T_WATER, 999};
         }
         int y = ci.surface;
         String name = b.name();
-        if (y >= Math.min(s.snowLine, b.snowAbove) || b.snowAbove == Integer.MIN_VALUE) return new int[]{SNOW, y};
-        if (ci.beach || name.contains("DESERT") || name.contains("DUNE")) return new int[]{SAND, y};
-        if (name.contains("BADLANDS")) return new int[]{0xB46A40, y};
-        if (y > s.treeLine) { float t = Math.min(1f, (y - s.treeLine) / 12f); return new int[]{mix(grass(b, 0.58f), STONE, t), y}; }
-        if (b.treeRarity < 40) {                                   // woods: a canopy above the ground
-            float k = 0.40f + 0.004f * b.treeRarity;
-            return new int[]{grass(b, k), y + 5};
-        }
-        return new int[]{grass(b, 0.60f), y};
+        if (y >= Math.min(s.snowLine, b.snowAbove) || b.snowAbove == Integer.MIN_VALUE) return new int[]{top(32, SNOW), y, T_SNOW, 999};
+        if (ci.beach || name.contains("DESERT") || name.contains("DUNE")) return new int[]{top(57, SAND), y, T_SAND, 999};
+        if (name.contains("BADLANDS")) return new int[]{0xB46A40, y, T_CLAY, 999};
+        if (y > s.treeLine) { float t = Math.min(1f, (y - s.treeLine) / 12f); return new int[]{mix(grassTop(b), top(3, STONE), t), y, t > 0.5f ? T_ROCK : T_GROUND, 999}; }
+        return new int[]{grassTop(b), y, T_GROUND, b.treeRarity};
     }
     static int grass(BiomeProvider.Biome b, float k) { return rgb(b.grassR * k, b.grassG * k, b.grassB * k); }
+    /** The grass top as the near terrain shows it: the texture's colour under the biome's tint. */
+    static int grassTop(BiomeProvider.Biome b) { return coloursReady ? tint(TOP[1], b.grassR, b.grassG, b.grassB) : grass(b, 0.60f); }
+    static int leafTop(BiomeProvider.Biome b) { return coloursReady ? tint(TOP[5], b.grassR * 1.15f, b.grassG * 1.2f, b.grassB * 1.1f) : grass(b, 0.5f); }
     static int rgb(float r, float g, float b) { return (c(r) << 16) | (c(g) << 8) | c(b); }
     static int c(float v) { return Math.max(0, Math.min(255, Math.round(v * 255f))); }
     static int mix(int a, int b, float t) {
         int r = (int) ((a >> 16 & 255) * (1 - t) + (b >> 16 & 255) * t), g = (int) ((a >> 8 & 255) * (1 - t) + (b >> 8 & 255) * t), bl = (int) ((a & 255) * (1 - t) + (b & 255) * t);
         return r << 16 | g << 8 | bl;
     }
+    static int scale(int rgb, float k) { return rgb((rgb >> 16 & 255) / 255f * k, (rgb >> 8 & 255) / 255f * k, (rgb & 255) / 255f * k); }
+    static float hash01(int x, int z, int salt) { long h = MarshintineNoise.hash(0x46415254L + salt, x, z); return ((h >>> 11) & 0xFFFF) / 65535f; }
+
+    /** How many cells of a wooded biome carry a tree crown (rarity is the biome's: lower means more trees). */
+    public static float treeChance(int rarity) { return rarity >= 999 ? 0f : Math.max(0f, Math.min(0.8f, 0.88f - 0.012f * rarity)); }
 
     // ---- tiles ----------------------------------------------------------------------------------------------------
-    /** One tile's samples: (n+1) x (n+1) heights and colours at `step` spacing from (x0, z0). */
+    /**
+     * One tile: (n+2) x (n+2) cells of `step` blocks (a ring of neighbours round the n x n it draws), each with the
+     * height of its top, the colour of its top and of its sides, and whether it is water.
+     */
     static final class Tile {
-        final int tx, tz, step, n;
-        final float[] h; final int[] col;
+        final int tx, tz, step, n, w;
+        final float[] h; final int[] col, side; final boolean[] water;
         int list; int builtNear = Integer.MIN_VALUE; long builtCentre = Long.MIN_VALUE; int lastUse;
-        Tile(int tx, int tz, int step) { this.tx = tx; this.tz = tz; this.step = step; this.n = TILE / step; h = new float[(n + 1) * (n + 1)]; col = new int[(n + 1) * (n + 1)]; }
+        Tile(int tx, int tz, int step) { this.tx = tx; this.tz = tz; this.step = step; this.n = TILE / step; this.w = n + 2; h = new float[w * w]; col = new int[w * w]; side = new int[w * w]; water = new boolean[w * w]; }
         int x0() { return tx * TILE; } int z0() { return tz * TILE; }
+        int at(int i, int j) { return (j + 1) * w + (i + 1); }
     }
 
-    /** Fills a tile's samples (background thread). */
+    /**
+     * Fills a tile (background thread). v0.1.158: the far land is built like the near land, in columns: each cell is a
+     * flat top with real sides down to its lower neighbours (grass over earth, snow over rock), so cliffs, terraces and
+     * shores keep their shape. Woods get single tree crowns, steep ground shows rock, each cell's colour varies a little
+     * like blocks do, and hollows sit a shade darker.
+     */
     static Tile make(long seed, int tx, int tz, int step, MarshintineWorldgenSettings s) {
         Tile t = new Tile(tx, tz, step);
         MarshintineTerrainGen.ColumnInfo ci = new MarshintineTerrainGen.ColumnInfo();
-        for (int j = 0; j <= t.n; j++) for (int i = 0; i <= t.n; i++) {
-            int[] sm = sample(seed, t.x0() + i * step, t.z0() + j * step, s, ci);
-            t.h[j * (t.n + 1) + i] = sm[1]; t.col[j * (t.n + 1) + i] = sm[0];
+        int w = t.w; float[] ground = new float[w * w]; int[] type = new int[w * w], rare = new int[w * w];
+        boolean[] real = new boolean[w * w]; int[] realSide = new int[w * w];
+        loadRegions(t.x0() - step, t.z0() - step, t.x0() + TILE + step, t.z0() + TILE + step);
+        for (int j = -1; j <= t.n; j++) for (int i = -1; i <= t.n; i++) {
+            int[] sm = sample(seed, t.x0() + i * step + step / 2, t.z0() + j * step + step / 2, s, ci);
+            int k = t.at(i, j);
+            ground[k] = sm[1] + (sm[2] == T_WATER ? 0 : 1); t.col[k] = sm[0]; type[k] = sm[2]; rare[k] = sm[3]; t.water[k] = sm[2] == T_WATER;
+            int[] cap = captured(t.x0() + i * step, t.z0() + j * step, step);   /* v0.1.158 land you have seen: the real blocks, trees and buildings */
+            if (cap != null) {
+                BiomeProvider.Biome bi = ci.biome;
+                int id = cap[1];
+                real[k] = true; ground[k] = cap[0]; t.water[k] = id == 6;
+                if (id == 6) t.col[k] = rgb(bi.waterR * 0.9f, bi.waterG * 0.9f, bi.waterB * 0.9f);
+                else if (id == 1) t.col[k] = grassTop(bi);
+                else if (id == 5) t.col[k] = leafTop(bi);
+                else t.col[k] = top(id, 0x8A8A8A);
+                realSide[k] = id == 1 ? sideOf(2, DIRT) : id == 5 ? scale(t.col[k], 0.8f) : sideOf(id, scale(t.col[k], 0.8f));
+            }
         }
-        rockOnSteeps(t);
+        for (int j = -1; j <= t.n; j++) for (int i = -1; i <= t.n; i++) {
+            int k = t.at(i, j), wx = t.x0() + i * step, wz = t.z0() + j * step;
+            float h = ground[k];
+            int c = t.col[k];
+            if (real[k]) { t.h[k] = h; t.side[k] = realSide[k]; continue; }
+            if (!t.water[k]) {
+                float m = 0f, around = 0f; int nn = 0;
+                int[][] d = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+                for (int[] q : d) { int ii = i + q[0], jj = j + q[1]; if (ii < -1 || jj < -1 || ii > t.n || jj > t.n) continue; float g = ground[t.at(ii, jj)]; m = Math.max(m, Math.abs(h - g)); around += g; nn++; }
+                float slope = m / step;
+                float rock = type[k] == T_SNOW ? Math.max(0f, Math.min(1f, (slope - 1.6f) / 1.2f)) : type[k] == T_GROUND ? Math.max(0f, Math.min(1f, (slope - 0.9f) / 0.9f)) : 0f;
+                if (rock > 0f) c = mix(c, STONE, rock * 0.85f);
+                if (nn > 0 && h < around / nn - 0.6f) c = scale(c, 0.9f);                    // hollows sit in shade
+                c = scale(c, 0.94f + 0.04f * (int) (hash01(wx, wz, step) * 4));                 // each cell its own shade (four shades, so flat runs still merge)
+                int sideCol = switch (type[k]) {
+                    case T_SNOW -> mix(STONE, SNOW, 0.25f);
+                    case T_SAND -> scale(SAND, 0.82f);
+                    case T_CLAY -> scale(0xB46A40, 0.8f);
+                    case T_ROCK -> scale(STONE, 0.85f);
+                    default -> rock > 0.5f ? sideOf(3, scale(STONE, 0.85f)) : sideOf(2, mix(DIRT, c, 0.18f));
+                };
+                if (type[k] == T_GROUND && rock < 0.5f && hash01(wx, wz, 77 + step) < treeChance(rare[k])) {   // a tree crown
+                    float leaf = 0.86f + 0.14f * hash01(wx, wz, 91);
+                    c = scale(coloursReady ? leafTop(ci.biome) : t.col[k], leaf); sideCol = scale(c, 0.8f);
+                    h += 3 + Math.min(step, 4) + (int) (hash01(wx, wz, 93) * 3);
+                }
+                t.side[k] = sideCol;
+            }
+            t.h[k] = h; t.col[k] = c;
+        }
         return t;
     }
 
-    /** Cliffs and steep slopes show bare rock (grass and snow do not cling there), so far mountains read as rock and snow. */
-    static void rockOnSteeps(Tile t) {
-        int w = t.n + 1; int[] out = t.col.clone();
-        for (int j = 0; j < w; j++) for (int i = 0; i < w; i++) {
-            float h = t.h[j * w + i], m = 0f;
-            if (i > 0) m = Math.max(m, Math.abs(h - t.h[j * w + i - 1])); if (i < w - 1) m = Math.max(m, Math.abs(h - t.h[j * w + i + 1]));
-            if (j > 0) m = Math.max(m, Math.abs(h - t.h[(j - 1) * w + i])); if (j < w - 1) m = Math.max(m, Math.abs(h - t.h[(j + 1) * w + i]));
-            float slope = m / t.step;
-            if (h <= InfiniteChunkWorld.SEA_LEVEL + 0.5f) continue;
-            boolean snow = t.col[j * w + i] == SNOW;
-            float k = snow ? Math.max(0f, Math.min(1f, (slope - 1.6f) / 1.2f)) : Math.max(0f, Math.min(1f, (slope - 0.9f) / 0.9f));
-            if (k > 0f) out[j * w + i] = mix(t.col[j * w + i], STONE, k * 0.85f);
+    // ---- the land you have seen (v0.1.158): real tops, kept with the realm --------------------------------------------
+    /**
+     * Every full chunk the game has meshed in the overworld leaves its surface here: for each column the height of its
+     * topmost solid, leafy or watery block and that block. Far tiles use it before the generator's guess, so towns,
+     * keeps, trees, lochs and everything you have built stand on the horizon as they really are. It is saved in the
+     * realm's far_lod folder (one file per 32 x 32 chunks), so the far land of a realm you come back to is ready at once.
+     */
+    static final class Cap { final short[] h = new short[256]; final byte[] id = new byte[256]; }
+    static final ConcurrentHashMap<Long, Cap> CAP = new ConcurrentHashMap<>();
+    static final Map<Long, Integer> CAP_REV = new HashMap<>();
+    static final Set<Long> LOADED_REGIONS = ConcurrentHashMap.newKeySet(), DIRTY_REGIONS = ConcurrentHashMap.newKeySet();
+    static final Set<Long> STALE = ConcurrentHashMap.newKeySet();
+    static volatile java.nio.file.Path farDir;
+    static long ck(int cx, int cz) { return ((long) cx << 32) ^ (cz & 0xFFFFFFFFL); }
+
+    /** Opens a realm's far-land store (null closes it, saving first). */
+    public static void open(java.nio.file.Path realmFolder) {
+        save();
+        CAP.clear(); CAP_REV.clear(); LOADED_REGIONS.clear(); DIRTY_REGIONS.clear(); STALE.clear();
+        farDir = realmFolder == null ? null : realmFolder.resolve("far_lod");
+        reset();
+    }
+
+    /** True for blocks the far land shows (solid ground, leaves, water); grass tufts, flowers and torches are seen through. */
+    static boolean shows(int b) { return b == 5 || b == 6 || b == 156 || b == 157 || MarshintineMeshBuilder.isCutOccluder((byte) b); }
+
+    /** Records one meshed chunk's surface. */
+    public static void capture(InfiniteChunkWorld.Chunk c) {
+        Cap cap = new Cap();
+        for (int lx = 0; lx < 16; lx++) for (int lz = 0; lz < 16; lz++) {
+            int y = c.columnTop(lx, lz), id = 0;
+            while (y >= InfiniteChunkWorld.MIN_Y) {
+                int b = c.get(lx, y, lz) & 0xFF;
+                if (b == MarshintineNaturalSlabs.HOST && MarshintineNaturalSlabs.isMeta(c.meta(lx, y, lz))) { id = MarshintineNaturalSlabs.material(c.meta(lx, y, lz)); break; }
+                if (b != 0 && shows(b)) { id = b; break; }
+                y--;
+            }
+            int i = lx * 16 + lz;
+            cap.h[i] = (short) Math.max(Short.MIN_VALUE, Math.min(Short.MAX_VALUE, y + 1)); cap.id[i] = (byte) id;
         }
-        System.arraycopy(out, 0, t.col, 0, out.length);
+        CAP.put(ck(c.cx, c.cz), cap);
+        DIRTY_REGIONS.add(ck(Math.floorDiv(c.cx, 32), Math.floorDiv(c.cz, 32)));
+        int tx = Math.floorDiv(c.cx * 16, TILE), tz = Math.floorDiv(c.cz * 16, TILE);
+        for (int st : new int[]{1, 2, 4, 8, 16}) STALE.add(key(tx, tz, st));
+    }
+
+    /** Captures a few chunks that are newly meshed or changed (call from the render loop, overworld only). */
+    public static void captureSome(InfiniteChunkWorld w, int max) {
+        if (farDir == null) return;
+        int done = 0;
+        for (InfiniteChunkWorld.Chunk c : w.chunks.values()) {
+            if (!c.meshComplete) continue;
+            Long k = ck(c.cx, c.cz); Integer rev = CAP_REV.get(k);
+            if (rev != null && rev == c.meshRevision) continue;
+            CAP_REV.put(k, c.meshRevision);
+            capture(c);
+            if (++done >= max) break;
+        }
+    }
+
+    /**
+     * The real top of a cell of `step` blocks from (x0, z0), when the land there has been seen: {height, block}. A cell
+     * shows its tallest column (so a lone tree or a tower is not lost in a coarse cell). Null when not all seen.
+     */
+    static int[] captured(int x0, int z0, int step) {
+        if (CAP.isEmpty()) return null;
+        int best = Integer.MIN_VALUE, bid = 0;
+        for (int dz = 0; dz < step; dz += Math.max(1, step / 4)) for (int dx = 0; dx < step; dx += Math.max(1, step / 4)) {
+            int x = x0 + dx, z = z0 + dz;
+            Cap c = CAP.get(ck(Math.floorDiv(x, 16), Math.floorDiv(z, 16)));
+            if (c == null) return null;
+            int i = Math.floorMod(x, 16) * 16 + Math.floorMod(z, 16);
+            int h = c.h[i];
+            if (h > best) { best = h; bid = c.id[i] & 0xFF; }
+        }
+        return new int[]{best, bid};
+    }
+
+    static java.nio.file.Path regionFile(int rx, int rz) { java.nio.file.Path d = farDir; return d == null ? null : d.resolve("r." + rx + "." + rz + ".lod"); }
+
+    /** Reads the saved far land for every region the area touches (once each; background thread). */
+    static void loadRegions(int x0, int z0, int x1, int z1) {
+        if (farDir == null) return;
+        for (int rz = Math.floorDiv(z0, 512); rz <= Math.floorDiv(z1, 512); rz++) for (int rx = Math.floorDiv(x0, 512); rx <= Math.floorDiv(x1, 512); rx++) {
+            long rk = ck(rx, rz);
+            if (!LOADED_REGIONS.add(rk)) continue;
+            java.nio.file.Path f = regionFile(rx, rz);
+            if (f == null || !java.nio.file.Files.isRegularFile(f)) continue;
+            try (java.io.DataInputStream in = new java.io.DataInputStream(new java.io.BufferedInputStream(new java.util.zip.GZIPInputStream(java.nio.file.Files.newInputStream(f))))) {
+                if (in.readInt() != 0x4C4F4431) continue;   // "LOD1"
+                int n = in.readInt();
+                for (int q = 0; q < n && q < 1024; q++) {
+                    int cx = in.readInt(), cz = in.readInt(); Cap c = new Cap();
+                    for (int i = 0; i < 256; i++) c.h[i] = in.readShort();
+                    in.readFully(c.id);
+                    CAP.putIfAbsent(ck(cx, cz), c);
+                }
+            } catch (Exception e) { System.err.println("[FAR] could not read " + f.getFileName() + ": " + e); }
+        }
+    }
+
+    /** Saves the far land seen since the last save (each region file written whole, then moved into place). */
+    public static void save() {
+        java.nio.file.Path d = farDir;
+        if (d == null || DIRTY_REGIONS.isEmpty()) return;
+        for (Long rk : new ArrayList<>(DIRTY_REGIONS)) {
+            DIRTY_REGIONS.remove(rk);
+            int rx = (int) (rk >> 32), rz = (int) (long) rk;
+            loadRegions(rx * 512, rz * 512, rx * 512 + 511, rz * 512 + 511);
+            List<long[]> keys = new ArrayList<>();
+            for (int cz = rz * 32; cz < rz * 32 + 32; cz++) for (int cx = rx * 32; cx < rx * 32 + 32; cx++) if (CAP.containsKey(ck(cx, cz))) keys.add(new long[]{cx, cz});
+            try {
+                java.io.ByteArrayOutputStream bytes = new java.io.ByteArrayOutputStream();
+                try (java.io.DataOutputStream out = new java.io.DataOutputStream(new java.util.zip.GZIPOutputStream(bytes))) {
+                    out.writeInt(0x4C4F4431); out.writeInt(keys.size());
+                    for (long[] kk : keys) { Cap c = CAP.get(ck((int) kk[0], (int) kk[1])); out.writeInt((int) kk[0]); out.writeInt((int) kk[1]); for (short h : c.h) out.writeShort(h); out.write(c.id); }
+                }
+                MarshintineRegionStorage.writeAtomicBytes(regionFile(rx, rz), bytes.toByteArray());
+            } catch (java.io.IOException e) { System.err.println("[FAR] could not save: " + e); }
+        }
     }
 
     static final Map<Long, Tile> TILES = new HashMap<>();
@@ -156,7 +344,7 @@ public final class MarshintineFarTerrain {
         if (seed != tilesSeed) { reset(); tilesSeed = seed; }
         if (worker == null) worker = Executors.newSingleThreadExecutor(r -> { Thread t = new Thread(r, "far-terrain"); t.setDaemon(true); t.setPriority(Thread.MIN_PRIORITY); return t; });
         frame++;
-        for (int i = 0; i < 6; i++) { Tile t = DONE.poll(); if (t == null) break; long k = key(t.tx, t.tz, t.step); PENDING.remove(k); if (t.tx == Integer.MIN_VALUE) continue; TILES.put(k, t); }
+        for (int i = 0; i < 6; i++) { Tile t = DONE.poll(); if (t == null) break; long k = key(t.tx, t.tz, t.step); PENDING.remove(k); if (t.tx == Integer.MIN_VALUE) continue; Tile old = TILES.put(k, t); if (old != null && old.list != 0) glDeleteLists(old.list, 1); }
 
         int near = nearChunks(renderDistance);
         int pcx = (int) Math.floor(px / 16.0), pcz = (int) Math.floor(pz / 16.0);
@@ -179,13 +367,21 @@ public final class MarshintineFarTerrain {
             Tile t = TILES.get(k);
             if (t == null) {
                 // draw a coarser tile already made while the right one is on its way
-                for (int st : new int[]{16, 8, 4}) { Tile o = TILES.get(key(w[0], w[1], st)); if (o != null) { t = o; break; } }
-                if (!PENDING.contains(k) && asked < 4) {
-                    PENDING.add(k); asked++;
-                    final int tx = w[0], tz = w[1], st = w[2];
-                    worker.submit(() -> { try { DONE.add(make(seed, tx, tz, st, s)); } catch (Throwable e) { PENDING.remove(k); System.err.println("[FAR] " + e); } });
+                for (int st : new int[]{16, 8, 4, 2}) { if (st <= w[2]) continue; Tile o = TILES.get(key(w[0], w[1], st)); if (o != null) { t = o; break; } }
+                long ask = k; int askStep = w[2];
+                if (t == null && w[2] < 8) { ask = key(w[0], w[1], 8); askStep = 8; }   /* v0.1.158 nothing there yet: a quick coarse tile first, the fine one after */
+                if (PENDING.contains(ask) && ask != k && !PENDING.contains(k)) { ask = k; askStep = w[2]; }
+                if (!PENDING.contains(ask) && asked < 4) {
+                    final long kk = ask; PENDING.add(kk); asked++;
+                    final int tx = w[0], tz = w[1], st = askStep;
+                    worker.submit(() -> { try { DONE.add(make(seed, tx, tz, st, s)); } catch (Throwable e) { PENDING.remove(kk); System.err.println("[FAR] " + e); } });
                 }
                 if (t == null) continue;
+            }
+            if (t.step == w[2] && STALE.contains(k) && !PENDING.contains(k) && asked < 4) {   /* newly seen land: rebuild it, drawing the old tile meanwhile */
+                STALE.remove(k); PENDING.add(k); asked++;
+                final int tx = w[0], tz = w[1], st = w[2];
+                worker.submit(() -> { try { DONE.add(make(seed, tx, tz, st, s)); } catch (Throwable e) { PENDING.remove(k); } });
             }
             t.lastUse = frame;
             if (t.list == 0 || t.builtNear != near || (t.builtCentre != centre && touchesNear(t, pcx, pcz, near + 2))) {
@@ -217,40 +413,51 @@ public final class MarshintineFarTerrain {
         return Math.abs(cx - pcx) < near && Math.abs(cz - pcz) < near;
     }
 
-    /** Emits a tile's quads, normals and skirts (inside a display list). */
+    /**
+     * Emits a tile's columns (inside a display list): flat tops (a row of equal neighbours as one quad), and sides
+     * wherever a neighbour is lower, shaded darker towards their foot the way light dies in a gully.
+     */
     static void emit(Tile t, int pcx, int pcz, int near) {
-        int n = t.n, st = t.step, w = n + 1;
+        int n = t.n, st = t.step;
         glBegin(GL_QUADS);
-        for (int j = 0; j < n; j++) for (int i = 0; i < n; i++) {
-            double cx = t.x0() + (i + 0.5) * st, cz = t.z0() + (j + 0.5) * st;
-            if (underNear(cx, cz, pcx, pcz, near)) continue;
-            int a = j * w + i, b = a + 1, c = a + w + 1, d = a + w;
-            float x0 = t.x0() + i * st, x1 = x0 + st, z0 = t.z0() + j * st, z1 = z0 + st;
-            vert(t, d, x0, z1, st, w); vert(t, c, x1, z1, st, w); vert(t, b, x1, z0, st, w); vert(t, a, x0, z0, st, w);
-        }
-        // skirts down the tile's edges, so coarse and fine neighbours never show a crack
-        for (int e = 0; e < 4; e++) for (int i = 0; i < n; i++) {
-            int a, b; float ax, az, bx, bz;
-            switch (e) {
-                case 0 -> { a = i; b = i + 1; ax = t.x0() + i * st; az = t.z0(); bx = ax + st; bz = az; }
-                case 1 -> { a = n * w + i + 1; b = n * w + i; ax = t.x0() + (i + 1) * st; az = t.z0() + TILE; bx = ax - st; bz = az; }
-                case 2 -> { a = (i + 1) * w; b = i * w; ax = t.x0(); az = t.z0() + (i + 1) * st; bx = ax; bz = az - st; }
-                default -> { a = i * w + n; b = (i + 1) * w + n; ax = t.x0() + TILE; az = t.z0() + i * st; bx = ax; bz = az + st; }
+        for (int j = 0; j < n; j++) {
+            int i = 0;
+            while (i < n) {
+                float x0 = t.x0() + i * st, z0 = t.z0() + j * st, z1 = z0 + st;
+                int k = t.at(i, j);
+                if (underNear(x0 + st / 2.0, z0 + st / 2.0, pcx, pcz, near)) { i++; continue; }
+                int e = i + 1;
+                while (e < n && t.h[t.at(e, j)] == t.h[k] && t.col[t.at(e, j)] == t.col[k] && t.water[t.at(e, j)] == t.water[k]
+                        && !underNear(t.x0() + e * st + st / 2.0, z0 + st / 2.0, pcx, pcz, near)) e++;
+                float x1 = t.x0() + e * st, h = t.h[k];
+                col(t.col[k], 1f); glNormal3f(0, 1, 0);
+                glVertex3f(x0, h, z1); glVertex3f(x1, h, z1); glVertex3f(x1, h, z0); glVertex3f(x0, h, z0);
+                for (int q = i; q < e; q++) {
+                    int kq = t.at(q, j);
+                    if (t.water[kq]) continue;
+                    float qx0 = t.x0() + q * st, qx1 = qx0 + st;
+                    side(t, kq, q + 1, j, h, qx1, z1, qx1, z0, 1, 0, n);
+                    side(t, kq, q - 1, j, h, qx0, z0, qx0, z1, -1, 0, n);
+                    side(t, kq, q, j + 1, h, qx0, z1, qx1, z1, 0, 1, n);
+                    side(t, kq, q, j - 1, h, qx1, z0, qx0, z0, 0, -1, n);
+                }
+                i = e;
             }
-            if (underNear((ax + bx) / 2.0, (az + bz) / 2.0, pcx, pcz, near)) continue;
-            col(t.col[a], 0.8f); glNormal3f(0, 1, 0);
-            glVertex3f(ax, t.h[a] + 1, az); glVertex3f(bx, t.h[b] + 1, bz);
-            glVertex3f(bx, t.h[b] - 24, bz); glVertex3f(ax, t.h[a] - 24, az);
         }
         glEnd();
     }
-    static void vert(Tile t, int k, float x, float z, int st, int w) {
-        int i = k % w, j = k / w;
-        float hl = t.h[j * w + Math.max(0, i - 1)], hr = t.h[j * w + Math.min(w - 1, i + 1)];
-        float hu = t.h[Math.max(0, j - 1) * w + i], hd = t.h[Math.min(w - 1, j + 1) * w + i];
-        glNormal3f((hl - hr) / (2f * st), 1f, (hu - hd) / (2f * st));
-        col(t.col[k], 1f);
-        glVertex3f(x, t.h[k] + 1, z);
+    /** One side of a column, down to its neighbour (and a little further at the tile's edge, to hide seams). */
+    static void side(Tile t, int k, int ni, int nj, float h, float ax, float az, float bx, float bz, float nx, float nz, int n) {
+        float nh = t.h[t.at(ni, nj)];
+        boolean edge = ni < 0 || nj < 0 || ni >= n || nj >= n;
+        float bottom = edge ? Math.min(nh, h) - 6f : nh;
+        if (bottom >= h - 0.01f) return;
+        bottom = Math.max(bottom, h - 64f);
+        float foot = Math.max(0.58f, 1f - (h - bottom) * 0.035f);
+        glNormal3f(nx, 0, nz);
+        col(t.side[k], 1f); glVertex3f(ax, h, az);
+        col(t.side[k], foot); glVertex3f(ax, bottom, az); glVertex3f(bx, bottom, bz);
+        col(t.side[k], 1f); glVertex3f(bx, h, bz);
     }
     static void col(int rgb, float k) { glColor3f((rgb >> 16 & 255) / 255f * k, (rgb >> 8 & 255) / 255f * k, (rgb & 255) / 255f * k); }
 }

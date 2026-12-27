@@ -12,7 +12,7 @@ public class V01157FarHorizonsTest {
         check("render distance reaches 100", MarshintineFarTerrain.MAX_DISTANCE == 100 && MarshintineFarTerrain.MIN_DISTANCE == 2);
         check("full chunks stop at 12", MarshintineFarTerrain.nearChunks(100) == 12 && MarshintineFarTerrain.nearChunks(8) == 8 && MarshintineFarTerrain.nearChunks(1) == 2);
         check("far land only past 12", !MarshintineFarTerrain.far(12) && MarshintineFarTerrain.far(13));
-        check("coarser further out", MarshintineFarTerrain.step(100) == 4 && MarshintineFarTerrain.step(700) == 8 && MarshintineFarTerrain.step(1500) == 16);
+        check("coarser further out", MarshintineFarTerrain.step(100) == 2 && MarshintineFarTerrain.step(700) == 4 && MarshintineFarTerrain.step(1500) == 8);
         check("the eye sees the whole distance in the overworld", MarshintineFarTerrain.viewBlocks(100, true) == 1600f);
         check("elsewhere it stops at the full chunks", MarshintineFarTerrain.viewBlocks(100, false) == 192f);
         int rd0 = GameOptions.renderDistance;
@@ -43,11 +43,11 @@ public class V01157FarHorizonsTest {
         samples += fine.h.length;
         for (int i = 0; i < 6; i++) samples += MarshintineFarTerrain.make(seed, i + 1, -1, 16, s).h.length;
         double ms = (System.nanoTime() - t0) / 1e6;
-        check("a fine tile holds 65 x 65 samples", fine.h.length == 65 * 65 && fine.col.length == 65 * 65);
+        check("a tile holds its cells and a ring of neighbours", fine.h.length == 66 * 66 && fine.col.length == 66 * 66 && fine.side.length == 66 * 66);
         System.out.printf("  %d samples in %.1f ms (%.2f us each)%n", samples, ms, ms * 1000 / samples);
         check("tiles are quick to make", ms * 1000 / samples < 60);
         double est = 0; for (int[] t : w100) est += Math.pow(256 / t[2] + 1, 2);
-        check("a full 100-chunk view stays near 100 000 samples", est < 160000);
+        check("a full 100-chunk view stays under 600 000 samples", est < 600000);
 
         // ---- colours ----
         MarshintineTerrainGen.ColumnInfo ci = new MarshintineTerrainGen.ColumnInfo();
@@ -57,12 +57,12 @@ public class V01157FarHorizonsTest {
             int[] sm = MarshintineFarTerrain.sample(seed, x, z, s, ci);
             if (ci.ocean) { sawSea = true; seaOk &= sm[1] == InfiniteChunkWorld.SEA_LEVEL && (sm[0] & 255) >= (sm[0] >> 16 & 255); }
             else {
-                sawLand = true; landOk &= sm[1] >= ci.surface && sm[1] <= ci.surface + 5;
+                sawLand = true; landOk &= sm[1] == ci.surface;
                 if (ci.surface >= s.snowLine) { sawSnow = true; snowOk &= sm[0] == MarshintineFarTerrain.SNOW; }
             }
         }
         check("the sea lies flat at sea level, blue", sawSea && seaOk);
-        check("land follows the real ground (forests a canopy above it)", sawLand && landOk);
+        check("land follows the real ground", sawLand && landOk);
         check("peaks above the snow line are white", !sawSnow || snowOk);
         int[] t1 = MarshintineFarTerrain.sample(seed, 1234, 5678, s, ci), t2 = MarshintineFarTerrain.sample(seed, 1234, 5678, s, ci);
         check("the same ground every time", Arrays.equals(t1, t2));

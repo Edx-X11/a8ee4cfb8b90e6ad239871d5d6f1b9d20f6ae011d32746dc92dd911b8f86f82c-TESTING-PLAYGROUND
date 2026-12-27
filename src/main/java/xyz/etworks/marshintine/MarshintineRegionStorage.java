@@ -214,6 +214,15 @@ public class MarshintineRegionStorage {
         catch (java.io.IOException atomicUnsupported) { Files.move(tmp, file, java.nio.file.StandardCopyOption.REPLACE_EXISTING); }
     }
 
+    /** v0.1.158: writeAtomic for bytes (a temp file beside it, then a move over the old one). */
+    public static void writeAtomicBytes(Path file, byte[] data) throws java.io.IOException {
+        if (file.getParent() != null) Files.createDirectories(file.getParent());
+        Path tmp = file.resolveSibling(file.getFileName() + ".tmp");
+        Files.write(tmp, data);
+        try { Files.move(tmp, file, java.nio.file.StandardCopyOption.REPLACE_EXISTING, java.nio.file.StandardCopyOption.ATOMIC_MOVE); }
+        catch (java.io.IOException atomicUnsupported) { Files.move(tmp, file, java.nio.file.StandardCopyOption.REPLACE_EXISTING); }
+    }
+
     /** True when the realm's region folder holds region files in today's format (v0.1.18 and later). */
     static boolean hasModernRegions(Path root) {
         Path reg = root.resolve("region");

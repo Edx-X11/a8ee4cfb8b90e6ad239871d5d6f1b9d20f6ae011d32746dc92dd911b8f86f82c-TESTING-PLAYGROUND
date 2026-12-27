@@ -18,6 +18,41 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.158: Far Land
+
+- **The far land is now built like the near land.**
+  - It is made of columns: each piece has a flat top and real sides, with grass over earth, snow over rock and sand over sandstone.
+  - Cliffs, terraces, shores and river banks keep their shape all the way to the horizon, with shadow at the foot of every drop.
+- **Real colours.** The far land takes its colours from the game's own block textures (and so from your resource pack), with grass and leaves tinted by their biome exactly as they are up close.
+- **The land you have seen stays on the horizon.**
+  - Everywhere you have been, the far view shows the real land rather than a guess: the towns, keeps and ruins, the trees, the lochs and everything you have built.
+  - Small things are not lost far away: a lone tower or tree still stands out.
+  - It is saved with your realm, so when you come back the far view is ready at once.
+- **More detail.**
+  - Woods have single tree crowns instead of a flat green sheet.
+  - Steep slopes show bare rock, and each patch of ground varies a little in shade like real blocks.
+- **New FAR LAND DETAIL setting** in Video Settings:
+  - LOW is lightest.
+  - MEDIUM is the default.
+  - HIGH draws single blocks near the edge of the full chunks.
+  - Flat meadows and lochs are drawn cheaply whatever the setting.
+- **Faster to fill in.** A rough version of each distant area appears almost at once, and the full detail follows.
+- **Painted cloud maps.** A resource pack can now shape the volumetric clouds with its own painted cloud map.
+
+### For developers
+
+- **`MarshintineFarTerrain`:**
+  - Far land is built from cells and columns with sides.
+  - Colours come from the textures via `fillColours`.
+  - The land you have seen is stored with `capture`, `captureSome` and `captured`, and saved per realm in `far_lod/` with `open` and `save`.
+  - Detail levels go through `step(dist, detail)`.
+- **New:** `MarshintineRegionStorage.writeAtomicBytes`.
+- **Options:** the new option is `farDetail`.
+- **Clouds:** a cloud map at `textures/environment/cloud_map.png` shapes the clouds.
+- **Showcase:** new commands `fardetail` and `cloudmap`.
+- **Tests:** V01158FarLandTest runs 20 checks.
+- Removed Attam.
+
 ## Alpha v0.1.157: Far Horizons
 
 - **Render distance from 2 to 100 chunks.**

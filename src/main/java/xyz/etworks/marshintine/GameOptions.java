@@ -34,7 +34,8 @@ public final class GameOptions {
     // ---- Video ---------------------------------------------------------------------------------
     public static int renderDistance = 6;           // chunk radius 2..100 (v0.1.157: past 12, far terrain)
     public static boolean clouds = true;            // 3D / Off
-    public static boolean volumetricClouds = true;  /* v0.1.155 VOLUMETRIC (true) or CLASSIC tiles, when clouds are on */
+    public static boolean volumetricClouds = true;
+    public static int farDetail = 1;                /* v0.1.158 FAR LAND DETAIL: 0 LOW, 1 MEDIUM, 2 HIGH */  /* v0.1.155 VOLUMETRIC (true) or CLASSIC tiles, when clouds are on */
     public static boolean smoothLighting = true;
     public static boolean vsync = true;
     public static int maxFps = 0;                   // 30, 60, 120 or 0 = unlimited
@@ -174,6 +175,7 @@ public final class GameOptions {
             renderDistance = intIn(p, "renderDistance", renderDistance, 2, MarshintineFarTerrain.MAX_DISTANCE);
             clouds = bool(p, "clouds", clouds);
             volumetricClouds = bool(p, "volumetricClouds", volumetricClouds);
+            farDetail = intIn(p, "farDetail", farDetail, 0, 2);
             smoothLighting = bool(p, "smoothLighting", smoothLighting);
             vsync = bool(p, "vsync", vsync);
             int fps = intIn(p, "maxFps", maxFps, 0, 1000);
@@ -248,6 +250,7 @@ public final class GameOptions {
         p.setProperty("renderDistance", Integer.toString(renderDistance));
         p.setProperty("clouds", Boolean.toString(clouds));
         p.setProperty("volumetricClouds", Boolean.toString(volumetricClouds));
+        p.setProperty("farDetail", Integer.toString(farDetail));
         p.setProperty("smoothLighting", Boolean.toString(smoothLighting));
         p.setProperty("vsync", Boolean.toString(vsync));
         p.setProperty("maxFps", Integer.toString(maxFps));

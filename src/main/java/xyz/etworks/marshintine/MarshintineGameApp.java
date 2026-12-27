@@ -979,6 +979,8 @@ public final class MarshintineGameApp {
         float[] glow = veil.dimension == MarshintineMistyVeil.OVERWORLD || veil.dimension == MarshintineSky.SKY ? MarshintineVolumetricClouds.duskGlow(worldTime, weather.current != WeatherSystem.Weather.CLEAR) : null;   /* v0.1.155 dawn and dusk warm the sky on the sun's side */
         for (int i = 0; i != 33; i++) { double a = (i % 32) * (Math.PI * 2.0 / 32.0); if (glow != null) { float k = glow[3] * ex * (float) Math.pow(Math.max(0.0, Math.cos(a) * glow[4]), 3.0); glColor3f(fogR + (glow[0] - fogR) * k, fogG + (glow[1] - fogG) * k, fogB + (glow[2] - fogB) * k); } glVertex3f(sx + (float) Math.cos(a) * 190f, sy - 10f, sz + (float) Math.sin(a) * 190f); }
         glEnd(); HorizonSkyRenderer.renderCelestials(px, py, pz, worldTime, day, time); glDepthMask(true); glEnable(GL_FOG); glEnable(GL_TEXTURE_2D);
+        if (veil.dimension == MarshintineMistyVeil.OVERWORLD) MarshintineFarTerrain.captureSome(chunkWorld, 3);   /* v0.1.158 the land you have seen, for the far view */
+        if (farLand) MarshintineFarTerrain.fillColours(this::atlasColour);
         if (farLand && !spectatorNoClipFarSkip()) MarshintineFarTerrain.render(activeRealmSeed, px, py, pz, GameOptions.renderDistance, day, MarshintineVolumetricClouds.sunDir(worldTime));   /* v0.1.157 the land past the full chunks */
         glBindTexture(GL_TEXTURE_2D, terrainTexId);
         terrainRenderer.renderTerrain(chunkWorld, px, py, pz, yaw, lastFrameDt, time, activeRealmSeed, held, MarshintineSettingsScreen.renderWater, day, gR, gB);
@@ -2644,6 +2646,23 @@ public final class MarshintineGameApp {
         for (MarshintineMistyVeil.Portal pt : veil.portals) if (pt.dim == veil.dimension && Math.abs(pt.x - px) < 24 && Math.abs(pt.z - pz) < 24) P.portal(pt.x, pt.y, pt.z, pt.alongX, dt);
         if (weather.current != WeatherSystem.Weather.CLEAR && veil.dimension != MarshintineOldKeeps.HOLLOW && chunkWorld.highestBlockIfLoaded((int) Math.floor(px), (int) Math.floor(pz)) <= py + 2)
             P.weather(px, py, pz, weather.current == WeatherSystem.Weather.SNOW, dt, 0);
+    }
+
+    /** v0.1.158: average colour of a block's top (face 0) or side (face 1) picture, for the far land. */
+    int atlasColour(int id, int face) {
+        if (face == 1) return debrisColor(id);
+        if (atlasPixels == null) debrisColor(id);
+        if (atlasPixels == null) return 0;
+        int[] t = MarshintineAtlasMap.terrainTile(id & 0xFF, 0);
+        int cell = atlasW / 16, rows = Math.max(1, atlasH / cell);
+        if (t[1] >= rows) return 0;
+        long r = 0, g = 0, b = 0, n = 0;
+        for (int y = 0; y < cell; y += 2) for (int x = 0; x < cell; x += 2) {
+            int p = atlasPixels[(t[1] * cell + y) * atlasW + t[0] * cell + x];
+            if ((p >>> 24) < 128) continue;
+            r += (p >> 16) & 0xFF; g += (p >> 8) & 0xFF; b += p & 0xFF; n++;
+        }
+        return n == 0 ? 0 : (int) (r / n) << 16 | (int) (g / n) << 8 | (int) (b / n);
     }
 
     /** Average colour of a block's side picture in the terrain atlas as it is in memory (read once from the GPU, never written anywhere). */

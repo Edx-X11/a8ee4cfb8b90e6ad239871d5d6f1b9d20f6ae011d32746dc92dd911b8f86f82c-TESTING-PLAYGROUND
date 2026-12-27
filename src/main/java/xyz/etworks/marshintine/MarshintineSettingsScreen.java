@@ -172,6 +172,7 @@ public class MarshintineSettingsScreen {
                 out.add(button(right, y, BW, "RBIFLICKERS...", () -> page = Page.RBIFLICKERS));
                 y += ROW;
                 out.add(button(left, y, BW, "WATER, BLOOM, HAAR...", () -> page = Page.EFFECTS));
+                out.add(button(right, y, BW, "FAR LAND DETAIL: " + MarshintineFarTerrain.DETAIL_NAMES[GameOptions.farDetail], () -> { GameOptions.farDetail = (GameOptions.farDetail + 1) % 3; GameOptions.apply(); MarshintineFarTerrain.reset(); }));   /* v0.1.158 */
                 y += ROW + 24;
                 out.add(button(cx - BW / 2, y, BW, "DONE", MarshintineSettingsScreen::done));
             }
