@@ -33,11 +33,12 @@ public final class MarshintineBlockPalette {
     /** The id a saved flattened id should load as (itself unless a conversion is under way). */
     public static int remapped(int id) { Integer n = remap.get(id); return n == null ? id : n; }
 
-    /** Every id this build names, in order: the legacy blocks that exist, then the flattened ones. */
+    /** Every id this build names, in order: the legacy blocks that exist, the flattened ones, then the unstated ones (v0.1.173). */
     public static LinkedHashMap<Integer, String> current() {
         LinkedHashMap<Integer, String> m = new LinkedHashMap<>();
         for (int id = 1; id < MarshintineBlockData.MAX; id++) if (MarshintineBlockData.exists(id)) m.put(id, MarshintineBlockNames.nameOf(id, 0));
         for (MarshintineFlatBlocks.Def f : MarshintineFlatBlocks.all()) m.put(f.id(), MarshintineBlockNames.NS + f.key());
+        for (MarshintineUnstated.Variant v : MarshintineUnstated.all()) m.put(v.id(), MarshintineBlockNames.NS + v.key());   /* v0.1.173 */
         return m;
     }
 
@@ -78,6 +79,7 @@ public final class MarshintineBlockPalette {
             int old = e.getKey();
             if (old <= 255) continue;
             int[] now = MarshintineBlockNames.parse(e.getValue());
+            if (MarshintineUnstated.isUnstated(old)) continue;   /* v0.1.173 an unstated block is stored as its host: nothing to move */
             if (now == null || now[0] <= 255 || now[0] == old) continue;
             moves.put(old, now[0]);
         }

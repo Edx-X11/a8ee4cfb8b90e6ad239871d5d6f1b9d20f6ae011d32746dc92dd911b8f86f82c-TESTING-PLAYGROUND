@@ -82,6 +82,7 @@ public final class InfiniteChunkWorld {
 
         /** v0.1.170: sets any block id; ids above 255 store their carrier in the byte and the full id beside it. */
         public void set(int lx, int y, int lz, int id) {
+            if (id > 255 && MarshintineUnstated.isUnstated(id)) { int[] hm = MarshintineUnstated.resolve(id, 0); set(lx, y, lz, (byte) hm[0]); setMeta(lx, y, lz, hm[1]); return; }   /* v0.1.173 an unstated block is its host in its state */
             if (id <= 255 || id > 0xFFFF || !MarshintineFlatBlocks.isFlat(id)) { set(lx, y, lz, (byte) id); return; }   // unknown big ids wrap as they always did
             setFlat(lx, y, lz, id, MarshintineFlatBlocks.carrier(id));
         }
@@ -281,13 +282,14 @@ public final class InfiniteChunkWorld {
         if (!MarshintineMeshBuilder.isCutOccluder(id)) markCutNeighborsDirty(wx, wy, wz, cx, cz);
     }
 
-    public void setBlock(int wx, int wy, int wz, int id) { if (id > 255 && MarshintineFlatBlocks.isFlat(id)) setBlockId(wx, wy, wz, id); else setBlock(wx, wy, wz, (byte) id); }
+    public void setBlock(int wx, int wy, int wz, int id) { if (id > 255 && (MarshintineFlatBlocks.isFlat(id) || MarshintineUnstated.isUnstated(id))) setBlockId(wx, wy, wz, id); else setBlock(wx, wy, wz, (byte) id); }
 
     /**
      * v0.1.170 The Flattening: places any block id. A legacy id (0..255) goes through {@link #setBlock(int, int, int, byte)};
      * a flattened id places its carrier with every side effect of a normal placement and then records the full id.
      */
     public void setBlockId(int wx, int wy, int wz, int id) {
+        if (id > 255 && MarshintineUnstated.isUnstated(id)) { setUnstated(wx, wy, wz, id, 0); return; }   /* v0.1.173 */
         if (id <= 255 || id > 0xFFFF || !MarshintineFlatBlocks.isFlat(id)) { setBlock(wx, wy, wz, (byte) id); return; }
         if (wy < MIN_Y || wy >= MAX_Y) return;
         setBlock(wx, wy, wz, (byte) MarshintineFlatBlocks.carrier(id), false);
@@ -331,8 +333,25 @@ public final class InfiniteChunkWorld {
         if (wy < BASE_MIN_Y && dimension == MarshintineMistyVeil.OVERWORLD) MarshintineDeepStrata.ensure(c, seed(), sectionOf(wy));
     }
 
+    /**
+     * v0.1.173 The Great Unstating: places an unstated block as its host in its state ({@code state} is the state
+     * within the block, see {@link MarshintineUnstated#resolve}).
+     */
+    private void setUnstated(int wx, int wy, int wz, int id, int state) {
+        int[] hm = MarshintineUnstated.resolve(id, state);
+        setBlock(wx, wy, wz, (byte) hm[0]);
+        if (hm[1] != 0) setMeta(wx, wy, wz, hm[1]);
+    }
+
+    /** v0.1.173: the block's identity at a loaded cell (a flattened or unstated id, else the legacy id), 0 when not loaded. */
+    public int identityIfLoaded(int wx, int wy, int wz) {
+        int id = getBlockIdIfLoaded(wx, wy, wz);
+        return id > 255 || id == 0 ? id : MarshintineUnstated.identity(id, getMeta(wx, wy, wz));
+    }
+
     /** Places a block with a state (v0.1.6). */
     public void setBlock(int wx, int wy, int wz, int id, int meta) {
+        if (id > 255 && MarshintineUnstated.isUnstated(id)) { setUnstated(wx, wy, wz, id, meta); return; }   /* v0.1.173 */
         setBlock(wx, wy, wz, id);   // v0.1.170: a flattened id keeps all its bits
         if (meta != 0) setMeta(wx, wy, wz, meta);
     }

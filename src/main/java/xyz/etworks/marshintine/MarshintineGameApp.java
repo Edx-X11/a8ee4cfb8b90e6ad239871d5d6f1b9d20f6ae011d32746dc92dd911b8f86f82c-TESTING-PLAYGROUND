@@ -229,7 +229,7 @@ public final class MarshintineGameApp {
             @Override public void chat(String msg) { g.chat.addMessage(msg); }
             @Override public void give(int itemId, int count) { if (g.menu != null) g.menu.giveOrDrop(itemId, count); }
             @Override public void drop(int itemId, int count, double x, double y, double z) { for (int i = 0; i < count; i++) g.drops.add(new ItemDrop(itemId, x, y, z)); }
-            @Override public int getBlock(int x, int y, int z) { return g.chunkWorld.getBlockIdIfLoaded(x, y, z); }   /* v0.1.170 full ids */
+            @Override public int getBlock(int x, int y, int z) { return g.chunkWorld.identityIfLoaded(x, y, z); }   /* v0.1.170 full ids; v0.1.173 an unstated block answers with its own id (Basalt is 349, as game.id("basalt") says) */
             @Override public void setBlock(int x, int y, int z, int id) { if (g.chunkWorld.isAreaLoaded(x, z, 0)) { g.chunkWorld.setBlock(x, y, z, id);   /* v0.1.170 a flattened id keeps its bits */ g.net.sendBlock(x, y, z, id); } }
             @Override public double[] playerPos() { return new double[]{g.px, g.py, g.pz}; }
             @Override public long ticks() { return (long) g.worldTicks; }
@@ -1136,7 +1136,7 @@ public final class MarshintineGameApp {
         menu.renderOverlay(w[0], h[0], currentFps, px, py, pz, yaw, activeRealmSeed, activeRealmName); if (MarshintineLoadingScreen.active) MarshintineLoadingScreen.stepAndRender(chunkWorld, menu, px, py, pz, this::rebuildChunk, w[0], h[0]); if (MarshintineSettingsScreen.open) MarshintineSettingsScreen.render(menu, w[0], h[0]); if (menu.screen == BetaMenuSystem.Screen.PAUSED) MarshintineSubtitles.render(menu, w[0], h[0]); if (social.open && menu.screen != BetaMenuSystem.Screen.IN_GAME) social.render(menu, w[0], h[0]); if (menu.screen == BetaMenuSystem.Screen.IN_GAME && (frameCounter % 30 == 0)) { long stEnd = System.nanoTime(); System.out.println("[STAGE-MS] total=" + ((stEnd - st0)/1_000_000L) + "ms (terrain=" + ((stTerrain - st0)/1_000_000L) + "ms water=" + ((stWater - stTerrain)/1_000_000L) + "ms ent=" + ((stEnt - stWater)/1_000_000L) + "ms hud=" + ((stEnd - stEnt)/1_000_000L) + "ms) | fps=" + currentFps); }
         
         if (menu.screen == BetaMenuSystem.Screen.IN_GAME && menu.showF3) {
-            byte tid = targetBlock != null ? chunkWorld.getBlockIfLoaded(targetBlock[0], targetBlock[1], targetBlock[2]) : 0;
+            int tid = targetBlock != null ? chunkWorld.identityIfLoaded(targetBlock[0], targetBlock[1], targetBlock[2]) : 0;   /* v0.1.173 the block's own id: flattened or unstated, not its host */
             BetterF3Overlay.render(menu, w[0], h[0], currentFps, px, py, pz, yaw, pitch, activeRealmSeed, activeRealmName, chunkWorld.chunks.size(), targetBlock, tid, showChunkBorders); }
         }
     /** Synchronous mesh build used by the loading screen; in-game chunks are meshed off-thread by MarshintineTerrainRenderer. */

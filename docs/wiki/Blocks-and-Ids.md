@@ -47,11 +47,11 @@ Every block has a name, the same as its item's:
 | `marshintine:highland_grass` | 1 |
 | `marshintine:smooth_stone` | 25 |
 | `marshintine:drystane` | 772 (flattened) |
-| `marshintine:wooden_barrel` | Timber Planks (10) in its barrel state: a state with its own item goes by that item's name |
+| `marshintine:wooden_barrel` | 345: its own id since v0.1.173 (stored as Timber Planks (10) in state 1) |
 | `marshintine:timber_stairs[129]` | Timber Stairs (53) in state 129: any other state takes brackets |
 | `marshintine:block_151` | an old id that shares its key with the item that replaced it, named by number |
 
-Plain numbers work wherever a name does: `25`, `25:1` (block 25, state 1), `772`. The `marshintine:` part can be
+Plain numbers work wherever a name does: `25`, `25:1` (block 25, state 1), `772`, `349` (Basalt's own id). The `marshintine:` part can be
 left out. Mods and data packs name their blocks in their own namespace (`mymod:thing`).
 
 ## Commands
@@ -119,6 +119,39 @@ Highland stonework, all original art painted in memory into terrain extension ti
 | 776 | Sandstone Ashlar | 4 Sandstone: 4 |
 | 777 | Mossy Drystane | Drystane and Lush Cave Moss side by side: 1 |
 
+## The Great Unstating (v0.1.173)
+
+Before the Flattening there was no room for new ids, so 171 blocks were packed into the states of 18 host blocks:
+Basalt was Smooth Stone in state 3, the Wooden Barrel was Timber Planks in state 1, every coloured torch was a Rose
+Torch with its colour in the top four bits of its state. Smooth Stone alone had used 161 of its 256 states.
+
+Now each of those blocks has an id of its own, and it is simply its item's id:
+
+| Block | Its own id | Stored as |
+|---|---|---|
+| Basalt | 349 | Smooth Stone (25) state 3 |
+| Carved Pumpkin | 454 | Smooth Stone states 55..58, one per way it faces |
+| Wooden Barrel | 345 | Timber Planks (10) state 1 |
+| Gold Torch | 756 | Rose Torch (13) states 48..63: the colour, then how it is mounted |
+| Silver Birch Log | 361 | Timber Log (4) states 4..7: the log's axis |
+| Dark Slate Roof | 324 | Timber Stairs (53) states 128..143: the roof's shape and facing |
+
+- **Everywhere a block is named or numbered, it is itself.** `/setblock ~ ~ ~ 349` and `/setblock ~ ~ ~ basalt` both
+  place Basalt; `/blockat` says `BASALT (349, STORED AS 25:3)`; the F3 screen shows `marshintine:basalt (ID: 349)`.
+  `/fill ... replace carved_pumpkin` replaces every way it faces, and `replace smooth_stone` leaves Basalt alone.
+- **Its bracket is its own state:** `marshintine:carved_pumpkin[1]` is the carved pumpkin's state 1 (Smooth Stone 56).
+- **Data packs and structures:** a structure palette naming `marshintine:basalt` now places Basalt. Before, it placed
+  plain Smooth Stone, because a structure palette has no states.
+- **RBIScript:** `game.get_block` answers with a block's own id, so `game.get_block(x, y, z) == game.id("basalt")`
+  works, and `game.set_block(x, y, z, "basalt")` places it (it used to refuse).
+- **The palette** (`blocks.palette`) lists every unstated block by its own id.
+- **Nothing in a save changes.** In the world an unstated block is still its host and a state, so every behaviour
+  written for it keeps working and no region needs converting. The XLI regions of v0.1.174 store these ids natively,
+  in the same one-time conversion that moves realms to the new folder layout.
+- A block owns the host's states from its own first state up to the next block's. State 0 is always the host itself.
+  Beds (their colour is kept in the bed) and the old Trapdoor item (an alias) are not unstated.
+- **No block is added as a state again.** New blocks are flattened.
+
 ## For code
 
 - `InfiniteChunkWorld.setBlockId` / `getBlockId` / `getBlockIdIfLoaded` / `getFlatIfLoaded`. `setBlock(x, y, z, int)`
@@ -127,4 +160,7 @@ Highland stonework, all original art painted in memory into terrain extension ti
 - `MarshintineFlatBlocks`: definitions, carriers, tiles, recipes, and the drop record that makes every break path drop
   the real block once. A cell overwritten by another block (not cleared) never drops it, so nothing can be duplicated.
 - `MarshintineBlockNames.nameOf` / `parse`, `MarshintineBlockPalette`, `MarshintineBlockCommands`.
-- Tests: `V01170FlatteningTest` (63 checks).
+- `MarshintineUnstated`: the unstated blocks (`all`, `get`, `idOf(host, state)`, `identity`, `resolve`), built from
+  the item registry. `InfiniteChunkWorld.identityIfLoaded` gives a cell's identity; `setBlock`, `setBlockId`,
+  `setBlock(..., id, state)` and `Chunk.set(int)` store an unstated id as its host and state.
+- Tests: `V01170FlatteningTest` (63 checks), `V01173UnstatingTest` (30 checks).

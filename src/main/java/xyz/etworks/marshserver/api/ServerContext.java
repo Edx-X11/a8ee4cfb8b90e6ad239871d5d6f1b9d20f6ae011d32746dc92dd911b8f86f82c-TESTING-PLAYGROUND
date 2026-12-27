@@ -43,7 +43,9 @@ public interface ServerContext {
     /** Runs a console command as if typed at the console (for example "time day"), returning its reply. */
     String runCommand(String line);
 
+    /** The block at a loaded cell, by its own id (0 when not loaded): a flattened id, an unstated block's own id (Basalt is 349, since Alpha v0.1.173), or a legacy id. */
     int getBlock(int x, int y, int z);
+    /** Places a block. For an unstated block's own id, meta is the state within that block (0 for its default). */
     void setBlock(int x, int y, int z, int block, int meta);
     long worldTicks();
     /** A game rule's value as text ("true", "3"), or null for an unknown rule. */

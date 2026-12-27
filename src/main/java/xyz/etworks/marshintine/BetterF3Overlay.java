@@ -3,7 +3,7 @@ package xyz.etworks.marshintine;
 import static org.lwjgl.opengl.GL11.*;
 
 public final class BetterF3Overlay {
-    public static void render(BetaMenuSystem ui, int w, int h, int fps, double px, double py, double pz, float yaw, float pitch, long seed, String realmName, int loadedChunks, int[] targetBlock, byte targetId, boolean chunkBorders) {
+    public static void render(BetaMenuSystem ui, int w, int h, int fps, double px, double py, double pz, float yaw, float pitch, long seed, String realmName, int loadedChunks, int[] targetBlock, int targetId, boolean chunkBorders) {
         glDisable(GL_DEPTH_TEST); glDisable(GL_FOG); glDisable(GL_TEXTURE_2D);
         glEnable(GL_BLEND); glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 
@@ -38,11 +38,18 @@ public final class BetterF3Overlay {
         ui.drawText(rx + 8, 69, "ACTIVE CHUNKS: " + loadedChunks + "  BORDERS (F3+G): " + (chunkBorders ? "ON" : "OFF"), 1.3f, 0.72f, 0.65f, 0.77f);
 
         if (targetBlock != null && targetId != 0) {
-            drawCard(rx, 96, 325, 62, 0.96f, 0.45f, 0.71f);
+            drawCard(rx, 96, 325, 79, 0.96f, 0.45f, 0.71f);
             ui.drawText(rx + 8, 102, "[TARGETED BLOCK]", 1.6f, 0.96f, 0.45f, 0.71f);
             ui.drawText(rx + 8, 121, BetaMenuSystem.blockFullName(targetId) + " (ID: " + targetId + ")", 1.4f, 0.99f, 0.97f, 0.98f);
-            ui.drawText(rx + 8, 138, "POS: " + targetBlock[0] + ", " + targetBlock[1] + ", " + targetBlock[2], 1.4f, 0.96f, 0.65f, 0.82f);
+            ui.drawText(rx + 8, 138, idName(targetId).toUpperCase(), 1.3f, 0.78f, 0.72f, 0.86f);   /* v0.1.173 the name commands and data packs use */
+            ui.drawText(rx + 8, 155, "POS: " + targetBlock[0] + ", " + targetBlock[1] + ", " + targetBlock[2], 1.4f, 0.96f, 0.65f, 0.82f);
         }
+    }
+
+    /** v0.1.173: the namespaced name of a block identity (legacy ids by their plain name). */
+    static String idName(int id) {
+        if (id > 255) return MarshintineBlockNames.nameOf(id, 0);
+        return MarshintineBlockNames.nameOf(id & 0xFF, 0);
     }
 
     private static String getCardinal(float yaw) {

@@ -1,11 +1,27 @@
 # Marshintine id table (canonical)
 
 This is the id table the game and saved worlds use. It is generated from `MarshintineItemRegistry`.
-Ids are append-only: never renumber or reuse one. Every legacy block id (0..255) is taken; since v0.1.170 new blocks are flattened blocks with ids from 772 (see below), not states. Items continue at 324 (ids 324..328 use the last spare icon cells; 329..584 the in-memory extension rows, v0.1.13), so the last usable item id is now 584.
+Ids are append-only: never renumber or reuse one. Every legacy block id (0..255) is taken; since v0.1.170 new blocks are flattened blocks with ids from 772 (see below), not states, and since v0.1.173 every block that was a state has its own id too (see Unstated blocks). Items continue at 324 (ids 324..328 use the last spare icon cells; 329..584 the in-memory extension rows, v0.1.13), so the last usable item id is now 584.
 RBIScript files refer to these entries by key (`marshintine:<key>`).
 
 Since Alpha v0.1.2 every inventory, chest, crafting grid and loot table stores ids as `int`, so any id works in
 an inventory. Blocks in the world are stored one byte per block, read as unsigned, plus (since v0.1.170) a 16-bit layer for flattened ids up to 65,535.
+
+## Unstated blocks (Alpha v0.1.173 The Great Unstating)
+
+171 blocks were added before the Flattening as a state of a host block ("places Smooth Stone (25) state 3"
+in the tables below). Since v0.1.173 each of them is a block with an id of its own, and that id is its item's:
+Basalt is block **349**, the Wooden Barrel block 345, the Gold Torch block 756. Use the id or the name
+(`marshintine:basalt`) in `/setblock`, `/fill`, structures, data packs and RBIScript; `/blockat` and the F3 screen show
+it. In the world such a block is still stored as its host and state, so the "places X state N" notes below stay true
+and saves need no conversion. A block owns the host's states from its own up to the next block's: a Carved Pumpkin
+(454) is Smooth Stone 55..58, one per way it faces, and `marshintine:carved_pumpkin[1]` is its own state 1.
+
+No block will be added as a state again. The unstated hosts are Timber Log (4), Wild Rose (9), Timber Planks (10),
+Rose Torch (13), Smooth Stone (25), Corundum Cluster (48), Timber Stairs (53), Clear Glass Pane (69), Highland
+Lantern (82), Rose Glass (194), Lily Pad (230), Slate Button (240), Pressure Plate (241), Rail (246), Piston (248),
+Dispenser (251), Daylight Sensor (252) and Slate Megalith (255). Beds (their colour is kept in the bed) and the old
+Trapdoor item (151, an alias) are not unstated.
 
 ## Added in Alpha v0.1.18: the deep, and getting up and down
 

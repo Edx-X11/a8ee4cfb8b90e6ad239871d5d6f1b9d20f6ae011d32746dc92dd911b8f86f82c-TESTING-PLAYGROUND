@@ -110,7 +110,7 @@ public class V01170FlatteningTest {
         int[] bp = MarshintineBlockNames.parse("marshintine:" + bd.key);
         check("a state with its own item goes by that item's name, both ways", bp != null && bp[0] == bd.placeableBlockId && bp[1] == bd.placeMeta
                 && MarshintineBlockNames.nameOf(bd.placeableBlockId, bd.placeMeta).equals("marshintine:" + bd.key));
-        check("any other state takes brackets", Arrays.equals(MarshintineBlockNames.parse("timber_stairs[129]"), new int[]{53, 129}) && MarshintineBlockNames.nameOf(53, 200).endsWith("[200]"));
+        check("any other state takes brackets", Arrays.equals(MarshintineBlockNames.parse("timber_stairs[129]"), new int[]{53, 129}) && MarshintineBlockNames.nameOf(53, 100).endsWith("[100]"));   /* v0.1.173: 128 and up belong to the roofs, which are blocks of their own now */
         check("names that two blocks share fall back to numbers", MarshintineBlockNames.nameOf(151, 0).equals("marshintine:block_151") && Arrays.equals(MarshintineBlockNames.parse("block_151"), new int[]{151, 0}));
         check("nonsense is refused", MarshintineBlockNames.parse("marshintine:no_such_block") == null && MarshintineBlockNames.parse("9999") == null && MarshintineBlockNames.parse("25[300]") == null && MarshintineBlockNames.parse("") == null);
         boolean round = true;

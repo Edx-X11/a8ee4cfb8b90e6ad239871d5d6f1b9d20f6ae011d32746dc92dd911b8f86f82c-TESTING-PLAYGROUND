@@ -11,6 +11,10 @@ import java.util.Map;
  * state that has an item of its own is named by that item ({@code marshintine:wooden_barrel} is Timber Planks in its
  * barrel state); any other state is the block's name with the state in brackets ({@code marshintine:timber_stairs[129]}).
  * Plain numbers still work everywhere a name does ({@code 25}, {@code 25:1}), so nothing that used ids breaks.</p>
+ *
+ * <p>v0.1.173 The Great Unstating: a block that lives in another's states ({@link MarshintineUnstated}) also has its own
+ * number, its item's ({@code 349} is Basalt), and its bracket is the state within the block:
+ * {@code marshintine:carved_pumpkin[1]} is the carved pumpkin's own state 1, wherever it sits in Smooth Stone.</p>
  */
 public final class MarshintineBlockNames {
     private MarshintineBlockNames() {}
@@ -37,6 +41,8 @@ public final class MarshintineBlockNames {
     /** The name of a block and state, e.g. "marshintine:drystane" or "marshintine:timber_planks". Never null. */
     public static String nameOf(int id, int meta) {
         if (id > 255) {
+            MarshintineUnstated.Variant u = MarshintineUnstated.get(id);
+            if (u != null) return NS + u.key();   /* v0.1.173 */
             MarshintineFlatBlocks.Def f = MarshintineFlatBlocks.get(id);
             return f != null ? NS + f.key() : NS + "unknown_block_" + id;
         }
@@ -44,6 +50,8 @@ public final class MarshintineBlockNames {
         if (id == 0) return NS + "air";
         String k = states().get((id << 8) | meta);
         if (k != null) return NS + k;
+        MarshintineUnstated.Variant u = MarshintineUnstated.get(MarshintineUnstated.idOf(id, meta));   /* v0.1.173 a variant in one of its own states */
+        if (u != null) return NS + u.key() + (meta != u.base() ? "[" + (meta - u.base()) + "]" : "");
         String base = baseKey(id);
         int[] back = parseKey(base, 0);
         if (back == null || back[0] != id) base = "block_" + id;   // two blocks share a key (e.g. an old id and the item that replaced it): name it by number
@@ -78,6 +86,7 @@ public final class MarshintineBlockNames {
             try { id = Integer.parseInt(p[0]); if (p.length > 1) meta = Integer.parseInt(p[1]); } catch (NumberFormatException e) { return null; }
             if (meta < 0 || meta > 255) return null;
             if (id <= 255) return MarshintineBlockData.exists(id) ? new int[]{id, meta} : null;
+            if (MarshintineUnstated.isUnstated(id)) return MarshintineUnstated.resolve(id, meta);   /* v0.1.173 349 is Basalt (25:3); 454:1 is a carved pumpkin in its state 1 */
             return MarshintineFlatBlocks.isFlat(id) ? new int[]{id, 0} : null;
         }
         String key = n.startsWith(NS) ? n.substring(NS.length()) : n;
@@ -94,6 +103,7 @@ public final class MarshintineBlockNames {
         if (d != null && d.block && d.placeableBlockId > 0) {
             int id = d.placeableBlockId;
             if (id > 255) return MarshintineFlatBlocks.isFlat(id) ? new int[]{id, 0} : null;
+            if (MarshintineUnstated.isUnstated(d.id) && MarshintineUnstated.get(d.id).host() == id) return MarshintineUnstated.resolve(d.id, meta);   /* v0.1.173 carved_pumpkin[1] is the pumpkin's own state 1, not the host's */
             return new int[]{id, meta != 0 ? meta : d.placeMeta & 0xFF};
         }
         for (int id = 1; id < MarshintineBlockData.MAX; id++) if (key.equals(MarshintineBlockData.key[id])) return new int[]{id, meta};

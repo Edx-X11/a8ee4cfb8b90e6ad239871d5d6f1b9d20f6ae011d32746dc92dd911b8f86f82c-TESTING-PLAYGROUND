@@ -9,7 +9,8 @@ package xyz.etworks.marshintine;
  *   /blockat x y z                   says what stands there, by name and id
  * </pre>
  * Coordinates may be relative to the player ({@code ~}, {@code ~2}, {@code ~-1}). A block is a name
- * ({@code marshintine:granite_setts}, {@code timber_planks[1]}) or a number ({@code 25}, {@code 25:1}). They are cheats:
+ * ({@code marshintine:granite_setts}, {@code timber_planks[1]}) or a number ({@code 25}, {@code 25:1}, or an unstated
+ * block's own number such as {@code 349} for Basalt, v0.1.173). They are cheats:
  * blocked in a Single Life realm.
  */
 public final class MarshintineBlockCommands {
@@ -17,6 +18,13 @@ public final class MarshintineBlockCommands {
 
     /** The most blocks one /fill may change (32 x 32 x 32). */
     public static final int FILL_LIMIT = 32768;
+
+    /** v0.1.173: whether the block at a cell is the one /fill was told to replace. */
+    static boolean matches(InfiniteChunkWorld w, int x, int y, int z, int[] only, int onlyId) {
+        int id = w.getBlockId(x, y, z);
+        if (onlyId > 255 && MarshintineUnstated.isUnstated(onlyId)) return id <= 255 && MarshintineUnstated.idOf(id, w.getMeta(x, y, z)) == onlyId;
+        return id == only[0] && (only[0] > 255 || w.getMeta(x, y, z) == only[1]);
+    }
 
     /** Runs a block command, or returns null when cmd isn't one. */
     public static String run(String cmd, String[] a, InfiniteChunkWorld w, double px, double py, double pz) {
@@ -38,13 +46,14 @@ public final class MarshintineBlockCommands {
                     if (b == null) return "NO BLOCK CALLED " + a[6].toUpperCase();
                     int[] only = null;
                     if (a.length >= 9 && a[7].equalsIgnoreCase("replace")) { only = MarshintineBlockNames.parse(a[8]); if (only == null) return "NO BLOCK CALLED " + a[8].toUpperCase(); }
+                    int onlyId = only == null ? 0 : MarshintineUnstated.identity(only[0], only[1]);   /* v0.1.173 "replace carved_pumpkin" takes every way it faces */
                     int lx = Math.min(x1, x2), hx = Math.max(x1, x2), ly = Math.max(InfiniteChunkWorld.MIN_Y + 1, Math.min(y1, y2)), hy = Math.min(InfiniteChunkWorld.MAX_Y - 1, Math.max(y1, y2)), lz = Math.min(z1, z2), hz = Math.max(z1, z2);
                     long vol = (long) (hx - lx + 1) * (hy - ly + 1) * (hz - lz + 1);
                     if (hy < ly) return "THAT PLACE IS OUT OF THE WORLD";
                     if (vol > FILL_LIMIT) return "TOO MANY BLOCKS (" + vol + "); /FILL CHANGES AT MOST " + FILL_LIMIT;
                     int n = 0;
                     for (int x = lx; x <= hx; x++) for (int y = ly; y <= hy; y++) for (int z = lz; z <= hz; z++) {
-                        if (only != null && (w.getBlockId(x, y, z) != only[0] || (only[0] <= 255 && w.getMeta(x, y, z) != only[1]))) continue;
+                        if (only != null && !matches(w, x, y, z, only, onlyId)) continue;
                         put(w, x, y, z, b); n++;
                     }
                     return "FILLED " + n + " BLOCKS WITH " + MarshintineBlockNames.nameOf(b[0], b[1]).toUpperCase();
@@ -53,7 +62,8 @@ public final class MarshintineBlockCommands {
                     if (a.length < 3) return "USAGE: /BLOCKAT X Y Z";
                     int x = coord(a[0], px), y = coord(a[1], py), z = coord(a[2], pz);
                     int id = w.getBlockId(x, y, z), m = id > 255 ? 0 : w.getMeta(x, y, z);
-                    return x + " " + y + " " + z + ": " + MarshintineBlockNames.nameOf(id, m).toUpperCase() + " (" + id + (m != 0 ? ":" + m : "") + ")";
+                    int own = MarshintineUnstated.identity(id, m);   /* v0.1.173 an unstated block shows its own id, then where it is stored */
+                    return x + " " + y + " " + z + ": " + MarshintineBlockNames.nameOf(id, m).toUpperCase() + " (" + (own != id ? own + ", STORED AS " : "") + id + (m != 0 ? ":" + m : "") + ")";
                 }
                 default: return null;
             }

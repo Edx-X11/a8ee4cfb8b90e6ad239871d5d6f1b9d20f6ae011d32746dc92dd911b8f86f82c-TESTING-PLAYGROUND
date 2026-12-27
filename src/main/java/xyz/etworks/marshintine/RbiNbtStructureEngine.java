@@ -156,7 +156,7 @@ public class RbiNbtStructureEngine {
             int id = resolveBlockId(name);
             if (id < 0) { bp.problems.add("unknown palette block " + name + " (placed as Highland Slate)"); id = 3; }
             bp.paletteNames.add(name);
-            bp.paletteBlockIds.add((byte) (id > 255 ? MarshintineFlatBlocks.carrier(id) : id)); bp.paletteFullIds.add(id);   // v0.1.170 flattened blocks keep their id
+            bp.paletteBlockIds.add((byte) (id > 255 ? (MarshintineUnstated.isUnstated(id) ? MarshintineUnstated.host(id) : MarshintineFlatBlocks.carrier(id)) : id)); bp.paletteFullIds.add(id);   // v0.1.170 flattened blocks keep their id
         }
 
         if ((m = P_RLE.matcher(text)).find()) {
@@ -207,13 +207,14 @@ public class RbiNbtStructureEngine {
         String key = MarshintineScripting.alias(clean);
         MarshintineItemRegistry.ItemDef d = MarshintineItemRegistry.byKey(key);
         if (d == null || !d.block) return -1;
+        if (MarshintineUnstated.isUnstated(d.id)) return d.id;   /* v0.1.173 "basalt" is Basalt, not the Smooth Stone it is stored in */
         return d.placeableBlockId > 0 ? d.placeableBlockId : d.id;
     }
 
     /** Legacy helper kept for older callers: unknown names become Highland Slate. */
     public static byte resolveBlockName(String name) {
         int id = resolveBlockId(name);
-        return (byte) (id < 0 ? 3 : id);
+        return (byte) (id < 0 ? 3 : id > 255 ? (MarshintineUnstated.isUnstated(id) ? MarshintineUnstated.host(id) : MarshintineFlatBlocks.carrier(id)) : id);   /* v0.1.173 never wrap a big id */
     }
 
     // ------------------------------------------------------------------------------------------------

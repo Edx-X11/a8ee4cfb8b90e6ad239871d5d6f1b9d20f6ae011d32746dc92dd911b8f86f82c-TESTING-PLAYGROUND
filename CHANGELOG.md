@@ -18,6 +18,29 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.173: The Great Unstating
+
+- **Every block now has a number of its own.** Before the Flattening, 171 blocks were squeezed into the states of other blocks: Basalt was "Smooth Stone, state 3", every coloured torch was a Rose Torch in disguise. Now each has its own id, and it's simply the id of its item: Basalt is 349, the Wooden Barrel 345, the Gold Torch 756.
+  - `/setblock ~ ~ ~ 349` and `/setblock ~ ~ ~ basalt` both place Basalt.
+  - `/blockat` shows both numbers: `BASALT (349, STORED AS 25:3)`.
+  - `/fill ... replace carved_pumpkin` takes every way a pumpkin faces, and `replace smooth_stone` no longer catches Basalt.
+  - A block's own state goes in brackets: `carved_pumpkin[1]`.
+  - The F3 screen names the block you're looking at properly, with the name commands use. It used to say Smooth Stone for Basalt, and showed the glass a new block was stored as.
+- **Fixed:** a data-pack structure naming a block like `marshintine:basalt` placed plain Smooth Stone. It now places the real block.
+- **Fixed:** `game.set_block(x, y, z, "basalt")` in RBIScript refused these blocks. It works now, and `game.get_block` answers with the block's own id, so you can compare it with `game.id("basalt")`.
+- Your worlds don't change. These blocks are still saved the same way, so nothing is converted and everything they do still works. The new region files in v0.1.174 will store the new ids directly, in the same one-time upgrade that tidies realm folders.
+
+### For developers
+
+- **New class:** `MarshintineUnstated` holds the table: `all`, `get`, `idOf(host, state)`, `identity`, `resolve`.
+  - A block owns its host's states from its own state up to the next block's.
+  - State 0 is always the host itself.
+- **World:** `InfiniteChunkWorld.identityIfLoaded` gives a cell's own id. `setBlock`, `setBlockId` and `Chunk.set(int)` store an unstated id as its host and state.
+- **Plugins:** `ServerContext.getBlock` and the server's `get_block` now return a block's own id.
+- **No more states:** no block will be added as a state again.
+- **Tests:** V01173UnstatingTest runs 30 checks.
+- Removed Attam.
+
 ## Alpha v0.1.172: Glassworks II
 
 - **Copper for building.** Each copper block comes in four stages: Copper, Tarnished, Weathered and Verdigris.

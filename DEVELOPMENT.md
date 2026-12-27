@@ -59,10 +59,13 @@ section per fix (what broke, where, what must stay). Read the newest ones before
 - v0.1.171 Glassworks: six kinds of glass and sixteen tints as blocks, panes and slabs, iron bars and weathering copper bars, and fixes after the Flattening.
 - Done in v0.1.172: Glassworks II (copper families that weather, copper glass, glass and copper doors and trapdoors, four more bars; the Mason's Bench shapes every flattened cube).
 - v0.1.172 Glassworks II: weathering copper blocks, cut copper, copper glass, copper and glass doors and trapdoors, four more bars, and the Mason's Bench shaping every new block.
-- Next: v0.1.173 **The Great Unstating** (every block that is a state of a host block gets its own flattened id, converted
-  in place after a backup through the palette); v0.1.174 **XLI regions and the taller world** (`.rbiregionxli`: chunks
-  indexed inside the region, native 16-bit palettes, a checksum per chunk, worlds much taller, e.g. Y -8192..8191;
-  old regions converted once after a backup).
+- Done in v0.1.173: The Great Unstating (171 blocks that lived in a host block's states have their own ids, their
+  items'; names, commands, the palette, structures, scripts and F3 use them; saves unchanged).
+- v0.1.173 The Great Unstating: 171 blocks that lived in other blocks' states get their own ids (their items'); names, commands, palette, structures, scripts and F3 use them; saves unchanged.
+- Next: v0.1.174 **XLI regions, the taller world and the new realm layout** (`.rbiregionxli`: chunks indexed inside the
+  region, native 16-bit palettes that store unstated and flattened ids directly, a checksum per chunk, worlds much
+  taller, e.g. Y -8192..8191; realms laid out as `realm.rbinbt`, `gamerules.config`, `blocks.palette`, `datapacks/`,
+  `players/`, `worlds/<highlands|sky|hollow|misty_veil|nexus>/`, `backups/`; old realms converted once after a backup).
 - Then: Smokehouse and Bloomery, Highland woods and Stonecrust Logs, the paint pot and harling, wool, tartan and carpets,
   the Controller Overhaul, the Highland Larder (crops, cooking, food you can set down, Glowbells), Feats
   (achievements), brewing and the copper still, pack sync and Server Textures for servers.

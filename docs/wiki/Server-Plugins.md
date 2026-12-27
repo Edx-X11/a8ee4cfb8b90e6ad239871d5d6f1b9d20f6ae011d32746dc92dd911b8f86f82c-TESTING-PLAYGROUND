@@ -152,7 +152,7 @@ server.every(20 * 60, fn() { server.broadcast("A minute has passed") })
 `server`: `log`, `broadcast`, `tell(name, text)`, `kick(name, reason)`, `players()`, `player(name)`, `run(command)`,
 `get_block`, `set_block`, `ticks()`, `rule(name)`, `cancel()`, `config_get(key, default, file: "x.rbis")`,
 `config_set(key, value)`, `on(event, fn)`, `command(name, usage, fn, op_only: false)`, `every(ticks, fn)`,
-`later(ticks, fn)`, `cancel_task(id)`, and `version`, `api`, `name`. `script` blocks with
+`later(ticks, fn)`, `cancel_task(id)`, and `version`, `api`, `name`. Since v0.1.173 `get_block` (and `getBlock` for Java plugins) gives a block's own id: Basalt is 349, not Smooth Stone (25); `set_block` takes those ids too. `script` blocks with
 `on event(:player_join, info)` work too. Note that `{...}` inside RBIScript strings is interpolation, so use
 another placeholder such as `%player%`. From the console a command's `player` is `""`.
 
