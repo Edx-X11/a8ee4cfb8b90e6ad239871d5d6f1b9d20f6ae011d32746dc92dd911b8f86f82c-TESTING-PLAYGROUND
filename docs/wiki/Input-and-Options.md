@@ -87,3 +87,17 @@ matching action is bound to (`tapBound`), and the right stick turns the camera.
 `V0127ControlsTest`: defaults, remapping (left-handed swap, keyboard break and place, side buttons, Ctrl+Click,
 gamepad after a rebind), toggles and latches, scroll arithmetic, save and load (including broken values and old
 files), and source checks that the callbacks and held-state reads go through the layer.
+
+## Inventory mouse controls (v0.1.153)
+
+The inventory works like the Mouse Tweaks mod, in our own version:
+
+- **Left-drag with a stack:** spreads it evenly over every slot you pass over, as in newer Minecraft. The counts update as you drag, and anything left over stays on your cursor.
+- **Pick up a stack and drag over its like:** gathers those stacks onto your cursor, up to a full stack.
+- **Right-drag:** drops one item in each slot. The slot you pressed on doesn't get a second one.
+- **Shift-drag:** moves every stack you pass over to the other side.
+- **Wheel over a slot:** down sends one item across (onto a matching stack first, then a free slot). Up pulls one matching item back. If there's no matching item to pull, it picks items up onto your cursor as before.
+  - In a chest, the two sides are the chest and your inventory.
+  - Elsewhere, they're the hotbar and the main rows.
+
+Enchanted, worn, dyed or written items are never split or moved by the wheel, so they keep their tags. The two options `gui.mouseTweaks` and `gui.wheelTweak` (**Drag Tweaks** and **Wheel Moves Items** in Controls) switch these off.
