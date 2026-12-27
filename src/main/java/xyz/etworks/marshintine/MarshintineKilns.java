@@ -113,7 +113,7 @@ public final class MarshintineKilns {
             double[] mouth = mouth(facing(m));
             double r = rnd(seed++);
             if (r < dt * 6) MarshintineParticles.WORLD.spawnStyle(MarshintineParticles.Kind.FLAME.ordinal(), p[0] + mouth[0] + (rnd(seed++) - 0.5) * 0.3, p[1] + 0.32, p[2] + mouth[1] + (rnd(seed++) - 0.5) * 0.3, 0, 0.05, 0, 0xFFA048, 0.5f, 0.45f);
-            if (rnd(seed++) < dt * 2.5) MarshintineParticles.WORLD.spawnStyle(MarshintineParticles.Kind.SMOKE.ordinal(), p[0] + 0.5 + chimney(facing(m))[0], p[1] + 1.35, p[2] + 0.5 + chimney(facing(m))[1], 0, 0.5, 0, 0x7A7672, 0.6f, 2.2f);
+            if (rnd(seed++) < dt * 2.5) MarshintineParticles.WORLD.spawnStyle(MarshintineParticles.Kind.SMOKE.ordinal(), p[0] + 0.5 + chimney(facing(m))[0], p[1] + 1.05, p[2] + 0.5 + chimney(facing(m))[1], 0, 0.5, 0, 0x7A7672, 0.6f, 2.2f);
         }
     }
     static double rnd(long s) { s = s * 6364136223846793005L + 1442695040888963407L; s ^= s >>> 33; return (s >>> 11) * 0x1.0p-53; }

@@ -73,7 +73,7 @@ public final class MarshintineMeshBuilder {
             }
         }
         // Sky light: full cubes stop it, leaves let it through at a cost of 2 per block, everything else costs 1
-        OCCLUDER[ROSE_KILN] = false;   /* v0.1.164 the kiln is a model now (a mouth and a chimney), but still stops light */
+        OCCLUDER[ROSE_KILN] = false; OCCLUDER[CHEST] = false; OPEN[ROSE_KILN] = true; OPEN[CHEST] = true;   /* v0.1.165: and the faces behind them are drawn (they were culled, leaving see-through gaps round a chest) */   /* v0.1.165 the chest is a model too (light passes it, as in the wild) */   /* v0.1.164 the kiln is a model now (a mouth and a chimney), but still stops light */
         for (int id = 0; id < 256; id++) LIGHT_COST[id] = (byte) ((OCCLUDER[id] && !OPEN[id]) ? 0 : 1);
         LIGHT_COST[LEAVES & 0xFF] = 2; LIGHT_COST[97] = 2; LIGHT_COST[ROSE_KILN] = 0;
         for (int l = 0; l <= 15; l++) { float f = l / 15f; LEVEL_CURVE[l] = l == 0 ? 0f : f / (4f - 3f * f); }
@@ -1774,12 +1774,24 @@ public final class MarshintineMeshBuilder {
     /** Another natural slab beside it: the two meet flush. */
     private boolean slabNeighbour(int lx, int y, int lz) { return (snap.getLocal(lx, y, lz) & 0xFF) == MarshintineNaturalSlabs.HOST && MarshintineNaturalSlabs.isMeta(snap.metaLocal(lx, y, lz)); }
 
+    /** v0.1.164: a span (in blocks) moved or squeezed to lie within one tile, 0..1. */
+    static float[] inTile(float a, float b) {
+        if (a >= 0f && b <= 1f) return new float[]{a, b};
+        float off = (float) Math.floor(a);
+        if (b - off <= 1f) return new float[]{a - off, b - off};
+        if (b - a <= 1f) return new float[]{1f - (b - a), 1f};
+        return new float[]{0f, 1f};
+    }
+
     /** v0.1.153: emitBox in a tint (cloth, threads), with the same face shading. */
     private void emitBoxTint(int wx, int y, int wz, float[] b, float tu, float tv, float r, float g, float bl) {
         float x0 = wx + b[0], y0 = y + b[1], z0 = wz + b[2], x1 = wx + b[3], y1 = y + b[4], z1 = wz + b[5];
         float t = 1f / 16f;
-        float ua = tu + b[0] * t, ub = tu + b[3] * t, uc = tu + b[2] * t, ud = tu + b[5] * t;
-        float va = tv + (1f - b[4]) * t, vb = tv + (1f - b[1]) * t, vc = tv + b[2] * t, vd = tv + b[5] * t;
+        /* v0.1.164: a part that pokes out of its block (a chimney, a whetstone) takes its texture from inside the tile,
+           never from the next tile along the atlas (which showed as a scramble of other pictures) */
+        float[] ux = inTile(b[0], b[3]), uy = inTile(b[1], b[4]), uz = inTile(b[2], b[5]);
+        float ua = tu + ux[0] * t, ub = tu + ux[1] * t, uc = tu + uz[0] * t, ud = tu + uz[1] * t;
+        float va = tv + (1f - uy[1]) * t, vb = tv + (1f - uy[0]) * t, vc = tv + uz[0] * t, vd = tv + uz[1] * t;
         col(0.94f * r, 0.92f * g, 0.90f * bl);
         v(x0,y1,z0,ua,vc); v(x0,y1,z1,ua,vd); v(x1,y1,z1,ub,vd); v(x1,y1,z0,ub,vc);
         col(0.62f * r, 0.60f * g, 0.58f * bl);
@@ -1790,6 +1802,44 @@ public final class MarshintineMeshBuilder {
         col(0.70f * r, 0.68f * g, 0.66f * bl);
         v(x1,y0,z1,uc,vb); v(x1,y0,z0,ud,vb); v(x1,y1,z0,ud,va); v(x1,y1,z1,uc,va);
         v(x0,y0,z0,uc,vb); v(x0,y0,z1,ud,vb); v(x0,y1,z1,ud,va); v(x0,y1,z0,uc,va);
+    }
+
+    /** v0.1.165: emitBoxTint with one tile on the top and bottom and another round the sides (a chest: lid boards over oak sides). */
+    private void emitBoxTint2(int wx, int y, int wz, float[] b, float tu, float tv, float su, float sv, float r, float g, float bl) {
+        float x0 = wx + b[0], y0 = y + b[1], z0 = wz + b[2], x1 = wx + b[3], y1 = y + b[4], z1 = wz + b[5];
+        float t = 1f / 16f;
+        float[] ux = inTile(b[0], b[3]), uy = inTile(b[1], b[4]), uz = inTile(b[2], b[5]);
+        float ua = tu + ux[0] * t, ub = tu + ux[1] * t, vc = tv + uz[0] * t, vd = tv + uz[1] * t;
+        float sa = su + ux[0] * t, sb = su + ux[1] * t, sc = su + uz[0] * t, sd = su + uz[1] * t;
+        float va = sv + (1f - uy[1]) * t, vb = sv + (1f - uy[0]) * t;
+        col(0.94f * r, 0.92f * g, 0.90f * bl);
+        v(x0,y1,z0,ua,vc); v(x0,y1,z1,ua,vd); v(x1,y1,z1,ub,vd); v(x1,y1,z0,ub,vc);
+        col(0.62f * r, 0.60f * g, 0.58f * bl);
+        v(x0,y0,z1,ua,vd); v(x0,y0,z0,ua,vc); v(x1,y0,z0,ub,vc); v(x1,y0,z1,ub,vd);
+        col(0.82f * r, 0.80f * g, 0.78f * bl);
+        v(x0,y0,z1,sa,vb); v(x1,y0,z1,sb,vb); v(x1,y1,z1,sb,va); v(x0,y1,z1,sa,va);
+        v(x1,y0,z0,sa,vb); v(x0,y0,z0,sb,vb); v(x0,y1,z0,sb,va); v(x1,y1,z0,sa,va);
+        col(0.70f * r, 0.68f * g, 0.66f * bl);
+        v(x1,y0,z1,sc,vb); v(x1,y0,z0,sd,vb); v(x1,y1,z0,sd,va); v(x1,y1,z1,sc,va);
+        v(x0,y0,z0,sc,vb); v(x0,y0,z1,sd,vb); v(x0,y1,z1,sd,va); v(x0,y1,z0,sc,va);
+    }
+
+    /**
+     * v0.1.165 a chest in the round. Plain oak boards (so a double chest's grain runs on as one chest), a hollow body
+     * whose inside lies in shade, darker oak edging at the corners and round the rim, an inset lid (left out while it is
+     * raised, then drawn each frame on its hinge) and an iron latch. A joined pair has no wall, edging or corner where
+     * its halves meet: one long body, one long lid, the latch on the seam.
+     */
+    private void emitChest(int wx, int y, int wz, int meta) {
+        int f = (MarshintineChests.facing(meta) - 2) & 3;
+        int[] pl = tileUv(PLANKS, 0), ir = tileUv((byte) 25, 0);
+        float pu = pl[0] * T16, pv = pl[1] * T16, iu = ir[0] * T16, iv = ir[1] * T16;
+        for (float[] p : MarshintineChests.bodyParts(meta))
+            emitBoxTint(wx, y, wz, turn16(f, p[0], p[1], p[2], p[3], p[4], p[5]), pu, pv, p[6], p[7], p[8]);
+        if (!MarshintineChests.lidUp(wx, y, wz)) {
+            for (float[] p : MarshintineChests.lidParts(meta))
+                emitBoxTint(wx, y, wz, turn16(f, p[0], p[1], p[2], p[3], p[4], p[5]), p[9] > 0 ? iu : pu, p[9] > 0 ? iv : pv, p[6], p[7], p[8]);
+        }
     }
 
     /** v0.1.153: a box (in 16ths) turned to one of four facings about the block's middle. */
@@ -1815,15 +1865,15 @@ public final class MarshintineMeshBuilder {
         int[] sd = tileUv((byte) 195, 1), tp = tileUv(ROSE_KILN, 0), rs = tileUv(ROSE_KILN, 1);   /* highland brick, the kiln's capstone, its rose-glazed face for the hearth */
         float su = sd[0] * T16, sv = sd[1] * T16, tu = tp[0] * T16, tv = tp[1] * T16, ru = rs[0] * T16, rv = rs[1] * T16;
         emitBoxTint(wx, y, wz, turn16(f, 0, 0, 0, 16, 3, 16), ru, rv, 0.80f, 0.78f, 0.78f);       // the plinth, rose-glazed
-        emitBoxTint(wx, y, wz, turn16(f, 1, 3, 1, 15, 14, 9), su, sv, 1f, 1f, 1f);                // the body behind the mouth
-        emitBoxTint(wx, y, wz, turn16(f, 1, 3, 9, 5, 14, 15), su, sv, 1f, 1f, 1f);                // either side of it
-        emitBoxTint(wx, y, wz, turn16(f, 11, 3, 9, 15, 14, 15), su, sv, 1f, 1f, 1f);
+        emitBoxTint(wx, y, wz, turn16(f, 1, 3, 1, 15, 11, 9), su, sv, 1f, 1f, 1f);                // the body behind the mouth
+        emitBoxTint(wx, y, wz, turn16(f, 1, 3, 9, 5, 11, 15), su, sv, 1f, 1f, 1f);                // either side of it
+        emitBoxTint(wx, y, wz, turn16(f, 11, 3, 9, 15, 11, 15), su, sv, 1f, 1f, 1f);
         emitBoxTint(wx, y, wz, turn16(f, 5, 3, 9, 11, 4, 15), ru, rv, 0.86f, 0.84f, 0.84f);      // the hearth sill, rose-glazed
-        emitBoxTint(wx, y, wz, turn16(f, 5, 10, 9, 11, 14, 15), su, sv, 1f, 1f, 1f);              // the lintel
-        emitBoxTint(wx, y, wz, turn16(f, 4, 10, 14.5f, 12, 11, 15.6f), tu, tv, 0.92f, 0.90f, 0.88f);   // the arch's keystone course
-        emitBoxTint(wx, y, wz, turn16(f, 0, 14, 0, 16, 16, 16), tu, tv, 1f, 1f, 1f);              // the capstone
-        emitBoxTint(wx, y, wz, turn16(f, 5, 16, 2, 11, 21, 7), su, sv, 0.90f, 0.88f, 0.88f);      // the chimney
-        emitBoxTint(wx, y, wz, turn16(f, 4.5f, 21, 1.5f, 11.5f, 22, 7.5f), tu, tv, 0.86f, 0.84f, 0.82f);   // its cap
+        emitBoxTint(wx, y, wz, turn16(f, 5, 10, 9, 11, 11, 15), su, sv, 1f, 1f, 1f);              // the lintel
+        emitBoxTint(wx, y, wz, turn16(f, 4, 9.6f, 15, 12, 10.6f, 15.6f), tu, tv, 0.92f, 0.90f, 0.88f);   // the arch's keystone course
+        emitBoxTint(wx, y, wz, turn16(f, 0, 11, 0, 16, 13, 16), tu, tv, 1f, 1f, 1f);              // the capstone
+        emitBoxTint(wx, y, wz, turn16(f, 5.5f, 13, 2.5f, 10.5f, 15, 7.5f), su, sv, 0.90f, 0.88f, 0.88f);      // the chimney
+        emitBoxTint(wx, y, wz, turn16(f, 5, 15, 2, 11, 16, 8), tu, tv, 0.86f, 0.84f, 0.82f);   // its cap
         if (lit) {
             emitBoxTint(wx, y, wz, turn16(f, 5.2f, 4, 8.9f, 10.8f, 10, 9.1f), su, sv, 1.00f, 0.62f, 0.26f);   // the back of the mouth, fire-lit
             emitBoxTint(wx, y, wz, turn16(f, 5.6f, 4, 9.2f, 10.4f, 5.6f, 12.5f), su, sv, 1.00f, 0.52f, 0.14f);   // a bed of embers
@@ -1897,7 +1947,7 @@ public final class MarshintineMeshBuilder {
             case ROSE_FLOWER, SAPLING, TORCH, CORUNDUM_CLUSTER, GLOW_LICHEN, SUGAR_REEDS, HEATHER_FERN, BERRY_BUSH, BED, BED_HEAD,
                  DOOR_CLOSED, DOOR_OPEN, ROSE_DUST, LEVER_OFF, LEVER_ON, ENCHANT_TABLE, TIMBER_POST, LANTERN, CAMPFIRE, SIGNPOST,
                  FENCE_GATE, FENCE_GATE_OPEN, GLASS_PANE, LADDER, TIMBER_SLAB, SLATE_WALL, TIMBER_FENCE, STOOL, PAPER_LANTERN,
-                 HOLLOW_LOG, TINY_POTATO, VERTICAL_SLAB, TIMBER_STAIRS, WOODEN_LADDER, OLD_FENCE, ROSE_KILN -> true;
+                 HOLLOW_LOG, TINY_POTATO, VERTICAL_SLAB, TIMBER_STAIRS, WOODEN_LADDER, OLD_FENCE, ROSE_KILN, CHEST -> true;
             default -> false;
         };
     }
@@ -2336,6 +2386,7 @@ public final class MarshintineMeshBuilder {
         if (emitDecor(lx, y, lz, wx, wz, b & 0xFF)) return;   // v0.1.13 roofs, panes, chandeliers, sconces, frames, racks
         if (MarshintineNewBlocks.isShaped(b)) { emitShaped016(lx, y, lz, wx, wz, b & 0xFF, snap.metaLocal(lx, y, lz)); return; }
         if (b == ROSE_KILN) { emitKiln(wx, y, wz, snap.metaLocal(lx, y, lz)); return; }   /* v0.1.164 */
+        if (b == CHEST) { emitChest(wx, y, wz, snap.metaLocal(lx, y, lz)); return; }   /* v0.1.165 */
         if ((b & 0xFF) == MarshintineTorches.TORCH) { emitTorch(wx, y, wz, snap.metaLocal(lx, y, lz)); return; }   /* v0.1.149 a torch in the round, standing or on a wall */
         if (CROSS[b & 0xFF]) { int[] cuv = tileUv(b, 0); float u0 = cuv[0]/16f, v0 = cuv[1]/16f, u1 = u0+1/16f, v1 = v0+1/16f;
             col(1f, 1f, 1f); v(wx+0.15f,y,wz+0.15f,u0,v1); v(wx+0.85f,y,wz+0.85f,u1,v1); v(wx+0.85f,y+0.9f,wz+0.85f,u1,v0); v(wx+0.15f,y+0.9f,wz+0.15f,u0,v0); v(wx+0.85f,y,wz+0.15f,u0,v1); v(wx+0.15f,y,wz+0.85f,u1,v1); v(wx+0.15f,y+0.9f,wz+0.85f,u1,v0); v(wx+0.85f,y+0.9f,wz+0.15f,u0,v0); return; }

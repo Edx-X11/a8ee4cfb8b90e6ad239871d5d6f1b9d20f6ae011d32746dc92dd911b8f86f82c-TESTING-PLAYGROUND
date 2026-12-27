@@ -323,6 +323,25 @@ public final class MarshintineGameApp {
         public boolean loaded(int x, int z) { return chunkWorld.chunks.containsKey(InfiniteChunkWorld.key(Math.floorDiv(x, 16), Math.floorDiv(z, 16))); }
         public void setMeta(int x, int y, int z, int m) { chunkWorld.setMeta(x, y, z, m); }
     };
+    /** v0.1.165 the chests' view of the world. */
+    final MarshintineChests.Cells chestCells = new MarshintineChests.Cells() {
+        public int id(int x, int y, int z) { return chunkWorld.getBlockIfLoaded(x, y, z) & 0xFF; }
+        public int meta(int x, int y, int z) { return chunkWorld.getMeta(x, y, z); }
+        public void setMeta(int x, int y, int z, int m) { chunkWorld.setMeta(x, y, z, m); }
+    };
+    /** v0.1.165: the open chest's place, and keeps the double chest's other half and both lids in step. */
+    void tickChests(float dt) {
+        int[] open = null;
+        if (menu.screen == BetaMenuSystem.Screen.CHEST_UI && menu.activeChestKey != null && MarshintineStorage.keyDimension(menu.activeChestKey) == MarshintineStorage.dimension) {
+            try { int[] p = MarshintineMasonry.pos(menu.activeChestKey); if (MarshintineChests.isChest(chestCells.id(p[0], p[1], p[2]))) open = p; } catch (RuntimeException ignored) { }
+        }
+        int[] partner = open == null ? null : MarshintineChests.partner(chestCells, open[0], open[1], open[2]);
+        String pk = partner == null ? null : MarshintineStorage.chestKey(partner[0], partner[1], partner[2]);
+        if (pk != null && !pk.equals(menu.chestPartnerKey)) rollLootForChest(partner[0], partner[1], partner[2]);
+        menu.chestPartnerKey = pk;
+        if (open != null) menu.chestTitle = pk != null ? "LARGE CHEST" : "STORAGE CHEST";
+        MarshintineChests.tick(chestCells, chunkWorld, open, dt);
+    }
     String playerName = "TheWolferus", seedArg = "", activeRealmName = "Marshintine Valley";
     long activeRealmSeed = 0L;
     BetaMenuSystem menu;
@@ -579,7 +598,7 @@ public final class MarshintineGameApp {
         if (menu.screen == BetaMenuSystem.Screen.IN_GAME) particleTick(dt);   // v0.1.17 particle engine
         if (menu.screen == BetaMenuSystem.Screen.TITLE) panorama.tick(dt);   // v0.1.17 title panorama
         if (menu.screen == BetaMenuSystem.Screen.IN_GAME && chunkWorld != null) MarshintineGeodes.tick(dt, chunkWorld, px, py, pz, worldRng, social.coop == null || !social.coop.connected());   // v0.1.14 budding crystal and chimes
-        if (lastScreen == BetaMenuSystem.Screen.CHEST_UI && menu.screen != BetaMenuSystem.Screen.CHEST_UI) { social.containerChanged(menu.activeChestKey); if (MarshintineStorage.personal(menu.activeChestKey)) SoundEngine.playCoffer(false); }   // v0.1.13 co-op containers
+        if (lastScreen == BetaMenuSystem.Screen.CHEST_UI && menu.screen != BetaMenuSystem.Screen.CHEST_UI) { social.containerChanged(menu.activeChestKey); if (menu.chestPartnerKey != null) social.containerChanged(menu.chestPartnerKey);   /* v0.1.165 both halves */ if (MarshintineStorage.personal(menu.activeChestKey)) SoundEngine.playCoffer(false); }   // v0.1.13 co-op containers
         lastScreen = menu.screen;
         if (MarshintineSettingsScreen.rawMouseDirty) { MarshintineSettingsScreen.rawMouseDirty = false; MarshintineControls.applyRawMouse(window); }   // v0.1.27
         if (MarshintineSettingsScreen.vsyncDirty) { MarshintineSettingsScreen.vsyncDirty = false; GameOptions.applyVsync(window); }
@@ -629,7 +648,7 @@ public final class MarshintineGameApp {
         while (!net.pendingBlocks.isEmpty()) { int[] b = net.pendingBlocks.poll(); if (b != null && b[1] >= InfiniteChunkWorld.MIN_Y && b[1] < InfiniteChunkWorld.MAX_Y && Math.abs((double) b[0] - px) < 4096 && Math.abs((double) b[2] - pz) < 4096) { chunkWorld.setBlock(b[0], b[1], b[2], (byte) b[3]); if (b.length > 4) chunkWorld.setMeta(b[0], b[1], b[2], b[4]); } }   // audit: in the world and near us; v0.1.78: with its state
         net.flushBlocks((x, y, z) -> chunkWorld.getMeta(x, y, z));   // v0.1.78: this frame's changes go out with their states
         if (net.isConnected()) { netSyncTimer += dt; if (netSyncTimer >= 0.05f) { netSyncTimer = 0f; net.sendMove(playerName, px, py, pz, yaw, pitch, menu.invIds[selectedSlot]); } }
-        MarshintineKilns.tick(menu, kilnWorld, dt); MarshintineKilns.breathe(kilnWorld, px, py, pz, dt, (long) (worldTicks * 7919));   /* v0.1.164 every kiln keeps its own fire */ worldTicks = MarshintineDayCycle.advance(worldTicks, dt); worldTime = MarshintineSky.sunPhase(veil.dimension, MarshintineDayCycle.sunPhase(worldTicks)); /* v0.1.103 the Sky is always day */ tickScripting(dt); weather.tick(dt, currentBiome, py - MarshintineStratosphere.snowLineShift(season())); tickStorms(dt); soundEnvTimer += dt; if (soundEnvTimer >= 0.25f) { soundEnvTimer = 0f; SoundEngine.currentEnv = SoundPhysicsEngine.analyze(chunkWorld, px, py + 1.5, pz, px, py + 1.5, pz); }
+        tickChests(dt); MarshintineKilns.tick(menu, kilnWorld, dt); MarshintineKilns.breathe(kilnWorld, px, py, pz, dt, (long) (worldTicks * 7919));   /* v0.1.164 every kiln keeps its own fire */ worldTicks = MarshintineDayCycle.advance(worldTicks, dt); worldTime = MarshintineSky.sunPhase(veil.dimension, MarshintineDayCycle.sunPhase(worldTicks)); /* v0.1.103 the Sky is always day */ tickScripting(dt); weather.tick(dt, currentBiome, py - MarshintineStratosphere.snowLineShift(season())); tickStorms(dt); soundEnvTimer += dt; if (soundEnvTimer >= 0.25f) { soundEnvTimer = 0f; SoundEngine.currentEnv = SoundPhysicsEngine.analyze(chunkWorld, px, py + 1.5, pz, px, py + 1.5, pz); }
         leafDecayTimer += dt; // (held torches light the world in the terrain shader now; no re-meshing while one is held)
         skyExposure += (sampleSkyExposure() - skyExposure) * Math.min(1f, dt * 1.6f);
         weather.tickAudio(dt, skyExposure < 0.2f);
@@ -1026,6 +1045,7 @@ public final class MarshintineGameApp {
         veil.render();                                                 // v0.1.9 veils, brews, splashes, boulders
         MarshintineAltarBook.render(this);                             /* v0.1.147 the rune altars' floating books */
         altarBooks.render(time, day);                                  // visual polish: books over enchanting tables
+        MarshintineChests.renderLids(chestCells, terrainTexId, px, py, pz, menu.invIds[selectedSlot], (float) worldTime, chunkWorld);   /* v0.1.165 raised chest lids */
         display.render(this, px, py, pz, day, time);
         MarshintineBeds.render(this, px, py, pz, Math.max(0.55f, day));   /* v0.1.153 banner bedsheets */                   // v0.1.13 framed items, racked weapons, dressed armor stands
         renderVentBubbles(time);
@@ -1845,7 +1865,8 @@ public final class MarshintineGameApp {
                 meta = def.placeMeta != 0 ? MarshintineDecor.placeState(block, def.placeMeta, facing, dx, dy, dz) : worldRng.nextInt(4);   // v0.1.13 frames and racks
             }
             default -> {
-                if ((block & 0xFF) == MarshintineKilns.KILN) { meta = MarshintineKilns.placeMeta(yaw); break; }   /* v0.1.164 the kiln's mouth turns to you */
+                if ((block & 0xFF) == MarshintineKilns.KILN) { meta = MarshintineKilns.placeMeta(yaw); break; }
+                if ((block & 0xFF) == MarshintineChests.CHEST) { meta = MarshintineChests.place(chestCells, bx, by, bz, yaw); break; }   /* v0.1.165 front to you; joins a chest beside it */   /* v0.1.164 the kiln's mouth turns to you */
                 if (block == MarshintineStates114.STONE_HOST && (def.placeMeta == MarshintinePumpkins.S_CARVED || def.placeMeta == MarshintinePumpkins.S_JACK)) { meta = MarshintinePumpkins.placeState(def.placeMeta, yaw); break; }   // v0.1.71: the face turns to you
                 if (block == MarshintineDecor.SHAPE_HOST && def.placeMeta == MarshintineDecor.SHAPE_BANNER_FOOT) {   /* v0.1.153 a banner: on a wall when a side was clicked, standing on top of a block; never on a ceiling */
                     if (dy > 0) return true;

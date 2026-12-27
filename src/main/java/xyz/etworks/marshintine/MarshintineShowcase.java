@@ -32,7 +32,7 @@ public final class MarshintineShowcase {
     static final int[] ARMOUR = new int[4];
     static final int[] BAUBLES = new int[8]; static int[] CANISTERS = {0, 0};   /* v0.1.112 */
     static long seed = 1L; static int dimension; static final List<double[]> SHIPS = new ArrayList<>(); static Path out = Paths.get("showcase"); static double settle = 20; static String bookText, bookTitle; static String ANVIL_NAME = null;   /* v0.1.162 */ public static boolean CLEAN = false;   /* v0.1.163 */
-    static final List<int[]> KILN_FIRES = new ArrayList<>();
+    static final List<int[]> KILN_FIRES = new ArrayList<>(), CHEST_LIDS = new ArrayList<>(); static int[] CHEST_UI_AT;
     static int[] ANCHOR = null; static int ANCHOR_Y = Integer.MIN_VALUE;
     static final int ANCHORED = Integer.MIN_VALUE + 4000;
     /** "a3" is three above the anchor's ground (kept as a marker until the land is there), anything else a plain height. */
@@ -66,6 +66,8 @@ public final class MarshintineShowcase {
                     case "fardetail" -> GameOptions.farDetail = Integer.parseInt(p[1]);   /* v0.1.158 */
                     case "cloudmap" -> MarshintineVolumetricClouds.cloudMapPath = p[1];   /* v0.1.158 try a painted cloud map */
                     case "shaped", "runecut", "stair" -> MASONS.add(p);   /* v0.1.160; v0.1.164 stair x y z facing mat meta flip: laid stairs that join */
+                    case "chestui" -> CHEST_UI_AT = new int[]{Integer.parseInt(p[1]), anchorY(p[2]), Integer.parseInt(p[3])};   /* v0.1.165 a shot named _chestui opens this chest (both halves filled) */
+                    case "chestlid" -> CHEST_LIDS.add(new int[]{Integer.parseInt(p[1]), anchorY(p[2]), Integer.parseInt(p[3])});   /* v0.1.165 a chest with its lid held open */
                     case "kilnfire" -> KILN_FIRES.add(new int[]{Integer.parseInt(p[1]), anchorY(p[2]), Integer.parseInt(p[3])});   /* v0.1.164 a kiln with fuel and stone in it, burning */
                     case "signink" -> SIGN_INKS.add(new int[]{Integer.parseInt(p[1]), Integer.parseInt(p[2]), Integer.parseInt(p[3]), Integer.parseInt(p[4])});   /* v0.1.161 x y z flags (1 glow, 2 wax) */
                     case "cloudheight" -> MarshintineVolumetricClouds.cloudHeightPath = p[1];   /* v0.1.159 and a painted height map */
@@ -266,7 +268,8 @@ public final class MarshintineShowcase {
                 g.mobs.add(m);
             }
         }
-        if (CLEAN) g.hideHud = true;
+        if (CLEAN) g.hideHud = g.menu.screen == BetaMenuSystem.Screen.IN_GAME;   /* screens draw in full */
+        if (anchorReady(g)) for (int[] cl : CHEST_LIDS) MarshintineChests.holdOpen(cl[0], resolveY(cl[1]), cl[2]);   /* v0.1.165 */
         if (anchorReady(g)) for (int[] kf : KILN_FIRES) {   /* v0.1.164 */
             int ky = resolveY(kf[1]);
             if (!g.chunkWorld.chunks.containsKey(InfiniteChunkWorld.key(Math.floorDiv(kf[0], 16), Math.floorDiv(kf[2], 16)))) continue;
@@ -325,6 +328,22 @@ public final class MarshintineShowcase {
             g.menu.activeChestKey = "showcase,crown"; g.menu.chestIds.put("showcase,crown", ids); g.menu.chestCounts.put("showcase,crown", cnts); g.menu.chestTags.put("showcase,crown", tags);
             for (int i = 0; i < 27; i++) if (ids[i] != 0) System.out.println("[SHOWCASE] crown " + i + ": " + MarshintineItemRegistry.get(ids[i]).displayName + " " + MarshintineEnchants.describe(tags[i]));
             g.menu.screen = BetaMenuSystem.Screen.CHEST_UI;
+        }
+        if (s.name().contains("_chestui") && CHEST_UI_AT != null && g.menu.screen != BetaMenuSystem.Screen.CHEST_UI) {   /* v0.1.165 a double chest, both halves stocked */
+            int cy = resolveY(CHEST_UI_AT[1]);
+            String k1 = MarshintineStorage.chestKey(CHEST_UI_AT[0], cy, CHEST_UI_AT[2]);
+            int[] pt = MarshintineChests.partner(g.chestCells, CHEST_UI_AT[0], cy, CHEST_UI_AT[2]);
+            int[][] stock = {{3, 64}, {25, 64}, {195, 40}, {10, 32}, {4, 16}, {27, 24}, {85, 9}, {13, 20}, {147, 6}, {188, 8}, {26, 18}, {12, 30}};
+            for (int h = 0; h < 2; h++) {
+                String kk = h == 0 ? k1 : pt == null ? null : MarshintineStorage.chestKey(pt[0], pt[1], pt[2]);
+                if (kk == null) continue;
+                int[] ids = new int[27], cnts = new int[27];
+                for (int i = 0; i < 27; i++) if ((i * 7 + h * 3) % 5 < 3) { int[] st = stock[(i + h * 5) % stock.length]; ids[i] = st[0]; cnts[i] = st[1]; }
+                g.menu.chestIds.put(kk, ids); g.menu.chestCounts.put(kk, cnts); g.menu.chestTags.put(kk, new int[27]);
+            }
+            g.menu.activeChestKey = k1; g.menu.screen = BetaMenuSystem.Screen.CHEST_UI;
+            MarshintineChests.holdOpen(CHEST_UI_AT[0], cy, CHEST_UI_AT[2]); if (pt != null) MarshintineChests.holdOpen(pt[0], pt[1], pt[2]);
+            g.tickChests(0f);   /* the double chest's other half, this frame */
         }
         if (s.name().contains("_crown")) { g.menu.mouseX = 602; g.menu.mouseY = 256; }   /* hover the longbow for its tooltip */
         if (s.name().contains("_waygui") && g.menu.screen != BetaMenuSystem.Screen.WAYSTONE_UI) {   /* v0.1.146: the Worlds Waystones with a woken network across the dimensions */

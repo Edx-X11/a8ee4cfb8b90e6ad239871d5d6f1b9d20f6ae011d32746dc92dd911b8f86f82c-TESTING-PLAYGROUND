@@ -18,6 +18,32 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.165: Chests in the Round
+
+- **Chests are proper chests now.**
+  - Plain oak boards with darker edging at the corners and round the rim, an inset lid and an iron latch. Its front turns to you when you place it.
+  - The lid swings open on its hinge while you're looking inside, and falls shut when you close it, with a wooden knock.
+  - Open, it's a hollow box whose inside lies in shade, like a real chest.
+- **Double chests.**
+  - Place two chests side by side facing the same way and they join into one chest: one long body and one long lid, with the boards running on unbroken, no edging where the halves meet, and the latch in the middle.
+  - Open either half to see all 54 slots as one six-row screen.
+  - Shift-clicking fills one half and then the other.
+  - Chests behind or in front of each other never join, and a third chest beside a pair stays single.
+  - Break either half and the other goes back to a single chest, keeping what it held.
+- **Fixed:**
+  - The Rose Kiln's chimney, and the whetstone on the Mason's Bench, showed a scramble of other textures. The kiln now sits neatly inside its block.
+  - The ground right round a kiln or chest could show see-through gaps.
+  - A cold kiln no longer gives off light: only a burning one does.
+
+### For developers
+
+- **`MarshintineChests`:** a chest's state holds its facing in bits 0 and 1, joined in bit 2 and which half in bit 3. It also handles joining, unjoining, partners, and lids (which the mesher leaves out while raised and draws each frame on their hinge).
+- **`MarshintineMeshBuilder.emitChest` / `emitBoxTint2`:** draw the chest model. A box part that pokes out of its block now takes its texture from inside its tile.
+- **Chest screen:** `chestPartnerKey` shows a double chest's other half in a panel above.
+- **Showcase:** new commands `chestlid x y z` and `chestui x y z`, used with a shot named `..._chestui`.
+- **Tests:** V01165ChestsTest runs 20 checks.
+- Removed Attam.
+
 ## Alpha v0.1.164: Stairs and Fire
 
 - **Stairs that join, like Minecraft's.**

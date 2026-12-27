@@ -639,13 +639,14 @@ public final class BetaMenuSystem {
         } else if (screen == Screen.INVENTORY || screen == Screen.CRAFTING_TABLE || screen == Screen.CHEST_UI || screen == Screen.KILN_UI) {
             int px0 = cx - 190, py0 = h / 2 - 145;
             if ((screen == Screen.INVENTORY || screen == Screen.CHEST_UI) && cursorId == 0) {   // v0.1.13 Sort and Quick-Stack
-                if (hit(mx, my, px0 + 236, py0 + 7, 66, 20)) {
-                    if (screen == Screen.CHEST_UI) { int[] cIds = chestIds.computeIfAbsent(activeChestKey, k -> new int[27]), cCnts = chestCounts.computeIfAbsent(activeChestKey, k -> new int[27]);
-                        MarshintineStorage.sort(cIds, cCnts, chestTags.computeIfAbsent(activeChestKey, k -> new int[27]), 0, 27); if (containerChanged != null) containerChanged.accept(activeChestKey); }
+                int top = panelTop(py0);
+                if (hit(mx, my, px0 + 236, top + 7, 66, 20)) {
+                    if (screen == Screen.CHEST_UI) { for (String sk : chestPartnerKey == null ? new String[]{activeChestKey} : new String[]{activeChestKey, chestPartnerKey}) { int[] cIds = chestIds.computeIfAbsent(sk, k -> new int[27]), cCnts = chestCounts.computeIfAbsent(sk, k -> new int[27]);
+                        MarshintineStorage.sort(cIds, cCnts, chestTags.computeIfAbsent(sk, k -> new int[27]), 0, 27); if (containerChanged != null) containerChanged.accept(sk); } }
                     else MarshintineStorage.sort(invIds, invCounts, invTags, 9, 36);
                     SoundEngine.playPop(); return true;
                 }
-                if (hit(mx, my, px0 + 306, py0 + 7, 66, 20)) {
+                if (hit(mx, my, px0 + 306, top + 7, 66, 20)) {
                     List<String> keys = new ArrayList<>(nearbyContainers != null ? nearbyContainers.get() : List.of());
                     if (screen == Screen.CHEST_UI && !keys.contains(activeChestKey)) keys.add(0, activeChestKey);
                     List<int[][]> cs = new ArrayList<>();
@@ -678,6 +679,10 @@ public final class BetaMenuSystem {
                 for (int r = 0; r != 3; r++) for (int c = 0; c != 3; c++) if (hit(mx, my, px0 + 135 + c * 40, py0 + 22 + r * 40, 36, 36)) { swapSlot(tableGrid, tableCounts, rightClick, r * 3 + c); return true; }
                 if (hit(mx, my, px0 + 296, py0 + 60, 40, 40)) { takeOutput(getTableResult(), tableGrid, tableCounts, 9); return true; }
             } else if (screen == Screen.CHEST_UI) {
+                if (chestPartnerKey != null) {   /* v0.1.165 a double chest: its other half's rows sit in a panel above */
+                    int[] pIds = chestIds.computeIfAbsent(chestPartnerKey, k -> new int[27]), pCnts = chestCounts.computeIfAbsent(chestPartnerKey, k -> new int[27]);
+                    for (int i = 0; i != 27; i++) if (hit(mx, my, px0 + 14 + (i % 9) * 40, partnerRowY(py0, i / 9), 36, 36)) { swapSlot(pIds, pCnts, rightClick, i); return true; }
+                }
                 int[] cIds = chestIds.computeIfAbsent(activeChestKey, k -> new int[27]); int[] cCnts = chestCounts.computeIfAbsent(activeChestKey, k -> new int[27]);
                 for (int i = 0; i != 27; i++) if (hit(mx, my, px0 + 14 + (i % 9) * 40, py0 + 22 + (i / 9) * 40, 36, 36)) { swapSlot(cIds, cCnts, rightClick, i); return true; }
             } else {
@@ -1006,7 +1011,9 @@ return true;
     }
     private void swapSlot(int[] ids, int[] counts, boolean rightClick, int idx) { pressIds = ids; pressIdx = idx; if (ids == invIds && tryShiftMoveInv(idx)) return;
         if (shiftDown && ids == invIds) {
-            if (screen == Screen.CHEST_UI) { int[] cIds = chestIds.computeIfAbsent(activeChestKey, k -> new int[27]); int[] cCnts = chestCounts.computeIfAbsent(activeChestKey, k -> new int[27]); quickMove(invIds, invCounts, idx, cIds, cCnts, 0, 27); return; }
+            if (screen == Screen.CHEST_UI) { int[] cIds = chestIds.computeIfAbsent(activeChestKey, k -> new int[27]); int[] cCnts = chestCounts.computeIfAbsent(activeChestKey, k -> new int[27]); quickMove(invIds, invCounts, idx, cIds, cCnts, 0, 27);
+                if (chestPartnerKey != null && invCounts[idx] > 0) quickMove(invIds, invCounts, idx, chestIds.computeIfAbsent(chestPartnerKey, k -> new int[27]), chestCounts.computeIfAbsent(chestPartnerKey, k -> new int[27]), 0, 27);   /* v0.1.165 a double chest's other half takes the rest */
+                return; }
             if (screen == Screen.KILN_UI) {   // fuel to the fuel slot, anything else to the first free input
                 int sid = invIds[idx];
                 if (MarshintineKiln.fuelSeconds(sid) > 0f && (kilnSlots[1] == 0 || kilnSlots[1] == sid) && (kilnSlots[0] != sid && kilnSlots[3] != sid)) quickMove(invIds, invCounts, idx, kilnSlots, kilnCounts, 1, 2);
@@ -1159,14 +1166,15 @@ return true;
             drawButton(cx - 180, h - 110, 360, 36, "CREATE NEW REALM", true); drawButton(cx - 180, h - 64, 360, 36, "CANCEL", true);
         } else if (screen == Screen.INVENTORY || screen == Screen.CRAFTING_TABLE || screen == Screen.CHEST_UI || screen == Screen.KILN_UI) {
             int px0 = cx - 190, py0 = h / 2 - 145;
-            glColor3f(0.15f, 0.12f, 0.18f); fillRect(px0, py0, 380, 326); strokeRect(px0, py0, 380, 326, 0.96f, 0.45f, 0.71f);
+            int top = panelTop(py0);   /* v0.1.165 a double chest's screen is one tall panel: its six rows together */
+            glColor3f(0.15f, 0.12f, 0.18f); fillRect(px0, top, 380, 326 + py0 - top); strokeRect(px0, top, 380, 326 + py0 - top, 0.96f, 0.45f, 0.71f);
             if (screen == Screen.INVENTORY || screen == Screen.CHEST_UI) {   // v0.1.13 storage quality of life
-                drawSmallButton(px0 + 236, py0 + 7, 66, 20, "SORT", mouseX, mouseY); drawSmallButton(px0 + 306, py0 + 7, 66, 20, "STACK", mouseX, mouseY);
-                if (hit(mouseX, mouseY, px0 + 236, py0 + 7, 66, 20)) hoverTip = screen == Screen.CHEST_UI ? "SORT THIS CONTAINER" : "SORT YOUR INVENTORY";
-                if (hit(mouseX, mouseY, px0 + 306, py0 + 7, 66, 20)) hoverTip = "QUICK-STACK INTO NEARBY CHESTS, BARRELS AND CRATES";
+                drawSmallButton(px0 + 236, top + 7, 66, 20, "SORT", mouseX, mouseY); drawSmallButton(px0 + 306, top + 7, 66, 20, "STACK", mouseX, mouseY);
+                if (hit(mouseX, mouseY, px0 + 236, top + 7, 66, 20)) hoverTip = screen == Screen.CHEST_UI ? "SORT THIS CONTAINER" : "SORT YOUR INVENTORY";
+                if (hit(mouseX, mouseY, px0 + 306, top + 7, 66, 20)) hoverTip = "QUICK-STACK INTO NEARBY CHESTS, BARRELS AND CRATES";
             }
             if (screen == Screen.INVENTORY || screen == Screen.CRAFTING_TABLE) drawBookButton(px0 + BOOK_BTN_X, py0 + BOOK_BTN_Y);   // v0.1.93
-            drawText(px0 + 16, py0 + 10, screen == Screen.CHEST_UI ? chestTitle : (screen == Screen.KILN_UI ? "ROSE KILN" : screen == Screen.INVENTORY ? "INVENTORY" : "CRAFTING"), 1.8f, 0.99f, 0.97f, 0.98f);
+            drawText(px0 + 16, top + 10, screen == Screen.CHEST_UI ? chestTitle : (screen == Screen.KILN_UI ? "ROSE KILN" : screen == Screen.INVENTORY ? "INVENTORY" : "CRAFTING"), 1.8f, 0.99f, 0.97f, 0.98f);
             if (screen == Screen.INVENTORY) {
             
                 // v0.1.66: one slot size and the grid's own 40-pixel columns: armour under columns 1-4, the 2x2 grid under
@@ -1184,6 +1192,10 @@ return true;
                 drawArrow(px0 + 261, py0 + 79, 30);   // v0.1.66
                 int[] res = getTableResult(); drawInvSlot(px0 + 296, py0 + 60, 40, res[0], res[1], res.length > 2 ? res[2] : 0);
             } else if (screen == Screen.CHEST_UI) {
+                if (chestPartnerKey != null) {   /* v0.1.165 the other half of a double chest, in a panel above */
+                    int[] pIds = chestIds.computeIfAbsent(chestPartnerKey, k -> new int[27]), pCnts = chestCounts.computeIfAbsent(chestPartnerKey, k -> new int[27]);
+                    for (int i = 0; i != 27; i++) drawInvSlot(px0 + 14 + (i % 9) * 40, partnerRowY(py0, i / 9), 36, pIds[i], pCnts[i], tagAt(tagsOf(pIds), i));
+                }
                 int[] cIds = chestIds.computeIfAbsent(activeChestKey, k -> new int[27]); int[] cCnts = chestCounts.computeIfAbsent(activeChestKey, k -> new int[27]);
                 for (int i = 0; i != 27; i++) drawInvSlot(px0 + 14 + (i % 9) * 40, py0 + 22 + (i / 9) * 40, 36, cIds[i], cCnts[i], tagAt(tagsOf(cIds), i));
             } else {
@@ -1355,6 +1367,12 @@ return true;
 
     /** v0.1.162 the anvil's name field: what is typed (null until an item is laid on it), whether it has the keyboard. */
     public String anvilName = null; public boolean anvilNaming = false;
+    /** v0.1.165 the other half of an open double chest (its key), or null; its rows are shown in a panel above. */
+    public String chestPartnerKey = null; static final int PARTNER_H = 128;
+    /** The top of the storage panel: higher by the partner's rows when a double chest is open. */
+    int panelTop(int py0) { return screen == Screen.CHEST_UI && chestPartnerKey != null ? py0 - PARTNER_H : py0; }
+    /** A double chest's other half: its rows sit straight above the open half's, in the same grid. */
+    static int partnerRowY(int py0, int row) { return py0 - 98 + row * 40; }   // straight above the open half, the same 4-pixel gaps
     int anvilSeenId = -1, anvilSeenTag = -1;
     /** Fills the name field with the left item's own name whenever a different item is laid there. */
     public void anvilTrack() {
