@@ -51,6 +51,12 @@ Shaped blocks place **turned to you**: stairs rise away from you, and a vertical
 
 ![The two benches](../screenshots/masonry-benches.jpg)
 
+## Stairs that join (v0.1.164)
+
+Stairs placed from the benches face the way you look, and go upside down against the top half of a block or under a ceiling. They also join their neighbours the way Minecraft's do: a stair with a crossways stair behind it becomes an outer corner, one with a crossways stair in front an inner corner, so roofs and stairways go round corners by themselves. Neighbours re-shape when one is placed or broken; stairs only join others the same way up, and a corner breaks back into plain stairs. (Corner stairs made at the bench as corners keep their shape.)
+
+![A hipped roof of joining stairs](../screenshots/masonry-stairs.jpg)
+
 ## Light and shade (v0.1.163)
 
 Carvings take light like the rest of the world. A carving that covers its whole footprint (a slab, stairs, a panel lying flat) stops the sun, so a carved roof shades the room beneath it; posts, walls and anything with a gap right through let light past. Each face takes the light from the side it faces, so a slab's underside is as dim as the room below and its top is in the sun, and corners where parts meet (a stair's tread and riser, a carving against a wall) fall into soft shade.
