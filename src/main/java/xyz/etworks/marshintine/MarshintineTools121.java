@@ -34,6 +34,7 @@ public final class MarshintineTools121 {
     public static int requiredTier(int blockId, int meta) {
         int b = blockId & 0xFF;
         if (MarshintinePumpkins.is(b, meta)) return 0;   // v0.1.71: pumpkins come away by hand
+        if (MarshintineNaturalSlabs.is(b, meta)) return requiredTier(MarshintineNaturalSlabs.material(meta), 0);   /* v0.1.155 as its ground */
         if (b == MarshintineStates114.STONE_HOST && MarshintineSky.isSky(meta)) return MarshintineSky.requiredTier(meta);   // v0.1.94
         if (b == MarshintineStates114.STONE_HOST && MarshintineStarfall.is(meta)) return MarshintineStarfall.requiredTier(meta);   /* v0.1.96 */
         if (b == MarshintineStates114.STONE_HOST && MarshintineAstral.is(meta)) return 1;   /* v0.1.97 the loader: any pickaxe */

@@ -164,7 +164,7 @@ public final class MarshintinePassiveMobs {
         } else m.vy -= 22.0 * dt;
         double ny = m.y + m.vy * dt;
         if (collides(w, m.x, ny, m.z)) {
-            if (m.vy < 0) { m.y = Math.floor(ny) + 1.0; m.onGround = true; } // land on top of the block
+            if (m.vy < 0) { double base = Math.floor(ny); m.y = !collides(w, m.x, base + 0.5, m.z) ? base + 0.5 : base + 1.0; m.onGround = true; } // land on top of the block (v0.1.155: or a natural slab)
             m.vy = 0;
         } else { m.y = ny; m.onGround = false; }
 
@@ -250,7 +250,12 @@ public final class MarshintinePassiveMobs {
         int y0 = (int) Math.floor(y), y1 = (int) Math.floor(y + 1.2);
         for (int bx = x0; bx <= x1; bx++) for (int bz = z0; bz <= z1; bz++) {
             if (!w.isAreaLoaded(bx, bz, 0)) return true;
-            for (int by = y0; by <= y1; by++) if (by < InfiniteChunkWorld.MIN_Y || solid(w.getBlockIfLoaded(bx, by, bz))) return true;
+            for (int by = y0; by <= y1; by++) {
+                if (by < InfiniteChunkWorld.MIN_Y) return true;
+                byte b = w.getBlockIfLoaded(bx, by, bz);
+                if ((b & 0xFF) == MarshintineNaturalSlabs.HOST && MarshintineNaturalSlabs.isMeta(w.getMeta(bx, by, bz))) { if (y < by + MarshintineNaturalSlabs.HEIGHT - 1e-6) return true; continue; }   /* v0.1.155 half a block */
+                if (solid(b)) return true;
+            }
         }
         return false;
     }

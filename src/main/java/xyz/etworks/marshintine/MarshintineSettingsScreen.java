@@ -149,7 +149,7 @@ public class MarshintineSettingsScreen {
                     public void set(float v) { GameOptions.renderDistance = 2 + Math.round(v * 10f); GameOptions.apply(); }
                     public String label() { return "RENDER DISTANCE: " + GameOptions.renderDistance + " CHUNKS"; }
                 }));
-                out.add(button(right, y, BW, "CLOUDS: " + (GameOptions.clouds ? "3D" : "OFF"), () -> { GameOptions.clouds = !GameOptions.clouds; GameOptions.apply(); }));
+                out.add(button(right, y, BW, "CLOUDS: " + GameOptions.cloudsLabel(), () -> { GameOptions.nextClouds(); GameOptions.apply(); }));   /* v0.1.155 VOLUMETRIC / CLASSIC / OFF */
                 y += ROW;
                 out.add(button(left, y, BW, "SMOOTH LIGHTING: " + new String[]{"OFF", "CLASSIC", "ENHANCED"}[GameOptions.aoMode], () -> { GameOptions.aoMode = (GameOptions.aoMode + 1) % 3; GameOptions.apply(); remeshRequested = true; }));   // v0.1.18 AO modes
                 out.add(button(right, y, BW, "VSYNC: " + onOff(GameOptions.vsync), () -> { GameOptions.vsync = !GameOptions.vsync; GameOptions.apply(); vsyncDirty = true; }));

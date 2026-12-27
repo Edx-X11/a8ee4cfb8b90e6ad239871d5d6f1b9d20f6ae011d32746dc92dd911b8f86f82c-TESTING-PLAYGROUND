@@ -34,6 +34,7 @@ public final class GameOptions {
     // ---- Video ---------------------------------------------------------------------------------
     public static int renderDistance = 6;           // chunk radius 2..12
     public static boolean clouds = true;            // 3D / Off
+    public static boolean volumetricClouds = true;  /* v0.1.155 VOLUMETRIC (true) or CLASSIC tiles, when clouds are on */
     public static boolean smoothLighting = true;
     public static boolean vsync = true;
     public static int maxFps = 0;                   // 30, 60, 120 or 0 = unlimited
@@ -147,7 +148,7 @@ public final class GameOptions {
 
     /** Restores every option to its default (keys included). */
     public static void resetAll() {
-        fov = 75; renderDistance = 6; clouds = true; smoothLighting = true; vsync = true; maxFps = 0; brightness = 0.5f;
+        fov = 75; renderDistance = 6; clouds = true; volumetricClouds = true; smoothLighting = true; vsync = true; maxFps = 0; brightness = 0.5f;
         particles = 0; betterGrass = true; betterSnow = true; smartLeaves = true; emissiveOres = true; connectedTextures = true;
         lagometer = false; fpsHud = true;
         masterVolume = 0.85f; musicVolume = 0.7f; blockVolume = 1.0f; mobVolume = 1.0f; weatherVolume = 0.8f; audioBuffer = 1;
@@ -172,6 +173,7 @@ public final class GameOptions {
             fov = intIn(p, "fov", fov, 60, 110);
             renderDistance = intIn(p, "renderDistance", renderDistance, 2, 12);
             clouds = bool(p, "clouds", clouds);
+            volumetricClouds = bool(p, "volumetricClouds", volumetricClouds);
             smoothLighting = bool(p, "smoothLighting", smoothLighting);
             vsync = bool(p, "vsync", vsync);
             int fps = intIn(p, "maxFps", maxFps, 0, 1000);
@@ -245,6 +247,7 @@ public final class GameOptions {
         p.setProperty("fov", Integer.toString(fov));
         p.setProperty("renderDistance", Integer.toString(renderDistance));
         p.setProperty("clouds", Boolean.toString(clouds));
+        p.setProperty("volumetricClouds", Boolean.toString(volumetricClouds));
         p.setProperty("smoothLighting", Boolean.toString(smoothLighting));
         p.setProperty("vsync", Boolean.toString(vsync));
         p.setProperty("maxFps", Integer.toString(maxFps));
@@ -434,5 +437,13 @@ public final class GameOptions {
         if (s.equals("true") || s.equals("on") || s.equals("1") || s.equals("yes")) return true;
         if (s.equals("false") || s.equals("off") || s.equals("0") || s.equals("no")) return false;
         return def;
+    }
+
+    /** v0.1.155: the CLOUDS button's label and its next state (VOLUMETRIC, CLASSIC, OFF, round again). */
+    public static String cloudsLabel() { return !clouds ? "OFF" : volumetricClouds ? "VOLUMETRIC" : "CLASSIC"; }
+    public static void nextClouds() {
+        if (!clouds) { clouds = true; volumetricClouds = true; }
+        else if (volumetricClouds) volumetricClouds = false;
+        else clouds = false;
     }
 }

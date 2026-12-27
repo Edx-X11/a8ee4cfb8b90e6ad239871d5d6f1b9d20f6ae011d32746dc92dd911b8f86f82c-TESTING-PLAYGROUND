@@ -18,6 +18,25 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.155: Highland Skies and Land
+
+- **Natural terrain slabs.** New land is no longer only whole blocks. Where the ground climbs by one block, the generator now lays a half-height slab of the same ground at the foot of the step, so hillsides rise in gentle half steps and the edges of every terrace soften. Flat ground, steep slopes, cliffs and single bumps are left alone, so it never looks scattered or busy. Slabs come in grass, dirt, stone, snow, sand, gravel, lush moss, mycelium, peat, clay and sandstone, each matching the ground it sits on. A grass slab keeps the grass colour of its biome and the green edge on its sides.
+- **Walk up half steps.** You now step up onto anything half a block high (a natural slab, or any other slab) without jumping, and the view glides up smoothly.
+- Natural slabs dig like their ground, need the same tool and drop what the full block drops (a grass slab gives dirt). Your aim passes over their open top, items rest on them and animals walk over them. The grass under one stays green.
+- **Volumetric clouds.** The flat cloud tiles have become real clouds, drawn through a deep layer of the sky. They are heaped cumulus with flat bases and soft, frayed edges, lit by the sun so their tops shine and their bellies darken. At dawn and dusk they turn gold and rose, at night the moon lights them faintly, and the sky glows warm on the sun's side.
+- **Weather in the clouds.** Fair days bring scattered clouds (some days more than others), rain closes the sky in, and a thunderstorm piles the cloud up thick and dark. The sky changes gradually, and the clouds drift east on the wind.
+- **CLOUDS** in Video Settings now switches between VOLUMETRIC, CLASSIC (the old tiles) and OFF. If a graphics card cannot draw the new clouds, the classic ones are used.
+- Only land generated from now on gets natural slabs; your existing realms keep their land exactly as it is.
+
+### For developers
+
+- **New classes:** `MarshintineNaturalSlabs` and `MarshintineVolumetricClouds`.
+- **IDs:** standing-stone (255) metas 20 to 30 are natural slabs (meta 20 + material). No new items or tiles. New realms are generation 172.
+- **API:** `MarshintineBlockProps.selectionBox(id, meta)` and `selectionContains(id, meta, ...)` know the block's state.
+- **Options:** `volumetricClouds` is a new option.
+- **Tests:** V01155SkiesTest runs 59 checks.
+- Removed Attam.
+
 ## Alpha v0.1.154: AranTrumrr Trims
 
 - **The Smithing Table and AranTrumrr Trims.** Craft a Smithing Table from two Cobalt Ingots over four Timber Planks. Lay an AranTrumrr Template, a piece of armour or a tool, and a material on it to give the piece a trim. Trims only change how an item looks. The piece keeps its enchantments, curses, dye and wear.

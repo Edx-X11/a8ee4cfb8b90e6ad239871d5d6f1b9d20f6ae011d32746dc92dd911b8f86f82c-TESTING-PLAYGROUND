@@ -86,6 +86,18 @@ public final class MarshintineBlockProps {
         };
     }
 
+    /** v0.1.155: the selection box knowing the block's state (a natural slab is half a block). */
+    public static float[] selectionBox(int id, int meta) {
+        if (MarshintineNaturalSlabs.is(id, meta)) return MarshintineNaturalSlabs.BOX;
+        return selectionBox(id);
+    }
+
+    /** v0.1.155: selectionContains knowing the block's state. */
+    public static boolean selectionContains(int id, int meta, double fx, double fy, double fz) {
+        if (MarshintineNaturalSlabs.is(id, meta)) return fy <= MarshintineNaturalSlabs.HEIGHT;
+        return selectionContains(id, fx, fy, fz);
+    }
+
     /** True when a point (fractions 0..1 inside the cell) lies in the block's selection box. */
     public static boolean selectionContains(int id, double fx, double fy, double fz) {
         float[] b = selectionBox(id);

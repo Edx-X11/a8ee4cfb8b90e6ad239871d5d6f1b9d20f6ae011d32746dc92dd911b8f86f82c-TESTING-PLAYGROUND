@@ -610,7 +610,8 @@ public final class MarshintineGameApp {
         while (it.hasNext()) {
             ItemDrop d = it.next(); d.age += dt; d.vy -= 18.0 * dt; double ny = d.y + d.vy * dt;
             int bx = (int) Math.floor(d.x), by = (int) Math.floor(ny - 0.14), bz = (int) Math.floor(d.z);
-            if (by >= InfiniteChunkWorld.MIN_Y && by < InfiniteChunkWorld.MAX_Y && isSolid(chunkWorld.getBlock(bx, by, bz))) { d.y = by + 1.14; d.vy = 0; } else d.y = ny;
+            double dTop = by >= InfiniteChunkWorld.MIN_Y && by < InfiniteChunkWorld.MAX_Y ? MarshintineNaturalSlabs.top(chunkWorld.getBlock(bx, by, bz), chunkWorld.getMeta(bx, by, bz)) : 1.0;   /* v0.1.155 a drop rests on a natural slab */
+            if (by >= InfiniteChunkWorld.MIN_Y && by < InfiniteChunkWorld.MAX_Y && isSolid(chunkWorld.getBlock(bx, by, bz)) && ny - 0.14 - by < dTop) { d.y = by + dTop + 0.14; d.vy = 0; } else d.y = ny;
             double dx = px - d.x, dy = (py + 0.8) - d.y, dz = pz - d.z, dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
             if (dist != 0 && dist <= 1.8 * MarshintineBaubles.pullScale() && menu.hasRoom(d.blockId)) { d.x += (dx / dist) * 6.5 * dt; d.y += (dy / dist) * 6.5 * dt; d.z += (dz / dist) * 6.5 * dt; }
             if (!spectator && dist <= 0.75 && d.age >= 0.25f && menu.addItem(d.blockId, 1, d.tag)) { SoundEngine.playPop(); it.remove(); }   // full inventory: it stays on the ground
@@ -641,7 +642,7 @@ public final class MarshintineGameApp {
                 if (!chunkWorld.isAreaLoaded(x, z, 3)) continue; // random ticks never force worldgen on the main thread
                 byte b = chunkWorld.getBlockIfLoaded(x, y, z);
                 if (b == GRASS) {
-                    if (y + 1 < InfiniteChunkWorld.MAX_Y && isSolid(chunkWorld.getBlock(x, y + 1, z))) chunkWorld.setBlock(x, y, z, DIRT);
+                    if (y + 1 < InfiniteChunkWorld.MAX_Y && isSolid(chunkWorld.getBlock(x, y + 1, z)) && !MarshintineNaturalSlabs.keepsGrass(chunkWorld.getBlock(x, y + 1, z), chunkWorld.getMeta(x, y + 1, z))) chunkWorld.setBlock(x, y, z, DIRT);   /* v0.1.155 grass under a natural slab stays grass */
                     else { int nx = x + worldRng.nextInt(3) - 1, ny = y + worldRng.nextInt(5) - 3, nz = z + worldRng.nextInt(3) - 1; if (ny >= InfiniteChunkWorld.MIN_Y && ny < InfiniteChunkWorld.MAX_Y && chunkWorld.getBlock(nx, ny, nz) == DIRT && (ny + 1 == 128 || !isSolid(chunkWorld.getBlock(nx, ny + 1, nz)))) chunkWorld.setBlock(nx, ny, nz, GRASS); }
                 } else if (b == LEAVES && !hasNearbyLog(x, y, z)) { chunkWorld.setBlock(x, y, z, AIR); spawnLeafDrop(x, y, z); }
                 else if (b == SAPLING && worldRng.nextInt(18) == 0) { int h = 4 + worldRng.nextInt(3); for (int ty = 0; ty != h + 1; ty++) chunkWorld.setBlock(x, y + ty, z, LOG); for (int lx = -2; lx != 3; lx++) for (int lz = -2; lz != 3; lz++) for (int ly = h - 1; ly != h + 2; ly++) if (Math.abs(lx) + Math.abs(lz) + Math.abs(ly - h) != 4 && chunkWorld.getBlock(x + lx, y + ly, z + lz) == AIR) chunkWorld.setBlock(x + lx, y + ly, z + lz, LEAVES); }
@@ -702,7 +703,7 @@ public final class MarshintineGameApp {
             mf /= len; ms /= len; walkBobTime += dt * (spr ? 12.0 : 9.0); stepTimer += dt;
             if (inWater && riding == null && !spectator && stepTimer >= (onGround ? 0.42f : 0.62f)) { stepTimer = 0f; if (onGround) SoundEngine.playSplash(); else SoundEngine.playSwimStroke(); MarshintineParticles.WORLD.splash(px, Math.floor(py) + 0.9, pz, onGround ? 6 : 3); }   // v0.1.5 splashes, visual polish swim strokes
             if (onGround && !inWater && stepTimer >= 0.42f && wet(feetCell)) { stepTimer = 0f; SoundEngine.playSplash(); }   /* visual polish: paddling in the shallows splashes */
-            if (onGround && !inWater && stepTimer >= 0.42f) { stepTimer = 0f; int bx = (int) Math.floor(px), by = (int) Math.floor(py - 0.2), bz = (int) Math.floor(pz); if (by >= InfiniteChunkWorld.MIN_Y && by < InfiniteChunkWorld.MAX_Y && chunkWorld.getBlock(bx, by, bz) != AIR) SoundEngine.playStep(chunkWorld.getBlock(bx, by, bz)); }
+            if (onGround && !inWater && stepTimer >= 0.42f) { stepTimer = 0f; int bx = (int) Math.floor(px), by = (int) Math.floor(py - 0.2), bz = (int) Math.floor(pz); if (by >= InfiniteChunkWorld.MIN_Y && by < InfiniteChunkWorld.MAX_Y && chunkWorld.getBlock(bx, by, bz) != AIR) SoundEngine.playStep((byte) MarshintineNaturalSlabs.soundAs(chunkWorld.getBlock(bx, by, bz), chunkWorld.getMeta(bx, by, bz))); }
         }
         if (py <= InfiniteChunkWorld.SEA_LEVEL - 18 && veil.dimension == MarshintineMistyVeil.OVERWORLD) { caveSoundTimer -= dt; if (caveSoundTimer <= 0f) {   // v0.1.29 fix: overworld only (it rumbled in the Hollow)
             caveSoundTimer = 18f + worldRng.nextFloat() * 14f;
@@ -739,8 +740,9 @@ public final class MarshintineGameApp {
         if (!spectator) { double[] hv = MarshintineBees.honey(chunkWorld, px, py, pz, vx, vy, vz, onGround); vx = hv[0]; vy = hv[1]; vz = hv[2]; if (hv[3] > 0) peakFallY = py; }   /* v0.1.150 honey blocks */
         double[] specPos = null, specVel = null;   // v0.1.70: spectators fly through everything
         if (spectator && riding == null && piloting == null) { specVel = MarshintineSpectator.velocity(mf, ms, jmp, snk, yaw, spectatorSpeed, GameOptions.isDown(window, GameOptions.Key.SPRINT)); specPos = MarshintineSpectator.move(px, py, pz, specVel, dt); }
-        double nx = px + vx * dt; boolean hitX = collidesBox(nx, py, pz); if (!hitX && (!snk || !onGround || hasSupport(nx, py, pz))) px = nx;
-        double nz = pz + vz * dt; boolean hitZ = collidesBox(px, py, nz); if (!hitZ && (!snk || !onGround || hasSupport(px, py, nz))) pz = nz;
+        double nx = px + vx * dt; boolean hitX = collidesBox(nx, py, pz); if (hitX && specPos == null) { double up = stepUp(nx, py, pz); if (up > 0) { py += up; stepEye -= (float) up; hitX = false; } }   /* v0.1.155 walk up half steps */ if (!hitX && (!snk || !onGround || hasSupport(nx, py, pz))) px = nx;
+        double nz = pz + vz * dt; boolean hitZ = collidesBox(px, py, nz); if (hitZ && specPos == null) { double up = stepUp(px, py, nz); if (up > 0) { py += up; stepEye -= (float) up; hitZ = false; } } if (!hitZ && (!snk || !onGround || hasSupport(px, py, nz))) pz = nz;
+        stepEye *= (float) Math.exp(-dt * 13.0);
         // Auto-jump: walking into a one-block step with room above it hops up (Options > Controls)
         if (GameOptions.autoJump && onGround && !snk && !inWater && len != 0 && vy <= 0
                 && ((hitX && !collidesBox(px + vx * 0.12, py + 1.05, pz)) || (hitZ && !collidesBox(px, py + 1.05, pz + vz * 0.12)))) { vy = 8.4; onGround = false; }
@@ -815,7 +817,7 @@ public final class MarshintineGameApp {
             if (by < InfiniteChunkWorld.MIN_Y || by >= InfiniteChunkWorld.MAX_Y) break;
             byte b = chunkWorld.getBlock(bx, by, bz);
             // plants only count inside their compact selection box (v0.1.4), so the ray can pass beside them
-            if (b != AIR && b != WATER && MarshintineBlockProps.selectionContains(b, px + dx * t - bx, eyeY + dy * t - by, pz + dz * t - bz)) { targetBlock = new int[]{bx, by, bz}; placeBlock = new int[]{prevX, prevY, prevZ}; break; }
+            if (b != AIR && b != WATER && MarshintineBlockProps.selectionContains(b, chunkWorld.getMeta(bx, by, bz), px + dx * t - bx, eyeY + dy * t - by, pz + dz * t - bz)) { targetBlock = new int[]{bx, by, bz}; placeBlock = (prevX == bx && prevY == by && prevZ == bz) ? new int[]{bx, by + 1, bz} : new int[]{prevX, prevY, prevZ}; break; }   /* v0.1.155: through the open top of a half block, place above it */
             if (bx == prevX && by == prevY && bz == prevZ) continue;
             prevX = bx; prevY = by; prevZ = bz;
         }
@@ -866,6 +868,16 @@ public final class MarshintineGameApp {
         for (int dx = -4; dx != 5; dx++) for (int dy = -4; dy != 5; dy++) for (int dz = -4; dz != 5; dz++)
             if (cy + dy >= InfiniteChunkWorld.MIN_Y && cy + dy < InfiniteChunkWorld.MAX_Y && chunkWorld.getBlock(cx + dx, cy + dy, cz + dz) == LOG) return true;
         return false;
+    }
+    /** v0.1.155: eye offset after stepping up a half step, eased back to 0 so the view glides up instead of jumping. */
+    float stepEye = 0f;
+    /** v0.1.155: the far plane this frame (the volumetric clouds keep inside it). */
+    double cloudFar = 1000.0;
+    /** v0.1.155: how far to rise to walk onto a ledge no higher than a slab (0 when it is higher, or when not on the ground). */
+    double stepUp(double x, double y, double z) {
+        if (!onGround || flying || riding != null || piloting != null || vy > 0.01) return 0;
+        for (double s = 0.0625; s <= 0.5625 + 1e-9; s += 0.0625) if (!collidesBox(x, y + s, z)) return s;
+        return 0;
     }
     boolean collidesBoxAt(int bx, int by, int bz) { return bx >= Math.floor(px - 0.30) && bx <= Math.floor(px + 0.30) && by >= Math.floor(py) && by <= Math.floor(py + 1.80) && bz >= Math.floor(pz - 0.30) && bz <= Math.floor(pz + 0.30); }
     private boolean hasSupport(double x, double y, double z) { int by = (int) Math.floor(y - 0.15); for (double ox : new double[]{-0.28, 0.28}) for (double oz : new double[]{-0.28, 0.28}) { if (by < InfiniteChunkWorld.MIN_Y || by >= InfiniteChunkWorld.MAX_Y) continue; byte b = chunkWorld.getBlock((int) Math.floor(x + ox), by, (int) Math.floor(z + oz)); if (!MarshintineConnectShapes.isShaped(b) && isSolid(b)) return true; } return !collidesBox(x, y, z) && collidesBox(x, y - 0.15, z); }
@@ -946,11 +958,11 @@ public final class MarshintineGameApp {
         } else glDisable(GL_FOG);
         glMatrixMode(GL_PROJECTION); glLoadIdentity();
         boolean optiZoom = (menu.screen == BetaMenuSystem.Screen.IN_GAME && !chat.isOpen() && MarshintineControls.rawDown(window, GameOptions.Key.ZOOM.code)); smoothZoomFov += ((optiZoom ? 23.0f : 0f) - smoothZoomFov) * Math.min(1f, lastFrameDt * 12f); boolean zooming = optiZoom || (menu.screen == BetaMenuSystem.Screen.IN_GAME && menu.invIds[selectedSlot] == SPYGLASS && MarshintineControls.useHeld(window)); double aspect = (double) Math.max(1, w[0]) / Math.max(1, h[0]), top = Math.tan(Math.toRadians(Math.max(9.5, (zooming && !optiZoom ? 11.5 : (MarshintineLuantiPolishEngine.baseFov * 0.5 + sprintFov - smoothZoomFov))))) * 0.08;
-        double farPlane = Math.max(320.0, SodiumRendererOpt.renderDistance * 16 * 1.6 + Math.abs(InfiniteChunkWorld.CLOUD_HEIGHT - py) + 120.0); glFrustum(-top * aspect, top * aspect, -top, top, 0.08, Math.min(1400.0, farPlane));
+        double farPlane = Math.max(320.0, SodiumRendererOpt.renderDistance * 16 * 1.6 + Math.abs(InfiniteChunkWorld.CLOUD_HEIGHT - py) + 120.0); if (MarshintineSettingsScreen.renderClouds && MarshintineVolumetricClouds.active()) farPlane = Math.max(farPlane, MarshintineVolumetricClouds.FAR_PLANE);   /* v0.1.155 the cloud sheets reach far */ cloudFar = Math.min(1400.0, farPlane); glFrustum(-top * aspect, top * aspect, -top, top, 0.08, Math.min(1400.0, farPlane));
         glMatrixMode(GL_MODELVIEW); glLoadIdentity();
         boolean snk = GameOptions.isDown(window, GameOptions.Key.SNEAK);
         boolean sleeping = sleepingTimer != 0f;
-        double camEyeY = py + eyeHeight();
+        double camEyeY = py + eyeHeight() + stepEye;   /* v0.1.155 eased half steps */
         MarshintineAtmosphere.step(lastFrameDt, (Math.abs(vx) + Math.abs(vz) > 0.05 && onGround) ? 4.3 : 0.0, onGround, false);
         if (!thirdPerson && !sleeping) { float[] bb = MarshintineAtmosphere.bob(); if (bb[1] != 0f) { glTranslatef(bb[0], bb[1], 0f); glRotatef(bb[2], 0, 0, 1); glRotatef(bb[3], 1, 0, 0); } }   // v0.1.12 view bobbing
         if (thirdPerson && !sleeping) { float tp = thirdPersonDistance(camEyeY); glTranslatef(0f, tp > 1.2f ? -0.35f : 0f, -tp); }
@@ -960,7 +972,8 @@ public final class MarshintineGameApp {
         glDisable(GL_TEXTURE_2D); glDisable(GL_FOG); glDepthMask(false);
         float sx = (float) px, sy = (float) py, sz = (float) pz;
         float dome = day * (0.06f + 0.94f * ex); glBegin(GL_TRIANGLE_FAN); glColor3f(0.42f * dome, 0.64f * dome, 0.96f * dome); glVertex3f(sx, sy + 110f, sz); glColor3f(fogR, fogG, fogB);
-        for (int i = 0; i != 33; i++) { double a = (i % 32) * (Math.PI * 2.0 / 32.0); glVertex3f(sx + (float) Math.cos(a) * 190f, sy - 10f, sz + (float) Math.sin(a) * 190f); }
+        float[] glow = veil.dimension == MarshintineMistyVeil.OVERWORLD || veil.dimension == MarshintineSky.SKY ? MarshintineVolumetricClouds.duskGlow(worldTime, weather.current != WeatherSystem.Weather.CLEAR) : null;   /* v0.1.155 dawn and dusk warm the sky on the sun's side */
+        for (int i = 0; i != 33; i++) { double a = (i % 32) * (Math.PI * 2.0 / 32.0); if (glow != null) { float k = glow[3] * ex * (float) Math.pow(Math.max(0.0, Math.cos(a) * glow[4]), 3.0); glColor3f(fogR + (glow[0] - fogR) * k, fogG + (glow[1] - fogG) * k, fogB + (glow[2] - fogB) * k); } glVertex3f(sx + (float) Math.cos(a) * 190f, sy - 10f, sz + (float) Math.sin(a) * 190f); }
         glEnd(); HorizonSkyRenderer.renderCelestials(px, py, pz, worldTime, day, time); glDepthMask(true); glEnable(GL_FOG); glEnable(GL_TEXTURE_2D);
         glBindTexture(GL_TEXTURE_2D, terrainTexId);
         terrainRenderer.renderTerrain(chunkWorld, px, py, pz, yaw, lastFrameDt, time, activeRealmSeed, held, MarshintineSettingsScreen.renderWater, day, gR, gB);
@@ -1023,8 +1036,8 @@ public final class MarshintineGameApp {
         glBindTexture(GL_TEXTURE_2D, terrainTexId); MarshintineFallingBlocks.render(chunkWorld, px, py, pz, menu.invIds[selectedSlot], time);
         glPushAttrib(GL_ENABLE_BIT | GL_CURRENT_BIT | GL_TEXTURE_BIT); HorizonWildlifeSystem.render(chunkWorld, terrainTexId); glPopAttrib(); // loch trout
         if (veil.dimension == MarshintineNexusHub.NEXUS) MarshintineNexusHub.renderSpace(px, py + eyeHeight(), pz, time);   /* v0.1.138 stars and the world below */
-        if (MarshintineSettingsScreen.renderClouds && veil.dimension != MarshintineNexusHub.NEXUS) MarshintineCloudRenderer.render(px, py, pz, time, veil.dimension == MarshintineSky.SKY ? day * MarshintineSky.CLOUD_LIGHT : day, activeRealmSeed, SodiumRendererOpt.renderDistance);   /* v0.1.130 softer clouds in the Sky */
-        if (MarshintineSettingsScreen.renderClouds && veil.dimension != MarshintineNexusHub.NEXUS) drawCirrus(time, day);   // v0.1.19 the high cirrus veil at Y 1100
+        if (MarshintineSettingsScreen.renderClouds && veil.dimension != MarshintineNexusHub.NEXUS && !(MarshintineVolumetricClouds.active() && MarshintineVolumetricClouds.render(px, py + eyeHeight() + stepEye, pz, time, worldTime, worldTicks, activeRealmSeed, weather.current != WeatherSystem.Weather.CLEAR, storms != null && storms.storming, fogR, fogG, fogB, cloudFar, veil.dimension == MarshintineSky.SKY ? MarshintineSky.CLOUD_LIGHT : 1f))) MarshintineCloudRenderer.render(px, py, pz, time, veil.dimension == MarshintineSky.SKY ? day * MarshintineSky.CLOUD_LIGHT : day, activeRealmSeed, SodiumRendererOpt.renderDistance);   /* v0.1.155 volumetric clouds (the classic tiles when chosen, or when the shader cannot be built) */   /* v0.1.130 softer clouds in the Sky */
+        if (MarshintineSettingsScreen.renderClouds && veil.dimension != MarshintineNexusHub.NEXUS && !MarshintineVolumetricClouds.active()) drawCirrus(time, day);   /* v0.1.155 the flat cirrus only with the classic clouds */   // v0.1.19 the high cirrus veil at Y 1100
         drawBolt();
         if (SodiumRendererOpt.weatherParticles && veil.dimension != MarshintineOldKeeps.HOLLOW && veil.dimension != MarshintineNexusHub.NEXUS) {   // v0.1.24: no rain or snow in the Hollow
  weather.render(px, py, pz, chunkWorld, GameOptions.weatherParticleCount(260)); } if (chunkWorld.getBlockIfLoaded((int)Math.floor(px), (int)Math.floor(py + 1.5), (int)Math.floor(pz)) == WATER) HorizonSkyRenderer.renderUnderwaterCaustics(px, py, pz, day, time); InfernalChampionSystem.render3D(terrainTexId, time); MarshintineCompanionRenderer3D.renderCompanions3D(px, pz); if (thirdPerson && !sleeping) { HorizonShadowRenderer.drawContactShadow(chunkWorld, px, py, pz, 0.42f); drawAvatar(snk); }
@@ -1051,7 +1064,7 @@ public final class MarshintineGameApp {
         }
         if (targetBlock != null) {
             glLineWidth(2.0f); glColor3f(0.96f, 0.45f, 0.71f);
-            float[] sb = MarshintineBlockProps.selectionBox(chunkWorld.getBlockIfLoaded(targetBlock[0], targetBlock[1], targetBlock[2]));
+            float[] sb = MarshintineBlockProps.selectionBox(chunkWorld.getBlockIfLoaded(targetBlock[0], targetBlock[1], targetBlock[2]), chunkWorld.getMeta(targetBlock[0], targetBlock[1], targetBlock[2]));
             float x0 = targetBlock[0] + sb[0] - 0.003f, x1 = targetBlock[0] + sb[3] + 0.003f, y0 = targetBlock[1] + sb[1] - 0.003f, y1 = targetBlock[1] + sb[4] + 0.003f, z0 = targetBlock[2] + sb[2] - 0.003f, z1 = targetBlock[2] + sb[5] + 0.003f;
             glBegin(GL_LINES);
             glVertex3f(x0,y0,z0); glVertex3f(x1,y0,z0); glVertex3f(x1,y0,z0); glVertex3f(x1,y0,z1); glVertex3f(x1,y0,z1); glVertex3f(x0,y0,z1); glVertex3f(x0,y0,z1); glVertex3f(x0,y0,z0);

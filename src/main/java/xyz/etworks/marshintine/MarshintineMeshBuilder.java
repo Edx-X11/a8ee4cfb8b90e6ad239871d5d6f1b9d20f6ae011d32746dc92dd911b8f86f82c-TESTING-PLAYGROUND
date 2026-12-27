@@ -1597,6 +1597,49 @@ public final class MarshintineMeshBuilder {
         v(x0,y0,z0,uc,vb); v(x0,y0,z1,ud,vb); v(x0,y1,z1,ud,va); v(x0,y1,z0,uc,va);
     }
 
+    /**
+     * v0.1.155 a natural terrain slab: half a block of its material. The top takes the biome's grass colour for grass;
+     * the sides show the upper half of the side tile, so a grass slab keeps its green fringe (or, with Better Grass, goes
+     * green where grass lies below it). Sides against full blocks or other slabs, and the underside on solid ground, are
+     * left out, the same as on a full block.
+     */
+    private void emitNaturalSlab(int lx, int y, int lz, int wx, int wz, int m) {
+        byte mat = (byte) MarshintineNaturalSlabs.material(m);
+        int[] top = tileUv(mat, 0), side = tileUv(mat, 1), bot = tileUv(mat, 2);
+        int ci = lx * 16 + lz;
+        float tr = 1f, tg = 1f, tb = 1f;
+        if (mat == GRASS) { tr = grassR[ci]; tg = grassG[ci]; tb = grassB[ci]; }
+        final float t = 0.9999f / 16f, h = MarshintineNaturalSlabs.HEIGHT, yt = y + h;
+        float x0 = wx, x1 = wx + 1, z0 = wz, z1 = wz + 1;
+        float u0 = top[0] / 16f, v0 = top[1] / 16f, u1 = u0 + t, v1 = v0 + t;
+        col(clamp01(tr), clamp01(tg), clamp01(tb));
+        v(x0,yt,z0,u0,v0); v(x0,yt,z1,u0,v1); v(x1,yt,z1,u1,v1); v(x1,yt,z0,u1,v0);
+        if (!slabCovers(lx, y - 1, lz)) {
+            float bu = bot[0] / 16f, bv = bot[1] / 16f;
+            col(0.5f, 0.5f, 0.5f);
+            v(x0,y,z1,bu,bv + t); v(x0,y,z0,bu,bv); v(x1,y,z0,bu + t,bv); v(x1,y,z1,bu + t,bv + t);
+        }
+        int[][] d = {{0, 1}, {0, -1}, {1, 0}, {-1, 0}};
+        for (int k = 0; k < 4; k++) {
+            int nx = lx + d[k][0], nz = lz + d[k][1];
+            if (slabCovers(nx, y, nz) || slabNeighbour(nx, y, nz)) continue;
+            float shade = k < 2 ? 0.8f : 0.6f;
+            boolean green = mat == GRASS && OptifineVisualEngine.betterGrass && (snap.getLocal(nx, y - 1, nz) == GRASS);
+            int[] tl = green ? top : side;
+            float su = tl[0] / 16f, sv = tl[1] / 16f, su1 = su + t, svh = sv + t * h;
+            if (green) col(clamp01(tr * shade), clamp01(tg * shade), clamp01(tb * shade)); else col(shade, shade, shade);
+            if (k == 0) { v(x0,y,z1,su,svh); v(x1,y,z1,su1,svh); v(x1,yt,z1,su1,sv); v(x0,yt,z1,su,sv); }
+            else if (k == 1) { v(x1,y,z0,su,svh); v(x0,y,z0,su1,svh); v(x0,yt,z0,su1,sv); v(x1,yt,z0,su,sv); }
+            else if (k == 2) { v(x1,y,z1,su,svh); v(x1,y,z0,su1,svh); v(x1,yt,z0,su1,sv); v(x1,yt,z1,su,sv); }
+            else { v(x0,y,z0,su,svh); v(x0,y,z1,su1,svh); v(x0,yt,z1,su1,sv); v(x0,yt,z0,su,sv); }
+        }
+    }
+
+    /** A full, opaque block in that cell (it hides the slab face against it). */
+    private boolean slabCovers(int lx, int y, int lz) { byte n = snap.getLocal(lx, y, lz); return OCCLUDER[n & 0xFF] && !WATERLOGGED[n & 0xFF]; }
+    /** Another natural slab beside it: the two meet flush. */
+    private boolean slabNeighbour(int lx, int y, int lz) { return (snap.getLocal(lx, y, lz) & 0xFF) == MarshintineNaturalSlabs.HOST && MarshintineNaturalSlabs.isMeta(snap.metaLocal(lx, y, lz)); }
+
     /** v0.1.153: emitBox in a tint (cloth, threads), with the same face shading. */
     private void emitBoxTint(int wx, int y, int wz, float[] b, float tu, float tv, float r, float g, float bl) {
         float x0 = wx + b[0], y0 = y + b[1], z0 = wz + b[2], x1 = wx + b[3], y1 = y + b[4], z1 = wz + b[5];
@@ -2539,6 +2582,7 @@ public final class MarshintineMeshBuilder {
         if (b == GLASS_PANE) { emitPane(lx, y, lz, wx, wz, b, m); return true; }
         if (b == LANTERN && MarshintineDecor.lampKind(m) != 0) { emitLamp(wx, y, wz, m); return true; }
         if (b == MarshintineNewBlocks.LILY_PAD && MarshintineDecor.mountKind(b, m) != 0) { emitMount(wx, y, wz, m); return true; }
+        if (b == MarshintineNewBlocks.STANDING_STONE && MarshintineNaturalSlabs.isMeta(m)) { emitNaturalSlab(lx, y, lz, wx, wz, m); return true; }   /* v0.1.155 */
         if (b == MarshintineNewBlocks.STANDING_STONE && m >= MarshintineDecor.SHAPE_BANNER_FOOT && m <= MarshintineDecor.SHAPE_WALL_BANNER) return true;   /* v0.1.153 the banner itself is drawn with the display blocks */
         if (b == MarshintineNewBlocks.STANDING_STONE && m >= MarshintineDecor.SHAPE_LOOM && m <= MarshintineDecor.SHAPE_LOOM + 3) { emitLoom(wx, y, wz, m - MarshintineDecor.SHAPE_LOOM); return true; }
         if (b == MarshintineNewBlocks.STANDING_STONE && m >= MarshintineDecor.SHAPE_SMITHING && m <= MarshintineDecor.SHAPE_SMITHING + 3) { emitSmithing(wx, y, wz, m - MarshintineDecor.SHAPE_SMITHING); return true; }

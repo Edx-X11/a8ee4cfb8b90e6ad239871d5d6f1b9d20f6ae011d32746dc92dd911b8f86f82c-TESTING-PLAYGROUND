@@ -82,7 +82,7 @@ public final class MarshintineOverhangs {
                 c.set(lx, y, lz, top);
                 for (int k = 1; k <= 2; k++) if (c.get(lx, y - k, lz) == MarshintineTerrainGen.STONE && top != MarshintineTerrainGen.STONE) c.set(lx, y - k, lz, filler == 0 ? top : filler);
             }
-            if (newTop != Integer.MIN_VALUE) ci.surface = newTop;   // trees and decorations follow the new ground
+            if (newTop != Integer.MIN_VALUE) { ci.surface = newTop; ci.frac = 0; }   // trees and decorations follow the new ground (v0.1.155: and no natural slab on reshaped ground)
         }
     }
 }

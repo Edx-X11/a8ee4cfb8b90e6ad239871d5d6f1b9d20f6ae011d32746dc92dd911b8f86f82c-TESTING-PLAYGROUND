@@ -138,7 +138,7 @@ public class V01151LampsTest {
         check(in.contains("MarshintineLamps.rightClick(app)"), "right-click lights, snuffs and adds candles, and relights torches");
         check(app.contains("P.candleAt(") && app.contains("MarshintineLamps.placed(this, bx, by, bz,"), "candle flames, and a Dyeable Candle's colour on placing");
         check(Files.readString(src("MarshintineDeepStructures.java")).contains("shaftTorch(p, seed, ns, ax, fy + 1, az,") && Files.readString(src("MarshintineTerrainGen.java")).contains("MarshintineLamps.S_SEA_LAMP"), "new mineshafts get their old torches and sea temples their lamps");
-        check(MarshintineWorld114.GEN_VERSION == 171 && MarshintineLamps.GEN_VERSION == 171 && MarshintineBees.WIDER_NEST_VERSION == 171, "new worlds are generation 171");
+        check(MarshintineWorld114.GEN_VERSION >= 171 && MarshintineLamps.GEN_VERSION == 171 && MarshintineBees.WIDER_NEST_VERSION == 171, "new worlds are generation 171 or later");
         check(MarshintineBees.nestChance(BiomeProvider.Biome.HEATHER_MOORLAND, 171) == 2 && MarshintineBees.nestChance(BiomeProvider.Biome.AUTUMN_WOODS, 171) == 1 && MarshintineBees.nestChance(BiomeProvider.Biome.AUTUMN_WOODS, 170) == 0 && MarshintineBees.nestChance(BiomeProvider.Biome.HIGHLAND_MEADOWS, 170) == 2, "wild nests in the moors and woods too, in new worlds only");
         check(!Files.readString(src("MarshintineSocialGlue.java")).contains("/candle"), "no command colours candles: only dyes do");
         check(MarshintineItemRegistry.LAST_EXTRA >= 724, "the item list reaches 724 (later versions add after it)");

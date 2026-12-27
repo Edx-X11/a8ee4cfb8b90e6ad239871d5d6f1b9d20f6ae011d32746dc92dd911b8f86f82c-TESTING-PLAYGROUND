@@ -43,6 +43,7 @@ public final class MarshintineDecor {
     public static final int SHAPE_BATTLEMENT = 5, SHAPE_STAND_FOOT = 6, SHAPE_STAND_TOP = 7, SHAPE_COFFER = 8;
     public static final int SHAPE_BANNER_FOOT = 9, SHAPE_BANNER_TOP = 10, SHAPE_WALL_BANNER = 11, SHAPE_LOOM = 12;   /* v0.1.153; the loom's facing in 12..15 */
     public static final int SHAPE_SMITHING = 16;   /* v0.1.154 the Smithing Table, facing in 16..19 */
+    public static final int SHAPE_NATURAL_SLAB = 20;   /* v0.1.155 natural terrain slabs, material in 20..35 (MarshintineNaturalSlabs) */
     public static boolean isSmithing(int b, int meta) { return dry(b) == SHAPE_HOST && meta >= SHAPE_SMITHING && meta <= SHAPE_SMITHING + 3; }
     public static boolean isLoom(int b, int meta) { return dry(b) == SHAPE_HOST && meta >= SHAPE_LOOM && meta <= SHAPE_LOOM + 3; }
     public static boolean isBanner(int b, int meta) { return dry(b) == SHAPE_HOST && meta >= SHAPE_BANNER_FOOT && meta <= SHAPE_WALL_BANNER; }
@@ -123,6 +124,7 @@ public final class MarshintineDecor {
         else if (dry(id) == SHAPE_HOST && (meta == SHAPE_BANNER_FOOT || meta == SHAPE_BANNER_TOP)) boxes = List.of(new float[]{0.4375f, 0, 0.4375f, 0.5625f, 1, 0.5625f});   /* v0.1.153 the banner's pole */
         else if (dry(id) == SHAPE_HOST && meta == SHAPE_WALL_BANNER) boxes = List.of();
         else if (isLoom(id, meta) || isSmithing(id, meta)) boxes = List.of(new float[]{0, 0, 0, 1, 1, 1});
+        else if (MarshintineNaturalSlabs.is(id, meta)) boxes = List.of(MarshintineNaturalSlabs.BOX);   /* v0.1.155 a half step of ground */
         else if (MarshintineBees.isHoneyState(dry(id), meta)) boxes = List.of(MarshintineBees.HONEY_BOX);   /* v0.1.151 you sink into honey and settle against its sides */
         else return -1;
         for (float[] q : boxes)
@@ -213,6 +215,7 @@ public final class MarshintineDecor {
         if (b == SHAPE_HOST && (meta == SHAPE_BANNER_FOOT || meta == SHAPE_BANNER_TOP || meta == SHAPE_WALL_BANNER)) return 0;   /* v0.1.153 the banner drops itself with its design, from the display */
         if (b == SHAPE_HOST && meta >= SHAPE_LOOM && meta <= SHAPE_LOOM + 3) return MarshintineBanners.LOOM;
         if (b == SHAPE_HOST && meta >= SHAPE_SMITHING && meta <= SHAPE_SMITHING + 3) return MarshintineTrims.SMITHING_TABLE;
+        if (b == SHAPE_HOST && MarshintineNaturalSlabs.isMeta(meta)) return MarshintineNaturalSlabs.drop(meta);   /* v0.1.155 what the full block gives */
         return -1;
     }
 

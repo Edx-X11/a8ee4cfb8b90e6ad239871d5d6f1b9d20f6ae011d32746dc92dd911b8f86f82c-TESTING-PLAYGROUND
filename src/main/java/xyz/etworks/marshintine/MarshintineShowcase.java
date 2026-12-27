@@ -105,7 +105,8 @@ public final class MarshintineShowcase {
         Shot s = SHOTS.get(index);
         place(g, s);   // hold the camera still while the land loads in
         g.worldTicks = MarshintineDayCycle.ticksForPhase(s.time()); g.worldTime = MarshintineDayCycle.sunPhase(g.worldTicks);
-        g.weather.current = switch (s.weather()) { case "rain" -> WeatherSystem.Weather.RAIN; case "snow" -> WeatherSystem.Weather.SNOW; default -> WeatherSystem.Weather.CLEAR; };
+        MarshintineVolumetricClouds.forceStorm = "storm".equals(s.weather());   /* v0.1.155 a thunderstorm sky */
+        g.weather.current = switch (s.weather()) { case "rain", "storm" -> WeatherSystem.Weather.RAIN; case "snow" -> WeatherSystem.Weather.SNOW; default -> WeatherSystem.Weather.CLEAR; };
         g.hideHud = !s.hud();
         if (s.page() != null) { MarshintineSettingsScreen.open = true; MarshintineSettingsScreen.page = MarshintineSettingsScreen.Page.valueOf(s.page()); g.menu.screen = BetaMenuSystem.Screen.PAUSED; }
         else if (MarshintineSettingsScreen.open) { MarshintineSettingsScreen.open = false; g.menu.screen = BetaMenuSystem.Screen.IN_GAME; }

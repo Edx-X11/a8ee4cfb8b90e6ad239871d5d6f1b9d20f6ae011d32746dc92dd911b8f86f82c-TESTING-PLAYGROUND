@@ -83,6 +83,7 @@ public final class MarshintineTerrainGen {
         public double river;            // river noise 0..1 where a river carves this column (v0.1.4)
         public boolean fungal;          // part of a Fungal Isle (v0.1.6)
         public boolean lopan;           // part of the Lopan Isles or their shallows (v0.1.73)
+        public double frac;             /* v0.1.155 how far into its top block the smooth height reaches (0..1): natural slabs */
     }
 
     public static ColumnInfo column(long seed, int wx, int wz, MarshintineWorldgenSettings s, ColumnInfo out) {
@@ -119,6 +120,7 @@ public final class MarshintineTerrainGen {
         }
 
         int surf = (int) Math.floor(h);
+        out.frac = h - surf;   /* v0.1.155 MarshintineNaturalSlabs */
         surf = Math.max(MIN_Y + 6, Math.min(s.peakLimit, surf));
         out.surface = surf;
         out.ocean = surf < SEA_LEVEL;
@@ -445,6 +447,7 @@ public final class MarshintineTerrainGen {
             for (int lx = 0; lx < 16; lx++) for (int lz = 0; lz < 16; lz++) sf[lx * 16 + lz] = col[(lx + 1) * 18 + (lz + 1)].surface;
             MarshintineUndercity.apply(c, seed, s, sf);
         }
+        if (MarshintineNaturalSlabs.on(s)) MarshintineNaturalSlabs.apply(c, col);   /* v0.1.155 half steps where the land climbs by one */
         anchorSeaPlants(c);
         c.trimEmptySections();
     }
