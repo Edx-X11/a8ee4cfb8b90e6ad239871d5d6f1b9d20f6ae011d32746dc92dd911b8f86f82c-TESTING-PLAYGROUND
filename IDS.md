@@ -336,12 +336,32 @@ Creature kinds 23 (Storm Sentinel) and 24 (Sky Wisp) are the citadel guardians (
 | 722 | lily_jade_dye | Lily Jade Dye | Craft: Lily Pad -> 2. Mixes into Dyeable Candles (v0.1.151) |
 | 723 | vine_forest_dye | Vine Forest Dye | Craft: Climbing Vines -> 2. Mixes into Dyeable Candles (v0.1.151) |
 | 724 | scrub_sage_dye | Scrub Sage Dye | Craft: Scrub Bush -> 2. Mixes into Dyeable Candles (v0.1.151) |
+| 725 | banner | Banner | Craft: 6 Heather Wool over a Stick. Design in its tag (banners.txt); standing or wall (v0.1.153) |
+| 726 | loom | Loom | Craft: 2 String over 2 Timber Planks. Standing-stone (255) metas 12..15 by facing (v0.1.153) |
+| 727 | banner_pattern_scroll | Banner Pattern Scroll | Loot; tag = its set 1..6 (v0.1.153) |
+| 728 | white_bed | White Bed | Bed + dye, or 3 wool and a dye over planks; colour by place in beds.txt (v0.1.153) |
+| 729 | orange_bed | Orange Bed | Bed + dye, or 3 wool and a dye over planks; colour by place in beds.txt (v0.1.153) |
+| 730 | magenta_bed | Magenta Bed | Bed + dye, or 3 wool and a dye over planks; colour by place in beds.txt (v0.1.153) |
+| 731 | light_blue_bed | Light Blue Bed | Bed + dye, or 3 wool and a dye over planks; colour by place in beds.txt (v0.1.153) |
+| 732 | yellow_bed | Yellow Bed | Bed + dye, or 3 wool and a dye over planks; colour by place in beds.txt (v0.1.153) |
+| 733 | lime_bed | Lime Bed | Bed + dye, or 3 wool and a dye over planks; colour by place in beds.txt (v0.1.153) |
+| 734 | pink_bed | Pink Bed | Bed + dye, or 3 wool and a dye over planks; colour by place in beds.txt (v0.1.153) |
+| 735 | grey_bed | Grey Bed | Bed + dye, or 3 wool and a dye over planks; colour by place in beds.txt (v0.1.153) |
+| 736 | light_grey_bed | Light Grey Bed | Bed + dye, or 3 wool and a dye over planks; colour by place in beds.txt (v0.1.153) |
+| 737 | cyan_bed | Cyan Bed | Bed + dye, or 3 wool and a dye over planks; colour by place in beds.txt (v0.1.153) |
+| 738 | purple_bed | Purple Bed | Bed + dye, or 3 wool and a dye over planks; colour by place in beds.txt (v0.1.153) |
+| 739 | blue_bed | Blue Bed | Bed + dye, or 3 wool and a dye over planks; colour by place in beds.txt (v0.1.153) |
+| 740 | brown_bed | Brown Bed | Bed + dye, or 3 wool and a dye over planks; colour by place in beds.txt (v0.1.153) |
+| 741 | green_bed | Green Bed | Bed + dye, or 3 wool and a dye over planks; colour by place in beds.txt (v0.1.153) |
+| 742 | red_bed | Red Bed | Bed + dye, or 3 wool and a dye over planks; colour by place in beds.txt (v0.1.153) |
+| 743 | black_bed | Black Bed | Bed + dye, or 3 wool and a dye over planks; colour by place in beds.txt (v0.1.153) |
+| 744 | dyeable_bed | Dyeable Bed | White Bed + Beeswax; mix 1..8 dyes; tag = DYED|rgb (v0.1.153) |
 
 Undercity machinery (v0.1.137), Smooth Stone states with no item and no drop: 117 empty Starcradle (tile 210), 118 dead
 portal (211), 119 breaker open (tile 212), 120 breaker closed (213, glows), 121 lit Starcradle (214, glows), 122 live
 portal (215, glows), 123 dead billboard pane (216), 124 ticket gate (217). The Nexus (v0.1.139): 125 riveted Nexus iron (tile 218, no item). Shelves and lecterns (v0.1.142, MarshintineLibrary): items 642 Chiseled Bookshelf, 643 Lectern; states 126..132 chiseled
 bookshelf holding 0..6 books (tiles 219..225), 133 lectern, 134 lectern with a book (tiles 226 side, 227 top, 228 top with
-book). Next free: item 725, stone state 162, cluster-host meta 200, tile 254 (mob tile 148, mob kind 41). v0.1.151 Lights of the Realm: items 662..677 candles, 678 Sea Lamp, 679 Marshstone Lamp, 680 Dyeable Candle, 681..724 the new dyes (50 with the older six); Smooth Stone states 160 Sea Lamp, 161 Marshstone Lamp; crystal-cluster host (48) metas 64..191 candles (64 + colour*8 + (count-1)*2 + lit) and 192..199 Dyeable Candles (colours in candles.txt); Rose Torch bit 8 = burnt out; tiles 249..253 (sea lamp, marshstone side/top, burnt torch, honey core). v0.1.150 Bees and Honey: Smooth Stone states 140..159, terrain tiles 235..248, mob tiles 140..147, mob kind 40 (bee). Earlier: next free item 650, state 139, tile 235. v0.1.146: states 136 waystation base, 137 top, 138 woken top; tiles 231 stone, 232 cap, 233 runes, 234 lit runes. v0.1.143: state 135 the Writer's Table, tiles 229 (desk top) and 230 (side).
+book). Next free: item 745, stone state 162, standing-stone meta 16, cluster-host meta 200, tile 254 (mob tile 148, mob kind 41). v0.1.153 Banners, Looms and Beds: items 725 Banner, 726 Loom, 727 Banner Pattern Scroll, 728..743 the sixteen beds, 744 Dyeable Bed; standing-stone (255) metas 9 banner foot, 10 banner top, 11 wall banner, 12..15 loom by facing; display entries 'b' (banner: design tag, facing degrees, wall). v0.1.151 Lights of the Realm: items 662..677 candles, 678 Sea Lamp, 679 Marshstone Lamp, 680 Dyeable Candle, 681..724 the new dyes (50 with the older six); Smooth Stone states 160 Sea Lamp, 161 Marshstone Lamp; crystal-cluster host (48) metas 64..191 candles (64 + colour*8 + (count-1)*2 + lit) and 192..199 Dyeable Candles (colours in candles.txt); Rose Torch bit 8 = burnt out; tiles 249..253 (sea lamp, marshstone side/top, burnt torch, honey core). v0.1.150 Bees and Honey: Smooth Stone states 140..159, terrain tiles 235..248, mob tiles 140..147, mob kind 40 (bee). Earlier: next free item 650, state 139, tile 235. v0.1.146: states 136 waystation base, 137 top, 138 woken top; tiles 231 stone, 232 cap, 233 runes, 234 lit runes. v0.1.143: state 135 the Writer's Table, tiles 229 (desk top) and 230 (side).
 
 Elder enchantments (v0.1.141, MarshintineElder, weight 0, only from Nexus Elder Tomes): 28 Gatewalker, 29 Heartflame,
 30 Keywright, 31 Tineri's Aegis, 32 Voidsealed, 33 Dockmaster's Eye. Next free enchantment: 34.

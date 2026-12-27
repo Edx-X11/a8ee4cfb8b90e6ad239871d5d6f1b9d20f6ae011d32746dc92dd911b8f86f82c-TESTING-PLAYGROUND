@@ -325,6 +325,8 @@ final class MarshintineMachinesGlue {
         if (MarshintineWaystations.isWay(id, meta)) MarshintineWaystations.broken(app, meta, x, y, z);   /* v0.1.146 both halves go; it leaves the network */
         // v0.1.13: frames, racks and armor stands let their items fall; barrels and crates spill like chests
         for (int[] d : app.display.broken(id, meta, x, y, z)) { MarshintineGameApp.ItemDrop dr = new MarshintineGameApp.ItemDrop(d[0], x + 0.5, y + 0.4, z + 0.5); dr.tag = d[2]; app.drops.add(dr); }
+        if (id == MarshintineNewBlocks.STANDING_STONE && meta == MarshintineDecor.SHAPE_BANNER_FOOT && (app.chunkWorld.getBlockIfLoaded(x, y + 1, z) & 0xFF) == MarshintineNewBlocks.STANDING_STONE && app.chunkWorld.getMeta(x, y + 1, z) == MarshintineDecor.SHAPE_BANNER_TOP) app.chunkWorld.setBlock(x, y + 1, z, 0);   /* v0.1.153 both halves of a banner go */
+        if (id == MarshintineNewBlocks.STANDING_STONE && meta == MarshintineDecor.SHAPE_BANNER_TOP && (app.chunkWorld.getBlockIfLoaded(x, y - 1, z) & 0xFF) == MarshintineNewBlocks.STANDING_STONE && app.chunkWorld.getMeta(x, y - 1, z) == MarshintineDecor.SHAPE_BANNER_FOOT) app.chunkWorld.setBlock(x, y - 1, z, 0);
         if (id == MarshintineNewBlocks.STANDING_STONE && meta == MarshintineDecor.SHAPE_STAND_FOOT
                 && (app.chunkWorld.getBlockIfLoaded(x, y + 1, z) & 0xFF) == MarshintineNewBlocks.STANDING_STONE && app.chunkWorld.getMeta(x, y + 1, z) == MarshintineDecor.SHAPE_STAND_TOP) app.chunkWorld.setBlock(x, y + 1, z, 0);
         if (id == MarshintineNewBlocks.STANDING_STONE && meta == MarshintineDecor.SHAPE_STAND_TOP

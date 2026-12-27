@@ -52,6 +52,9 @@ public final class MarshintineCompendium {
             new Adv("bound", Tab.HIGHLANDS, "Bound for Good", "Try to take off armour held by the Curse of Binding.", "event:curse_bound"),   /* v0.1.152 Leather and Curses */
             new Adv("vanished", Tab.HIGHLANDS, "Gone with the Ghost", "Lose something to the Curse of Vanishing.", "event:curse_vanished"),
             new Adv("dyed_leather", Tab.CRAFT, "Dressed to Dye", "Dye a piece of leather armour.", "event:leather_dyed"),
+            new Adv("banner_woven", Tab.CRAFT, "Weaver of the Glen", "Weave a pattern onto a banner at a Loom.", "event:banner_woven"),   /* v0.1.153 */
+            new Adv("flag_woven", Tab.CRAFT, "Under Many Flags", "Weave a whole flag at a Loom.", "event:flag_woven"),
+            new Adv("pattern_drawn", Tab.CRAFT, "Hand of the Weaver", "Draw a banner pattern of your own at a Loom.", "event:pattern_drawn"),
             // Depths
             new Adv("below_sea", Tab.DEPTHS, "Under the Hill", "Go below Y 0.", "below:0"),
             new Adv("old_floor", Tab.DEPTHS, "Past the Old Floor", "Go below Y -100, where the world once ended.", "below:-100"),

@@ -51,9 +51,26 @@ public final class MarshintineDisplay {
     }
 
     // ---- placing and using ----------------------------------------------------------------------------------
+    /** v0.1.153: a banner's entry {design tag, facing in degrees, 1 on a wall}. Standing ones face the player; wall ones face out of the wall. */
+    void placeBanner(int x, int y, int z, int tag, boolean wall, float yaw, int dx, int dz) {
+        int deg = wall ? Math.floorMod((int) Math.round(Math.toDegrees(Math.atan2(dx, -dz))), 360) : Math.floorMod((int) Math.round(Math.round(yaw / 22.5f) * 22.5) + 180, 360);
+        put(key('b', x, y, z), new int[]{tag, deg, wall ? 1 : 0});
+    }
+    static int bannerFootY(int meta, int y) { return meta == MarshintineDecor.SHAPE_BANNER_TOP ? y - 1 : y; }
+
     void placeStand(int x, int y, int z, float yaw) {
         int deg = Math.floorMod(Math.round(yaw / 45f) * 45 + 180, 360);   // it faces the player who placed it
         put(key('s', x, y, z), new int[]{0, 0, 0, 0, 0, deg});
+    }
+
+    /**
+     * v0.1.152: a stand's entry with room for its armour's tags: {helmet, chest, legs, boots, pose, facing, and the four
+     * pieces' tags}. Older saves stored only the first six; they gain the rest (empty).
+     */
+    static int[] standOf(int[] v) {
+        int[] out = new int[10];
+        if (v != null) System.arraycopy(v, 0, out, 0, Math.min(v.length, 10));
+        return out;
     }
 
     /** Foot of the armor stand at (x, y, z) (the top half points down to it). */
@@ -90,15 +107,15 @@ public final class MarshintineDisplay {
         }
         if ((id & 0xFF) == MarshintineDecor.SHAPE_HOST && (meta == MarshintineDecor.SHAPE_STAND_FOOT || meta == MarshintineDecor.SHAPE_STAND_TOP)) {
             int fy = standFootY(meta, y);
-            String k = key('s', x, fy, z); int[] v = data.getOrDefault(k, new int[]{0, 0, 0, 0, 0, 0}).clone();
+            String k = key('s', x, fy, z); int[] v = standOf(data.get(k));
             if (sneak && held == 0) { v[4] = (v[4] + 1) & 3; put(k, v); return new int[]{0, 0, 0}; }
             int slot = held != 0 ? MarshintineCombatGear.slotOf(held) : -1;
-            if (slot >= 0) {   // dress it, handing back what it wore
-                int old = v[slot]; v[slot] = held; put(k, v);
-                return new int[]{1, old, old != 0 ? 1 : 0};
+            if (slot >= 0) {   // dress it, handing back what it wore (v0.1.152: with the tags: enchantments, curses, colour)
+                int old = v[slot], oldTag = v[6 + slot]; v[slot] = held; v[6 + slot] = heldTag; put(k, v);
+                return new int[]{1, old, old != 0 ? 1 : 0, oldTag};
             }
             if (held == 0) {   // undress it, head first
-                for (int s = 0; s < 4; s++) if (v[s] != 0) { int got = v[s]; v[s] = 0; put(k, v); return new int[]{0, got, 1}; }
+                for (int s = 0; s < 4; s++) if (v[s] != 0) { int got = v[s], tag = v[6 + s]; v[s] = 0; v[6 + s] = 0; put(k, v); return new int[]{0, got, 1, tag}; }
             }
             return new int[]{0, 0, 0};
         }
@@ -108,12 +125,18 @@ public final class MarshintineDisplay {
     /** What a broken display block lets fall: {itemId, count, tag}... Also forgets its entry. */
     public List<int[]> broken(int id, int meta, int x, int y, int z) {
         List<int[]> out = new ArrayList<>();
+        if (MarshintineDecor.isBanner(id, meta)) {   /* v0.1.153 the banner comes back with its design */
+            String k = key('b', x, bannerFootY(meta, y), z); int[] v = data.get(k);
+            out.add(new int[]{MarshintineBanners.BANNER, 1, v == null ? 0 : v[0]});
+            put(k, null);
+            return out;
+        }
         int kind = MarshintineDecor.mountKind(id, meta);
         if (kind == MarshintineDecor.MOUNT_FRAME) { int[] v = data.get(key('f', x, y, z)); if (v != null && v[0] != 0) out.add(new int[]{v[0], 1, v[2]}); put(key('f', x, y, z), null); }
         if (kind == MarshintineDecor.MOUNT_RACK) { int[] v = data.get(key('r', x, y, z)); if (v != null) for (int i = 0; i < 2; i++) if (v[i] != 0) out.add(new int[]{v[i], 1, 0}); put(key('r', x, y, z), null); }
         if ((id & 0xFF) == MarshintineDecor.SHAPE_HOST && (meta == MarshintineDecor.SHAPE_STAND_FOOT || meta == MarshintineDecor.SHAPE_STAND_TOP)) {
             String k = key('s', x, standFootY(meta, y), z); int[] v = data.get(k);
-            if (v != null) for (int i = 0; i < 4; i++) if (v[i] != 0) out.add(new int[]{v[i], 1, 0});
+            if (v != null) for (int i = 0; i < 4; i++) if (v[i] != 0) out.add(new int[]{v[i], 1, v.length > 6 + i ? v[6 + i] : 0});   /* v0.1.152 with their tags */
             put(k, null);
         }
         return out;
@@ -130,7 +153,7 @@ public final class MarshintineDisplay {
         for (int i = 0; i < n && in.available() >= 3; i++) {
             String k = in.readUTF(); int len = in.readUnsignedByte(); int[] v = new int[len];
             for (int j = 0; j < len; j++) v[j] = in.readInt();
-            if (k.length() > 2 && "frs".indexOf(k.charAt(0)) >= 0 && k.charAt(1) == ':') d.put(k, v);
+            String bk = bare(k); if (bk.length() > 2 && "frsb".indexOf(bk.charAt(0)) >= 0 && bk.charAt(1) == ':') d.put(k, v);   /* v0.1.153 banners ('b'); worlds' keys too */
         }
     }
 
@@ -180,6 +203,7 @@ public final class MarshintineDisplay {
             if (kind == 'f' && MarshintineDecor.mountKind(id, meta) == MarshintineDecor.MOUNT_FRAME && v[0] != 0) drawFrameItem(app, x, y, z, MarshintineDecor.mountSide(meta), v, light);
             else if (kind == 'r' && MarshintineDecor.mountKind(id, meta) == MarshintineDecor.MOUNT_RACK) drawRack(app, x, y, z, MarshintineDecor.mountSide(meta), v, light);
             else if (kind == 's' && id == MarshintineDecor.SHAPE_HOST && meta == MarshintineDecor.SHAPE_STAND_FOOT) drawStand(x, y, z, v, light);
+            else if (kind == 'b' && id == MarshintineDecor.SHAPE_HOST && (meta == MarshintineDecor.SHAPE_BANNER_FOOT || meta == MarshintineDecor.SHAPE_WALL_BANNER)) MarshintineBanners.draw(x, y, z, v[0], v.length > 2 && v[2] == 1, v.length > 1 ? v[1] : 0, light, time);   /* v0.1.153 */
         }
         glPopAttrib();
         glColor3f(1f, 1f, 1f);
@@ -264,6 +288,10 @@ public final class MarshintineDisplay {
     }
 
     /** Armour colour for a mannequin piece, by the item's material. */
+    static float[] armourColour(int id, int tag) {   /* v0.1.152: dyed leather shows its colour */
+        if (MarshintineCurses.isLeather(id) && MarshintineCurses.dyed(tag)) { int c = MarshintineCurses.colourOf(tag); return new float[]{(c >> 16 & 255) / 255f, (c >> 8 & 255) / 255f, (c & 255) / 255f}; }
+        return armourColour(id);
+    }
     static float[] armourColour(int id) {
         MarshintineItemRegistry.ItemDef d = MarshintineItemRegistry.get(id);
         String k = d == null || d.key == null ? "" : d.key;
@@ -278,34 +306,45 @@ public final class MarshintineDisplay {
     /** The four poses: {left arm, right arm, head tilt, lean} in degrees. */
     static final float[][] POSES = {{0, 0, 0, 0}, {-70, 20, 8, 0}, {-150, -150, -10, 0}, {30, -60, 15, 6}};
 
+    static int tagOf(int[] v, int slot) { return v.length > 6 + slot ? v[6 + slot] : 0; }
+
+    /** v0.1.153: an armour stand in Minecraft's proportions (two blocks of figure on a slate plate), wearing armour in Minecraft's shapes. */
     void drawStand(int x, int y, int z, int[] v, float light) {
+        final float U = 1f / 16f;
         glPushMatrix();
         glTranslated(x + 0.5, y, z + 0.5);
         glRotatef(-v[5], 0, 1, 0);
         glDisable(GL_TEXTURE_2D);
         float[] pose = POSES[v[4] & 3];
         float w = light;
-        glColor3f(0.42f * w, 0.44f * w, 0.48f * w); MarshintineAltarBooks.box(-0.42f, 0f, -0.42f, 0.42f, 0.08f, 0.42f);   // slate base
+        int[] ids = {v[0], v[1], v[2], v[3]}, tg = {tagOf(v, 0), tagOf(v, 1), tagOf(v, 2), tagOf(v, 3)};
+        glColor3f(0.42f * w, 0.44f * w, 0.48f * w); MarshintineAltarBooks.box(-6 * U, 0f, -6 * U, 6 * U, U, 6 * U);   // slate base plate, 12 px
+        glTranslatef(0, U, 0);   // the figure stands on the plate
         glRotatef(pose[3], 1, 0, 0);
-        glColor3f(0.62f * w, 0.42f * w, 0.24f * w);
-        MarshintineAltarBooks.box(-0.04f, 0.08f, -0.04f, 0.04f, 1.42f, 0.04f);   // pole
-        MarshintineAltarBooks.box(-0.30f, 1.30f, -0.05f, 0.30f, 1.38f, 0.05f);   // shoulders
-        MarshintineAltarBooks.box(-0.18f, 0.72f, -0.04f, 0.18f, 0.78f, 0.04f);   // hips
-        glPushMatrix(); glTranslatef(0, 1.42f, 0); glRotatef(pose[2], 1, 0, 0);
-        MarshintineAltarBooks.box(-0.15f, 0f, -0.15f, 0.15f, 0.30f, 0.15f);    // head block
-        if (v[0] != 0) { float[] c = armourColour(v[0]); glColor3f(c[0] * w, c[1] * w, c[2] * w); MarshintineAltarBooks.box(-0.18f, 0.10f, -0.18f, 0.18f, 0.34f, 0.18f); }
+        float wr = 0.62f * w, wg = 0.42f * w, wb = 0.24f * w;
+        glColor3f(wr, wg, wb);
+        MarshintineAltarBooks.box(-4 * U, 12 * U, -U, 4 * U, 14 * U, U);         // hip bar
+        MarshintineAltarBooks.box(-3 * U, 14 * U, -U, -U, 21 * U, U);            // two body sticks
+        MarshintineAltarBooks.box(U, 14 * U, -U, 3 * U, 21 * U, U);
+        MarshintineAltarBooks.box(-6 * U, 21 * U, -1.5f * U, 6 * U, 24 * U, 1.5f * U);   // shoulder plank, 12 px
+        glPushMatrix(); glTranslatef(0, 24 * U, 0); glRotatef(pose[2], 1, 0, 0);
+        glColor3f(wr, wg, wb); MarshintineAltarBooks.box(-U, 0f, -U, U, 7 * U, U);   // neck stick
+        MarshintineArmourModel.head(ids, tg, w);
         glPopMatrix();
-        for (int side = -1; side <= 1; side += 2) {   // arms
-            glPushMatrix(); glTranslatef(side * 0.30f, 1.34f, 0); glRotatef(side < 0 ? pose[0] : pose[1], 1, 0, 0);
-            glColor3f(0.62f * w, 0.42f * w, 0.24f * w); MarshintineAltarBooks.box(-0.035f, -0.56f, -0.035f, 0.035f, 0f, 0.035f);
-            if (v[1] != 0) { float[] c = armourColour(v[1]); glColor3f(c[0] * w * 0.9f, c[1] * w * 0.9f, c[2] * w * 0.9f); MarshintineAltarBooks.box(-0.09f, -0.24f, -0.09f, 0.09f, 0.04f, 0.09f); }
+        MarshintineArmourModel.body(ids, tg, w);
+        for (int side = -1; side <= 1; side += 2) {   // arms hang from the shoulders
+            glPushMatrix(); glTranslatef(side * 6 * U, 22 * U, 0); glRotatef(side < 0 ? pose[1] : pose[0], 1, 0, 0);
+            glColor3f(wr, wg, wb); MarshintineAltarBooks.box(-U, -0.70f, -U, U, 0.05f, U);
+            MarshintineArmourModel.arm(ids, tg, w, 0.25f);
             glPopMatrix();
         }
-        if (v[1] != 0) { float[] c = armourColour(v[1]); glColor3f(c[0] * w, c[1] * w, c[2] * w); MarshintineAltarBooks.box(-0.26f, 0.76f, -0.14f, 0.26f, 1.40f, 0.14f); }
-        if (v[2] != 0) { float[] c = armourColour(v[2]); glColor3f(c[0] * w * 0.92f, c[1] * w * 0.92f, c[2] * w * 0.92f);
-            MarshintineAltarBooks.box(-0.24f, 0.30f, -0.12f, -0.02f, 0.80f, 0.12f); MarshintineAltarBooks.box(0.02f, 0.30f, -0.12f, 0.24f, 0.80f, 0.12f); }
-        if (v[3] != 0) { float[] c = armourColour(v[3]); glColor3f(c[0] * w * 0.85f, c[1] * w * 0.85f, c[2] * w * 0.85f);
-            MarshintineAltarBooks.box(-0.25f, 0.08f, -0.14f, -0.02f, 0.32f, 0.14f); MarshintineAltarBooks.box(0.02f, 0.08f, -0.14f, 0.25f, 0.32f, 0.14f); }
+        for (int side = -1; side <= 1; side += 2) {   // legs from the hips
+            glPushMatrix(); glTranslatef(side * 2 * U, 12 * U, 0);
+            glColor3f(wr, wg, wb); MarshintineAltarBooks.box(-U, -11 * U, -U, U, 0f, U);
+            MarshintineArmourModel.leg(ids, tg, w);
+            glPopMatrix();
+        }
         glPopMatrix();
+        glDisable(GL_TEXTURE_2D);
     }
 }

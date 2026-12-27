@@ -241,6 +241,9 @@ public class MarshintineSettingsScreen {
                 y += ROW;   // v0.1.27
                 out.add(button(left, y, BW, "DAMAGE TILT: " + onOff(GameOptions.damageTilt), () -> GameOptions.damageTilt = !GameOptions.damageTilt));
                 out.add(button(right, y, BW, "SHOW HAND: " + onOff(GameOptions.showHand), () -> GameOptions.showHand = !GameOptions.showHand));
+                y += ROW;   /* v0.1.153 Mouse Tweaks */
+                out.add(button(left, y, BW, "DRAG TWEAKS: " + onOff(GameOptions.mouseTweaks), () -> GameOptions.mouseTweaks = !GameOptions.mouseTweaks));
+                out.add(button(right, y, BW, "WHEEL MOVES ITEMS: " + onOff(GameOptions.wheelTweak), () -> GameOptions.wheelTweak = !GameOptions.wheelTweak));
                 y += ROW + 24;
                 out.add(button(cx - BW / 2, y, BW, "DONE", MarshintineSettingsScreen::done));
             }

@@ -121,8 +121,8 @@ public class V01152LeatherCursesTest {
 
         // ---- softer candles
         boolean soft = true;
-        for (int c = 2; c < 16; c++) { float[] w = MarshintineLamps.WAX[c]; float mx = Math.max(w[0], Math.max(w[1], w[2])), mn = Math.min(w[0], Math.min(w[1], w[2])); if (mx > 0 && (mx - mn) / mx > 0.42f) soft = false; }
-        check(soft, "the sixteen candle colours are soft wax shades, not neon");
+        for (int c = 2; c < 16; c++) { float[] w = MarshintineLamps.WAX[c]; float mx = Math.max(w[0], Math.max(w[1], w[2])), mn = Math.min(w[0], Math.min(w[1], w[2])); if (mx > 0 && (mx - mn) / mx > 0.86f) soft = false; }
+        check(soft, "the sixteen candle colours are rich wax shades, never pure neon");
         check(MarshintineMeshBuilder.softWax(MarshintineLightColours.pack(1f, 0)) <= MarshintineLightColours.pack(0.72f, 0) + 1e-6f, "a lit candle never lights its own wax past soft");
 
         System.out.println(fail == 0 ? "ALL " + pass + " CHECKS PASSED" : fail + " FAILED, " + pass + " passed");

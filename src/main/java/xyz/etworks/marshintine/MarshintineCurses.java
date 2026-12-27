@@ -107,7 +107,7 @@ public final class MarshintineCurses {
     // ---- dyed leather -----------------------------------------------------------------------------------------------
     public static final int LEATHER_FIRST = 258, LEATHER_LAST = 261, PURIFIED_WATER = 465;
     /** Plain leather's own colour (for the worn model). */
-    public static final int PLAIN = 0x8A5A34;
+    public static final int PLAIN = MarshintineLeatherArt.PLAIN;   /* v0.1.153 one undyed brown everywhere */
     public static boolean isLeather(int id) { int i = id & 0xFFFF; return i >= LEATHER_FIRST && i <= LEATHER_LAST; }
 
     static final int COLOUR_MASK = MarshintineToolWear.WEAR_MASK;   // the low 14 bits
@@ -169,6 +169,6 @@ public final class MarshintineCurses {
     /** Paints a dyed leather piece's colour over its picture in a slot, keeping the picture's shape (and some of its shading). */
     public static void swatch(BetaMenuSystem menu, int x, int y, int sz, int id, int tag) {
         if (!isLeather(id) || !dyed(tag)) return;
-        menu.drawTintedIcon(x, y, sz, id, colourOf(tag), 0.72f);
+        MarshintineLeatherArt.drawIcon(x, y, sz, id, colourOf(tag));   // the dyed picture: the grey base in its colour, the laces and buckles over it
     }
 }

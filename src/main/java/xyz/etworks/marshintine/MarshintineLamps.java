@@ -46,12 +46,12 @@ public final class MarshintineLamps {
     public static final String[] COLOUR_NAMES = {"BEESWAX", "BONE WHITE", "CHARCOAL", "HEATHER", "BERRY RED", "SULFUR YELLOW", "ROSE PINK", "SEA CYAN",
             "PEAT AMBER", "MOSS GREEN", "LOCH BLUE", "SLATE GREY", "MIST", "THISTLE", "BRACKEN", "GORSE GOLD"};
     /** Wax colour (r, g, b, 0..1). */
-    /* v0.1.152: soft, natural wax shades: about two fifths of the dye's strength, with the wax's own cream showing through (Dyeable Candles keep their exact colour) */
+    /* v0.1.152: rich wax colours, as in the Better Candles look: nearly the dye's full strength with a touch of the wax's cream (the soft, non-neon look comes from softWax capping the flame's light on the wax) */
     public static final float[][] WAX = {
-            {0.88f, 0.76f, 0.52f}, {0.92f, 0.89f, 0.82f}, {0.30f, 0.29f, 0.27f}, {0.61f, 0.53f, 0.60f},
-            {0.63f, 0.43f, 0.39f}, {0.89f, 0.84f, 0.62f}, {0.84f, 0.70f, 0.70f}, {0.56f, 0.68f, 0.66f},
-            {0.72f, 0.61f, 0.47f}, {0.60f, 0.64f, 0.49f}, {0.48f, 0.49f, 0.56f}, {0.63f, 0.62f, 0.59f},
-            {0.84f, 0.85f, 0.82f}, {0.70f, 0.54f, 0.59f}, {0.55f, 0.48f, 0.39f}, {0.85f, 0.75f, 0.56f}};
+            {0.94f, 0.81f, 0.50f}, {0.97f, 0.95f, 0.90f}, {0.25f, 0.23f, 0.23f}, {0.59f, 0.39f, 0.69f},
+            {0.74f, 0.24f, 0.24f}, {0.94f, 0.86f, 0.35f}, {0.93f, 0.60f, 0.72f}, {0.32f, 0.70f, 0.75f},
+            {0.78f, 0.52f, 0.25f}, {0.49f, 0.63f, 0.31f}, {0.31f, 0.40f, 0.69f}, {0.55f, 0.56f, 0.59f},
+            {0.78f, 0.86f, 0.88f}, {0.77f, 0.38f, 0.63f}, {0.51f, 0.37f, 0.25f}, {0.94f, 0.72f, 0.29f}};
     static final int HEATHER_DYE = 216, BERRY_DYE = 217, SULFUR_DYE = 218, ROSE_PINK_DYE = 282, SEA_CYAN_DYE = 283, PEAT_AMBER_DYE = 347,
             CHARCOAL = 27, BONE = 215;
     /** The dyes that make each colour from a Beeswax Candle (one or two, any order). */

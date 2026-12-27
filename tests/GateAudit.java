@@ -90,6 +90,9 @@ public class GateAudit {
           int[] o1 = MarshintineLamps.recipe(new int[]{26, 275, 26, 275, 185, 275, 26, 275, 26}, 3, 3); if (o1 != null) outputs.add(o1[0]);
           int[] o2 = MarshintineLamps.recipe(new int[]{3, 237, 3, 237, 185, 237, 3, 237, 3}, 3, 3); if (o2 != null) outputs.add(o2[0]);
           for (int c = 1; c < 16; c++) { int[] dy = MarshintineLamps.DYES[c]; int[] g = new int[1 + dy.length]; g[0] = 662; System.arraycopy(dy, 0, g, 1, dy.length); int[] o = MarshintineLamps.recipe(g, 1, g.length); if (o != null) outputs.add(o[0]); }
+          { int[] o = MarshintineBanners.recipe(new int[]{30, 30, 30, 30, 30, 30, 0, 12, 0}, 3, 3); if (o != null) outputs.add(o[0]); o = MarshintineBanners.recipe(new int[]{140, 140, 10, 10}, 2, 2); if (o != null) outputs.add(o[0]);   // v0.1.153
+            for (MarshintineDyes.Dye d : MarshintineDyes.ALL) { int[] rb = MarshintineBeds.recolour(new int[]{29, d.id(), 0, 0}); if (rb != null) outputs.add(rb[0]); }
+            int[] r2 = MarshintineBeds.recolour(new int[]{728, 655, 0, 0}); if (r2 != null) outputs.add(r2[0]); }
           for (MarshintineDyes.Dye d : MarshintineDyes.ALL) { int[] o = d.source() == 563 ? MarshintineDyes.recipe(new int[]{563, 563}, 1, 2) : MarshintineDyes.recipe(new int[]{d.source()}, 1, 1); if (o != null) outputs.add(o[0]); } }
         List<String> noRecipe = new ArrayList<>();
         for (int id = 245; id <= last; id++) {

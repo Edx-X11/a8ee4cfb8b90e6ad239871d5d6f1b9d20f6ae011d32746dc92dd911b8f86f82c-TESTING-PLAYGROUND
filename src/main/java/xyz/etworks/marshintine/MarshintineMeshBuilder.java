@@ -1597,6 +1597,62 @@ public final class MarshintineMeshBuilder {
         v(x0,y0,z0,uc,vb); v(x0,y0,z1,ud,vb); v(x0,y1,z1,ud,va); v(x0,y1,z0,uc,va);
     }
 
+    /** v0.1.153: emitBox in a tint (cloth, threads), with the same face shading. */
+    private void emitBoxTint(int wx, int y, int wz, float[] b, float tu, float tv, float r, float g, float bl) {
+        float x0 = wx + b[0], y0 = y + b[1], z0 = wz + b[2], x1 = wx + b[3], y1 = y + b[4], z1 = wz + b[5];
+        float t = 1f / 16f;
+        float ua = tu + b[0] * t, ub = tu + b[3] * t, uc = tu + b[2] * t, ud = tu + b[5] * t;
+        float va = tv + (1f - b[4]) * t, vb = tv + (1f - b[1]) * t, vc = tv + b[2] * t, vd = tv + b[5] * t;
+        col(0.94f * r, 0.92f * g, 0.90f * bl);
+        v(x0,y1,z0,ua,vc); v(x0,y1,z1,ua,vd); v(x1,y1,z1,ub,vd); v(x1,y1,z0,ub,vc);
+        col(0.62f * r, 0.60f * g, 0.58f * bl);
+        v(x0,y0,z1,ua,vd); v(x0,y0,z0,ua,vc); v(x1,y0,z0,ub,vc); v(x1,y0,z1,ub,vd);
+        col(0.82f * r, 0.80f * g, 0.78f * bl);
+        v(x0,y0,z1,ua,vb); v(x1,y0,z1,ub,vb); v(x1,y1,z1,ub,va); v(x0,y1,z1,ua,va);
+        v(x1,y0,z0,ua,vb); v(x0,y0,z0,ub,vb); v(x0,y1,z0,ub,va); v(x1,y1,z0,ua,va);
+        col(0.70f * r, 0.68f * g, 0.66f * bl);
+        v(x1,y0,z1,uc,vb); v(x1,y0,z0,ud,vb); v(x1,y1,z0,ud,va); v(x1,y1,z1,uc,va);
+        v(x0,y0,z0,uc,vb); v(x0,y0,z1,ud,vb); v(x0,y1,z1,ud,va); v(x0,y1,z0,uc,va);
+    }
+
+    /** v0.1.153: a box (in 16ths) turned to one of four facings about the block's middle. */
+    static float[] turn16(int f, float x0, float y0, float z0, float x1, float y1, float z1) {
+        float a = x0 / 16f, b = z0 / 16f, c = x1 / 16f, d = z1 / 16f;
+        float nx0, nz0, nx1, nz1;
+        switch (f & 3) {
+            case 1 -> { nx0 = 1 - d; nx1 = 1 - b; nz0 = a; nz1 = c; }
+            case 2 -> { nx0 = 1 - c; nx1 = 1 - a; nz0 = 1 - d; nz1 = 1 - b; }
+            case 3 -> { nx0 = b; nx1 = d; nz0 = 1 - c; nz1 = 1 - a; }
+            default -> { nx0 = a; nx1 = c; nz0 = b; nz1 = d; }
+        }
+        return new float[]{nx0, y0 / 16f, nz0, nx1, y1 / 16f, nz1};
+    }
+
+    /** v0.1.153 the Loom: an oak frame with its warp of threads, a beam of woven cloth at the front, the heddle and a shuttle. */
+    private void emitLoom(int wx, int y, int wz, int f) {
+        int[] pl = tileUv(PLANKS, 0), wl = tileUv(WOOL, 0);
+        float pu = pl[0] * T16, pv = pl[1] * T16, wu = wl[0] * T16, wv = wl[1] * T16;
+        for (float[] p : new float[][]{{1, 0, 1, 3, 13, 3}, {13, 0, 1, 15, 13, 3}, {1, 0, 13, 3, 15, 15}, {13, 0, 13, 15, 15, 15}})   // four posts, the back ones taller
+            emitBoxTint(wx, y, wz, turn16(f, p[0], p[1], p[2], p[3], p[4], p[5]), pu, pv, 0.86f, 0.72f, 0.56f);
+        emitBoxTint(wx, y, wz, turn16(f, 1, 2, 3, 3, 3.5f, 13), pu, pv, 0.80f, 0.66f, 0.50f);       // low side rails
+        emitBoxTint(wx, y, wz, turn16(f, 13, 2, 3, 15, 3.5f, 13), pu, pv, 0.80f, 0.66f, 0.50f);
+        emitBoxTint(wx, y, wz, turn16(f, 3, 9, 1, 13, 11, 3), pu, pv, 0.90f, 0.76f, 0.60f);         // breast beam (front)
+        emitBoxTint(wx, y, wz, turn16(f, 3, 12, 13, 13, 14, 15), pu, pv, 0.90f, 0.76f, 0.60f);      // warp beam (back)
+        emitBoxTint(wx, y, wz, turn16(f, 3, 7, 2, 13, 9, 4), pu, pv, 0.62f, 0.30f, 0.26f);          // the rolled cloth under the front beam
+        for (int i = 0; i < 9; i++) {   // the warp: pale threads running back to the warp beam
+            float x = 3.6f + i * 1.05f;
+            emitBoxTint(wx, y, wz, turn16(f, x, 10.6f, 3, x + 0.35f, 11.0f, 13), wu, wv, 0.95f, 0.92f, 0.84f);
+        }
+        float[][] cloth = {{0.70f, 0.20f, 0.20f}, {0.18f, 0.30f, 0.62f}, {0.92f, 0.80f, 0.30f}, {0.18f, 0.40f, 0.20f}};
+        for (int i = 0; i < 4; i++) emitBoxTint(wx, y, wz, turn16(f, 3.4f, 10.4f, 3 + i, 12.6f, 10.9f, 4 + i), wu, wv, cloth[i][0], cloth[i][1], cloth[i][2]);   // woven stripes so far
+        emitBoxTint(wx, y, wz, turn16(f, 2.6f, 11, 8, 13.4f, 11.6f, 8.6f), pu, pv, 0.70f, 0.56f, 0.40f);   // the heddle's bars
+        emitBoxTint(wx, y, wz, turn16(f, 2.6f, 14, 8, 13.4f, 14.6f, 8.6f), pu, pv, 0.70f, 0.56f, 0.40f);
+        emitBoxTint(wx, y, wz, turn16(f, 3, 11.6f, 8.1f, 3.5f, 14, 8.5f), pu, pv, 0.70f, 0.56f, 0.40f);
+        emitBoxTint(wx, y, wz, turn16(f, 12.5f, 11.6f, 8.1f, 13, 14, 8.5f), pu, pv, 0.70f, 0.56f, 0.40f);
+        emitBoxTint(wx, y, wz, turn16(f, 6, 11, 5, 10, 11.8f, 6.2f), pu, pv, 0.54f, 0.38f, 0.22f);   // the shuttle resting on the cloth
+        emitBoxTint(wx, y, wz, turn16(f, 7, 11.8f, 5.3f, 9, 12.1f, 5.9f), wu, wv, 0.70f, 0.20f, 0.20f);   // its bobbin of red yarn
+    }
+
     /** Crystal colour of a Daylight/Night Sensor (visual polish): warm amber in day mode, cool indigo in night mode. */
     public static float[] sensorTint(int meta) {
         return switch (MarshintineBlockStates.sensorKind(meta)) {
@@ -2065,12 +2121,17 @@ public final class MarshintineMeshBuilder {
             if (dx == 0 && dz == 0) dz = -1;
             int rot = (dx == -1) ? 0 : (dz == -1 ? 1 : (dx == 1 ? 2 : 3));
             int[] uT = tileUv(b, 0), uS = tileUv(b, 1);
+            float br = 1f, bg = 1f, bb = 1f;
+            if (MarshintineBeds.hasEntry(wx, y, wz)) {   /* v0.1.153 a coloured bed: its blanket is wool in its own colour */
+                int bc = MarshintineBeds.blanketAt(wx, y, wz); br = (bc >> 16 & 255) / 255f; bg = (bc >> 8 & 255) / 255f; bb = (bc & 255) / 255f;
+                uT = MarshintineAtlasExt.tile(MarshintineBeds.T_BLANKET); uS = uT;   // the quilted blanket, in the bed's colour
+            }
             float u0 = uT[0]/16f, v0 = uT[1]/16f, u1 = u0+1/16f, v1 = v0+1/16f;
             float[][] tc = {{u0,v0},{u0,v1},{u1,v1},{u1,v0}};
             float su0 = uS[0]/16f, sv0 = uS[1]/16f + 0.44f/16f, su1 = su0+1/16f, sv1 = uS[1]/16f + 1/16f;
             float wu0 = 4f/16f, wv0 = 0f, wu1 = 5f/16f, wv1 = 1f/16f;
             float by0 = y + 0.1875f, ty = y + 0.5625f;
-            col(1f, 1f, 1f);
+            col(br, bg, bb);
             v(wx,ty,wz,tc[rot][0],tc[rot][1]);
             v(wx,ty,wz+1,tc[(rot+1)%4][0],tc[(rot+1)%4][1]);
             v(wx+1,ty,wz+1,tc[(rot+2)%4][0],tc[(rot+2)%4][1]);
@@ -2080,12 +2141,12 @@ public final class MarshintineMeshBuilder {
             boolean endZNeg = (dz == -1 && isHead) || (dz == 1 && !isHead);
             boolean endXPos = (dx == 1 && isHead) || (dx == -1 && !isHead);
             boolean endXNeg = (dx == -1 && isHead) || (dx == 1 && !isHead);
-            col(0.84f, 0.84f, 0.84f);
+            col(0.84f * br, 0.84f * bg, 0.84f * bb);
             if (endZPos) { v(wx,by0,wz+1,wu0,wv1); v(wx+1,by0,wz+1,wu1,wv1); v(wx+1,ty,wz+1,wu1,wv0); v(wx,ty,wz+1,wu0,wv0); }
             else if (dz == 0) { float a0 = dx == 1 ? su1 : su0, a1 = dx == 1 ? su0 : su1; v(wx,by0,wz+1,a0,sv1); v(wx+1,by0,wz+1,a1,sv1); v(wx+1,ty,wz+1,a1,sv0); v(wx,ty,wz+1,a0,sv0); }
             if (endZNeg) { v(wx+1,by0,wz,wu0,wv1); v(wx,by0,wz,wu1,wv1); v(wx,ty,wz,wu1,wv0); v(wx+1,ty,wz,wu0,wv0); }
             else if (dz == 0) { float a0 = dx == -1 ? su1 : su0, a1 = dx == -1 ? su0 : su1; v(wx+1,by0,wz,a0,sv1); v(wx,by0,wz,a1,sv1); v(wx,ty,wz,a1,sv0); v(wx+1,ty,wz,a0,sv0); }
-            col(0.70f, 0.70f, 0.70f);
+            col(0.70f * br, 0.70f * bg, 0.70f * bb);
             if (endXPos) { v(wx+1,by0,wz+1,wu0,wv1); v(wx+1,by0,wz,wu1,wv1); v(wx+1,ty,wz,wu1,wv0); v(wx+1,ty,wz+1,wu0,wv0); }
             else if (dx == 0) { float a0 = dz == -1 ? su1 : su0, a1 = dz == -1 ? su0 : su1; v(wx+1,by0,wz+1,a0,sv1); v(wx+1,by0,wz,a1,sv1); v(wx+1,ty,wz,a1,sv0); v(wx+1,ty,wz+1,a0,sv0); }
             if (endXNeg) { v(wx,by0,wz,wu0,wv1); v(wx,by0,wz+1,wu1,wv1); v(wx,ty,wz+1,wu1,wv0); v(wx,ty,wz,wu0,wv0); }
@@ -2099,6 +2160,14 @@ public final class MarshintineMeshBuilder {
                 v(lx1,y,lz0,wu0,wv1); v(lx0,y,lz0,wu1,wv1); v(lx0,by0,lz0,wu1,wv0); v(lx1,by0,lz0,wu0,wv0);
                 v(lx1,y,lz1,wu0,wv1); v(lx1,y,lz0,wu1,wv1); v(lx1,by0,lz0,wu1,wv0); v(lx1,by0,lz1,wu0,wv0);
                 v(lx0,y,lz0,wu0,wv1); v(lx0,y,lz1,wu1,wv1); v(lx0,by0,lz1,wu1,wv0); v(lx0,by0,lz0,wu0,wv0);
+            }
+            if (isHead && br + bg + bb < 2.999f) {   /* v0.1.153 a coloured bed: the white sheet turned down over the blanket below the pillow */
+                int[] wt = tileUv(WOOL, 0);
+                float[] fb = dx == 1 ? new float[]{8 / 16f, 0.5625f, 0, 10 / 16f, 0.59f, 1}
+                        : dx == -1 ? new float[]{6 / 16f, 0.5625f, 0, 8 / 16f, 0.59f, 1}
+                        : dz == 1 ? new float[]{0, 0.5625f, 8 / 16f, 1, 0.59f, 10 / 16f}
+                        : new float[]{0, 0.5625f, 6 / 16f, 1, 0.59f, 8 / 16f};
+                emitBox(wx, y, wz, fb, wt[0] * T16, wt[1] * T16);
             }
             if (isHead) {   // visual polish: a plump wool pillow at the head end
                 float[] pb = dx == 1 ? new float[]{10 / 16f, 0.5625f, 2 / 16f, 15 / 16f, 0.6875f, 14 / 16f}
@@ -2441,6 +2510,8 @@ public final class MarshintineMeshBuilder {
         if (b == GLASS_PANE) { emitPane(lx, y, lz, wx, wz, b, m); return true; }
         if (b == LANTERN && MarshintineDecor.lampKind(m) != 0) { emitLamp(wx, y, wz, m); return true; }
         if (b == MarshintineNewBlocks.LILY_PAD && MarshintineDecor.mountKind(b, m) != 0) { emitMount(wx, y, wz, m); return true; }
+        if (b == MarshintineNewBlocks.STANDING_STONE && m >= MarshintineDecor.SHAPE_BANNER_FOOT && m <= MarshintineDecor.SHAPE_WALL_BANNER) return true;   /* v0.1.153 the banner itself is drawn with the display blocks */
+        if (b == MarshintineNewBlocks.STANDING_STONE && m >= MarshintineDecor.SHAPE_LOOM && m <= MarshintineDecor.SHAPE_LOOM + 3) { emitLoom(wx, y, wz, m - MarshintineDecor.SHAPE_LOOM); return true; }
         if (b == MarshintineNewBlocks.STANDING_STONE && m >= MarshintineDecor.SHAPE_BATTLEMENT && m <= MarshintineDecor.SHAPE_COFFER) {
             if (m == MarshintineDecor.SHAPE_BATTLEMENT) {
                 int[] t = MarshintineAtlasExt.tile(MarshintineAtlasExt.T_BATTLE);

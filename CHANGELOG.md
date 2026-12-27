@@ -18,6 +18,46 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.153: Banners, Looms and Beds
+
+- **Banners.** Craft a banner from six Heather Wool over a stick, then dye it in the grid for its base colour. Set it up on the ground or hang it on a wall. Its cloth sways in the wind, and when you break it you get it back with its design.
+- **503 banner patterns**, all original: about ten times Minecraft's. They cover stripes, bands, halves, bends, crosses and saltires, borders, chevrons, cantons, roundels, lozenges, stars, chequers, gradients, waves, crescents, tartan setts, and Highland motifs such as the thistle, stag, salmon, birlinn and clarsach, Celtic knots and the Keepers' runes. Each banner holds up to **16 layers**, each in any dye's colour.
+- **140 ready-made flags** at the loom: 92 countries, 17 pride flags, 16 Scottish and Celtic flags (the Saltire, the Lion Rampant, Orkney, Shetland and more), and 15 for Marshintine's own realms and clans. A flag is woven onto a plain banner and costs one dye for each of its layers. Flags with detailed emblems are shown simplified.
+- **Draw your own patterns.** The loom's DRAW page has a 20 by 40 grid. Paint with left-click and rub out with right-click, with mirror, clear, invert and shift tools. Saved patterns join your loom in every world.
+- **The Loom.** A new 3D loom block (two String over two Timber Planks) with its own screen. Put a banner, a dye and a pattern scroll in its slots, choose a pattern or flag, and see the result before you take it. You can also undo the last layer.
+- **Banner Pattern Scrolls** are found in chests across the realms. Each holds one set of rarer patterns, and the set suits where it was found: knotwork from old shrines, runes from monoliths and dwarven halls, tartan setts from village cellars, sky and sea from temples and sky islands, and the old houses' devices from keeps and watchtowers.
+- **Beds in sixteen colours**, plus a **Dyeable Bed** that mixes any colour from dyes. Craft any bed with a dye for the nearest colour, or a White Bed with Beeswax for the Dyeable Bed.
+- **Banner bedsheets.** Use a banner on a bed and its design is laid over the blanket. Sneak with an empty hand to take it back.
+- **Armour in Minecraft's shapes.** Every set of armour now uses Minecraft's model proportions, with a closer, slimmer fit. It shows on your character in third person and in the inventory, and moves with your arms and legs. Every material has its own clean, crisp look: riveted iron plates, engraved gold, faceted rose crystal, knitted wool, corundum-trimmed steel, glowing voidsilver, star-flecked astral plate, the harvester's woven straw, and the miner's lantern helm with its lit lantern. Their item pictures were repainted to match.
+- **Reinforced leather.** Leather armour has a new look, with riveted steel fittings and straps that stay undyed. A helmet leaves the face open, like Minecraft's cap. A Minecraft-format resource pack in your game folder's `resourcepacks` folder can replace the leather textures on your own copy.
+- **Armour stands** were rebuilt in Minecraft's proportions, with posable arms.
+- **Mouse Tweaks-style inventory controls.**
+  - **Left-drag:** spreads a stack evenly over the slots you pass over.
+  - **Right-drag:** drops one item in each slot.
+  - **Drag over matching stacks:** picks them up.
+  - **Shift-drag:** moves stacks across.
+  - **Mouse wheel over a slot:** moves one item between your hotbar and main inventory, or between a chest and your inventory.
+  - Two new settings, Drag Tweaks and Wheel Moves Items, can switch these off.
+- **Richer candle colours.** Dyed candles have their rich colours back, with the new shape kept.
+- **Fixed:** your armour never showed on your character, because the code that drew it was never used.
+- **Fixed:** armour stands lost a piece's dye, enchantments and curses when you put it on them.
+- **Fixed:** frames, racks and armour stands outside the Highlands lost what they held when you reloaded the world.
+- Three new advancements: Weaver of the Glen, Under Many Flags and Hand of the Weaver.
+
+### For developers
+
+- New classes:
+  - `MarshintineBanners`: patterns, designs, banners.txt, banner_patterns.txt and drawing.
+  - `MarshintineFlags`: flag presets; packs can add more in `data/banner_flags.txt`.
+  - `MarshintineLoom`: the loom screen.
+  - `MarshintineBeds`: beds.txt and bedsheets.
+  - `MarshintineArmourModel`, `MarshintineArmourArt` and `MarshintineLeatherArt`: worn armour and its textures.
+- New items 725 to 744.
+- Standing-stone metas 9 to 15: banner foot, banner top, wall banner, and the loom in four facings.
+- New display key kind `b` for banners.
+- New test suites: V01153MouseTweaksTest (23 checks), V01153LeatherArtTest (90 checks) and V01153BannersTest (107 checks).
+- Removed Attam.
+
 ## Alpha v0.1.152: Leather and Curses
 
 - **Dye your leather armour.** Craft any leather piece with one to eight dyes (any of the fifty) and it takes the mixed colour, the way Minecraft dyes leather. Dye it again and the colours blend. The colour shows on the piece in your inventory and on your character, and the tooltip gives its hex code. Purified Water washes it back to plain leather. Dyeing keeps the piece's enchantments.

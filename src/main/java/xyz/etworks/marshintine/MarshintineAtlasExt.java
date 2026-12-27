@@ -73,6 +73,7 @@ public final class MarshintineAtlasExt {
         MarshintineWaystations.paintTerrain(out, w, cell);   /* v0.1.146 */
         MarshintineBees.paintTerrain(out, w, cell);   /* v0.1.150 */
         MarshintineLamps.paintTerrain(out, w, cell);   /* v0.1.151 */
+        MarshintineBeds.paintTerrain(out, w, cell);   /* v0.1.153 the quilted blanket of the coloured beds */
         return out;
     }
 
@@ -87,6 +88,8 @@ public final class MarshintineAtlasExt {
             int[] s = MarshintineAtlasMap.itemSlot(id);
             paint(out, w, s[0] * cell, s[1] * cell, cell, icon);
         }
+        MarshintineLeatherArt.paintItems(out, w, cell);   /* v0.1.152 Minecraft-style leather pictures */
+        MarshintineArmourArt.paintItems(out, w, cell);   /* v0.1.153 every other armour set, to match its worn look */
         MarshintineAtlasExt2.fixItems(out, w, cell);   // v0.1.14 texture audit: icons that used to repeat another item's
         MarshintineSeas.paintRods(out, w, cell);   /* v0.1.116: the new rods from the Fishing Rod's own texture, recoloured */
         return out;

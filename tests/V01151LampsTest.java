@@ -141,7 +141,7 @@ public class V01151LampsTest {
         check(MarshintineWorld114.GEN_VERSION == 171 && MarshintineLamps.GEN_VERSION == 171 && MarshintineBees.WIDER_NEST_VERSION == 171, "new worlds are generation 171");
         check(MarshintineBees.nestChance(BiomeProvider.Biome.HEATHER_MOORLAND, 171) == 2 && MarshintineBees.nestChance(BiomeProvider.Biome.AUTUMN_WOODS, 171) == 1 && MarshintineBees.nestChance(BiomeProvider.Biome.AUTUMN_WOODS, 170) == 0 && MarshintineBees.nestChance(BiomeProvider.Biome.HIGHLAND_MEADOWS, 170) == 2, "wild nests in the moors and woods too, in new worlds only");
         check(!Files.readString(src("MarshintineSocialGlue.java")).contains("/candle"), "no command colours candles: only dyes do");
-        check(MarshintineItemRegistry.LAST_EXTRA == 724, "the item list ends at 724");
+        check(MarshintineItemRegistry.LAST_EXTRA >= 724, "the item list reaches 724 (later versions add after it)");
 
         // ---- the fifty dyes
         check(MarshintineDyes.ALL.length == 50, "fifty dyes in all");

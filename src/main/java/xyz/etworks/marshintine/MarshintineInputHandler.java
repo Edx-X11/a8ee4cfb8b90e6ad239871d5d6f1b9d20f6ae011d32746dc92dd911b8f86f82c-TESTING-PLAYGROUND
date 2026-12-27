@@ -109,7 +109,7 @@ public final class MarshintineInputHandler {
                         return;
                     }
                     boolean typingSearch = (sc == BetaMenuSystem.Screen.INVENTORY || sc == BetaMenuSystem.Screen.CRAFTING_TABLE) && app.menu.jei.searchFocused;
-                    if (!typingSearch && (sc == BetaMenuSystem.Screen.INVENTORY || sc == BetaMenuSystem.Screen.CRAFTING_TABLE || sc == BetaMenuSystem.Screen.CHEST_UI || sc == BetaMenuSystem.Screen.KILN_UI || sc == BetaMenuSystem.Screen.ENCHANT_UI || sc == BetaMenuSystem.Screen.TINKER_UI || sc == BetaMenuSystem.Screen.ANVIL_UI)) {
+                    if (!typingSearch && (sc == BetaMenuSystem.Screen.INVENTORY || sc == BetaMenuSystem.Screen.CRAFTING_TABLE || sc == BetaMenuSystem.Screen.CHEST_UI || sc == BetaMenuSystem.Screen.KILN_UI || sc == BetaMenuSystem.Screen.ENCHANT_UI || sc == BetaMenuSystem.Screen.TINKER_UI || sc == BetaMenuSystem.Screen.ANVIL_UI || sc == BetaMenuSystem.Screen.LOOM_UI)) {
                         app.menu.returnAllGridItems(); app.menu.screen = BetaMenuSystem.Screen.IN_GAME; app.cursorLocked = true;
                         glfwSetInputMode(win, GLFW_CURSOR, GLFW_CURSOR_DISABLED); app.firstMouse = true;
                         return;
@@ -123,7 +123,7 @@ public final class MarshintineInputHandler {
                     if (app.menu.screen == BetaMenuSystem.Screen.MODS) { app.menu.screen = BetaMenuSystem.Screen.TITLE; return; }
                     if (BetterStatsTracker.statsOpen) { BetterStatsTracker.statsOpen = false; app.cursorLocked = true; glfwSetInputMode(win, GLFW_CURSOR, GLFW_CURSOR_DISABLED); app.firstMouse = true; return; }
                     if (app.menu.screen == BetaMenuSystem.Screen.IN_GAME) { app.worldLifecycle.saveActiveRealm(); app.menu.screen = BetaMenuSystem.Screen.PAUSED; app.cursorLocked = false; glfwSetInputMode(win, GLFW_CURSOR, GLFW_CURSOR_NORMAL); }
-                    else if (app.menu.screen == BetaMenuSystem.Screen.PAUSED || app.menu.screen == BetaMenuSystem.Screen.INVENTORY || app.menu.screen == BetaMenuSystem.Screen.CRAFTING_TABLE || app.menu.screen == BetaMenuSystem.Screen.CHEST_UI || app.menu.screen == BetaMenuSystem.Screen.KILN_UI || app.menu.screen == BetaMenuSystem.Screen.ENCHANT_UI || app.menu.screen == BetaMenuSystem.Screen.TINKER_UI || app.menu.screen == BetaMenuSystem.Screen.ANVIL_UI || app.menu.screen == BetaMenuSystem.Screen.WAYSTONE_UI) {
+                    else if (app.menu.screen == BetaMenuSystem.Screen.PAUSED || app.menu.screen == BetaMenuSystem.Screen.INVENTORY || app.menu.screen == BetaMenuSystem.Screen.CRAFTING_TABLE || app.menu.screen == BetaMenuSystem.Screen.CHEST_UI || app.menu.screen == BetaMenuSystem.Screen.KILN_UI || app.menu.screen == BetaMenuSystem.Screen.ENCHANT_UI || app.menu.screen == BetaMenuSystem.Screen.TINKER_UI || app.menu.screen == BetaMenuSystem.Screen.ANVIL_UI || app.menu.screen == BetaMenuSystem.Screen.WAYSTONE_UI || app.menu.screen == BetaMenuSystem.Screen.LOOM_UI) {
                         app.menu.returnAllGridItems(); app.menu.screen = BetaMenuSystem.Screen.IN_GAME; app.cursorLocked = true; glfwSetInputMode(win, GLFW_CURSOR, GLFW_CURSOR_DISABLED); app.firstMouse = true;
                     }
                 } else if (key == GLFW_KEY_R && action == GLFW_PRESS && app.menu.screen == BetaMenuSystem.Screen.IN_GAME && app.creative) {   // v0.1.27: creative only (was a free teleport in survival)
@@ -178,6 +178,7 @@ public final class MarshintineInputHandler {
                 }
                 BetaMenuSystem.Screen prevScr = app.menu.screen;
                 if (ReesesOptionsScreen.open) { if (button == GLFW_MOUSE_BUTTON_LEFT && action == GLFW_PRESS) { double[] cx = new double[1], cy = new double[1]; int[] ww = new int[1], wh = new int[1]; glfwGetCursorPos(win, cx, cy); glfwGetWindowSize(win, ww, wh); MarshintineHiDpi.inUi(cx, cy, ww, wh); ReesesOptionsScreen.handleClick(cx[0], cy[0], ww[0], wh[0], () -> { for (var ch : app.chunkWorld.chunks.values()) ch.dirty = true; }); } return; } if (app.menu.screen != BetaMenuSystem.Screen.IN_GAME) {
+                    if ((button == GLFW_MOUSE_BUTTON_LEFT || button == GLFW_MOUSE_BUTTON_RIGHT) && action == GLFW_RELEASE) app.menu.resetDrag();   /* v0.1.153 a drag ends when the button comes up */
                     if ((button == GLFW_MOUSE_BUTTON_LEFT || button == GLFW_MOUSE_BUTTON_RIGHT) && action == GLFW_PRESS) {
                         double[] cx = new double[1], cy = new double[1]; int[] ww = new int[1], wh = new int[1];
                         glfwGetCursorPos(win, cx, cy); glfwGetWindowSize(win, ww, wh); MarshintineHiDpi.inUi(cx, cy, ww, wh);
@@ -462,6 +463,8 @@ public final class MarshintineInputHandler {
                         if (hitBlock == CRAFTING_TABLE) { app.menu.screen = BetaMenuSystem.Screen.CRAFTING_TABLE; app.cursorLocked = false; glfwSetInputMode(win, GLFW_CURSOR, GLFW_CURSOR_NORMAL); app.firstMouse = true; return; }
                         if (hitBlock == CHEST || hitBlock == 27) { app.rollLootForChest(app.targetBlock[0], app.targetBlock[1], app.targetBlock[2]); app.menu.chestTitle = "STORAGE CHEST"; app.menu.activeChestKey = MarshintineStorage.chestKey(app.targetBlock[0], app.targetBlock[1], app.targetBlock[2]); app.menu.screen = BetaMenuSystem.Screen.CHEST_UI; app.cursorLocked = false; glfwSetInputMode(win, GLFW_CURSOR, GLFW_CURSOR_NORMAL); app.firstMouse = true; return; }
                         if (hitBlock == ROSE_KILN) { app.menu.screen = BetaMenuSystem.Screen.KILN_UI; app.cursorLocked = false; glfwSetInputMode(win, GLFW_CURSOR, GLFW_CURSOR_NORMAL); app.firstMouse = true; return; } if (hitBlock == ENCHANT_TABLE) { final int[] altarAt = app.targetBlock.clone(); app.menu.onBound = () -> MarshintineParticleFx.burst("marshintine:altar_bind", altarAt[0] + 0.5, altarAt[1] + 1.2, altarAt[2] + 0.5); app.menu.enchantPower = BookshelfPowerSystem.calculatePower(app.chunkWorld, app.targetBlock[0], app.targetBlock[1], app.targetBlock[2]); app.menu.screen = BetaMenuSystem.Screen.ENCHANT_UI; app.cursorLocked = false; glfwSetInputMode(win, GLFW_CURSOR, GLFW_CURSOR_NORMAL); app.firstMouse = true; return; } if (hitBlock == TINKER_STATION) { app.menu.screen = BetaMenuSystem.Screen.TINKER_UI; app.cursorLocked = false; glfwSetInputMode(win, GLFW_CURSOR, GLFW_CURSOR_NORMAL); app.firstMouse = true; return; }
+                        if ((hitBlock == BED || hitBlock == BED_HEAD) && app.bedSheetUse()) return;   /* v0.1.153 a banner laid as the bedsheet (sneak with an empty hand to take it back) */
+                        if (MarshintineDecor.isLoom(hitBlock, app.chunkWorld.getMeta(app.targetBlock[0], app.targetBlock[1], app.targetBlock[2]))) { app.menu.screen = BetaMenuSystem.Screen.LOOM_UI; app.cursorLocked = false; glfwSetInputMode(win, GLFW_CURSOR, GLFW_CURSOR_NORMAL); app.firstMouse = true; return; }   /* v0.1.153 */
                         if (hitBlock == BED || hitBlock == BED_HEAD) {
                             if (app.veil != null && app.veil.dimension != MarshintineMistyVeil.OVERWORLD) {   /* v0.1.118: a respawn point outside the Highlands sent you to the wrong world */
                                 if (!MarshintineDayCycle.canSleep(app.worldTicks)) { app.chat.addMessage("YOUR RESPAWN POINT STAYS IN THE HIGHLANDS"); return; }
@@ -482,11 +485,11 @@ public final class MarshintineInputHandler {
                     if (app.placeBlock != null && heldItem != 0 && placeable && app.menu.invCounts[app.selectedSlot] != 0) {
                         int bx = app.placeBlock[0], by = app.placeBlock[1], bz = app.placeBlock[2];
                         if (by > InfiniteChunkWorld.MIN_Y && by < InfiniteChunkWorld.MAX_Y && !app.collidesBoxAt(bx, by, bz)) {
-                            if (heldItem == BED) {
+                            if (heldItem == BED || MarshintineBeds.isBed(heldItem)) {   /* v0.1.153 the coloured beds too */
                                 int dir = Math.floorMod((int) Math.round(app.yaw / 90.0), 4);
                                 int hx = bx + (dir == 1 ? 1 : (dir == 3 ? -1 : 0)), hz = bz + (dir == 2 ? 1 : (dir == 0 ? -1 : 0));
                                 if (app.chunkWorld.getBlock(hx, by, hz) != AIR || app.collidesBoxAt(hx, by, hz)) return;
-                                app.chunkWorld.setBlock(bx, by, bz, BED, MarshintineBlockStates.bedMeta(dir)); app.chunkWorld.setBlock(hx, by, hz, BED_HEAD, MarshintineBlockStates.bedMeta(dir));   // visual polish: both halves know the bed's direction
+                                app.chunkWorld.setBlock(bx, by, bz, BED, MarshintineBlockStates.bedMeta(dir)); app.chunkWorld.setBlock(hx, by, hz, BED_HEAD, MarshintineBlockStates.bedMeta(dir)); MarshintineBeds.placed(bx, by, bz, hx, hz, heldItem, app.menu.invTags[app.selectedSlot]);   // visual polish: both halves know the bed's direction
                             } else if (heldItem == DOOR_CLOSED) {
                                 if (by + 1 >= InfiniteChunkWorld.MAX_Y || app.chunkWorld.getBlock(bx, by + 1, bz) != AIR || app.collidesBoxAt(bx, by + 1, bz)) return;
                                 app.chunkWorld.setBlock(bx, by, bz, DOOR_CLOSED); app.chunkWorld.setBlock(bx, by + 1, bz, DOOR_CLOSED);

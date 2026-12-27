@@ -340,7 +340,7 @@ public final class MarshintineGameApp {
         playerName = MarshintineSession.current.username();
         System.out.println("[PROFILE] " + MarshintineSession.current.display() + (MarshintineSession.current.verified ? " (verified)" : " - " + MarshintineSession.current.problem));
         Path gameRoot = Paths.get("").toAbsolutePath().normalize();
-        System.out.println("[STEP 1] Loading project..."); RbiNbtStructureEngine.loadAllStructures(); MarshintineScripting.setWorld(scriptWorld()); MarshintineScripting.loadAll(gameRoot); MarshintineBratGlue.start();   /* v0.1.148 BratRBI-iAPI: mods start, then light colours */ baseProject = RbiContentLoader.loadProject(gameRoot, seedArg); RbisValidator.validateAndLog(gameRoot); System.out.println("[STEP 2] Project loaded.");
+        System.out.println("[STEP 1] Loading project..."); RbiNbtStructureEngine.loadAllStructures(); MarshintineScripting.setWorld(scriptWorld()); MarshintineScripting.loadAll(gameRoot); MarshintineBratGlue.start(); MarshintineLeatherArt.load(gameRoot); MarshintineFlags.loadExtra(gameRoot); MarshintineBanners.loadLibrary(gameRoot);   /* v0.1.152 leather pictures (and a resource pack's, if one is there) */   /* v0.1.148 BratRBI-iAPI: mods start, then light colours */ baseProject = RbiContentLoader.loadProject(gameRoot, seedArg); RbisValidator.validateAndLog(gameRoot); System.out.println("[STEP 2] Project loaded.");
         activeRealmSeed = baseProject.resolvedSeed();
         menu = new BetaMenuSystem(gameRoot);
         menu.avatarDrawer = this::drawInventoryAvatar;   // v0.1.93 the player in the inventory
@@ -841,7 +841,7 @@ public final class MarshintineGameApp {
                 if ((tid & 0xFF) == MarshintineStates114.STONE_HOST && lastBrokenMeta == MarshintineAbyss.S_ROOTHEART && veil.dimension == MarshintineOldKeeps.HOLLOW && !creative) rootheartBroken(targetBlock);   // v0.1.88
                 if (!creative && (tid & 0xFF) == MarshintineStates114.STONE_HOST && MarshintineShrines.isShrine(lastBrokenMeta)) { chat.addMessage(MarshintineShrines.desecrate()); SoundEngine.playChime(0.5, 0.8f); }   // v0.1.75: the gods are offended
                 if (MarshintineWaterlogging.isWaterlogged(tid)) { chunkWorld.setWater(targetBlock[0], targetBlock[1], targetBlock[2], 0); net.sendBlock(targetBlock[0], targetBlock[1], targetBlock[2], WATER); } else { chunkWorld.setBlock(targetBlock[0], targetBlock[1], targetBlock[2], AIR); net.sendBlock(targetBlock[0], targetBlock[1], targetBlock[2], AIR); } // waterlogged blocks leave their water behind
-                if (tid == BED || tid == BED_HEAD) { int[] pt = bedPartner(targetBlock[0], targetBlock[1], targetBlock[2], tid == BED_HEAD, lastBrokenMeta); if (pt != null) chunkWorld.setBlock(pt[0], pt[1], pt[2], AIR); /* visual polish: only this bed's other half */ drops.add(new ItemDrop(BED, targetBlock[0]+0.5, targetBlock[1]+0.4, targetBlock[2]+0.5)); } else if (tid == LEAVES) spawnLeafDrop(targetBlock[0], targetBlock[1], targetBlock[2]);
+                if (tid == BED || tid == BED_HEAD) { int[] pt = bedPartner(targetBlock[0], targetBlock[1], targetBlock[2], tid == BED_HEAD, lastBrokenMeta); if (pt != null) chunkWorld.setBlock(pt[0], pt[1], pt[2], AIR); /* visual polish: only this bed's other half */ { int[] br = MarshintineBeds.broken(targetBlock[0], targetBlock[1], targetBlock[2], pt == null ? targetBlock[0] : pt[0], pt == null ? targetBlock[2] : pt[2]); ItemDrop bd = new ItemDrop(br[0], targetBlock[0]+0.5, targetBlock[1]+0.4, targetBlock[2]+0.5); bd.tag = br[1]; drops.add(bd); if (br[2] >= 0) { ItemDrop sd = new ItemDrop(MarshintineBanners.BANNER, targetBlock[0]+0.5, targetBlock[1]+0.5, targetBlock[2]+0.5); sd.tag = br[2]; drops.add(sd); } } }   /* v0.1.153 a coloured bed comes back as itself, with its sheet's banner */ else if (tid == LEAVES) spawnLeafDrop(targetBlock[0], targetBlock[1], targetBlock[2]);
                 else if (tid == LEAVES && tool == SHEARS) { drops.add(new ItemDrop(LEAVES, targetBlock[0] + 0.5, targetBlock[1] + 0.4, targetBlock[2] + 0.5)); } else { int fortune = (tid == ROSE_CRYSTAL || tid == AMETHYST_ORE) ? ToolAttributeSystem.getFortuneBonus(selectedSlot) : 1; if (isOre(tid & 0xFF) || tid == ROSE_CRYSTAL || tid == AMETHYST_ORE) fortune = Math.max(fortune, MarshintineEnchants.fortuneRoll(heldEnch(MarshintineEnchants.FORTUNE), worldRng)); /* v0.1.92 */ breakingTool = tool; spawnBlockDrops(tid & 0xFF, targetBlock[0], targetBlock[1], targetBlock[2], fortune); } fireBlockEvent("block_broken", tid & 0xFF, targetBlock[0], targetBlock[1], targetBlock[2], tool); BetterStatsTracker.blocksMined++; if (tid == ROSE_CRYSTAL || tid == AMETHYST_ORE) BetterStatsTracker.crystalsHarvested++; if (MarshintineToolWear.wears(menu.invIds[selectedSlot]) ? MarshintineToolWear.useBreak(selectedSlot, menu.invIds[selectedSlot], tid & 0xFF) && false /* kept broken */ : ToolAttributeSystem.damageTool(selectedSlot, tool)) {
                 menu.invCounts[selectedSlot] = 0; menu.invIds[selectedSlot] = 0;
                 for (int rSlot = 9; rSlot != 36; rSlot++) {
@@ -997,7 +997,8 @@ public final class MarshintineGameApp {
         veil.render();                                                 // v0.1.9 veils, brews, splashes, boulders
         MarshintineAltarBook.render(this);                             /* v0.1.147 the rune altars' floating books */
         altarBooks.render(time, day);                                  // visual polish: books over enchanting tables
-        display.render(this, px, py, pz, day, time);                   // v0.1.13 framed items, racked weapons, dressed armor stands
+        display.render(this, px, py, pz, day, time);
+        MarshintineBeds.render(this, px, py, pz, Math.max(0.55f, day));   /* v0.1.153 banner bedsheets */                   // v0.1.13 framed items, racked weapons, dressed armor stands
         renderVentBubbles(time);
         renderEggs();
         renderCampfires(time);
@@ -1114,25 +1115,26 @@ public final class MarshintineGameApp {
     private void drawAvatar(boolean snk) {
         boolean seat = seated();   // visual polish: sitting in a currach or minecart, knees bent
         glPushMatrix(); glTranslated(px, py - (snk ? 0.15 : 0.0) - (seat ? SEAT_DROP : 0.0), pz); glRotatef(180f - (sleepingTimer != 0f ? bedSleepYaw : yaw), 0, 1, 0); if (sleepingTimer != 0f) { glTranslatef(0f, 0.22f, -0.65f); glRotatef(90f, 1, 0, 0); }
+        if (MarshintineShowcase.frontAvatar) glRotatef(180f, 0, 1, 0);   /* v0.1.153 showcase: face the camera */
         glEnable(GL_TEXTURE_2D); glBindTexture(GL_TEXTURE_2D, skinTexId); glColor3f(1f, 1f, 1f);
         float swing = seat ? 0f : (float) Math.sin(walkBobTime) * 28f, aw = menu.slimArms ? 0.1875f : 0.25f;
         glPushMatrix(); glTranslatef(0f, 1.50f, 0f); glRotatef(pitch * 0.6f, 1, 0, 0);
         drawMcPart(-0.25f, 0f, -0.25f, 0.25f, 0.50f, 0.25f, 0, 0, 8, 8, 8);
-        drawMcPart(-0.275f, -0.025f, -0.275f, 0.275f, 0.525f, 0.275f, 32, 0, 8, 8, 8);
+        drawMcPart(-0.275f, -0.025f, -0.275f, 0.275f, 0.525f, 0.275f, 32, 0, 8, 8, 8); wear(0, aw);
         glPopMatrix();
         drawMcPart(-0.25f, 0.75f, -0.125f, 0.25f, 1.50f, 0.125f, 16, 16, 8, 12, 4);
-        drawMcPart(-0.265f, 0.735f, -0.14f, 0.265f, 1.515f, 0.14f, 16, 32, 8, 12, 4);
+        drawMcPart(-0.265f, 0.735f, -0.14f, 0.265f, 1.515f, 0.14f, 16, 32, 8, 12, 4); wear(1, aw);
         glPushMatrix(); glTranslatef(-0.25f - aw * 0.5f, 1.45f, 0f); glRotatef(swing, 1, 0, 0);
         drawMcPart(-aw * 0.5f, -0.70f, -0.125f, aw * 0.5f, 0.05f, 0.125f, 40, 16, menu.slimArms ? 3 : 4, 12, 4);
-        drawMcPart(-aw * 0.54f, -0.715f, -0.14f, aw * 0.54f, 0.065f, 0.14f, 40, 32, menu.slimArms ? 3 : 4, 12, 4);
+        drawMcPart(-aw * 0.54f, -0.715f, -0.14f, aw * 0.54f, 0.065f, 0.14f, 40, 32, menu.slimArms ? 3 : 4, 12, 4); wear(2, aw);
         int h3 = menu.invIds[selectedSlot]; if (h3 != 0 && menu.invCounts[selectedSlot] != 0) { glTranslatef(0f, -0.68f, 0.18f); glScalef(0.22f, 0.22f, 0.22f); glBindTexture(GL_TEXTURE_2D, terrainTexId); glBegin(GL_QUADS); for (int f = 0; f != 6; f++) drawFace(h3, 0, 0, 0, f, 0.9f, tileUv(h3, f == 0 ? 0 : 1)); glEnd(); glBindTexture(GL_TEXTURE_2D, skinTexId); }
         glPopMatrix();
         glPushMatrix(); glTranslatef(0.25f + aw * 0.5f, 1.45f, 0f); glRotatef(-swing, 1, 0, 0);
         drawMcPart(-aw * 0.5f, -0.70f, -0.125f, aw * 0.5f, 0.05f, 0.125f, 32, 48, menu.slimArms ? 3 : 4, 12, 4);
-        drawMcPart(-aw * 0.54f, -0.715f, -0.14f, aw * 0.54f, 0.065f, 0.14f, 48, 48, menu.slimArms ? 3 : 4, 12, 4);
+        drawMcPart(-aw * 0.54f, -0.715f, -0.14f, aw * 0.54f, 0.065f, 0.14f, 48, 48, menu.slimArms ? 3 : 4, 12, 4); wear(2, aw);
         glPopMatrix();
-        glPushMatrix(); glTranslatef(-0.125f, 0.75f, 0f); glRotatef(seat ? -88f : -swing, 1, 0, 0); drawMcPart(-0.125f, -0.75f, -0.125f, 0.125f, 0f, 0.125f, 0, 16, 4, 12, 4); drawMcPart(-0.14f, -0.765f, -0.14f, 0.14f, 0.015f, 0.14f, 0, 32, 4, 12, 4); glPopMatrix();
-        glPushMatrix(); glTranslatef(0.125f, 0.75f, 0f); glRotatef(seat ? -84f : swing, 1, 0, 0); drawMcPart(-0.125f, -0.75f, -0.125f, 0.125f, 0f, 0.125f, 16, 48, 4, 12, 4); drawMcPart(-0.14f, -0.765f, -0.14f, 0.14f, 0.015f, 0.14f, 0, 48, 4, 12, 4); glPopMatrix();
+        glPushMatrix(); glTranslatef(-0.125f, 0.75f, 0f); glRotatef(seat ? -88f : -swing, 1, 0, 0); drawMcPart(-0.125f, -0.75f, -0.125f, 0.125f, 0f, 0.125f, 0, 16, 4, 12, 4); drawMcPart(-0.14f, -0.765f, -0.14f, 0.14f, 0.015f, 0.14f, 0, 32, 4, 12, 4); wear(3, aw); glPopMatrix();
+        glPushMatrix(); glTranslatef(0.125f, 0.75f, 0f); glRotatef(seat ? -84f : swing, 1, 0, 0); drawMcPart(-0.125f, -0.75f, -0.125f, 0.125f, 0f, 0.125f, 16, 48, 4, 12, 4); drawMcPart(-0.14f, -0.765f, -0.14f, 0.14f, 0.015f, 0.14f, 0, 48, 4, 12, 4); wear(3, aw); glPopMatrix();
         glPopMatrix();
     }
     /**
@@ -1154,20 +1156,20 @@ public final class MarshintineGameApp {
         float aw = menu.slimArms ? 0.1875f : 0.25f, idle = (float) Math.sin(glfwGetTime() * 1.6) * 3f;
         glPushMatrix(); glTranslatef(0f, 1.50f, 0f); glRotatef(bodyYaw - headYaw, 0, 1, 0); glRotatef(headPitch, 1, 0, 0);
         drawMcPart(-0.25f, 0f, -0.25f, 0.25f, 0.50f, 0.25f, 0, 0, 8, 8, 8);
-        drawMcPart(-0.275f, -0.025f, -0.275f, 0.275f, 0.525f, 0.275f, 32, 0, 8, 8, 8);
+        drawMcPart(-0.275f, -0.025f, -0.275f, 0.275f, 0.525f, 0.275f, 32, 0, 8, 8, 8); wear(0, aw);
         glPopMatrix();
         drawMcPart(-0.25f, 0.75f, -0.125f, 0.25f, 1.50f, 0.125f, 16, 16, 8, 12, 4);
-        drawMcPart(-0.265f, 0.735f, -0.14f, 0.265f, 1.515f, 0.14f, 16, 32, 8, 12, 4);
+        drawMcPart(-0.265f, 0.735f, -0.14f, 0.265f, 1.515f, 0.14f, 16, 32, 8, 12, 4); wear(1, aw);
         glPushMatrix(); glTranslatef(-0.25f - aw * 0.5f, 1.45f, 0f); glRotatef(idle, 1, 0, 0); glRotatef(-4f, 0, 0, 1);
         drawMcPart(-aw * 0.5f, -0.70f, -0.125f, aw * 0.5f, 0.05f, 0.125f, 40, 16, menu.slimArms ? 3 : 4, 12, 4);
-        drawMcPart(-aw * 0.54f, -0.715f, -0.14f, aw * 0.54f, 0.065f, 0.14f, 40, 32, menu.slimArms ? 3 : 4, 12, 4);
+        drawMcPart(-aw * 0.54f, -0.715f, -0.14f, aw * 0.54f, 0.065f, 0.14f, 40, 32, menu.slimArms ? 3 : 4, 12, 4); wear(2, aw);
         glPopMatrix();
         glPushMatrix(); glTranslatef(0.25f + aw * 0.5f, 1.45f, 0f); glRotatef(-idle, 1, 0, 0); glRotatef(4f, 0, 0, 1);
         drawMcPart(-aw * 0.5f, -0.70f, -0.125f, aw * 0.5f, 0.05f, 0.125f, 32, 48, menu.slimArms ? 3 : 4, 12, 4);
-        drawMcPart(-aw * 0.54f, -0.715f, -0.14f, aw * 0.54f, 0.065f, 0.14f, 48, 48, menu.slimArms ? 3 : 4, 12, 4);
+        drawMcPart(-aw * 0.54f, -0.715f, -0.14f, aw * 0.54f, 0.065f, 0.14f, 48, 48, menu.slimArms ? 3 : 4, 12, 4); wear(2, aw);
         glPopMatrix();
-        glPushMatrix(); glTranslatef(-0.125f, 0.75f, 0f); drawMcPart(-0.125f, -0.75f, -0.125f, 0.125f, 0f, 0.125f, 0, 16, 4, 12, 4); drawMcPart(-0.14f, -0.765f, -0.14f, 0.14f, 0.015f, 0.14f, 0, 32, 4, 12, 4); glPopMatrix();
-        glPushMatrix(); glTranslatef(0.125f, 0.75f, 0f); drawMcPart(-0.125f, -0.75f, -0.125f, 0.125f, 0f, 0.125f, 16, 48, 4, 12, 4); drawMcPart(-0.14f, -0.765f, -0.14f, 0.14f, 0.015f, 0.14f, 0, 48, 4, 12, 4); glPopMatrix();
+        glPushMatrix(); glTranslatef(-0.125f, 0.75f, 0f); drawMcPart(-0.125f, -0.75f, -0.125f, 0.125f, 0f, 0.125f, 0, 16, 4, 12, 4); drawMcPart(-0.14f, -0.765f, -0.14f, 0.14f, 0.015f, 0.14f, 0, 32, 4, 12, 4); wear(3, aw); glPopMatrix();
+        glPushMatrix(); glTranslatef(0.125f, 0.75f, 0f); drawMcPart(-0.125f, -0.75f, -0.125f, 0.125f, 0f, 0.125f, 16, 48, 4, 12, 4); drawMcPart(-0.14f, -0.765f, -0.14f, 0.14f, 0.015f, 0.14f, 0, 48, 4, 12, 4); wear(3, aw); glPopMatrix();
         glPopMatrix();   // the same skin, layers and arm width as in third person (armour shows in its slots)
         glDisable(GL_ALPHA_TEST);
         glDisable(GL_DEPTH_TEST); if (cull) glEnable(GL_CULL_FACE);
@@ -1175,12 +1177,38 @@ public final class MarshintineGameApp {
     }
 
     /** v0.1.93: worn armour on the inventory model, as tinted shells over the body (the armour's own colour). */
+    /** v0.1.153: armour on one part of the player's figure, in Minecraft's shapes (0 head, 1 body, 2 an arm, 3 a leg); the skin is bound again after. */
+    private void wear(int part, float aw) {
+        int[] ids = menu.armorIds, tg = menu.armorTags;
+        if (ids[0] == 0 && ids[1] == 0 && ids[2] == 0 && ids[3] == 0) return;
+        boolean alpha = glIsEnabled(GL_ALPHA_TEST), blend = glIsEnabled(GL_BLEND);
+        switch (part) {
+            case 0 -> MarshintineArmourModel.head(ids, tg, 1f);
+            case 1 -> MarshintineArmourModel.body(ids, tg, 1f);
+            case 2 -> MarshintineArmourModel.arm(ids, tg, 1f, aw);
+            default -> MarshintineArmourModel.leg(ids, tg, 1f);
+        }
+        glEnable(GL_TEXTURE_2D); glBindTexture(GL_TEXTURE_2D, skinTexId); glColor3f(1f, 1f, 1f);
+        if (alpha) { glEnable(GL_ALPHA_TEST); glAlphaFunc(GL_GREATER, 0.1f); }
+        if (blend) glEnable(GL_BLEND);
+    }
     private void drawArmourShells() {
         glDisable(GL_TEXTURE_2D);
         for (int a = 0; a < 4; a++) {
             int id = menu.armorIds[a];
             if (id == 0) continue;
-            int rgb = MarshintineCurses.isLeather(id) ? MarshintineCurses.colourOf(menu.armorTags[a]) : MarshintineCombatGear.colourOf(id);   /* v0.1.152 dyed leather */
+            if (MarshintineCurses.isLeather(id)) {   /* v0.1.152 textured leather, dyed or plain, as in Minecraft */
+                int t = menu.armorTags[a];
+                switch (a) {
+                    case 0 -> MarshintineLeatherArt.helmet(t, 1f, -0.29f, 1.72f, -0.29f, 0.29f, 2.04f, 0.29f);
+                    case 1 -> MarshintineLeatherArt.chest(t, 1f, -0.29f, 0.98f, -0.16f, 0.29f, 1.53f, 0.16f);
+                    case 2 -> MarshintineLeatherArt.chest(t, 0.95f, -0.27f, 0.42f, -0.15f, 0.27f, 0.96f, 0.15f);
+                    default -> { MarshintineLeatherArt.boot(t, 1f, -0.27f, -0.02f, -0.16f, -0.01f, 0.20f, 0.16f); MarshintineLeatherArt.boot(t, 1f, 0.01f, -0.02f, -0.16f, 0.27f, 0.20f, 0.16f); }
+                }
+                glDisable(GL_TEXTURE_2D);
+                continue;
+            }
+            int rgb = MarshintineCombatGear.colourOf(id);
             float r = ((rgb >> 16) & 255) / 255f, g = ((rgb >> 8) & 255) / 255f, b = (rgb & 255) / 255f;
             glColor3f(r, g, b);
             switch (a) {
@@ -1786,6 +1814,12 @@ public final class MarshintineGameApp {
             }
             default -> {
                 if (block == MarshintineStates114.STONE_HOST && (def.placeMeta == MarshintinePumpkins.S_CARVED || def.placeMeta == MarshintinePumpkins.S_JACK)) { meta = MarshintinePumpkins.placeState(def.placeMeta, yaw); break; }   // v0.1.71: the face turns to you
+                if (block == MarshintineDecor.SHAPE_HOST && def.placeMeta == MarshintineDecor.SHAPE_BANNER_FOOT) {   /* v0.1.153 a banner: on a wall when a side was clicked, standing on top of a block; never on a ceiling */
+                    if (dy > 0) return true;
+                    if (dy == 0 && !MarshintineMeshBuilder.isCutOccluder(chunkWorld.getBlockIfLoaded(targetBlock[0], targetBlock[1], targetBlock[2]))) return true;
+                    meta = dy == 0 ? MarshintineDecor.SHAPE_WALL_BANNER : MarshintineDecor.SHAPE_BANNER_FOOT; break;
+                }
+                if (block == MarshintineDecor.SHAPE_HOST && def.placeMeta == MarshintineDecor.SHAPE_LOOM) { meta = MarshintineDecor.SHAPE_LOOM + (facing & 3); break; }   /* v0.1.153 the loom faces you */
                 if (block == MarshintineStates114.STONE_HOST && MarshintineBees.turnsToPlayer(def.placeMeta)) { meta = MarshintineBees.placeState(def.placeMeta, yaw); break; }   /* v0.1.150 a hive's mouth turns to you */
                 meta = machines.placeMeta(block, def.placeMeta, dx, dy, dz, bx, by, bz);   // v0.1.7 rails and machines
                 if (meta == Integer.MIN_VALUE) return false;
@@ -1797,11 +1831,15 @@ public final class MarshintineGameApp {
         if (here != AIR && !MarshintineBlockProps.isReplaceableVegetation(here)) return true;
         if (!MarshintineStates114.canStay(block, meta, MarshintineMeshBuilder.isCutOccluder(chunkWorld.getBlockIfLoaded(bx, by - 1, bz)), MarshintineMeshBuilder.isCutOccluder(chunkWorld.getBlockIfLoaded(bx, by + 1, bz)))) return true;   // v0.1.14 flowers, crystals, leaf litter need support
         boolean stand = block == MarshintineNewBlocks.STANDING_STONE && meta == MarshintineDecor.SHAPE_STAND_FOOT;   // v0.1.13 armor stands are 2 tall
+        boolean banner = block == MarshintineNewBlocks.STANDING_STONE && meta == MarshintineDecor.SHAPE_BANNER_FOOT;   /* v0.1.153 a standing banner is 2 tall */
+        if (banner && (by + 1 >= InfiniteChunkWorld.MAX_Y || chunkWorld.getBlock(bx, by + 1, bz) != AIR || collidesBoxAt(bx, by + 1, bz))) return true;
         boolean way = block == MarshintineStates114.STONE_HOST && meta == MarshintineWaystations.S_BASE;   /* v0.1.146 waystations are 2 tall */
         if (way && (by + 1 >= InfiniteChunkWorld.MAX_Y || chunkWorld.getBlock(bx, by + 1, bz) != AIR || collidesBoxAt(bx, by + 1, bz))) return true;
         if (stand && (by + 1 >= InfiniteChunkWorld.MAX_Y || chunkWorld.getBlock(bx, by + 1, bz) != AIR || collidesBoxAt(bx, by + 1, bz))) return true;
         chunkWorld.setBlock(bx, by, bz, block, meta);
         if (stand) { chunkWorld.setBlock(bx, by + 1, bz, block, MarshintineDecor.SHAPE_STAND_TOP); display.placeStand(bx, by, bz, yaw); }
+        if (banner) chunkWorld.setBlock(bx, by + 1, bz, block, MarshintineDecor.SHAPE_BANNER_TOP);
+        if (banner || (block == MarshintineNewBlocks.STANDING_STONE && meta == MarshintineDecor.SHAPE_WALL_BANNER)) display.placeBanner(bx, by, bz, menu.invTags[selectedSlot], !banner, yaw, dx, dz);
         if (way) { chunkWorld.setBlock(bx, by + 1, bz, block, MarshintineWaystations.S_TOP); MarshintineWaystations.placed(this, bx, by, bz); }
         if (block == MarshintineStates114.STONE_HOST && MarshintineBees.isHome(meta)) MarshintineBees.placed(this, bx, by, bz, meta, menu.invTags[selectedSlot]);
         if (block == MarshintineStates114.CLUSTER_HOST && MarshintineLamps.isCustom(meta)) MarshintineLamps.placed(this, bx, by, bz, menu.invTags[selectedSlot]);   /* v0.1.151 a Dyeable Candle keeps its colour */   /* v0.1.150 a carried colony moves in */
@@ -3350,6 +3388,26 @@ public final class MarshintineGameApp {
      * The other half of a bed (visual polish): beds placed now carry their direction (foot to head) in their state, so
      * breaking one breaks exactly its partner, never a neighbouring bed; older beds fall back to the one matching half.
      */
+    /** v0.1.153: a banner used on a bed lays it as the sheet; sneaking with an empty hand takes the sheet back. True when handled. */
+    boolean bedSheetUse() {
+        if (targetBlock == null) return false;
+        int x = targetBlock[0], y = targetBlock[1], z = targetBlock[2];
+        int tid = chunkWorld.getBlockIfLoaded(x, y, z) & 0xFF, meta = chunkWorld.getMeta(x, y, z);
+        int[] pt = bedPartner(x, y, z, tid == BED_HEAD, meta);
+        int ox = pt == null ? x : pt[0], oz = pt == null ? z : pt[2];
+        int held = menu.invIds[selectedSlot] & 0xFFFF;
+        if (held == MarshintineBanners.BANNER && menu.invCounts[selectedSlot] > 0) {
+            if (MarshintineBeds.laySheet(x, y, z, ox, oz, menu.invTags[selectedSlot])) { consumeHeld(); SoundEngine.playPop(); chat.addMessage("THE BANNER IS LAID AS THE BEDSHEET"); }
+            else chat.addMessage("THIS BED ALREADY HAS A SHEET - SNEAK WITH AN EMPTY HAND TO TAKE IT OFF");
+            return true;
+        }
+        if (held == 0 && windowHandle != 0 && GameOptions.isDown(windowHandle, GameOptions.Key.SNEAK) && MarshintineBeds.sheetAt(x, y, z) >= 0) {
+            int t = MarshintineBeds.takeSheet(x, y, z, ox, oz);
+            if (t >= 0) { menu.giveOrDrop(MarshintineBanners.BANNER, 1, t); SoundEngine.playPop(); }
+            return true;
+        }
+        return false;
+    }
     int[] bedPartner(int x, int y, int z, boolean head, int meta) {
         byte want = head ? BED : BED_HEAD;
         if ((meta & MarshintineBlockStates.BED_ORIENTED) != 0) {
@@ -3442,7 +3500,8 @@ public final class MarshintineGameApp {
         if (veil.dimension == MarshintineNexusHub.NEXUS && MarshintineElder.LOOT_ARCHIVE.equals(table)) MarshintineElder.dress(ids, cnts, menu.chestTags.computeIfAbsent(key, k -> new int[27]), new java.util.Random(activeRealmSeed ^ key.hashCode() ^ 0xE1DE5L));   /* v0.1.141 the Elder Tomes */
         if (veil.dimension == MarshintineSky.SKY) MarshintineSkyRelics.dress(ids, cnts, menu.chestTags.computeIfAbsent(key, k -> new int[27]), new java.util.Random(activeRealmSeed ^ key.hashCode() ^ 0x5E1C5L), MarshintineSkyRelics.richness(table));   /* v0.1.107 Sky relics */
         boolean pristine = MarshintineShatteredTower.LOOT_CROWN.equals(table) || MarshintineBattleTowers.LOOT_TOP.equals(table) || MarshintineEonTemples.LOOT.equals(table);
-        MarshintineCurses.dressLoot(ids, menu.chestTags.computeIfAbsent(key, k -> new int[27]), new java.util.Random(activeRealmSeed ^ key.hashCode() ^ 0xC0125EL), pristine);   /* v0.1.152 dyed leather, and curses on old gear */
+        MarshintineCurses.dressLoot(ids, menu.chestTags.computeIfAbsent(key, k -> new int[27]), new java.util.Random(activeRealmSeed ^ key.hashCode() ^ 0xC0125EL), pristine);
+        MarshintineBanners.dressLoot(table, ids, menu.chestTags.computeIfAbsent(key, k -> new int[27]), new java.util.Random(activeRealmSeed ^ key.hashCode() ^ 0xBA22E2L));   /* v0.1.153 pattern scrolls of the place's own set */   /* v0.1.152 dyed leather, and curses on old gear */
         menu.chestIds.put(key, ids); menu.chestCounts.put(key, cnts);
         InfiniteChunkWorld.Chunk ch = chunkWorld.chunks.get(InfiniteChunkWorld.key(Math.floorDiv(wx, 16), Math.floorDiv(wz, 16)));
         if (ch != null) ch.modified = true; // keep the looted chunk in the save so the chest is never re-rolled

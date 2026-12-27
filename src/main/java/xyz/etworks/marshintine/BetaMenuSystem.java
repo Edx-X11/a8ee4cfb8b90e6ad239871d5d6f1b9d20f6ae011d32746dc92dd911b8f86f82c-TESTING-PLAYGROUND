@@ -6,7 +6,7 @@ import java.util.*;
 import static org.lwjgl.opengl.GL11.*;
 
 public final class BetaMenuSystem {
-    public enum Screen { TITLE, SELECT_REALM, CREATE_REALM, IN_GAME, PAUSED, INVENTORY, CRAFTING_TABLE, CHEST_UI, KILN_UI, SKIN_WARDROBE, MULTIPLAYER, ENCHANT_UI, TINKER_UI, BOOK_UI, SIGN_UI, CATALOG, MODS, VOID_TERMINAL, ANVIL_UI, WAYSTONE_UI } public final int[] tinkerSlots = new int[3]; public final int[] tinkerCounts = new int[3]; public final int[] enchantSlots = new int[3]; public final int[] enchantCounts = new int[3]; public int enchantSeed = 101, enchantPower = 0; public final int[] backpackIds = new int[18]; public final int[] backpackCounts = new int[18]; public String directIpInput = "127.0.0.1"; public LanMultiplayer net;
+    public enum Screen { TITLE, SELECT_REALM, CREATE_REALM, IN_GAME, PAUSED, INVENTORY, CRAFTING_TABLE, CHEST_UI, KILN_UI, SKIN_WARDROBE, MULTIPLAYER, ENCHANT_UI, TINKER_UI, BOOK_UI, SIGN_UI, CATALOG, MODS, VOID_TERMINAL, ANVIL_UI, WAYSTONE_UI, LOOM_UI } public final int[] tinkerSlots = new int[3]; public final int[] tinkerCounts = new int[3]; public final int[] enchantSlots = new int[3]; public final int[] enchantCounts = new int[3]; public int enchantSeed = 101, enchantPower = 0; public final int[] backpackIds = new int[18]; public final int[] backpackCounts = new int[18]; public String directIpInput = "127.0.0.1"; public LanMultiplayer net;
     public final int[] invIds = new int[36];
     public final int[] invCounts = new int[36];
     public final int[] craftGrid = new int[4];
@@ -40,11 +40,12 @@ public final class BetaMenuSystem {
      */
     public final int[] invTags = new int[36], backpackTags = new int[18];
     public int cursorTag = 0;
+    public final int[] loomIds = new int[3], loomCounts = new int[3], loomTags = new int[3];   /* v0.1.153 the loom: banner, dye, pattern scroll */
     public final Map<String, int[]> chestTags = new HashMap<>();
     /** v0.1.40: how many of an item fit in one slot (its own limit: beds, tools, buckets and runestones stack lower than 64). */
     public static int cap(int id) { return MarshintineStorage.maxStack(id); }
     /** v0.1.151: items that stack only with the same tag (Dyeable Candles by colour, bee homes by their colony, filled bee jars). */
-    public static boolean byTag(int id) { int i = id & 0xFFFF; return i == MarshintineLamps.DYEABLE || i == MarshintineBees.BEE_NEST || i == MarshintineBees.BEEHIVE || i == MarshintineBees.BEE_JAR_FULL; }
+    public static boolean byTag(int id) { int i = id & 0xFFFF; return i == MarshintineLamps.DYEABLE || i == MarshintineBees.BEE_NEST || i == MarshintineBees.BEEHIVE || i == MarshintineBees.BEE_JAR_FULL || i == MarshintineBanners.BANNER || i == MarshintineBanners.DYEABLE_BED || i == MarshintineBanners.PATTERN_SCROLL; }   /* v0.1.153 banners stack only with the same design, scrolls with the same set */
     public static boolean tagged(int id) { return byTag(id) || id == 206 || id == 207 || id == MarshintineFireworks.STAR || id == MarshintineFireworks.ROCKET || MarshintineWriting.isScroll(id); }   /* v0.1.144 bug hunt: scrolls carry their writing in the tag too (moving one lost it) */
     /** v0.1.91: what keeps its tag when it moves: tagged items, and tools (their tag is their wear). */
     public static boolean keepsTag(int id) { return tagged(id) || (id & 0xFFFF) == MarshintineEnchants.BOOK || MarshintineEnchantedScrolls.is(id) || MarshintineWaystations.isWarpScroll(id) || MarshintineToolWear.wears(id) || MarshintineEnchants.enchantable(id); }   // v0.1.92: and anything that can carry enchantments
@@ -193,8 +194,15 @@ public final class BetaMenuSystem {
         if (dc != null) return dc;
         int[] lc = MarshintineCurses.dyeCraft(craftGrid, craftGridTags);   /* v0.1.152 dyed (and washed) leather */
         if (lc != null) return lc;
+        int[] bc = bannerAndBedCraft(craftGrid, craftGridTags); if (bc != null) return bc;   /* v0.1.153 */
         int[] fw = MarshintineFireworks.craft(craftGrid, craftGridTags);   // v0.1.7 shapeless firework recipes
         return fw != null ? fw : matchBetaRecipe(new int[]{craftGrid[0], craftGrid[1], 0, craftGrid[2], craftGrid[3], 0, 0, 0, 0});
+    }
+    /** v0.1.153: a plain banner and a dye (base colour), the Dyeable Bed and dyes (mixed colour), a bed and a dye (the nearest coloured bed). */
+    static int[] bannerAndBedCraft(int[] grid, int[] tags) {
+        int[] r = MarshintineBanners.dyeCraft(grid, tags); if (r != null) return r;
+        r = MarshintineBeds.dyeCraft(grid, tags); if (r != null) return r;
+        return MarshintineBeds.recolour(grid);
     }
     public int[] getTableResult() {
         int[] rp = MarshintineToolWear.repair(tableGrid, tableGridTags);   // v0.1.91
@@ -203,6 +211,7 @@ public final class BetaMenuSystem {
         if (dc != null) return dc;
         int[] lc = MarshintineCurses.dyeCraft(tableGrid, tableGridTags);   /* v0.1.152 */
         if (lc != null) return lc;
+        int[] bc = bannerAndBedCraft(tableGrid, tableGridTags); if (bc != null) return bc;   /* v0.1.153 */
         int[] fw = MarshintineFireworks.craft(tableGrid, tableGridTags);
         return fw != null ? fw : matchBetaRecipe(tableGrid);
     }
@@ -492,6 +501,8 @@ public final class BetaMenuSystem {
         if (shapes != null) return shapes;
         int[] v1116 = MarshintineSeas.recipe(p, h, w);   /* v0.1.116 the Cobalt and Sky Rods */
         if (v1116 != null) return v1116;
+        int[] v1153 = MarshintineBanners.recipe(p, h, w);   /* v0.1.153 the banner and the loom */
+        if (v1153 != null) return v1153;
         int[] v1151 = MarshintineLamps.recipe(p, h, w);   /* v0.1.151 candles (and their dyes), sea lamps, Marshstone lamps */
         if (v1151 != null) return v1151;
         int[] v1150 = MarshintineBees.recipe(p, h, w);   /* v0.1.150 hives, bottles, honey and wax blocks, the bee jar, the extractor */
@@ -565,6 +576,7 @@ public final class BetaMenuSystem {
     public interface RealmLauncher { void launchRealm(RealmEntry realm); void joinMultiplayer(String ip, String realmName, long seed); void openToLan(); void quitGame(); }
 
     public boolean handleClick(double mx, double my, int w, int h, boolean rightClick, RealmLauncher cb) {
+        pressIds = null; splitSeed = null;   /* v0.1.153 mouse tweaks: a new press starts a new gesture */
         if (screen == Screen.IN_GAME) return false;
         int cx = w / 2;
         if (screen == Screen.TITLE) {
@@ -669,6 +681,8 @@ for (int i = 0; i != 27; i++) if (hit(mx, my, px0 + 14 + (i % 9) * 40, py0 + 148
 for (int i = 0; i != 9; i++) if (hit(mx, my, px0 + 14 + i * 40, py0 + 276, 36, 36)) { if (ToolAttributeSystem.slotEnchantName.containsKey(500) && cursorId == enchantSlots[0]) { ToolAttributeSystem.slotEnchantName.put(i, ToolAttributeSystem.slotEnchantName.remove(500)); ToolAttributeSystem.slotEnchantLevel.put(i, ToolAttributeSystem.slotEnchantLevel.remove(500)); } swapSlot(invIds, invCounts, rightClick, i); return true; }
 } else if (screen == Screen.WAYSTONE_UI) {
     return clickWaystones(mx, my, w, h);   /* v0.1.146 */
+} else if (screen == Screen.LOOM_UI) {
+    return MarshintineLoom.click(this, mx, my, w, h, rightClick);   /* v0.1.153 */
 } else if (screen == Screen.ANVIL_UI) {
     return clickAnvil(mx, my, w, h, rightClick);   // v0.1.92
 } else if (screen == Screen.ENCHANT_UI) {
@@ -730,7 +744,8 @@ return true;
     public boolean handleScroll(double mx, double my, int w, int h, double yoff) {
         if (screen == Screen.CATALOG) { catalog.scroll(yoff); return true; }
         if (screen == Screen.VOID_TERMINAL) { MarshintineVoidNet.scrollBy(yoff); return true; }   // v0.1.25
-        if (screen != Screen.INVENTORY && screen != Screen.CRAFTING_TABLE && screen != Screen.CHEST_UI && screen != Screen.KILN_UI) return false; if ((screen == Screen.INVENTORY || screen == Screen.CRAFTING_TABLE) && mx > w - 216) { jei.scroll.addScroll((float) (-yoff * 38.0)); return true; }
+        if (screen == Screen.LOOM_UI) { if (MarshintineLoom.scrollBy(this, mx, my, w, h, yoff)) return true; }   /* v0.1.153 */
+        if (screen != Screen.INVENTORY && screen != Screen.CRAFTING_TABLE && screen != Screen.CHEST_UI && screen != Screen.KILN_UI && screen != Screen.LOOM_UI) return false; if ((screen == Screen.INVENTORY || screen == Screen.CRAFTING_TABLE) && mx > w - 216) { jei.scroll.addScroll((float) (-yoff * 38.0)); return true; }
         if ((screen == Screen.INVENTORY || screen == Screen.CRAFTING_TABLE) && GameOptions.recipeBook) { int gx = w / 2 - 190 - 208, gy = h / 2 - 145; if (gx >= 6 && hit(mx, my, gx, gy, 198, 326)) { guideScroll += yoff > 0 ? -1 : yoff < 0 ? 1 : 0; if (guideScroll < 0) guideScroll = 0; return true; } }   /* v0.1.95 */
         int steps = MarshintineControls.listSteps(yoff); if (steps == 0) return true;   // a touchpad's small steps add up to one item
         int cx = w / 2, px0 = cx - 190, py0 = h / 2 - 145;
@@ -743,9 +758,10 @@ return true;
         return true;
     }
 
-    public void resetDrag() { lastDragSlot = -1; }
+    public void resetDrag() { lastDragSlot = -1; if (split != null || pressIds != null) { split = null; splitSeed = null; pressIds = null; } }
 
     public void handleDrag(double mx, double my, int w, int h, boolean rightButton) {
+        if (screen == Screen.LOOM_UI) { MarshintineLoom.drag(this, mx, my, w, h, rightButton); return; }   /* v0.1.153 painting a pattern */
         if (screen != Screen.INVENTORY && screen != Screen.CRAFTING_TABLE && screen != Screen.CHEST_UI) return;
         int cx = w / 2, px0 = cx - 190, py0 = h / 2 - 145;
         if (screen == Screen.INVENTORY) {
@@ -761,16 +777,99 @@ return true;
         for (int i = 0; i != 9; i++) if (hit(mx, my, px0 + 14 + i * 40, py0 + 276, 36, 36)) { dragSlot(invIds, invCounts, i, i, rightButton); return; }
     }
 
+    // ---- v0.1.153 Mouse Tweaks: our own take on the mod's dragging and wheel tricks -----------------------------------
+    int[] pressIds; int pressIdx = -1;               // the slot the button went down on (the click has already dealt with it)
+    int[] splitSeed; int[] splitSeedIds, splitSeedCounts;   // a whole stack just set down by a left click: {slot, id, count}
+    /** A live even split: the slots dragged over, what each held before, and the pool being spread. */
+    static final class Split { final java.util.List<int[]> ids = new java.util.ArrayList<>(), counts = new java.util.ArrayList<>(); final java.util.List<Integer> idx = new java.util.ArrayList<>(), before = new java.util.ArrayList<>(); int id, pool; }
+    Split split;
+
+    /** True if slot idx of ids is in the live split (so the slot can be drawn marked). */
+    public boolean inSplit(int[] ids, int idx) { if (split == null) return false; for (int k = 0; k < split.idx.size(); k++) if (split.ids.get(k) == ids && split.idx.get(k) == idx) return true; return false; }
+
+    /** Spreads the pool evenly over the split's slots, as far as each has room; what is left stays on the cursor. */
+    void spreadSplit() {
+        Split s = split; int n = s.idx.size(), cap = cap(s.id);
+        for (int k = 0; k < n; k++) { int[] I = s.ids.get(k), C = s.counts.get(k); int i = s.idx.get(k); C[i] = s.before.get(k); I[i] = C[i] == 0 ? 0 : s.id; }
+        int left = s.pool, each = s.pool / n;
+        for (int k = 0; k < n; k++) { int[] I = s.ids.get(k), C = s.counts.get(k); int i = s.idx.get(k); int put = Math.min(each, cap - C[i]); if (put > 0) { I[i] = s.id; C[i] += put; left -= put; } }
+        cursorId = left > 0 ? s.id : 0; cursorCount = left; cursorTag = 0;
+    }
+    boolean takesSplit(int[] ids, int[] counts, int idx, int id) { return ids[idx] == 0 || (ids[idx] == id && counts[idx] < cap(id)); }
+
     private void dragSlot(int[] ids, int[] counts, int uid, int idx, boolean rightButton) {
         if (uid == lastDragSlot) return;
+        boolean first = lastDragSlot == -1;
         lastDragSlot = uid;
-        if (rightButton && cursorId != 0 && cursorCount != 0 && !tagged(cursorId) && (ids[idx] == 0 || (ids[idx] == cursorId && counts[idx] < cap(cursorId)))) {
-            ids[idx] = cursorId; counts[idx]++; cursorCount--; if (cursorCount == 0) cursorId = 0;
-        } else if (!rightButton && shiftDown && ids[idx] != 0) {
-            swapSlot(ids, counts, false, idx);
+        if (first && ids == pressIds && idx == pressIdx) return;   // the press already acted on this slot (no second item on a right-drag)
+        if (!GameOptions.mouseTweaks) {   // the old behaviour only
+            if (rightButton && cursorId != 0 && cursorCount != 0 && !tagged(cursorId) && (ids[idx] == 0 || (ids[idx] == cursorId && counts[idx] < cap(cursorId)))) { ids[idx] = cursorId; counts[idx]++; cursorCount--; if (cursorCount == 0) cursorId = 0; }
+            else if (!rightButton && shiftDown && ids[idx] != 0) swapSlot(ids, counts, false, idx);
+            return;
+        }
+        if (rightButton) {   // right-drag: one item into every slot passed over
+            if (cursorId != 0 && cursorCount != 0 && !tagged(cursorId) && (ids[idx] == 0 || (ids[idx] == cursorId && counts[idx] < cap(cursorId)))) { ids[idx] = cursorId; counts[idx]++; cursorCount--; if (cursorCount == 0) cursorId = 0; SoundEngine.playUiClick(); }
+            return;
+        }
+        if (shiftDown) { if (ids[idx] != 0) swapSlot(ids, counts, false, idx); return; }   // shift-drag: each stack passed over moves across
+        if (split == null && splitSeed != null && cursorId == 0) {   // the stack just set down starts an even split as soon as the drag leaves it
+            int si = splitSeed[0], sid = splitSeed[1], sc = splitSeed[2];
+            if (splitSeedIds[si] == sid && splitSeedCounts[si] == sc && takesSplit(ids, counts, idx, sid)) {
+                split = new Split(); split.id = sid; split.pool = sc;
+                split.ids.add(splitSeedIds); split.counts.add(splitSeedCounts); split.idx.add(si); split.before.add(0);
+                splitSeedCounts[si] = 0; splitSeedIds[si] = 0; splitSeed = null;
+            } else if (splitSeedIds[si] != sid || splitSeedCounts[si] != sc) splitSeed = null;   // the stack was moved: no split (passing a different item keeps it waiting)
+        }
+        if (split != null) {
+            if (inSplit(ids, idx) || !takesSplit(ids, counts, idx, split.id) || split.idx.size() >= split.pool) return;
+            split.ids.add(ids); split.counts.add(counts); split.idx.add(idx); split.before.add(ids[idx] == 0 ? 0 : counts[idx]);
+            spreadSplit(); SoundEngine.playUiClick();
+            return;
+        }
+        if (cursorId != 0 && !keepsTag(cursorId) && ids[idx] == cursorId && cursorCount < cap(cursorId)) {   // holding a stack: drag over its like to gather them up
+            int take = Math.min(cap(cursorId) - cursorCount, counts[idx]); cursorCount += take; counts[idx] -= take; if (counts[idx] == 0) ids[idx] = 0;
+            SoundEngine.playPop();
         }
     }
-    private void scrollSlots(int[] ids, int[] counts, int idx, int steps) { for (int k = Math.min(64, Math.abs(steps)); k > 0; k--) scrollSlot(ids, counts, idx, steps > 0); }
+    private void scrollSlots(int[] ids, int[] counts, int idx, int steps) {
+        if (GameOptions.wheelTweak && cursorId == 0 && wheelTransfer(ids, counts, idx, steps)) return;   /* v0.1.153 mouse tweaks: the wheel moves items between sections */
+        for (int k = Math.min(64, Math.abs(steps)); k > 0; k--) scrollSlot(ids, counts, idx, steps > 0);
+    }
+
+    /** The other side of a slot for the wheel: chest and inventory swap; in the inventory, the hotbar and the main rows. {ids, counts, from, to} */
+    Object[] otherSide(int[] ids, int idx) {
+        if (screen == Screen.CHEST_UI) {
+            int[] cIds = chestIds.computeIfAbsent(activeChestKey, k -> new int[27]), cCnts = chestCounts.computeIfAbsent(activeChestKey, k -> new int[27]);
+            return ids == invIds ? new Object[]{cIds, cCnts, 0, 27} : new Object[]{invIds, invCounts, 0, 36};
+        }
+        if (ids != invIds) return null;
+        return idx < 9 ? new Object[]{invIds, invCounts, 9, 36} : new Object[]{invIds, invCounts, 0, 9};
+    }
+
+    /** Wheel down over a slot sends one item across (onto a like stack first, then a free slot); wheel up pulls one of the same item back into it. */
+    boolean wheelTransfer(int[] ids, int[] counts, int idx, int steps) {
+        Object[] o = otherSide(ids, idx); if (o == null) return false;
+        int[] oi = (int[]) o[0], oc = (int[]) o[1]; int from = (Integer) o[2], to = (Integer) o[3];
+        boolean moved = false;
+        for (int k = Math.min(64, Math.abs(steps)); k > 0; k--) {
+            if (steps < 0) {   // push one away
+                int id = ids[idx]; if (id == 0 || counts[idx] <= 0 || keepsTag(id)) break;
+                int dst = -1;
+                for (int i = from; i < to && dst < 0; i++) if (oi[i] == id && oc[i] < cap(id)) dst = i;
+                for (int i = from; i < to && dst < 0; i++) if (oi[i] == 0) dst = i;
+                if (dst < 0) break;
+                oi[dst] = id; oc[dst]++; counts[idx]--; if (counts[idx] == 0) ids[idx] = 0; moved = true;
+            } else {           // pull one in
+                int id = ids[idx]; if (id == 0 || keepsTag(id) || counts[idx] >= cap(id)) break;
+                int src = -1;
+                for (int i = to - 1; i >= from && src < 0; i--) if (oi[i] == id && oc[i] > 0) src = i;
+                if (src < 0) break;
+                oc[src]--; if (oc[src] == 0) oi[src] = 0; counts[idx]++; moved = true;
+            }
+        }
+        if (moved) SoundEngine.playUiClick();
+        return moved || steps < 0;   // wheel up with nothing like it on the other side: the old pick-up onto the cursor (the touchpad fix)
+    }
     private void scrollSlot(int[] ids, int[] counts, int idx, boolean pullOne) {
         if (tagged(cursorId) || tagged(ids[idx])) return;
         if (pullOne && ids[idx] != 0 && counts[idx] != 0 && (cursorId == 0 || (cursorId == ids[idx] && cursorCount < cap(cursorId)))) {
@@ -821,6 +920,7 @@ return true;
         // Hand back whatever is still sitting in the 2x2 inventory grid and the 3x3 table grid.
         giveBack(craftGrid, craftCounts, craftGridTags); giveBack(tableGrid, tableCounts, tableGridTags);
         giveBack(enchantSlots, enchantCounts, enchantTags); giveBack(tinkerSlots, tinkerCounts, tinkerTags); giveBack(anvilIds, anvilCounts, anvilTags);   // v0.1.92: with their tags
+        giveBack(loomIds, loomCounts, loomTags);   /* v0.1.153 */
         if (cursorId != 0 && cursorCount > 0) giveOrDrop(cursorId, cursorCount, cursorTag);
         cursorId = 0; cursorCount = 0; cursorTag = 0;
     }
@@ -884,7 +984,7 @@ return true;
         invCounts[idx] = cnt;
         return true;
     }
-    private void swapSlot(int[] ids, int[] counts, boolean rightClick, int idx) { if (ids == invIds && tryShiftMoveInv(idx)) return;
+    private void swapSlot(int[] ids, int[] counts, boolean rightClick, int idx) { pressIds = ids; pressIdx = idx; if (ids == invIds && tryShiftMoveInv(idx)) return;
         if (shiftDown && ids == invIds) {
             if (screen == Screen.CHEST_UI) { int[] cIds = chestIds.computeIfAbsent(activeChestKey, k -> new int[27]); int[] cCnts = chestCounts.computeIfAbsent(activeChestKey, k -> new int[27]); quickMove(invIds, invCounts, idx, cIds, cCnts, 0, 27); return; }
             if (screen == Screen.KILN_UI) {   // fuel to the fuel slot, anything else to the first free input
@@ -915,7 +1015,7 @@ return true;
             return;
         }
         if (cursorId == 0) { cursorId = ids[idx]; cursorCount = counts[idx]; cursorTag = tagAt(tg, idx); ids[idx] = 0; counts[idx] = 0; setTag(tg, idx, 0); }
-        else if (ids[idx] == 0) { ids[idx] = cursorId; counts[idx] = cursorCount; setTag(tg, idx, cursorTag); cursorId = 0; cursorCount = 0; cursorTag = 0; }
+        else if (ids[idx] == 0) { if (!keepsTag(cursorId) && cursorCount > 1) splitSeed = new int[]{idx, cursorId, cursorCount}; splitSeedIds = ids; splitSeedCounts = counts; ids[idx] = cursorId; counts[idx] = cursorCount; setTag(tg, idx, cursorTag); cursorId = 0; cursorCount = 0; cursorTag = 0; }   /* v0.1.153: the stack may yet be spread by dragging on */
         else if (ids[idx] == cursorId && (!tagged(cursorId) || (byTag(cursorId) && tagAt(tg, idx) == cursorTag))) { int m = Math.max(0, Math.min(cap(cursorId) - counts[idx], cursorCount)); counts[idx] += m; cursorCount -= m; if (cursorCount == 0) cursorId = 0; }
         else { int tid = ids[idx]; int tc = counts[idx]; int tt = tagAt(tg, idx); ids[idx] = cursorId; counts[idx] = cursorCount; setTag(tg, idx, cursorTag); cursorId = tid; cursorCount = tc; cursorTag = tt; }
     }
@@ -1090,6 +1190,8 @@ return true;
             else if (richTip != null || hoverTip != null) drawRichTip(richTip != null ? richTip : MarshintineTooltip.plain(hoverTip, 1.5f), mouseX, mouseY, w, h);   /* v0.1.140 clean tooltips: short wrapped lines, never across the screen */
         } else if (screen == Screen.WAYSTONE_UI) {
             drawWaystones(w, h);   /* v0.1.146 the Worlds Waystones */
+        } else if (screen == Screen.LOOM_UI) {
+            MarshintineLoom.draw(this, w, h);   /* v0.1.153 */
         } else if (screen == Screen.ANVIL_UI) {
             drawAnvil(w, h);   // v0.1.92
         } else if (screen == Screen.ENCHANT_UI) {
@@ -1279,6 +1381,13 @@ return true;
         else if (richTip != null || hoverTip != null) drawRichTip(richTip != null ? richTip : MarshintineTooltip.plain(hoverTip, 1.1f), mouseX, mouseY, w, h);   /* v0.1.140 clean tooltips: short wrapped lines, never across the screen */
     }
 
+    /** v0.1.153: clicks on the inventory's rows under a station's panel (shared by the loom). */
+    boolean clickInventoryRows(double mx, double my, int w, int h, boolean rightClick) {
+        int cx = w / 2, px0 = cx - 190, py0 = h / 2 - 145;
+        for (int i = 0; i != 27; i++) if (hit(mx, my, px0 + 14 + (i % 9) * 40, py0 + 148 + (i / 9) * 40, 36, 36)) { swapSlot(invIds, invCounts, rightClick, 9 + i); return true; }
+        for (int i = 0; i != 9; i++) if (hit(mx, my, px0 + 14 + i * 40, py0 + 276, 36, 36)) { swapSlot(invIds, invCounts, rightClick, i); return true; }
+        return true;
+    }
     private boolean clickAnvil(double mx, double my, int w, int h, boolean rightClick) {
         int cx = w / 2, px0 = cx - 190, py0 = h / 2 - 145;
         if (hit(mx, my, px0 + ANVIL_AX, py0 + ANVIL_Y, 36, 36)) { swapSlot(anvilIds, anvilCounts, rightClick, 0); return true; }
@@ -1495,6 +1604,8 @@ return true;
             drawIsometricBlock(x + 6, y + 5, sz - 12, id);
             MarshintineLamps.swatch(this, x + 6, y + 5, sz - 12, id, tag);   /* v0.1.151 a Dyeable Candle's colour */
             MarshintineCurses.swatch(this, x + 6, y + 5, sz - 12, id, tag);   /* v0.1.152 dyed leather */
+            MarshintineBanners.slotIcon(this, x + 6, y + 5, sz - 12, id, tag);   /* v0.1.153 the banner's own design */
+            MarshintineBeds.swatch(this, x + 6, y + 5, sz - 12, id, tag);
             if (count != 1) { glDisable(GL_TEXTURE_2D); String num = String.valueOf(count); drawText(x + sz - (num.length() * 9) - 3, y + sz - 12, num, 1.4f, 0.99f, 0.97f, 0.98f); }
             if (hasItemGlint(id, x * 31 + y) || hasItemGlint(id, -1) || MarshintineEnchants.any(tag)) drawEnchantShimmer(x + 6, y + 5, sz - 12, id);   // v0.1.93: a pink shimmer over the item itself
             if (MarshintineToolWear.wears(id)) {   // v0.1.91: real wear, carried in the slot's tag
@@ -1510,7 +1621,7 @@ return true;
                 glDisable(GL_TEXTURE_2D); glColor3f(0.1f, 0.1f, 0.1f); fillRect(x + 4, y + sz - 6, sz - 8, 3);
                 glColor3f(1f - pct, pct, 0.25f); fillRect(x + 4, y + sz - 6, (int) ((sz - 8) * pct), 3);
                 if (hovered) { int sIdx = (y > 400) ? ((x - ((1280 - 396) / 2 + 14)) / 40) : -1; String ench = ToolAttributeSystem.slotEnchantName.containsKey(sIdx) ? " [" + ToolAttributeSystem.slotEnchantName.get(sIdx) + " " + ToolAttributeSystem.slotEnchantLevel.get(sIdx) + "]" : ""; hoverTip = blockFullName(id) + " (" + curD + "/" + maxD + ")" + ench; richTip = MarshintineTooltip.forItem(blockFullName(id), tag, curD + "/" + maxD, false, ench.isEmpty() ? null : ench.trim()); }
-            } else if (hovered) { hoverTip = blockFullName(id) + MarshintineBaubles.tip(id); richTip = MarshintineWaystations.isWarpScroll(id) ? MarshintineWaystations.tooltip(tag) : MarshintineWriting.writable(id) ? MarshintineWriting.tooltip(id, tag, blockFullName(id)) : MarshintineTooltip.forItem(blockFullName(id), tag, "", false, MarshintineBaubles.tip(id) + MarshintineEnchantedScrolls.note(id) + MarshintineLamps.note(id, tag) + MarshintineCurses.note(id, tag)); }   // v0.1.112: what a bauble does
+            } else if (hovered) { hoverTip = blockFullName(id) + MarshintineBaubles.tip(id); richTip = MarshintineWaystations.isWarpScroll(id) ? MarshintineWaystations.tooltip(tag) : MarshintineWriting.writable(id) ? MarshintineWriting.tooltip(id, tag, blockFullName(id)) : MarshintineTooltip.forItem(blockFullName(id), tag, "", false, MarshintineBaubles.tip(id) + MarshintineEnchantedScrolls.note(id) + MarshintineLamps.note(id, tag) + MarshintineCurses.note(id, tag) + MarshintineBanners.note(id, tag)); }   // v0.1.112: what a bauble does
         }
     }
 
