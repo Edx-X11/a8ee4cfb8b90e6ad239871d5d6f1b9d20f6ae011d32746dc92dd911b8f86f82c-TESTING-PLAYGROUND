@@ -109,7 +109,7 @@ public final class MarshintineInputHandler {
                         return;
                     }
                     boolean typingSearch = (sc == BetaMenuSystem.Screen.INVENTORY || sc == BetaMenuSystem.Screen.CRAFTING_TABLE) && app.menu.jei.searchFocused;
-                    if (!typingSearch && (sc == BetaMenuSystem.Screen.INVENTORY || sc == BetaMenuSystem.Screen.CRAFTING_TABLE || sc == BetaMenuSystem.Screen.CHEST_UI || sc == BetaMenuSystem.Screen.KILN_UI || sc == BetaMenuSystem.Screen.ENCHANT_UI || sc == BetaMenuSystem.Screen.TINKER_UI || sc == BetaMenuSystem.Screen.ANVIL_UI || sc == BetaMenuSystem.Screen.LOOM_UI || sc == BetaMenuSystem.Screen.SMITH_UI)) {
+                    if (!typingSearch && (sc == BetaMenuSystem.Screen.INVENTORY || sc == BetaMenuSystem.Screen.CRAFTING_TABLE || sc == BetaMenuSystem.Screen.CHEST_UI || sc == BetaMenuSystem.Screen.KILN_UI || sc == BetaMenuSystem.Screen.ENCHANT_UI || sc == BetaMenuSystem.Screen.TINKER_UI || sc == BetaMenuSystem.Screen.ANVIL_UI || sc == BetaMenuSystem.Screen.LOOM_UI || sc == BetaMenuSystem.Screen.SMITH_UI || sc == BetaMenuSystem.Screen.MASON_UI)) {
                         app.menu.returnAllGridItems(); app.menu.screen = BetaMenuSystem.Screen.IN_GAME; app.cursorLocked = true;
                         glfwSetInputMode(win, GLFW_CURSOR, GLFW_CURSOR_DISABLED); app.firstMouse = true;
                         return;
@@ -123,7 +123,7 @@ public final class MarshintineInputHandler {
                     if (app.menu.screen == BetaMenuSystem.Screen.MODS) { app.menu.screen = BetaMenuSystem.Screen.TITLE; return; }
                     if (BetterStatsTracker.statsOpen) { BetterStatsTracker.statsOpen = false; app.cursorLocked = true; glfwSetInputMode(win, GLFW_CURSOR, GLFW_CURSOR_DISABLED); app.firstMouse = true; return; }
                     if (app.menu.screen == BetaMenuSystem.Screen.IN_GAME) { app.worldLifecycle.saveActiveRealm(); app.menu.screen = BetaMenuSystem.Screen.PAUSED; app.cursorLocked = false; glfwSetInputMode(win, GLFW_CURSOR, GLFW_CURSOR_NORMAL); }
-                    else if (app.menu.screen == BetaMenuSystem.Screen.PAUSED || app.menu.screen == BetaMenuSystem.Screen.INVENTORY || app.menu.screen == BetaMenuSystem.Screen.CRAFTING_TABLE || app.menu.screen == BetaMenuSystem.Screen.CHEST_UI || app.menu.screen == BetaMenuSystem.Screen.KILN_UI || app.menu.screen == BetaMenuSystem.Screen.ENCHANT_UI || app.menu.screen == BetaMenuSystem.Screen.TINKER_UI || app.menu.screen == BetaMenuSystem.Screen.ANVIL_UI || app.menu.screen == BetaMenuSystem.Screen.WAYSTONE_UI || app.menu.screen == BetaMenuSystem.Screen.LOOM_UI || app.menu.screen == BetaMenuSystem.Screen.SMITH_UI) {
+                    else if (app.menu.screen == BetaMenuSystem.Screen.PAUSED || app.menu.screen == BetaMenuSystem.Screen.INVENTORY || app.menu.screen == BetaMenuSystem.Screen.CRAFTING_TABLE || app.menu.screen == BetaMenuSystem.Screen.CHEST_UI || app.menu.screen == BetaMenuSystem.Screen.KILN_UI || app.menu.screen == BetaMenuSystem.Screen.ENCHANT_UI || app.menu.screen == BetaMenuSystem.Screen.TINKER_UI || app.menu.screen == BetaMenuSystem.Screen.ANVIL_UI || app.menu.screen == BetaMenuSystem.Screen.WAYSTONE_UI || app.menu.screen == BetaMenuSystem.Screen.LOOM_UI || app.menu.screen == BetaMenuSystem.Screen.SMITH_UI || app.menu.screen == BetaMenuSystem.Screen.MASON_UI) {
                         app.menu.returnAllGridItems(); app.menu.screen = BetaMenuSystem.Screen.IN_GAME; app.cursorLocked = true; glfwSetInputMode(win, GLFW_CURSOR, GLFW_CURSOR_DISABLED); app.firstMouse = true;
                     }
                 } else if (key == GLFW_KEY_R && action == GLFW_PRESS && app.menu.screen == BetaMenuSystem.Screen.IN_GAME && app.creative) {   // v0.1.27: creative only (was a free teleport in survival)
@@ -251,6 +251,7 @@ public final class MarshintineInputHandler {
                     if (MarshintineWriting.rightClick(app)) { app.swingTimer = 1.0f; return; }   /* v0.1.143 dyed signs and the Writer's Table */
                     if (MarshintineLibrary.rightClick(app, glfwGetKey(win, GLFW_KEY_LEFT_SHIFT) == GLFW_PRESS)) { app.swingTimer = 1.0f; return; }   /* v0.1.142 chiseled bookshelves and lecterns */   /* v0.1.137 breakers, the Starcradle and the ticket gates */
                     if (MarshintineSubsystemOrchestrator.handleRightClickAny(app)) { app.swingTimer = 1.0f; return; }
+            if (MarshintineMasonryPlay.rightClick(app, glfwGetKey(win, GLFW_KEY_LEFT_SHIFT) == GLFW_PRESS)) return;   /* v0.1.160 chisels, the Bit Pouch, templates, shaped blocks and the benches */
             if (app.targetBlock != null) {
                         byte hitBlock = app.chunkWorld.getBlock(app.targetBlock[0], app.targetBlock[1], app.targetBlock[2]);
                         // SUBSYSTEMS: waystones, berry foraging and farming

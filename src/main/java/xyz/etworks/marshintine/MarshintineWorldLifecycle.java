@@ -89,6 +89,7 @@ public final class MarshintineWorldLifecycle {
         try { MarshintineNexusHub.save(MarshintineNexusHub.file(dir)); } catch (java.io.IOException e) { System.out.println("[NEXUS] save failed: " + e); }   /* v0.1.138 */
         try { MarshintineUndercityPower.save(MarshintineUndercityPower.file(dir)); } catch (java.io.IOException e) { System.out.println("[UNDERCITY] save failed: " + e); }   /* v0.1.137 */
         MarshintineFarTerrain.save();   /* v0.1.158 */
+        MarshintineMasonry.save();   /* v0.1.160 masonry/: carved blocks */
         try { MarshintineAirships.save(MarshintineAirships.file(dir), app.airships); } catch (java.io.IOException e) { System.out.println("[AIRSHIPS] save failed: " + e); }   // v0.1.26
         final MarshintinePlayerData.Player p = new MarshintinePlayerData.Player();
         p.x = app.px; p.y = app.py; p.z = app.pz; p.yaw = app.yaw; p.pitch = app.pitch;
@@ -161,6 +162,7 @@ public final class MarshintineWorldLifecycle {
         MarshintineScripting.loadState(dir.resolve("scripts_state.properties"));
         MarshintineBooks.open(dir);                          // v0.1.5: books/book_<id>.dat
         MarshintineFarTerrain.open(dir);                     /* v0.1.158 far_lod/: the land seen, for the far view */
+        MarshintineMasonry.openRealm(dir);                   /* v0.1.160 masonry/: carved blocks and the template book */
         MarshintineWaystations.open(dir);
         MarshintineBees.open(dir);
         MarshintineBanners.open(dir); MarshintineBeds.open(dir);   /* v0.1.153 banners.txt (designs) and beds.txt (colours and sheets) */
@@ -266,6 +268,7 @@ public final class MarshintineWorldLifecycle {
         app.machines.reset(app.activeRealmSeed);   // v0.1.7 carts, rockets, cages
         app.veil.reset(); app.chunkWorld.dimension = 0; MarshintineRegionStorage.dimension = null;   // v0.1.9
         MarshintineFarTerrain.open(null);   /* v0.1.158 saves and closes the far land */
+        MarshintineMasonry.save(); MarshintineMasonry.openRealm(null);   /* v0.1.160 */
         app.mapData.open(null, 0L); MarshintineBooks.open(null); MarshintineWaystations.open(null); MarshintineBees.open(null); MarshintineLamps.open(app, null); MarshintineBanners.open(null); MarshintineBeds.open(null); app.thrownEggs.clear(); MarshintinePassiveMobs.pendingDrops.clear();
         app.drops.clear();
         MarshintineFluidEngine.reset();

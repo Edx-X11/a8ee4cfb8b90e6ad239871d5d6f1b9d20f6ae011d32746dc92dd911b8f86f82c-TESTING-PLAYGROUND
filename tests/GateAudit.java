@@ -94,6 +94,8 @@ public class GateAudit {
             for (MarshintineDyes.Dye d : MarshintineDyes.ALL) { int[] rb = MarshintineBeds.recolour(new int[]{29, d.id(), 0, 0}); if (rb != null) outputs.add(rb[0]); }
             int[] r2 = MarshintineBeds.recolour(new int[]{728, 655, 0, 0}); if (r2 != null) outputs.add(r2[0]); }
           { int[] o = MarshintineTrims.recipe(new int[]{85, 85, 10, 10, 10, 10}, 3, 2); if (o != null) outputs.add(o[0]); int[] c = MarshintineTrims.copyCraft(new int[]{85, 85, 85, 85, MarshintineTrims.TEMPLATE, 85, 85, 25, 85}, new int[]{0, 0, 0, 0, 3, 0, 0, 0, 0}); if (c != null) outputs.add(c[0]); }   // v0.1.154
+          { int[][][] mg = {{{85, 12}, {2, 1}}, {{85, 141, 12, 12}, {2, 2}}, {{184, 140, 184, 184, 184, 184}, {2, 3}}, {{143, 3}, {2, 1}}, {{25, 25, 25, 3, 85, 3}, {2, 3}}, {{10, 10, 10, 4, 85, 4}, {2, 3}}};   // v0.1.160 Highland Masonry
+            for (int[][] g : mg) { int[] o = MarshintineMasonryArt.recipe(g[0], g[1][0], g[1][1]); if (o != null) outputs.add(o[0]); } }
           for (MarshintineDyes.Dye d : MarshintineDyes.ALL) { int[] o = d.source() == 563 ? MarshintineDyes.recipe(new int[]{563, 563}, 1, 2) : MarshintineDyes.recipe(new int[]{d.source()}, 1, 1); if (o != null) outputs.add(o[0]); } }
         List<String> noRecipe = new ArrayList<>();
         for (int id = 245; id <= last; id++) {

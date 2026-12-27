@@ -315,6 +315,7 @@ final class MarshintineMachinesGlue {
     /** After a v0.1.7 block was broken. */
     void onBroken(int id, int meta, int x, int y, int z) {
         MarshintineTorches.popAround(app, x, y, z);   /* v0.1.149: torches standing on it or hung on it come off */
+        if (id == MarshintineMasonry.HOST) MarshintineMasonryPlay.broken(app, meta, x, y, z);   /* v0.1.160 a carved block gives back its shape or its stone */
         MarshintineLamps.broken(app, id, meta, x, y, z);   /* v0.1.151 the rest of a group of candles */
         if (id == MarshintineStates114.STONE_HOST) MarshintineBees.broken(app, meta, x, y, z);   /* v0.1.150 a broken hive lets its bees out, or keeps them with Silk Touch */
         if (id == MarshintineNewBlocks.PISTON || id == MarshintineNewBlocks.PISTON_HEAD) app.logic().mech.onBroken(x, y, z, id, meta);

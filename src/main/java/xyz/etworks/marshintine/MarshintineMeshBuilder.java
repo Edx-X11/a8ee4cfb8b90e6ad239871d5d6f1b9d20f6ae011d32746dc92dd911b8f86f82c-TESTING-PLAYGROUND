@@ -1635,6 +1635,82 @@ public final class MarshintineMeshBuilder {
         }
     }
 
+    static final MarshintineMasonry.Carve MISSING_CARVE = MarshintineMasonry.full(3, 0, 8);
+    /**
+     * v0.1.160 a carved block: its faces merged into rectangles (MarshintineMasonry.faces), each showing its own piece
+     * of the material's picture, so the grain of the stone runs on across cuts. Faces on the block's own sides are left
+     * out against a whole block, the same as on a full block.
+     */
+    private void emitCarved(int lx, int y, int lz, int wx, int wz) {
+        MarshintineMasonry.Carve c = MarshintineMasonry.get(wx, y, wz);
+        if (c == null) c = MISSING_CARVE;   // its record not here yet (a co-op guest): a plain block until it comes
+        int[] f = MarshintineMasonry.faces(c);
+        int[][] tiles = new int[6][];
+        boolean[] hidden = new boolean[6];
+        for (int d = 0; d < 6; d++) {
+            tiles[d] = MarshintineMasonry.faceTile(c.mat, c.matMeta, d);
+            hidden[d] = slabCovers(lx + (d == 4 ? 1 : d == 5 ? -1 : 0), y + (d == 0 ? 1 : d == 1 ? -1 : 0), lz + (d == 2 ? 1 : d == 3 ? -1 : 0));
+        }
+        float inv = 1f / c.res, t = 0.9999f / 16f;
+        for (int i = 0; i + 6 < f.length; i += 7) {
+            int dir = f[i], layer = f[i + 1];
+            if (f[i + 6] == 1 && hidden[dir]) continue;
+            float A0 = f[i + 2] * inv, B0 = f[i + 3] * inv, A1 = f[i + 4] * inv, B1 = f[i + 5] * inv;
+            float tu = tiles[dir][0] / 16f, tv = tiles[dir][1] / 16f;
+            float shade = (dir == 0 ? 1f : dir == 1 ? 0.5f : dir <= 3 ? 0.8f : 0.6f) * (f[i + 6] == 2 ? 0.56f : 1f);   /* the floor of a rune lies in shade */
+            col(shade, shade, shade);
+            switch (dir) {
+                case 0 -> { float yy = y + (layer + 1) * inv, x0 = wx + A0, x1 = wx + A1, z0 = wz + B0, z1 = wz + B1;
+                    v(x0, yy, z0, tu + A0 * t, tv + B0 * t); v(x0, yy, z1, tu + A0 * t, tv + B1 * t); v(x1, yy, z1, tu + A1 * t, tv + B1 * t); v(x1, yy, z0, tu + A1 * t, tv + B0 * t); }
+                case 1 -> { float yy = y + layer * inv, x0 = wx + A0, x1 = wx + A1, z0 = wz + B0, z1 = wz + B1;
+                    v(x0, yy, z1, tu + A0 * t, tv + B1 * t); v(x0, yy, z0, tu + A0 * t, tv + B0 * t); v(x1, yy, z0, tu + A1 * t, tv + B0 * t); v(x1, yy, z1, tu + A1 * t, tv + B1 * t); }
+                case 2 -> { float zz = wz + (layer + 1) * inv, x0 = wx + A0, x1 = wx + A1, y0 = y + B0, y1 = y + B1;
+                    v(x0, y0, zz, tu + A0 * t, tv + (1 - B0) * t); v(x1, y0, zz, tu + A1 * t, tv + (1 - B0) * t); v(x1, y1, zz, tu + A1 * t, tv + (1 - B1) * t); v(x0, y1, zz, tu + A0 * t, tv + (1 - B1) * t); }
+                case 3 -> { float zz = wz + layer * inv, x0 = wx + A0, x1 = wx + A1, y0 = y + B0, y1 = y + B1;
+                    v(x1, y0, zz, tu + (1 - A1) * t, tv + (1 - B0) * t); v(x0, y0, zz, tu + (1 - A0) * t, tv + (1 - B0) * t); v(x0, y1, zz, tu + (1 - A0) * t, tv + (1 - B1) * t); v(x1, y1, zz, tu + (1 - A1) * t, tv + (1 - B1) * t); }
+                case 4 -> { float xx = wx + (layer + 1) * inv, z0 = wz + A0, z1 = wz + A1, y0 = y + B0, y1 = y + B1;
+                    v(xx, y0, z1, tu + (1 - A1) * t, tv + (1 - B0) * t); v(xx, y0, z0, tu + (1 - A0) * t, tv + (1 - B0) * t); v(xx, y1, z0, tu + (1 - A0) * t, tv + (1 - B1) * t); v(xx, y1, z1, tu + (1 - A1) * t, tv + (1 - B1) * t); }
+                default -> { float xx = wx + layer * inv, z0 = wz + A0, z1 = wz + A1, y0 = y + B0, y1 = y + B1;
+                    v(xx, y0, z0, tu + A0 * t, tv + (1 - B0) * t); v(xx, y0, z1, tu + A1 * t, tv + (1 - B0) * t); v(xx, y1, z1, tu + A1 * t, tv + (1 - B1) * t); v(xx, y1, z0, tu + A0 * t, tv + (1 - B1) * t); }
+            }
+        }
+    }
+
+    /**
+     * v0.1.160 the benches. The Mason's: a slab of smooth stone on stone legs, a round whetstone in its frame, a chisel
+     * and a mallet laid on the top. The Joiner's: an oak bench with a vice, a bow saw on the top and a curl of shavings.
+     */
+    private void emitBench(int wx, int y, int wz, boolean joiner, int f) {
+        int[] pl = tileUv(PLANKS, 0), st = tileUv((byte) 25, 0), sl = tileUv((byte) 3, 0), lg = tileUv(LOG, 1);
+        float pu = pl[0] * T16, pv = pl[1] * T16, su = st[0] * T16, sv = st[1] * T16, lu = sl[0] * T16, lv = sl[1] * T16, gu = lg[0] * T16, gv = lg[1] * T16;
+        if (!joiner) {
+            for (float[] p : new float[][]{{1, 0, 1, 4, 11, 4}, {12, 0, 1, 15, 11, 4}, {1, 0, 12, 4, 11, 15}, {12, 0, 12, 15, 11, 15}})   // stone legs
+                emitBoxTint(wx, y, wz, turn16(f, p[0], p[1], p[2], p[3], p[4], p[5]), lu, lv, 0.78f, 0.80f, 0.84f);
+            emitBoxTint(wx, y, wz, turn16(f, 2, 4, 2, 14, 5, 14), lu, lv, 0.70f, 0.72f, 0.76f);           // a low shelf
+            emitBoxTint(wx, y, wz, turn16(f, 0, 11, 0, 16, 14, 16), su, sv, 1.00f, 1.00f, 1.00f);         // the smooth stone top
+            emitBoxTint(wx, y, wz, turn16(f, 10, 14, 6, 11, 19, 7), pu, pv, 0.70f, 0.54f, 0.36f);         // the whetstone's frame
+            emitBoxTint(wx, y, wz, turn16(f, 10, 14, 13, 11, 19, 14), pu, pv, 0.70f, 0.54f, 0.36f);
+            emitBoxTint(wx, y, wz, turn16(f, 9, 14.5f, 7.5f, 12, 18.5f, 12.5f), lu, lv, 0.92f, 0.90f, 0.84f);   // the round stone
+            emitBoxTint(wx, y, wz, turn16(f, 10.4f, 18.5f, 6.8f, 10.6f, 18.7f, 13.2f), pu, pv, 0.60f, 0.46f, 0.30f);   // its axle
+            emitBoxTint(wx, y, wz, turn16(f, 2, 14, 3, 7, 14.6f, 4), pu, pv, 0.82f, 0.62f, 0.40f);       // a chisel: grip
+            emitBoxTint(wx, y, wz, turn16(f, 7, 14, 3.2f, 9, 14.4f, 3.8f), su, sv, 0.62f, 0.66f, 0.72f); // its blade
+            emitBoxTint(wx, y, wz, turn16(f, 3, 14, 9, 4, 14.8f, 14), pu, pv, 0.74f, 0.56f, 0.36f);      // a mallet: handle
+            emitBoxTint(wx, y, wz, turn16(f, 2, 14, 7, 5.5f, 16.5f, 9.5f), pu, pv, 0.86f, 0.68f, 0.46f); // its head
+        } else {
+            for (float[] p : new float[][]{{1, 0, 2, 3, 11, 4}, {13, 0, 2, 15, 11, 4}, {1, 0, 12, 3, 11, 14}, {13, 0, 12, 15, 11, 14}})   // oak legs
+                emitBoxTint(wx, y, wz, turn16(f, p[0], p[1], p[2], p[3], p[4], p[5]), gu, gv, 0.92f, 0.86f, 0.80f);
+            emitBoxTint(wx, y, wz, turn16(f, 2, 3, 3, 14, 4.5f, 13), pu, pv, 0.76f, 0.62f, 0.46f);       // the stretcher
+            emitBoxTint(wx, y, wz, turn16(f, 0, 11, 1, 16, 14, 15), pu, pv, 0.96f, 0.82f, 0.64f);        // the thick oak top
+            emitBoxTint(wx, y, wz, turn16(f, 12, 8, 0, 16, 14, 1.5f), pu, pv, 0.70f, 0.56f, 0.40f);      // the vice's jaw
+            emitBoxTint(wx, y, wz, turn16(f, 13.5f, 10, -1.5f, 14.5f, 11, 0), su, sv, 0.50f, 0.52f, 0.56f);   // its screw handle
+            emitBoxTint(wx, y, wz, turn16(f, 2, 14, 6, 11, 14.3f, 8), su, sv, 0.80f, 0.84f, 0.90f);      // a bow saw: blade
+            emitBoxTint(wx, y, wz, turn16(f, 2, 14, 8, 3, 17, 9), pu, pv, 0.62f, 0.46f, 0.28f);          // its frame
+            emitBoxTint(wx, y, wz, turn16(f, 10, 14, 8, 11, 17, 9), pu, pv, 0.62f, 0.46f, 0.28f);
+            emitBoxTint(wx, y, wz, turn16(f, 2, 17, 8, 11, 17.6f, 9), pu, pv, 0.62f, 0.46f, 0.28f);
+            emitBoxTint(wx, y, wz, turn16(f, 5, 14, 11, 8, 14.8f, 13), pu, pv, 1.00f, 0.92f, 0.74f);     // a curl of shavings
+        }
+    }
+
     /** A full, opaque block in that cell (it hides the slab face against it). */
     private boolean slabCovers(int lx, int y, int lz) { byte n = snap.getLocal(lx, y, lz); return OCCLUDER[n & 0xFF] && !WATERLOGGED[n & 0xFF]; }
     /** Another natural slab beside it: the two meet flush. */
@@ -2583,6 +2659,8 @@ public final class MarshintineMeshBuilder {
         if (b == LANTERN && MarshintineDecor.lampKind(m) != 0) { emitLamp(wx, y, wz, m); return true; }
         if (b == MarshintineNewBlocks.LILY_PAD && MarshintineDecor.mountKind(b, m) != 0) { emitMount(wx, y, wz, m); return true; }
         if (b == MarshintineNewBlocks.STANDING_STONE && MarshintineNaturalSlabs.isMeta(m)) { emitNaturalSlab(lx, y, lz, wx, wz, m); return true; }   /* v0.1.155 */
+        if (b == MarshintineNewBlocks.STANDING_STONE && m == MarshintineMasonry.S_CARVED) { emitCarved(lx, y, lz, wx, wz); return true; }   /* v0.1.160 */
+        if (b == MarshintineNewBlocks.STANDING_STONE && m >= MarshintineMasonry.S_MASON_BENCH && m <= MarshintineMasonry.S_JOINER_BENCH + 3) { emitBench(wx, y, wz, m >= MarshintineMasonry.S_JOINER_BENCH, (m - MarshintineMasonry.S_MASON_BENCH) & 3); return true; }
         if (b == MarshintineNewBlocks.STANDING_STONE && m >= MarshintineDecor.SHAPE_BANNER_FOOT && m <= MarshintineDecor.SHAPE_WALL_BANNER) return true;   /* v0.1.153 the banner itself is drawn with the display blocks */
         if (b == MarshintineNewBlocks.STANDING_STONE && m >= MarshintineDecor.SHAPE_LOOM && m <= MarshintineDecor.SHAPE_LOOM + 3) { emitLoom(wx, y, wz, m - MarshintineDecor.SHAPE_LOOM); return true; }
         if (b == MarshintineNewBlocks.STANDING_STONE && m >= MarshintineDecor.SHAPE_SMITHING && m <= MarshintineDecor.SHAPE_SMITHING + 3) { emitSmithing(wx, y, wz, m - MarshintineDecor.SHAPE_SMITHING); return true; }

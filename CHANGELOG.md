@@ -18,6 +18,39 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.160: Highland Masonry
+
+- **Carve any block of stone or wood, part by part.**
+  - The **Mason's Chisel** cuts parts an eighth of a block a side.
+  - The **Fine-Point Hammer and Chisel** cuts parts a sixteenth of a block a side, for fine work and lettering.
+  - Sneak and use a chisel in the air to choose how much one cut takes: a single part, a small cube, or the whole layer of a face.
+- **The Bit Pouch** keeps the parts you cut.
+  - Use it to set parts back, or to build freely out of small parts.
+  - Sneak and use it on a block to crumble the block into it.
+  - Sneak and use it in the air to take a whole block back out.
+- **The Masonry Template** remembers a carving's shape and cuts any block of stone or wood the same way.
+- **Runes.** A blank template turns through the eight runes of the old standing stones. Cut them into any face, the Slate Megalith and the Runestone included.
+- **The Mason's Bench and the Joiner's Bench.**
+  - Lay in a block and take it as slabs, vertical slabs, stairs, corner stairs, walls, pillars (with bases and capitals), panels, posts, arches, quarters, slopes or cornices.
+  - Every shape is of exactly that block: stairs of every stone and wood.
+- **Placing shaped blocks.** They place turned to you, and upside down against the upper half of a side or under a ceiling. Broken, they come back as themselves.
+- **Carvings behave like real blocks.**
+  - You aim, collide and dig part by part.
+  - A carving digs as fast as its own stone or wood.
+  - Light catches the edges of every cut, and the floors of runes lie in shade.
+- **Saving and co-op.** Carvings are saved with the realm in their own folder, and in co-op everyone sees every carving.
+
+### For developers
+
+- **States:** carved blocks are shape-host state 36, with a record by place (`MarshintineMasonry`). The benches are states 37 to 44.
+- **Items:** 747 to 753.
+- **Saves:** `masonry/` region files and `masonry/templates.txt`.
+- **Co-op:** shared records use `carve`.
+- **Limit:** at most 1024 carved blocks a chunk.
+- **Showcase:** new commands `shaped` and `runecut`.
+- **Tests:** V01160MasonryTest runs 73 checks.
+- Removed Attam.
+
 ## Alpha v0.1.159: Far Detail and Heaped Clouds
 
 - **Sharper far land at every setting.**

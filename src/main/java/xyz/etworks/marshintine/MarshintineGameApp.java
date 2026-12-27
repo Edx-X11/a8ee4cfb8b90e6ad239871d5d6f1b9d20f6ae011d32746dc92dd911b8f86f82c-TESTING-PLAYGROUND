@@ -817,7 +817,7 @@ public final class MarshintineGameApp {
             if (by < InfiniteChunkWorld.MIN_Y || by >= InfiniteChunkWorld.MAX_Y) break;
             byte b = chunkWorld.getBlock(bx, by, bz);
             // plants only count inside their compact selection box (v0.1.4), so the ray can pass beside them
-            if (b != AIR && b != WATER && MarshintineBlockProps.selectionContains(b, chunkWorld.getMeta(bx, by, bz), px + dx * t - bx, eyeY + dy * t - by, pz + dz * t - bz)) { targetBlock = new int[]{bx, by, bz}; placeBlock = (prevX == bx && prevY == by && prevZ == bz) ? new int[]{bx, by + 1, bz} : new int[]{prevX, prevY, prevZ}; break; }   /* v0.1.155: through the open top of a half block, place above it */
+            if (b != AIR && b != WATER && MarshintineBlockProps.selectionContains(b, chunkWorld.getMeta(bx, by, bz), px + dx * t - bx, eyeY + dy * t - by, pz + dz * t - bz) && (!MarshintineMasonry.isCarved(b, chunkWorld.getMeta(bx, by, bz)) || MarshintineMasonry.rayHits(bx, by, bz, px, eyeY, pz, dx, dy, dz))) {   /* v0.1.160 through the cut-away parts of a carving */ targetBlock = new int[]{bx, by, bz}; placeBlock = (prevX == bx && prevY == by && prevZ == bz) ? new int[]{bx, by + 1, bz} : new int[]{prevX, prevY, prevZ}; break; }   /* v0.1.155: through the open top of a half block, place above it */
             if (bx == prevX && by == prevY && bz == prevZ) continue;
             prevX = bx; prevY = by; prevZ = bz;
         }
@@ -827,8 +827,9 @@ public final class MarshintineGameApp {
             byte tid = chunkWorld.getBlock(targetBlock[0], targetBlock[1], targetBlock[2]); int tool = MarshintineToolWear.heldOrHand(selectedSlot);   // v0.1.91: a broken tool digs like a hand
             // Hardness and the right tool come from data/marshintine_blocks.rbis (v0.1.4); hardness -1 cannot be broken
             // v0.1.69: the classic timings (MarshintineMining): speed / hardness / 30 a tick, / 100 without a good enough tool
-            boolean harvest = MarshintineTools121.canHarvest(tool, tid & 0xFF, chunkWorld.getMeta(targetBlock[0], targetBlock[1], targetBlock[2]));
-            int mineId = MarshintinePumpkins.mineAs(tid, chunkWorld.getMeta(targetBlock[0], targetBlock[1], targetBlock[2]));   // v0.1.71: pumpkins cut like wood
+            boolean carvedT = MarshintineMasonry.isCarved(tid, chunkWorld.getMeta(targetBlock[0], targetBlock[1], targetBlock[2]));   /* v0.1.160 a carved block digs as its stone or wood */
+            boolean harvest = carvedT ? MarshintineTools121.canHarvest(tool, MarshintineMasonryPlay.mineAs(targetBlock[0], targetBlock[1], targetBlock[2]), MarshintineMasonryPlay.mineMeta(targetBlock[0], targetBlock[1], targetBlock[2])) : MarshintineTools121.canHarvest(tool, tid & 0xFF, chunkWorld.getMeta(targetBlock[0], targetBlock[1], targetBlock[2]));
+            int mineId = carvedT ? MarshintineMasonryPlay.mineAs(targetBlock[0], targetBlock[1], targetBlock[2]) : MarshintinePumpkins.mineAs(tid, chunkWorld.getMeta(targetBlock[0], targetBlock[1], targetBlock[2]));   // v0.1.71: pumpkins cut like wood
             int effLvl = Math.max("EFFICIENCY".equals(ToolAttributeSystem.slotEnchantName.get(selectedSlot)) ? ToolAttributeSystem.slotEnchantLevel.getOrDefault(selectedSlot, 1) : 0, heldEnch(MarshintineEnchants.EFFICIENCY));   // v0.1.92
             float mult = MarshintineMining.perSecond(mineId, tool, harvest, effLvl, gear.miningMultiplier(MarshintineBlockData.tool(mineId))) * MarshintineShrines.miningScale() * MarshintineSkyForge.digScale(heldEnch(MarshintineEnchants.SKYFORGED) > 0 ? menu.invTags[selectedSlot] : 0) * MarshintineBaubles.digScale();   /* v0.1.112 Miner's Bands */   // v0.1.75: Gormal, or the gods' anger; v0.1.108 Skyforged
             boolean guardedDrive = MarshintineVoidNet.protectedDrive(veil.blocks, targetBlock[0], targetBlock[1], targetBlock[2]);
@@ -1842,6 +1843,7 @@ public final class MarshintineGameApp {
                 }
                 if (block == MarshintineDecor.SHAPE_HOST && def.placeMeta == MarshintineDecor.SHAPE_LOOM) { meta = MarshintineDecor.SHAPE_LOOM + (facing & 3); break; }   /* v0.1.153 the loom faces you */
                 if (block == MarshintineDecor.SHAPE_HOST && def.placeMeta == MarshintineDecor.SHAPE_SMITHING) { meta = MarshintineDecor.SHAPE_SMITHING + (facing & 3); break; }   /* v0.1.154 */
+                if (block == MarshintineDecor.SHAPE_HOST && (def.placeMeta == MarshintineMasonry.S_MASON_BENCH || def.placeMeta == MarshintineMasonry.S_JOINER_BENCH)) { meta = def.placeMeta + (facing & 3); break; }   /* v0.1.160 the benches face you */
                 if (block == MarshintineStates114.STONE_HOST && MarshintineBees.turnsToPlayer(def.placeMeta)) { meta = MarshintineBees.placeState(def.placeMeta, yaw); break; }   /* v0.1.150 a hive's mouth turns to you */
                 meta = machines.placeMeta(block, def.placeMeta, dx, dy, dz, bx, by, bz);   // v0.1.7 rails and machines
                 if (meta == Integer.MIN_VALUE) return false;

@@ -2,6 +2,7 @@
 
 | Version | Headline |
 |---|---|
+| 0.1.160 | Highland Masonry |
 | 0.1.159 | Far Detail and Heaped Clouds |
 | 0.1.158 | Far Land |
 | 0.1.157 | Far Horizons |

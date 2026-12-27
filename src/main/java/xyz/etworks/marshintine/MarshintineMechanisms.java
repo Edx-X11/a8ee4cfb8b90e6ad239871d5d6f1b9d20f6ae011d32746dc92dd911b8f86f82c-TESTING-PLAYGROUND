@@ -158,7 +158,8 @@ public final class MarshintineMechanisms {
         int b = id & 0xFF;
         return b == 170 || b == MONSTER_CAGE || b == PISTON_HEAD || b == HOPPER || b == DISPENSER
                 || b == 14 || b == 27 || b == 8 || b == 41 || b == SLATE_DOOR || b == 33 || b == 36
-                || b == 31 || b == 69 || b == 70 || b == 73 || (b >= 221 && b <= 224);
+                || b == 31 || b == 69 || b == 70 || b == 73 || (b >= 221 && b <= 224)
+                || b == 255;   /* v0.1.160 the shape host: carvings, banners and benches keep data by place, so they stay put */
     }
 
     /** Things a push simply crushes (plants, wire, torches, buttons ...) - they pop off as items. */

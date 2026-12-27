@@ -4,7 +4,7 @@
 the old floor of the world into the deep strata, and find what was left behind: empty villages, buried halls and
 citadels floating in the high air. Build, farm, sail, fight, and share a realm with friends.
 
-*Alpha v0.1.159. Proprietary software, see [LICENSE](LICENSE) and the [EULA](EULA.md).*
+*Alpha v0.1.160. Proprietary software, see [LICENSE](LICENSE) and the [EULA](EULA.md).*
 
 ![Highland meadows](docs/screenshots/highland-meadows.jpg)
 
@@ -41,6 +41,7 @@ MarshLauncher; press **PLAY**. Step-by-step help: **[docs/](docs/README.md)**.
 - Land that climbs in natural half steps, so hillsides are gentle to walk and soft to look at.
 - Survival and Creative, crafting and building, machines, boats and gliders.
 - Hand-shaded armour in nine materials, with fifty trims to make a set your own.
+- Highland Masonry: chisel any stone or wood part by part, cut runes into the old standing stones, and turn any block into slabs, stairs, walls, pillars and arches at the Mason's and Joiner's Benches.
 - A record of your journey in the Highland Compendium.
 - Co-op with friends over the internet or your local network, with signed player profiles and peer-to-peer chat.
 - Mods packed as signed `.rbicrate` files.

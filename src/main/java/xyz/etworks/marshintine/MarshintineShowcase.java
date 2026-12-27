@@ -25,6 +25,7 @@ public final class MarshintineShowcase {
     static final java.util.Set<String> spawned = new java.util.HashSet<>();
     record Shot(String name, double x, double z, String height, float yaw, float pitch, float time, String weather, boolean hud, String page) { }
     static final List<Shot> SHOTS = new ArrayList<>();
+    static final List<String[]> MASONS = new ArrayList<>();   /* v0.1.160 shaped x y z shape facing mat meta flip | runecut x y z rune faces mat meta */
     static final List<int[]> KIT = new ArrayList<>(), PLACES = new ArrayList<>(), CANDLE_COLS = new ArrayList<>(), STANDS = new ArrayList<>();
     static final List<String[]> BANNERS = new ArrayList<>(), BEDS = new ArrayList<>();   /* v0.1.153 */
     static int XP_LEVEL = -1;
@@ -50,6 +51,7 @@ public final class MarshintineShowcase {
                     case "booktitle" -> bookTitle = l.substring(9).trim();
                     case "fardetail" -> GameOptions.farDetail = Integer.parseInt(p[1]);   /* v0.1.158 */
                     case "cloudmap" -> MarshintineVolumetricClouds.cloudMapPath = p[1];   /* v0.1.158 try a painted cloud map */
+                    case "shaped", "runecut" -> MASONS.add(p);   /* v0.1.160 */
                     case "cloudheight" -> MarshintineVolumetricClouds.cloudHeightPath = p[1];   /* v0.1.159 and a painted height map */
                     case "distance" -> { GameOptions.renderDistance = Integer.parseInt(p[1]); SodiumRendererOpt.renderDistance = MarshintineFarTerrain.nearChunks(GameOptions.renderDistance); }   /* v0.1.157 up to 100 */
                     case "place" -> PLACES.add(new int[]{Integer.parseInt(p[1]), p[2].startsWith("g") ? Integer.MIN_VALUE + Integer.parseInt(p[2].substring(1)) : Integer.parseInt(p[2]), Integer.parseInt(p[3]), Integer.parseInt(p[4]), p.length > 5 ? Integer.parseInt(p[5]) : 0});   // v0.1.92: x y z id meta (y "g1" = one above the ground)
@@ -113,7 +115,7 @@ public final class MarshintineShowcase {
         g.hideHud = !s.hud();
         if (s.page() != null) { MarshintineSettingsScreen.open = true; MarshintineSettingsScreen.page = MarshintineSettingsScreen.Page.valueOf(s.page()); g.menu.screen = BetaMenuSystem.Screen.PAUSED; }
         else if (MarshintineSettingsScreen.open) { MarshintineSettingsScreen.open = false; g.menu.screen = BetaMenuSystem.Screen.IN_GAME; }
-        if (!s.name().matches(".*_(inv|leather|table|anvil|skyforge|altar|lore|crown|relic|fill|waygui|loom|smith).*") && (g.menu.screen == BetaMenuSystem.Screen.INVENTORY || g.menu.screen == BetaMenuSystem.Screen.CRAFTING_TABLE || g.menu.screen == BetaMenuSystem.Screen.ANVIL_UI || g.menu.screen == BetaMenuSystem.Screen.LOOM_UI || g.menu.screen == BetaMenuSystem.Screen.SMITH_UI))
+        if (!s.name().matches(".*_(inv|leather|table|anvil|skyforge|altar|lore|crown|relic|fill|waygui|loom|smith|mason).*") && (g.menu.screen == BetaMenuSystem.Screen.INVENTORY || g.menu.screen == BetaMenuSystem.Screen.CRAFTING_TABLE || g.menu.screen == BetaMenuSystem.Screen.ANVIL_UI || g.menu.screen == BetaMenuSystem.Screen.LOOM_UI || g.menu.screen == BetaMenuSystem.Screen.SMITH_UI))
             g.menu.screen = BetaMenuSystem.Screen.IN_GAME;   /* v0.1.118: a screen opened for one shot no longer stays open for the next */
         if (s.name().contains("_inv") && g.menu.screen != BetaMenuSystem.Screen.INVENTORY) {   // v0.1.66: the inventory open over the view
             int[] ids = {24, 147, 12, 108, 85, 35, 102, 87, 41}, n = {2, 3, 8, 1, 6, 17, 5, 2, 1};
@@ -179,6 +181,14 @@ public final class MarshintineShowcase {
             for (int i = 0; i < wt.length; i++) { g.menu.invIds[18 + i] = wt[i]; g.menu.invCounts[18 + i] = 1; g.menu.invTags[18 + i] = MarshintineTrims.apply(wt[i], 0, 101 + (i * 3) % 20, MarshintineTrims.MATERIALS[(i * 5) % 16].item()); }
             g.menu.screen = BetaMenuSystem.Screen.SMITH_UI; g.menu.mouseX = 0; g.menu.mouseY = 0;
         }
+        if (s.name().contains("_mason")) {   /* v0.1.160 a bench's screen: a stack laid in and the pillar chosen */
+            g.menu.benchKind = s.name().contains("_masonj") ? 1 : 0;
+            g.menu.benchIds[0] = g.menu.benchKind == 1 ? 10 : 25; g.menu.benchCounts[0] = 24; g.menu.benchTags[0] = 0; g.menu.benchShape = 6;
+            int[] kit = {MarshintineMasonry.MASON_CHISEL, MarshintineMasonry.FINE_CHISEL, MarshintineMasonry.BIT_POUCH, MarshintineMasonry.TEMPLATE, MarshintineMasonry.SHAPED, MarshintineMasonry.SHAPED, MarshintineMasonry.SHAPED, 3, 10};
+            int[] kt = {0, 2, MarshintineMasonry.pouchTag(3, 0, 9000), 3, MarshintineMasonry.shapedTag(3, 0, 2), MarshintineMasonry.shapedTag(25, 0, 9), MarshintineMasonry.shapedTag(10, 0, 0), 0, 0};
+            for (int i = 0; i < 9; i++) { g.menu.invIds[9 + i] = kit[i]; g.menu.invCounts[9 + i] = kit[i] == MarshintineMasonry.SHAPED ? 16 : kit[i] < 256 ? 64 : 1; g.menu.invTags[9 + i] = kt[i]; }
+            g.menu.screen = BetaMenuSystem.Screen.MASON_UI; g.menu.mouseX = 0; g.menu.mouseY = 0;
+        }
         if (s.name().contains("_trims")) {   /* v0.1.154 every stand's armour trimmed, in different trims and materials */
             int n = 0;
             for (Map.Entry<String, int[]> e : g.display.data.entrySet()) {
@@ -203,6 +213,17 @@ public final class MarshintineShowcase {
             int py = pl[1];
             if (py < Integer.MIN_VALUE + 1000) { int off = py - Integer.MIN_VALUE; py = 0; for (int yy = 400; yy > 0; yy--) { int b = g.chunkWorld.getBlockIfLoaded(pl[0], yy, pl[2]) & 0xFF; if (b != 0 && b != 5 && b != 97 && !(b == MarshintineStates114.STONE_HOST && yy > 0 && false)) { py = yy + off; break; } } pl[1] = py; System.out.println("[SHOWCASE] placed at y " + py); }
             g.chunkWorld.setBlock(pl[0], py, pl[2], pl[3], pl[4]);
+        }
+        for (String[] q : MASONS) {   /* v0.1.160 carved blocks for the masonry shots */
+            int x = Integer.parseInt(q[1]), y = Integer.parseInt(q[2]), z = Integer.parseInt(q[3]);
+            if (!g.chunkWorld.chunks.containsKey(InfiniteChunkWorld.key(Math.floorDiv(x, 16), Math.floorDiv(z, 16)))) continue;
+            if (STAGE != null && !stageBuilt) break;   // after the yard is cleared, or it clears them
+            if (MarshintineMasonry.get(x, y, z) != null && MarshintineMasonry.isCarved(g.chunkWorld.getBlock(x, y, z), g.chunkWorld.getMeta(x, y, z))) continue;
+            MarshintineMasonry.Carve c;
+            if (q[0].equals("shaped")) c = MarshintineMasonry.shaped(Integer.parseInt(q[6]), Integer.parseInt(q[7]), Integer.parseInt(q[4]), Integer.parseInt(q[5]), q.length > 8 && q[8].equals("1"));
+            else { c = MarshintineMasonry.full(Integer.parseInt(q[6]), Integer.parseInt(q[7]), 16); for (char f : q[5].toCharArray()) { MarshintineMasonry.Carve r = MarshintineMasonry.rune(c, Integer.parseInt(q[4]), f - '0'); if (r != null) c = r; } }
+            MarshintineMasonry.put(x, y, z, c);
+            g.chunkWorld.setBlock(x, y, z, MarshintineMasonry.HOST, MarshintineMasonry.S_CARVED);
         }
         if (!fxGatesAdded && !FX_GATES.isEmpty()) {   /* v0.1.147 */
             fxGatesAdded = true;

@@ -620,4 +620,11 @@ game.register_items([
     { id: 744, key: "dyeable_bed", name: "DYEABLE BED", icon: [15, 41], stack: 1, category: :decoration },
     { id: 745, key: "smithing_table", name: "SMITHING TABLE", icon: [0, 42], stack: 64, category: :decoration },   // v0.1.154
     { id: 746, key: "arantrumrr_template", name: "ARANTRUMRR TEMPLATE", icon: [1, 42], stack: 16, category: :decoration },
+    { id: 747, key: "shaped_block", name: "SHAPED BLOCK", icon: [2, 42], stack: 64, category: :building_materials },   // v0.1.160 Highland Masonry
+    { id: 748, key: "masons_chisel", name: "MASON'S CHISEL", icon: [3, 42], stack: 1, category: :tools },
+    { id: 749, key: "fine_point_chisel", name: "FINE-POINT HAMMER AND CHISEL", icon: [4, 42], stack: 1, category: :tools },
+    { id: 750, key: "bit_pouch", name: "BIT POUCH", icon: [5, 42], stack: 1, category: :tools },
+    { id: 751, key: "masonry_template", name: "MASONRY TEMPLATE", icon: [6, 42], stack: 1, category: :tools },
+    { id: 752, key: "masons_bench", name: "MASON'S BENCH", icon: [7, 42], stack: 64, category: :decoration },
+    { id: 753, key: "joiners_bench", name: "JOINER'S BENCH", icon: [8, 42], stack: 64, category: :decoration },
 ])

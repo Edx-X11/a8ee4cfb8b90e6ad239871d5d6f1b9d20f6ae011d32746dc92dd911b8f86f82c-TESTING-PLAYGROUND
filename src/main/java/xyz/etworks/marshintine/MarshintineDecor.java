@@ -125,6 +125,8 @@ public final class MarshintineDecor {
         else if (dry(id) == SHAPE_HOST && meta == SHAPE_WALL_BANNER) boxes = List.of();
         else if (isLoom(id, meta) || isSmithing(id, meta)) boxes = List.of(new float[]{0, 0, 0, 1, 1, 1});
         else if (MarshintineNaturalSlabs.is(id, meta)) boxes = List.of(MarshintineNaturalSlabs.BOX);   /* v0.1.155 a half step of ground */
+        else if (MarshintineMasonry.isCarved(id, meta)) boxes = MarshintineMasonry.boxes(x, y, z);   /* v0.1.160 a carved block, part by part */
+        else if (MarshintineMasonry.isBench(id, meta)) boxes = List.of(new float[]{0, 0, 0, 1, 1, 1});
         else if (MarshintineBees.isHoneyState(dry(id), meta)) boxes = List.of(MarshintineBees.HONEY_BOX);   /* v0.1.151 you sink into honey and settle against its sides */
         else return -1;
         for (float[] q : boxes)
@@ -216,6 +218,7 @@ public final class MarshintineDecor {
         if (b == SHAPE_HOST && meta >= SHAPE_LOOM && meta <= SHAPE_LOOM + 3) return MarshintineBanners.LOOM;
         if (b == SHAPE_HOST && meta >= SHAPE_SMITHING && meta <= SHAPE_SMITHING + 3) return MarshintineTrims.SMITHING_TABLE;
         if (b == SHAPE_HOST && MarshintineNaturalSlabs.isMeta(meta)) return MarshintineNaturalSlabs.drop(meta);   /* v0.1.155 what the full block gives */
+        if (b == SHAPE_HOST) { int mas = MarshintineMasonry.dropFor(id, meta); if (mas >= 0) return mas; }   /* v0.1.160 benches; a carved block gives back its shape or stone when broken */
         return -1;
     }
 

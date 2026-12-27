@@ -267,6 +267,7 @@ public final class MarshintineAtlasExt2 {
         if (MarshintineDyes.isNew(id)) return MarshintineDyes.icon16(id);   /* v0.1.151 the new dyes */
         if (id >= MarshintineBanners.FIRST_ITEM && id <= MarshintineBanners.LAST_ITEM) return MarshintineBanners.icon16(id);   /* v0.1.153 */
         if (id >= MarshintineTrims.FIRST_ITEM && id <= MarshintineTrims.LAST_ITEM) return MarshintineTrims.icon16(id);   /* v0.1.154 */
+        if (id >= MarshintineMasonry.FIRST_ITEM && id <= MarshintineMasonry.LAST_ITEM) return MarshintineMasonryArt.icon16(id);   /* v0.1.160 */
         if (id >= MarshintineBaubles.FIRST_ITEM && id <= MarshintineBaubles.LAST_ITEM) return MarshintineBaubles.icon16(id);   /* v0.1.112 */
         if (id >= MarshintineSeas.FIRST_ITEM && id <= MarshintineSeas.LAST_ITEM) return MarshintineSeas.icon16(id);   /* v0.1.116 */
         if (id >= MarshintineBaubles.FISH_FIRST && id <= MarshintineBaubles.FISH_LAST) return MarshintineBaubles.icon16(id);   /* v0.1.117 */
