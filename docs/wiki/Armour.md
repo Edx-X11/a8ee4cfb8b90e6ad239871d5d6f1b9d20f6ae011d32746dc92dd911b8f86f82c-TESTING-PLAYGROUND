@@ -30,20 +30,38 @@ Textures follow Minecraft's armour layout:
 
 Helmets leave the face open, boots cover only the foot, and the waist covers only the hips.
 
-Each material has a small palette and its own look:
+Since v0.1.156 every piece is drawn from a **plate plan** first, the way a pixel artist shades a rounded plate lit from the top left. Each pixel gets one of six tones of its material, from outline to highlight:
+
+- a bright rim along the top and the left
+- a darker bottom and right edge
+- a gentle fall of light down each plate
+
+The plan also gives each piece real parts:
+
+| Piece | Parts |
+|---|---|
+| Helm | crest, brow band, cheek guards, ear plates, neck guard; iron, corundum and voidsilver add a nose guard |
+| Breastplate | neck opening, keel down the middle, pectoral plates, faulds, spine at the back |
+| Sleeves | pauldron with a lip, a mail sleeve (knitted for soft sets), a bracer |
+| Leggings | belt, buckle, split tassets, knee cops, a band below the knee |
+| Boots | cuff, toe cap, sole |
+
+The material then gives the tones their colours and adds its own surface:
 
 | Material | Look |
 |---|---|
-| Iron | riveted plates with ridges |
-| Gold | engraved diamonds and a sapphire |
-| Rose crystal | facets and glints |
-| Wool | knitted, with a red bobble and a blue stripe |
-| Corundum-trimmed | steel edged in corundum, with a cut stone |
-| Voidsilver | glowing veins |
-| Astral | star-flecked plate rimmed in gold |
-| Harvester's set | woven straw with a rope belt |
-| Miner's helm | brass-bound, with a lit lantern on the brow |
+| Iron | brushed steel with rivets |
+| Gold | polished streaks, filigree and a sapphire |
+| Rose crystal | facets that catch the light |
+| Wool | a knitted Highland tartan in green and navy with a red line, ribbed cuffs, and a tam with a red bobble |
+| Corundum-trimmed | steel with red corundum along every rim and a cut stone at the heart |
+| Voidsilver | dark plate whose seams glow, with a glowing core |
+| Astral | midnight-blue plate with gold rims, scattered stars and a four-point star on the breast |
+| Harvester's set | woven straw with a red hat band and sash |
+| Miner's helm | scuffed leather with brass binding and a lit lantern on the brow |
 
-The item pictures are painted to match.
+![Every set on armour stands (v0.1.156)](../screenshots/armour-v156.jpg)
+
+The item pictures are painted to match: shaded from a lit top-left rim to a shadowed edge, with each material's surface.
 
 **Leather** is reinforced leather: grey leather that takes the dye, with riveted steel fittings, straps and buckles that stay undyed. A Minecraft-format resource pack in `resourcepacks/` (a folder or a zip) can replace the leather textures on your own copy.

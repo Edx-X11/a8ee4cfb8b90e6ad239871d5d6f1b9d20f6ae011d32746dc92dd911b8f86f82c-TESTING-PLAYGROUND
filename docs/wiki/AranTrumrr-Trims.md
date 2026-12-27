@@ -37,7 +37,12 @@ Each template carries a line of the Keepers' lore, shown in its tooltip and on t
 ## Trims
 
 - **30 armour trims:** Thistle, Stag, Saltire, Rune, Knotwork, Void Vein, Tidemark, Heather, Highland Ridge, Keeper's Eye, Clarsach, Birlinn, Wolf Fang, Salmon Leap, Sky Citadel, Undercity Gear, Nexus Star, Hollow Root, Ember Crack, Frost Fern, Storm Bolt, Crown, Claymore, Celtic Cross, Triskele, Tartan Weave, Moor Mist, Dwarven Hammer, Eon Spiral, Lopan Wave.
-  - Each puts a motif on the front of the chest, helmet and legs, runs a line along the sides and back, and some edge the piece in metal.
+  - Since v0.1.156 each trim has its own 6 x 6 pixel-art emblem, worn on the breastplate and over the item's picture: a thistle, a stag's antlers, an anchor, a harp, a birlinn, a wolf's head, a crown, a claymore and so on.
+  - Each also has a line pattern (diamonds, zigzag, waves, knotwork, rungs, studs, crenels, scales, checks and more). It runs along the armour's own seams: round the helm's brow, along the faulds, at the pauldrons' lip, the knees, the boot cuffs and the belt.
+  - Some trims also edge the cheek guards, the spine and the bracers.
+  - Every trim pixel is shaded: a bright point where light catches it, the metal, and a groove of shadow under each line. A trim reads as metal set into the plate, not paint on top.
+
+![Trims on every set (v0.1.156)](../screenshots/trims-v156.png)
 - **20 tool trims:** Bound Grip, Runed Edge, Knotted Haft, Thistle Pommel, Silver Inlay, Wave Etch, Star Etch, Vein Etch, Spiral Inlay, Stag Horn Grip, Saltire Guard, Ember Line, Frost Line, Keeper Script, Root Wrap, Eye Gem, Crown Cap, Tide Bands, Wolf Tooth, Rune Band.
   - Each lies along the tool's own shape: its haft, edge, head or outline.
 
