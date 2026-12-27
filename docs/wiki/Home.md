@@ -27,8 +27,8 @@ Marshintine is a voxel sandbox set in a stylised Scottish Highlands, written in 
 | [AranTrumrr Trims](AranTrumrr-Trims.md) | the Smithing Table, 50 trims for armour and tools, banners in books, flags on fence posts |
 | [Highland Skies and Land](Highland-Skies-and-Land.md) | natural half-step slabs in new land, walking up half steps, volumetric clouds, sunset light, weather in the sky |
 | [Far Horizons](Far-Horizons.md) | render distance up to 100 chunks, far terrain past the full chunks, Perlin clouds |
-| [Highland Masonry](Highland-Masonry.md) | chisels and carving part by part, the Bit Pouch, templates and runes, the Mason's and Joiner's Benches |
-| [Ink and Colour](Ink-and-Colour.md) | coloured torches and light, &-colour codes on signs and in chat, every dye on signs, glow ink, waxed signs |
+| [Highland Masonry](Highland-Masonry.md) | chisels, the Mason's Hammer and carving part by part with cut outlines, the Bit Pouch, templates and runes, the Mason's and Joiner's Benches |
+| [Ink and Colour](Ink-and-Colour.md) | coloured torches and light, &-colour codes on signs, in chat and in books, every dye on signs, glow ink, waxed signs, naming items at the anvil |
 | [Baubles](Baubles.md) | the eight accessory slots, heart canisters, packs, every bauble and its recipe |
 | [Modding](Modding.md) · [BratRBI-iAPI](BratRBI-iAPI.md) | `.rbicrate` packs and the mod manager |
 | [Building, Testing and Releasing](Building-Testing-and-Releasing.md) | Gradle, test suites, CI workflows, packaging for five platforms |

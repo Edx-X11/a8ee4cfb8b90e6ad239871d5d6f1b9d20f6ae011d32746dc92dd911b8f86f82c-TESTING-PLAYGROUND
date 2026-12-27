@@ -38,11 +38,12 @@ MarshLauncher; press **PLAY**. Step-by-step help: **[docs/](docs/README.md)**.
 - A tall, varied world: dozens of biomes, oceans and reefs, caves and deep strata, and islands in the sky.
 - See up to 100 chunks: past the full chunks, the far land is built in blocks from the real generator and from the land you have already seen, mountains, lochs, towns and all, to the horizon, down to single blocks, with the textures' own speckle and round tree crowns.
 - Torches in thirteen colours that light the land in their colour, and signs in every dye with colour codes, glowing letters and wax seals.
+- Name any sword, tool, armour or stack at the anvil, in colour, and write books and scrolls in colour too.
 - Seasons and storms, full heaped clouds that catch the sunset (shaped by a cloud map Māddie painted, and paintable in a resource pack), coloured light, a soundtrack the game plays itself.
 - Land that climbs in natural half steps, so hillsides are gentle to walk and soft to look at.
 - Survival and Creative, crafting and building, machines, boats and gliders.
 - Hand-shaded armour in nine materials, with fifty trims to make a set your own.
-- Highland Masonry: chisel any stone or wood part by part, cut runes into the old standing stones, and turn any block into slabs, stairs, walls, pillars and arches at the Mason's and Joiner's Benches.
+- Highland Masonry: chisel any stone or wood part by part, cut runes into the old standing stones, and turn any block into slabs, stairs, walls, pillars and arches at the Mason's and Joiner's Benches. The Mason's Hammer strikes off exactly the part you aim at, with an outline showing every cut before you make it.
 - A record of your journey in the Highland Compendium.
 - Co-op with friends over the internet or your local network, with signed player profiles and peer-to-peer chat.
 - Mods packed as signed `.rbicrate` files.

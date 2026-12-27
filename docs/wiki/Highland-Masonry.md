@@ -10,12 +10,19 @@
 |---|---|---|
 | **Mason's Chisel** | Cobalt Ingot over a stick | Use on a block to cut away parts an eighth of a block a side. |
 | **Fine-Point Hammer and Chisel** | Cobalt Ingot and Flint over 2 sticks | Cuts parts a sixteenth of a block a side, for fine work and lettering. |
+| **Mason's Hammer** (v0.1.162) | 2 Cobalt Ingots over a stick | Strike a block (the attack button) to knock off exactly the part you aim at. Never digs. |
 | **Bit Pouch** | 5 Coo Leather and String | Keeps the parts you cut, one stone or wood a pouch. |
 | **Masonry Template** | Paper over Highland Slate (2) | Remembers a shape, or holds one of the eight runes. |
 | **Mason's Bench** | 3 Smooth Stone over Slate, a Cobalt Ingot and Slate | Shapes stone, brick, earth and the like. |
 | **Joiner's Bench** | 3 Timber Planks over a log, a Cobalt Ingot and a log | Shapes wood. |
 
 **Chisels.** Use a chisel on the part of the block you want gone. Sneak and use it in the air to choose how much one cut takes: a single part, a small cube of parts (two a side), or the whole layer of the face you cut. The fine chisel can work a block the Mason's Chisel started; the Mason's Chisel on fine work cuts eight fine parts at once. A carving that is whole again turns back into the plain block.
+
+**The Mason's Hammer** (v0.1.162). Strike a block of stone or wood and it knocks off exactly the part under your aim, one strike at a time. On a whole block it works in eighths; on a carving it works at the carving's own grain, so sixteenth work stays sixteenth work. It never digs, so holding the button down can't break what you've made. Sneak and use it in the air to choose a single part, a small cube or a whole layer, like the chisels.
+
+**See the cut first** (v0.1.162). Holding a chisel or the hammer, a **gold outline** shows exactly the part (or cube, or layer) the next cut will take. Holding a Bit Pouch, a **blue outline** shows where the next part will go. The usual outline round a carved block fits its real shape: a slab's outline is half a block, a post's is a post.
+
+![The Mason's Hammer aimed at a stone wall, the gold outline showing the part it will take](../screenshots/masonry-hammer.jpg)
 
 **The Bit Pouch.** Carry one and the parts you cut go into it (a pouch keeps one material; carry more pouches for more). Use it on a carving of its material, or on the air beside a block, to set parts back. Sneak and use it on a whole block to crumble the block into it, or sneak and use it in the air to take a whole block back out once it holds 4096 sixteenth-parts.
 
@@ -57,8 +64,9 @@ Carved blocks live in the realm's `masonry/` folder: one compressed file for eac
 ## For developers
 
 - `MarshintineMasonry`: the carve record (material, state, grain 8 or 16, shape number, one bit a part), the bench shapes (append-only), cutting, setting, templates, runes, aiming a ray at a part (`aim`), merged faces for the mesher (`faces`), collision boxes, the store and its files, co-op records.
-- `MarshintineMasonryPlay`: the tools in play, placing shaped blocks, breaking.
+- `MarshintineMasonryPlay`: the tools in play, placing shaped blocks, breaking. v0.1.162: `hammerFrame` (the hammer, every frame), `drawPreview` (the cut outline), `grainFor`.
+- v0.1.162: `MarshintineMasonry.cutBounds` (what a cut takes), `bounds` (a carving's outline), `isItem` (747..753 and the hammer, 768).
 - `MarshintineMasonryBench`: the bench screen. `MarshintineMasonryArt`: pictures, names, recipes.
-- States of the shape host (255): 36 carved block, 37..40 Mason's Bench, 41..44 Joiner's Bench. Items 747..753.
+- States of the shape host (255): 36 carved block, 37..40 Mason's Bench, 41..44 Joiner's Bench. Items 747..753, and 768 the Mason's Hammer.
 - Showcase: `shaped x y z shape facing mat meta flip`, `runecut x y z rune faces mat meta`; a shot named `..._mason` (or `..._masonj`) shows a bench's screen.
-- Tests: `V01160MasonryTest`.
+- Tests: `V01160MasonryTest`, `V01162HammerTest`.
