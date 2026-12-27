@@ -91,6 +91,24 @@ public final class SoundEngine {
         synth(open ? 660.0 : 990.0, open ? 990.0 : 588.0, 380, vol * 0.45, 0.05, false, true);
     }
 
+    /**
+     * v0.1.165 a chest: opening, the latch clicks free and the hinges creak as the lid comes up; closing, the lid
+     * lands with a wooden thud and the latch clicks home.
+     */
+    public static void playChest(boolean open) { MarshintineSubtitles.add(open ? "Chest opens" : "Chest closes", 0);
+        double vol = 0.16 * GameOptions.blockVolume;
+        if (vol <= 0.0005) return;
+        double j = 0.94 + RNG.nextDouble() * 0.12;
+        if (open) {
+            synth(1900.0 * j, 1350.0 * j, 18, vol * 0.55, 0.55, false, false);     // the latch
+            synth(150.0 * j, 245.0 * j, 430, vol * 0.75, 0.38, true, true);       // the hinges creak
+            synth(310.0 * j, 470.0 * j, 300, vol * 0.25, 0.20, true, true);
+        } else {
+            synth(150.0 * j, 68.0 * j, 170, vol, 0.55, true, true);               // the lid lands
+            synth(1650.0 * j, 1200.0 * j, 16, vol * 0.5, 0.6, false, false);      // the latch catches
+        }
+    }
+
     /** Crystals chiming in a geode (v0.1.14): a bell tone with a glassy overtone, pitch 0.8..1.5. */
     public static void playChime(double pitch, float strength) { MarshintineSubtitles.add("Crystals chime", 0);
         double vol = 0.07 * strength * GameOptions.blockVolume;

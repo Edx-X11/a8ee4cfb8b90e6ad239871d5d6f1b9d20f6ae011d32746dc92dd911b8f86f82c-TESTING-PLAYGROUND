@@ -506,6 +506,8 @@ public final class BetaMenuSystem {
         if (shapes != null) return shapes;
         int[] v1116 = MarshintineSeas.recipe(p, h, w);   /* v0.1.116 the Cobalt and Sky Rods */
         if (v1116 != null) return v1116;
+        int[] v1166 = MarshintineChests.recipe(p, h, w);   /* v0.1.166 chest bands */
+        if (v1166 != null) return v1166;
         int[] v1161 = MarshintineInk.recipe(p, h, w);   /* v0.1.161 coloured torches and glow ink */
         if (v1161 != null) return v1161;
         int[] v1160 = MarshintineMasonryArt.recipe(p, h, w);   /* v0.1.160 chisels, the pouch, templates and the benches */
@@ -640,6 +642,8 @@ public final class BetaMenuSystem {
             int px0 = cx - 190, py0 = h / 2 - 145;
             if ((screen == Screen.INVENTORY || screen == Screen.CHEST_UI) && cursorId == 0) {   // v0.1.13 Sort and Quick-Stack
                 int top = panelTop(py0);
+                if (chestPaged() && hit(mx, my, px0 + 168, top + 7, 28, 20)) { chestPage = Math.max(0, chestPage - 1); SoundEngine.playUiClick(); return true; }
+                if (chestPaged() && hit(mx, my, px0 + 200, top + 7, 28, 20)) { chestPage = Math.min((chestView.size() + 1) / 2 - 1, chestPage + 1); SoundEngine.playUiClick(); return true; }
                 if (hit(mx, my, px0 + 236, top + 7, 66, 20)) {
                     if (screen == Screen.CHEST_UI) { for (String sk : chestPartnerKey == null ? new String[]{activeChestKey} : new String[]{activeChestKey, chestPartnerKey}) { int[] cIds = chestIds.computeIfAbsent(sk, k -> new int[27]), cCnts = chestCounts.computeIfAbsent(sk, k -> new int[27]);
                         MarshintineStorage.sort(cIds, cCnts, chestTags.computeIfAbsent(sk, k -> new int[27]), 0, 27); if (containerChanged != null) containerChanged.accept(sk); } }
@@ -1174,7 +1178,12 @@ return true;
                 if (hit(mouseX, mouseY, px0 + 306, top + 7, 66, 20)) hoverTip = "QUICK-STACK INTO NEARBY CHESTS, BARRELS AND CRATES";
             }
             if (screen == Screen.INVENTORY || screen == Screen.CRAFTING_TABLE) drawBookButton(px0 + BOOK_BTN_X, py0 + BOOK_BTN_Y);   // v0.1.93
-            drawText(px0 + 16, top + 10, screen == Screen.CHEST_UI ? chestTitle : (screen == Screen.KILN_UI ? "ROSE KILN" : screen == Screen.INVENTORY ? "INVENTORY" : "CRAFTING"), 1.8f, 0.99f, 0.97f, 0.98f);
+            if (chestPaged()) {   /* v0.1.166 more than six rows: turn the pages */
+                drawSmallButton(px0 + 168, top + 7, 28, 20, "<", mouseX, mouseY); drawSmallButton(px0 + 200, top + 7, 28, 20, ">", mouseX, mouseY);
+            }
+            String ttl = screen == Screen.CHEST_UI ? chestTitle : (screen == Screen.KILN_UI ? "ROSE KILN" : screen == Screen.INVENTORY ? "INVENTORY" : "CRAFTING");
+            float ts = screen == Screen.CHEST_UI ? Math.min(1.8f, ((chestPaged() ? 160 : 216) - 16) / (6f * Math.max(1, ttl.length()))) : 1.8f;   /* v0.1.166 a long chest name fits beside the buttons */
+            drawText(px0 + 16, top + 10 + (int) ((1.8f - ts) * 3.5f), ttl, ts, 0.99f, 0.97f, 0.98f);
             if (screen == Screen.INVENTORY) {
             
                 // v0.1.66: one slot size and the grid's own 40-pixel columns: armour under columns 1-4, the 2x2 grid under
@@ -1369,6 +1378,9 @@ return true;
     public String anvilName = null; public boolean anvilNaming = false;
     /** v0.1.165 the other half of an open double chest (its key), or null; its rows are shown in a panel above. */
     public String chestPartnerKey = null; static final int PARTNER_H = 128;
+    /** v0.1.166 the open chest's own key, every record its screen shows, and the page (two records a page). */
+    public String chestOpenKey = null; public java.util.List<String> chestView = null; public int chestPage = 0;
+    boolean chestPaged() { return screen == Screen.CHEST_UI && chestView != null && chestView.size() > 2; }
     /** The top of the storage panel: higher by the partner's rows when a double chest is open. */
     int panelTop(int py0) { return screen == Screen.CHEST_UI && chestPartnerKey != null ? py0 - PARTNER_H : py0; }
     /** A double chest's other half: its rows sit straight above the open half's, in the same grid. */

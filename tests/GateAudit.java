@@ -97,6 +97,7 @@ public class GateAudit {
           for (MarshintineDyes.Dye d : MarshintineDyes.ALL) { int[] o = MarshintineInk.recipe(new int[]{13, d.id()}, 1, 2); if (o != null) outputs.add(o[0]); }   // v0.1.161 coloured torches
           { int[] o = MarshintineInk.recipe(new int[]{508, 27}, 1, 2); if (o != null) outputs.add(o[0]); }
           { int[][][] mg = {{{85, 12}, {2, 1}}, {{85, 141, 12, 12}, {2, 2}}, {{184, 140, 184, 184, 184, 184}, {2, 3}}, {{143, 3}, {2, 1}}, {{25, 25, 25, 3, 85, 3}, {2, 3}}, {{10, 10, 10, 4, 85, 4}, {2, 3}}, {{85, 85, 12, 0}, {2, 2}}};   // v0.1.160 Highland Masonry; v0.1.162 the hammer
+          for (int ing : new int[]{85, 87, MarshintineHeartsteel.HEARTSTEEL}) { int[] o = MarshintineChests.recipe(new int[]{ing, ing, ing, ing, 10, ing, ing, ing, ing}, 3, 3); if (o != null) outputs.add(o[0]); }   // v0.1.166 chest bands
             for (int[][] g : mg) { int[] o = MarshintineMasonryArt.recipe(g[0], g[1][0], g[1][1]); if (o != null) outputs.add(o[0]); } }
           for (MarshintineDyes.Dye d : MarshintineDyes.ALL) { int[] o = d.source() == 563 ? MarshintineDyes.recipe(new int[]{563, 563}, 1, 2) : MarshintineDyes.recipe(new int[]{d.source()}, 1, 1); if (o != null) outputs.add(o[0]); } }
         List<String> noRecipe = new ArrayList<>();

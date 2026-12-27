@@ -324,6 +324,11 @@ final class MarshintineMachinesGlue {
         if (id == MarshintineStates114.STONE_HOST && MarshintineLibrary.isState(meta)) { String k = MarshintineStorage.adopt(app.menu, MarshintineStorage.chestKey(x, y, z)); spill(k, x + 0.5, y + 0.4, z + 0.5); app.social.containerChanged(k); }   /* v0.1.142 shelves and lecterns spill their books */
         if (id == MarshintineJukebox.JUKEBOX) MarshintineJukebox.onBroken(app, meta, x, y, z);   // v0.1.12 the disc pops out
         if (MarshintineChests.isChest(id)) MarshintineChests.broken(app.chestCells, x, y, z, meta);   /* v0.1.165 its partner is a single chest again */
+        if (MarshintineChests.isChest(id)) {   /* v0.1.166 a tiered chest spills every page and gives back its bands */
+            String base = MarshintineStorage.chestKey(x, y, z);
+            for (int pg = 1; pg < 4; pg++) spill(MarshintineChests.pageKey(base, pg), x + 0.5, y + 0.4, z + 0.5);
+            if (!app.creative) for (int b : MarshintineChests.refund(meta)) app.drops.add(new MarshintineGameApp.ItemDrop(b, x + 0.5, y + 0.4, z + 0.5));
+        }
         if (MarshintineKilns.isKiln(id)) for (int[] d : MarshintineKilns.broken(app.menu, MarshintineStorage.chestKey(x, y, z))) for (int k = 0; k < d[1]; k++) app.drops.add(new MarshintineGameApp.ItemDrop(d[0], x + 0.5, y + 0.4, z + 0.5));   /* v0.1.164 a kiln spills what it held */
         if (MarshintineWaystations.isWay(id, meta)) MarshintineWaystations.broken(app, meta, x, y, z);   /* v0.1.146 both halves go; it leaves the network */
         // v0.1.13: frames, racks and armor stands let their items fall; barrels and crates spill like chests

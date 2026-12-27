@@ -18,6 +18,32 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.166: Chest Tiers
+
+- **Chest bands.** Upgrade a chest in place without emptying it.
+  - **Cobalt Band:** eight Cobalt Ingots round a plank. Makes an oak chest iron-bound, with 54 slots.
+  - **Rose-Gold Band:** eight Rose Gold round a plank. Iron-bound to rose-gold, with 81 slots.
+  - **Heartsteel Band:** eight Heartsteel round a plank. Rose-gold to heartsteel, with 108 slots.
+  - Use a band on the chest it fits. A double chest takes one band for each half, and both halves rise together.
+  - Each tier looks the part: iron straps and latch, rose-gold trim, or deep red heartsteel on darker boards.
+  - Break a tiered chest and it spills everything and gives back its bands.
+- **Bigger screens.** Chests with more than six rows show two pages' worth at a time, with page buttons by the title. A double heartsteel chest holds 216 slots.
+- **Chests sound like chests.**
+  - The latch clicks and the hinges creak as the lid comes up.
+  - It shuts with a wooden thud and the latch catching.
+  - A double chest makes one sound, not two.
+- **Barrels** now have iron hoops round their staves.
+
+### For developers
+
+- **Chest state:** bits 4 and 5 hold the tier. Each tier adds a 27-slot record keyed `x,y,z#1` to `#3`, so saves, co-op and hoppers are unchanged.
+- **`MarshintineChests`:** new `upgrade`, `view`, `pageKey`, `refund`, `recipe` and band pictures.
+- **Items:** 769 to 771, the bands.
+- **`SoundEngine.playChest`:** the new chest sounds.
+- **`MarshintineMeshBuilder.emitBarrelHoops`:** draws the barrel hoops.
+- **Tests:** V01166TiersTest runs 20 checks.
+- Removed Attam.
+
 ## Alpha v0.1.165: Chests in the Round
 
 - **Chests are proper chests now.**

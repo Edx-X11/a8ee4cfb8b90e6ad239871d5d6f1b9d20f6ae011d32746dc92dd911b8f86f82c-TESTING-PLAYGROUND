@@ -434,6 +434,9 @@ public final class MarshintineMeshBuilder {
                         int wm = s.metaLocal(lx, y, lz);
                         lightCell(opaque, lx, y, lz, specialSkyLight(lx, y, lz), wm == MarshintineWaystations.S_TOP_LIT ? MarshintineLightColours.pack(1f, MarshintineLightColours.MARSHDUST) : sampleLightAtLocal(lx, y, lz));
                         emitWaystation(lx, y, lz, wm);
+                    } else if (b == PLANKS && s.metaLocal(lx, y, lz) == MarshintineDecor.WOOD_BARREL) {   /* v0.1.166 a cooper's barrel: iron hoops round its staves */
+                        lightCell(opaque, lx, y, lz, specialSkyLight(lx, y, lz), sampleLightAtLocal(lx, y, lz));
+                        emitBarrelHoops(s.baseWx + lx, y, s.baseWz + lz);
                     } else if (b == (byte) MarshintineStates114.STONE_HOST && s.metaLocal(lx, y, lz) == MarshintineBees.S_HONEY) {   /* v0.1.151 the honey block: a clear skin round a darker core */
                         lightCell(opaque, lx, y, lz, specialSkyLight(lx, y, lz), sampleLightAtLocal(lx, y, lz));
                         emitHoney(lx, y, lz);
@@ -1804,6 +1807,19 @@ public final class MarshintineMeshBuilder {
         v(x0,y0,z0,uc,vb); v(x0,y0,z1,ud,vb); v(x0,y1,z1,ud,va); v(x0,y1,z0,uc,va);
     }
 
+    /** v0.1.166: two iron hoops round a barrel (the barrel itself is drawn as its cube), standing just proud of the staves. */
+    private void emitBarrelHoops(int wx, int y, int wz) {
+        int[] ir = tileUv((byte) 25, 0); float iu = ir[0] * T16, iv = ir[1] * T16;
+        float e = 0.3f;
+        for (float[] band : new float[][]{{2.5f, 4.2f}, {11.8f, 13.5f}}) {
+            float y0 = band[0], y1 = band[1];
+            emitBoxTint(wx, y, wz, new float[]{-e / 16f, y0 / 16f, -e / 16f, (16 + e) / 16f, y1 / 16f, 0.02f / 16f}, iu, iv, 0.40f, 0.40f, 0.44f);
+            emitBoxTint(wx, y, wz, new float[]{-e / 16f, y0 / 16f, 15.98f / 16f, (16 + e) / 16f, y1 / 16f, (16 + e) / 16f}, iu, iv, 0.40f, 0.40f, 0.44f);
+            emitBoxTint(wx, y, wz, new float[]{-e / 16f, y0 / 16f, 0.02f / 16f, 0.02f / 16f, y1 / 16f, 15.98f / 16f}, iu, iv, 0.40f, 0.40f, 0.44f);
+            emitBoxTint(wx, y, wz, new float[]{15.98f / 16f, y0 / 16f, 0.02f / 16f, (16 + e) / 16f, y1 / 16f, 15.98f / 16f}, iu, iv, 0.40f, 0.40f, 0.44f);
+        }
+    }
+
     /** v0.1.165: emitBoxTint with one tile on the top and bottom and another round the sides (a chest: lid boards over oak sides). */
     private void emitBoxTint2(int wx, int y, int wz, float[] b, float tu, float tv, float su, float sv, float r, float g, float bl) {
         float x0 = wx + b[0], y0 = y + b[1], z0 = wz + b[2], x1 = wx + b[3], y1 = y + b[4], z1 = wz + b[5];
@@ -1835,7 +1851,7 @@ public final class MarshintineMeshBuilder {
         int[] pl = tileUv(PLANKS, 0), ir = tileUv((byte) 25, 0);
         float pu = pl[0] * T16, pv = pl[1] * T16, iu = ir[0] * T16, iv = ir[1] * T16;
         for (float[] p : MarshintineChests.bodyParts(meta))
-            emitBoxTint(wx, y, wz, turn16(f, p[0], p[1], p[2], p[3], p[4], p[5]), pu, pv, p[6], p[7], p[8]);
+            emitBoxTint(wx, y, wz, turn16(f, p[0], p[1], p[2], p[3], p[4], p[5]), p[9] > 0 ? iu : pu, p[9] > 0 ? iv : pv, p[6], p[7], p[8]);
         if (!MarshintineChests.lidUp(wx, y, wz)) {
             for (float[] p : MarshintineChests.lidParts(meta))
                 emitBoxTint(wx, y, wz, turn16(f, p[0], p[1], p[2], p[3], p[4], p[5]), p[9] > 0 ? iu : pu, p[9] > 0 ? iv : pv, p[6], p[7], p[8]);

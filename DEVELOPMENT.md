@@ -353,6 +353,7 @@ and adventure mod, a sky dimension, a giant-creature mod); everything we make is
 - v0.1.163 True Shade: carved roofs cast shade, carved faces are lit from the side they face, and carvings get soft corner shade.
 - v0.1.164 Stairs and Fire: stairs join into inner and outer corners like Minecraft's, and every Rose Kiln keeps its own slots and fire, cooks while you're away, and flames up as a proper kiln model.
 - v0.1.165 Chests in the Round: chests become 3D models with lids that swing open, two chests side by side join into a double chest with 54 slots, and the kiln chimney's texture glitch is fixed.
+- v0.1.166 Chest Tiers: bands upgrade chests in place to iron-bound, rose-gold and heartsteel (up to 108 slots, 216 doubled), paged chest screens, a proper chest sound, and hooped barrels.
 - Next: v0.1.40 audits from the daily runs (stack limits per item, item drops despawning); then more Hollow ideas.
 
 ### Later (after everything above) - the Hollow Cathedral

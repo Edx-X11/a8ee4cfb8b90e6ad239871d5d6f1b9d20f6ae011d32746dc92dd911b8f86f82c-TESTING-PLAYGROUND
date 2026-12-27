@@ -334,14 +334,14 @@ public final class MarshintineShowcase {
             String k1 = MarshintineStorage.chestKey(CHEST_UI_AT[0], cy, CHEST_UI_AT[2]);
             int[] pt = MarshintineChests.partner(g.chestCells, CHEST_UI_AT[0], cy, CHEST_UI_AT[2]);
             int[][] stock = {{3, 64}, {25, 64}, {195, 40}, {10, 32}, {4, 16}, {27, 24}, {85, 9}, {13, 20}, {147, 6}, {188, 8}, {26, 18}, {12, 30}};
-            for (int h = 0; h < 2; h++) {
-                String kk = h == 0 ? k1 : pt == null ? null : MarshintineStorage.chestKey(pt[0], pt[1], pt[2]);
-                if (kk == null) continue;
+            java.util.List<String> recs = MarshintineChests.view(g.chestCells, CHEST_UI_AT[0], cy, CHEST_UI_AT[2], c -> MarshintineStorage.chestKey(c[0], c[1], c[2]));
+            for (int h = 0; h < recs.size(); h++) {
+                String kk = recs.get(h);
                 int[] ids = new int[27], cnts = new int[27];
                 for (int i = 0; i < 27; i++) if ((i * 7 + h * 3) % 5 < 3) { int[] st = stock[(i + h * 5) % stock.length]; ids[i] = st[0]; cnts[i] = st[1]; }
                 g.menu.chestIds.put(kk, ids); g.menu.chestCounts.put(kk, cnts); g.menu.chestTags.put(kk, new int[27]);
             }
-            g.menu.activeChestKey = k1; g.menu.screen = BetaMenuSystem.Screen.CHEST_UI;
+            g.menu.activeChestKey = k1; g.menu.chestOpenKey = k1; g.menu.chestPage = 0; g.menu.screen = BetaMenuSystem.Screen.CHEST_UI;
             MarshintineChests.holdOpen(CHEST_UI_AT[0], cy, CHEST_UI_AT[2]); if (pt != null) MarshintineChests.holdOpen(pt[0], pt[1], pt[2]);
             g.tickChests(0f);   /* the double chest's other half, this frame */
         }

@@ -332,14 +332,26 @@ public final class MarshintineGameApp {
     /** v0.1.165: the open chest's place, and keeps the double chest's other half and both lids in step. */
     void tickChests(float dt) {
         int[] open = null;
-        if (menu.screen == BetaMenuSystem.Screen.CHEST_UI && menu.activeChestKey != null && MarshintineStorage.keyDimension(menu.activeChestKey) == MarshintineStorage.dimension) {
-            try { int[] p = MarshintineMasonry.pos(menu.activeChestKey); if (MarshintineChests.isChest(chestCells.id(p[0], p[1], p[2]))) open = p; } catch (RuntimeException ignored) { }
+        if (menu.screen != BetaMenuSystem.Screen.CHEST_UI) menu.chestOpenKey = null;
+        else if (menu.chestOpenKey != null && menu.chestView != null && !menu.chestView.contains(menu.activeChestKey) && !menu.chestOpenKey.equals(menu.activeChestKey)) menu.chestOpenKey = null;   // another container was opened
+        if (menu.screen == BetaMenuSystem.Screen.CHEST_UI && menu.chestOpenKey != null && MarshintineStorage.keyDimension(menu.chestOpenKey) == MarshintineStorage.dimension) {
+            try { int[] p = MarshintineMasonry.pos(menu.chestOpenKey); if (MarshintineChests.isChest(chestCells.id(p[0], p[1], p[2]))) open = p; } catch (RuntimeException ignored) { }
         }
         int[] partner = open == null ? null : MarshintineChests.partner(chestCells, open[0], open[1], open[2]);
-        String pk = partner == null ? null : MarshintineStorage.chestKey(partner[0], partner[1], partner[2]);
-        if (pk != null && !pk.equals(menu.chestPartnerKey)) rollLootForChest(partner[0], partner[1], partner[2]);
-        menu.chestPartnerKey = pk;
-        if (open != null) menu.chestTitle = pk != null ? "LARGE CHEST" : "STORAGE CHEST";
+        if (partner != null && !MarshintineStorage.chestKey(partner[0], partner[1], partner[2]).equals(menu.chestPartnerKey) && menu.chestView == null) rollLootForChest(partner[0], partner[1], partner[2]);
+        if (open == null) { if (menu.chestView != null) { menu.chestView = null; menu.chestPartnerKey = null; } }
+        else {   /* v0.1.166 the records of a chest (its tier's pages, and its other half's), two to a page */
+            java.util.List<String> view = MarshintineChests.view(chestCells, open[0], open[1], open[2], c -> MarshintineStorage.chestKey(c[0], c[1], c[2]));
+            if (partner != null && menu.chestView == null) rollLootForChest(partner[0], partner[1], partner[2]);
+            menu.chestView = view;
+            int pages = (view.size() + 1) / 2;
+            menu.chestPage = Math.max(0, Math.min(pages - 1, menu.chestPage));
+            int i = menu.chestPage * 2;
+            if (i + 1 < view.size()) { menu.chestPartnerKey = view.get(i); menu.activeChestKey = view.get(i + 1); }
+            else { menu.chestPartnerKey = null; menu.activeChestKey = view.get(i); }
+            int om = chestCells.meta(open[0], open[1], open[2]);
+            menu.chestTitle = MarshintineChests.title(om, partner != null) + (pages > 1 ? "  " + (menu.chestPage + 1) + "/" + pages : "");
+        }
         MarshintineChests.tick(chestCells, chunkWorld, open, dt);
     }
     String playerName = "TheWolferus", seedArg = "", activeRealmName = "Marshintine Valley";
@@ -598,7 +610,7 @@ public final class MarshintineGameApp {
         if (menu.screen == BetaMenuSystem.Screen.IN_GAME) particleTick(dt);   // v0.1.17 particle engine
         if (menu.screen == BetaMenuSystem.Screen.TITLE) panorama.tick(dt);   // v0.1.17 title panorama
         if (menu.screen == BetaMenuSystem.Screen.IN_GAME && chunkWorld != null) MarshintineGeodes.tick(dt, chunkWorld, px, py, pz, worldRng, social.coop == null || !social.coop.connected());   // v0.1.14 budding crystal and chimes
-        if (lastScreen == BetaMenuSystem.Screen.CHEST_UI && menu.screen != BetaMenuSystem.Screen.CHEST_UI) { social.containerChanged(menu.activeChestKey); if (menu.chestPartnerKey != null) social.containerChanged(menu.chestPartnerKey);   /* v0.1.165 both halves */ if (MarshintineStorage.personal(menu.activeChestKey)) SoundEngine.playCoffer(false); }   // v0.1.13 co-op containers
+        if (lastScreen == BetaMenuSystem.Screen.CHEST_UI && menu.screen != BetaMenuSystem.Screen.CHEST_UI) { social.containerChanged(menu.activeChestKey); if (menu.chestView != null) { for (String vk : menu.chestView) social.containerChanged(vk); } else if (menu.chestPartnerKey != null) social.containerChanged(menu.chestPartnerKey);   /* v0.1.165 both halves; v0.1.166 every page */ if (MarshintineStorage.personal(menu.activeChestKey)) SoundEngine.playCoffer(false); }   // v0.1.13 co-op containers
         lastScreen = menu.screen;
         if (MarshintineSettingsScreen.rawMouseDirty) { MarshintineSettingsScreen.rawMouseDirty = false; MarshintineControls.applyRawMouse(window); }   // v0.1.27
         if (MarshintineSettingsScreen.vsyncDirty) { MarshintineSettingsScreen.vsyncDirty = false; GameOptions.applyVsync(window); }

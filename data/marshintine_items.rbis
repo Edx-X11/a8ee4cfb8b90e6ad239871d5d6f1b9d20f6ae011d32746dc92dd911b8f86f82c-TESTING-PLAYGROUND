@@ -642,4 +642,7 @@ game.register_items([
     { id: 766, key: "frost_torch", name: "FROST TORCH", icon: [5, 43], stack: 64, category: :decoration },
     { id: 767, key: "glow_ink", name: "GLOW INK", icon: [6, 43], stack: 64, category: :decoration },
     { id: 768, key: "masons_hammer", name: "MASON'S HAMMER", icon: [7, 43], stack: 1, category: :tools },
+    { id: 769, key: "cobalt_band", name: "COBALT BAND", icon: [8, 43], stack: 16, category: :tools },
+    { id: 770, key: "rose_gold_band", name: "ROSE-GOLD BAND", icon: [9, 43], stack: 16, category: :tools },
+    { id: 771, key: "heartsteel_band", name: "HEARTSTEEL BAND", icon: [10, 43], stack: 16, category: :tools },
 ])
