@@ -66,13 +66,25 @@ Since v0.1.158 the far land is built in columns, like the near land, so it reads
 
 | Setting | Sample size by distance | |
 |---|---|---|
-| LOW | 4 / 8 / 16 blocks | lightest |
-| MEDIUM (default) | 2 / 4 / 8 blocks | |
-| HIGH | 1 / 2 / 4 / 8 blocks | single blocks out to 256 |
+| LOW | 2 / 4 / 8 / 16 blocks | lightest |
+| MEDIUM (default) | 1 / 2 / 4 / 8 blocks | single blocks just past the full chunks |
+| HIGH | 1 / 2 / 4 / 8 blocks, each further out | single blocks out to 384 |
+
+(v0.1.159 made every level a step finer than v0.1.158.)
 
 Flat runs of the same top are drawn as one quad, so a meadow or a loch costs little. When nothing has been made yet for a tile, a quick coarse one comes first and the fine one follows.
 
 ![From above: woods, rivers, beaches and crags](../screenshots/far-land-above.jpg)
+
+## v0.1.159: finer detail
+
+![The far land at HIGH in v0.1.159](../screenshots/far-detail-high.jpg)
+
+- **Finer at every level** (see the table above).
+- **Texture speckle.** The game reads each block texture's four brightness quarters (darkest to lightest). A far cell takes one of them by place, so stone looks patchy, sand smooth and grass mottled, like the blocks themselves. Coarse cells, which stand for many blocks, speckle more softly.
+- **Corner shade.** A top at the foot of a rise is a shade darker for each higher neighbour, so terraces, cliffs and crowns show depth from afar.
+- **Round tree crowns.** For 1- and 2-block cells, trees stand on a jittered 5-block grid in world space (so neighbouring tiles agree on them) and lift a round crown above the ground, highest in the middle. Each cell takes the leaf colour of its own biome.
+- **No holes while loading.** A fine tile is only asked for once something is already drawn there, so distant places are never left waiting behind a queue of fine tiles.
 
 ## For developers
 
@@ -85,4 +97,5 @@ Flat runs of the same top are drawn as one quad, so a meadow or a loch costs lit
 - `capture(chunk)`, `captureSome(world, n)`, `captured(x, z, step)`, `open(realmFolder)`, `save()`; `fillColours(atlas)`; `step(dist, detail)`.
 - `MarshintineRegionStorage.writeAtomicBytes` writes a binary file the safe way.
 - Showcase: `fardetail N`, `cloudmap <file>`.
-- Tests: `V01157FarHorizonsTest`, `V01158FarLandTest`.
+- `speck(id, colour, x, z, step)`, `shadeCorners(tile)`, `crowns(...)`; `GameApp.atlasColour(id, 2..5)` gives a texture's brightness quarters.
+- Tests: `V01157FarHorizonsTest`, `V01158FarLandTest`, `V01159FarDetailTest`.

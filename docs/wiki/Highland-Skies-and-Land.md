@@ -57,6 +57,12 @@ The coverage and shape channels are evened out by rank, so a sky set to 40% cove
 
 Where the shape is strongest the cloud rises highest, so each cloud is a heap with a flat base. The fine layers fray the edges, more towards the top. Under heavy cover a low sheet joins the heaps into an overcast.
 
+**Māddie's cloud map and the height map (v0.1.159).** The game now ships Māddie's own painted cloud map as `textures/environment/cloud_map.png`, so its shapes are the default sky. A second sheet, the **height map**, says how tall the cloud stands at each place. It comes from a painted `cloud_height.png` if there is one; otherwise from the cloud shapes, blurred a little (the middle of a big cloud is tallest, its edges low), with lumpy billows on top. The layer is deeper too (Y 226 to 298), so clouds stand as full, domed heaps with flat bases instead of slabs of one thickness. Fair weather is a little cloudier (40% to 46%).
+
+Both pictures are looked for in this order: a resource pack folder or zip in `resourcepacks/` (`textures/environment/<name>`), then the game's own `textures/environment/`.
+
+![Heaped clouds from above](../screenshots/clouds-heaped.jpg)
+
 **A painted cloud map.** Since v0.1.158 a resource pack (or the game) can give `textures/environment/cloud_map.png`: any size, light where cloud is. Its brightness becomes the clouds' shapes and, blurred, their broad coverage; the fine fraying stays generated. Without one, the clouds use the generated noise.
 
 ![Clouds shaped by a painted map, at dusk](../screenshots/cloud-map-dusk.jpg)
