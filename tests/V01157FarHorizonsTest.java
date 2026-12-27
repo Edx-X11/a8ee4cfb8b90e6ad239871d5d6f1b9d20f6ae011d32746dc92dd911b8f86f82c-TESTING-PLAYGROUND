@@ -12,7 +12,7 @@ public class V01157FarHorizonsTest {
         check("render distance reaches 100", MarshintineFarTerrain.MAX_DISTANCE == 100 && MarshintineFarTerrain.MIN_DISTANCE == 2);
         check("full chunks stop at 12", MarshintineFarTerrain.nearChunks(100) == 12 && MarshintineFarTerrain.nearChunks(8) == 8 && MarshintineFarTerrain.nearChunks(1) == 2);
         check("far land only past 12", !MarshintineFarTerrain.far(12) && MarshintineFarTerrain.far(13));
-        check("coarser further out", MarshintineFarTerrain.step(100) == 2 && MarshintineFarTerrain.step(700) == 4 && MarshintineFarTerrain.step(1500) == 8);
+        check("coarser further out", MarshintineFarTerrain.step(100) == 1 && MarshintineFarTerrain.step(700) == 4 && MarshintineFarTerrain.step(1500) == 8);
         check("the eye sees the whole distance in the overworld", MarshintineFarTerrain.viewBlocks(100, true) == 1600f);
         check("elsewhere it stops at the full chunks", MarshintineFarTerrain.viewBlocks(100, false) == 192f);
         int rd0 = GameOptions.renderDistance;
@@ -47,7 +47,7 @@ public class V01157FarHorizonsTest {
         System.out.printf("  %d samples in %.1f ms (%.2f us each)%n", samples, ms, ms * 1000 / samples);
         check("tiles are quick to make", ms * 1000 / samples < 60);
         double est = 0; for (int[] t : w100) est += Math.pow(256 / t[2] + 1, 2);
-        check("a full 100-chunk view stays under 600 000 samples", est < 600000);
+        check("a full 100-chunk view stays under 800 000 samples (MEDIUM, v0.1.159)", est < 800000);
 
         // ---- colours ----
         MarshintineTerrainGen.ColumnInfo ci = new MarshintineTerrainGen.ColumnInfo();

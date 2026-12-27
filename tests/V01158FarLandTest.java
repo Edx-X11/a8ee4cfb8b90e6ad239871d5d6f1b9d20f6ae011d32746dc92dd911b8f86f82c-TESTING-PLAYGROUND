@@ -10,9 +10,9 @@ public class V01158FarLandTest {
 
     public static void main(String[] a) throws Exception {
         // ---- detail ----
-        check("HIGH goes down to single blocks near", MarshintineFarTerrain.step(100, 2) == 1 && MarshintineFarTerrain.step(300, 2) == 2 && MarshintineFarTerrain.step(1500, 2) == 8);
-        check("MEDIUM starts at two blocks", MarshintineFarTerrain.step(100, 1) == 2 && MarshintineFarTerrain.step(600, 1) == 4);
-        check("LOW is the light one", MarshintineFarTerrain.step(100, 0) == 4 && MarshintineFarTerrain.step(1500, 0) == 16);
+        check("HIGH goes down to single blocks near", MarshintineFarTerrain.step(100, 2) == 1 && MarshintineFarTerrain.step(500, 2) == 2 && MarshintineFarTerrain.step(2000, 2) == 8);
+        check("MEDIUM starts at single blocks (v0.1.159)", MarshintineFarTerrain.step(100, 1) == 1 && MarshintineFarTerrain.step(300, 1) == 2 && MarshintineFarTerrain.step(600, 1) == 4);
+        check("LOW is the light one", MarshintineFarTerrain.step(100, 0) == 2 && MarshintineFarTerrain.step(2000, 0) == 16);
         check("three detail names", MarshintineFarTerrain.DETAIL_NAMES.length == 3);
         int fd = GameOptions.farDetail;
         check("MEDIUM by default", fd == 1);

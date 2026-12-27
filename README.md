@@ -4,7 +4,7 @@
 the old floor of the world into the deep strata, and find what was left behind: empty villages, buried halls and
 citadels floating in the high air. Build, farm, sail, fight, and share a realm with friends.
 
-*Alpha v0.1.158. Proprietary software, see [LICENSE](LICENSE) and the [EULA](EULA.md).*
+*Alpha v0.1.159. Proprietary software, see [LICENSE](LICENSE) and the [EULA](EULA.md).*
 
 ![Highland meadows](docs/screenshots/highland-meadows.jpg)
 
@@ -36,8 +36,8 @@ MarshLauncher; press **PLAY**. Step-by-step help: **[docs/](docs/README.md)**.
 ## What to expect
 
 - A tall, varied world: dozens of biomes, oceans and reefs, caves and deep strata, and islands in the sky.
-- See up to 100 chunks: past the full chunks, the far land is built in blocks from the real generator and from the land you have already seen, mountains, lochs, towns and all, to the horizon.
-- Seasons and storms, volumetric clouds that catch the sunset, coloured light, a soundtrack the game plays itself.
+- See up to 100 chunks: past the full chunks, the far land is built in blocks from the real generator and from the land you have already seen, mountains, lochs, towns and all, to the horizon, down to single blocks, with the textures' own speckle and round tree crowns.
+- Seasons and storms, full heaped clouds that catch the sunset (shaped by a cloud map Māddie painted, and paintable in a resource pack), coloured light, a soundtrack the game plays itself.
 - Land that climbs in natural half steps, so hillsides are gentle to walk and soft to look at.
 - Survival and Creative, crafting and building, machines, boats and gliders.
 - Hand-shaded armour in nine materials, with fifty trims to make a set your own.

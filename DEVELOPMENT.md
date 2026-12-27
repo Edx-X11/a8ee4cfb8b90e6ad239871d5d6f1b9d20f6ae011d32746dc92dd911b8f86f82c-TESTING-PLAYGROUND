@@ -346,6 +346,7 @@ and adventure mod, a sky dimension, a giant-creature mod); everything we make is
 - v0.1.156 Armour Art: every armour set redrawn as shaded plates with real parts and a finish per material (a tartan wool set, glowing voidsilver seams, astral gold and stars), matching item pictures, and AranTrumrr trims redrawn as pixel-art emblems with fine seam lines set into the metal.
 - v0.1.157 Far Horizons: render distance up to 100 chunks, with far terrain drawn from the real generator past the full chunks (lit, hazed, rocky peaks and flat lochs, built in the background), a warm dusk haze, and Perlin-shaped clouds.
 - v0.1.158 Far Land: the far view built in columns with real sides and the textures' own colours, the land you have seen kept on the horizon (saved with the realm), single tree crowns and bare rock, a FAR LAND DETAIL setting up to single blocks, and painted cloud maps.
+- v0.1.159 Far Detail and Heaped Clouds: every far-land level finer, texture speckle, corner shade, round tree crowns, no loading holes; Māddie's cloud map with a height map for full domed clouds, paintable in resource packs.
 - Next: v0.1.40 audits from the daily runs (stack limits per item, item drops despawning); then more Hollow ideas.
 
 ### Later (after everything above) - the Hollow Cathedral

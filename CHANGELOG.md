@@ -18,6 +18,33 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.159: Far Detail and Heaped Clouds
+
+- **Sharper far land at every setting.**
+  - LOW, MEDIUM and HIGH each draw finer than before. MEDIUM now shows single blocks just past the full chunks, and HIGH keeps single blocks out to 384 blocks.
+  - Distant ground takes the speckle of its own block's texture, so stone looks patchy, sand smooth and grass mottled instead of flat paint.
+  - Ground at the foot of a rise sits in shade, so terraces, cliffs and woods show their depth from far away.
+  - Close-in far woods have round tree crowns instead of single raised blocks.
+- **Fixed:** on HIGH the far land could show holes while it was still loading.
+- **Fixed:** distant trees could take the leaf colour of the wrong biome.
+- **Heaped clouds.**
+  - The sky is now shaped by a cloud map Māddie painted.
+  - A height map makes each cloud tallest in its middle, with a domed, billowing top and a flat base.
+  - The cloud layer is deeper, so clouds stand as full heaps, and fair days are a little cloudier.
+- **Paint your own sky.** A resource pack can replace the cloud map (`textures/environment/cloud_map.png`) and add a height map (`textures/environment/cloud_height.png`). It works from a folder or a zip in `resourcepacks/`.
+
+### For developers
+
+- **`MarshintineFarTerrain`:** a new step table, `speck`, `shadeCorners` and `crowns`.
+- **`GameApp.atlasColour`:** faces 2 to 5 give a texture's brightness quarters.
+- **`MarshintineVolumetricClouds`:**
+  - New: `heightSheet`, `environment`, `cloudHeight` and `gameRoot`.
+  - New `uHeight` sampler on texture unit 1.
+  - The layer now runs from Y 226 to 298, and FAIR is 0.46.
+- **Showcase:** new command `cloudheight`.
+- **Tests:** V01159FarDetailTest runs 30 checks.
+- Removed Attam.
+
 ## Alpha v0.1.158: Far Land
 
 - **The far land is now built like the near land.**

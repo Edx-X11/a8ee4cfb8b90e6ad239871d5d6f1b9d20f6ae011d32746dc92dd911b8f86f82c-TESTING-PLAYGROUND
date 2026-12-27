@@ -29,19 +29,19 @@ import static org.lwjgl.opengl.GL11.*;
 public final class MarshintineVolumetricClouds {
     private MarshintineVolumetricClouds() {}
 
-    public static final int BASE = InfiniteChunkWorld.CLOUD_HEIGHT - 14, TOP = InfiniteChunkWorld.CLOUD_HEIGHT + 30;
+    public static final int BASE = InfiniteChunkWorld.CLOUD_HEIGHT - 34, TOP = InfiniteChunkWorld.CLOUD_HEIGHT + 38;   /* v0.1.159 a deeper layer, for full heaped clouds */
     public static final int NOISE_SIZE = 256;
     /** Blocks a second the layer drifts east (and a little south). */
     public static final float WIND_X = 2.2f, WIND_Z = 0.45f;
     /** Coverage of the sky: fair (before the day's own change), rain, thunderstorm. */
-    public static final float FAIR = 0.40f, RAIN = 0.74f, STORM = 0.93f;
+    public static final float FAIR = 0.46f, RAIN = 0.74f, STORM = 0.93f;
     /** The far edge of the sheets (blocks from the camera), and the far plane they need. */
     public static final double RADIUS = 1000.0, FAR_PLANE = 1150.0;
 
     /** The showcase can force a storm. */
     public static volatile boolean forceStorm = false;
 
-    private static int prog, tex;
+    private static int prog, tex, heightTex;
     private static boolean built, failed;
     private static float cover = -1f, storm = 0f;
     private static float lastTime = Float.NaN;
@@ -58,7 +58,7 @@ public final class MarshintineVolumetricClouds {
 
     static final String FS = """
             #version 120
-            uniform sampler2D uNoise;
+            uniform sampler2D uNoise, uHeight;
             uniform vec3 uCam, uSun, uSunCol, uAmb, uGround, uFog;
             uniform vec2 uWind;
             uniform float uCover, uStorm, uY0, uY1, uR, uTime;
@@ -73,11 +73,12 @@ public final class MarshintineVolumetricClouds {
                 float cov = clamp(uCover + (w.r - 0.5) * 0.5, 0.0, 1.0);
                 float shape = m.g * 0.74 + m.r * 0.26;
                 float base = smoothstep(1.0 - cov - 0.10, 1.0 - cov + 0.28, shape);
+                float tall = texture2D(uHeight, q / 1700.0 + vec2(0.37, 0.11)).r;   /* v0.1.159 the height map: full, domed heaps */
                 float h = hfrac(p.y);
                 float sheet = cov * cov * cov * cov * 0.6 * (1.0 - smoothstep(0.0, 0.5, h));
                 if (base <= 0.0 && sheet <= 0.01) return 0.0;
-                float reach = 0.55 + 0.45 * uStorm;
-                float d = base * 1.15 + sheet - pow(h / reach, 1.4) * 0.95 - (1.0 - smoothstep(0.0, 0.09, h)) * 0.8;
+                float reach = mix(0.22 + 0.80 * tall * tall * (3.0 - 2.0 * tall), 1.0, uStorm * 0.6) * (0.4 + 0.6 * base);
+                float d = base * 1.35 + sheet - pow(h / max(reach, 0.08), 2.2) * 1.1 - (1.0 - smoothstep(0.0, 0.06, h)) * 0.8;
                 if (d <= 0.0) return 0.0;
                 if (fine) {
                     vec2 e = q + uWind * 0.5;
@@ -251,19 +252,49 @@ public final class MarshintineVolumetricClouds {
     /** A cloud map file to shape the clouds by (the showcase sets it); else textures/environment/cloud_map.png in a resource pack or the game. */
     public static volatile String cloudMapPath = null;
 
-    static java.awt.image.BufferedImage cloudMap() {
+    /** The game folder (set at start-up), for its textures and resource packs. */
+    public static volatile java.nio.file.Path gameRoot = null;
+    /** v0.1.159 a height map file to shape the clouds' tops by (the showcase sets it); else textures/environment/cloud_height.png. */
+    public static volatile String cloudHeightPath = null;
+
+    static java.awt.image.BufferedImage cloudMap() { return environment(cloudMapPath, "cloud_map.png"); }
+    static java.awt.image.BufferedImage cloudHeight() { return environment(cloudHeightPath, "cloud_height.png"); }
+
+    /**
+     * An environment picture: a file given directly, else the first resource pack folder or zip that has
+     * textures/environment/&lt;name&gt;, else the game's own textures/environment/&lt;name&gt;, else the classpath.
+     */
+    static java.awt.image.BufferedImage environment(String direct, String name) {
         try {
-            if (cloudMapPath != null) { java.io.File f = new java.io.File(cloudMapPath); if (f.isFile()) return javax.imageio.ImageIO.read(f); }
-            try (java.io.InputStream in = MarshintineVolumetricClouds.class.getResourceAsStream("/textures/environment/cloud_map.png")) { if (in != null) return javax.imageio.ImageIO.read(in); }
-        } catch (Exception e) { System.err.println("[CLOUDS] cloud map: " + e); }
+            if (direct != null) { java.io.File f = new java.io.File(direct); if (f.isFile()) return javax.imageio.ImageIO.read(f); }
+            java.nio.file.Path root = gameRoot;
+            if (root != null) {
+                java.nio.file.Path packs = root.resolve("resourcepacks");
+                if (java.nio.file.Files.isDirectory(packs)) {
+                    java.util.List<java.nio.file.Path> list;
+                    try (var st = java.nio.file.Files.list(packs)) { list = st.sorted().toList(); }
+                    for (java.nio.file.Path p : list) {
+                        if (java.nio.file.Files.isDirectory(p)) {
+                            java.nio.file.Path f = p.resolve("textures/environment/" + name);
+                            if (java.nio.file.Files.isRegularFile(f)) return javax.imageio.ImageIO.read(f.toFile());
+                        } else if (p.getFileName().toString().toLowerCase(java.util.Locale.ROOT).endsWith(".zip")) {
+                            try (java.util.zip.ZipFile z = new java.util.zip.ZipFile(p.toFile())) {
+                                java.util.zip.ZipEntry e = z.getEntry("textures/environment/" + name);
+                                if (e != null) try (java.io.InputStream in = z.getInputStream(e)) { return javax.imageio.ImageIO.read(in); }
+                            } catch (Exception ignored) { }
+                        }
+                    }
+                }
+                java.nio.file.Path own = root.resolve("textures/environment/" + name);
+                if (java.nio.file.Files.isRegularFile(own)) return javax.imageio.ImageIO.read(own.toFile());
+            }
+            try (java.io.InputStream in = MarshintineVolumetricClouds.class.getResourceAsStream("/textures/environment/" + name)) { if (in != null) return javax.imageio.ImageIO.read(in); }
+        } catch (Exception e) { System.err.println("[CLOUDS] " + name + ": " + e); }
         return null;
     }
 
-    /**
-     * Puts a painted cloud map (any size; light = cloud) into the sheet: its brightness becomes the clouds' shape and,
-     * blurred, their broad coverage, both evened out by rank like the generated noise. The fine detail stays generated.
-     */
-    static int[] withMap(int[] gen, java.awt.image.BufferedImage map, int n) {
+    /** Area-averaged brightness of a picture at n x n (0..1). */
+    static float[] luminance(java.awt.image.BufferedImage map, int n) {
         float[] lum = new float[n * n];
         int w = map.getWidth(), h = map.getHeight();
         for (int y = 0; y < n; y++) for (int x = 0; x < n; x++) {
@@ -272,14 +303,42 @@ public final class MarshintineVolumetricClouds {
             for (int yy = y0; yy < y1; yy++) for (int xx = x0; xx < x1; xx++) { int p = map.getRGB(xx, yy); sum += 0.299 * (p >> 16 & 255) + 0.587 * (p >> 8 & 255) + 0.114 * (p & 255); c++; }
             lum[y * n + x] = (float) (sum / c / 255.0);
         }
-        float[] blur = lum.clone();
+        return lum;
+    }
+    /** Three box-blur passes of radius r on a tiling n x n sheet. */
+    static float[] blur(float[] src, int n, int r) {
+        float[] b = src.clone();
+        if (r <= 0) return b;
         for (int pass = 0; pass < 3; pass++) {
             float[] t = new float[n * n];
-            int r = n / 32;
-            for (int y = 0; y < n; y++) { float acc = 0; for (int k = -r; k <= r; k++) acc += blur[y * n + Math.floorMod(k, n)]; for (int x = 0; x < n; x++) { t[y * n + x] = acc / (2 * r + 1); acc += blur[y * n + Math.floorMod(x + r + 1, n)] - blur[y * n + Math.floorMod(x - r, n)]; } }
-            for (int x = 0; x < n; x++) { float acc = 0; for (int k = -r; k <= r; k++) acc += t[Math.floorMod(k, n) * n + x]; for (int y = 0; y < n; y++) { blur[y * n + x] = acc / (2 * r + 1); acc += t[Math.floorMod(y + r + 1, n) * n + x] - t[Math.floorMod(y - r, n) * n + x]; } }
+            for (int y = 0; y < n; y++) { float acc = 0; for (int k = -r; k <= r; k++) acc += b[y * n + Math.floorMod(k, n)]; for (int x = 0; x < n; x++) { t[y * n + x] = acc / (2 * r + 1); acc += b[y * n + Math.floorMod(x + r + 1, n)] - b[y * n + Math.floorMod(x - r, n)]; } }
+            for (int x = 0; x < n; x++) { float acc = 0; for (int k = -r; k <= r; k++) acc += t[Math.floorMod(k, n) * n + x]; for (int y = 0; y < n; y++) { b[y * n + x] = acc / (2 * r + 1); acc += t[Math.floorMod(y + r + 1, n) * n + x] - t[Math.floorMod(y - r, n) * n + x]; } }
         }
-        float[] shape = equalize(lum), cover = equalize(blur);
+        return b;
+    }
+
+    /**
+     * v0.1.159 the clouds' height map: how tall the cloud stands at each place (0 = a low flat wisp, 1 = a towering
+     * heap), so clouds are fuller in the middle and domed on top instead of slabs of one thickness. It comes from a
+     * painted cloud_height.png if there is one; otherwise from the shape itself, blurred a little (the middle of a big
+     * cloud is tallest, its edges low), with lumpy billows on top so the crowns look like cauliflower.
+     */
+    public static float[] heightSheet(float[] shape, java.awt.image.BufferedImage painted, int n, long seed) {
+        float[] base = painted != null ? luminance(painted, n) : blur(shape, n, Math.max(1, n / 96));
+        stretch(base);   /* spread to 0..1 keeping flat ground flat (ranking would scatter ties) */
+        float[] lumps = perlin(n, seed ^ 0x4C554D50L, 12, 4, 0.55f);
+        float[] out = new float[n * n];
+        for (int i = 0; i < n * n; i++) out[i] = Math.max(0f, Math.min(1f, base[i] * 0.78f + lumps[i] * 0.22f));
+        return out;
+    }
+
+    /**
+     * Puts a painted cloud map (any size; light = cloud) into the sheet: its brightness becomes the clouds' shape and,
+     * blurred, their broad coverage, both evened out by rank like the generated noise. The fine detail stays generated.
+     */
+    static int[] withMap(int[] gen, java.awt.image.BufferedImage map, int n) {
+        float[] lum = luminance(map, n);
+        float[] shape = equalize(lum), cover = equalize(blur(lum, n, n / 32));
         int[] out = new int[n * n];
         for (int i = 0; i < n * n; i++) out[i] = (gen[i] & 0xFF0000FF) | (byte8(cover[i]) << 16) | (byte8(shape[i]) << 8);
         return out;
@@ -335,7 +394,7 @@ public final class MarshintineVolumetricClouds {
         if (storming) return STORM;
         if (raining) return RAIN;
         long dayIndex = (long) Math.floor(worldTicks / 24000.0);
-        return FAIR + (hash01(seed ^ 0x46414952L, (int) dayIndex, 7) - 0.5f) * 0.26f;
+        return FAIR + (hash01(seed ^ 0x46414952L, (int) dayIndex, 7) - 0.5f) * 0.16f;   /* v0.1.159 fuller fair days, still between a quarter and a half covered */
     }
 
     /** Which sheets the camera looks through: 1 the floor, 2 the roof, 3 both (inside the layer). */
@@ -370,6 +429,22 @@ public final class MarshintineVolumetricClouds {
             java.awt.image.BufferedImage map = cloudMap();
             if (map != null) { size = 512; px = withMap(noiseTexels(size, 0x4D415253484C4EL), map, size); System.out.println("[CLOUDS] shaped by the cloud map " + map.getWidth() + "x" + map.getHeight()); }
             if (px == null) px = noiseTexels(size, 0x4D415253484C4EL);
+            {   /* v0.1.159 the height map, from a painted cloud_height.png or from the shape */
+                float[] shape = new float[size * size];
+                for (int i = 0; i < shape.length; i++) shape[i] = (px[i] >> 8 & 255) / 255f;
+                java.awt.image.BufferedImage hp = cloudHeight();
+                float[] hs = heightSheet(shape, hp, size, 0x4D415253484C4EL);
+                if (hp != null) System.out.println("[CLOUDS] heights from the cloud height map");
+                ByteBuffer hb = org.lwjgl.system.MemoryUtil.memAlloc(hs.length * 4);
+                for (float hv : hs) { byte b = (byte) byte8(hv); hb.put(b).put(b).put(b).put((byte) 255); }
+                hb.flip();
+                heightTex = glGenTextures();
+                glBindTexture(GL_TEXTURE_2D, heightTex);
+                glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR); glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+                glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT); glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
+                glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, size, size, 0, GL_RGBA, GL_UNSIGNED_BYTE, hb);
+                org.lwjgl.system.MemoryUtil.memFree(hb);
+            }
             ByteBuffer buf = org.lwjgl.system.MemoryUtil.memAlloc(px.length * 4);
             for (int c : px) buf.put((byte) (c >> 16)).put((byte) (c >> 8)).put((byte) c).put((byte) (c >>> 24));
             buf.flip();
@@ -405,10 +480,13 @@ public final class MarshintineVolumetricClouds {
         glDisable(GL_FOG); glDisable(GL_ALPHA_TEST); glDisable(GL_CULL_FACE); glDisable(GL_LIGHTING);
         glEnable(GL_DEPTH_TEST); glDepthFunc(GL_LEQUAL); glDepthMask(false);
         glEnable(GL_BLEND); glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
+        org.lwjgl.opengl.GL13.glActiveTexture(org.lwjgl.opengl.GL13.GL_TEXTURE1);
+        glBindTexture(GL_TEXTURE_2D, heightTex);
         org.lwjgl.opengl.GL13.glActiveTexture(org.lwjgl.opengl.GL13.GL_TEXTURE0);
         glEnable(GL_TEXTURE_2D); glBindTexture(GL_TEXTURE_2D, tex);
         GL20.glUseProgram(prog);
         GL20.glUniform1i(GL20.glGetUniformLocation(prog, "uNoise"), 0);
+        GL20.glUniform1i(GL20.glGetUniformLocation(prog, "uHeight"), 1);
         GL20.glUniform3f(GL20.glGetUniformLocation(prog, "uCam"), (float) px, (float) eyeY, (float) pz);
         GL20.glUniform3f(GL20.glGetUniformLocation(prog, "uSun"), li[0], li[1], li[2]);
         GL20.glUniform3f(GL20.glGetUniformLocation(prog, "uSunCol"), li[3] * lightScale, li[4] * lightScale, li[5] * lightScale);
@@ -429,6 +507,7 @@ public final class MarshintineVolumetricClouds {
         if ((which & 2) != 0) { glVertex3f(x0, TOP, z0); glVertex3f(x0, TOP, z1); glVertex3f(x1, TOP, z1); glVertex3f(x1, TOP, z0); }
         glEnd();
         GL20.glUseProgram(0);
+        org.lwjgl.opengl.GL13.glActiveTexture(org.lwjgl.opengl.GL13.GL_TEXTURE1); glBindTexture(GL_TEXTURE_2D, 0); org.lwjgl.opengl.GL13.glActiveTexture(org.lwjgl.opengl.GL13.GL_TEXTURE0);   /* v0.1.159 leave unit 1 as found */
         glPopAttrib();
         glDepthMask(true);
         return true;

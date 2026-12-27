@@ -340,7 +340,7 @@ public final class MarshintineGameApp {
         playerName = MarshintineSession.current.username();
         System.out.println("[PROFILE] " + MarshintineSession.current.display() + (MarshintineSession.current.verified ? " (verified)" : " - " + MarshintineSession.current.problem));
         Path gameRoot = Paths.get("").toAbsolutePath().normalize();
-        System.out.println("[STEP 1] Loading project..."); RbiNbtStructureEngine.loadAllStructures(); MarshintineScripting.setWorld(scriptWorld()); MarshintineScripting.loadAll(gameRoot); MarshintineBratGlue.start(); MarshintineLeatherArt.load(gameRoot); MarshintineFlags.loadExtra(gameRoot); MarshintineBanners.loadLibrary(gameRoot);   /* v0.1.152 leather pictures (and a resource pack's, if one is there) */   /* v0.1.148 BratRBI-iAPI: mods start, then light colours */ baseProject = RbiContentLoader.loadProject(gameRoot, seedArg); RbisValidator.validateAndLog(gameRoot); System.out.println("[STEP 2] Project loaded.");
+        System.out.println("[STEP 1] Loading project..."); RbiNbtStructureEngine.loadAllStructures(); MarshintineScripting.setWorld(scriptWorld()); MarshintineScripting.loadAll(gameRoot); MarshintineBratGlue.start(); MarshintineLeatherArt.load(gameRoot); MarshintineVolumetricClouds.gameRoot = gameRoot;   /* v0.1.159 cloud map and height map from the game folder or a resource pack */ MarshintineFlags.loadExtra(gameRoot); MarshintineBanners.loadLibrary(gameRoot);   /* v0.1.152 leather pictures (and a resource pack's, if one is there) */   /* v0.1.148 BratRBI-iAPI: mods start, then light colours */ baseProject = RbiContentLoader.loadProject(gameRoot, seedArg); RbisValidator.validateAndLog(gameRoot); System.out.println("[STEP 2] Project loaded.");
         activeRealmSeed = baseProject.resolvedSeed();
         menu = new BetaMenuSystem(gameRoot);
         menu.avatarDrawer = this::drawInventoryAvatar;   // v0.1.93 the player in the inventory
@@ -2656,6 +2656,17 @@ public final class MarshintineGameApp {
         int[] t = MarshintineAtlasMap.terrainTile(id & 0xFF, 0);
         int cell = atlasW / 16, rows = Math.max(1, atlasH / cell);
         if (t[1] >= rows) return 0;
+        if (face >= 2 && face <= 5) {   /* v0.1.159: the texture's four brightness quarters (darkest first), for far-land speckle */
+            java.util.List<Integer> px = new java.util.ArrayList<>();
+            for (int y = 0; y < cell; y++) for (int x = 0; x < cell; x++) { int p = atlasPixels[(t[1] * cell + y) * atlasW + t[0] * cell + x]; if ((p >>> 24) >= 128) px.add(p); }
+            if (px.isEmpty()) return 0;
+            px.sort(java.util.Comparator.comparingInt(p -> ((p >> 16) & 0xFF) * 3 + ((p >> 8) & 0xFF) * 6 + (p & 0xFF)));
+            int q = face - 2, a = px.size() * q / 4, e = Math.max(a + 1, px.size() * (q + 1) / 4);
+            long qr = 0, qg = 0, qb = 0;
+            for (int i = a; i < e; i++) { int p = px.get(i); qr += (p >> 16) & 0xFF; qg += (p >> 8) & 0xFF; qb += p & 0xFF; }
+            int m = e - a;
+            return (int) (qr / m) << 16 | (int) (qg / m) << 8 | (int) (qb / m);
+        }
         long r = 0, g = 0, b = 0, n = 0;
         for (int y = 0; y < cell; y += 2) for (int x = 0; x < cell; x += 2) {
             int p = atlasPixels[(t[1] * cell + y) * atlasW + t[0] * cell + x];

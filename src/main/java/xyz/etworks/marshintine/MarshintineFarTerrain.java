@@ -45,9 +45,10 @@ public final class MarshintineFarTerrain {
     /** v0.1.158 FAR LAND DETAIL: 0 LOW, 1 MEDIUM, 2 HIGH (GameOptions.farDetail). */
     public static int step(double dist) { return step(dist, GameOptions.farDetail); }
     public static int step(double dist, int detail) {
-        if (detail >= 2) return dist < 256 ? 1 : dist < 512 ? 2 : dist < 1024 ? 4 : 8;
-        if (detail == 1) return dist < 384 ? 2 : dist < 896 ? 4 : 8;
-        return dist < 512 ? 4 : dist < 1024 ? 8 : 16;
+        /* v0.1.159: every level a step finer than v0.1.158 */
+        if (detail >= 2) return dist < 384 ? 1 : dist < 768 ? 2 : dist < 1536 ? 4 : 8;
+        if (detail == 1) return dist < 224 ? 1 : dist < 512 ? 2 : dist < 1024 ? 4 : 8;
+        return dist < 384 ? 2 : dist < 768 ? 4 : dist < 1536 ? 8 : 16;
     }
     public static final String[] DETAIL_NAMES = {"LOW", "MEDIUM", "HIGH"};
     /** How far the eye sees (blocks) for a render distance, in the overworld or elsewhere. */
@@ -63,9 +64,29 @@ public final class MarshintineFarTerrain {
     /** Fills the block colours once from the terrain atlas (main thread: atlas(id, face) reads the texture). */
     public static void fillColours(java.util.function.IntBinaryOperator atlas) {
         if (coloursReady) return;
-        for (int id = 0; id < 256; id++) { TOP[id] = atlas.applyAsInt(id, 0) & 0xFFFFFF; SIDE[id] = atlas.applyAsInt(id, 1) & 0xFFFFFF; }
+        for (int id = 0; id < 256; id++) {
+            TOP[id] = atlas.applyAsInt(id, 0) & 0xFFFFFF; SIDE[id] = atlas.applyAsInt(id, 1) & 0xFFFFFF;
+            float avg = lum(TOP[id]);
+            for (int q = 0; q < 4; q++) { int qc = atlas.applyAsInt(id, 2 + q) & 0xFFFFFF; SPECK[id * 4 + q] = avg <= 0f || qc == 0 ? 1f : Math.max(0.78f, Math.min(1.22f, lum(qc) / avg)); }
+        }
         coloursReady = true;
     }
+    /** v0.1.159: how much lighter or darker each quarter of a block's texture is than its average (1 when unknown). */
+    static final float[] SPECK = new float[1024];
+    static { java.util.Arrays.fill(SPECK, 1f); }
+    static float lum(int rgb) { return ((rgb >> 16 & 255) * 3 + (rgb >> 8 & 255) * 6 + (rgb & 255)) / 2550f; }
+    /**
+     * v0.1.159 texture speckle: a far cell takes the brightness of one quarter of its block's own texture, picked by
+     * place, so stone looks patchy, sand smooth and grass mottled, as the blocks do, instead of one flat paint. Softened
+     * for coarse cells, which stand for many blocks.
+     */
+    static int speck(int id, int c, int wx, int wz, int step) {
+        int q = (int) (hash01(wx, wz, 0x5EC + step) * 4) & 3;
+        float k = SPECK[(id & 0xFF) * 4 + q], soft = step <= 1 ? 1f : step == 2 ? 0.8f : step == 4 ? 0.6f : 0.45f;
+        return scale(c, 1f + (k - 1f) * soft);
+    }
+    /** The block a generated far cell stands for (for its speckle). */
+    static int blockOf(int type) { return switch (type) { case T_SNOW -> 32; case T_SAND -> 57; case T_ROCK -> 3; case T_GROUND -> 1; default -> 0; }; }
     static int top(int id, int fallback) { return coloursReady && TOP[id & 0xFF] != 0 ? TOP[id & 0xFF] : fallback; }
     static int sideOf(int id, int fallback) { return coloursReady && SIDE[id & 0xFF] != 0 ? SIDE[id & 0xFF] : fallback; }
     /** A grey texture tinted the way the near terrain tints it (grass and leaves take the biome's colour). */
@@ -132,17 +153,18 @@ public final class MarshintineFarTerrain {
         Tile t = new Tile(tx, tz, step);
         MarshintineTerrainGen.ColumnInfo ci = new MarshintineTerrainGen.ColumnInfo();
         int w = t.w; float[] ground = new float[w * w]; int[] type = new int[w * w], rare = new int[w * w];
-        boolean[] real = new boolean[w * w]; int[] realSide = new int[w * w];
+        boolean[] real = new boolean[w * w], treeOk = new boolean[w * w]; int[] realSide = new int[w * w], realId = new int[w * w], leafCol = new int[w * w];
         loadRegions(t.x0() - step, t.z0() - step, t.x0() + TILE + step, t.z0() + TILE + step);
         for (int j = -1; j <= t.n; j++) for (int i = -1; i <= t.n; i++) {
             int[] sm = sample(seed, t.x0() + i * step + step / 2, t.z0() + j * step + step / 2, s, ci);
             int k = t.at(i, j);
+            leafCol[k] = coloursReady ? leafTop(ci.biome) : grass(ci.biome, 0.5f);   /* v0.1.159: each cell's own biome (was the last sampled one) */
             ground[k] = sm[1] + (sm[2] == T_WATER ? 0 : 1); t.col[k] = sm[0]; type[k] = sm[2]; rare[k] = sm[3]; t.water[k] = sm[2] == T_WATER;
             int[] cap = captured(t.x0() + i * step, t.z0() + j * step, step);   /* v0.1.158 land you have seen: the real blocks, trees and buildings */
             if (cap != null) {
                 BiomeProvider.Biome bi = ci.biome;
                 int id = cap[1];
-                real[k] = true; ground[k] = cap[0]; t.water[k] = id == 6;
+                real[k] = true; ground[k] = cap[0]; t.water[k] = id == 6; realId[k] = id;
                 if (id == 6) t.col[k] = rgb(bi.waterR * 0.9f, bi.waterG * 0.9f, bi.waterB * 0.9f);
                 else if (id == 1) t.col[k] = grassTop(bi);
                 else if (id == 5) t.col[k] = leafTop(bi);
@@ -154,7 +176,7 @@ public final class MarshintineFarTerrain {
             int k = t.at(i, j), wx = t.x0() + i * step, wz = t.z0() + j * step;
             float h = ground[k];
             int c = t.col[k];
-            if (real[k]) { t.h[k] = h; t.side[k] = realSide[k]; continue; }
+            if (real[k]) { t.h[k] = h; t.side[k] = realSide[k]; t.col[k] = t.water[k] ? c : speck(realId[k], c, wx, wz, step); continue; }
             if (!t.water[k]) {
                 float m = 0f, around = 0f; int nn = 0;
                 int[][] d = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
@@ -163,7 +185,7 @@ public final class MarshintineFarTerrain {
                 float rock = type[k] == T_SNOW ? Math.max(0f, Math.min(1f, (slope - 1.6f) / 1.2f)) : type[k] == T_GROUND ? Math.max(0f, Math.min(1f, (slope - 0.9f) / 0.9f)) : 0f;
                 if (rock > 0f) c = mix(c, STONE, rock * 0.85f);
                 if (nn > 0 && h < around / nn - 0.6f) c = scale(c, 0.9f);                    // hollows sit in shade
-                c = scale(c, 0.94f + 0.04f * (int) (hash01(wx, wz, step) * 4));                 // each cell its own shade (four shades, so flat runs still merge)
+                c = speck(rock > 0.5f ? 3 : blockOf(type[k]), c, wx, wz, step);                /* v0.1.159: the texture's own speckle (four shades, so flat runs still merge) */
                 int sideCol = switch (type[k]) {
                     case T_SNOW -> mix(STONE, SNOW, 0.25f);
                     case T_SAND -> scale(SAND, 0.82f);
@@ -171,16 +193,65 @@ public final class MarshintineFarTerrain {
                     case T_ROCK -> scale(STONE, 0.85f);
                     default -> rock > 0.5f ? sideOf(3, scale(STONE, 0.85f)) : sideOf(2, mix(DIRT, c, 0.18f));
                 };
-                if (type[k] == T_GROUND && rock < 0.5f && hash01(wx, wz, 77 + step) < treeChance(rare[k])) {   // a tree crown
+                if (step >= 4) treeOk[k] = false;
+                else treeOk[k] = type[k] == T_GROUND && rock < 0.5f;
+                if (step >= 4 && type[k] == T_GROUND && rock < 0.5f && hash01(wx, wz, 77 + step) < treeChance(rare[k])) {   // a tree crown
                     float leaf = 0.86f + 0.14f * hash01(wx, wz, 91);
-                    c = scale(coloursReady ? leafTop(ci.biome) : t.col[k], leaf); sideCol = scale(c, 0.8f);
+                    c = scale(leafCol[k], leaf); sideCol = scale(c, 0.8f);
                     h += 3 + Math.min(step, 4) + (int) (hash01(wx, wz, 93) * 3);
                 }
                 t.side[k] = sideCol;
             }
             t.h[k] = h; t.col[k] = c;
         }
+        if (step <= 2) crowns(t, ground, rare, treeOk, real, leafCol);
+        shadeCorners(t);
         return t;
+    }
+
+    /**
+     * v0.1.159 round tree crowns for fine cells (1 and 2 blocks): trees stand on a jittered 5-block grid in world space,
+     * so neighbouring tiles agree, and each lifts a round crown (a 5 x 5 disc for single blocks, a plus for 2-block cells)
+     * above its ground, highest in the middle, with a shade of its own.
+     */
+    static void crowns(Tile t, float[] ground, int[] rare, boolean[] treeOk, boolean[] real, int[] leafCol) {
+        int step = t.step, G = 5;
+        int x0 = t.x0() - step - 3, z0 = t.z0() - step - 3, x1 = t.x0() + TILE + step + 3, z1 = t.z0() + TILE + step + 3;
+        for (int gz = Math.floorDiv(z0, G); gz <= Math.floorDiv(z1, G); gz++) for (int gx = Math.floorDiv(x0, G); gx <= Math.floorDiv(x1, G); gx++) {
+            int cx = gx * G + (int) (hash01(gx, gz, 301) * G), cz = gz * G + (int) (hash01(gx, gz, 302) * G);
+            int ci0 = Math.floorDiv(cx - t.x0(), step), cj0 = Math.floorDiv(cz - t.z0(), step);
+            int ki = Math.max(-1, Math.min(t.n, ci0)), kj = Math.max(-1, Math.min(t.n, cj0));
+            int kc = t.at(ki, kj);
+            /* the tree's own odds come from where it stands (the clamped cell stands in when it is off the tile) */
+            if (!treeOk[kc] || real[kc] || hash01(gx, gz, 303) >= treeChance(rare[kc]) * 1.15f) continue;
+            float leaf = 0.84f + 0.16f * hash01(gx, gz, 304);
+            int crown = scale(leafCol[kc], leaf);
+            int tall = 4 + (int) (hash01(gx, gz, 305) * 3);
+            int r = step == 1 ? 2 : 1;
+            for (int dj = -r; dj <= r; dj++) for (int di = -r; di <= r; di++) {
+                int d2 = di * di + dj * dj; if (d2 > r * r + (r > 1 ? 1 : 0)) continue;
+                int ii = ci0 + di, jj = cj0 + dj;
+                if (ii < -1 || jj < -1 || ii > t.n || jj > t.n) continue;
+                int k = t.at(ii, jj);
+                if (!treeOk[k] || real[k] || t.water[k]) continue;
+                float top = ground[k] + tall + (d2 == 0 ? 1 : 0) - (d2 > 2 ? 1 : 0);
+                if (top <= t.h[k]) continue;
+                t.h[k] = top; t.col[k] = speck(5, d2 > 2 ? scale(crown, 0.92f) : crown, cx + di, cz + dj, 1); t.side[k] = scale(crown, 0.78f);
+            }
+        }
+    }
+
+    /** v0.1.159: a top at the foot of a rise sits in its shade, so terraces, cliffs and crowns show depth from afar. */
+    static void shadeCorners(Tile t) {
+        int w = t.w; float[] h = t.h;
+        int[] out = t.col.clone();
+        for (int j = 0; j < t.n; j++) for (int i = 0; i < t.n; i++) {
+            int k = t.at(i, j); if (t.water[k]) continue;
+            int up = 0;
+            if (h[k + 1] >= h[k] + 1) up++; if (h[k - 1] >= h[k] + 1) up++; if (h[k + w] >= h[k] + 1) up++; if (h[k - w] >= h[k] + 1) up++;
+            if (up > 0) out[k] = scale(t.col[k], 1f - 0.075f * up);
+        }
+        System.arraycopy(out, 0, t.col, 0, out.length);
     }
 
     // ---- the land you have seen (v0.1.158): real tops, kept with the realm --------------------------------------------
@@ -370,7 +441,8 @@ public final class MarshintineFarTerrain {
                 for (int st : new int[]{16, 8, 4, 2}) { if (st <= w[2]) continue; Tile o = TILES.get(key(w[0], w[1], st)); if (o != null) { t = o; break; } }
                 long ask = k; int askStep = w[2];
                 if (t == null && w[2] < 8) { ask = key(w[0], w[1], 8); askStep = 8; }   /* v0.1.158 nothing there yet: a quick coarse tile first, the fine one after */
-                if (PENDING.contains(ask) && ask != k && !PENDING.contains(k)) { ask = k; askStep = w[2]; }
+                /* v0.1.159: the fine tile is only asked for once something is drawn there, so far places are never starved
+                   behind a queue of fine tiles (holes in the land at HIGH) */
                 if (!PENDING.contains(ask) && asked < 4) {
                     final long kk = ask; PENDING.add(kk); asked++;
                     final int tx = w[0], tz = w[1], st = askStep;
