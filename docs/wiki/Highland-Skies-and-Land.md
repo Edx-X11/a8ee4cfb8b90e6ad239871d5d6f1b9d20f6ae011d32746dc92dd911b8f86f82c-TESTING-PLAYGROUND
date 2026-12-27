@@ -47,14 +47,15 @@ The flat 12-block cloud tiles have become a deep layer of cloud between Y 246 an
 
 ![Fair-weather cumulus](../screenshots/highland-skies-day.jpg)
 
-**Shape.** A small tiling noise sheet is made in memory when the game starts; nothing is loaded from disk. Its four channels hold:
+**Shape.** A small tiling noise sheet is made in memory when the game starts; nothing is loaded from disk. Since v0.1.157 every channel is fractal Perlin noise, layered like a cloud map painted in an art program, so the clouds are soft, billowing and frayed rather than round lumps:
 
-- smooth coverage
-- puffy cells
-- fine smooth noise
-- fine cells
+- broad coverage (3 cells across, 6 layers)
+- the clouds' own shapes (6 cells, 6 layers)
+- fine detail at two scales, for torn, wispy edges
 
-Where the coverage is strong the cloud rises higher, so each cloud is a heap with a flat base. Two layers of fine noise fray the edges, more towards the top. Under heavy cover a low sheet joins the heaps into an overcast.
+The coverage and shape channels are evened out by rank, so a sky set to 40% cover really is about 40% cloud, and each cloud fades in softly at its edge.
+
+Where the shape is strongest the cloud rises highest, so each cloud is a heap with a flat base. The fine layers fray the edges, more towards the top. Under heavy cover a low sheet joins the heaps into an overcast.
 
 **Light.** At each step the shader looks a little way towards the sun to see how much cloud is in the way. That gives:
 
