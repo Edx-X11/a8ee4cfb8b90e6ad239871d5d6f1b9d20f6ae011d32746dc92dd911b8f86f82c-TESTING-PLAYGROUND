@@ -14,7 +14,7 @@ Marshintine is a voxel sandbox set in a stylised Scottish Highlands, written in 
 | [Data and Scripting](Data-and-Scripting.md) | RBIScript data files, events and the `game.*` API |
 | [Saves and Formats](Saves-and-Formats.md) | region files, world.dat and player files, the Compendium |
 | [Blocks, Names and Ids](Blocks-and-Ids.md) | The Flattening: 16-bit block ids, every block's name, /setblock and /fill, each realm's block palette, the first flattened blocks |
-| [Glassworks](Glassworks.md) | six kinds of glass and sixteen tints as blocks, panes and slabs; wrought iron bars; copper bars that weather and can be waxed |
+| [Glassworks](Glassworks.md) | 22 glasses as blocks, panes and slabs; copper blocks, cut copper, copper glass, doors and trapdoors that weather and can be waxed; glass doors; bars in six metals; shapes of every new block at the Mason's Bench |
 | [Multiplayer and Networking](Multiplayer-and-Networking.md) | co-op protocol, identities, the chat mesh, LAN discovery, the dedicated server |
 | [Data Packs, Game Rules, Single Life and the Death Cairn](Data-Packs.md) | data packs for each world (.rbis, .rbijson, .rbipack), every data loader, 35 game rules in single player, Single Life (permadeath) and Explorer mode, what you start with, the death cairn |
 | [Server Plugins and Tools](Server-Plugins.md) | jar, RBIScript and RbiJS plugins, plugin configs, game rules, operators, restart and automatic updates, the setup tools |
@@ -41,5 +41,5 @@ Marshintine is a voxel sandbox set in a stylised Scottish Highlands, written in 
 | [Screenshots](Screenshots.md) | the world, the Hollow and the menus |
 | [Version History](Version-History.md) | a short history from v0.1.0 to today |
 
-**Current version:** Alpha v0.1.171. Ids and save formats are append-only: see
+**Current version:** Alpha v0.1.172. Ids and save formats are append-only: see
 [IDS.md](../../IDS.md).

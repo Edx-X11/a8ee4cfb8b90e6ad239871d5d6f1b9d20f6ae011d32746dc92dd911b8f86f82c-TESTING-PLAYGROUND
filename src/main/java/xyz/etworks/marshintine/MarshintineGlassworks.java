@@ -134,7 +134,7 @@ public final class MarshintineGlassworks {
         if (h == 1 && w == 3 && same(p, 3) && isGlass(p[0])) return new int[]{SLAB0 + glassOf(p[0]), 6};       // slabs
         if (h == 2 && w == 3 && same(p, 6) && p[0] == COBALT) return new int[]{IRON_BARS, 16};
         if (h == 2 && w == 3 && same(p, 6) && p[0] == COPPER_COIN) return new int[]{COPPER0, 16};
-        if (h == 1 && w == 2 && n == 2) for (int s = 0; s < 4; s++) if (pair(p, COPPER0 + s, BEESWAX)) return new int[]{WAXED0 + s, 1};
+        if (h == 1 && w == 2 && n == 2) { int a = p[0] == BEESWAX ? p[1] : p[1] == BEESWAX ? p[0] : 0; if (a != 0 && waxedOf(a) != 0) return new int[]{waxedOf(a), 1}; }   /* v0.1.172 any copper, waxed in the grid */
         return null;
     }
     private static boolean pair(int[] p, int a, int b) { return (p[0] == a && p[1] == b) || (p[0] == b && p[1] == a); }
@@ -155,6 +155,28 @@ public final class MarshintineGlassworks {
         return weather(w, px, pz, elapsed / STAGE_SECONDS, rng);
     }
 
+    // ---- weathering chains (v0.1.172: any copper block, not only bars) -------------------------------------------------
+    /** id -> {chain, stage, waxed (0/1)}. */
+    private static final java.util.Map<Integer, int[]> CHAIN_OF = new java.util.HashMap<>();
+    private static final java.util.List<int[][]> CHAINS = new java.util.ArrayList<>();
+
+    /** Registers four weathering stages and their four waxed twins. */
+    static void chain(int[] plain, int[] waxed) {
+        int c = CHAINS.size();
+        CHAINS.add(new int[][]{plain.clone(), waxed.clone()});
+        for (int s = 0; s < 4; s++) { CHAIN_OF.put(plain[s], new int[]{c, s, 0}); CHAIN_OF.put(waxed[s], new int[]{c, s, 1}); }
+    }
+    static { chain(new int[]{COPPER0, COPPER0 + 1, COPPER0 + 2, COPPER0 + 3}, new int[]{WAXED0, WAXED0 + 1, WAXED0 + 2, WAXED0 + 3}); }
+
+    public static boolean weathers(int id) { return CHAIN_OF.containsKey(id); }
+    public static boolean waxed(int id) { int[] c = CHAIN_OF.get(id); return c != null && c[2] == 1; }
+    public static int weatherStage(int id) { int[] c = CHAIN_OF.get(id); return c == null ? -1 : c[1]; }
+    /** The next stage of an unwaxed block (0 when it can't weather further or isn't copper). */
+    public static int nextStage(int id) { int[] c = CHAIN_OF.get(id); return c == null || c[2] == 1 || c[1] >= 3 ? 0 : CHAINS.get(c[0])[0][c[1] + 1]; }
+    public static int waxedOf(int id) { int[] c = CHAIN_OF.get(id); return c == null || c[2] == 1 ? 0 : CHAINS.get(c[0])[1][c[1]]; }
+    public static int unwaxedOf(int id) { int[] c = CHAIN_OF.get(id); return c == null || c[2] == 0 ? 0 : CHAINS.get(c[0])[0][c[1]]; }
+    public static int scrapedOf(int id) { int[] c = CHAIN_OF.get(id); return c == null || c[2] == 1 || c[1] == 0 ? 0 : CHAINS.get(c[0])[0][c[1] - 1]; }
+
     /** One pass: each unwaxed copper cell within 8 chunks moves on a stage with the given chance. Returns how many changed. */
     public static int weather(InfiniteChunkWorld w, double px, double pz, double chance, Random rng) {
         int pcx = Math.floorDiv((int) Math.floor(px), 16), pcz = Math.floorDiv((int) Math.floor(pz), 16), changed = 0;
@@ -167,27 +189,41 @@ public final class MarshintineGlassworks {
                 if (e == null) continue;
                 for (int i = 0; i < 4096; i++) {
                     int id = e[i] & 0xFFFF;
-                    if (id < COPPER0 || id >= COPPER0 + 3) continue;   // stages 0..2 move on; verdigris and waxed stay
-                    if (rng.nextDouble() >= chance) continue;
+                    if (id == 0) continue;
+                    int next = nextStage(id);
+                    if (next == 0) continue;
                     int lx = (i >> 4) & 15, lz = i & 15, y = InfiniteChunkWorld.sectionBaseY(si) + (i >> 8);
-                    moves.add(new int[]{cx * 16 + lx, y, cz * 16 + lz, id + 1});
+                    if (MarshintineFlatBlocks.shape(id) == MarshintineFlatBlocks.SHAPE_DOOR && (c.meta(lx, y, lz) & MarshintineBlockStates.DOOR_TOP) != 0) continue;   // a door's top follows its foot
+                    if (rng.nextDouble() >= chance) continue;
+                    moves.add(new int[]{cx * 16 + lx, y, cz * 16 + lz, next});
                 }
             }
         }
-        for (int[] m : moves) { w.setBlockId(m[0], m[1], m[2], m[3]); changed++; }
+        for (int[] m : moves) changed += swap(w, m[0], m[1], m[2], m[3]);
         return changed;
+    }
+
+    /** Turns a copper block into another stage (or its waxed twin), keeping its state; a door's other half goes with it. */
+    static int swap(InfiniteChunkWorld w, int x, int y, int z, int to) {
+        int from = w.getFlatIfLoaded(x, y, z), meta = w.getMeta(x, y, z);
+        w.setBlockId(x, y, z, to); if (meta != 0) w.setMeta(x, y, z, meta);
+        if (MarshintineFlatBlocks.shape(to) == MarshintineFlatBlocks.SHAPE_DOOR) {
+            int py = (meta & MarshintineBlockStates.DOOR_TOP) != 0 ? y - 1 : y + 1;
+            if (w.getFlatIfLoaded(x, py, z) == from) { int pm = w.getMeta(x, py, z); w.setBlockId(x, py, z, to); if (pm != 0) w.setMeta(x, py, z, pm); }
+        }
+        return 1;
     }
 
     /** What using an item on a block does: {new block id, item used up (1) or worn (2) or 0}, or null for nothing. */
     public static int[] useResult(int block, int heldItem, boolean axe) {
-        if (!isCopper(block)) return null;
-        if (heldItem == BEESWAX && !isWaxed(block)) return new int[]{WAXED0 + stage(block), 1};
-        if (axe && isWaxed(block)) return new int[]{COPPER0 + stage(block), 2};
-        if (axe && stage(block) > 0) return new int[]{block - 1, 2};
+        if (!weathers(block)) return null;
+        if (heldItem == BEESWAX && waxedOf(block) != 0) return new int[]{waxedOf(block), 1};
+        if (axe && unwaxedOf(block) != 0) return new int[]{unwaxedOf(block), 2};
+        if (axe && scrapedOf(block) != 0) return new int[]{scrapedOf(block), 2};
         return null;
     }
 
-    /** Right-click on a copper bar with Beeswax or an axe. True when something happened. */
+    /** Right-click on copper with Beeswax or an axe. True when something happened. */
     static boolean useOn(MarshintineGameApp app) {
         if (app.targetBlock == null || app.menu.invCounts[app.selectedSlot] <= 0) return false;
         int x = app.targetBlock[0], y = app.targetBlock[1], z = app.targetBlock[2];
@@ -196,7 +232,7 @@ public final class MarshintineGlassworks {
         boolean axe = d != null && "AXE".equalsIgnoreCase(d.toolClass);
         int[] r = useResult(flat, held, axe);
         if (r == null) return false;
-        app.chunkWorld.setBlockId(x, y, z, r[0]); app.net.sendBlock(x, y, z, r[0]);
+        swap(app.chunkWorld, x, y, z, r[0]); app.net.sendBlock(x, y, z, r[0]);
         if (r[1] == 1 && !app.creative) app.consumeHeld();
         if (r[1] == 2) MarshintineToolWear.useBreak(app.selectedSlot, held, GRATE);
         SoundEngine.playBlock(r[1] == 1 ? 30 : GRATE, false); app.swingTimer = 1f;

@@ -18,6 +18,35 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.172: Glassworks II
+
+- **Copper for building.** Each copper block comes in four stages: Copper, Tarnished, Weathered and Verdigris.
+  - Copper moves on a stage about every two in-game days, unless you wax it. Beeswax keeps it as it is; an axe takes the wax off, or scrapes it back a stage.
+  - **Block of Copper:** four Copper Coins make one, and it breaks back into four.
+  - **Cut Copper:** four Blocks of Copper make four.
+  - **Copper Glass and panes:** eight Clear Glass round a Copper Coin make eight. It's amber glass with copper threads, and it ages with the copper to verdigris teal.
+  - **Copper Door and Trapdoor:** they open by hand or by a Marshdust signal. A door weathers as one, both halves together, and keeps the way it hangs.
+- **Glass doors and trapdoors:**
+  - Timber Glass Door and Leaded Glass Door, which open by hand.
+  - Iron Glass Door, which only a Marshdust signal opens.
+  - Timber and Iron Glass Trapdoors.
+- **More bars:**
+  - Rose-Gold, Heartsteel and Voidsilver bars, six of the metal for 16.
+  - Rusted Iron Bars: Wrought Iron Bars and Rose Dust.
+- **Stairs, slabs and every shape of the new blocks.** The Mason's Bench now takes every glass, copper and stonework block and cuts it into any of its fifteen shapes: glass stairs, cut copper slabs, ashlar walls and more.
+  - Glass shapes stay see-through.
+  - Shapes keep the copper stage they were cut at.
+- Chests hold a few more Copper Coins, until the Copper update brings ore.
+
+### For developers
+
+- **New blocks:** `MarshintineGlassworks2` adds 57 flattened blocks with ids 853..909.
+- **Weathering:** weathering chains in `MarshintineGlassworks` cover any copper family.
+- **Doors and trapdoors:** flattened doors and trapdoors stand on the Heavy Slate Door and the Trapdoor, with a hand-open flag.
+- **Mason's Bench:** shaped items can hold a flattened material (tag bit 0x40000000, with the id in the low 16 bits).
+- **Tests:** V01172GlassworksTwoTest runs 25 checks.
+- Removed Attam.
+
 ## Alpha v0.1.171: Glassworks
 
 - **Six new kinds of glass**, each worked from the game's own glass texture:

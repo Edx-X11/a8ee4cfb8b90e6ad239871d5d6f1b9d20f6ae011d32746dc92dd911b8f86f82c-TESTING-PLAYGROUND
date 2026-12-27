@@ -1840,6 +1840,19 @@ public final class MarshintineGameApp {
     boolean logicRightClick(int id, int x, int y, int z) {
         if (id == MarshintineNewBlocks.BUTTON) { if (logic().pressButton(x, y, z)) SoundEngine.playBlock(STONE, false); swingTimer = 1f; return true; }
         if (id == MarshintineNewBlocks.MARSHDUST_REPEATER) { logic().cycleRepeater(x, y, z); SoundEngine.playBlock(STONE, false); return true; }
+        int flatHere = chunkWorld.getFlatIfLoaded(x, y, z);   /* v0.1.172 glass and copper doors and trapdoors */
+        MarshintineFlatBlocks.Def flatDef = flatHere != 0 ? MarshintineFlatBlocks.get(flatHere) : null;
+        if (flatDef != null && (flatDef.shape() == MarshintineFlatBlocks.SHAPE_DOOR || flatDef.shape() == MarshintineFlatBlocks.SHAPE_TRAPDOOR)) {
+            if (!flatDef.handOpen()) { chat.addMessage("THIS IRON-FRAMED " + (flatDef.shape() == MarshintineFlatBlocks.SHAPE_DOOR ? "DOOR" : "TRAPDOOR") + " ONLY MOVES WITH A MARSHDUST SIGNAL"); return true; }
+            int m = chunkWorld.getMeta(x, y, z);
+            if (flatDef.shape() == MarshintineFlatBlocks.SHAPE_TRAPDOOR) chunkWorld.setMeta(x, y, z, m ^ MarshintineBlockStates.TRAP_OPEN);
+            else {
+                chunkWorld.setMeta(x, y, z, m ^ MarshintineBlockStates.DOOR_OPEN);
+                int py = (m & MarshintineBlockStates.DOOR_TOP) != 0 ? y - 1 : y + 1;
+                if (chunkWorld.getFlatIfLoaded(x, py, z) == flatHere) chunkWorld.setMeta(x, py, z, chunkWorld.getMeta(x, py, z) ^ MarshintineBlockStates.DOOR_OPEN);
+            }
+            SoundEngine.playBlock(flatHere, false); swingTimer = 1f; return true;
+        }
         if (id == MarshintineNewBlocks.TRAPDOOR) {
             int m = chunkWorld.getMeta(x, y, z);
             chunkWorld.setMeta(x, y, z, m ^ MarshintineBlockStates.TRAP_OPEN);
@@ -1863,7 +1876,12 @@ public final class MarshintineGameApp {
         if (placeBlock == null || targetBlock == null || menu.invCounts[selectedSlot] <= 0) return false;
         MarshintineItemRegistry.ItemDef def = MarshintineItemRegistry.get(held);
         int block = def != null && def.block ? def.placeableBlockId : 0;
-        if (MarshintineFlatBlocks.isFlat(block)) return false;   /* v0.1.170 flattened blocks place as plain blocks (their low byte must never pass for a legacy id) */
+        int flatPlace = 0;   /* v0.1.172: a flattened door or trapdoor places as its carrier does (facing, two halves), then keeps its own id */
+        if (MarshintineFlatBlocks.isFlat(block)) {
+            int fs = MarshintineFlatBlocks.shape(block);
+            if (fs != MarshintineFlatBlocks.SHAPE_DOOR && fs != MarshintineFlatBlocks.SHAPE_TRAPDOOR) return false;   /* v0.1.170 other flattened blocks place as plain blocks (their low byte must never pass for a legacy id) */
+            flatPlace = block; block = MarshintineFlatBlocks.carrier(block);
+        }
         int bx = placeBlock[0], by = placeBlock[1], bz = placeBlock[2];
         int dx = targetBlock[0] - bx, dy = targetBlock[1] - by, dz = targetBlock[2] - bz;
         int facing = MarshintineBlockStates.facingFromYaw(yaw);
@@ -1924,17 +1942,17 @@ public final class MarshintineGameApp {
         boolean way = block == MarshintineStates114.STONE_HOST && meta == MarshintineWaystations.S_BASE;   /* v0.1.146 waystations are 2 tall */
         if (way && (by + 1 >= InfiniteChunkWorld.MAX_Y || chunkWorld.getBlock(bx, by + 1, bz) != AIR || collidesBoxAt(bx, by + 1, bz))) return true;
         if (stand && (by + 1 >= InfiniteChunkWorld.MAX_Y || chunkWorld.getBlock(bx, by + 1, bz) != AIR || collidesBoxAt(bx, by + 1, bz))) return true;
-        chunkWorld.setBlock(bx, by, bz, block, meta);
+        chunkWorld.setBlock(bx, by, bz, flatPlace != 0 ? flatPlace : block, meta);
         if (stand) { chunkWorld.setBlock(bx, by + 1, bz, block, MarshintineDecor.SHAPE_STAND_TOP); display.placeStand(bx, by, bz, yaw); }
         if (banner) chunkWorld.setBlock(bx, by + 1, bz, block, MarshintineDecor.SHAPE_BANNER_TOP);
         if (banner || (block == MarshintineNewBlocks.STANDING_STONE && meta == MarshintineDecor.SHAPE_WALL_BANNER)) display.placeBanner(bx, by, bz, menu.invTags[selectedSlot], !banner, yaw, dx, dz); if (!banner && dy == 0 && MarshintineConnectShapes.isFence(chunkWorld.getBlockIfLoaded(targetBlock[0], targetBlock[1], targetBlock[2]))) { int[] bv = display.data.get(MarshintineDisplay.key('b', bx, by, bz)); if (bv != null) bv[2] = 2; }   /* v0.1.154 a flag flying from the post */
         if (way) { chunkWorld.setBlock(bx, by + 1, bz, block, MarshintineWaystations.S_TOP); MarshintineWaystations.placed(this, bx, by, bz); }
         if (block == MarshintineStates114.STONE_HOST && MarshintineBees.isHome(meta)) MarshintineBees.placed(this, bx, by, bz, meta, menu.invTags[selectedSlot]);
         if (block == MarshintineStates114.CLUSTER_HOST && MarshintineLamps.isCustom(meta)) MarshintineLamps.placed(this, bx, by, bz, menu.invTags[selectedSlot]);   /* v0.1.151 a Dyeable Candle keeps its colour */   /* v0.1.150 a carried colony moves in */
-        if (block == MarshintineNewBlocks.SLATE_DOOR) chunkWorld.setBlock(bx, by + 1, bz, block, meta | MarshintineBlockStates.DOOR_TOP);
+        if (block == MarshintineNewBlocks.SLATE_DOOR) chunkWorld.setBlock(bx, by + 1, bz, flatPlace != 0 ? flatPlace : block, meta | MarshintineBlockStates.DOOR_TOP);
         if (block == MarshintineNewBlocks.RAIL) MarshintineRails.reshapeAround(machines.railWorld, bx, by, bz);
-        net.sendBlock(bx, by, bz, block);
-        fireBlockEvent("block_placed", block, bx, by, bz, -1);
+        net.sendBlock(bx, by, bz, flatPlace != 0 ? flatPlace : block);
+        fireBlockEvent("block_placed", flatPlace != 0 ? flatPlace : block, bx, by, bz, -1);
         SoundEngine.playBlock(block == MarshintineNewBlocks.SLATE_DOOR ? STONE : (byte) block, false); swingTimer = 1f;
         consumeHeld();
         return true;

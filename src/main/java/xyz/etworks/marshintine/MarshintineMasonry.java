@@ -73,7 +73,7 @@ public final class MarshintineMasonry {
             if (s < 0) { s = 1; cols: for (int z = 0; z < res; z++) for (int x = 0; x < res; x++) { boolean any = false; for (int y = 0; y < res && !any; y++) any = at(x, y, z); if (!any) { s = 0; break cols; } } shades = s; }
             return s == 1;
         }
-        Carve(int mat, int matMeta, int res, int shape, long[] bits) { this.mat = mat & 0xFF; this.matMeta = matMeta & 0xFF; this.res = res; this.shape = shape; this.bits = bits; }
+        Carve(int mat, int matMeta, int res, int shape, long[] bits) { boolean flat = mat > 255 && MarshintineFlatBlocks.isFlat(mat); this.mat = flat ? mat : mat & 0xFF; this.matMeta = flat ? 0 : matMeta & 0xFF;   /* v0.1.172 a flattened material keeps its id */ this.res = res; this.shape = shape; this.bits = bits; }
         public boolean at(int x, int y, int z) {
             if (x < 0 || y < 0 || z < 0 || x >= res || y >= res || z >= res) return false;
             int i = (y * res + z) * res + x;
@@ -187,12 +187,18 @@ public final class MarshintineMasonry {
 
     // ---- shaped items -------------------------------------------------------------------------------------------------
     /** A shaped item's tag: its material, state and shape (the top bit keeps it clear of enchantment records). */
-    public static int shapedTag(int mat, int matMeta, int shape) { return 0x80000000 | (shape & 0xFF) << 16 | (matMeta & 0xFF) << 8 | (mat & 0xFF); }
-    public static int tagMat(int tag) { return tag & 0xFF; }
-    public static int tagMeta(int tag) { return tag >>> 8 & 0xFF; }
+    public static int shapedTag(int mat, int matMeta, int shape) {
+        if (mat > 255 && MarshintineFlatBlocks.isFlat(mat)) return 0x80000000 | FLAT_TAG | (shape & 0x7F) << 16 | (mat & 0xFFFF);   /* v0.1.172 a flattened material */
+        return 0x80000000 | (shape & 0xFF) << 16 | (matMeta & 0xFF) << 8 | (mat & 0xFF);
+    }
+    /** v0.1.172: set in a shaped item's tag when its material is a flattened block (the low 16 bits are then its id). */
+    public static final int FLAT_TAG = 0x40000000;
+    public static int tagMat(int tag) { return (tag & FLAT_TAG) != 0 ? tag & 0xFFFF : tag & 0xFF; }
+    public static int tagMeta(int tag) { return (tag & FLAT_TAG) != 0 ? 0 : tag >>> 8 & 0xFF; }
     public static int tagShape(int tag) { return tag >>> 16 & 0x7F; }
 
     public static String materialName(int mat, int matMeta) {
+        if (mat > 255) { MarshintineFlatBlocks.Def f = MarshintineFlatBlocks.get(mat); return f == null ? "STONE" : f.name(); }   /* v0.1.172 */
         if (mat == HOST && matMeta == MarshintineBlockStates.STONE_MEGALITH) return "SLATE MEGALITH";
         if (mat == HOST && matMeta == MarshintineBlockStates.STONE_RUNESTONE) return "RUNESTONE";
         String n = matMeta == 0 ? BetaMenuSystem.blockFullName(mat) : null;
@@ -211,6 +217,7 @@ public final class MarshintineMasonry {
     static final Set<Integer> NEVER = Set.of(0, 1, 5, 6, 8, 11, 14, 27, 38, 60, 31, 39, 58);   // air, grass, leaves, water, kiln, table, chests, altar, jukebox, lamps
     /** True for a whole, plain block of stone, wood, earth or the like that the chisels and benches can work. */
     public static boolean carvable(int id, int meta) {
+        if (id > 255) { MarshintineFlatBlocks.Def f = MarshintineFlatBlocks.get(id); return f != null && f.shape() == MarshintineFlatBlocks.SHAPE_CUBE; }   /* v0.1.172 any flattened cube can be shaped at the bench */
         int b = id & 0xFF;
         if (b == HOST) return meta == MarshintineBlockStates.STONE_MEGALITH || meta == MarshintineBlockStates.STONE_RUNESTONE;   // the standing stones themselves take runes
         if (NEVER.contains(b) || MarshintineWaterlogging.isWaterlogged((byte) b)) return false;
@@ -221,6 +228,7 @@ public final class MarshintineMasonry {
     }
     /** Wood is the Joiner's; the Mason's Bench takes everything else. */
     public static boolean woody(int id) {
+        if (id > 255) return false;   /* v0.1.172 flattened blocks so far are stone, glass and metal: the Mason's */
         int b = id & 0xFF;
         if (b == 4 || b == 10 || b == 59) return true;
         MarshintineItemRegistry.ItemDef d = MarshintineItemRegistry.get(b);
@@ -232,6 +240,7 @@ public final class MarshintineMasonry {
     /** The picture on a face of a material (dir as the mesher: 0 up, 1 down, 2 +z, 3 -z, 4 +x, 5 -x). */
     public static int[] faceTile(int mat, int matMeta, int dir) {
         int fk = dir == 0 ? 0 : dir == 1 ? 2 : 1;
+        if (mat > 255) { int[] ft = MarshintineFlatBlocks.tile(mat, fk); if (ft != null) return ft; }   /* v0.1.172 */
         int[] uv = MarshintineAtlasMap.terrainTile(mat & 0xFF, fk);
         if (matMeta != 0 && mat != HOST) {
             int[] t = MarshintineStates114.cubeTile(mat, matMeta, dir);
@@ -643,7 +652,7 @@ public final class MarshintineMasonry {
         int u = c.units(), blocks = u / UNITS;
         int item = itemFor(c.mat, c.matMeta);
         if (blocks > 0 && item > 0) out.add(new int[]{item, blocks, 0});
-        if (u % UNITS > 0) out.add(new int[]{BIT_POUCH, 1, pouchTag(c.mat, c.matMeta, u % UNITS)});
+        if (u % UNITS > 0 && c.mat <= 255) out.add(new int[]{BIT_POUCH, 1, pouchTag(c.mat, c.matMeta, u % UNITS)});   /* v0.1.172 pouches hold legacy materials only */
         return out;
     }
 

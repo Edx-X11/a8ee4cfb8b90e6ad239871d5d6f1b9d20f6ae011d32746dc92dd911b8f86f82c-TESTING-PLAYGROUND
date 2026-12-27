@@ -464,6 +464,63 @@ Creature kinds 23 (Storm Sentinel) and 24 (Sky Wisp) are the citadel guardians (
 | 850 | waxed_tarnished_copper_bars | Waxed Tarnished Copper Bars | flattened waxed copper bars, stage 1 (carrier 44) (v0.1.171) |
 | 851 | waxed_weathered_copper_bars | Waxed Weathered Copper Bars | flattened waxed copper bars, stage 2 (carrier 44) (v0.1.171) |
 | 852 | waxed_verdigris_copper_bars | Waxed Verdigris Copper Bars | flattened waxed copper bars, stage 3 (carrier 44) (v0.1.171) |
+| 853 | copper_block | Block Of Copper | flattened copper, stage 0 (carrier Smooth Stone 25) (v0.1.172) |
+| 854 | tarnished_copper_block | Tarnished Block Of Copper | flattened copper, stage 1 (carrier Smooth Stone 25) (v0.1.172) |
+| 855 | weathered_copper_block | Weathered Block Of Copper | flattened copper, stage 2 (carrier Smooth Stone 25) (v0.1.172) |
+| 856 | verdigris_copper_block | Verdigris Block Of Copper | flattened copper, stage 3 (carrier Smooth Stone 25) (v0.1.172) |
+| 857 | waxed_copper_block | Waxed Block Of Copper | flattened copper, stage 0, waxed (carrier Smooth Stone 25) (v0.1.172) |
+| 858 | waxed_tarnished_copper_block | Waxed Tarnished Block Of Copper | flattened copper, stage 1, waxed (carrier Smooth Stone 25) (v0.1.172) |
+| 859 | waxed_weathered_copper_block | Waxed Weathered Block Of Copper | flattened copper, stage 2, waxed (carrier Smooth Stone 25) (v0.1.172) |
+| 860 | waxed_verdigris_copper_block | Waxed Verdigris Block Of Copper | flattened copper, stage 3, waxed (carrier Smooth Stone 25) (v0.1.172) |
+| 861 | cut_copper | Cut Copper | flattened copper, stage 0 (carrier Smooth Stone 25) (v0.1.172) |
+| 862 | tarnished_cut_copper | Tarnished Cut Copper | flattened copper, stage 1 (carrier Smooth Stone 25) (v0.1.172) |
+| 863 | weathered_cut_copper | Weathered Cut Copper | flattened copper, stage 2 (carrier Smooth Stone 25) (v0.1.172) |
+| 864 | verdigris_cut_copper | Verdigris Cut Copper | flattened copper, stage 3 (carrier Smooth Stone 25) (v0.1.172) |
+| 865 | waxed_cut_copper | Waxed Cut Copper | flattened copper, stage 0, waxed (carrier Smooth Stone 25) (v0.1.172) |
+| 866 | waxed_tarnished_cut_copper | Waxed Tarnished Cut Copper | flattened copper, stage 1, waxed (carrier Smooth Stone 25) (v0.1.172) |
+| 867 | waxed_weathered_cut_copper | Waxed Weathered Cut Copper | flattened copper, stage 2, waxed (carrier Smooth Stone 25) (v0.1.172) |
+| 868 | waxed_verdigris_cut_copper | Waxed Verdigris Cut Copper | flattened copper, stage 3, waxed (carrier Smooth Stone 25) (v0.1.172) |
+| 869 | copper_glass | Copper Glass | flattened copper, stage 0 (carrier Clear Glass 26) (v0.1.172) |
+| 870 | tarnished_copper_glass | Tarnished Copper Glass | flattened copper, stage 1 (carrier Clear Glass 26) (v0.1.172) |
+| 871 | weathered_copper_glass | Weathered Copper Glass | flattened copper, stage 2 (carrier Clear Glass 26) (v0.1.172) |
+| 872 | verdigris_copper_glass | Verdigris Copper Glass | flattened copper, stage 3 (carrier Clear Glass 26) (v0.1.172) |
+| 873 | waxed_copper_glass | Waxed Copper Glass | flattened copper, stage 0, waxed (carrier Clear Glass 26) (v0.1.172) |
+| 874 | waxed_tarnished_copper_glass | Waxed Tarnished Copper Glass | flattened copper, stage 1, waxed (carrier Clear Glass 26) (v0.1.172) |
+| 875 | waxed_weathered_copper_glass | Waxed Weathered Copper Glass | flattened copper, stage 2, waxed (carrier Clear Glass 26) (v0.1.172) |
+| 876 | waxed_verdigris_copper_glass | Waxed Verdigris Copper Glass | flattened copper, stage 3, waxed (carrier Clear Glass 26) (v0.1.172) |
+| 877 | copper_glass_pane | Copper Glass Pane | flattened copper, stage 0 (carrier Clear Glass Pane 69) (v0.1.172) |
+| 878 | tarnished_copper_glass_pane | Tarnished Copper Glass Pane | flattened copper, stage 1 (carrier Clear Glass Pane 69) (v0.1.172) |
+| 879 | weathered_copper_glass_pane | Weathered Copper Glass Pane | flattened copper, stage 2 (carrier Clear Glass Pane 69) (v0.1.172) |
+| 880 | verdigris_copper_glass_pane | Verdigris Copper Glass Pane | flattened copper, stage 3 (carrier Clear Glass Pane 69) (v0.1.172) |
+| 881 | waxed_copper_glass_pane | Waxed Copper Glass Pane | flattened copper, stage 0, waxed (carrier Clear Glass Pane 69) (v0.1.172) |
+| 882 | waxed_tarnished_copper_glass_pane | Waxed Tarnished Copper Glass Pane | flattened copper, stage 1, waxed (carrier Clear Glass Pane 69) (v0.1.172) |
+| 883 | waxed_weathered_copper_glass_pane | Waxed Weathered Copper Glass Pane | flattened copper, stage 2, waxed (carrier Clear Glass Pane 69) (v0.1.172) |
+| 884 | waxed_verdigris_copper_glass_pane | Waxed Verdigris Copper Glass Pane | flattened copper, stage 3, waxed (carrier Clear Glass Pane 69) (v0.1.172) |
+| 885 | copper_door | Copper Door | flattened copper, stage 0 (carrier Heavy Slate Door 242) (v0.1.172) |
+| 886 | tarnished_copper_door | Tarnished Copper Door | flattened copper, stage 1 (carrier Heavy Slate Door 242) (v0.1.172) |
+| 887 | weathered_copper_door | Weathered Copper Door | flattened copper, stage 2 (carrier Heavy Slate Door 242) (v0.1.172) |
+| 888 | verdigris_copper_door | Verdigris Copper Door | flattened copper, stage 3 (carrier Heavy Slate Door 242) (v0.1.172) |
+| 889 | waxed_copper_door | Waxed Copper Door | flattened copper, stage 0, waxed (carrier Heavy Slate Door 242) (v0.1.172) |
+| 890 | waxed_tarnished_copper_door | Waxed Tarnished Copper Door | flattened copper, stage 1, waxed (carrier Heavy Slate Door 242) (v0.1.172) |
+| 891 | waxed_weathered_copper_door | Waxed Weathered Copper Door | flattened copper, stage 2, waxed (carrier Heavy Slate Door 242) (v0.1.172) |
+| 892 | waxed_verdigris_copper_door | Waxed Verdigris Copper Door | flattened copper, stage 3, waxed (carrier Heavy Slate Door 242) (v0.1.172) |
+| 893 | copper_trapdoor | Copper Trapdoor | flattened copper, stage 0 (carrier Trapdoor 243) (v0.1.172) |
+| 894 | tarnished_copper_trapdoor | Tarnished Copper Trapdoor | flattened copper, stage 1 (carrier Trapdoor 243) (v0.1.172) |
+| 895 | weathered_copper_trapdoor | Weathered Copper Trapdoor | flattened copper, stage 2 (carrier Trapdoor 243) (v0.1.172) |
+| 896 | verdigris_copper_trapdoor | Verdigris Copper Trapdoor | flattened copper, stage 3 (carrier Trapdoor 243) (v0.1.172) |
+| 897 | waxed_copper_trapdoor | Waxed Copper Trapdoor | flattened copper, stage 0, waxed (carrier Trapdoor 243) (v0.1.172) |
+| 898 | waxed_tarnished_copper_trapdoor | Waxed Tarnished Copper Trapdoor | flattened copper, stage 1, waxed (carrier Trapdoor 243) (v0.1.172) |
+| 899 | waxed_weathered_copper_trapdoor | Waxed Weathered Copper Trapdoor | flattened copper, stage 2, waxed (carrier Trapdoor 243) (v0.1.172) |
+| 900 | waxed_verdigris_copper_trapdoor | Waxed Verdigris Copper Trapdoor | flattened copper, stage 3, waxed (carrier Trapdoor 243) (v0.1.172) |
+| 901 | rose_gold_bars | Rose-Gold Bars | flattened bars (carrier Iron Grate 44) (v0.1.172) |
+| 902 | heartsteel_bars | Heartsteel Bars | flattened bars (carrier Iron Grate 44) (v0.1.172) |
+| 903 | voidsilver_bars | Voidsilver Bars | flattened bars (carrier Iron Grate 44) (v0.1.172) |
+| 904 | rusted_iron_bars | Rusted Iron Bars | flattened bars (carrier Iron Grate 44) (v0.1.172) |
+| 905 | timber_glass_door | Timber Glass Door | flattened glass door (carrier Heavy Slate Door 242) (v0.1.172) |
+| 906 | leaded_glass_door | Leaded Glass Door | flattened glass door (carrier Heavy Slate Door 242) (v0.1.172) |
+| 907 | iron_glass_door | Iron Glass Door | flattened glass door (carrier Heavy Slate Door 242) (v0.1.172) |
+| 908 | timber_glass_trapdoor | Timber Glass Trapdoor | flattened glass trapdoor (carrier Trapdoor 243) (v0.1.172) |
+| 909 | iron_glass_trapdoor | Iron Glass Trapdoor | flattened glass trapdoor (carrier Trapdoor 243) (v0.1.172) |
 
 **The Flattening (v0.1.170).** Block ids are no longer limited to one byte. A chunk keeps a second, 16-bit layer for ids
 above 255; a cell holding such a *flattened block* keeps its carrier (a legacy block that behaves the same) in the byte.
@@ -471,7 +528,7 @@ A flattened block's id is also its item id, from 772 up to 65,535, append-only l
 name (`marshintine:<item key>`; states without an item take brackets, `marshintine:timber_stairs[129]`), and each realm
 keeps `blocks.palette` (id and name per line) so ids that ever move are converted after a backup. New blocks from now on
 are flattened blocks, not states. Terrain extension tiles 256..263 are the first flattened blocks' faces. Next free:
-item and block 853, stone state 162, standing-stone meta 45, cluster-host meta 200, tile 291 (mob tile 148, mob kind 41). v0.1.171 Glassworks: items and blocks 778..852 (22 glasses as blocks, panes and slabs; wrought iron bars; copper bars in four weathering stages and waxed), terrain extension tiles 264..290; the atlases are 64 rows tall (items to 1096).
+item and block 910, stone state 162, standing-stone meta 45, cluster-host meta 200, tile 327 (mob tile 148, mob kind 41). v0.1.172 Glassworks II: items and blocks 853..909 (copper families of 4 stages + 4 waxed: blocks, cut copper, copper glass, panes, doors, trapdoors; four bars; glass doors and trapdoors), tiles 291..326; shaped items of a flattened material set tag bit 0x40000000 with the id in the low 16 bits. v0.1.171 Glassworks: items and blocks 778..852 (22 glasses as blocks, panes and slabs; wrought iron bars; copper bars in four weathering stages and waxed), terrain extension tiles 264..290; the atlases are 64 rows tall (items to 1096).
 
 Undercity machinery (v0.1.137), Smooth Stone states with no item and no drop: 117 empty Starcradle (tile 210), 118 dead
 portal (211), 119 breaker open (tile 212), 120 breaker closed (213, glows), 121 lit Starcradle (214, glows), 122 live

@@ -103,6 +103,15 @@ public class GateAudit {
             for (MarshintineDyes.Dye dy : MarshintineDyes.ALL) { int[] o = MarshintineGlassworks.recipe(new int[]{26, 26, 26, 26, dy.id(), 26, 26, 26, 26}, 3, 3); if (o != null) outputs.add(o[0]); }
             for (int g = 0; g < MarshintineGlassworks.GLASSES; g++) { int gi = MarshintineGlassworks.GLASS0 + g; int[] o = MarshintineGlassworks.recipe(new int[]{gi, gi, gi, gi, gi, gi}, 2, 3); if (o != null) outputs.add(o[0]); o = MarshintineGlassworks.recipe(new int[]{gi, gi, gi}, 1, 3); if (o != null) outputs.add(o[0]); }
             for (int s = 0; s < 4; s++) { int[] o = MarshintineGlassworks.recipe(new int[]{MarshintineGlassworks.COPPER0 + s, 655}, 1, 2); if (o != null) outputs.add(o[0]); } }
+          { int c = 472, gl = 26, pl = 10, co = 85;   // v0.1.172 Glassworks II
+            int[][] gg = {{853, 853}, {gl, gl, gl, gl, c, gl, gl, gl, gl}, {c, c, c, c}, {c, c, c, c, c, c}, {gl, gl, pl, pl, pl, pl}, {781, 781, pl, pl, pl, pl}, {gl, gl, co, co, co, co},
+                    {pl, gl, pl, pl, gl, pl}, {co, gl, co, co, gl, co}, {87, 87, 87, 87, 87, 87}, {517, 517, 517, 517, 517, 517}, {412, 412, 412, 412, 412, 412}, {844, 35}};
+            int[][] ghw2 = {{1, 2}, {3, 3}, {2, 2}, {3, 2}, {3, 2}, {3, 2}, {3, 2}, {2, 3}, {2, 3}, {2, 3}, {2, 3}, {2, 3}, {1, 2}};
+            for (int k = 0; k < gg.length; k++) { int[] o = MarshintineGlassworks2.recipe(gg[k], ghw2[k][0], ghw2[k][1]); if (o != null) outputs.add(o[0]); }
+            for (int s = 0; s < 4; s++) { int b = MarshintineGlassworks2.COPPER_BLOCK + s, g = MarshintineGlassworks2.COPPER_GLASS + s;
+              int[] o = MarshintineGlassworks2.recipe(new int[]{b, b, b, b}, 2, 2); if (o != null) outputs.add(o[0]);
+              o = MarshintineGlassworks2.recipe(new int[]{g, g, g, g, g, g}, 2, 3); if (o != null) outputs.add(o[0]); }
+            for (int id = MarshintineGlassworks2.FIRST; id <= MarshintineGlassworks2.LAST; id++) { int[] o = MarshintineGlassworks.recipe(new int[]{id, 655}, 1, 2); if (o != null) outputs.add(o[0]); } }
           for (int[][] g : new int[][][]{{{3, 98, 98, 3}, {2, 2}}, {{772, 772, 772}, {1, 3}}, {{772, 94}, {1, 2}}, {{350, 350, 350, 350}, {2, 2}}, {{349, 3, 3, 349}, {2, 2}}, {{229, 229, 229, 229}, {2, 2}}}) { int[] o = MarshintineFlatBlocks.recipe(g[0], g[1][0], g[1][1]); if (o != null) outputs.add(o[0]); }   // v0.1.170 the first flattened blocks
           for (int ing : new int[]{85, 87, MarshintineHeartsteel.HEARTSTEEL}) { int[] o = MarshintineChests.recipe(new int[]{ing, ing, ing, ing, 10, ing, ing, ing, ing}, 3, 3); if (o != null) outputs.add(o[0]); }   // v0.1.166 chest bands
             for (int[][] g : mg) { int[] o = MarshintineMasonryArt.recipe(g[0], g[1][0], g[1][1]); if (o != null) outputs.add(o[0]); } }

@@ -59,6 +59,7 @@ public final class MarshintineMasonryPlay {
     /** The carve at a target cell, or a whole one of its block (null when it cannot be carved). */
     static MarshintineMasonry.Carve carveAt(MarshintineGameApp app, int[] t, int res) {
         int id = app.chunkWorld.getBlock(t[0], t[1], t[2]) & 0xFF, meta = app.chunkWorld.getMeta(t[0], t[1], t[2]);
+        if (flatHere(app, t)) return null;   /* v0.1.172: flattened blocks and their shapes take no chisel yet */
         if (MarshintineMasonry.isCarved(id, meta)) {
             MarshintineMasonry.Carve c = MarshintineMasonry.get(t[0], t[1], t[2]);
             return c != null ? c : MarshintineMasonry.full(3, 0, res);   // a carved block whose record went missing carves as slate
@@ -112,7 +113,7 @@ public final class MarshintineMasonryPlay {
         if (took == 0) return true;
         write(app, t[0], t[1], t[2], (MarshintineMasonry.Carve) cut[0]);
         stash(app, c.mat, c.matMeta, took * (MarshintineMasonry.UNITS / (c.res * c.res * c.res)));
-        SoundEngine.playBlock((byte) c.mat, false); app.swingTimer = 1f;
+        SoundEngine.playBlock(c.mat, false); app.swingTimer = 1f;
         if (fresh) MarshintineScripting.fire("block_carved", java.util.Map.<String, Object>of("x", t[0], "y", t[1], "z", t[2]));
         return true;
     }
@@ -154,6 +155,7 @@ public final class MarshintineMasonryPlay {
         if (!cutter && held != MarshintineMasonry.BIT_POUCH) return;
         int id = app.chunkWorld.getBlock(t[0], t[1], t[2]) & 0xFF, meta = app.chunkWorld.getMeta(t[0], t[1], t[2]);
         boolean carved = MarshintineMasonry.isCarved(id, meta);
+        if (flatHere(app, t)) { app.chat.addMessage("GLASS, COPPER AND THE NEWER STONE CAN BE SHAPED AT A MASON'S BENCH, BUT NOT CHISELLED YET"); return; }   /* v0.1.172 */
         if (!carved && !MarshintineMasonry.carvable(id, meta)) return;
         double[] r = ray(app);
         float[] box;
@@ -227,6 +229,7 @@ public final class MarshintineMasonryPlay {
         }
         int id = app.chunkWorld.getBlock(t[0], t[1], t[2]) & 0xFF, meta = app.chunkWorld.getMeta(t[0], t[1], t[2]);
         // sneak on a whole block: it crumbles into the pouch
+        if (flatHere(app, t)) return true;   /* v0.1.172 */
         if (sneak && !MarshintineMasonry.isCarved(id, meta) && MarshintineMasonry.carvable(id, meta)) {
             int[] r = MarshintineMasonry.intoPouch(tag, id, meta, MarshintineMasonry.UNITS);
             if (r == null || r[1] < MarshintineMasonry.UNITS) { app.chat.addMessage(units > 0 ? "THIS POUCH HOLDS " + MarshintineMasonry.materialName(MarshintineMasonry.pouchMat(tag), MarshintineMasonry.pouchMeta(tag)) : "THE POUCH IS FULL"); return true; }
@@ -266,7 +269,7 @@ public final class MarshintineMasonryPlay {
         if (next == null) return true;
         write(app, cx, cy, cz, next);
         if (!app.creative) app.menu.invTags[app.selectedSlot] = MarshintineMasonry.pouchTag(mat, mm, units - cost);
-        SoundEngine.playBlock((byte) mat, false); app.swingTimer = 1f;
+        SoundEngine.playBlock(mat, false); app.swingTimer = 1f;
         return true;
     }
     /** The step out of a face (dir as the mesher: 0 up, 1 down, 2 +z, 3 -z, 4 +x, 5 -x). */
@@ -312,7 +315,7 @@ public final class MarshintineMasonryPlay {
         int before = c.units(), after = next.units();
         write(app, t[0], t[1], t[2], next.empty() ? null : next);
         stash(app, c.mat, c.matMeta, before - after);
-        SoundEngine.playBlock((byte) c.mat, false); app.swingTimer = 1f;
+        SoundEngine.playBlock(c.mat, false); app.swingTimer = 1f;
         return true;
     }
 
@@ -343,7 +346,7 @@ public final class MarshintineMasonryPlay {
         app.chunkWorld.setBlock(bx, by, bz, MarshintineMasonry.HOST, MarshintineMasonry.S_CARVED);
         app.net.sendBlock(bx, by, bz, MarshintineMasonry.HOST);
         if (sh == 2) restairAround(app.chunkWorld, bx, by, bz, true);
-        SoundEngine.playBlock((byte) c.mat, false); app.swingTimer = 1f;
+        SoundEngine.playBlock(c.mat, false); app.swingTimer = 1f;
         app.consumeHeld();
         return true;
     }
@@ -390,6 +393,12 @@ public final class MarshintineMasonryPlay {
     }
 
     /** How long a carved block takes to dig, as its material. */
-    public static int mineAs(int x, int y, int z) { MarshintineMasonry.Carve c = MarshintineMasonry.get(x, y, z); return c == null ? 3 : c.mat; }
+    public static int mineAs(int x, int y, int z) { MarshintineMasonry.Carve c = MarshintineMasonry.get(x, y, z); return c == null ? 3 : c.mat > 255 ? MarshintineFlatBlocks.mineAs(c.mat) : c.mat; }   /* v0.1.172 a shape of a flattened block digs like it */
+    /** v0.1.172: true when the block aimed at is a flattened block, or a shape cut from one (neither takes a chisel yet). */
+    static boolean flatHere(MarshintineGameApp app, int[] t) {
+        if (app.chunkWorld.getFlatIfLoaded(t[0], t[1], t[2]) != 0) return true;
+        MarshintineMasonry.Carve c = MarshintineMasonry.get(t[0], t[1], t[2]);
+        return c != null && c.mat > 255 && MarshintineMasonry.isCarved(app.chunkWorld.getBlock(t[0], t[1], t[2]) & 0xFF, app.chunkWorld.getMeta(t[0], t[1], t[2]));
+    }
     public static int mineMeta(int x, int y, int z) { MarshintineMasonry.Carve c = MarshintineMasonry.get(x, y, z); return c == null ? 0 : c.matMeta; }
 }

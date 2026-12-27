@@ -18,7 +18,11 @@ public final class MarshintineMasonryBench {
     /** The block and state an item places, if a bench of this kind (0 mason, 1 joiner) can shape it. */
     public static int[] materialOf(int item, int kind) {
         MarshintineItemRegistry.ItemDef d = MarshintineItemRegistry.get(item & 0xFFFF);
-        if (d == null || !d.block || d.placeableBlockId > 255) return null;   // v0.1.170: flattened blocks can't be shaped yet (their low byte would pass for another block)
+        if (d == null || !d.block) return null;
+        if (d.placeableBlockId > 255) {   /* v0.1.172: a flattened cube (stone, glass, copper) shapes at the Mason's Bench */
+            int f = d.placeableBlockId;
+            return MarshintineMasonry.carvable(f, 0) && kind == 0 ? new int[]{f, 0} : null;
+        }
         int mat = d.placeableBlockId & 0xFF, meta = d.placeMeta;
         if (!MarshintineMasonry.carvable(mat, meta)) return null;
         if (MarshintineMasonry.woody(mat) != (kind == 1)) return null;

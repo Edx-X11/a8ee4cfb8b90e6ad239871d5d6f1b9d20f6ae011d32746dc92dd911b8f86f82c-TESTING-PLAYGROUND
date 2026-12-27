@@ -27,7 +27,7 @@ public final class MarshintineMasonryArt {
     };
     /** A bench shape as it shows in a slot or on the bench (turned so its face looks at you). */
     public static MarshintineMasonry.Carve preview(int mat, int matMeta, int shape) {
-        int k = (shape & 0xFF) << 16 | (matMeta & 0xFF) << 8 | (mat & 0xFF);
+        int k = (shape & 0x7F) << 24 | (matMeta & 0xFF) << 16 | (mat & 0xFFFF);   /* v0.1.172 flattened materials */
         synchronized (PREVIEWS) { return PREVIEWS.computeIfAbsent(k, q -> MarshintineMasonry.shaped(mat, matMeta, shape, 3, false)); }
     }
 

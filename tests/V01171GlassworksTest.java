@@ -15,7 +15,7 @@ public class V01171GlassworksTest {
 
     public static void main(String[] a) throws Exception {
         // ---------------- the blocks ----------------
-        check("75 new blocks, ids 778..852", MarshintineGlassworks.FIRST == 778 && MarshintineGlassworks.LAST == 852 && MarshintineItemRegistry.LAST_EXTRA == 852 && MarshintineFlatBlocks.count() == 6 + 75);
+        check("75 new blocks, ids 778..852", MarshintineGlassworks.FIRST == 778 && MarshintineGlassworks.LAST == 852 && MarshintineItemRegistry.LAST_EXTRA >= 852 && MarshintineFlatBlocks.count() >= 6 + 75);
         boolean shapes = true, items = true;
         for (int id = 778; id <= 852; id++) {
             MarshintineFlatBlocks.Def d = MarshintineFlatBlocks.get(id);
@@ -109,8 +109,8 @@ public class V01171GlassworksTest {
         // ---------------- Flattening fixes ----------------
         RbiNbtStructureEngine.RbiNbtBlueprint bp = RbiNbtStructureEngine.parseRbiNbt("rbinbt \"marshintine:t\" {\n  \"DataVersion\": int = 3954;\n  \"size\": int_array = I;[2, 1, 1];\n  \"palette\": list = [\n    { \"Name\": string = \"marshintine:drystane\"; },\n    { \"Name\": string = \"marshintine:highland_slate\"; }\n  ];\n  \"blocks_rle\": int_array = I;[1, 1, 1, 2];\n}\n");
         check("structures keep flattened blocks (no more timber logs)", RbiNbtStructureEngine.voxelId(bp, 0, 0, 0) == 772 && RbiNbtStructureEngine.voxelId(bp, 1, 0, 0) == 3 && RbiNbtStructureEngine.voxel(bp, 0, 0, 0) == 25);
-        check("only real blocks count as blocks", !MarshintineBlockData.exists(400) && MarshintineBlockData.exists(772) && MarshintineBlockData.exists(852) && MarshintineBlockData.exists(25) && !MarshintineBlockData.exists(853));
-        check("the benches refuse flattened blocks", MarshintineMasonryBench.materialOf(772, 0) == null && MarshintineMasonryBench.materialOf(778, 0) == null);
+        check("only real blocks count as blocks", !MarshintineBlockData.exists(400) && MarshintineBlockData.exists(772) && MarshintineBlockData.exists(852) && MarshintineBlockData.exists(25) && !MarshintineBlockData.exists(MarshintineItemRegistry.LAST_EXTRA + 1));
+        check("the benches refuse what they can't shape (since v0.1.172 they take flattened cubes)", MarshintineMasonryBench.materialOf(800, 0) == null && MarshintineMasonryBench.materialOf(844, 0) == null);
         check("ores can't be flattened blocks yet", src("MarshintineWorldgenSettings.java").contains("ores must be legacy blocks for now"));
         check("scripts read and place full ids", src("MarshintineGameApp.java").contains("return g.chunkWorld.getBlockIdIfLoaded(x, y, z);") && src("MarshintineDedicatedServer.java").contains("return world.getBlockIdIfLoaded(x, y, z);"));
 

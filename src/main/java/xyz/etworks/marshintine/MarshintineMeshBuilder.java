@@ -1740,6 +1740,7 @@ public final class MarshintineMeshBuilder {
                 if (lit >= 0) lightCell(opaque, nx, ny, nz, LEVEL_CURVE[Math.max(0, Math.min(15, skyLevel(nx, ny, nz)))], sampleLightAtLocal(nx, ny, nz));
                 else lightCell(opaque, lx, y, lz, cellSky, cellBlk);
                 lastLit = lit;
+                if (seeThrough) translucent.light(opaque.lSky, opaque.lBlk, opaque.lR, opaque.lG, opaque.lB);   /* v0.1.172 a shape of see-through glass */
             }
             int a0 = f[i + 2], b0 = f[i + 3], a1 = f[i + 4], b1 = f[i + 5];
             float A0 = a0 * inv, B0 = b0 * inv, A1 = a1 * inv, B1 = b1 * inv;
@@ -2847,7 +2848,13 @@ public final class MarshintineMeshBuilder {
         if (b == LANTERN && MarshintineDecor.lampKind(m) != 0) { emitLamp(wx, y, wz, m); return true; }
         if (b == MarshintineNewBlocks.LILY_PAD && MarshintineDecor.mountKind(b, m) != 0) { emitMount(wx, y, wz, m); return true; }
         if (b == MarshintineNewBlocks.STANDING_STONE && MarshintineNaturalSlabs.isMeta(m)) { emitNaturalSlab(lx, y, lz, wx, wz, m); return true; }   /* v0.1.155 */
-        if (b == MarshintineNewBlocks.STANDING_STONE && m == MarshintineMasonry.S_CARVED) { emitCarved(lx, y, lz, wx, wz); return true; }   /* v0.1.160 */
+        if (b == MarshintineNewBlocks.STANDING_STONE && m == MarshintineMasonry.S_CARVED) {   /* v0.1.160 */
+            MarshintineMasonry.Carve cv = MarshintineMasonry.get(wx, y, wz);
+            MarshintineFlatBlocks.Def fd = cv != null && cv.mat > 255 ? MarshintineFlatBlocks.get(cv.mat) : null;
+            seeThrough = fd != null && fd.translucent();   /* v0.1.172 glass stairs and the like draw see-through */
+            try { emitCarved(lx, y, lz, wx, wz); } finally { seeThrough = false; }
+            return true;
+        }
         if (b == MarshintineNewBlocks.STANDING_STONE && m >= MarshintineMasonry.S_MASON_BENCH && m <= MarshintineMasonry.S_JOINER_BENCH + 3) { emitBench(wx, y, wz, m >= MarshintineMasonry.S_JOINER_BENCH, (m - MarshintineMasonry.S_MASON_BENCH) & 3); return true; }
         if (b == MarshintineNewBlocks.STANDING_STONE && m >= MarshintineDecor.SHAPE_BANNER_FOOT && m <= MarshintineDecor.SHAPE_WALL_BANNER) return true;   /* v0.1.153 the banner itself is drawn with the display blocks */
         if (b == MarshintineNewBlocks.STANDING_STONE && m >= MarshintineDecor.SHAPE_LOOM && m <= MarshintineDecor.SHAPE_LOOM + 3) { emitLoom(wx, y, wz, m - MarshintineDecor.SHAPE_LOOM); return true; }
@@ -2936,7 +2943,22 @@ public final class MarshintineMeshBuilder {
         float tu = t[0] * T16, tv = t[1] * T16;
         if (d.translucent()) { translucent.light(opaque.lSky, opaque.lBlk, opaque.lR, opaque.lG, opaque.lB); seeThrough = true; }
         try {
-            if (d.shape() == MarshintineFlatBlocks.SHAPE_SLAB) {
+            if (d.shape() == MarshintineFlatBlocks.SHAPE_DOOR) {   /* v0.1.172 as the Heavy Slate Door, in its own picture */
+                int m = snap.metaLocal(lx, y, lz);
+                boolean top = (m & MarshintineBlockStates.DOOR_TOP) != 0, open = (m & MarshintineBlockStates.DOOR_OPEN) != 0;
+                int f = (m >> 2) & 3; if (open) f = (f + 1) & 3;
+                float th = 3 / 16f;
+                float[] box = switch (f) { case 0 -> new float[]{0, 0, 0, 1, 1, th}; case 1 -> new float[]{1 - th, 0, 0, 1, 1, 1}; case 2 -> new float[]{0, 0, 1 - th, 1, 1, 1}; default -> new float[]{0, 0, 0, th, 1, 1}; };
+                int[] dt = MarshintineAtlasExt.tile(top ? d.top() : d.side());
+                emitBox(wx, y, wz, box, dt[0] * T16, dt[1] * T16);
+            } else if (d.shape() == MarshintineFlatBlocks.SHAPE_TRAPDOOR) {   /* v0.1.172 as the Trapdoor */
+                int m = snap.metaLocal(lx, y, lz);
+                boolean open = (m & MarshintineBlockStates.TRAP_OPEN) != 0, top = (m & MarshintineBlockStates.TRAP_TOP) != 0;
+                int f = m & 3; float th = 3 / 16f;
+                float[] box = !open ? (top ? new float[]{0, 1 - th, 0, 1, 1, 1} : new float[]{0, 0, 0, 1, th, 1})
+                        : switch (f) { case 0 -> new float[]{0, 0, 0, 1, 1, th}; case 1 -> new float[]{1 - th, 0, 0, 1, 1, 1}; case 2 -> new float[]{0, 0, 1 - th, 1, 1, 1}; default -> new float[]{0, 0, 0, th, 1, 1}; };
+                emitBox(wx, y, wz, box, tu, tv);
+            } else if (d.shape() == MarshintineFlatBlocks.SHAPE_SLAB) {
                 boolean glassBelow = snap.getLocal(lx, y - 1, lz) == CLEAR_GLASS && d.translucent();
                 emitBox(wx, y, wz, new float[]{0, glassBelow ? 0.001f : 0, 0, 1, 0.5f, 1}, tu, tv);
             } else {
