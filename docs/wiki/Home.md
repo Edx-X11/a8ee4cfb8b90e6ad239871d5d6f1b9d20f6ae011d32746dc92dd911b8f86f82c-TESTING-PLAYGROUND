@@ -24,6 +24,7 @@ Marshintine is a voxel sandbox set in a stylised Scottish Highlands, written in 
 | [Leather and Curses](Leather-and-Curses.md) | dyed leather armour, leather in chests, the five curses |
 | [Banners, Looms and Beds](Banners-Looms-and-Beds.md) | 503 patterns, 140 flags, drawn patterns, the loom, coloured beds and bedsheets |
 | [Armour](Armour.md) | Minecraft-shaped armour, every material's look, reinforced leather |
+| [AranTrumrr Trims](AranTrumrr-Trims.md) | the Smithing Table, 50 trims for armour and tools, banners in books, flags on fence posts |
 | [Baubles](Baubles.md) | the eight accessory slots, heart canisters, packs, every bauble and its recipe |
 | [Modding](Modding.md) · [BratRBI-iAPI](BratRBI-iAPI.md) | `.rbicrate` packs and the mod manager |
 | [Building, Testing and Releasing](Building-Testing-and-Releasing.md) | Gradle, test suites, CI workflows, packaging for five platforms |
