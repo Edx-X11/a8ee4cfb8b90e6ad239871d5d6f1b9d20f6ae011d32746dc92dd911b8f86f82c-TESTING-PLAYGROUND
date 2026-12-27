@@ -193,7 +193,7 @@ public final class MarshintineMechanisms {
         // move from the far end back to the front
         for (int i = n; i >= 1; i--) {
             int sx = x + dx * i, sy = y + dy * i, sz = z + dz * i;
-            int id = md.w.getBlockIfLoaded(sx, sy, sz) & 0xFF, mm = md.meta(sx, sy, sz);
+            int id = md.w.getBlockIdIfLoaded(sx, sy, sz), mm = md.meta(sx, sy, sz);   // v0.1.170 a flattened block moves as itself
             md.w.setBlock(sx + dx, sy + dy, sz + dz, id, mm);
         }
         md.w.setBlock(x + dx, y + dy, z + dz, PISTON_HEAD, f | (m & MarshintineBlockStates.PISTON_STICKY));
@@ -215,8 +215,9 @@ public final class MarshintineMechanisms {
             int b = md.w.getBlockIfLoaded(fx, fy, fz) & 0xFF;
             if (b != 0 && !fluid(b) && !crushable(b) && !immovable(b) && b != PISTON) {
                 int mm = md.meta(fx, fy, fz);
+                int full = md.w.getBlockIdIfLoaded(fx, fy, fz);   // v0.1.170
                 md.w.setBlock(fx, fy, fz, 0);
-                md.w.setBlock(hx, hy, hz, b, mm);
+                md.w.setBlock(hx, hy, hz, full, mm);
             }
         }
         md.toggled.add(new int[]{x, y, z, PISTON, 0});

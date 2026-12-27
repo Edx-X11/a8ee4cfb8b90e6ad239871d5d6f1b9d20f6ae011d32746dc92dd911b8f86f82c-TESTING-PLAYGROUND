@@ -24,7 +24,7 @@ import java.util.zip.*;
  * <p><b>Host commands</b>: /list, /kick name, /ban name, /tp name [to name].
  */
 public final class MarshintineCoop {
-    public static final int PORT = 48320, MAX_GUESTS = 8, VERSION = 2;   // 2: v0.1.20 (ping, player list, whispers, whitelist)
+    public static final int PORT = 48320, MAX_GUESTS = 8, VERSION = 3;   // 3: v0.1.170 (block ids are shorts: flattened blocks); 2: v0.1.20 (ping, player list, whispers, whitelist)
     /** A link that has been silent this long is dropped (the host sends time and poses several times a second). */
     public static final int TIMEOUT_MS = 30_000;
 
@@ -290,11 +290,11 @@ public final class MarshintineCoop {
                 broadcast(KV, kvMsg(ns, key, v), r.conn);
             }
             case BLOCK_REQ -> {
-                int x = i.readInt(), y = i.readInt(), z = i.readInt(), id = i.readUnsignedByte(), meta = i.readUnsignedByte();
+                int x = i.readInt(), y = i.readInt(), z = i.readInt(), id = i.readUnsignedShort(), meta = i.readUnsignedByte();
                 if (y < InfiniteChunkWorld.MIN_Y || y >= InfiniteChunkWorld.MAX_Y || Math.abs((long) x - (long) r.x) > 4096 || Math.abs((long) z - (long) r.z) > 4096) return;   // v0.1.17: out of the world or far from the player
-                if (r.perm == MarshintineFriends.Permission.VISITOR) { r.conn.send(CHAT, utf("* Visitors can't change this realm")); r.conn.send(BLOCK, blockMsg(x, y, z, game.world().getBlockIfLoaded(x, y, z) & 0xFF, game.world().getMeta(x, y, z))); return; }
+                if (r.perm == MarshintineFriends.Permission.VISITOR) { r.conn.send(CHAT, utf("* Visitors can't change this realm")); r.conn.send(BLOCK, blockMsg(x, y, z, game.world().getBlockIdIfLoaded(x, y, z), game.world().getMeta(x, y, z))); return; }
                 mainThread.add(() -> {   // v0.1.167: plugins may refuse the change
-                    if (!game.allowBlock(r.uuid, x, y, z, id, meta)) { r.conn.send(BLOCK, blockMsg(x, y, z, game.world().getBlockIfLoaded(x, y, z) & 0xFF, game.world().getMeta(x, y, z))); return; }
+                    if (!game.allowBlock(r.uuid, x, y, z, id, meta)) { r.conn.send(BLOCK, blockMsg(x, y, z, game.world().getBlockIdIfLoaded(x, y, z), game.world().getMeta(x, y, z))); return; }
                     game.world().setBlock(x, y, z, id, meta);
                 });
             }
@@ -386,7 +386,7 @@ public final class MarshintineCoop {
 
     /** v0.1.33: a chat line to one player only (the server's welcome message). */
     public void tell(UUID who, String text) { Remote r = players.get(who); if (r != null && r.conn != null) r.conn.send(CHAT, utf(text)); }
-    static byte[] blockMsg(int x, int y, int z, int id, int meta) { return bytes(o -> { o.writeInt(x); o.writeInt(y); o.writeInt(z); o.writeByte(id); o.writeByte(meta); }); }
+    static byte[] blockMsg(int x, int y, int z, int id, int meta) { return bytes(o -> { o.writeInt(x); o.writeInt(y); o.writeInt(z); o.writeShort(id); o.writeByte(meta); }); }   // v0.1.170 ids are shorts
     static byte[] poseMsg(Remote r) { return bytes(o -> { o.writeUTF(r.uuid.toString()); o.writeUTF(r.name); o.writeDouble(r.x); o.writeDouble(r.y); o.writeDouble(r.z); o.writeFloat(r.yaw); o.writeFloat(r.pitch); }); }
 
     /** A chunk's non-empty sections (ids and states), deflated. */
@@ -402,6 +402,9 @@ public final class MarshintineCoop {
                 byte[] m = c.meta == null ? null : c.meta[s];
                 r.writeBoolean(m != null); if (m != null) r.write(m);
             }
+            int ne = 0; if (c.ext != null) for (int s = 0; s < InfiniteChunkWorld.SECTIONS; s++) if (c.ext[s] != null && c.sections[s] != null) ne++;   // v0.1.170 flattened ids
+            r.writeShort(ne);
+            if (c.ext != null) for (int s = 0; s < InfiniteChunkWorld.SECTIONS; s++) if (c.ext[s] != null && c.sections[s] != null) { r.writeShort(s); for (short e : c.ext[s]) r.writeShort(e); }
             r.flush();
             Deflater d = new Deflater(Deflater.BEST_SPEED); d.setInput(raw.toByteArray()); d.finish();
             byte[] buf = new byte[raw.size() + 64]; int len = d.deflate(buf); d.end();
@@ -502,7 +505,7 @@ public final class MarshintineCoop {
                 DataInputStream i = in(d);
                 switch (type[0]) {
                     case CHUNK -> { InfiniteChunkWorld.Chunk ch = readChunk(i); mainThread.add(() -> { game.world().chunks.put(InfiniteChunkWorld.key(ch.cx, ch.cz), ch); chunksReceived.add(InfiniteChunkWorld.key(ch.cx, ch.cz)); }); }
-                    case BLOCK -> { int x = i.readInt(), y = i.readInt(), z = i.readInt(), id = i.readUnsignedByte(), m = i.readUnsignedByte(); mainThread.add(() -> { applyingRemote = true; try { if ((game.world().getBlockIfLoaded(x, y, z) & 0xFF) != id) game.world().setBlock(x, y, z, id, m); else game.world().setMeta(x, y, z, m); } finally { applyingRemote = false; } }); }
+                    case BLOCK -> { int x = i.readInt(), y = i.readInt(), z = i.readInt(), id = i.readUnsignedShort(), m = i.readUnsignedByte(); mainThread.add(() -> { applyingRemote = true; try { if (game.world().getBlockIdIfLoaded(x, y, z) != id) game.world().setBlock(x, y, z, id, m); else game.world().setMeta(x, y, z, m); } finally { applyingRemote = false; } }); }
                     case POSE -> {
                         String u = i.readUTF(); String n = i.readUTF(); double x = i.readDouble(), y = i.readDouble(), z = i.readDouble(); float yaw = i.readFloat(), pitch = i.readFloat();
                         if (u.equals("tp")) { mainThread.add(() -> game.teleport(x, y, z)); break; }
@@ -530,7 +533,7 @@ public final class MarshintineCoop {
     static InfiniteChunkWorld.Chunk readChunk(DataInputStream i) throws IOException {
         int cx = i.readInt(), cz = i.readInt(), rawLen = i.readInt(), len = i.readInt();
         // v0.1.17 bug sweep: a damaged or hostile CHUNK can't make us allocate wildly, index out of range or keep short sections
-        int maxRaw = 2 + InfiniteChunkWorld.SECTIONS * (2 + 4096 + 1 + 4096);
+        int maxRaw = 2 + InfiniteChunkWorld.SECTIONS * (2 + 4096 + 1 + 4096) + 2 + InfiniteChunkWorld.SECTIONS * (2 + 8192);   // v0.1.170 + flattened ids
         if (rawLen < 2 || rawLen > maxRaw || len < 0 || len > (4 << 20)) throw new IOException("bad chunk sizes");
         byte[] comp = i.readNBytes(len), raw = new byte[rawLen];
         if (comp.length != len) throw new IOException("short chunk");
@@ -546,6 +549,18 @@ public final class MarshintineCoop {
             byte[] ids = r.readNBytes(4096); if (ids.length != 4096) throw new IOException("short section");
             c.sections[s] = ids;
             if (r.readBoolean()) { if (c.meta == null) c.meta = new byte[InfiniteChunkWorld.SECTIONS][]; byte[] m = r.readNBytes(4096); if (m.length != 4096) throw new IOException("short section states"); c.meta[s] = m; }
+        }
+        if (r.available() >= 2) {   // v0.1.170 flattened ids
+            int ne = r.readShort();
+            if (ne < 0 || ne > InfiniteChunkWorld.SECTIONS) throw new IOException("bad flattened section count");
+            for (int k = 0; k < ne; k++) {
+                int s = r.readShort();
+                if (s < 0 || s >= InfiniteChunkWorld.SECTIONS || c.sections[s] == null) throw new IOException("bad flattened section " + s);
+                short[] e = new short[4096];
+                for (int q = 0; q < 4096; q++) e[q] = r.readShort();
+                if (c.ext == null) c.ext = new short[InfiniteChunkWorld.SECTIONS][];
+                c.ext[s] = e;
+            }
         }
         c.dirty = true;
         return c;
@@ -567,7 +582,7 @@ public final class MarshintineCoop {
     final Set<Long> requested = ConcurrentHashMap.newKeySet();
 
     /** Guest: ask the host to change a block (it answers with the real result). */
-    public void requestBlock(int x, int y, int z, int id, int meta) { if (connected()) hostConn.send(BLOCK_REQ, bytes(o -> { o.writeInt(x); o.writeInt(y); o.writeInt(z); o.writeByte(id); o.writeByte(meta); })); }
+    public void requestBlock(int x, int y, int z, int id, int meta) { if (connected()) hostConn.send(BLOCK_REQ, bytes(o -> { o.writeInt(x); o.writeInt(y); o.writeInt(z); o.writeShort(id); o.writeByte(meta); })); }
     public void sendChat(String line) { if (connected()) hostConn.send(CHAT, utf(line)); }
     public void sendState(byte[] st) { if (connected()) hostConn.send(STATE, bytes(o -> { o.writeInt(st.length); o.write(st); })); }
     public void leave() { if (connected()) { hostConn.send(LEAVE, new byte[0]); hostConn.close(); } players.clear(); welcomed = false; GameOptions.serverDifficulty = -1; }

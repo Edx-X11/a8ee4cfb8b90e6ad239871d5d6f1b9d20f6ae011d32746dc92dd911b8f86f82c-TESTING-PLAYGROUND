@@ -74,6 +74,7 @@ public final class MarshintineAtlasExt {
         MarshintineBees.paintTerrain(out, w, cell);   /* v0.1.150 */
         MarshintineLamps.paintTerrain(out, w, cell);   /* v0.1.151 */
         MarshintineBeds.paintTerrain(out, w, cell);   /* v0.1.153 the quilted blanket of the coloured beds */
+        MarshintineFlatBlocks.paintTerrain(out, w, cell);   /* v0.1.170 the first flattened blocks (tiles 256 and up) */
         return out;
     }
 
@@ -259,6 +260,7 @@ public final class MarshintineAtlasExt {
     // ---- item icons -------------------------------------------------------------------------------------------
     /** Icon of a v0.1.13 item (324..347), or null. Items EXT_FIRST and up also go through {@link MarshintineAtlasExt2}. */
     public static int[] icon16(int id) {
+        if (MarshintineFlatBlocks.isFlat(id)) return MarshintineFlatBlocks.icon16(id);   /* v0.1.170 */
         if (id < MarshintineDecor.FIRST_ITEM) return null;
         if (id > MarshintineDecor.LAST_ITEM) return MarshintineAtlasExt2.icon16(id);
         int[] t = new int[256];

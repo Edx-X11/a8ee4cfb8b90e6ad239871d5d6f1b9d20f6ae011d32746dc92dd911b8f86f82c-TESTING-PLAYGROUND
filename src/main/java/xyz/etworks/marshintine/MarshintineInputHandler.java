@@ -23,6 +23,7 @@ public final class MarshintineInputHandler {
     static boolean berryGround(int id) { return id == GRASS || id == DIRT || id == LUSH_MOSS; }
 
     static boolean placesAsBlock(int id) {
+        if (MarshintineFlatBlocks.isFlat(id)) return true;   // v0.1.170 the Flattening: a flattened block is placed as itself
         if (id <= 0 || id > 255) return false;
         if (id == 35 || id == 102) return true;
         MarshintineItemRegistry.ItemDef d = MarshintineItemRegistry.get(id);
@@ -208,6 +209,18 @@ public final class MarshintineInputHandler {
                     }
                 }
                             if (button == GLFW_MOUSE_BUTTON_MIDDLE && action == GLFW_PRESS && app.menu.screen == BetaMenuSystem.Screen.IN_GAME && app.targetBlock != null) {
+                    int pickFlat = app.chunkWorld.getFlatIfLoaded(app.targetBlock[0], app.targetBlock[1], app.targetBlock[2]);   /* v0.1.170 a flattened block picks itself */
+                    if (pickFlat != 0) {
+                        for (int s = 0; s < 9; s++) if (app.menu.invIds[s] == pickFlat && app.menu.invCounts[s] > 0) { app.selectedSlot = s; SoundEngine.playPop(); return; }
+                        for (int s = 9; s < 36; s++) if (app.menu.invIds[s] == pickFlat && app.menu.invCounts[s] > 0) {
+                            int tmpId = app.menu.invIds[app.selectedSlot], tmpCnt = app.menu.invCounts[app.selectedSlot], tmpTag = app.menu.invTags[app.selectedSlot];
+                            app.menu.invIds[app.selectedSlot] = pickFlat; app.menu.invCounts[app.selectedSlot] = app.menu.invCounts[s]; app.menu.invTags[app.selectedSlot] = app.menu.invTags[s];
+                            app.menu.invIds[s] = tmpId; app.menu.invCounts[s] = tmpCnt; app.menu.invTags[s] = tmpTag;
+                            SoundEngine.playPop(); return;
+                        }
+                        if (app.creative) { app.menu.invIds[app.selectedSlot] = pickFlat; app.menu.invCounts[app.selectedSlot] = 64; app.menu.invTags[app.selectedSlot] = 0; SoundEngine.playPop(); }
+                        return;
+                    }
                     byte pb = app.chunkWorld.getBlock(app.targetBlock[0], app.targetBlock[1], app.targetBlock[2]);
                     if (pb == BED_HEAD) pb = BED;
                     if (pb == DOOR_OPEN) pb = DOOR_CLOSED;

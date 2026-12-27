@@ -48,7 +48,7 @@ public final class MarshintineWaterlogging {
     /** The waterlogged variant of a dry block, or 0 when the block cannot hold water. */
     public static int wetOf(int id) { return WET[id & 0xFF]; }
 
-    public static boolean isWaterloggable(int id) { return WET[id & 0xFF] != 0 && MarshintineBlockData.waterloggable(id); }
+    public static boolean isWaterloggable(int id) { if (id > 255 && MarshintineFlatBlocks.isFlat(id)) return false;   /* v0.1.170 */ return WET[id & 0xFF] != 0 && MarshintineBlockData.waterloggable(id); }
 
     /** True for the 173+ variants (not sea plants): they turn back into their dry block. */
     public static boolean isVariant(int id) { return DRY[id & 0xFF] != 0; }

@@ -14,7 +14,7 @@ import java.util.zip.*;
  * body   = "RBIXLAV1" (8 ASCII bytes) | int version (1) | int minY | int maxY | int sectionCount | int chunkCount | chunk*
  * chunk  = int cx | int cz | short blockSections | blockSection* | short stateSections | stateSection*
  * blockSection = int baseY (absolute world Y of the section's bottom, a multiple of 16 from minY)
- *              | short paletteSize (1..4096) | int palette[paletteSize] (block ids, room for dynamic ids)
+ *              | short paletteSize (1..4096) | int palette[paletteSize] (block ids 0..65535: v0.1.170 saves flattened ids here)
  *              | byte bits (0 when the palette has one entry) | long packed[ceil(4096 * bits / 64)]
  *                (index (y &amp; 15) * 256 + x * 16 + z, entries never straddle two longs)
  * stateSection = int baseY | byte[4096] states
@@ -47,7 +47,7 @@ public final class MarshintineRegionXlav {
             out.writeInt(c.cx); out.writeInt(c.cz);
             int n = 0; for (byte[] s : c.sections) if (s != null) n++;
             out.writeShort(n);
-            for (int s = 0; s < c.sections.length; s++) if (c.sections[s] != null) writeBlocks(out, InfiniteChunkWorld.sectionBaseY(s), c.sections[s]);
+            for (int s = 0; s < c.sections.length; s++) if (c.sections[s] != null) writeBlocks(out, InfiniteChunkWorld.sectionBaseY(s), c.sections[s], c.ext == null ? null : c.ext[s]);
             int m = 0; if (c.meta != null) for (byte[] s : c.meta) if (s != null) m++;
             out.writeShort(m);
             if (c.meta != null) for (int s = 0; s < c.meta.length; s++) if (c.meta[s] != null) { out.writeInt(InfiniteChunkWorld.sectionBaseY(s)); out.write(c.meta[s], 0, 4096); }
@@ -68,10 +68,24 @@ public final class MarshintineRegionXlav {
         catch (AtomicMoveNotSupportedException e) { Files.move(tmp, path, StandardCopyOption.REPLACE_EXISTING); }
     }
 
-    static void writeBlocks(DataOutputStream out, int baseY, byte[] blocks) throws IOException {
-        int[] index = new int[256]; Arrays.fill(index, -1);
-        int[] palette = new int[256]; int size = 0;
-        for (int i = 0; i < 4096; i++) { int id = blocks[i] & 0xFF; if (index[id] < 0) { index[id] = size; palette[size++] = id; } }
+    static void writeBlocks(DataOutputStream out, int baseY, byte[] blocks) throws IOException { writeBlocks(out, baseY, blocks, null); }
+
+    /**
+     * v0.1.170: a section's palette holds full block ids, so a flattened block (above 255) is saved as itself and its
+     * carrier byte is never written. The format always allowed int ids; builds before v0.1.170 refuse such a region
+     * ("needs a newer build") instead of misreading it.
+     */
+    static void writeBlocks(DataOutputStream out, int baseY, byte[] blocks, short[] ext) throws IOException {
+        int[] ids = new int[4096];
+        for (int i = 0; i < 4096; i++) { int e = ext == null ? 0 : ext[i] & 0xFFFF; ids[i] = e != 0 ? e : blocks[i] & 0xFF; }
+        Map<Integer, Integer> index = new HashMap<>();
+        int[] palette = new int[4096]; int size = 0;
+        int[] slot = new int[4096];
+        for (int i = 0; i < 4096; i++) {
+            Integer at = index.get(ids[i]);
+            if (at == null) { at = size; index.put(ids[i], at); palette[size++] = ids[i]; }
+            slot[i] = at;
+        }
         out.writeInt(baseY); out.writeShort(size);
         for (int i = 0; i < size; i++) out.writeInt(palette[i]);
         int bits = bitsFor(size);
@@ -79,7 +93,7 @@ public final class MarshintineRegionXlav {
         if (bits == 0) return;
         int per = 64 / bits;
         long[] packed = new long[(4096 + per - 1) / per];
-        for (int i = 0; i < 4096; i++) packed[i / per] |= (long) index[blocks[i] & 0xFF] << ((i % per) * bits);
+        for (int i = 0; i < 4096; i++) packed[i / per] |= (long) slot[i] << ((i % per) * bits);
         for (long l : packed) out.writeLong(l);
     }
 
@@ -90,6 +104,15 @@ public final class MarshintineRegionXlav {
 
     /** Loads one region into the world. Returns the chunk count, or -1 if the file is damaged or not this format. */
     public static int read(Path path, InfiniteChunkWorld world) {
+        List<InfiniteChunkWorld.Chunk> got = parse(path);
+        if (got == null) return -1;
+        for (InfiniteChunkWorld.Chunk c : got) world.chunks.put(InfiniteChunkWorld.key(c.cx, c.cz), c);
+        return got.size();
+    }
+
+    /** v0.1.170: the chunks of one region file, or null if it is damaged or not this format. */
+    public static List<InfiniteChunkWorld.Chunk> parse(Path path) {
+        List<InfiniteChunkWorld.Chunk> got = new ArrayList<>();
         try {
             byte[] all;
             try (InputStream in = new GZIPInputStream(new BufferedInputStream(Files.newInputStream(path), 1 << 16))) { all = in.readAllBytes(); }
@@ -112,8 +135,18 @@ public final class MarshintineRegionXlav {
                 int n = in.readUnsignedShort();
                 for (int i = 0; i < n; i++) {
                     int baseY = in.readInt();
-                    byte[] sec = readBlocks(in);
+                    int[] full = readBlockIds(in);
+                    byte[] sec = new byte[4096];
+                    short[] ext = null;
+                    for (int q = 0; q < 4096; q++) {   // v0.1.170: flattened ids keep their carrier in the byte, the id beside it
+                        int id = full[q];
+                        if (id <= 255) { sec[q] = (byte) id; continue; }
+                        id = MarshintineBlockPalette.remapped(id);
+                        if (ext == null) ext = new short[4096];
+                        ext[q] = (short) id; sec[q] = (byte) MarshintineFlatBlocks.carrier(id);
+                    }
                     int s = sectionFor(baseY);
+                    if (s >= 0 && ext != null) { if (c.ext == null) c.ext = new short[InfiniteChunkWorld.SECTIONS][]; c.ext[s] = ext; }
                     if (s >= 0) { c.sections[s] = sec; if (MarshintineDeepStrata.isDeepSection(s)) { c.deepGen.set(s); c.deepEdited.set(s); } }
                     else { outOfRange++; System.err.println("[REGION] section at Y " + baseY + " of chunk " + cx + "," + cz + " is outside this version's world height"); }
                 }
@@ -125,33 +158,42 @@ public final class MarshintineRegionXlav {
                     if (c.meta == null) c.meta = new byte[InfiniteChunkWorld.SECTIONS][];
                     c.meta[s] = st;
                 }
-                world.chunks.put(InfiniteChunkWorld.key(cx, cz), c);
+                got.add(c);
                 c.dirty = true; c.modified = true;
                 kept++;
             }
-            return kept;
+            return got;
         } catch (Exception e) {
             System.err.println("[REGION] skipped damaged region " + path.getFileName() + ": " + e.getMessage());
-            return -1;
+            return null;
         }
     }
 
+    /** Legacy reader: the bytes of a section (a flattened id comes back as its carrier). */
     static byte[] readBlocks(DataInputStream in) throws IOException {
+        int[] ids = readBlockIds(in);
+        byte[] out = new byte[4096];
+        for (int i = 0; i < 4096; i++) out[i] = (byte) (ids[i] <= 255 ? ids[i] : MarshintineFlatBlocks.carrier(ids[i]));
+        return out;
+    }
+
+    /** v0.1.170: the full ids of a section (0..65535; a larger id needs a newer build). */
+    static int[] readBlockIds(DataInputStream in) throws IOException {
         int size = in.readUnsignedShort();
         if (size < 1 || size > 4096) throw new IOException("bad palette size " + size);
         int[] palette = new int[size];
-        for (int i = 0; i < size; i++) { int id = in.readInt(); if (id < 0 || id > 255) throw new IOException("block id " + id + " needs a newer build"); palette[i] = id; }
+        for (int i = 0; i < size; i++) { int id = in.readInt(); if (id < 0 || id > MarshintineFlatBlocks.MAX_ID) throw new IOException("block id " + id + " needs a newer build"); palette[i] = id; }
         int bits = in.readUnsignedByte();
         if (bits != bitsFor(size)) throw new IOException("bad bit width " + bits);
-        byte[] out = new byte[4096];
-        if (bits == 0) { Arrays.fill(out, (byte) palette[0]); return out; }
+        int[] out = new int[4096];
+        if (bits == 0) { Arrays.fill(out, palette[0]); return out; }
         int per = 64 / bits; long mask = (1L << bits) - 1;
         long[] packed = new long[(4096 + per - 1) / per];
         for (int i = 0; i < packed.length; i++) packed[i] = in.readLong();
         for (int i = 0; i < 4096; i++) {
             int idx = (int) ((packed[i / per] >>> ((i % per) * bits)) & mask);
             if (idx >= size) throw new IOException("palette index out of range");
-            out[i] = (byte) palette[idx];
+            out[i] = palette[idx];
         }
         return out;
     }

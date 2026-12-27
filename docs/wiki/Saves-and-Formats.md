@@ -5,6 +5,7 @@ Realms live in the per-OS data folder (or next to the program in portable mode).
 | File | Format |
 |---|---|
 | `region/*.rbiregionxlav` | magic `RBIXLAV1`, paletted sections with absolute Y, CRC32, atomic write (v0.1.18) |
+| `blocks.palette` | every block id and its name when the realm was last opened; moved ids are converted after a backup (v0.1.170, see [Blocks, Names and Ids](Blocks-and-Ids.md)) |
 | `region/*.rbiregionsxla` | older regions; read and migrated |
 | `world.dat` | spawn, time, chests and tagged trailing sections (`BOAT`, `CART`, `GENV`, `DROP`, `PRST`, ...) |
 | `players/<uuid>.dat` | one per player profile; `MarshintinePlayerData.VERSION` = 3 |

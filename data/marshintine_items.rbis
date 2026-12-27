@@ -645,4 +645,10 @@ game.register_items([
     { id: 769, key: "cobalt_band", name: "COBALT BAND", icon: [8, 43], stack: 16, category: :tools },
     { id: 770, key: "rose_gold_band", name: "ROSE-GOLD BAND", icon: [9, 43], stack: 16, category: :tools },
     { id: 771, key: "heartsteel_band", name: "HEARTSTEEL BAND", icon: [10, 43], stack: 16, category: :tools },
+    { id: 772, key: "drystane", name: "DRYSTANE", icon: [11, 43], stack: 64, category: :building_materials },
+    { id: 773, key: "drystane_coping", name: "DRYSTANE COPING", icon: [12, 43], stack: 64, category: :building_materials },
+    { id: 774, key: "granite_setts", name: "GRANITE SETTS", icon: [13, 43], stack: 64, category: :building_materials },
+    { id: 775, key: "whinstone_ashlar", name: "WHINSTONE ASHLAR", icon: [14, 43], stack: 64, category: :building_materials },
+    { id: 776, key: "sandstone_ashlar", name: "SANDSTONE ASHLAR", icon: [15, 43], stack: 64, category: :building_materials },
+    { id: 777, key: "mossy_drystane", name: "MOSSY DRYSTANE", icon: [0, 44], stack: 64, category: :building_materials },
 ])

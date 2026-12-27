@@ -287,6 +287,7 @@ public final class MarshintineWorldLifecycle {
             RbiContentLoader.log("PACKS", MarshintineDataPacks.summary(all));
             if (newRealm) for (java.util.Map.Entry<String, Object> e : MarshintineDataPacks.ruleDefaults().entrySet()) MarshintineGameRules.pending.set(e.getKey(), String.valueOf(e.getValue()));
         } else if (!all.isEmpty()) RbiContentLoader.log("PACKS", MarshintineDataPacks.summary(all));
+        { String pal = MarshintineBlockPalette.open(dir); if (pal != null) RbiContentLoader.log("PALETTE", pal); }   /* v0.1.170 the Flattening: names to ids, moved (after a backup) if ids changed */
         MarshintineGameRules.current = MarshintineGameRules.forRealm(dir, newRealm); MarshintineGameRules.currentDir = dir;
         MarshintineGameRules.current.applyToGame();
     }

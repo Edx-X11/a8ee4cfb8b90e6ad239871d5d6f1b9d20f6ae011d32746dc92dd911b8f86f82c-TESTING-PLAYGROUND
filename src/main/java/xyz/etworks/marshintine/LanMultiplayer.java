@@ -145,7 +145,8 @@ public final class LanMultiplayer {
             try {
                 ByteArrayOutputStream baos = new ByteArrayOutputStream();
                 DataOutputStream dos = new DataOutputStream(baos);
-                dos.writeByte(3); dos.writeInt(b[0]); dos.writeInt(b[1]); dos.writeInt(b[2]); dos.writeByte(b[3]); dos.writeShort(meta);
+                if (b[3] > 255) { dos.writeByte(4); dos.writeInt(b[0]); dos.writeInt(b[1]); dos.writeInt(b[2]); dos.writeShort(b[3]); dos.writeShort(meta); }   // v0.1.170 a flattened block
+                else { dos.writeByte(3); dos.writeInt(b[0]); dos.writeInt(b[1]); dos.writeInt(b[2]); dos.writeByte(b[3]); dos.writeShort(meta); }
                 broadcastBytes(baos.toByteArray());
             } catch (Exception ignored) {}
         }
@@ -185,6 +186,9 @@ public final class LanMultiplayer {
                     pendingBlocks.add(new int[]{in.readInt(), in.readInt(), in.readInt(), in.readByte()});
                 } else if (type == 3) {   // v0.1.78: a block with its state
                     pendingBlocks.add(new int[]{in.readInt(), in.readInt(), in.readInt(), in.readByte(), in.readUnsignedShort()});
+                } else if (type == 4) {   // v0.1.170: a flattened block (16-bit id) with its state
+                    int x = in.readInt(), y = in.readInt(), z = in.readInt(), id = in.readUnsignedShort(), m = in.readUnsignedShort();
+                    if (MarshintineFlatBlocks.isFlat(id)) pendingBlocks.add(new int[]{x, y, z, id, m});
                 }
             }
         } catch (Exception ignored) {}

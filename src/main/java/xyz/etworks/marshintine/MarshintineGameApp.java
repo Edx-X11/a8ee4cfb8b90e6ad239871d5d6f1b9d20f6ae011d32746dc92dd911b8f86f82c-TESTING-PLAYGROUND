@@ -265,6 +265,7 @@ public final class MarshintineGameApp {
             @Override public void teleport(double x, double y, double z) { g.px = x; g.py = Math.max(InfiniteChunkWorld.MIN_Y, Math.min(InfiniteChunkWorld.MAX_Y - 2, y)); g.pz = z; g.vy = 0; }
             @Override public void giveItem(byte id, int count) { g.menu.giveOrDrop(id & 0xFF, count); }
             @Override public void giveItemId(int id, int count) { g.menu.giveOrDrop(id, count); }
+            @Override public String blockCommand(String cmd, String[] args) { return g.social.coop != null && g.social.coop.connected() ? null /* a guest asks the host */ : MarshintineBlockCommands.run(cmd, args, g.chunkWorld, g.px, g.py, g.pz); }   /* v0.1.170 */
             @Override public String setGameMode(String mode) {
                 int m = MarshintineSpectator.parse(mode);   // v0.1.70: spectator too
                 if (m < 0) return "USAGE: /GAMEMODE SURVIVAL | CREATIVE | SPECTATOR";
@@ -662,7 +663,7 @@ public final class MarshintineGameApp {
         }
         if (drops.size() > MAX_DROPS) trimDrops(drops);
         if (swingTimer != 0f) swingTimer = Math.max(0f, swingTimer - dt * 3.5f); if (sleepingTimer != 0f) { sleepingTimer = Math.max(0f, sleepingTimer - dt); worldTicks = MarshintineDayCycle.sleepTicks(sleepStartTicks, 1f - sleepingTimer / 2.2f); worldTime = MarshintineDayCycle.sunPhase(worldTicks); if (sleepingTimer == 0f) weather.current = WeatherSystem.Weather.CLEAR; return; }   // visual polish: an eased fade to sunrise
-        while (!net.pendingBlocks.isEmpty()) { int[] b = net.pendingBlocks.poll(); if (b != null && b[1] >= InfiniteChunkWorld.MIN_Y && b[1] < InfiniteChunkWorld.MAX_Y && Math.abs((double) b[0] - px) < 4096 && Math.abs((double) b[2] - pz) < 4096) { chunkWorld.setBlock(b[0], b[1], b[2], (byte) b[3]); if (b.length > 4) chunkWorld.setMeta(b[0], b[1], b[2], b[4]); } }   // audit: in the world and near us; v0.1.78: with its state
+        while (!net.pendingBlocks.isEmpty()) { int[] b = net.pendingBlocks.poll(); if (b != null && b[1] >= InfiniteChunkWorld.MIN_Y && b[1] < InfiniteChunkWorld.MAX_Y && Math.abs((double) b[0] - px) < 4096 && Math.abs((double) b[2] - pz) < 4096) { if (b[3] > 255) chunkWorld.setBlock(b[0], b[1], b[2], b[3]); else chunkWorld.setBlock(b[0], b[1], b[2], (byte) b[3]); /* v0.1.170 flattened ids (packet 4) */ if (b.length > 4) chunkWorld.setMeta(b[0], b[1], b[2], b[4]); } }   // audit: in the world and near us; v0.1.78: with its state
         net.flushBlocks((x, y, z) -> chunkWorld.getMeta(x, y, z));   // v0.1.78: this frame's changes go out with their states
         if (net.isConnected()) { netSyncTimer += dt; if (netSyncTimer >= 0.05f) { netSyncTimer = 0f; net.sendMove(playerName, px, py, pz, yaw, pitch, menu.invIds[selectedSlot]); } }
         tickChests(dt); MarshintineKilns.tick(menu, kilnWorld, dt); MarshintineKilns.breathe(kilnWorld, px, py, pz, dt, (long) (worldTicks * 7919));   /* v0.1.164 every kiln keeps its own fire */ if (MarshintineGameRules.current.is("doDaylightCycle")) worldTicks = MarshintineDayCycle.advance(worldTicks, dt * MarshintineGameRules.current.get("daySpeed") / 100f);   /* v0.1.168 game rule */ worldTime = MarshintineSky.sunPhase(veil.dimension, MarshintineDayCycle.sunPhase(worldTicks)); /* v0.1.103 the Sky is always day */ tickScripting(dt); if (MarshintineGameRules.current.is("doWeatherCycle")) weather.tick(dt, currentBiome, py - MarshintineStratosphere.snowLineShift(season())); if (MarshintineGameRules.current.is("doThunderstorms")) tickStorms(dt); soundEnvTimer += dt; if (soundEnvTimer >= 0.25f) { soundEnvTimer = 0f; SoundEngine.currentEnv = SoundPhysicsEngine.analyze(chunkWorld, px, py + 1.5, pz, px, py + 1.5, pz); }
@@ -1860,6 +1861,7 @@ public final class MarshintineGameApp {
         if (placeBlock == null || targetBlock == null || menu.invCounts[selectedSlot] <= 0) return false;
         MarshintineItemRegistry.ItemDef def = MarshintineItemRegistry.get(held);
         int block = def != null && def.block ? def.placeableBlockId : 0;
+        if (MarshintineFlatBlocks.isFlat(block)) return false;   /* v0.1.170 flattened blocks place as plain blocks (their low byte must never pass for a legacy id) */
         int bx = placeBlock[0], by = placeBlock[1], bz = placeBlock[2];
         int dx = targetBlock[0] - bx, dy = targetBlock[1] - by, dz = targetBlock[2] - bz;
         int facing = MarshintineBlockStates.facingFromYaw(yaw);
@@ -2471,8 +2473,11 @@ public final class MarshintineGameApp {
         return false;
     }
     void spawnBlockDrops(int id, int x, int y, int z, int fortune) {
+        int flatWas = id > 255 && MarshintineFlatBlocks.isFlat(id) ? id : MarshintineFlatBlocks.takeReplaced(x, y, z, id);   /* v0.1.170 a flattened block drops itself, however it was broken */
+        if (flatWas != 0) id = MarshintineFlatBlocks.carrier(flatWas);
         if (creative) { if (MarshintineSigns.isSign(id)) signs.remove(x, y, z); return; }   // Creative breaking drops nothing
         if (breakingTool >= 0 && !MarshintineTools121.canHarvest(breakingTool, id, lastBrokenMeta)) { breakingTool = -1; return; }   // v0.1.21 harvest tiers
+        if (flatWas != 0) { breakingTool = -1; drops.add(new ItemDrop(flatWas, x + 0.5, y + 0.4, z + 0.5)); return; }
         int digTool = breakingTool;   // v0.1.76: a hot garnet tool smelts what it digs
         breakingTool = -1;
         if (MarshintineSigns.isSign(id)) signs.remove(x, y, z);   // v0.1.5: a broken sign forgets its text

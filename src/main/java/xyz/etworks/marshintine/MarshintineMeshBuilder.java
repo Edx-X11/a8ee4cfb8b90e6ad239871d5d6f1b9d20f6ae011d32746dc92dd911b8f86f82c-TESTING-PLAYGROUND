@@ -126,6 +126,8 @@ public final class MarshintineMeshBuilder {
         public byte[] fluid = null;
         /** Block states for the padded area (v0.1.6); null when no chunk in range has any. */
         public byte[] meta = null;
+        /** v0.1.170 flattened ids for the padded area (0 = the legacy byte); null when no chunk in range has any. */
+        public short[] ext = null;
         public final double playerX, playerY, playerZ;
         public final int heldItem;
         public final float lightTime;
@@ -156,6 +158,14 @@ public final class MarshintineMeshBuilder {
             int ax = lx + PAD, az = lz + PAD, ry = y - yBase;
             if (ry < 0 || ry >= yCount || ax < 0 || ax >= SPAN || az < 0 || az >= SPAN) return 0;
             return meta[(ax * SPAN + az) * yCount + ry] & 0xFF;
+        }
+
+        /** v0.1.170: the flattened id of a cell, 0 when it holds a legacy block. */
+        public int extLocal(int lx, int y, int lz) {
+            if (ext == null) return 0;
+            int ax = lx + PAD, az = lz + PAD, ry = y - yBase;
+            if (ry < 0 || ry >= yCount || ax < 0 || ax >= SPAN || az < 0 || az >= SPAN) return 0;
+            return ext[(ax * SPAN + az) * yCount + ry] & 0xFFFF;
         }
 
         public int fluidLocal(int lx, int y, int lz) {
@@ -258,6 +268,15 @@ public final class MarshintineMeshBuilder {
                                 if (s.meta == null) s.meta = new byte[SPAN * SPAN * yCount];
                                 int n = Math.min(16, yCount - (si - b0) * 16);
                                 for (int ly = 0; ly < n; ly++) s.meta[dst + (si - b0) * 16 + ly] = sec[(ly << 8) | inSec];
+                            }
+                        }
+                        if (src.ext != null) {   /* v0.1.170 flattened ids */
+                            for (int si = b0; (si - b0) * 16 < yCount && si < InfiniteChunkWorld.SECTIONS; si++) {
+                                short[] sec = src.ext[si];
+                                if (sec == null) continue;
+                                if (s.ext == null) s.ext = new short[SPAN * SPAN * yCount];
+                                int n = Math.min(16, yCount - (si - b0) * 16);
+                                for (int ly = 0; ly < n; ly++) s.ext[dst + (si - b0) * 16 + ly] = sec[(ly << 8) | inSec];
                             }
                         }
                         if (src.fluid != null) {
@@ -1022,7 +1041,9 @@ public final class MarshintineMeshBuilder {
         if (!openLocal(b, nx, ny, nz)) return false;
 
         int[] uv = tileUv(b, dir == 0 ? 0 : (dir == 1 ? 2 : 1));
-        int decorMeta = (b == 25 || b == PLANKS || b == ROSE_GLASS_B || b == LOG || b == 2) ? snap.metaLocal(lx, y, lz) : 0;   /* v0.1.71: farmland is dirt with a state */   // v0.1.13 host cube states (v0.1.14: logs)
+        int flatId = snap.ext == null ? 0 : snap.extLocal(lx, y, lz);   /* v0.1.170 a flattened block wears its own faces over its carrier */
+        if (flatId != 0) { int[] ft = MarshintineFlatBlocks.tile(flatId, dir == 0 ? 0 : (dir == 1 ? 2 : 1)); if (ft != null) uv = ft; }
+        int decorMeta = flatId != 0 ? 0 : (b == 25 || b == PLANKS || b == ROSE_GLASS_B || b == LOG || b == 2) ? snap.metaLocal(lx, y, lz) : 0;   /* v0.1.71: farmland is dirt with a state */   // v0.1.13 host cube states (v0.1.14: logs)
         int[] t114 = decorMeta != 0 ? MarshintineStates114.cubeTile(b, decorMeta, dir) : null;   // v0.1.14 basalt, granite, calcite, bricks, budding crystal, sideways and birch logs
         if (t114 != null) { uv = t114; decorMeta = 0; }
         if (decorMeta != 0) {
@@ -1467,6 +1488,8 @@ public final class MarshintineMeshBuilder {
         byte n = snap.getLocal(lx, y, lz);
         if (n == ICE) return s != ICE;                     // solid faces show through ice; ice-to-ice faces are culled
         if (n == ROSE_GLASS_B) return s != ROSE_GLASS_B;   // rose glass panes join seamlessly (v0.1.5)
+        if (n == LEAVES || n == (byte) 97) return s != n || !OptifineVisualEngine.smartLeaves;   /* v0.1.170 fix: leaves have holes, so what's behind them keeps its faces (the ground under fallen leaves showed the void); Smart Leaves still hides the faces between two leaf blocks */
+        if (n == CLEAR_GLASS) return s != CLEAR_GLASS;     /* v0.1.170 fix: the faces next to clear glass were culled as if it were stone, so you saw through them into the void; glass-to-glass still joins */
         if (n == WATER || WATERLOGGED[n & 0xFF]) return s != WATER;
         if (OPEN[n & 0xFF]) return true;
         if (n == (byte) MarshintineStates114.STONE_HOST && MarshintineLibrary.lectern(snap.metaLocal(lx, y, lz))) return true;   /* v0.1.142: a lectern hides nothing behind it */

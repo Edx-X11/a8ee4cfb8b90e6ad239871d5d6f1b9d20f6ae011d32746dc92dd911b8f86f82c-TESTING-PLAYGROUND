@@ -52,9 +52,10 @@ never offers a nightly as an update. MarshLauncher's **Releases** tab reads the 
 Status is kept in `docs/dev/STATUS.md` (newest first). Each daily maintenance run also writes `docs/dev/handoff/<yyyy-mm-dd>.md`: one
 section per fix (what broke, where, what must stay). Read the newest ones before starting a version. Remaining planned versions:
 
-### The road ahead (as of v0.1.168)
-- Next versions: the flattening (namespaced ids such as `marshintine:oak_log`, 16-bit block storage, a palette per world),
-  Smokehouse and Bloomery, Highland woods and Stonecrust Logs, the paint pot and harling, wool, tartan and carpets,
+### The road ahead (as of v0.1.170)
+- Done in v0.1.170: the Flattening (every block named `marshintine:<key>`, 16-bit block ids beside the old bytes, a palette
+  per realm). New blocks are flattened blocks from now on (`MarshintineFlatBlocks`, ids from 778), never states.
+- Next versions: Smokehouse and Bloomery, Highland woods and Stonecrust Logs, the paint pot and harling, wool, tartan and carpets,
   the Controller Overhaul, the Highland Larder (crops, cooking, food you can set down, Glowbells), Feats
   (achievements), brewing and the copper still, pack sync and Server Textures for servers.
 - Before release: **Profiles and Stores**. Store builds for Steam (Steamworks), Epic (Epic Online Services), GOG
@@ -370,6 +371,7 @@ and adventure mod, a sky dimension, a giant-creature mod); everything we make is
 - v0.1.167 The Server: jar, RBIScript and RbiJS plugins through MarshServerApi with per-plugin configs, game rules, operators and UUID whitelists, restart, automatic updates, automatic port forwarding (UPnP), flood protection, a detailed server guide, and setup tools on the new Server and Tools page.
 - v0.1.168 Rules and Packs: data packs per world (.rbis, .rbijson, .rbipack), game rules in single player (screen, game menu, /gamerule), a start choice, and death cairns.
 - v0.1.169 Single Life: permadeath that ends in Explorer mode, cheats locked, and 21 more game rules.
+- v0.1.170 The Flattening: 16-bit block ids beside the old bytes, a name for every block, /setblock and /fill, a block palette per realm, and six blocks of Highland stonework.
 - Next: v0.1.40 audits from the daily runs (stack limits per item, item drops despawning); then more Hollow ideas.
 
 ### Later (after everything above) - the Hollow Cathedral

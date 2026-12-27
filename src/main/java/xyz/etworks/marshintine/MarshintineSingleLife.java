@@ -20,7 +20,8 @@ public final class MarshintineSingleLife {
 
     /** Commands that count as cheats (locked when the allowCheats rule is off, as in Single Life and the demo). */
     public static final List<String> CHEATS = List.of("give", "gamemode", "gm", "time", "weather", "tp", "teleport", "heal", "attribute", "build",
-            "summon", "spawn", "rbichunk", "gamerule", "infernal", "kill", "xp", "enchant", "effect", "fly", "god", "creative", "survival", "spectator");
+            "summon", "spawn", "rbichunk", "gamerule", "infernal", "kill", "xp", "enchant", "effect", "fly", "god", "creative", "survival", "spectator",
+            "setblock", "fill");   /* v0.1.170 */
 
     public static boolean on() { return MarshintineGameRules.current.is("singleLife"); }
     public static boolean ended() { return on() && MarshintineGameRules.current.is("singleLifeEnded"); }

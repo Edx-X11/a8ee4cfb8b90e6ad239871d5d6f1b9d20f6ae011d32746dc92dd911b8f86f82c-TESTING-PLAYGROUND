@@ -18,6 +18,45 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.170: The Flattening
+
+- **Room for new blocks.** A block id used to be one byte, and every byte had been taken since v0.1.13. Chunks now keep a second, 16-bit layer, so blocks can have ids up to 65,535.
+  - From now on, new blocks are real blocks with ids of their own, not hidden states of old ones.
+  - Every block you already have keeps its id, its look and its save data. Nothing in your realms changes.
+- **Every block has a name.**
+  - Blocks are named after their items, e.g. `marshintine:smooth_stone` or `marshintine:drystane`.
+  - A state with its own item goes by that item's name (`marshintine:wooden_barrel`). Any other state takes brackets (`marshintine:timber_stairs[129]`).
+  - Plain numbers still work everywhere.
+- **New commands:**
+  - `/setblock x y z block` puts one block, e.g. `/setblock ~ ~-1 ~ marshintine:drystane`.
+  - `/fill x1 y1 z1 x2 y2 z2 block [replace other]` fills a box of up to 32,768 blocks.
+  - `/blockat x y z` says what stands at a spot.
+  - `~` means where you stand. `/setblock` and `/fill` count as cheats, so Single Life locks them.
+- **Each realm keeps a block palette** (`blocks.palette`): every block's id and name.
+  - If an id ever has to change, the realm's regions are backed up first, then converted, so blocks are never scrambled.
+  - A block from a newer version keeps its id and shows as plain stone until you open the realm in a version that knows it.
+- **Highland stonework**, the first new blocks:
+  - **Drystane:** slate and gravel, crossed.
+  - **Drystane Coping:** three Drystane in a row.
+  - **Mossy Drystane:** Drystane and Lush Cave Moss.
+  - **Granite Setts:** four Granite.
+  - **Whinstone Ashlar:** Basalt and slate, crossed.
+  - **Sandstone Ashlar:** four Sandstone.
+- **Compatibility:**
+  - Co-op moved to protocol 3, so host and guests need to be on the same version.
+  - A realm that holds the new blocks won't open in an older version, which refuses it rather than showing the wrong blocks.
+- **Fix:** blocks next to clear glass no longer vanish. Their faces touching the glass were hidden as if the glass were stone, so you could see straight through into the void.
+- **Fix:** the same went for leaves. Through the gaps in a leaf block you could see past the ground under it into the void. Blocks beside leaves now keep their faces, and the **Smart Leaves** option works: on, it hides the faces between two leaf blocks; off, it draws every leaf face.
+- New wiki page: *Blocks, Names and Ids*.
+
+### For developers
+
+- **Storage:** `Chunk.ext` (the 16-bit layer) with `InfiniteChunkWorld.setBlockId` and `getBlockId`. A flattened block keeps its carrier (a legacy block that behaves the same) in the byte, so code that only reads bytes still sees a sensible block.
+- **New classes:** `MarshintineFlatBlocks`, `MarshintineBlockNames`, `MarshintineBlockPalette`, `MarshintineBlockCommands`.
+- **Saves:** region palettes now save full ids. The file format is unchanged.
+- **Tests:** V01170FlatteningTest runs 63 checks.
+- Removed Attam.
+
 ## Alpha v0.1.169: Single Life
 
 - **Single Life (permadeath).** Choose **GAME MODE: SINGLE LIFE** when you make a realm. You get one life.

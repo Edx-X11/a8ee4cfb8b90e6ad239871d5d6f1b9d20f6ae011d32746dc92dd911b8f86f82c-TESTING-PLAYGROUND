@@ -5,14 +5,14 @@ Every profile is an **Ed25519** key pair; the player UUID derives from the publi
 challenge-response signed with the profile's session key. Keys are stored encrypted (DPAPI, Keychain, Secret
 Service or a passphrase).
 
-## Co-op protocol (`MarshintineCoop`, TCP 48320, protocol version 2)
+## Co-op protocol (`MarshintineCoop`, TCP 48320, protocol version 3)
 Length-prefixed frames (max 4 MiB): `int length, byte type, payload`.
 
 | Type | Name | Direction |
 |---|---|---|
 | 1-5 | HELLO, CHALLENGE, ANSWER, WELCOME, REJECT | handshake |
-| 6, 7 | CHUNK_REQ, CHUNK | guest asks, host sends deflated sections |
-| 8, 9 | BLOCK, BLOCK_REQ | host broadcasts edits; guests request them |
+| 6, 7 | CHUNK_REQ, CHUNK | guest asks, host sends deflated sections (since v0.1.170 followed by the sections' flattened ids) |
+| 8, 9 | BLOCK, BLOCK_REQ | host broadcasts edits; guests request them (`int x, y, z, short id, byte state`; the id was a byte before v0.1.170) |
 | 10 | POSE | positions of every player |
 | 11, 13 | TIME, ENTITIES | time, weather and nearby creatures |
 | 12 | CHAT | chat lines |
@@ -24,7 +24,7 @@ Length-prefixed frames (max 4 MiB): `int length, byte type, payload`.
 | 21 | WHISPER | private message routed by the host (v0.1.20) |
 
 The host's world is authoritative. Inputs are bounded (frame sizes, coordinates near the player, finite numbers).
-Silent links time out after 30 s. Host commands: `/list`, `/kick`, `/ban`, `/pardon`, `/tp`, `/whitelist`.
+Silent links time out after 30 s. Protocol 3 (v0.1.170) carries 16-bit block ids for the flattened blocks (see [Blocks, Names and Ids](Blocks-and-Ids.md)). Host commands: `/list`, `/kick`, `/ban`, `/pardon`, `/tp`, `/whitelist`.
 
 ## Chat mesh (`MarshintineIrcMesh`)
 Peer-to-peer, IRC-style channels over UDP, Offline by default, with rate limits and block lists. A hosted realm's

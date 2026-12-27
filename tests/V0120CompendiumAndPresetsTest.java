@@ -216,7 +216,7 @@ public class V0120CompendiumAndPresetsTest {
             check(sj2 == null, "and then they can join");
             check(srv.coop.command("/ban Stranger", null).startsWith("Banned") && srv.coop.command("/pardon stranger", null).startsWith("Pardoned"), "/ban and /pardon");
             check(srv.coop.command("/whitelist list", null).contains("stranger"), "/whitelist list");
-            check(MarshintineCoop.VERSION == 2 && MarshintineCoop.TIMEOUT_MS == 30_000 && src("MarshintineCoop.java").contains("update to the same Marshintine version"), "protocol 2: a version mismatch says what to do, and silent links time out after 30 s");
+            check(MarshintineCoop.VERSION >= 2 /* v0.1.170 raised it to 3 */ && MarshintineCoop.TIMEOUT_MS == 30_000 && src("MarshintineCoop.java").contains("update to the same Marshintine version"), "protocol 2: a version mismatch says what to do, and silent links time out after 30 s");
             check(src("MarshintineCoop.java").contains("type /rejoin to try again") && src("MarshintineSocialGlue.java").contains("c.equals(\"/rejoin\")"), "a lost connection says so, and /rejoin reconnects");
             ca.leave(); cb.leave(); cs.leave();
         } finally {

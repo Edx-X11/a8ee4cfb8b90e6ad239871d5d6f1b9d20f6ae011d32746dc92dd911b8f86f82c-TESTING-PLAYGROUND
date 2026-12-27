@@ -3,6 +3,12 @@
 - **Meshing**: `MarshintineMeshBuilder` turns a chunk snapshot into greedy-merged vertex buffers on the async
   mesher, with per-vertex sky light, block light, ambient occlusion (`aoMode` 0/1/2) and biome tints
   (grass, leaves, water; v0.1.19 adds a seasonal tint).
+- **Face culling** (`openLocal`): a cube face is drawn when the block beside it lets you see through. Clear Glass,
+  Rose Glass, ice, water and leaves all count, so the faces behind them are drawn; two blocks of the same glass or ice
+  join with no face between them. Leaves follow **Smart Leaves**: on, the faces between two leaf blocks are hidden;
+  off, every leaf face is drawn. (Before v0.1.170 clear glass and leaves hid the faces behind them, so you saw the void
+  through them.) A flattened block (v0.1.170) draws with its own faces over its carrier; see
+  [Blocks, Names and Ids](Blocks-and-Ids.md).
 - **Terrain shader**: GLSL in `MarshintineTerrainRenderer`. The block-light channel carries level and colour
   together (`level + 2 * colour`); `MarshintineLightColours.glsl()` emits `blockRgb()` to decode it into one of
   sixteen palette colours (v0.1.148: eight fixed, eight given through [BratRBI-iAPI](BratRBI-iAPI.md), read from the

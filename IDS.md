@@ -1,11 +1,11 @@
 # Marshintine id table (canonical)
 
 This is the id table the game and saved worlds use. It is generated from `MarshintineItemRegistry`.
-Ids are append-only: never renumber or reuse one. Every block id (0..255) is now taken; new blocks use states of existing ids. Items continue at 324 (ids 324..328 use the last spare icon cells; 329..584 the in-memory extension rows, v0.1.13), so the last usable item id is now 584.
+Ids are append-only: never renumber or reuse one. Every legacy block id (0..255) is taken; since v0.1.170 new blocks are flattened blocks with ids from 772 (see below), not states. Items continue at 324 (ids 324..328 use the last spare icon cells; 329..584 the in-memory extension rows, v0.1.13), so the last usable item id is now 584.
 RBIScript files refer to these entries by key (`marshintine:<key>`).
 
 Since Alpha v0.1.2 every inventory, chest, crafting grid and loot table stores ids as `int`, so any id works in
-an inventory. Blocks in the world are stored one byte per block, read as unsigned, so block ids go up to 255.
+an inventory. Blocks in the world are stored one byte per block, read as unsigned, plus (since v0.1.170) a 16-bit layer for flattened ids up to 65,535.
 
 ## Added in Alpha v0.1.18: the deep, and getting up and down
 
@@ -383,6 +383,20 @@ Creature kinds 23 (Storm Sentinel) and 24 (Sky Wisp) are the citadel guardians (
 | 769 | cobalt_band | Cobalt Band | Craft: 8 Cobalt Ingots round a plank. Raises an oak chest to iron-bound (v0.1.166) |
 | 770 | rose_gold_band | Rose-Gold Band | 8 Rose Gold round a plank. Iron-bound to rose-gold (v0.1.166) |
 | 771 | heartsteel_band | Heartsteel Band | 8 Heartsteel round a plank. Rose-gold to heartsteel (v0.1.166) |
+| 772 | drystane | Drystane | flattened block 772 (carrier Smooth Stone 25). Craft: Highland Slate and gravel crossed, 4 (v0.1.170) |
+| 773 | drystane_coping | Drystane Coping | flattened block 773. Craft: 3 Drystane in a row, 3 (v0.1.170) |
+| 774 | granite_setts | Granite Setts | flattened block 774. Craft: 4 Granite, 4 (v0.1.170) |
+| 775 | whinstone_ashlar | Whinstone Ashlar | flattened block 775. Craft: Basalt and Highland Slate crossed, 4 (v0.1.170) |
+| 776 | sandstone_ashlar | Sandstone Ashlar | flattened block 776. Craft: 4 Sandstone, 4 (v0.1.170) |
+| 777 | mossy_drystane | Mossy Drystane | flattened block 777. Craft: Drystane and Lush Cave Moss, 1 (v0.1.170) |
+
+**The Flattening (v0.1.170).** Block ids are no longer limited to one byte. A chunk keeps a second, 16-bit layer for ids
+above 255; a cell holding such a *flattened block* keeps its carrier (a legacy block that behaves the same) in the byte.
+A flattened block's id is also its item id, from 772 up to 65,535, append-only like every other id. Every block has a
+name (`marshintine:<item key>`; states without an item take brackets, `marshintine:timber_stairs[129]`), and each realm
+keeps `blocks.palette` (id and name per line) so ids that ever move are converted after a backup. New blocks from now on
+are flattened blocks, not states. Terrain extension tiles 256..263 are the first flattened blocks' faces. Next free:
+item and block 778, stone state 162, standing-stone meta 45, cluster-host meta 200, tile 264 (mob tile 148, mob kind 41).
 
 Undercity machinery (v0.1.137), Smooth Stone states with no item and no drop: 117 empty Starcradle (tile 210), 118 dead
 portal (211), 119 breaker open (tile 212), 120 breaker closed (213, glows), 121 lit Starcradle (214, glows), 122 live

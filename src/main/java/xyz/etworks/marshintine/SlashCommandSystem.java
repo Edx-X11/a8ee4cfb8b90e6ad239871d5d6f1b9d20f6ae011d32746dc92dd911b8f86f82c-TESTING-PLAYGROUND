@@ -28,6 +28,8 @@ public final class SlashCommandSystem {
         default String remoteCommand(String raw) { return null; }
         /** v0.1.168: /gamerule [rule [value]] for the open realm; null when no realm of ours is open. */
         default String gameRule(String rest) { return null; }
+        /** v0.1.170: /setblock, /fill and /blockat by block name (MarshintineBlockCommands); null when no world is open. */
+        default String blockCommand(String cmd, String[] args) { return null; }
     }
 
     public void open(boolean slash) {
@@ -74,7 +76,7 @@ public final class SlashCommandSystem {
         if (MarshintineSingleLife.blocked(cmd)) { addMessage(MarshintineSingleLife.on() ? "NO CHEATS IN A SINGLE LIFE REALM" : "CHEATS ARE OFF IN THIS REALM"); return; }   /* v0.1.169 */
         try {
             switch (cmd) {
-                case "help" -> addMessage("CMDS: /TIME DAY|NIGHT, /WEATHER CLEAR|RAIN|SNOW, /GIVE ID CNT, /TP X Y Z, /HEAL, /PET, /RELOAD");
+                case "help" -> addMessage("CMDS: /TIME DAY|NIGHT, /WEATHER CLEAR|RAIN|SNOW, /GIVE ID CNT, /TP X Y Z, /HEAL, /PET, /RELOAD, /SETBLOCK, /FILL, /BLOCKAT");
                 case "reload" -> addMessage(host.reloadScripts());
                 case "gamemode", "gm" -> addMessage(host.setGameMode(p.length >= 2 ? p[1].toLowerCase() : ""));
                 case "pet", "companion" -> {
@@ -115,6 +117,11 @@ public final class SlashCommandSystem {
                     int val = p.length >= 3 ? Integer.parseInt(p[2]) : 8;
                     host.rbiChunkCmd(sub, val);
                     addMessage("RBICHUNK " + sub.toUpperCase() + (p.length >= 3 ? " (" + val + " CHUNKS)" : ""));
+                }
+                case "setblock", "fill", "blockat" -> {   // v0.1.170 the Flattening: blocks by name
+                    String r = host.blockCommand(cmd, java.util.Arrays.copyOfRange(p, 1, p.length));
+                    if (r == null) { String rr = host.remoteCommand(raw); addMessage(rr == null ? "NO REALM IS OPEN" : rr.isEmpty() ? "SENT TO THE SERVER" : rr); }
+                    else for (String part : r.split("(?<=\\G.{60})")) addMessage(part);
                 }
                 case "gamerule" -> {   // v0.1.168
                     String rest = raw.replaceFirst("^/?\\S+\\s*", "");

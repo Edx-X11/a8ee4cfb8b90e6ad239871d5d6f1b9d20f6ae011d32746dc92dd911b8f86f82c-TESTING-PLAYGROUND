@@ -514,6 +514,8 @@ public final class BetaMenuSystem {
         if (shapes != null) return shapes;
         int[] v1116 = MarshintineSeas.recipe(p, h, w);   /* v0.1.116 the Cobalt and Sky Rods */
         if (v1116 != null) return v1116;
+        int[] v1170 = MarshintineFlatBlocks.recipe(p, h, w);   /* v0.1.170 drystane, setts and ashlar */
+        if (v1170 != null) return v1170;
         int[] v1166 = MarshintineChests.recipe(p, h, w);   /* v0.1.166 chest bands */
         if (v1166 != null) return v1166;
         int[] v1161 = MarshintineInk.recipe(p, h, w);   /* v0.1.161 coloured torches and glow ink */

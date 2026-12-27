@@ -17,6 +17,21 @@ public class MarshintineRegionStorage {
         public byte[][] meta;
         public ChunkSnapshot(int cx, int cz, byte[][] sections) { this.cx = cx; this.cz = cz; this.sections = sections; }
         public ChunkSnapshot(int cx, int cz, byte[][] sections, byte[][] meta) { this(cx, cz, sections); this.meta = meta; }
+        /** v0.1.170 flattened ids per section (0 = the legacy byte), null = none. */
+        public short[][] ext;
+    }
+
+    /** v0.1.170: copies a chunk's flattened ids, keeping only sections that hold one (and whose blocks are saved). */
+    public static short[][] copyChunkExt(InfiniteChunkWorld.Chunk c, byte[][] savedBlocks) {
+        if (c.ext == null) return null;
+        short[][] copy = new short[InfiniteChunkWorld.SECTIONS][];
+        boolean any = false;
+        for (int s = 0; s < InfiniteChunkWorld.SECTIONS; s++) {
+            short[] src = c.ext[s];
+            if (src == null || savedBlocks[s] == null) continue;
+            for (int i = 0; i < 4096; i++) if (src[i] != 0) { copy[s] = src.clone(); any = true; break; }
+        }
+        return any ? copy : null;
     }
 
     /** Copies a chunk's block states (v0.1.6), keeping only sections with a non-zero state. */
@@ -91,7 +106,7 @@ public class MarshintineRegionStorage {
         if (world != null) {
             for (InfiniteChunkWorld.Chunk c : world.chunks.values()) {
                 if (!c.modified) continue;
-                chunks.add(new ChunkSnapshot(c.cx, c.cz, copyChunkBlocks(c), copyChunkMeta(c)));
+                { byte[][] blk = copyChunkBlocks(c); ChunkSnapshot cs = new ChunkSnapshot(c.cx, c.cz, blk, copyChunkMeta(c)); cs.ext = copyChunkExt(c, blk); chunks.add(cs); }   // v0.1.170 + flattened ids
             }
         }
         MarshintineSaveManager.submit(() -> saveFullRealmSnapshot(rn, seed, chunks, px, py, pz, yaw, pitch, health, food,
