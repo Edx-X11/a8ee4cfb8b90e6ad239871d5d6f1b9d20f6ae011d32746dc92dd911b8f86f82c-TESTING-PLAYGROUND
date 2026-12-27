@@ -56,6 +56,12 @@ public final class MarshintineCoop {
         default void applyKv(String ns, String key, int[] value) { }
         /** v0.1.13: every shared record, sent to a guest when it joins: {ns, key} -> value. */
         default Map<String[], int[]> allKv() { return Map.of(); }
+        /** v0.1.167 (dedicated server plugins): may this player set this block? false sends them the old block back. Main thread. */
+        default boolean allowBlock(UUID who, int x, int y, int z, int id, int meta) { return true; }
+        /** v0.1.167: may this chat line go out? Main thread. */
+        default boolean allowChat(UUID who, String line) { return true; }
+        /** v0.1.167: a /command a guest sent to a dedicated server; the reply, or null for an unknown command. Main thread. */
+        default String playerCommand(UUID who, String line) { return null; }
     }
 
     /** Another player in the session (host side: a guest; guest side: anyone else, host included). */
@@ -87,6 +93,8 @@ public final class MarshintineCoop {
     public volatile boolean openToLan;
     /** Dedicated server (no player of its own): the host is not shown to guests as a player. */
     public volatile boolean headless;
+    /** v0.1.167: flood protection for hosting (the dedicated server installs one that logs to its console). */
+    public volatile MarshintineFloodGuard guard = new MarshintineFloodGuard();
     ServerSocket server;
     Conn hostConn;              // guest side: the connection to the host
     public volatile String lastReject;
@@ -108,6 +116,8 @@ public final class MarshintineCoop {
 
     final class Conn {
         final Socket s; final DataInputStream in; final DataOutputStream out; volatile boolean closed; Remote who; Thread reader; String ip; boolean handshaking = true;
+        /** v0.1.167: the flood guard's message budget (host side), and whether this link counts as a player from its address. */
+        MarshintineFloodGuard.Budget budget; boolean counted;
         Conn(Socket s) throws IOException { this.s = s; s.setTcpNoDelay(true); in = new DataInputStream(new BufferedInputStream(s.getInputStream())); out = new DataOutputStream(new BufferedOutputStream(s.getOutputStream())); }
         synchronized void send(int type, byte[] payload) {
             if (closed) return;
@@ -116,6 +126,7 @@ public final class MarshintineCoop {
         byte[] read(int[] type) throws IOException {
             int len = in.readInt();
             if (len < 1 || len > 4 << 20) throw new IOException("bad frame");
+            if (budget != null && !budget.take(len)) throw new IOException("flood");   // v0.1.167
             type[0] = in.readUnsignedByte();
             return in.readNBytes(len - 1);
         }
@@ -142,8 +153,8 @@ public final class MarshintineCoop {
                     // v0.1.35: a cap on links still in the handshake, overall and per address, so a flood of idle
                     // connections can't use up threads or lock real players out (each waits up to 15 s)
                     String ip = s.getInetAddress() == null ? "?" : s.getInetAddress().getHostAddress();
-                    if (!admitHandshake(ip)) { try { s.close(); } catch (IOException ignored) { } continue; }
-                    Conn c = new Conn(s); c.ip = ip;
+                    if (!guard.allowConnect(ip) || !admitHandshake(ip)) { try { s.close(); } catch (IOException ignored) { } continue; }   // v0.1.167 flood guard first
+                    Conn c = new Conn(s); c.ip = ip; c.budget = guard.budget(ip);
                     Thread r = new Thread(() -> serveGuest(c), "coop-guest"); r.setDaemon(true); c.reader = r; r.start();
                 }
                 catch (IOException e) { if (!hosting()) return; }
@@ -185,10 +196,12 @@ public final class MarshintineCoop {
             if (System.currentTimeMillis() - ch.issuedMs > 30_000 || !MarshintineIdentity.verify(sessionKey, MarshintineIdentity.Challenge.payload(ch.context, ch.nonce, uuid), ans)) { reject(c, "identity check failed"); return; }
             if (!hash.equals(game.dataHash())) { reject(c, "your data folder or mods differ from the host's (" + hash.substring(0, Math.min(8, hash.length())) + " vs " + game.dataHash().substring(0, 8) + ")"); return; }
             if (banned.contains(uuid)) { reject(c, "you are banned from this realm"); return; }
-            if (whitelistOn && !whitelist.contains(name.toLowerCase(Locale.ROOT)) && friends.permission(uuid, me.uuid()) == null) { reject(c, "you are not on this realm's whitelist"); return; }
+            if (whitelistOn && !whitelist.contains(name.toLowerCase(Locale.ROOT)) && !whitelist.contains(uuid.toString()) && friends.permission(uuid, me.uuid()) == null) { reject(c, "you are not on this realm's whitelist"); return; }
             MarshintineFriends.Permission perm = friends.permission(uuid, me.uuid());
             if (perm == null) { if (openToLan) perm = MarshintineFriends.Permission.VISITOR; else { reject(c, "this realm is for the host's friends"); return; } }
             if (full(uuid)) { reject(c, "the realm is full"); return; }
+            if (!guard.allowPlayer(c.ip)) { reject(c, "too many players from your network are here already"); return; }   // v0.1.167
+            c.counted = true;
             Remote r = new Remote(); r.uuid = uuid; r.name = name; r.perm = perm; r.conn = c;
             byte[] saved = game.loadGuest(uuid);
             final MarshintineFriends.Permission fp = perm;
@@ -214,7 +227,7 @@ public final class MarshintineCoop {
         } catch (Exception e) {
             if (c.who != null) { players.remove(c.who.uuid, c.who); if (!players.containsKey(c.who.uuid)) { /* else they are already back on a new link */ game.chat(c.who.name + " left the realm"); broadcast(LEAVE, utf(c.who.uuid.toString()), c); } }
             c.close();
-        } finally { endHandshake(c); }
+        } finally { endHandshake(c); if (c.counted) { c.counted = false; guard.playerLeft(c.ip); } }
     }
 
     /** v0.1.35: links still in the handshake, overall and per address. */
@@ -280,7 +293,10 @@ public final class MarshintineCoop {
                 int x = i.readInt(), y = i.readInt(), z = i.readInt(), id = i.readUnsignedByte(), meta = i.readUnsignedByte();
                 if (y < InfiniteChunkWorld.MIN_Y || y >= InfiniteChunkWorld.MAX_Y || Math.abs((long) x - (long) r.x) > 4096 || Math.abs((long) z - (long) r.z) > 4096) return;   // v0.1.17: out of the world or far from the player
                 if (r.perm == MarshintineFriends.Permission.VISITOR) { r.conn.send(CHAT, utf("* Visitors can't change this realm")); r.conn.send(BLOCK, blockMsg(x, y, z, game.world().getBlockIfLoaded(x, y, z) & 0xFF, game.world().getMeta(x, y, z))); return; }
-                mainThread.add(() -> game.world().setBlock(x, y, z, id, meta));
+                mainThread.add(() -> {   // v0.1.167: plugins may refuse the change
+                    if (!game.allowBlock(r.uuid, x, y, z, id, meta)) { r.conn.send(BLOCK, blockMsg(x, y, z, game.world().getBlockIfLoaded(x, y, z) & 0xFF, game.world().getMeta(x, y, z))); return; }
+                    game.world().setBlock(x, y, z, id, meta);
+                });
             }
             case POSE -> {
                 double x = i.readDouble(), y = i.readDouble(), z = i.readDouble(); float yw = i.readFloat(), pt = i.readFloat();
@@ -291,8 +307,14 @@ public final class MarshintineCoop {
                 String line = clean(i.readUTF());
                 if (line.length() > 256) line = line.substring(0, 256);
                 if (line.isBlank() || !chatAllowed(r)) return;   // v0.1.35
+                if (headless && line.startsWith("/")) {   // v0.1.167: a command for the dedicated server (its plugins)
+                    final String cmd = line;
+                    mainThread.add(() -> { String rep = game.playerCommand(r.uuid, cmd); r.conn.send(CHAT, utf(rep == null ? "* Unknown command: " + cmd.split("\\s+")[0] : rep.isEmpty() ? "* Done" : rep)); });
+                    return;
+                }
                 String full = line.startsWith("\u0001ME ") ? "* " + r.name + " " + line.substring(4) : "<" + r.name + "> " + line;   // v0.1.20 /me, deaths, advancements
-                game.chat(full); broadcast(CHAT, utf(full), null);
+                final String said = line;
+                mainThread.add(() -> { if (!game.allowChat(r.uuid, said)) return; game.chat(full); broadcast(CHAT, utf(full), null); });
             }
             case STATE -> { int sl = i.readInt(); if (sl < 0 || sl > d.length) throw new IOException("bad state size"); byte[] st = i.readNBytes(sl); if (st.length == sl) game.saveGuest(r.uuid, st); }   // audit: a negative size threw an unchecked exception
             case LEAVE -> r.conn.close();
@@ -399,7 +421,7 @@ public final class MarshintineCoop {
             case "/kick" -> { if (r == null) return "Nobody called " + (w.length > 1 ? w[1] : "?"); r.conn.send(KICKED, utf("You were kicked by the host")); r.conn.close(); players.remove(r.uuid); return "Kicked " + r.name; }
             case "/ban" -> { if (r == null) return "Nobody called " + (w.length > 1 ? w[1] : "?"); banned.add(r.uuid); bannedNames.put(r.name.toLowerCase(Locale.ROOT), r.uuid); r.conn.send(KICKED, utf("You were banned by the host")); r.conn.close(); players.remove(r.uuid); return "Banned " + r.name; }
             case "/pardon" -> { String n = w.length > 1 ? w[1] : ""; return bannedNames.containsKey(n.toLowerCase(Locale.ROOT)) && banned.remove(bannedNames.remove(n.toLowerCase(Locale.ROOT))) ? "Pardoned " + n : "Nobody called " + n + " is banned"; }
-            case "/whitelist" -> {   // v0.1.20
+            case "/whitelist" -> {   // v0.1.20 (v0.1.167: names or UUIDs)
                 String sub = w.length > 1 ? w[1].toLowerCase(Locale.ROOT) : "";
                 switch (sub) {
                     case "on" -> { whitelistOn = true; return "Whitelist ON: only listed players and your friends can join"; }

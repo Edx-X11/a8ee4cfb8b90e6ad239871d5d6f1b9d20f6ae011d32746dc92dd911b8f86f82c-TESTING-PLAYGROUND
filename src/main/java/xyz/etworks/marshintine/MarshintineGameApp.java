@@ -281,6 +281,7 @@ public final class MarshintineGameApp {
             @Override public String reloadTextures() { return "RESTART THE GAME TO RELOAD TEXTURES"; }
             @Override public String reloadScripts() { return g.reloadScripts(); }
             @Override public String social(String raw) { return g.social.chatHook(raw); }
+            @Override public String remoteCommand(String raw) { MarshintineCoop c = g.social.coop; if (c == null || !c.connected()) return null; c.sendChat(raw.length() > 256 ? raw.substring(0, 256) : raw); return ""; }   /* v0.1.167 */
         };
     }
     /** Tick of the 24,000-tick (20 minute) day; worldTime is the sun phase derived from it. */

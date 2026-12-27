@@ -24,6 +24,8 @@ public final class SlashCommandSystem {
         default String reloadScripts() { return "RELOAD IS NOT AVAILABLE HERE"; }
         /** v0.1.8 co-op and friends: chat to the realm, /host, /join, /leave, /friend, /list, /kick, /ban, /tp name. Null = not handled. */
         default String social(String raw) { return null; }
+        /** v0.1.167: a command this game doesn't know, sent to the dedicated server we're on (its plugins). Null: not on a server. */
+        default String remoteCommand(String raw) { return null; }
     }
 
     public void open(boolean slash) {
@@ -116,7 +118,7 @@ public final class SlashCommandSystem {
                     host.setMaxHealth(Math.max(2, Math.min(1024, val)));
                     addMessage("MAX HEALTH ATTRIBUTE SET TO " + val);
                 }
-                default -> addMessage("UNKNOWN COMMAND. TYPE /HELP");
+                default -> { String rr = host.remoteCommand(raw); if (rr == null) addMessage("UNKNOWN COMMAND. TYPE /HELP"); else if (!rr.isEmpty()) addMessage(rr); }
             }
         } catch (Exception e) { addMessage("INVALID SYNTAX. TYPE /HELP"); }
     }

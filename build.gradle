@@ -4,7 +4,7 @@ plugins {
 }
 
 group = 'xyz.etworks'
-version = '0.1.166'
+version = '0.1.167'
 
 repositories {
     mavenCentral()
@@ -85,8 +85,9 @@ tasks.register('stageServer', Sync) {
     ['data', 'scripts', 'structures', 'mods'].each { d -> if (file(d).exists()) from(d) { into d } }
     from(['marshintine.conf', 'project.rbiproj.rbinbt', 'EULA.md', 'LICENSE'].findAll { file(it).exists() })
     from('headlessmarshintine')
+    from('tools/server-setup')   // v0.1.167: the setup tools and the RbiJS jar list travel with the server
     doLast {
         file("${destinationDir}/version.txt").text = project.version.toString() + System.lineSeparator()
-        ['start-server.sh', 'start-server.command'].each { f -> def x = file("${destinationDir}/${f}"); if (x.exists()) x.setExecutable(true, false) }
+        ['start-server.sh', 'start-server.command', 'setup-server.sh', 'setup-server.command'].each { f -> def x = file("${destinationDir}/${f}"); if (x.exists()) x.setExecutable(true, false) }
     }
 }

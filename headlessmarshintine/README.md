@@ -26,6 +26,10 @@ generation, same blocks, same save format. It needs no graphics card and no disp
 | `marshintine.rc` | rc.d script (FreeBSD) |
 | `lib/` | the game and its libraries |
 | `data/`, `scripts/`, `structures/`, `mods/` | game content, the same as the client's |
+| `setup-server.sh`, `setup-server.ps1` / `.bat`, `setup-server.command` | the setup tools (v0.1.167): download, configure, update and start a server |
+| `plugin-examples/` | example plugins in RBIScript, JavaScript (RbiJS) and Java |
+| `plugins/` | made on the first start: your plugins and their settings (see `plugins/README.txt`) |
+| `rbijs-jars.txt` | the jars of the optional RbiJS module for JavaScript plugins |
 
 ## Quick start (PC or home server)
 
@@ -94,7 +98,14 @@ Type commands into the server window (or `docker attach marshintine`):
 | `say <text>` | a message to everyone |
 | `kick <name>`, `ban <name>`, `unban <uuid>` | moderation; bans are kept in `server/banned.txt` |
 | `open on` / `open off` | let anyone join as a visitor, or friends only |
-| `whitelist on`, `off`, `add <name>`, `remove <name>`, `list` | the whitelist |
+| `whitelist on`, `off`, `add <name or UUID>`, `remove ...`, `list` | the whitelist (UUIDs are safest) |
+| `op <name or UUID>`, `deop ...` | operators can use these commands in game with `/` |
+| `gamerule [rule [value]]` | the realm's game rules (`keepInventory`, `doDaylightCycle`, `pvp`, ...) |
+| `plugins`, `plugin reload\|enable\|disable\|info <name>` | plugins |
+| `config <plugin> [key [value]]` | a plugin's settings |
+| `update`, `update check` | download the newest version (or just check) |
+| `restart` | save, stop and start again (finishes an update) |
+| `status` (also) | shows whether the port was forwarded on the router (UPnP) and the public address |
 | `motd <text>` | change the welcome message |
 | `max-players <n>` | change the player limit (1..64) |
 | `difficulty [peaceful\|easy\|normal\|hard]` | show or change the difficulty; players are told at once |
@@ -103,6 +114,9 @@ Type commands into the server window (or `docker attach marshintine`):
 | `time day`, `night`, `noon` or a tick count | set the time |
 | `save` | save now |
 | `stop` | save and stop |
+
+Plugin commands work here too, and players can type them in chat. See the wiki page **Server Plugins and Tools** for
+plugins, game rules, automatic updates and every new setting.
 
 `motd`, `max-players`, `difficulty` and `whitelist` changes are written back to the settings file, so they survive a
 restart.

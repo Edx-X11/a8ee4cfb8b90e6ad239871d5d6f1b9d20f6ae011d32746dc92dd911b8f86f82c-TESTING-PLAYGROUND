@@ -12,6 +12,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Deque;
 import java.util.HashMap;
+import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -63,6 +64,21 @@ public final class MarshintineDedicatedServer {
     final java.util.concurrent.ConcurrentLinkedQueue<Runnable> tasks = new java.util.concurrent.ConcurrentLinkedQueue<>();
     MarshintineServerPanel panel;
     final java.util.Random rng = new java.util.Random();
+    /** v0.1.167: plugins (null when switched off), the realm's game rules, operators, updates, chat and idle checks. */
+    MarshintinePluginManager plugins;
+    MarshintineGameRules rules = new MarshintineGameRules();
+    volatile MarshintineServerUpdater.Release newer;
+    volatile long nextUpdateCheckMs;
+    volatile Thread serverThread;
+    final Map<UUID, Long> lastChatMs = new java.util.concurrent.ConcurrentHashMap<>();
+    final Map<UUID, double[]> lastSeen = new HashMap<>();
+    final java.util.Set<UUID> present = new java.util.HashSet<>();
+    /** v0.1.167: the exit code that asks the start scripts to start the server again. */
+    public static final int RESTART_CODE = 3;
+    volatile int exitCode = 0;
+    /** v0.1.167: automatic port forwarding (UPnP), started by main() when upnp is on. */
+    MarshintinePortForward portForward;
+    long idleTicks;
 
     /** Settings from the command line. */
     public record Options(String realm, String seed, int port, int panelPort, boolean open, boolean panelPublic, boolean panel) {
@@ -91,6 +107,8 @@ public final class MarshintineDedicatedServer {
     /** Entry point used by the game's main methods when {@code --server} is given. */
     public static void main(String[] args) {
         System.setProperty("java.awt.headless", "true");
+        java.util.List<String> argl = java.util.Arrays.asList(args);
+        if (argl.contains("--help")) { System.out.println(HELP); return; }   // v0.1.167
         Path dataRoot = MarshintineDataRoot.apply(args);
         MarshintineRealmStorage.ensureRealmsFolder();
         Path root = Paths.get("").toAbsolutePath().normalize();
@@ -99,7 +117,13 @@ public final class MarshintineDedicatedServer {
         if (MarshintineServerProperties.writeDefault(propFile)) System.out.println("[SERVER] Wrote a default " + propFile.getFileName() + " - edit it and restart to change the settings");
         MarshintineServerProperties props = MarshintineServerProperties.load(propFile);
         props.override(args);
+        if (argl.contains("--safe-mode")) { props.plugins = false; System.out.println("[SERVER] Safe mode: plugins are not loaded"); }   // v0.1.167
         for (String w : props.warnings) System.out.println("[SERVER] " + propFile.getFileName() + ": " + w);
+        if (java.util.Arrays.asList(args).contains("--write-config")) {   // v0.1.167: the setup tools write a full, commented settings file and stop
+            try { props.write(propFile); System.out.println("[SERVER] Wrote " + propFile.toAbsolutePath()); System.exit(0); }
+            catch (IOException e) { System.err.println("[SERVER] Could not write " + propFile + ": " + e.getMessage()); System.exit(1); }
+            return;
+        }
         Options o = props.options();
         MarshintineSession s = MarshintineSession.fromArgs(args, System.getenv(), System.currentTimeMillis() / 1000);
         MarshintineSession.current = s;
@@ -107,7 +131,12 @@ public final class MarshintineDedicatedServer {
         try { srv = new MarshintineDedicatedServer(root, o, s, props); srv.propFile = propFile; }
         catch (IOException e) { System.err.println("[SERVER] Could not start: " + e.getMessage()); System.exit(1); return; }
         Runtime.getRuntime().addShutdownHook(new Thread(srv::shutdown, "server-shutdown"));
+        int pidAt = argl.indexOf("--pid-file");   // v0.1.167: for service managers and scripts
+        if (pidAt >= 0 && pidAt + 1 < args.length) { Path pf = Path.of(args[pidAt + 1]); try { Files.writeString(pf, ProcessHandle.current().pid() + System.lineSeparator()); pf.toFile().deleteOnExit(); } catch (IOException e) { System.out.println("[SERVER] Could not write the pid file: " + e.getMessage()); } }
+        srv.startLogFile();
+        for (String w : srv.props.warnings) if (w.contains("ops")) System.out.println("[SERVER] " + w);
         srv.startConsole();
+        if (srv.props.upnp) { srv.portForward = new MarshintinePortForward(srv.coop.port(), srv::say); srv.portForward.start(); }   /* v0.1.167 */
         srv.run();
     }
 
@@ -162,6 +191,9 @@ public final class MarshintineDedicatedServer {
         coop.whitelistOn = props.whitelist; for (String n : props.whitelisted) coop.whitelist.add(n.toLowerCase(Locale.ROOT));   // the co-op host matches names case-blind
         coop.openToLan = open;
         loadBans();
+        coop.guard = new MarshintineFloodGuard(System::currentTimeMillis, this::say);   // v0.1.167
+        coop.guard.enabled = props.floodGuard; coop.guard.connectsPerMinute = props.connectsPerMinute; coop.guard.playersPerIp = props.playersPerIp; coop.guard.banMinutes = props.floodBanMinutes;
+        loadIpBans();
         coop.host(port);
         say("Realm '" + realmName + "' (seed " + seed + ") is open on port " + coop.port() + (open ? " for everyone (visitors)" : " for friends of " + session.username()));
         if (o.panel()) {
@@ -169,7 +201,80 @@ public final class MarshintineDedicatedServer {
             catch (Throwable t) { say("Web panel not started: " + t.getMessage()); panel = null; }
         }
         lastSaveMs = System.currentTimeMillis();
+        // v0.1.167: game rules, plugins and updates
+        rules = MarshintineGameRules.load(dir);
+        for (String w : rules.warnings) say(w);
+        if (!Files.exists(dir.resolve(MarshintineGameRules.FILE))) try { rules.save(dir); } catch (IOException e) { say("Could not write " + MarshintineGameRules.FILE + ": " + e.getMessage()); }
+        if (props.plugins) {
+            MarshintineRbiJS.reset(gameRoot.resolve("rbijs"));
+            plugins = new MarshintinePluginManager(serverDir().getParent().resolve("plugins"), pluginHost, MarshintineVersion.NAME.replaceFirst("^[^0-9]*", ""));
+            if (!props.rbijs) MarshintineRbiJS.reset(gameRoot.resolve("rbijs-switched-off"));
+            plugins.loadAll();
+        }
     }
+
+    /** v0.1.167: {@code --help}. */
+    static final String HELP = String.join(System.lineSeparator(),
+        "Marshintine dedicated server " + MarshintineVersion.NAME,
+        "  --realm NAME --seed SEED --port N --max-players N --world-type TYPE --difficulty NAME   override the settings file",
+        "  --open --whitelist --server-name TEXT --motd TEXT --op NAME --auto-update prompt|download|off",
+        "  --panel [PORT] --panel-public --no-panel      the web control panel",
+        "  --upnp / --no-upnp                            automatic port forwarding",
+        "  --config PATH                                 another settings file",
+        "  --write-config                                write the settings file (with the flags above) and stop",
+        "  --safe-mode                                   start without plugins",
+        "  --pid-file PATH                               write the process id to a file",
+        "  --portable                                    keep everything in this folder (the start scripts use it)",
+        "Logs: logs/latest.log (the last 10 starts are kept, gzipped).");
+
+    /** v0.1.167: the console also goes to logs/latest.log; the previous logs are gzipped (the newest 10 are kept). */
+    void startLogFile() {
+        try {
+            Path dir = serverDir().getParent().resolve("logs");
+            Files.createDirectories(dir);
+            Path latest = dir.resolve("latest.log");
+            if (Files.exists(latest)) {
+                String stamp = new java.text.SimpleDateFormat("yyyy-MM-dd_HH-mm-ss").format(new java.util.Date(Files.getLastModifiedTime(latest).toMillis()));
+                Path gz = dir.resolve("server_" + stamp + ".log.gz");
+                try (var in = Files.newInputStream(latest); var out = new java.util.zip.GZIPOutputStream(Files.newOutputStream(gz))) { in.transferTo(out); }
+                Files.delete(latest);
+                List<Path> old = new ArrayList<>();
+                try (java.util.stream.Stream<Path> st = Files.list(dir)) { st.filter(f -> f.getFileName().toString().startsWith("server_") && f.getFileName().toString().endsWith(".log.gz")).forEach(old::add); }
+                old.sort(null);
+                for (int i = 0; i < old.size() - 10; i++) Files.deleteIfExists(old.get(i));
+            }
+            logFile = new java.io.PrintStream(Files.newOutputStream(latest), true, StandardCharsets.UTF_8);
+            synchronized (log) { for (String l : log) logFile.println(l); }
+        } catch (IOException e) { say("Could not open logs/latest.log: " + e.getMessage()); }
+    }
+    volatile java.io.PrintStream logFile;
+
+    /** v0.1.167: is this player an operator (by UUID or name in the settings' ops list)? */
+    boolean isOp(UUID u) {
+        if (u == null) return true;
+        if (props.ops.contains(u.toString())) return true;
+        MarshintineCoop.Remote r = coop.players.get(u);
+        return r != null && props.ops.contains(r.name.toLowerCase(Locale.ROOT));
+    }
+
+    xyz.etworks.marshserver.api.ServerPlayer playerOf(UUID u) {
+        MarshintineCoop.Remote r = coop.players.get(u);
+        return r == null ? null : new xyz.etworks.marshserver.api.ServerPlayer(u, r.name, isOp(u), r.x, r.y, r.z);
+    }
+
+    /** v0.1.167: what plugins reach of the server. Called on the server thread. */
+    final MarshintinePluginManager.Host pluginHost = new MarshintinePluginManager.Host() {
+        public List<xyz.etworks.marshserver.api.ServerPlayer> players() { List<xyz.etworks.marshserver.api.ServerPlayer> l = new ArrayList<>(); for (UUID u : coop.players.keySet()) { var p = playerOf(u); if (p != null) l.add(p); } return l; }
+        public void broadcast(String m) { coop.broadcast(MarshintineCoop.CHAT, MarshintineCoop.utf(m), null); if (props.logChat) say("[chat] " + m); }
+        public void tell(UUID u, String m) { coop.tell(u, m); }
+        public void kick(UUID u, String reason) { MarshintineCoop.Remote r = coop.players.get(u); if (r != null) { coop.tell(u, "* " + (reason == null || reason.isBlank() ? "You were kicked" : reason)); coop.command("/kick " + r.name, null); } }
+        public String console(String line) { return command(line); }
+        public int getBlock(int x, int y, int z) { return world.getBlockIfLoaded(x, y, z) & 0xFF; }
+        public void setBlock(int x, int y, int z, int b, int m) { world.setBlock(x, y, z, b, m); }
+        public long ticks() { return (long) worldTicks; }
+        public String gameRule(String n) { return rules.text(n); }
+        public void log(String line) { say(line); }
+    };
 
     static Path profileDir(MarshintineSession s) {
         if (s.crate != null && s.crate.getParent() != null) return s.crate.getParent();
@@ -207,6 +312,20 @@ public final class MarshintineDedicatedServer {
                 else if (v.length == 54) { chestIds.put(key, Arrays.copyOfRange(v, 0, 27)); chestCounts.put(key, Arrays.copyOfRange(v, 27, 54)); }
             }
         }
+        public boolean allowBlock(UUID who, int x, int y, int z, int id, int meta) {   // v0.1.167
+            if (props.spawnProtection > 0 && !isOp(who) && Math.abs(x - saved.spawnX) <= props.spawnProtection && Math.abs(z - saved.spawnZ) <= props.spawnProtection) { coop.tell(who, "* The spawn is protected"); return false; }
+            if (plugins == null) return true;
+            return !plugins.fire(new xyz.etworks.marshserver.api.ServerEvent(xyz.etworks.marshserver.api.ServerEvent.Type.BLOCK_CHANGE, playerOf(who), null, x, y, z, id, meta)).cancelled();
+        }
+        public boolean allowChat(UUID who, String line) {   // v0.1.167
+            long now = System.currentTimeMillis();
+            Long last = lastChatMs.put(who, now);
+            if (props.chatCooldownMs > 0 && last != null && now - last < props.chatCooldownMs) { lastChatMs.put(who, last); coop.tell(who, "* Wait a moment between messages"); return false; }
+            if (line.length() > props.maxChatLength) { coop.tell(who, "* That message is too long (" + props.maxChatLength + " letters at most)"); return false; }
+            if (plugins == null) return true;
+            return !plugins.fire(new xyz.etworks.marshserver.api.ServerEvent(xyz.etworks.marshserver.api.ServerEvent.Type.CHAT, playerOf(who), line, 0, 0, 0, 0, 0)).cancelled();
+        }
+        public String playerCommand(UUID who, String line) { return MarshintineDedicatedServer.this.playerCommand(who, line); }
         public Map<String[], int[]> allKv() {
             Map<String[], int[]> m = new LinkedHashMap<>();
             m.put(new String[]{"gen", "version"}, new int[]{world.settings().genVersion});
@@ -229,6 +348,8 @@ public final class MarshintineDedicatedServer {
     // ------------------------------------------------------------------------------------------
 
     public void run() {
+        serverThread = Thread.currentThread();
+        if (plugins != null) plugins.fire(xyz.etworks.marshserver.api.ServerEvent.of(xyz.etworks.marshserver.api.ServerEvent.Type.START, null));
         long tickNs = 1_000_000_000L / TPS, next = System.nanoTime();
         float poseTimer = 0, saveTimer = 0, unloadTimer = 0, backupTimer = 0;
         while (running) {
@@ -250,6 +371,15 @@ public final class MarshintineDedicatedServer {
 
     /** v0.1.33: each player hears the MOTD once when they arrive; leavers are forgotten so they hear it next time. */
     void greet() {
+        // v0.1.167: arrivals and departures for plugins, and the update notice for operators
+        for (Iterator<UUID> it = present.iterator(); it.hasNext(); ) {
+            UUID u = it.next();
+            if (!coop.players.containsKey(u)) { it.remove(); lastSeen.remove(u); lastChatMs.remove(u); if (plugins != null) plugins.fire(xyz.etworks.marshserver.api.ServerEvent.of(xyz.etworks.marshserver.api.ServerEvent.Type.LEAVE, new xyz.etworks.marshserver.api.ServerPlayer(u, "?", false, 0, 0, 0))); }
+        }
+        for (UUID u : coop.players.keySet()) if (present.add(u)) {
+            if (plugins != null) plugins.fire(xyz.etworks.marshserver.api.ServerEvent.of(xyz.etworks.marshserver.api.ServerEvent.Type.JOIN, playerOf(u)));
+            if (newer != null && isOp(u)) coop.tell(u, "[Server] Marshintine " + newer.version() + " is out. Type update at the console (or in the panel), then restart.");
+        }
         greeted.retainAll(coop.players.keySet());
         for (UUID u : coop.players.keySet()) if (greeted.add(u) && props.motd != null && !props.motd.isBlank()) coop.tell(u, "[Server] " + props.motd);
     }
@@ -257,8 +387,11 @@ public final class MarshintineDedicatedServer {
     /** One server tick: queued work, the clock and the weather. */
     void tick(float dt) {
         for (Runnable r; (r = tasks.poll()) != null; ) r.run();
-        worldTicks = MarshintineDayCycle.advance(worldTicks, dt);
-        weatherTimer -= dt;
+        if (rules.is("doDaylightCycle")) worldTicks = MarshintineDayCycle.advance(worldTicks, dt);   // v0.1.167 game rule
+        if (rules.is("doWeatherCycle")) weatherTimer -= dt;
+        if (plugins != null) plugins.tick();
+        if (props.idleKickMinutes > 0 && ++idleTicks % 20 == 0) idleCheck();
+        if (!"off".equals(props.autoUpdate) && System.currentTimeMillis() >= nextUpdateCheckMs) checkForUpdate();
         if (weatherTimer <= 0) {
             weather = "CLEAR".equals(weather) ? (rng.nextInt(4) == 0 ? "SNOW" : "RAIN") : "CLEAR";
             weatherTimer = "CLEAR".equals(weather) ? 600 + rng.nextInt(900) : 180 + rng.nextInt(300);
@@ -299,6 +432,7 @@ public final class MarshintineDedicatedServer {
         saveBans();
         MarshintineSaveManager.flush();
         lastSaveMs = System.currentTimeMillis();
+        if (plugins != null && Thread.currentThread() == serverThread) plugins.fire(xyz.etworks.marshserver.api.ServerEvent.of(xyz.etworks.marshserver.api.ServerEvent.Type.SAVE, null));
         say("Saved the realm.");
     }
 
@@ -308,6 +442,8 @@ public final class MarshintineDedicatedServer {
         if (shutDown) return;
         shutDown = true;
         running = false;
+        if (portForward != null) try { portForward.stop(); } catch (Throwable ignored) { }
+        if (plugins != null) try { plugins.disableAll(); } catch (Throwable t) { System.err.println("[SERVER] plugins failed to stop: " + t); }
         try { coop.stopHosting(); } catch (Throwable ignored) { }
         try { save(); } catch (Throwable t) { System.err.println("[SERVER] final save failed: " + t); }
         if (panel != null) panel.stop();
@@ -328,7 +464,15 @@ public final class MarshintineDedicatedServer {
         String c = w[0].toLowerCase(Locale.ROOT).replaceFirst("^/", "");
         String rest = w.length > 1 ? w[1] : "";
         switch (c) {
-            case "help" -> { return "Commands: list, say <text>, kick <name>, ban <name>, unban <uuid>, open on|off, whitelist on|off|add|remove|list, motd [text], max-players <n>, difficulty [name], time <day|night|ticks>, status, save, backup, stop"; }
+            case "help" -> { return "Commands: list, say <text>, kick <name>, ban <name>, unban <uuid>, op <name|uuid>, deop <name|uuid>, ipban <address> [minutes], ipunban <address>, guard, open on|off, whitelist on|off|add|remove|list (names or UUIDs), motd [text], max-players <n>, difficulty [name], time <day|night|ticks>, gamerule [rule [value]], plugins, plugin reload|enable|disable|info <name>, config <plugin> [key [value]], update [check], status, save, backup, restart, stop" + (plugins == null || plugins.commands.isEmpty() ? "" : ". Plugin commands: " + String.join(", ", plugins.commands.keySet())); }
+            case "gamerule" -> { final String r0 = rest; return onServer(() -> rules.command(r0, realmDir())); }
+            case "op", "deop" -> { return opCommand(c, rest.trim()); }
+            case "guard" -> { return coop.guard.status(); }
+            case "ipban" -> { String[] a = rest.trim().split("\\s+"); if (a[0].isEmpty() || !a[0].matches("[0-9a-fA-F:.]{2,45}")) return "Usage: ipban <address> [minutes]"; int min = a.length > 1 ? MarshintinePluginManager.parseInt(a[1], 0) : 0; coop.guard.ban(a[0], min); saveIpBans(); for (MarshintineCoop.Remote r : new ArrayList<>(coop.players.values())) if (r.conn != null && a[0].equals(r.conn.ip)) coop.command("/kick " + r.name, null); return "Banned " + a[0] + (min > 0 ? " for " + min + " minutes" : " until ipunban"); }
+            case "ipunban" -> { boolean ok = coop.guard.unban(rest.trim()); saveIpBans(); return ok ? "Unbanned " + rest.trim() : rest.trim() + " is not banned"; }
+            case "restart" -> { exitCode = RESTART_CODE; say("Restarting..."); coop.broadcast(MarshintineCoop.CHAT, MarshintineCoop.utf("[Server] Restarting - back in a moment"), null); new Thread(() -> { shutdown(); System.exit(RESTART_CODE); }, "server-restart").start(); return "Restarting..."; }
+            case "update" -> { return updateCommand(rest.trim()); }
+            case "plugins", "pl", "plugin", "config" -> { if (plugins == null) return "Plugins are switched off (plugins: false in the settings)"; final String l0 = t; return onServer(() -> plugins.command(null, l0)); }
             case "whitelist" -> {   // v0.1.33: changes are kept in the settings file
                 String r = coop.command("/whitelist " + rest, null); say(r);
                 if (!rest.trim().toLowerCase(Locale.ROOT).startsWith("list")) persist(f -> { f.whitelist = coop.whitelistOn; f.whitelisted.clear(); f.whitelisted.addAll(new java.util.TreeSet<>(coop.whitelist)); });
@@ -365,8 +509,93 @@ public final class MarshintineDedicatedServer {
             }
             case "save" -> { save(); return "Saved."; }
             case "stop" -> { new Thread(() -> { shutdown(); System.exit(0); }, "server-stop").start(); return "Stopping..."; }
-            default -> { return "Unknown command (try help)"; }
+            default -> {
+                if (plugins != null) { final String l0 = t; String r = onServer(() -> plugins.command(null, l0)); if (r != null) return r.isEmpty() ? "Done." : r; }
+                return "Unknown command (try help)";
+            }
         }
+    }
+
+    /** v0.1.167: runs work on the server thread (plugins expect it) and waits for its reply. */
+    String onServer(java.util.function.Supplier<String> work) {
+        if (Thread.currentThread() == serverThread || serverThread == null || !running) return work.get();
+        java.util.concurrent.CompletableFuture<String> f = new java.util.concurrent.CompletableFuture<>();
+        tasks.add(() -> { try { f.complete(work.get()); } catch (Throwable e) { f.completeExceptionally(e); } });
+        try { return f.get(10, java.util.concurrent.TimeUnit.SECONDS); }
+        catch (java.util.concurrent.TimeoutException e) { return "Still working... (see the log)"; }
+        catch (Exception e) { return "Failed: " + (e.getCause() == null ? e.getMessage() : e.getCause().getMessage()); }
+    }
+
+    /** v0.1.167: a /command from a player in game: the server's own (for operators) or a plugin's. */
+    String playerCommand(UUID who, String line) {
+        String t = MarshintineCoop.clean(line).trim();
+        String c = t.replaceFirst("^/", "").split("\\s+", 2)[0].toLowerCase(Locale.ROOT);
+        boolean op = isOp(who);
+        if (List.of("gamerule", "op", "deop", "kick", "ban", "unban", "whitelist", "time", "say", "save", "motd", "difficulty", "status", "list", "backup", "restart", "update", "ipban", "ipunban", "guard").contains(c)) {
+            if (c.equals("list") || c.equals("status")) return command(t);
+            if (!op) return "* Only operators can use /" + c;
+            if (c.equals("gamerule")) return rules.command(t.replaceFirst("^/?\\S+\\s*", ""), realmDir());
+            say("[op] " + (coop.players.get(who) == null ? who : coop.players.get(who).name) + " ran " + t);
+            return command(t);
+        }
+        if (plugins == null) return null;
+        return plugins.command(playerOf(who), t);
+    }
+
+    String opCommand(String c, String who) {
+        if (who.isEmpty()) return "Usage: " + c + " <name|uuid>";
+        String k = who.toLowerCase(Locale.ROOT);
+        if (!k.matches(MarshintineServerProperties.NAME_OR_UUID)) return "A name (letters, digits, _) or a UUID";
+        MarshintineCoop.Remote r = coop.byName(who);
+        String key = r != null ? r.uuid.toString() : k;   // prefer the UUID of someone online: names can change hands
+        boolean add = c.equals("op");
+        if (add) { if (!props.ops.contains(key)) props.ops.add(key); } else { props.ops.remove(key); props.ops.remove(k); if (r != null) props.ops.remove(r.name.toLowerCase(Locale.ROOT)); }
+        final List<String> now = new ArrayList<>(props.ops);
+        persist(f -> { f.ops.clear(); f.ops.addAll(now); });
+        if (r != null) coop.tell(r.uuid, add ? "[Server] You are now an operator" : "[Server] You are no longer an operator");
+        return (add ? "Made " : "Removed ") + who + (add ? " an operator" : " from the operators") + (r != null ? " (" + key + ")" : "");
+    }
+
+    /** v0.1.167: kicks players who haven't moved for idle_kick_minutes (operators are left alone). */
+    void idleCheck() {
+        long now = System.currentTimeMillis(), limit = props.idleKickMinutes * 60_000L;
+        for (MarshintineCoop.Remote r : new ArrayList<>(coop.players.values())) {
+            double[] s = lastSeen.get(r.uuid);
+            if (s == null || Math.abs(s[0] - r.x) + Math.abs(s[1] - r.y) + Math.abs(s[2] - r.z) > 0.5) { lastSeen.put(r.uuid, new double[]{r.x, r.y, r.z, now}); continue; }
+            if (!isOp(r.uuid) && now - (long) s[3] > limit) { coop.tell(r.uuid, "* You were idle for " + props.idleKickMinutes + " minutes"); coop.command("/kick " + r.name, null); say("Kicked " + r.name + " (idle)"); }
+        }
+    }
+
+    /** v0.1.167: asks GitHub for a newer release in the background (at start, then daily). */
+    void checkForUpdate() {
+        nextUpdateCheckMs = System.currentTimeMillis() + 24L * 3600_000L;
+        Thread th = new Thread(() -> {
+            MarshintineServerUpdater.Release r = MarshintineServerUpdater.check("nightly".equals(props.updateChannel));
+            String cur = MarshintineVersion.NAME.replaceFirst("^[^0-9]*", "");
+            if (!MarshintineServerUpdater.isNewer(r, cur)) return;
+            boolean first = newer == null || !newer.version().equals(r.version());
+            newer = r;
+            if (!first) return;
+            say("Marshintine " + r.version() + " is out (this server runs " + cur + "). " + ("download".equals(props.autoUpdate) ? "Downloading it now..." : "Type 'update' to download it, then 'restart'."));
+            tasks.add(() -> { for (UUID u : coop.players.keySet()) if (isOp(u)) coop.tell(u, "[Server] Marshintine " + r.version() + " is out. Type update at the console, then restart."); });
+            if ("download".equals(props.autoUpdate)) say(MarshintineServerUpdater.download(r, gameRoot));
+        }, "server-update-check");
+        th.setDaemon(true); th.start();
+    }
+
+    String updateCommand(String arg) {
+        if (arg.equalsIgnoreCase("check")) {
+            MarshintineServerUpdater.Release r = MarshintineServerUpdater.check("nightly".equals(props.updateChannel));
+            String cur = MarshintineVersion.NAME.replaceFirst("^[^0-9]*", "");
+            if (r == null) return "Could not reach GitHub (or no server download was found)";
+            if (!MarshintineServerUpdater.isNewer(r, cur)) return "Up to date (" + cur + "; newest " + r.version() + ")";
+            newer = r;
+            return "Marshintine " + r.version() + " is out. Type 'update' to download it";
+        }
+        MarshintineServerUpdater.Release r = newer != null ? newer : MarshintineServerUpdater.check("nightly".equals(props.updateChannel));
+        String cur = MarshintineVersion.NAME.replaceFirst("^[^0-9]*", "");
+        if (!MarshintineServerUpdater.isNewer(r, cur)) return r == null ? "Could not reach GitHub" : "Up to date (" + cur + ")";
+        return MarshintineServerUpdater.download(r, gameRoot);
     }
 
     volatile long lastBackupMs;
@@ -421,6 +650,9 @@ public final class MarshintineDedicatedServer {
         return "Marshintine " + MarshintineVersion.NAME + " server\n"
                 + "  Realm: " + realmName + " (seed " + seed + ", " + MarshintinePresets.IDS[Math.max(0, Math.min(MarshintinePresets.IDS.length - 1, world.settings().preset))] + ")\n"
                 + "  Players: " + coop.players.size() + "/" + coop.maxGuests + (coop.whitelistOn ? " (whitelist on)" : "") + (coop.openToLan ? ", open to visitors" : ", friends only") + "\n"
+                + "  Address: port " + coop.port() + (portForward == null ? " (port forwarding off)" : portForward.mapped() ? ", forwarded: " + (portForward.externalIp() == null ? "public address unknown" : portForward.externalIp() + ":" + coop.port()) : ", not forwarded (see the log)") + "\n"
+                + (plugins == null ? "" : "  Plugins: " + plugins.plugins().stream().filter(MarshintinePluginManager.Plugin::enabled).count() + " running of " + plugins.plugins().size() + "\n")
+                + (newer == null ? "" : "  Update: Marshintine " + newer.version() + " is out (type update)\n")
                 + "  Difficulty: " + MarshintineServerProperties.DIFFICULTIES[props.difficulty] + "   Time: " + MarshintineDayCycle.partOfDay(worldTicks) + "   Weather: " + weather + "\n"
                 + "  Port: " + coop.port() + "   Uptime: " + (up / 3600) + "h " + (up / 60 % 60) + "m   Chunks loaded: " + world.chunks.size() + "\n"
                 + "  Memory: " + usedMb + " / " + maxMb + " MB   Last save: " + ago(lastSaveMs) + "   Last backup: " + (lastBackupMs == 0 ? "none yet" : ago(lastBackupMs));
@@ -458,6 +690,7 @@ public final class MarshintineDedicatedServer {
     void say(String m) {
         String line = "[SERVER] " + m;
         System.out.println(line);
+        java.io.PrintStream lf = logFile; if (lf != null) lf.println(new java.text.SimpleDateFormat("[HH:mm:ss] ").format(new java.util.Date()) + line);
         synchronized (log) { log.addLast(line); while (log.size() > 300) log.removeFirst(); }
     }
 
@@ -481,7 +714,25 @@ public final class MarshintineDedicatedServer {
             ps.add(p);
         }
         m.put("players", ps);
+        m.put("serverName", props.serverName);   // v0.1.167
+        m.put("publicAddress", portForward != null && portForward.mapped() && portForward.externalIp() != null ? portForward.externalIp() + ":" + coop.port() : "");
+        if (plugins != null) { List<String> pl = new ArrayList<>(); for (var p : plugins.plugins()) pl.add((p.enabled() ? "" : "-") + p.name + " " + p.version); m.put("plugins", pl); }
+        if (newer != null) m.put("update", newer.version());
         return m;
+    }
+
+    /** v0.1.167: lasting address bans (ipban without minutes), in server/banned-ips.txt. */
+    void loadIpBans() {
+        try { Path f = serverDir().resolve("banned-ips.txt"); if (!Files.exists(f)) return; for (String l : Files.readAllLines(f, StandardCharsets.UTF_8)) { String s = l.replaceFirst("#.*", "").trim(); if (s.matches("[0-9a-fA-F:.]{2,45}")) coop.guard.ban(s, 0); } }
+        catch (IOException ignored) { }
+    }
+
+    void saveIpBans() {
+        try {
+            List<String> l = new ArrayList<>(); l.add("# Marshintine server: addresses banned until lifted (ipban / ipunban); one per line");
+            for (Map.Entry<String, Long> e : coop.guard.bans().entrySet()) if (e.getValue() == Long.MAX_VALUE) l.add(e.getKey());
+            Files.createDirectories(serverDir()); MarshintineRegionStorage.writeAtomic(serverDir().resolve("banned-ips.txt"), l);
+        } catch (IOException e) { say("Could not save banned-ips.txt: " + e.getMessage()); }
     }
 
     void loadBans() {

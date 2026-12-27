@@ -4,7 +4,7 @@
 the old floor of the world into the deep strata, and find what was left behind: empty villages, buried halls and
 citadels floating in the high air. Build, farm, sail, fight, and share a realm with friends.
 
-*Alpha v0.1.166. Proprietary software, see [LICENSE](LICENSE) and the [EULA](EULA.md).*
+*Alpha v0.1.167. Proprietary software, see [LICENSE](LICENSE) and the [EULA](EULA.md).*
 
 ![Highland meadows](docs/screenshots/highland-meadows.jpg)
 
@@ -31,7 +31,11 @@ Windows, macOS (Apple silicon and Intel), Linux and FreeBSD. Each installer brin
 MarshLauncher; press **PLAY**. Step-by-step help: **[docs/](docs/README.md)**.
 
 **Host a server:** grab `marshintine-server-<version>.zip` from the same page (or the Docker image
-`ghcr.io/edx-x11/marshintine-server`) and see **[headlessmarshintine/](headlessmarshintine/README.md)**.
+`ghcr.io/edx-x11/marshintine-server`) and see **[headlessmarshintine/](headlessmarshintine/README.md)**. The easiest way is the
+setup tool for Windows, Linux, BSD or macOS on the site's **Server and Tools** page (`docs/server.html`), which
+downloads the server, asks a few questions and starts it. Servers run plugins written in Java, RBIScript or
+JavaScript (RbiJS), keep themselves up to date and have game rules, operators and UUID whitelists: see the wiki page
+**[Server Plugins and Tools](docs/wiki/Server-Plugins.md)**.
 
 ## What to expect
 

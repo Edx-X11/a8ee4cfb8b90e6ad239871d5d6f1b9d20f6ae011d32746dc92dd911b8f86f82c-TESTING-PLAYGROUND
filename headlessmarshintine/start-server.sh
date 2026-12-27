@@ -21,6 +21,37 @@ if [ -n "$MAJOR" ] && [ "$MAJOR" -lt 21 ]; then
   exit 1
 fi
 
+# v0.1.167: the setup tool keeps the memory choice in memory.env
+if [ -z "${MARSHINTINE_MEMORY:-}" ] && [ -f memory.env ]; then
+  MARSHINTINE_MEMORY="$(sed -n 's/^MARSHINTINE_MEMORY=\([0-9][0-9]*[MGmg]\)$/\1/p' memory.env | head -n 1)"
+fi
 MEM="${MARSHINTINE_MEMORY:-2G}"
-exec "$JAVA" -Xms512M -Xmx"$MEM" -Djava.awt.headless=true -cp "lib/*" \
-  xyz.etworks.marshintine.MarshintineSafeLauncher --server --portable "$@"
+
+# v0.1.167: an update downloaded with `update` waits in updates/next/; it is moved into place here, before Java
+# starts (the old files go to updates/previous/). Settings, realms, plugins and bans are never touched.
+apply_update() {
+  [ -d updates/next/lib ] || return 0
+  echo "Applying the downloaded update ($(cat updates/next/version.txt 2>/dev/null || echo new version))"
+  rm -rf updates/previous
+  mkdir -p updates/previous
+  for d in lib data scripts structures; do
+    if [ -d "updates/next/$d" ]; then
+      [ -d "$d" ] && mv "$d" "updates/previous/$d"
+      mv "updates/next/$d" "$d"
+    fi
+  done
+  [ -f updates/next/version.txt ] && cp updates/next/version.txt version.txt
+  rm -rf updates/next
+}
+
+# `restart` at the console ends Java with code 3: start again (after any update).
+while :; do
+  apply_update
+  set +e
+  "$JAVA" -Xms512M -Xmx"$MEM" -Djava.awt.headless=true -cp "lib/*" \
+    xyz.etworks.marshintine.MarshintineSafeLauncher --server --portable "$@"
+  code=$?
+  set -e
+  [ "$code" -eq 3 ] || exit "$code"
+  echo "Restarting the server..."
+done

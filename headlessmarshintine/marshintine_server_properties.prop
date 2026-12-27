@@ -11,13 +11,33 @@ game.server_properties({
     motd: "Welcome to the Highlands!",      // sent to each player as they arrive
     open: false,                            // true: anyone may join as a visitor; false: the server profile's friends only
     whitelist: false,                       // true: only the names below (and friends) may join
-    whitelisted: [],                        // player names, e.g. ["ailsa", "brodie"]
+    whitelisted: [],                        // player names or UUIDs, e.g. ["ailsa", "0f8c...-uuid"]; UUIDs are safest (a name can change hands)
+    ops: [],                                // operators, names or UUIDs: may use /gamerule, /plugin, /config and op-only plugin commands in game
     view_distance: 12,                      // chunks kept loaded round each player, 4..32
     world_type: "default",                  // new realms only: default, superflat, skyblock, deep_cavern, amplified_crags
     difficulty: "normal",                   // peaceful, easy, normal or hard (players use it while they're here)
     autosave_minutes: 5,                    // 1..120
     backup_minutes: 60,                     // a zip of the realm in backups/ this often; 0 = off
     backups_kept: 5,                        // the newest this many are kept, 1..100
+
+    // ---- v0.1.167: server ----
+    server_name: "A Marshintine Server",    // shown in the panel and to joining players
+    spawn_protection: 0,                    // blocks round the spawn only operators may change; 0 = off, up to 256
+    idle_kick_minutes: 0,                   // players who don't move for this long are kicked; 0 = never
+    chat_cooldown_ms: 500,                  // the shortest gap between one player's chat lines (anti-spam), 0..60000
+    max_chat_length: 256,                   // the longest chat line, 16..256
+    log_chat: true,                         // write chat to the console and log
+    upnp: true,                             // ask the router to forward the port automatically (UPnP), and show the public address
+
+    // ---- plugins (plugins/, see plugins/README.txt) ----
+    plugins: true,                          // load jar, RBIScript and RbiJS plugins
+    rbijs: true,                            // run RbiJS (JavaScript) plugins when the optional RbiJS module is installed (rbijs/)
+
+    // ---- updates ----
+    auto_update: "prompt",                  // "prompt": tell the console and operators about a new version; "download": fetch it too (restart to apply); "off"
+    update_channel: "release",              // "release", or "nightly" for nightly builds
+
+    // ---- web panel ----
     panel: true,                            // the web control panel
     panel_port: 25580,                      // its port (HTTPS, self-signed)
     panel_public: false,                    // false: only this machine can open the panel

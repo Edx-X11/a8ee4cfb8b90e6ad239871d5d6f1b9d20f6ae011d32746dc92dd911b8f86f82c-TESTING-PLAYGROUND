@@ -18,6 +18,56 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.167: The Server
+
+The dedicated server grows up: plugins, game rules, operators, automatic updates and a setup tool for every system.
+
+- **Plugins.** Servers now run plugins written three ways, all through one plugin API, **MarshServerApi**:
+  - **Jar plugins** (`plugins/*.jar`), for Java developers.
+  - **RBIScript plugins** (`plugins/scripts/*.rbis`), sandboxed.
+  - **RbiJS plugins** (`plugins/scripts/*.js`): JavaScript on our own RbiJS layer (GraalJS), sandboxed. RbiJS is an optional server module, so the game stays small.
+  - Every plugin gets its own settings file, `plugins/config/<name>/config.rbis`, written with defaults the first time it runs. Change settings with `config <plugin> <key> <value>` and apply them with `plugin reload <name>`.
+  - Plugins can add commands (players type them in chat), listen for joins, chat, block changes and more, cancel chat lines and block changes, and run timed tasks.
+  - Example plugins ship in `plugin-examples/`.
+- **Outdated plugins are switched off.** After an update, plugins made for an older game, or for a newer server, don't load. `plugins/disabled.txt` says why.
+- **Game rules** for each realm in `gamerules.rbis`, set with `/gamerule`. There are 24: keepInventory, daylight and weather cycles, mob spawning, PvP, fall damage, spawn radius, tick speed and more.
+- **Operators.** `op` and `deop` choose who can run server commands in game. The whitelist now takes UUIDs as well as names.
+- **Updates.**
+  - The server checks for a new version at start-up and once a day. It tells the console and operators, or downloads the update by itself if you choose.
+  - `update` downloads it by hand, and `restart` finishes it. Settings, realms and plugins are never touched.
+- **Automatic port forwarding.**
+  - The server asks your router to open its port (UPnP) and shows the address friends outside your network can join with.
+  - If the router can't (UPnP off, or an address your provider shares between homes), the console says what to do instead.
+  - `upnp: false` switches it off.
+- **Flood protection.**
+  - Limits on new connections and players per address, and on how fast any connection may send.
+  - Repeat offenders are banned for a while. `guard` shows what it did; `ipban` and `ipunban` ban by hand.
+  - It can't stop a flood that fills your internet line, so the guide explains the options for that.
+- **`restart`** saves, stops and starts the server again.
+- **More settings:** server name, spawn protection, idle kick, a chat cooldown against spam, longest chat line, release or nightly updates.
+- **A detailed Server guide** on the site:
+  - Where to host, installing Java and the first start.
+  - Port forwarding step by step, finding your public IP, CGNAT and fixed addresses, firewalls.
+  - Keeping the server running, looking after it, and protection.
+  - Your first RBIScript, JavaScript and Java plugin, and a troubleshooting checklist.
+- **More start options:** `--help`, `--safe-mode` (start without plugins) and `--pid-file`. The console is now also saved to `logs/latest.log`.
+- **Setup tools.** The new **Server and Tools** page on the game's site has setup tools for every system:
+  - **Windows:** a window that asks everything and can install Java.
+  - **Linux and BSD:** dialog windows on a desktop, terminal prompts over SSH.
+  - **macOS:** double-click to start.
+  - Each tool downloads the newest server, asks a few questions, writes the settings and starts it. Running it again updates the server.
+
+### For developers
+
+- **API:** `xyz.etworks.marshserver.api` (MarshServerApi 1).
+- **Plugin system:** `MarshintinePluginManager`, `MarshintineServerScripts` (RBIScript) and `MarshintineRbiJS` (GraalJS, loaded by reflection, so the game doesn't depend on it).
+- **Server features:** `MarshintineGameRules`, `MarshintineServerUpdater`, `MarshintinePortForward` (UPnP, no libraries) and `MarshintineFloodGuard`.
+- **Hooks:** `MarshintineCoop.Game` gained `allowBlock`, `allowChat` and `playerCommand`. Guests' unknown `/commands` go to the server.
+- **Start scripts:** they loop on exit code 3 and apply `updates/next/` before Java starts.
+- **Settings flags:** `--write-config`, plus flags for the setup tools.
+- **Tests:** V01167ServerTest runs 86 checks, including the start script's restart and update steps, against a fake UPnP router.
+- Removed Attam.
+
 ## Alpha v0.1.166: Chest Tiers
 
 - **Chest bands.** Upgrade a chest in place without emptying it.

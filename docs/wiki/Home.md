@@ -14,6 +14,7 @@ Marshintine is a voxel sandbox set in a stylised Scottish Highlands, written in 
 | [Data and Scripting](Data-and-Scripting.md) | RBIScript data files, events and the `game.*` API |
 | [Saves and Formats](Saves-and-Formats.md) | region files, world.dat and player files, the Compendium |
 | [Multiplayer and Networking](Multiplayer-and-Networking.md) | co-op protocol, identities, the chat mesh, LAN discovery, the dedicated server |
+| [Server Plugins and Tools](Server-Plugins.md) | jar, RBIScript and RbiJS plugins, plugin configs, game rules, operators, restart and automatic updates, the setup tools |
 | [Audio](Audio.md) | the mixer, output, sound effects, rain and wind, music |
 | [Input and Options](Input-and-Options.md) | options file, bindings, the controls layer, touchpad helpers, gamepad |
 | [Enchanting and Relics](Enchanting-and-Relics.md) | enchantment sets, the altar and anvil, Sky relics and levels past the altar |
@@ -37,5 +38,5 @@ Marshintine is a voxel sandbox set in a stylised Scottish Highlands, written in 
 | [Screenshots](Screenshots.md) | the world, the Hollow and the menus |
 | [Version History](Version-History.md) | a short history from v0.1.0 to today |
 
-**Current version:** Alpha v0.1.166. Ids and save formats are append-only: see
+**Current version:** Alpha v0.1.167. Ids and save formats are append-only: see
 [IDS.md](../../IDS.md).

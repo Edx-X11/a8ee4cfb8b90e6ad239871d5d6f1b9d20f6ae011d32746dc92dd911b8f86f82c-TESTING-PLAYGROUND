@@ -1,0 +1,8 @@
+plugin({
+  name: "welcome_jar",
+  version: "1.0.0",
+  main: "com.example.welcome.Welcome",
+  api: 1,
+  game_min: "0.1.167",
+  description: "Greets players, /spawn and a timed tip"
+})

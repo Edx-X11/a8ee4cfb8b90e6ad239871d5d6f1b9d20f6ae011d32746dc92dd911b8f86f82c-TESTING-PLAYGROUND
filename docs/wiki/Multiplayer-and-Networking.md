@@ -100,6 +100,15 @@ Console changes to `whitelist`, `motd` and `max-players` call `persist(change)`,
 that one setting and writes it, so command-line overrides for the current run are never saved. Shutdown
 (console `stop`, SIGTERM, Ctrl+C) runs the shutdown hook, which saves the realm.
 
+### v0.1.167: plugins, operators, game rules, restart and updates
+See [Server Plugins and Tools](Server-Plugins.md). In short: `plugins/` (jar, RBIScript and RbiJS plugins through
+MarshServerApi, each with `plugins/config/<name>/`), `ops` and UUID whitelists, `gamerules.rbis` per realm,
+`restart` (exit code 3, which the start scripts loop on), `update` with `auto_update` / `update_channel`, spawn
+protection, idle kick, a chat cooldown, and the setup tools (`setup-server.ps1`/`.bat`, `setup-server.sh`,
+`setup-server.command`) on the Server and Tools page. Guests' unknown `/commands` go to the server
+(`MarshintineCoop.Game.playerCommand`); a dedicated server can refuse block changes and chat lines (`allowBlock`,
+`allowChat`), which plugins hook as cancellable events.
+
 ## Audit notes (v0.1.35, server)
 - `MarshintineCoop.clean(s)` drops C0/C1 control characters, DEL, U+2028/U+2029 (keeps a leading `\u0001` for the
   `/me` marker). Applied to guest CHAT and WHISPER (both fields), the MOTD and realm from the settings file, and

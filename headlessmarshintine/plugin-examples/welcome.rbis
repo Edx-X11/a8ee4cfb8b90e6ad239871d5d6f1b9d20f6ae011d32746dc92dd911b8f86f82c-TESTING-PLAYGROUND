@@ -1,0 +1,31 @@
+// @name welcome
+// @version 1.0.0
+// @api 1
+// @description Greets players, /spawn, a timed tip and a word filter
+//
+// Settings (plugins/config/welcome/config.rbis, written on first run):
+//   greeting    what new arrivals hear (%player% is their name)
+//   tip         said to everyone every tip_minutes minutes
+//   blocked     a word that may not be said in chat
+
+var greeting = server.config_get("greeting", "&6Welcome to the Highlands, %player%!")
+var tip = server.config_get("tip", "Tip: craft a Bothy Bed to set your spawn.")
+var minutes = server.config_get("tip_minutes", 10)
+var blocked = server.config_get("blocked", "")
+
+server.on(:join, fn(e) {
+    server.tell(e.player, greeting.replace("%player%", e.player))
+})
+
+server.on(:chat, fn(e) {
+    if blocked != "" and e.text.lower().contains(blocked) {
+        server.tell(e.player, "&cPlease keep it friendly.")
+        return false   // cancels the message
+    }
+})
+
+server.command("spawn", "/spawn", fn(player, args) {
+    return "The spawn point is near 0, 0. Follow the cairns."
+})
+
+server.every(minutes * 60 * 20, fn() { server.broadcast(tip) })

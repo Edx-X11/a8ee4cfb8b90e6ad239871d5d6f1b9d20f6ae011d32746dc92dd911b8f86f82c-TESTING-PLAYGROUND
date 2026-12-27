@@ -37,6 +37,13 @@ public final class MarshintineServerProperties {
     public int backupMinutes = 60, backupsKept = 5;
     public boolean open = false, panel = true, panelPublic = false, whitelist = false;
     public final List<String> whitelisted = new ArrayList<>();
+    /** v0.1.167: operators (names or UUIDs): they may run /gamerule, /plugin, /config and op-only plugin commands in game. */
+    public final List<String> ops = new ArrayList<>();
+    /** v0.1.167: the server's name in lists and the panel; plugins on or off; updates; spawn protection; idle kick. */
+    public String serverName = "A Marshintine Server", autoUpdate = "prompt", updateChannel = "release";
+    public boolean plugins = true, logChat = true, rbijs = true, upnp = true, floodGuard = true;
+    public int connectsPerMinute = 12, playersPerIp = 4, floodBanMinutes = 15;
+    public int spawnProtection = 0, idleKickMinutes = 0, chatCooldownMs = 0, maxChatLength = 256;
     /** Problems found while reading (unknown keys, bad values); shown in the console at start. */
     public final List<String> warnings = new ArrayList<>();
 
@@ -74,9 +81,28 @@ public final class MarshintineServerProperties {
                 case "panel_public" -> panelPublic = bool(k, v, panelPublic);
                 case "whitelist" -> whitelist = bool(k, v, whitelist);
                 case "whitelisted" -> {
-                    if (v instanceof List<?> l) { whitelisted.clear(); for (Object o : l) { String s = str(o); if (s != null && s.matches("[A-Za-z0-9_]{1,16}")) whitelisted.add(s.toLowerCase(Locale.ROOT)); else warn(k, o); } }
+                    if (v instanceof List<?> l) { whitelisted.clear(); for (Object o : l) { String s = str(o); if (s != null && s.matches(NAME_OR_UUID)) whitelisted.add(s.toLowerCase(Locale.ROOT)); else warn(k, o); } }
                     else warn(k, v);
                 }
+                case "ops" -> {   // v0.1.167
+                    if (v instanceof List<?> l) { ops.clear(); for (Object o : l) { String s = str(o); if (s != null && s.matches(NAME_OR_UUID)) ops.add(s.toLowerCase(Locale.ROOT)); else warn(k, o); } }
+                    else warn(k, v);
+                }
+                case "server_name" -> { String s = str(v); if (s != null && !s.isBlank() && s.length() <= 48) serverName = MarshintineCoop.clean(s).trim(); else warn(k, v); }
+                case "plugins" -> plugins = bool(k, v, plugins);
+                case "upnp" -> upnp = bool(k, v, upnp);
+                case "flood_protection" -> floodGuard = bool(k, v, floodGuard);
+                case "connections_per_minute" -> connectsPerMinute = num(k, v, connectsPerMinute, 2, 600);
+                case "players_per_ip" -> playersPerIp = num(k, v, playersPerIp, 1, 64);
+                case "flood_ban_minutes" -> floodBanMinutes = num(k, v, floodBanMinutes, 1, 10080);
+                case "rbijs" -> rbijs = bool(k, v, rbijs);
+                case "log_chat" -> logChat = bool(k, v, logChat);
+                case "auto_update" -> { String s = str(v) == null ? "" : str(v).trim().toLowerCase(Locale.ROOT); if (List.of("prompt", "download", "off").contains(s)) autoUpdate = s; else warn(k, v); }
+                case "update_channel" -> { String s = str(v) == null ? "" : str(v).trim().toLowerCase(Locale.ROOT); if (List.of("release", "nightly").contains(s)) updateChannel = s; else warn(k, v); }
+                case "spawn_protection" -> spawnProtection = num(k, v, spawnProtection, 0, 256);
+                case "idle_kick_minutes" -> idleKickMinutes = num(k, v, idleKickMinutes, 0, 1440);
+                case "chat_cooldown_ms" -> chatCooldownMs = num(k, v, chatCooldownMs, 0, 60000);
+                case "max_chat_length" -> maxChatLength = num(k, v, maxChatLength, 16, 256);
                 default -> warnings.add("unknown setting '" + k + "' (ignored)");
             }
         }
@@ -98,6 +124,14 @@ public final class MarshintineServerProperties {
                 case "--max-players" -> { if (v != null) { maxPlayers = clampInt(v, maxPlayers, 1, 64); i++; } }
                 case "--world-type" -> { if (v != null) { int t = worldTypeOf(v); if (t >= 0) worldType = t; i++; } }
                 case "--difficulty" -> { if (v != null) { int d = difficultyOf(v); if (d >= 0) difficulty = d; i++; } }
+                // v0.1.167 (used by the setup tools with --write-config)
+                case "--server-name" -> { if (v != null) { String s = MarshintineCoop.clean(v).trim(); if (!s.isEmpty() && s.length() <= 48) serverName = s; i++; } }
+                case "--motd" -> { if (v != null) { String s = MarshintineCoop.clean(v); if (s.length() <= 120) motd = s; i++; } }
+                case "--whitelist" -> whitelist = true;
+                case "--no-upnp" -> upnp = false;
+                case "--upnp" -> upnp = true;
+                case "--auto-update" -> { if (v != null) { String s = v.trim().toLowerCase(Locale.ROOT); if (List.of("prompt", "download", "off").contains(s)) autoUpdate = s; i++; } }
+                case "--op" -> { if (v != null) { String s = v.trim().toLowerCase(Locale.ROOT); if (s.matches(NAME_OR_UUID) && !ops.contains(s)) ops.add(s); i++; } }
                 default -> { }
             }
         }
@@ -130,19 +164,47 @@ public final class MarshintineServerProperties {
         line(l, "motd: " + q(motd), "sent to each player as they arrive");
         line(l, "open: " + open, "true: anyone may join as a visitor; false: the server profile's friends only");
         line(l, "whitelist: " + whitelist, "true: only the names below (and friends) may join");
-        line(l, "whitelisted: [" + String.join(", ", whitelisted.stream().map(MarshintineServerProperties::q).toList()) + "]", "player names, e.g. [\"ailsa\", \"brodie\"]");
+        line(l, "whitelisted: [" + String.join(", ", whitelisted.stream().map(MarshintineServerProperties::q).toList()) + "]", "player names or UUIDs, e.g. [\"ailsa\", \"0f8c...-uuid\"]; UUIDs are safest (a name can change hands)");
+        line(l, "ops: [" + String.join(", ", ops.stream().map(MarshintineServerProperties::q).toList()) + "]", "operators, names or UUIDs: may use /gamerule, /plugin, /config and op-only plugin commands in game");
         line(l, "view_distance: " + keepRadius, "chunks kept loaded round each player, 4..32");
         line(l, "world_type: " + q(MarshintinePresets.IDS[worldType]), "new realms only: default, superflat, skyblock, deep_cavern, amplified_crags");
         line(l, "difficulty: " + q(DIFFICULTIES[difficulty]), "peaceful, easy, normal or hard (players use it while they're here)");
         line(l, "autosave_minutes: " + autosaveMinutes, "1..120");
         line(l, "backup_minutes: " + backupMinutes, "a zip of the realm in backups/ this often; 0 = off");
         line(l, "backups_kept: " + backupsKept, "the newest this many are kept, 1..100");
+        l.add("");
+        l.add("    // ---- v0.1.167: server ----");
+        line(l, "server_name: " + q(serverName), "shown in the panel and to joining players");
+        line(l, "spawn_protection: " + spawnProtection, "blocks round the spawn only operators may change; 0 = off, up to 256");
+        line(l, "idle_kick_minutes: " + idleKickMinutes, "players who don't move for this long are kicked; 0 = never");
+        line(l, "chat_cooldown_ms: " + chatCooldownMs, "the shortest gap between one player's chat lines, 0..60000 (0: off; 8 lines in 4 s is always the limit)");
+        line(l, "max_chat_length: " + maxChatLength, "the longest chat line, 16..256");
+        line(l, "log_chat: " + logChat, "write chat to the console and log");
+        line(l, "upnp: " + upnp, "ask the router to forward the port automatically (UPnP), and show the public address");
+        l.add("");
+        l.add("    // ---- flood protection (see the server guide: it can't stop a flood that fills your internet line) ----");
+        line(l, "flood_protection: " + floodGuard, "limit connection and message floods; repeat offenders are banned for a while");
+        line(l, "connections_per_minute: " + connectsPerMinute, "new connections one address may make in a minute, 2..600");
+        line(l, "players_per_ip: " + playersPerIp, "players from one address at once (a family shares one), 1..64");
+        line(l, "flood_ban_minutes: " + floodBanMinutes, "how long a flooding address is banned, 1..10080");
+        l.add("");
+        l.add("    // ---- plugins (plugins/, see plugins/README.txt) ----");
+        line(l, "plugins: " + plugins, "load jar, RBIScript and RbiJS plugins");
+        line(l, "rbijs: " + rbijs, "run RbiJS (JavaScript) plugins when the optional RbiJS module is installed (rbijs/)");
+        l.add("");
+        l.add("    // ---- updates ----");
+        line(l, "auto_update: " + q(autoUpdate), "\"prompt\": tell the console and operators about a new version; \"download\": fetch it too (restart to apply); \"off\"");
+        line(l, "update_channel: " + q(updateChannel), "\"release\", or \"nightly\" for nightly builds");
+        l.add("");
+        l.add("    // ---- web panel ----");
         line(l, "panel: " + panel, "the web control panel");
         line(l, "panel_port: " + panelPort, "its port (HTTPS, self-signed)");
         line(l, "panel_public: " + panelPublic, "false: only this machine can open the panel");
         l.add("})");
         MarshintineRegionStorage.writeAtomic(file, l);
     }
+
+    static final String NAME_OR_UUID = "[A-Za-z0-9_]{1,16}|[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}";
 
     public static final String[] DIFFICULTIES = {"peaceful", "easy", "normal", "hard"};
 
