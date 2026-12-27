@@ -18,6 +18,45 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.156: Armour Art
+
+- **Every armour set redrawn.** Armour is now shaded like hand-made pixel art, lit from above. Each plate has a bright top rim, a darker lower edge and light falling softly down it, and each piece has real parts:
+  - **Helm:** a crest, brow band, cheek guards and neck guard. Iron, corundum and voidsilver helms add a nose guard.
+  - **Breastplate:** a keel down the middle, pectoral plates and faulds.
+  - **Sleeves:** a pauldron over a mail sleeve, then a bracer.
+  - **Leggings:** a belt with a buckle, tassets and knee cops.
+  - **Boots:** a cuff, a toe cap and a sole.
+- **Each material has its own finish:**
+  - Iron: brushed steel with rivets.
+  - Gold: polished with filigree and a sapphire.
+  - Rose crystal: facets that catch the light.
+  - Wool: a knitted Highland tartan with ribbed cuffs and a tam with a red bobble.
+  - Corundum-trimmed: steel edged in red corundum.
+  - Voidsilver: dark plate with glowing seams.
+  - Astral: midnight-blue plate with gold rims and stars.
+  - Harvester's straw: woven, with a red sash.
+  - Miner's helm: brass-bound, with its lantern.
+- **Armour item pictures** are shaded to match, from a lit rim to a shadowed edge.
+- **AranTrumrr trims redrawn.**
+  - Each of the 30 armour trims now has its own small pixel-art emblem, worn on the breastplate and shown on the item's picture: a thistle, a stag, an anchor, a harp, a birlinn, a wolf, a crown, a claymore and more.
+  - Each trim also has a fine line pattern (knotwork, waves, zigzags, studs, crenels, scales and more) that follows the armour's own seams: round the brow, the faulds, the pauldrons, the knees, the boot cuffs and the belt.
+  - Trims are shaded as inlaid metal with a groove of shadow, so they look set into the plate instead of painted on.
+- Leather armour keeps its reinforced-leather look.
+
+### For developers
+
+- **`MarshintineArmourArt`:**
+  - `plan()` and `tones()` define the plate plan and its six tones.
+  - `colour()` adds each material's surface.
+  - New palettes for every material.
+- **`MarshintineTrims`:**
+  - `EMBLEMS` and `LINES` hold the trims' art.
+  - `band()`, `metal()` and `tone()` place and shade them.
+  - `armourMask` still works as before.
+- **No format changes:** IDs, items and saves are unchanged.
+- **Tests:** V01156ArmourArtTest runs 110 checks.
+- Removed Attam.
+
 ## Alpha v0.1.155: Highland Skies and Land
 
 - **Natural terrain slabs.** New land is no longer only whole blocks. Where the ground climbs by one block, the generator now lays a half-height slab of the same ground at the foot of the step, so hillsides rise in gentle half steps and the edges of every terrace soften. Flat ground, steep slopes, cliffs and single bumps are left alone, so it never looks scattered or busy. Slabs come in grass, dirt, stone, snow, sand, gravel, lush moss, mycelium, peat, clay and sandstone, each matching the ground it sits on. A grass slab keeps the grass colour of its biome and the green edge on its sides.

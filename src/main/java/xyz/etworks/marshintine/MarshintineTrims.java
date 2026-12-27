@@ -207,23 +207,131 @@ public final class MarshintineTrims {
         };
     }
 
-    /** An armour trim's pixels on one face of a layer box (kind 1 helmet .. 6 waist; face 0 top .. 5 back). */
-    public static boolean armourMask(int code, int kind, int f, int x, int y, int fw, int fh) {
-        ArmourTrim t = ARMOUR[code - 1];
-        boolean side = f >= 2;
-        if (kind == 4 && side && y < fh - 5) return false;   // boots cover only the foot
-        if (kind == 6 && side && y < fh - 4) return false;   // the waist only the hips
-        if (kind == 1 && f == 3 && x >= 1 && x <= fw - 2 && y >= 3) return false;   // the helmet's open face
-        if (t.edge() && side && (y == 0 || y == fh - 1 || (kind == 4 && y == fh - 5) || (kind == 6 && y == fh - 4))) return true;
-        String key = f == 3 && fw >= 4 ? t.front() : t.side();
-        int at = MarshintineBanners.index(key);
-        if (at < 0) return false;
-        boolean[] m = MarshintineBanners.PATTERNS.get(at).mask();
-        int mx = Math.min(19, (int) ((x + 0.5) * 20 / fw)), my = Math.min(39, (int) ((y + 0.5) * 40 / fh));
-        return m[my * 20 + mx];
+    /*
+     * v0.1.156 trims redrawn: each armour trim is a small hand-drawn emblem (worn on the breastplate, and over the item's
+     * picture) and a line pattern that runs along the armour's own seams: round the helm's brow, the pauldrons' lip,
+     * the cuffs, the faulds, the belt, the knee and the boot tops. Every trim pixel is shaded: a bright point where light
+     * catches the inlay, the metal itself, and a groove of shadow under it, so the trim reads as metal set into the
+     * plate rather than paint on top of it.
+     */
+    static final java.util.Map<String, String[]> EMBLEMS = new java.util.HashMap<>();
+    static final java.util.Map<String, String> LINES = new java.util.HashMap<>();
+    static void e(String key, String line, String... rows) { EMBLEMS.put(key, rows); LINES.put(key, line); }
+    static {
+        e("thistle", "diamond", ".+..+.", "+#++#+", ".####.", "..##..", "..#...", "..#...");
+        e("stag", "rungs", "#....#", "#.##.#", ".####.", "..++..", "..##..", "..#...");
+        e("saltire", "zigzag", "#....#", ".#..#.", "..+#..", "..##..", ".#..#.", "#....#");
+        e("rune", "stitch", ".##...", ".#+#..", ".##...", ".#.#..", ".#..#.", ".#....");
+        e("knotwork", "knot", ".####.", "#.+#.#", "##..##", "##..##", "#.##.#", ".####.");
+        e("void_vein", "wave", "..#...", ".##.#.", "#.###.", ".+##.#", "..#.#.", "...#..");
+        e("tidemark", "wave", "..+#..", "..##..", "######", "..##..", "#.##.#", ".####.");
+        e("heather", "dots", ".+.+..", "+#+#+.", ".###..", "..#.+.", "..##+.", "..#...");
+        e("ridge", "zigzag", "......", "..+...", ".+##..", ".###+.", "######", "######");
+        e("keeper", "studs", "......", "..##..", ".#..#.", "#.++.#", ".#..#.", "..##..");
+        e("clarsach", "rays", "####..", "#..#..", "#.+.#.", "#..#.#", "#...##", "######");
+        e("birlinn", "scales", "..#...", "..##..", "..#+#.", "..#...", "######", ".####.");
+        e("wolf", "zigzag", "#....#", "##..##", "######", "#+##+#", ".####.", "..##..");
+        e("salmon", "scales", "......", "..###.", "#####+", ".####.", "#.##..", "......");
+        e("citadel", "crenel", "#.##.#", "######", ".####.", ".#+##.", ".####.", "######");
+        e("undercity", "rungs", ".#..#.", "######", "##..##", "##..##", "##+###", ".#..#.");
+        e("nexus", "studs", "..##..", "######", ".#..#.", ".#+.#.", "######", "..##..");
+        e("root", "knot", "..##..", "..+#..", ".####.", "#.##.#", "#.#..#", "..#...");
+        e("ember", "zigzag", "..#...", ".##.#.", ".####.", "######", "##++##", ".####.");
+        e("frost", "diamond", "#.#.#.", ".###..", "##+##.", ".###..", "#.#.#.", "..#...");
+        e("storm", "zigzag", "...##.", "..##..", ".#+##.", "...##.", "..##..", ".##...");
+        e("crown", "crenel", "#.##.#", "#.##.#", "######", "#+##+#", "######", "......");
+        e("claymore", "inlay", "..+#..", "..##..", "..##..", "######", "..##..", "..##..");
+        e("ring_cross", "double", "..##..", ".#++#.", "######", ".#++#.", "..##..", "..##..");
+        e("triskele", "knot", ".##...", "#..#..", "#.+.##", "##.+.#", "..#..#", "...##.");
+        e("tartan", "checks", "..##..", ".#..#.", "#.+#.#", "#.##.#", ".#..#.", "..##..");
+        e("mist", "dots", ".####.", "#....#", "#.+#.#", "#.##.#", "#....#", ".####.");
+        e("dwarven", "crenel", "######", "##+###", "..##..", "..##..", "..##..", "..##..");
+        e("eon", "wave", "######", "#.....", "#.###.", "#.#+#.", "#...#.", "#####.");
+        e("lopan", "wave", "#...#.", ".#.#..", "..+...", ".#.#..", "#...#.", "......");
     }
 
-    /** A trim's layer picture: white where the trim lies (tinted when drawn), clear elsewhere. layer 1 or 2. */
+    /** A line pattern's tone at column x of a three-row band (row r 0..2): 0 none, 2 metal, 3 bright. */
+    static int band(String style, int x, int r) {
+        int m4 = Math.floorMod(x, 4), m3 = Math.floorMod(x, 3), m6 = Math.floorMod(x, 6);
+        boolean on = switch (style) {
+            case "inlay" -> r == 1;
+            case "double" -> r != 1;
+            case "dots" -> r == 1 && (x & 1) == 0;
+            case "zigzag" -> r == new int[]{2, 1, 0, 1}[m4];
+            case "wave" -> r == new int[]{1, 0, 0, 1, 2, 2}[m6];
+            case "rungs" -> r != 1 || m3 == 0;
+            case "diamond" -> r == 1 || m4 == 2;
+            case "knot" -> r == 0 ? m4 != 3 : r == 2 ? m4 != 1 : (m4 == 1 || m4 == 3);
+            case "stitch" -> r == 1 && m3 != 2;
+            case "studs" -> r == 1 ? m3 != 2 : m3 == 1;
+            case "crenel" -> r == 1 || (r == 0 && ((x >> 1) & 1) == 0);
+            case "rays" -> m3 == 0 || r == 2;
+            case "scales" -> r == 0 ? (m4 == 1 || m4 == 2) : r == 1 && (m4 == 0 || m4 == 3);
+            case "checks" -> r == 1 ? (x & 1) == 1 : (x & 1) == 0;
+            default -> r == 1;
+        };
+        if (!on) return 0;
+        return (r == 0 || (r == 1 && x == 0)) ? 3 : 2;
+    }
+
+    /** The emblem's tone at (x, y) of a 6x6 cell: 0 none, 2 metal, 3 bright. */
+    static int emblem(ArmourTrim t, int x, int y) {
+        String[] rows = EMBLEMS.get(t.key());
+        if (rows == null || x < 0 || y < 0 || x >= 6 || y >= 6) return 0;
+        char ch = rows[y].charAt(x);
+        return ch == '+' ? 3 : ch == '#' ? 2 : 0;
+    }
+
+    /** The trim metal at a pixel before shading below it (0 none, 2 metal, 3 bright). */
+    static int metal(int code, int kind, int f, int x, int y, int fw, int fh) {
+        ArmourTrim t = ARMOUR[code - 1];
+        boolean side = f >= 2, front = f == 3;
+        if (x < 0 || y < 0 || x >= fw || y >= fh) return 0;
+        if (kind == 4 && side && y < fh - 5) return 0;   // boots cover only the foot
+        if (kind == 6 && side && y < fh - 4) return 0;   // the waist only the hips
+        if (kind == 1 && front && x >= 1 && x <= fw - 2 && y >= 3) return 0;   // the helmet's open face
+        if (!side) return 0;
+        String line = LINES.getOrDefault(t.key(), "inlay");
+        if (fw == 16 && fh == 16) return emblem(t, x - 5, y - 5);   // over the item's picture
+        switch (kind) {
+            case 1 -> {
+                if (front && y <= 1 && (x == fw / 2 || x == fw / 2 - 1)) return y == 0 && x == fw / 2 - 1 ? 3 : 2;   // the brow mark
+                if (front && t.edge() && y >= 3 && (x == 0 || x == fw - 1) && y < fh - 1) return y == 3 ? 3 : 2;
+                if (y >= 1 && y <= 2) return band(line, x, y);   /* two rows round the brow */
+            }
+            case 2 -> {
+                if (front && x >= 1 && y >= 2 && y < 8) { int em = emblem(t, x - 1, y - 2); if (em > 0) return em; }
+                if (f == 5 && (x == fw / 2 - 1) && y >= 2 && y <= 8 && t.edge()) return y == 2 ? 3 : 2;
+                if (y >= 9 && y <= 10) return band(line, x, y - 8);
+            }
+            case 3 -> {                                                      /* narrow faces: one row of the pattern */
+                if (y == 4) return band(line, x, 1);
+                if (y == 10 && t.edge()) return band("inlay", x, 1);
+            }
+            case 4 -> { if (y == fh - 5) return band(line, x, 1); }
+            case 5 -> {
+                if (front && y == 5 && (x == 1 || x == 2)) return x == 1 ? 3 : 2;   // a stud on the knee cop
+                if (y == 8) return band(line, x, 1);
+            }
+            case 6 -> { if (y == fh - 2 && !front) return band(line, x, 1); if (front && y == fh - 4 && (x == fw / 2 || x == fw / 2 - 1)) return 3; }
+            default -> { }
+        }
+        return 0;
+    }
+
+    /** A trim pixel's tone: 0 none, 1 the groove of shadow under the metal, 2 metal, 3 bright. */
+    public static int tone(int code, int kind, int f, int x, int y, int fw, int fh) {
+        int m = metal(code, kind, f, x, y, fw, fh);
+        if (m > 0) return m;
+        if (f >= 2 && y > 0 && !(kind == 2 && f == 3 && y <= 8) && metal(code, kind, f, x, y - 1, fw, fh) > 0 && !(kind == 1 && f == 3 && x >= 1 && x <= fw - 2 && y >= 3)
+                && !(kind == 4 && y < fh - 5) && !(kind == 6 && y < fh - 4)) return 1;
+        return 0;
+    }
+
+    /** An armour trim's pixels on one face of a layer box (kind 1 helmet .. 6 waist; face 0 top .. 5 back). */
+    public static boolean armourMask(int code, int kind, int f, int x, int y, int fw, int fh) { return tone(code, kind, f, x, y, fw, fh) >= 2; }
+
+    /** A trim's layer picture: grey levels where the trim lies (tinted by its material when drawn), clear elsewhere. */
     static int[] layer(int code, int layer) {
         int[] img = new int[64 * 32];
         if (layer == 1) { box(img, code, 0, 0, 8, 8, 8, 1); box(img, code, 16, 16, 8, 12, 4, 2); box(img, code, 40, 16, 4, 12, 4, 3); box(img, code, 0, 16, 4, 12, 4, 4); }
@@ -234,12 +342,12 @@ public final class MarshintineTrims {
         int[][] faces = {{u + d, v, w, d}, {u + d + w, v, w, d}, {u, v + d, d, h}, {u + d, v + d, w, h}, {u + d + w, v + d, d, h}, {u + d + w + d, v + d, w, h}};
         for (int f = 0; f < 6; f++) {
             int fx = faces[f][0], fy = faces[f][1], fw = faces[f][2], fh = faces[f][3];
-            for (int y = 0; y < fh; y++) for (int x = 0; x < fw; x++)
-                if (armourMask(code, kind, f, x, y, fw, fh)) {
-                    int k = (x + y) % 2 == 0 ? 255 : 228;   // a little sparkle in the metal
-                    if (y == 0 && f >= 2) k = 255;
-                    img[(fy + y) * 64 + fx + x] = 0xFF000000 | k << 16 | k << 8 | k;
-                }
+            for (int y = 0; y < fh; y++) for (int x = 0; x < fw; x++) {
+                int t = tone(code, kind, f, x, y, fw, fh);
+                if (t == 0) continue;
+                int k = t == 3 ? 255 : t == 2 ? 196 : 82;
+                img[(fy + y) * 64 + fx + x] = 0xFF000000 | k << 16 | k << 8 | k;
+            }
         }
     }
 
