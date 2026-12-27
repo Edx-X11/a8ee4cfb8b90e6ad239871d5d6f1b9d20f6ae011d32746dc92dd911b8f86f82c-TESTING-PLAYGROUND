@@ -79,7 +79,7 @@
     <li>Download the server zip above and unpack it.</li>
     <li>Run <code>start-server.sh</code> (Linux, macOS, BSD) or <code>start-server.bat</code> (Windows). The first start writes
         <code>marshintine_server_properties.prop</code>, a commented settings file: edit it and restart.</li>
-    <li>Players join on port <b>48320</b> (open it on your router for friends outside your network).</li>
+    <li>Players join on port <b>48320</b>. The server asks your router to open it automatically (UPnP); if your router can't, the console says how to open it by hand.</li>
   </ol>
 
   <h2>What it can do</h2>
@@ -91,6 +91,7 @@
     <tr><th>Game rules</th><td>keepInventory, daylight and weather cycles, mob spawning, PvP, fall damage, spawn radius, tick speed and more, per realm.</td></tr>
     <tr><th>Updates</th><td>The server checks for a new version every day, tells you (or downloads it), and <code>restart</code> finishes it.
         Plugins made for an older game are switched off with the reason.</td></tr>
+    <tr><th>Port forwarding</th><td>The server opens its port on your router by itself (UPnP) and shows the address friends can join with.</td></tr>
     <tr><th>Running it</th><td>A web panel, automatic saves and backups, spawn protection, idle kick, chat anti-spam, systemd and FreeBSD rc.d files.</td></tr>
   </table>
 
