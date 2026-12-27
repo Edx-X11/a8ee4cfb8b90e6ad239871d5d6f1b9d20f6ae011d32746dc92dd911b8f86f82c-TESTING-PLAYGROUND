@@ -1292,7 +1292,7 @@ public final class MarshLauncherApp {
         HeroPanel(String title, String sub) {
             this.title = title; this.sub = sub;
             // hero/01.jpg, 02.jpg, ...: each release adds its best shot as the next number; the 12 newest are shown
-            for (int i = 1; i <= 99; i++) {
+            for (int i = 1; i <= 9999; i++) {   /* v0.1.158: past hero 99 too */
                 try (java.io.InputStream in = MarshLauncherApp.class.getResourceAsStream(String.format("hero/%02d.jpg", i))) {
                     if (in == null) break;
                     java.awt.image.BufferedImage im = ImageIO.read(in); if (im != null) shots.add(im);
