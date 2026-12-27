@@ -51,6 +51,12 @@ Shaped blocks place **turned to you**: stairs rise away from you, and a vertical
 
 ![The two benches](../screenshots/masonry-benches.jpg)
 
+## Light and shade (v0.1.163)
+
+Carvings take light like the rest of the world. A carving that covers its whole footprint (a slab, stairs, a panel lying flat) stops the sun, so a carved roof shades the room beneath it; posts, walls and anything with a gap right through let light past. Each face takes the light from the side it faces, so a slab's underside is as dim as the room below and its top is in the sun, and corners where parts meet (a stair's tread and riser, a carving against a wall) fall into soft shade.
+
+![A carved roof shading the room beneath it](../screenshots/masonry-shade.jpg)
+
 ## Limits
 
 - A chunk holds at most 1024 carved blocks.
@@ -69,4 +75,5 @@ Carved blocks live in the realm's `masonry/` folder: one compressed file for eac
 - `MarshintineMasonryBench`: the bench screen. `MarshintineMasonryArt`: pictures, names, recipes.
 - States of the shape host (255): 36 carved block, 37..40 Mason's Bench, 41..44 Joiner's Bench. Items 747..753, and 768 the Mason's Hammer.
 - Showcase: `shaped x y z shape facing mat meta flip`, `runecut x y z rune faces mat meta`; a shot named `..._mason` (or `..._masonj`) shows a bench's screen.
-- Tests: `V01160MasonryTest`, `V01162HammerTest`.
+- v0.1.163: `Carve.shades()` (a carving that stops the sun); in `MarshintineMeshBuilder`, `carvedShade` (sky tops and the flood), per-face light in `emitCarved`, corner shade `carveAo` / `partFilled`.
+- Tests: `V01160MasonryTest`, `V01162HammerTest`, `V01163ShadeTest`.
