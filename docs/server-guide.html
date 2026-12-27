@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Marshintine - Server guide</title>
+<style>
+  :root { --bg:#141019; --card:#1e1826; --line:#352b40; --text:#f2ecf4; --muted:#b4a8bc; --pink:#f472b6; --heather:#8e5c8a; --moss:#6fa84e; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:radial-gradient(ellipse at top, #2a1f33 0%, var(--bg) 60%); color:var(--text); font:16px/1.55 system-ui, -apple-system, "Segoe UI", Ubuntu, sans-serif; }
+  header { padding:56px 20px 28px; text-align:center; }
+  h1 { margin:0; font-size:clamp(34px, 6vw, 58px); letter-spacing:.14em; color:var(--pink); font-weight:800; }
+  .tag { color:var(--muted); margin-top:6px; letter-spacing:.06em; }
+  main { max-width:980px; margin:0 auto; padding:0 20px 60px; }
+  .hero { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:26px; text-align:center; }
+  .big { display:inline-block; margin:14px 0 6px; padding:16px 34px; border-radius:999px; background:var(--pink); color:#1a0f19; font-weight:800; font-size:19px; text-decoration:none; }
+  .big:hover { filter:brightness(1.08); }
+  .small { color:var(--muted); font-size:14px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:14px; margin-top:22px; }
+  .os { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:18px; }
+  .os h3 { margin:0 0 4px; font-size:17px; }
+  .os .sub { color:var(--muted); font-size:13px; margin-bottom:10px; }
+  .os a.dl { display:block; margin:6px 0; padding:8px 12px; border-radius:10px; background:#2a2233; border:1px solid var(--line); color:var(--text); text-decoration:none; font-size:14px; word-break:break-all; }
+  .os a.dl:hover { border-color:var(--pink); }
+  .os a.guide { color:var(--pink); font-size:14px; }
+  h2 { margin:40px 0 10px; color:var(--pink); font-size:22px; }
+  ol li { margin:6px 0; }
+  code { background:#2a2233; padding:2px 6px; border-radius:6px; font-size:14px; }
+  footer { text-align:center; color:var(--muted); font-size:13px; padding:30px; border-top:1px solid var(--line); }
+  a { color:var(--pink); }
+</style>
+<style>
+  pre { background:#2a2233; border:1px solid var(--line); border-radius:10px; padding:12px 14px; overflow:auto; font-size:14px; }
+  table { width:100%; border-collapse:collapse; font-size:15px; }
+  td, th { text-align:left; padding:8px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { color:var(--muted); font-weight:600; }
+  .os pre { font-size:12px; white-space:pre-wrap; word-break:break-all; padding:10px; }
+  nav.top { text-align:center; margin-top:10px; font-size:14px; }
+  nav.top a { margin:0 8px; }
+</style>
+
+<style>
+  .toc { columns:2; column-gap:30px; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px 22px; }
+  .toc a { display:block; margin:3px 0; text-decoration:none; }
+  .note { background:#2a1f33; border-left:4px solid var(--pink); border-radius:8px; padding:10px 14px; margin:12px 0; }
+  .warn { background:#33261f; border-left:4px solid #e0a050; border-radius:8px; padding:10px 14px; margin:12px 0; }
+  h3 { margin:22px 0 6px; font-size:18px; }
+  pre { white-space:pre-wrap; word-break:break-word; }
+  @media (max-width:700px) { .toc { columns:1; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>MARSHINTINE</h1>
+  <div class="tag">SERVER GUIDE</div>
+  <nav class="top"><a href="server.html">Server and Tools</a> &middot; <a href="index.html">Download the game</a> &middot; <a href="https://github.com/Edx-X11/a8ee4cfb8b90e6ad239871d5d6f1b9d20f6ae011d32746dc92dd911b8f86f82c-TESTING-PLAYGROUND/blob/main/docs/wiki/Server-Plugins.md">Plugin reference</a></nav>
+</header>
+<main>
+<p>Everything from "I want a server" to "my friends are playing on it", and your first plugin. Each step says what to do on Windows, macOS, Linux and FreeBSD.</p>
+<div class="toc">
+  <a href="#where">1. Where to run it</a><a href="#java">2. Install Java 21</a><a href="#get">3. Get the server</a><a href="#first">4. First start and settings</a>
+  <a href="#lan">5. Friends on your own network</a><a href="#upnp">6. Friends over the internet: automatic</a><a href="#forward">7. Port forwarding by hand</a>
+  <a href="#ip">8. Find your public IP</a><a href="#cgnat">9. When forwarding can't work (CGNAT)</a><a href="#ddns">10. An address that doesn't change</a>
+  <a href="#firewall">11. Firewalls</a><a href="#test">12. Test it from outside</a><a href="#service">13. Keep it running</a><a href="#admin">14. Looking after it</a>
+  <a href="#protect">15. Protection and DDoS</a><a href="#rbis">16. Your first RBIScript plugin</a><a href="#js">17. Your first JavaScript plugin</a>
+  <a href="#java-plugin">18. Your first Java plugin</a><a href="#trouble">19. Troubleshooting</a>
+</div>
+
+<h2 id="where">1. Where to run it</h2>
+<table>
+<tr><th>Your own PC</th><td>Easiest. The server runs while the PC is on. Fine for a few friends; play on the same PC at the same time if it has the memory.</td></tr>
+<tr><th>A spare computer or Raspberry Pi 5</th><td>Always on, quiet and cheap to run. Any 64-bit Linux, FreeBSD or Windows machine with Java 21 works (arm64 too).</td></tr>
+<tr><th>A rented server (VPS)</th><td>A public address, good bandwidth and often DDoS protection included. No router or port forwarding to deal with. 2 cores and 4 GB is a good start.</td></tr>
+<tr><th>Docker</th><td>For people who already use it: one command, the realm in a volume.</td></tr>
+</table>
+<p><b>Memory:</b> 2 GB for up to 4 players, 4 GB for about 10, 6&ndash;8 GB for 20 or more, or with a big view distance. The setup tool asks; you can change it later in <code>memory.env</code>.</p>
+
+<h2 id="java">2. Install Java 21</h2>
+<table>
+<tr><th>Windows</th><td>The setup tool offers to install it for you. By hand: <code>winget install EclipseAdoptium.Temurin.21.JRE</code>, or the installer from <a href="https://adoptium.net">adoptium.net</a>.</td></tr>
+<tr><th>macOS</th><td><code>brew install openjdk@21</code>, or the .pkg from <a href="https://adoptium.net">adoptium.net</a>.</td></tr>
+<tr><th>Debian / Ubuntu / Raspberry Pi OS</th><td><code>sudo apt install openjdk-21-jre-headless</code></td></tr>
+<tr><th>Fedora</th><td><code>sudo dnf install java-21-openjdk-headless</code></td></tr>
+<tr><th>Arch</th><td><code>sudo pacman -S jre21-openjdk-headless</code></td></tr>
+<tr><th>FreeBSD</th><td><code>sudo pkg install openjdk21</code></td></tr>
+</table>
+<p>Check it with <code>java -version</code>: it should say 21 or higher.</p>
+
+<h2 id="get">3. Get the server</h2>
+<h3>With the setup tool (recommended)</h3>
+<ol>
+  <li>Download the tool for your system from <a href="server.html">Server and Tools</a>.</li>
+  <li>Windows: double-click <code>setup-server.bat</code>. Linux/BSD: <code>sh setup-server.sh</code>. macOS: double-click <code>setup-server.command</code>.</li>
+  <li>Answer the questions: the folder, server name, realm name, seed, world type, difficulty, how many players, the port, your player name (you become an operator), memory, visitors or friends, whitelist, automatic updates, automatic port forwarding and RbiJS.</li>
+  <li>Agree to the EULA and let it start the server.</li>
+</ol>
+<p>Run the tool again on the same folder whenever you like: it updates the server and keeps your settings, realms and plugins.</p>
+<h3>By hand</h3>
+<pre>unzip marshintine-server-&lt;version&gt;.zip
+cd headlessmarshintine
+./start-server.sh          # Windows: start-server.bat</pre>
+<h3>Docker</h3>
+<pre>docker run -d --name marshintine --restart unless-stopped \
+  -p 48320:48320 -v marshintine:/data ghcr.io/edx-x11/marshintine-server
+docker attach marshintine    # the console (detach with Ctrl+P then Ctrl+Q)</pre>
+
+<h2 id="first">4. First start and settings</h2>
+<p>The first start makes the realm and writes <code>marshintine_server_properties.prop</code>, a settings file with a comment on every line. Stop the server (<code>stop</code>), edit the file and start it again. The ones most people change:</p>
+<table>
+<tr><th><code>server_name</code>, <code>motd</code></th><td>the name and the welcome message</td></tr>
+<tr><th><code>max_players</code></th><td>how many at once</td></tr>
+<tr><th><code>open</code></th><td><code>true</code>: anyone with the address may join as a visitor (they can look, not build). <code>false</code>: friends of the server profile only.</td></tr>
+<tr><th><code>whitelist</code>, <code>whitelisted</code></th><td>only the listed players may join (names or UUIDs)</td></tr>
+<tr><th><code>ops</code></th><td>operators: they can use server commands in game</td></tr>
+<tr><th><code>difficulty</code>, <code>world_type</code>, <code>view_distance</code></th><td>how the world plays</td></tr>
+<tr><th><code>spawn_protection</code></th><td>blocks round the spawn that only operators may change</td></tr>
+<tr><th><code>upnp</code></th><td>automatic port forwarding (section 6)</td></tr>
+</table>
+<p>The realm's game rules (keepInventory, PvP, daylight cycle&hellip;) are in <code>realms/&lt;realm&gt;/gamerules.rbis</code>, or use <code>gamerule keepInventory true</code> at the console.</p>
+
+<h2 id="lan">5. Friends on your own network</h2>
+<p>Players in the same house join with the server computer's <b>local IP</b> and the port, for example <code>192.168.1.20:48320</code>. Find the local IP:</p>
+<table>
+<tr><th>Windows</th><td><code>ipconfig</code> in a terminal: the <b>IPv4 Address</b> of your Ethernet or Wi-Fi adapter</td></tr>
+<tr><th>macOS</th><td><code>ipconfig getifaddr en0</code> (Wi-Fi) or System Settings &gt; Network &gt; Details</td></tr>
+<tr><th>Linux</th><td><code>hostname -I</code> or <code>ip -4 addr</code></td></tr>
+<tr><th>FreeBSD</th><td><code>ifconfig | grep "inet "</code></td></tr>
+</table>
+<p>Local IPs start with <code>192.168.</code>, <code>10.</code> or <code>172.16&ndash;31.</code>. Realms on your network also show up in the game's LAN list.</p>
+
+<h2 id="upnp">6. Friends over the internet: automatic</h2>
+<p>With <code>upnp: true</code> (the default) the server asks your router to open its port. Watch the console when it starts:</p>
+<pre>[SERVER] Port forwarding: TCP port 48320 is open on the router. Players outside your network can join at 81.2.69.160:48320</pre>
+<p>Give your friends that address. That's it. The server keeps the opening alive while it runs and closes it when it stops; <code>status</code> shows it any time.</p>
+<p>If instead it says <i>no UPnP router answered</i> or <i>the router refused</i>, either turn on UPnP in your router's settings (often under Advanced &gt; UPnP or NAT) or forward the port by hand (section 7). If it says the router's address <i>is not public</i>, read section 9.</p>
+
+<h2 id="forward">7. Port forwarding by hand</h2>
+<ol>
+  <li><b>Give the server computer a fixed local IP</b>, so the rule keeps pointing at it. In your router look for <i>DHCP reservation</i>, <i>Address reservation</i> or <i>Static lease</i> and reserve the server's current local IP (section 5) for it.</li>
+  <li><b>Open your router's page.</b> Its address is your <i>default gateway</i>:
+    <ul>
+      <li>Windows: <code>ipconfig</code>, the <b>Default Gateway</b> line</li>
+      <li>macOS: <code>route -n get default | grep gateway</code></li>
+      <li>Linux: <code>ip route | grep default</code></li>
+      <li>FreeBSD: <code>netstat -rn | grep default</code></li>
+    </ul>
+    Type it into a browser (usually <code>192.168.1.1</code>, <code>192.168.0.1</code> or <code>10.0.0.1</code>). The login is often on a sticker on the router.</li>
+  <li><b>Find the forwarding page.</b> Its name varies: <i>Port Forwarding</i>, <i>Virtual Server</i>, <i>NAT</i>, <i>Applications</i>, <i>Gaming</i> or <i>Firewall &gt; Port rules</i>.</li>
+  <li><b>Add a rule:</b> protocol <b>TCP</b>, external port <b>48320</b>, internal port <b>48320</b>, internal IP (or device) <b>the server's local IP</b>. Name it Marshintine and save.</li>
+  <li><b>Allow it through the server computer's firewall</b> (section 11), then test it (section 12).</li>
+</ol>
+<div class="note">Changed <code>port</code> in the settings? Forward that number instead. Only TCP is needed. Never put the server computer in the router's "DMZ": that opens every port.</div>
+
+<h2 id="ip">8. Find your public IP</h2>
+<p>Your public IP is the address the internet sees for your whole home. Friends outside your network use it with the port, e.g. <code>81.2.69.160:48320</code>.</p>
+<ul>
+  <li>The server prints it when port forwarding works, and <code>status</code> shows it.</li>
+  <li>Or open <a href="https://ifconfig.me">ifconfig.me</a> or <a href="https://icanhazip.com">icanhazip.com</a> in a browser on the server's network.</li>
+  <li>Or in a terminal: <code>curl ifconfig.me</code></li>
+</ul>
+<div class="warn">Only share your public IP with people you trust: anyone who has it can find roughly where you are and try to flood your connection. A whitelist and the flood guard help; a rented server keeps your home address out of it entirely.</div>
+
+<h2 id="cgnat">9. When forwarding can't work (CGNAT)</h2>
+<p>Some providers (many mobile, fibre and satellite ones) share one public address between many homes. Your router then has an address like <code>100.64.x.x</code>&ndash;<code>100.127.x.x</code> (or a <code>10.</code> address) on its internet side, different from what <a href="https://ifconfig.me">ifconfig.me</a> shows, and no forwarding rule can reach you. The server tells you when it spots this. Ways round it:</p>
+<ul>
+  <li><b>Ask your provider for a public IPv4 address.</b> Many give one for free or a small fee.</li>
+  <li><b>A private network for you and your friends:</b> <a href="https://tailscale.com">Tailscale</a> or <a href="https://www.zerotier.com">ZeroTier</a>. Everyone installs it and joins your network; friends join with your Tailscale/ZeroTier IP. Free for small groups, and nothing is opened to the internet.</li>
+  <li><b>Rent a server (VPS)</b> and run Marshintine there: it has its own public address.</li>
+</ul>
+
+<h2 id="ddns">10. An address that doesn't change</h2>
+<p>Most home connections get a new public IP now and then. A free <b>dynamic DNS</b> name follows it, so friends can use <code>myglen.duckdns.org:48320</code> forever. Many routers have DDNS built in (look for <i>DDNS</i> or <i>Dynamic DNS</i>); otherwise use <a href="https://www.duckdns.org">DuckDNS</a> or <a href="https://www.noip.com">No-IP</a> and their small updater.</p>
+
+<h2 id="firewall">11. Firewalls</h2>
+<table>
+<tr><th>Windows</th><td>When Windows asks whether Java may use the network, tick <b>Private</b> (and Public if the server is on a public network) and allow it. Or in an administrator PowerShell:<br><code>New-NetFirewallRule -DisplayName "Marshintine" -Direction Inbound -Protocol TCP -LocalPort 48320 -Action Allow</code></td></tr>
+<tr><th>macOS</th><td>System Settings &gt; Network &gt; Firewall: if it's on, allow incoming connections for Java when asked.</td></tr>
+<tr><th>Ubuntu / Debian (ufw)</th><td><code>sudo ufw allow 48320/tcp</code></td></tr>
+<tr><th>Fedora / RHEL (firewalld)</th><td><code>sudo firewall-cmd --permanent --add-port=48320/tcp &amp;&amp; sudo firewall-cmd --reload</code></td></tr>
+<tr><th>FreeBSD (pf)</th><td>in <code>/etc/pf.conf</code>: <code>pass in proto tcp to port 48320</code>, then <code>sudo pfctl -f /etc/pf.conf</code></td></tr>
+<tr><th>VPS</th><td>also open TCP 48320 in your provider's control-panel firewall ("security group").</td></tr>
+</table>
+<p>The web panel (port 25580) is for you only: don't forward it.</p>
+
+<h2 id="test">12. Test it from outside</h2>
+<ul>
+  <li>With the server running, try a port checker such as <a href="https://canyouseeme.org">canyouseeme.org</a> with port 48320. "Success" means friends can reach it.</li>
+  <li>Or join from a phone hotspot or another house with your public address.</li>
+  <li>Joining your own public address from inside your network doesn't work on every router ("NAT loopback"): use the local IP at home.</li>
+</ul>
+
+<h2 id="service">13. Keep it running</h2>
+<table>
+<tr><th>Linux (systemd)</th><td>Copy the server to <code>/opt/marshintine</code>, then <code>sudo cp marshintine-server.service /etc/systemd/system/ &amp;&amp; sudo systemctl enable --now marshintine-server</code>. Logs: <code>journalctl -u marshintine-server -f</code>.</td></tr>
+<tr><th>FreeBSD (rc.d)</th><td><code>sudo cp marshintine.rc /usr/local/etc/rc.d/marshintine</code>, <code>sudo sysrc marshintine_enable=YES</code>, <code>sudo service marshintine start</code>.</td></tr>
+<tr><th>Windows</th><td>Task Scheduler &gt; Create Task: trigger <i>At startup</i>, action <code>start-server.bat</code> in the server folder, tick "Run whether user is logged on or not".</td></tr>
+<tr><th>macOS</th><td>Add <code>start-server.command</code> to System Settings &gt; General &gt; Login Items.</td></tr>
+<tr><th>Docker</th><td><code>--restart unless-stopped</code> (as in section 3).</td></tr>
+<tr><th>Over SSH</th><td>run it inside <code>tmux</code> or <code>screen</code> so it keeps going when you log out.</td></tr>
+</table>
+<p><code>restart</code> at the console saves, stops and starts the server again (the start scripts loop on it).</p>
+
+<h2 id="admin">14. Looking after it</h2>
+<ul>
+  <li><b>Operators:</b> <code>op Ailsa</code>. Operators can use <code>/gamerule</code>, <code>/kick</code>, <code>/whitelist</code> and the rest in game.</li>
+  <li><b>Whitelist:</b> <code>whitelist on</code>, <code>whitelist add Ailsa</code> (or a UUID: safest, as names can change hands).</li>
+  <li><b>Moderation:</b> <code>kick</code>, <code>ban</code>, <code>unban &lt;uuid&gt;</code>, <code>ipban &lt;address&gt;</code>.</li>
+  <li><b>Backups:</b> automatic every hour into <code>backups/</code> (the newest 5 are kept), or <code>backup</code> now. Copy them somewhere else now and then.</li>
+  <li><b>Updates:</b> the server tells you when a new version is out; type <code>update</code>, then <code>restart</code>. Or set <code>auto_update: "download"</code>.</li>
+  <li><b>Logs:</b> <code>logs/latest.log</code>, older ones gzipped beside it.</li>
+  <li><b>Web panel:</b> the address and its token are printed at start: players, the log and commands from a browser on the server computer.</li>
+  <li><b>Something broke after adding a plugin?</b> Start with <code>--safe-mode</code> (no plugins) and check <code>plugins/disabled.txt</code>.</li>
+</ul>
+
+<h2 id="protect">15. Protection and DDoS</h2>
+<p>The server has a <b>flood guard</b>, on by default:</p>
+<ul>
+  <li>at most 12 new connections a minute from one address (<code>connections_per_minute</code>);</li>
+  <li>at most 4 players from one address at once (<code>players_per_ip</code>; a family shares one address);</li>
+  <li>each connection has a budget of messages and data; flooding drops it;</li>
+  <li>connections that never finish joining are capped and time out, and chat is limited to 8 lines in 4 seconds;</li>
+  <li>three strikes in ten minutes ban the address for <code>flood_ban_minutes</code> (15). <code>guard</code> shows what it has done; <code>ipban</code> / <code>ipunban</code> by hand.</li>
+</ul>
+<div class="warn"><b>What no server can do on its own:</b> stop a flood big enough to fill your internet line (a "volumetric DDoS"). That traffic jams the line before the server even sees it, so it has to be stopped upstream. If that's a worry:
+<ul style="margin:6px 0 0">
+<li>keep your home address private: a whitelist, Tailscale/ZeroTier for friends (section 9), and don't post your IP;</li>
+<li>host on a VPS or game host that includes DDoS protection (many do, at no extra cost);</li>
+<li>put a TCP proxy service with DDoS filtering in front of the server, so players connect to the proxy and never see your address;</li>
+<li>if you're attacked at home, restarting the router often gives you a new public IP.</li>
+</ul></div>
+
+<h2 id="rbis">16. Your first RBIScript plugin</h2>
+<p>RBIScript plugins need nothing extra and can't harm the computer (they're sandboxed).</p>
+<ol>
+  <li>In the server folder, make <code>plugins/scripts/hello.rbis</code>:
+<pre>// @name hello
+// @version 1.0.0
+// @description My first plugin
+
+var greeting = server.config_get("greeting", "&amp;6Hello, %player%!")
+
+// someone joins: greet them
+server.on(:join, fn(e) {
+    server.tell(e.player, greeting.replace("%player%", e.player))
+})
+
+// a command: /hello
+server.command("hello", "/hello", fn(player, args) {
+    return "Hello to you too, " + player + "!"
+})</pre></li>
+  <li>Start the server, or type <code>plugin enable hello</code> if it's running. The console says <code>enabled hello 1.0.0 (rbis)</code>.</li>
+  <li>Join and type <code>/hello</code> in chat.</li>
+  <li>Open <code>plugins/config/hello/config.rbis</code>: the server wrote <code>greeting</code> there. Change it, then <code>plugin reload hello</code>.</li>
+</ol>
+<p>Next: <code>server.on(:chat, ...)</code> (return <code>false</code> to stop a message), <code>server.every(20 * 60, fn() {...})</code> (once a minute), <code>server.players()</code>, <code>server.set_block(x, y, z, id)</code>. Errors appear in the console with the plugin's name, and <code>plugins/disabled.txt</code> says why a plugin didn't start. Note: <code>{...}</code> inside RBIScript text is filled in from variables, so use <code>%player%</code>-style placeholders. Full list: <a href="https://github.com/Edx-X11/a8ee4cfb8b90e6ad239871d5d6f1b9d20f6ae011d32746dc92dd911b8f86f82c-TESTING-PLAYGROUND/blob/main/docs/wiki/Server-Plugins.md">the plugin reference</a>.</p>
+
+<h2 id="js">17. Your first JavaScript plugin</h2>
+<ol>
+  <li>Install RbiJS: run the setup tool and tick RbiJS, or download the jars in <a href="server/rbijs-jars.txt">rbijs-jars.txt</a> into the server's <code>rbijs/</code> folder.</li>
+  <li>Make <code>plugins/scripts/hello.js</code>:
+<pre>// @name hello_js
+const greeting = marsh.config.getString("greeting", "&amp;6Hello, %player%!");
+marsh.on("join", e =&gt; marsh.tell(e.player, greeting.replace("%player%", e.player)));
+marsh.command("hello", "/hello", false, (player, args) =&gt; `Hello to you too, ${player}!`);</pre></li>
+  <li>Restart the server (or <code>plugin enable hello_js</code>) and try <code>/hello</code>.</li>
+</ol>
+<p>JavaScript plugins are sandboxed too: no files, network or processes, only <code>marsh</code>.</p>
+
+<h2 id="java-plugin">18. Your first Java plugin</h2>
+<p>Jar plugins are trusted (they run with the server's full access), for developers who want everything.</p>
+<ol>
+  <li>Install a JDK 21 (not just the JRE) and copy <code>plugin-examples/java/</code> from the server folder.</li>
+  <li>Edit <code>src/com/example/welcome/Welcome.java</code>: it implements <code>MarshServerPlugin</code>, and registers commands and listeners in <code>onEnable(ServerContext ctx)</code>.</li>
+  <li>Set your plugin's name and main class in <code>marsh-plugin.rbis</code>.</li>
+  <li>Build it against the server: <code>sh build.sh /path/to/server</code> (on Windows run the two commands inside it by hand).</li>
+  <li>Copy the jar into <code>plugins/</code> and restart, or <code>plugin enable &lt;name&gt;</code>.</li>
+</ol>
+<p>Set <code>game_max</code> in the manifest when you only tested up to a version: newer servers then switch the plugin off with a clear reason instead of letting it misbehave.</p>
+
+<h2 id="trouble">19. Troubleshooting</h2>
+<table>
+<tr><th>Friends can't connect</th><td>Is the server running and saying "is open on port 48320"? Do they use your <b>public</b> IP (section 8) and the right port? Is the port forwarded (sections 6 and 7) and allowed in the firewall (11)? Does a port checker see it (12)? Is it CGNAT (9)?</td></tr>
+<tr><th>"Different game version"</th><td>Everyone needs the same Marshintine version as the server: update the game, or <code>update</code> the server.</td></tr>
+<tr><th>"Your data folder or mods differ"</th><td>The player's mods must match the server's <code>mods/</code>.</td></tr>
+<tr><th>"This realm is for the host's friends"</th><td>Set <code>open: true</code>, or add them to the whitelist.</td></tr>
+<tr><th>"Too many players from your network"</th><td>Raise <code>players_per_ip</code>.</td></tr>
+<tr><th>Java not found / wrong version</th><td>Install Java 21 (section 2); on Windows open a new window afterwards.</td></tr>
+<tr><th>It's slow</th><td>More memory (<code>memory.env</code>), a smaller <code>view_distance</code>, and check <code>status</code> for memory use.</td></tr>
+<tr><th>A plugin misbehaves</th><td><code>plugin disable &lt;name&gt;</code>, read the console and <code>plugins/disabled.txt</code>, or start with <code>--safe-mode</code>.</td></tr>
+</table>
+<p>Still stuck? <code>./start-server.sh --help</code> lists every start option, and <a href="https://github.com/Edx-X11/a8ee4cfb8b90e6ad239871d5d6f1b9d20f6ae011d32746dc92dd911b8f86f82c-TESTING-PLAYGROUND/blob/main/docs/wiki/Server-Plugins.md">the plugin reference</a> lists every command and setting.</p>
+</main>
+<footer>Marshintine is proprietary software: running a server means agreeing to the <a href="https://github.com/Edx-X11/a8ee4cfb8b90e6ad239871d5d6f1b9d20f6ae011d32746dc92dd911b8f86f82c-TESTING-PLAYGROUND/blob/main/EULA.md">EULA</a>.</footer>
+</body>
+</html>

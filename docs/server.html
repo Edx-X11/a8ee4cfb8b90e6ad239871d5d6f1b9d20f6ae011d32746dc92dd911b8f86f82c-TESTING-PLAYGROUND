@@ -43,7 +43,7 @@
 <header>
   <h1>MARSHINTINE</h1>
   <div class="tag">SERVER AND TOOLS</div>
-  <nav class="top"><a href="index.html">Download the game</a> &middot; <a href="play.html">How to Play</a> &middot; <a id="rel" href="#">All releases</a></nav>
+  <nav class="top"><a href="server-guide.html">Server guide</a> &middot; <a href="index.html">Download the game</a> &middot; <a href="play.html">How to Play</a> &middot; <a id="rel" href="#">All releases</a></nav>
 </header>
 <main>
   <section class="hero">
@@ -51,6 +51,8 @@
     <a class="big" id="primary" href="#">Download the server</a>
     <div class="small" id="version">Finding the newest build&hellip;</div>
   </section>
+
+  <div class="hero" style="margin-top:18px"><b>New to running a server?</b> The <a href="server-guide.html">Server guide</a> walks through everything: installing Java, port forwarding, finding your public IP, firewalls, keeping it running, protection, and your first plugin.</div>
 
   <h2>Easiest: the setup tool</h2>
   <p>It downloads the newest server, asks a few questions (server name, world, players, your operator name, memory&hellip;),
@@ -92,6 +94,7 @@
     <tr><th>Updates</th><td>The server checks for a new version every day, tells you (or downloads it), and <code>restart</code> finishes it.
         Plugins made for an older game are switched off with the reason.</td></tr>
     <tr><th>Port forwarding</th><td>The server opens its port on your router by itself (UPnP) and shows the address friends can join with.</td></tr>
+    <tr><th>Protection</th><td>A flood guard against connection and message floods, with temporary bans for repeat offenders (see the guide for what it can and can't stop).</td></tr>
     <tr><th>Running it</th><td>A web panel, automatic saves and backups, spawn protection, idle kick, chat anti-spam, systemd and FreeBSD rc.d files.</td></tr>
   </table>
 
