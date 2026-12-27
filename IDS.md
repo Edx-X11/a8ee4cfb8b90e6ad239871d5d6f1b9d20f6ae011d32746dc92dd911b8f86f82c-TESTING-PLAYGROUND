@@ -389,6 +389,81 @@ Creature kinds 23 (Storm Sentinel) and 24 (Sky Wisp) are the citadel guardians (
 | 775 | whinstone_ashlar | Whinstone Ashlar | flattened block 775. Craft: Basalt and Highland Slate crossed, 4 (v0.1.170) |
 | 776 | sandstone_ashlar | Sandstone Ashlar | flattened block 776. Craft: 4 Sandstone, 4 (v0.1.170) |
 | 777 | mossy_drystane | Mossy Drystane | flattened block 777. Craft: Drystane and Lush Cave Moss, 1 (v0.1.170) |
+| 778 | rippled_glass | Rippled Glass | flattened glass block (carrier Clear Glass 26) (v0.1.171) |
+| 779 | frosted_glass | Frosted Glass | flattened glass block (carrier Clear Glass 26) (v0.1.171) |
+| 780 | crown_glass | Crown Glass | flattened glass block (carrier Clear Glass 26) (v0.1.171) |
+| 781 | diamond_leaded_glass | Diamond-Leaded Glass | flattened glass block (carrier Clear Glass 26) (v0.1.171) |
+| 782 | reinforced_glass | Reinforced Glass | flattened glass block (carrier Clear Glass 26) (v0.1.171) |
+| 783 | old_glass | Old Glass | flattened glass block (carrier Clear Glass 26) (v0.1.171) |
+| 784 | bone_white_tinted_glass | Bone White Tinted Glass | flattened glass block (carrier Clear Glass 26) (v0.1.171) |
+| 785 | mist_grey_tinted_glass | Mist Grey Tinted Glass | flattened glass block (carrier Clear Glass 26) (v0.1.171) |
+| 786 | slate_grey_tinted_glass | Slate Grey Tinted Glass | flattened glass block (carrier Clear Glass 26) (v0.1.171) |
+| 787 | peat_black_tinted_glass | Peat Black Tinted Glass | flattened glass block (carrier Clear Glass 26) (v0.1.171) |
+| 788 | bog_brown_tinted_glass | Bog Brown Tinted Glass | flattened glass block (carrier Clear Glass 26) (v0.1.171) |
+| 789 | rowan_red_tinted_glass | Rowan Red Tinted Glass | flattened glass block (carrier Clear Glass 26) (v0.1.171) |
+| 790 | amber_tinted_glass | Amber Tinted Glass | flattened glass block (carrier Clear Glass 26) (v0.1.171) |
+| 791 | gorse_yellow_tinted_glass | Gorse Yellow Tinted Glass | flattened glass block (carrier Clear Glass 26) (v0.1.171) |
+| 792 | bracken_green_tinted_glass | Bracken Green Tinted Glass | flattened glass block (carrier Clear Glass 26) (v0.1.171) |
+| 793 | pine_green_tinted_glass | Pine Green Tinted Glass | flattened glass block (carrier Clear Glass 26) (v0.1.171) |
+| 794 | loch_teal_tinted_glass | Loch Teal Tinted Glass | flattened glass block (carrier Clear Glass 26) (v0.1.171) |
+| 795 | sky_blue_tinted_glass | Sky Blue Tinted Glass | flattened glass block (carrier Clear Glass 26) (v0.1.171) |
+| 796 | lapis_blue_tinted_glass | Lapis Blue Tinted Glass | flattened glass block (carrier Clear Glass 26) (v0.1.171) |
+| 797 | heather_purple_tinted_glass | Heather Purple Tinted Glass | flattened glass block (carrier Clear Glass 26) (v0.1.171) |
+| 798 | thistle_magenta_tinted_glass | Thistle Magenta Tinted Glass | flattened glass block (carrier Clear Glass 26) (v0.1.171) |
+| 799 | bell_pink_tinted_glass | Bell Pink Tinted Glass | flattened glass block (carrier Clear Glass 26) (v0.1.171) |
+| 800 | rippled_glass_pane | Rippled Glass Pane | flattened pane (carrier Clear Glass Pane 69) (v0.1.171) |
+| 801 | frosted_glass_pane | Frosted Glass Pane | flattened pane (carrier Clear Glass Pane 69) (v0.1.171) |
+| 802 | crown_glass_pane | Crown Glass Pane | flattened pane (carrier Clear Glass Pane 69) (v0.1.171) |
+| 803 | diamond_leaded_glass_pane | Diamond-Leaded Glass Pane | flattened pane (carrier Clear Glass Pane 69) (v0.1.171) |
+| 804 | reinforced_glass_pane | Reinforced Glass Pane | flattened pane (carrier Clear Glass Pane 69) (v0.1.171) |
+| 805 | old_glass_pane | Old Glass Pane | flattened pane (carrier Clear Glass Pane 69) (v0.1.171) |
+| 806 | bone_white_tinted_glass_pane | Bone White Tinted Glass Pane | flattened pane (carrier Clear Glass Pane 69) (v0.1.171) |
+| 807 | mist_grey_tinted_glass_pane | Mist Grey Tinted Glass Pane | flattened pane (carrier Clear Glass Pane 69) (v0.1.171) |
+| 808 | slate_grey_tinted_glass_pane | Slate Grey Tinted Glass Pane | flattened pane (carrier Clear Glass Pane 69) (v0.1.171) |
+| 809 | peat_black_tinted_glass_pane | Peat Black Tinted Glass Pane | flattened pane (carrier Clear Glass Pane 69) (v0.1.171) |
+| 810 | bog_brown_tinted_glass_pane | Bog Brown Tinted Glass Pane | flattened pane (carrier Clear Glass Pane 69) (v0.1.171) |
+| 811 | rowan_red_tinted_glass_pane | Rowan Red Tinted Glass Pane | flattened pane (carrier Clear Glass Pane 69) (v0.1.171) |
+| 812 | amber_tinted_glass_pane | Amber Tinted Glass Pane | flattened pane (carrier Clear Glass Pane 69) (v0.1.171) |
+| 813 | gorse_yellow_tinted_glass_pane | Gorse Yellow Tinted Glass Pane | flattened pane (carrier Clear Glass Pane 69) (v0.1.171) |
+| 814 | bracken_green_tinted_glass_pane | Bracken Green Tinted Glass Pane | flattened pane (carrier Clear Glass Pane 69) (v0.1.171) |
+| 815 | pine_green_tinted_glass_pane | Pine Green Tinted Glass Pane | flattened pane (carrier Clear Glass Pane 69) (v0.1.171) |
+| 816 | loch_teal_tinted_glass_pane | Loch Teal Tinted Glass Pane | flattened pane (carrier Clear Glass Pane 69) (v0.1.171) |
+| 817 | sky_blue_tinted_glass_pane | Sky Blue Tinted Glass Pane | flattened pane (carrier Clear Glass Pane 69) (v0.1.171) |
+| 818 | lapis_blue_tinted_glass_pane | Lapis Blue Tinted Glass Pane | flattened pane (carrier Clear Glass Pane 69) (v0.1.171) |
+| 819 | heather_purple_tinted_glass_pane | Heather Purple Tinted Glass Pane | flattened pane (carrier Clear Glass Pane 69) (v0.1.171) |
+| 820 | thistle_magenta_tinted_glass_pane | Thistle Magenta Tinted Glass Pane | flattened pane (carrier Clear Glass Pane 69) (v0.1.171) |
+| 821 | bell_pink_tinted_glass_pane | Bell Pink Tinted Glass Pane | flattened pane (carrier Clear Glass Pane 69) (v0.1.171) |
+| 822 | rippled_glass_slab | Rippled Glass Slab | flattened slab (carrier Cobblestone Slab 179; digs and sounds like glass) (v0.1.171) |
+| 823 | frosted_glass_slab | Frosted Glass Slab | flattened slab (carrier Cobblestone Slab 179; digs and sounds like glass) (v0.1.171) |
+| 824 | crown_glass_slab | Crown Glass Slab | flattened slab (carrier Cobblestone Slab 179; digs and sounds like glass) (v0.1.171) |
+| 825 | diamond_leaded_glass_slab | Diamond-Leaded Glass Slab | flattened slab (carrier Cobblestone Slab 179; digs and sounds like glass) (v0.1.171) |
+| 826 | reinforced_glass_slab | Reinforced Glass Slab | flattened slab (carrier Cobblestone Slab 179; digs and sounds like glass) (v0.1.171) |
+| 827 | old_glass_slab | Old Glass Slab | flattened slab (carrier Cobblestone Slab 179; digs and sounds like glass) (v0.1.171) |
+| 828 | bone_white_tinted_glass_slab | Bone White Tinted Glass Slab | flattened slab (carrier Cobblestone Slab 179; digs and sounds like glass) (v0.1.171) |
+| 829 | mist_grey_tinted_glass_slab | Mist Grey Tinted Glass Slab | flattened slab (carrier Cobblestone Slab 179; digs and sounds like glass) (v0.1.171) |
+| 830 | slate_grey_tinted_glass_slab | Slate Grey Tinted Glass Slab | flattened slab (carrier Cobblestone Slab 179; digs and sounds like glass) (v0.1.171) |
+| 831 | peat_black_tinted_glass_slab | Peat Black Tinted Glass Slab | flattened slab (carrier Cobblestone Slab 179; digs and sounds like glass) (v0.1.171) |
+| 832 | bog_brown_tinted_glass_slab | Bog Brown Tinted Glass Slab | flattened slab (carrier Cobblestone Slab 179; digs and sounds like glass) (v0.1.171) |
+| 833 | rowan_red_tinted_glass_slab | Rowan Red Tinted Glass Slab | flattened slab (carrier Cobblestone Slab 179; digs and sounds like glass) (v0.1.171) |
+| 834 | amber_tinted_glass_slab | Amber Tinted Glass Slab | flattened slab (carrier Cobblestone Slab 179; digs and sounds like glass) (v0.1.171) |
+| 835 | gorse_yellow_tinted_glass_slab | Gorse Yellow Tinted Glass Slab | flattened slab (carrier Cobblestone Slab 179; digs and sounds like glass) (v0.1.171) |
+| 836 | bracken_green_tinted_glass_slab | Bracken Green Tinted Glass Slab | flattened slab (carrier Cobblestone Slab 179; digs and sounds like glass) (v0.1.171) |
+| 837 | pine_green_tinted_glass_slab | Pine Green Tinted Glass Slab | flattened slab (carrier Cobblestone Slab 179; digs and sounds like glass) (v0.1.171) |
+| 838 | loch_teal_tinted_glass_slab | Loch Teal Tinted Glass Slab | flattened slab (carrier Cobblestone Slab 179; digs and sounds like glass) (v0.1.171) |
+| 839 | sky_blue_tinted_glass_slab | Sky Blue Tinted Glass Slab | flattened slab (carrier Cobblestone Slab 179; digs and sounds like glass) (v0.1.171) |
+| 840 | lapis_blue_tinted_glass_slab | Lapis Blue Tinted Glass Slab | flattened slab (carrier Cobblestone Slab 179; digs and sounds like glass) (v0.1.171) |
+| 841 | heather_purple_tinted_glass_slab | Heather Purple Tinted Glass Slab | flattened slab (carrier Cobblestone Slab 179; digs and sounds like glass) (v0.1.171) |
+| 842 | thistle_magenta_tinted_glass_slab | Thistle Magenta Tinted Glass Slab | flattened slab (carrier Cobblestone Slab 179; digs and sounds like glass) (v0.1.171) |
+| 843 | bell_pink_tinted_glass_slab | Bell Pink Tinted Glass Slab | flattened slab (carrier Cobblestone Slab 179; digs and sounds like glass) (v0.1.171) |
+| 844 | wrought_iron_bars | Wrought Iron Bars | flattened bars (carrier Iron Grate 44) (v0.1.171) |
+| 845 | copper_bars | Copper Bars | flattened copper bars, weathering stage 0 (carrier 44) (v0.1.171) |
+| 846 | tarnished_copper_bars | Tarnished Copper Bars | flattened copper bars, weathering stage 1 (carrier 44) (v0.1.171) |
+| 847 | weathered_copper_bars | Weathered Copper Bars | flattened copper bars, weathering stage 2 (carrier 44) (v0.1.171) |
+| 848 | verdigris_copper_bars | Verdigris Copper Bars | flattened copper bars, weathering stage 3 (carrier 44) (v0.1.171) |
+| 849 | waxed_copper_bars | Waxed Copper Bars | flattened waxed copper bars, stage 0 (carrier 44) (v0.1.171) |
+| 850 | waxed_tarnished_copper_bars | Waxed Tarnished Copper Bars | flattened waxed copper bars, stage 1 (carrier 44) (v0.1.171) |
+| 851 | waxed_weathered_copper_bars | Waxed Weathered Copper Bars | flattened waxed copper bars, stage 2 (carrier 44) (v0.1.171) |
+| 852 | waxed_verdigris_copper_bars | Waxed Verdigris Copper Bars | flattened waxed copper bars, stage 3 (carrier 44) (v0.1.171) |
 
 **The Flattening (v0.1.170).** Block ids are no longer limited to one byte. A chunk keeps a second, 16-bit layer for ids
 above 255; a cell holding such a *flattened block* keeps its carrier (a legacy block that behaves the same) in the byte.
@@ -396,7 +471,7 @@ A flattened block's id is also its item id, from 772 up to 65,535, append-only l
 name (`marshintine:<item key>`; states without an item take brackets, `marshintine:timber_stairs[129]`), and each realm
 keeps `blocks.palette` (id and name per line) so ids that ever move are converted after a backup. New blocks from now on
 are flattened blocks, not states. Terrain extension tiles 256..263 are the first flattened blocks' faces. Next free:
-item and block 778, stone state 162, standing-stone meta 45, cluster-host meta 200, tile 264 (mob tile 148, mob kind 41).
+item and block 853, stone state 162, standing-stone meta 45, cluster-host meta 200, tile 291 (mob tile 148, mob kind 41). v0.1.171 Glassworks: items and blocks 778..852 (22 glasses as blocks, panes and slabs; wrought iron bars; copper bars in four weathering stages and waxed), terrain extension tiles 264..290; the atlases are 64 rows tall (items to 1096).
 
 Undercity machinery (v0.1.137), Smooth Stone states with no item and no drop: 117 empty Starcradle (tile 210), 118 dead
 portal (211), 119 breaker open (tile 212), 120 breaker closed (213, glows), 121 lit Starcradle (214, glows), 122 live

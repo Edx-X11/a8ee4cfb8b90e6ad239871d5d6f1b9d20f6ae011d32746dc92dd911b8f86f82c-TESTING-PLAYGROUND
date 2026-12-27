@@ -169,7 +169,7 @@ public final class SoundEngine {
         for (int i = 0; i < n; i++) buf[i] = (float) Math.tanh(raw[i] * v * 1.6);
         return buf;
     }
-    public static void playBlock(int blockId, boolean breaking) { if (blockId > 255 && MarshintineFlatBlocks.isFlat(blockId)) blockId = MarshintineFlatBlocks.carrier(blockId);   /* v0.1.170 sounds like its carrier */ MarshintineSubtitles.add(breaking ? "Block broken" : "Block placed", 0); triggerMaterial((byte) blockId, breaking ? 0.26 : 0.20, breaking ? 1.0 : 1.18, true); }
+    public static void playBlock(int blockId, boolean breaking) { if (blockId > 255 && MarshintineFlatBlocks.isFlat(blockId)) blockId = MarshintineFlatBlocks.soundAs(blockId);   /* v0.1.170 sounds like its carrier */ MarshintineSubtitles.add(breaking ? "Block broken" : "Block placed", 0); triggerMaterial((byte) blockId, breaking ? 0.26 : 0.20, breaking ? 1.0 : 1.18, true); }
 
     /**
      * v0.1.7 machine and firework sounds, all synthesized: piston thud, hopper click, dispenser and dropper clicks,

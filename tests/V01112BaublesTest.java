@@ -19,9 +19,9 @@ public class V01112BaublesTest {
         }
         check(named && MarshintineItemRegistry.LAST_EXTRA >= 595 && MarshintineBaubles.LAST_ITEM - MarshintineBaubles.FIRST_ITEM == 24, "items 571..595: shards, canisters, packs and 22 baubles");
         check(icons && art.size() == 25, "each has its own icon (" + art.size() + " distinct)");
-        check(MarshintineAtlasMap.ROWS == 48 && MarshintineAtlasMap.EXT_MAX >= 595 && MarshintineAtlasMap.itemSlot(595)[1] == 32 && MarshintineAtlasMap.itemSlot(584)[1] == 31, "the item sheet grew to 48 rows; 595 sits in row 32");
+        check(MarshintineAtlasMap.ROWS >= 48 /* v0.1.171 raised it to 64 */ && MarshintineAtlasMap.EXT_MAX >= 595 && MarshintineAtlasMap.itemSlot(595)[1] == 32 && MarshintineAtlasMap.itemSlot(584)[1] == 31, "the item sheet grew to 48 rows; 595 sits in row 32");
         int[] ext = MarshintineAtlasExt.extendItems(new int[512 * 512], 512, 512);
-        check(ext.length == 512 * 512 * 3, "the extended sheet is three times the file's height");
+        check(ext.length == 512 * 512 * (MarshintineAtlasMap.ROWS / 16), "the extended sheet is ROWS / 16 times the file's height (three in v0.1.112, four since v0.1.171)");
         { int[] s = MarshintineAtlasMap.itemSlot(MarshintineBaubles.CIRCLET); int cell = 32, x0 = s[0] * cell, y0 = s[1] * cell, lit = 0;
           for (int y = 0; y < cell; y++) for (int x = 0; x < cell; x++) if ((ext[(y0 + y) * 512 + x0 + x] >>> 24) != 0) lit++;
           check(lit > 60, "the Circlet's icon is painted in its new cell (" + lit + " pixels)"); }

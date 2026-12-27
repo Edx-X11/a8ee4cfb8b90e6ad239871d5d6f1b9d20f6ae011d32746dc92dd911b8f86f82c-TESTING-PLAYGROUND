@@ -272,7 +272,7 @@ public final class MarshintineDedicatedServer {
         public void tell(UUID u, String m) { coop.tell(u, m); }
         public void kick(UUID u, String reason) { MarshintineCoop.Remote r = coop.players.get(u); if (r != null) { coop.tell(u, "* " + (reason == null || reason.isBlank() ? "You were kicked" : reason)); coop.command("/kick " + r.name, null); } }
         public String console(String line) { return command(line); }
-        public int getBlock(int x, int y, int z) { return world.getBlockIfLoaded(x, y, z) & 0xFF; }
+        public int getBlock(int x, int y, int z) { return world.getBlockIdIfLoaded(x, y, z); }   /* v0.1.170 full ids */
         public void setBlock(int x, int y, int z, int b, int m) { world.setBlock(x, y, z, b, m); }
         public long ticks() { return (long) worldTicks; }
         public String gameRule(String n) { return rules.text(n); }

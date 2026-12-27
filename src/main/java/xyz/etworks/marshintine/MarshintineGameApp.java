@@ -229,8 +229,8 @@ public final class MarshintineGameApp {
             @Override public void chat(String msg) { g.chat.addMessage(msg); }
             @Override public void give(int itemId, int count) { if (g.menu != null) g.menu.giveOrDrop(itemId, count); }
             @Override public void drop(int itemId, int count, double x, double y, double z) { for (int i = 0; i < count; i++) g.drops.add(new ItemDrop(itemId, x, y, z)); }
-            @Override public int getBlock(int x, int y, int z) { return g.chunkWorld.getBlockIfLoaded(x, y, z) & 0xFF; }
-            @Override public void setBlock(int x, int y, int z, int id) { if (g.chunkWorld.isAreaLoaded(x, z, 0)) { g.chunkWorld.setBlock(x, y, z, (byte) id); g.net.sendBlock(x, y, z, id); } }
+            @Override public int getBlock(int x, int y, int z) { return g.chunkWorld.getBlockIdIfLoaded(x, y, z); }   /* v0.1.170 full ids */
+            @Override public void setBlock(int x, int y, int z, int id) { if (g.chunkWorld.isAreaLoaded(x, z, 0)) { g.chunkWorld.setBlock(x, y, z, id);   /* v0.1.170 a flattened id keeps its bits */ g.net.sendBlock(x, y, z, id); } }
             @Override public double[] playerPos() { return new double[]{g.px, g.py, g.pz}; }
             @Override public long ticks() { return (long) g.worldTicks; }
             @Override public String weather() { return g.weather.current.name().toLowerCase(java.util.Locale.ROOT); }
@@ -672,6 +672,7 @@ public final class MarshintineGameApp {
         weather.tickAudio(dt, skyExposure < 0.2f);
         if (MarshintineGameRules.current.is("doLeafDecay")) MarshintineLeafDecay.tick(chunkWorld, dt, this::spawnLeafDrop);   // v0.1.66
         tickHotSprings(dt);   // v0.1.73
+        MarshintineGlassworks.tick(chunkWorld, px, pz, dt, worldRng);   /* v0.1.171 copper bars weather */
         farmTimer += dt;
         loaderTimer += dt;
         if (loaderTimer >= 1.5f) { loaderTimer = 0f; MarshintineAstral.keepLoaded(chunkWorld); }   /* v0.1.97 chunk loaders */
@@ -874,9 +875,10 @@ public final class MarshintineGameApp {
             byte tid = chunkWorld.getBlock(targetBlock[0], targetBlock[1], targetBlock[2]); int tool = MarshintineToolWear.heldOrHand(selectedSlot);   // v0.1.91: a broken tool digs like a hand
             // Hardness and the right tool come from data/marshintine_blocks.rbis (v0.1.4); hardness -1 cannot be broken
             // v0.1.69: the classic timings (MarshintineMining): speed / hardness / 30 a tick, / 100 without a good enough tool
+            int tflat = chunkWorld.getFlatIfLoaded(targetBlock[0], targetBlock[1], targetBlock[2]);   /* v0.1.171 a flattened block digs like the block it names (glass slabs dig like glass) */
             boolean carvedT = MarshintineMasonry.isCarved(tid, chunkWorld.getMeta(targetBlock[0], targetBlock[1], targetBlock[2]));   /* v0.1.160 a carved block digs as its stone or wood */
-            boolean harvest = carvedT ? MarshintineTools121.canHarvest(tool, MarshintineMasonryPlay.mineAs(targetBlock[0], targetBlock[1], targetBlock[2]), MarshintineMasonryPlay.mineMeta(targetBlock[0], targetBlock[1], targetBlock[2])) : MarshintineTools121.canHarvest(tool, tid & 0xFF, chunkWorld.getMeta(targetBlock[0], targetBlock[1], targetBlock[2]));
-            int mineId = carvedT ? MarshintineMasonryPlay.mineAs(targetBlock[0], targetBlock[1], targetBlock[2]) : MarshintinePumpkins.mineAs(tid, chunkWorld.getMeta(targetBlock[0], targetBlock[1], targetBlock[2]));   // v0.1.71: pumpkins cut like wood
+            boolean harvest = carvedT ? MarshintineTools121.canHarvest(tool, MarshintineMasonryPlay.mineAs(targetBlock[0], targetBlock[1], targetBlock[2]), MarshintineMasonryPlay.mineMeta(targetBlock[0], targetBlock[1], targetBlock[2])) : tflat != 0 ? MarshintineTools121.canHarvest(tool, MarshintineFlatBlocks.mineAs(tflat), 0) : MarshintineTools121.canHarvest(tool, tid & 0xFF, chunkWorld.getMeta(targetBlock[0], targetBlock[1], targetBlock[2]));
+            int mineId = carvedT ? MarshintineMasonryPlay.mineAs(targetBlock[0], targetBlock[1], targetBlock[2]) : tflat != 0 ? MarshintineFlatBlocks.mineAs(tflat) : MarshintinePumpkins.mineAs(tid, chunkWorld.getMeta(targetBlock[0], targetBlock[1], targetBlock[2]));   // v0.1.71: pumpkins cut like wood
             int effLvl = Math.max("EFFICIENCY".equals(ToolAttributeSystem.slotEnchantName.get(selectedSlot)) ? ToolAttributeSystem.slotEnchantLevel.getOrDefault(selectedSlot, 1) : 0, heldEnch(MarshintineEnchants.EFFICIENCY));   // v0.1.92
             float mult = MarshintineMining.perSecond(mineId, tool, harvest, effLvl, gear.miningMultiplier(MarshintineBlockData.tool(mineId))) * MarshintineShrines.miningScale() * MarshintineSkyForge.digScale(heldEnch(MarshintineEnchants.SKYFORGED) > 0 ? menu.invTags[selectedSlot] : 0) * MarshintineBaubles.digScale();   /* v0.1.112 Miner's Bands */   // v0.1.75: Gormal, or the gods' anger; v0.1.108 Skyforged
             boolean guardedDrive = MarshintineVoidNet.protectedDrive(veil.blocks, targetBlock[0], targetBlock[1], targetBlock[2]);
@@ -2474,7 +2476,7 @@ public final class MarshintineGameApp {
     }
     void spawnBlockDrops(int id, int x, int y, int z, int fortune) {
         int flatWas = id > 255 && MarshintineFlatBlocks.isFlat(id) ? id : MarshintineFlatBlocks.takeReplaced(x, y, z, id);   /* v0.1.170 a flattened block drops itself, however it was broken */
-        if (flatWas != 0) id = MarshintineFlatBlocks.carrier(flatWas);
+        if (flatWas != 0) id = MarshintineFlatBlocks.mineAs(flatWas);   /* v0.1.171: the harvest rule of the block it digs like */
         if (creative) { if (MarshintineSigns.isSign(id)) signs.remove(x, y, z); return; }   // Creative breaking drops nothing
         if (breakingTool >= 0 && !MarshintineTools121.canHarvest(breakingTool, id, lastBrokenMeta)) { breakingTool = -1; return; }   // v0.1.21 harvest tiers
         if (flatWas != 0) { breakingTool = -1; drops.add(new ItemDrop(flatWas, x + 0.5, y + 0.4, z + 0.5)); return; }

@@ -4,7 +4,7 @@
 the old floor of the world into the deep strata, and find what was left behind: empty villages, buried halls and
 citadels floating in the high air. Build, farm, sail, fight, and share a realm with friends.
 
-*Alpha v0.1.170. Proprietary software, see [LICENSE](LICENSE) and the [EULA](EULA.md).*
+*Alpha v0.1.171. Proprietary software, see [LICENSE](LICENSE) and the [EULA](EULA.md).*
 
 ![Highland meadows](docs/screenshots/highland-meadows.jpg)
 
@@ -39,6 +39,7 @@ JavaScript (RbiJS), keep themselves up to date and have game rules, operators an
 
 ## What to expect
 
+- Glassworks: six kinds of glass (rippled, frosted, crown, diamond-leaded, reinforced, old) and sixteen tints, each as a block, a pane and a slab, plus wrought iron bars and copper bars that weather to verdigris unless you wax them.
 - Room for every block to come: since the Flattening, every block has a name like `marshintine:drystane`, new blocks get real ids up to 65,535, and `/setblock` and `/fill` take names. Start with Highland stonework: drystane dykes and coping, granite setts and dressed ashlar.
 - Single Life, a permadeath mode: one life on Hard with no cheats, and when you fall you wander on as an Explorer.
 - Data packs for each world in RBIScript or plain JSON, game rules you can set per realm (keep inventory, daylight, weather, hunger and more), a choice of starter kit or bonus box, and death cairns that keep your things safe.

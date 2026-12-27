@@ -865,7 +865,7 @@ public final class MarshintineMeshBuilder {
                     if (dir <= 1) { X = snap.baseWx + i; Y = pv; Z = snap.baseWz + j; }
                     else if (dir <= 3) { X = snap.baseWx + i; Y = yMin + j; Z = snap.baseWz + pv; }
                     else { X = snap.baseWx + pv; Y = yMin + j; Z = snap.baseWz + i; }
-                    target = ((sig & 0xFFL) == (ICE & 0xFFL) || MarshintineAtlasExt.translucent((int) ((sig >>> 8) & 31), (int) ((sig >>> 13) & 31))) ? translucent : opaque;   // ice and v0.1.13 stained glass
+                    target = ((sig & 0xFFL) == (ICE & 0xFFL) || MarshintineAtlasExt.translucent((int) ((sig >>> 8) & 31), (int) (((sig >>> 13) & 31) | ((sig >>> 63) << 5))) || MarshintineFlatBlocks.translucentTile((int) ((sig >>> 8) & 31), (int) (((sig >>> 13) & 31) | ((sig >>> 63) << 5)))) ? translucent : opaque;   /* v0.1.171 + see-through flattened glass */   // ice and v0.1.13 stained glass
                     target.light(((lsig >>> 8) & 0xFF) / 255f, MarshintineLightColours.pack((lsig & 0xFF) / 255f, (int) ((lsig >>> 16) & 15)));
                     if (blendLight()) target.light(target.lSky, target.lBlk, maskCol[o + 19], maskCol[o + 20], maskCol[o + 21]);   /* v0.1.148 the blended colour */
                     if (maskSmooth[j * na + i]) {   /* v0.1.148 Better Light: light set corner by corner (a smooth face never merges) */
@@ -1025,8 +1025,12 @@ public final class MarshintineMeshBuilder {
         return true;
     }
 
+    /** v0.1.171: the flattened id of the cube whose face is being worked out (0 for a legacy block). */
+    private int curFlat = 0;
+
     private boolean computeGenericFace(int lx, int y, int lz, int dir, FaceOut out) {
         out.smooth = false;   /* v0.1.148: the face object is reused; only smoothCorners sets this */
+        curFlat = snap.ext == null ? 0 : snap.extLocal(lx, y, lz);
         if (skipDeep && y + 1 <= deepCut) return false;
         byte b = snap.getLocal(lx, y, lz);
         if (b == WATER) return lavaFace(lx, y, lz, dir, out);   // v0.1.60
@@ -1236,7 +1240,8 @@ public final class MarshintineMeshBuilder {
                 | ((long) q0 << 43)
                 | ((long) q1 << 48)
                 | ((long) q2 << 53)
-                | ((long) q3 << 58);
+                | ((long) q3 << 58)
+                | ((long) ((vTile >> 5) & 1) << 63);   /* v0.1.171: rows 32..63 (the extension tiles of the flattened blocks) */
         return sig == 0L ? 1L : sig; // 0 is reserved for "no face"
     }
 
@@ -1489,7 +1494,7 @@ public final class MarshintineMeshBuilder {
         if (n == ICE) return s != ICE;                     // solid faces show through ice; ice-to-ice faces are culled
         if (n == ROSE_GLASS_B) return s != ROSE_GLASS_B;   // rose glass panes join seamlessly (v0.1.5)
         if (n == LEAVES || n == (byte) 97) return s != n || !OptifineVisualEngine.smartLeaves;   /* v0.1.170 fix: leaves have holes, so what's behind them keeps its faces (the ground under fallen leaves showed the void); Smart Leaves still hides the faces between two leaf blocks */
-        if (n == CLEAR_GLASS) return s != CLEAR_GLASS;     /* v0.1.170 fix: the faces next to clear glass were culled as if it were stone, so you saw through them into the void; glass-to-glass still joins */
+        if (n == CLEAR_GLASS) return s != CLEAR_GLASS || curFlat != snap.extLocal(lx, y, lz);   /* v0.1.171: two kinds of glass show the face between them */     /* v0.1.170 fix: the faces next to clear glass were culled as if it were stone, so you saw through them into the void; glass-to-glass still joins */
         if (n == WATER || WATERLOGGED[n & 0xFF]) return s != WATER;
         if (OPEN[n & 0xFF]) return true;
         if (n == (byte) MarshintineStates114.STONE_HOST && MarshintineLibrary.lectern(snap.metaLocal(lx, y, lz))) return true;   /* v0.1.142: a lectern hides nothing behind it */
@@ -2420,6 +2425,7 @@ public final class MarshintineMeshBuilder {
     private void emitSpecial(int lx, int y, int lz, byte b) {
         int wx = snap.baseWx + lx, wz = snap.baseWz + lz;
         col(1f, 1f, 1f);
+        if (snap.ext != null && emitFlatShape(lx, y, lz, wx, wz, b)) return;   /* v0.1.171 flattened panes, slabs and bars */
         if (b == GLOW_LICHEN && emitLichen(lx, y, lz, wx, wz)) return;
         if ((b & 0xFF) == MarshintineLamps.CLUSTER && MarshintineLamps.isCandleMeta(snap.metaLocal(lx, y, lz))) { emitCandles(wx, y, wz, snap.metaLocal(lx, y, lz)); return; }   /* v0.1.151 */
         if (emitDecor(lx, y, lz, wx, wz, b & 0xFF)) return;   // v0.1.13 roofs, panes, chandeliers, sconces, frames, racks
@@ -2915,6 +2921,30 @@ public final class MarshintineMeshBuilder {
         if (stained) { translucent.light(opaque.lSky, opaque.lBlk, opaque.lR, opaque.lG, opaque.lB); seeThrough = true; }
         for (float[] bx : MarshintineConnectShapes.boxes(b, (x, yy, z) -> snap.getLocal(x, yy, z), lx, y, lz)) tintBox(wx, y, wz, bx, t[0] * T16, t[1] * T16, tint);
         seeThrough = false;
+    }
+
+    /**
+     * v0.1.171: a flattened block with a shape of its own: a pane or bars (joined to their neighbours like the pane or grate
+     * they stand on) or a half-height slab. See-through ones go to the translucent pass.
+     */
+    private boolean emitFlatShape(int lx, int y, int lz, int wx, int wz, byte b) {
+        int id = snap.extLocal(lx, y, lz);
+        if (id == 0) return false;
+        MarshintineFlatBlocks.Def d = MarshintineFlatBlocks.get(id);
+        if (d == null || d.shape() == MarshintineFlatBlocks.SHAPE_CUBE) return false;
+        int[] t = MarshintineAtlasExt.tile(d.side());
+        float tu = t[0] * T16, tv = t[1] * T16;
+        if (d.translucent()) { translucent.light(opaque.lSky, opaque.lBlk, opaque.lR, opaque.lG, opaque.lB); seeThrough = true; }
+        try {
+            if (d.shape() == MarshintineFlatBlocks.SHAPE_SLAB) {
+                boolean glassBelow = snap.getLocal(lx, y - 1, lz) == CLEAR_GLASS && d.translucent();
+                emitBox(wx, y, wz, new float[]{0, glassBelow ? 0.001f : 0, 0, 1, 0.5f, 1}, tu, tv);
+            } else {
+                int host = d.carrier() & 0xFF;
+                for (float[] bx : MarshintineConnectShapes.boxes(host, (x, yy, z) -> snap.getLocal(x, yy, z), lx, y, lz)) emitBox(wx, y, wz, bx, tu, tv);
+            }
+        } finally { seeThrough = false; }
+        return true;
     }
 
     /** A textured box tinted one colour (stained panes): like emitBox, with the colour multiplied in. */

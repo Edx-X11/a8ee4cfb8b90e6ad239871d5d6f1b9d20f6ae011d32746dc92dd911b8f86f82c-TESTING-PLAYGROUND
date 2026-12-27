@@ -41,6 +41,7 @@ public final class MarshintineBlockData {
 
     /** True when id is a block in the registry (or air/water). */
     public static boolean exists(int id) {
+        if (id > 255) return MarshintineFlatBlocks.isFlat(id);   // v0.1.170: an item id above 255 is no block unless it's a flattened one (it used to pass as id & 255)
         id &= 0xFF;
         if (id == 0 || id == 6) return true;
         MarshintineItemRegistry.ItemDef d = MarshintineItemRegistry.get(id);

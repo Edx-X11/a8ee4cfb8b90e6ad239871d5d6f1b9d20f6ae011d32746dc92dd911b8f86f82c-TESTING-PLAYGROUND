@@ -36,6 +36,10 @@ public class RbiNbtStructureEngine {
         public int rarity = 10;
         public final Set<String> biomes = new LinkedHashSet<>();   // empty = any biome
         public final List<Byte> paletteBlockIds = new ArrayList<>();
+        /** v0.1.170: full ids of the palette (a flattened block above 255 keeps its id here; paletteBlockIds holds its carrier). */
+        public final List<Integer> paletteFullIds = new ArrayList<>();
+        /** v0.1.170: flattened ids per voxel, null when the blueprint has none. */
+        public short[] flatVoxels;
         public final List<String> paletteNames = new ArrayList<>();
         public final List<Integer> rleData = new ArrayList<>();
         public final List<Poi> pois = new ArrayList<>();
@@ -83,6 +87,14 @@ public class RbiNbtStructureEngine {
     public static RbiNbtBlueprint find(String id) {
         for (RbiNbtBlueprint bp : BLUEPRINTS) if (bp.id.equals(id)) return bp;
         return null;
+    }
+
+    /** v0.1.170: the full block id at a blueprint cell (a flattened id above 255, else the byte read unsigned). */
+    public static int voxelId(RbiNbtBlueprint bp, int dx, int dy, int dz) {
+        if (dx < 0 || dy < 0 || dz < 0 || dx >= bp.sizeX || dy >= bp.sizeY || dz >= bp.sizeZ || bp.voxels == null) return 0;
+        int i = (dy * bp.sizeZ + dz) * bp.sizeX + dx;
+        if (bp.flatVoxels != null && bp.flatVoxels[i] != 0) return bp.flatVoxels[i] & 0xFFFF;
+        return bp.voxels[i] & 0xFF;
     }
 
     /** Block at a blueprint cell (air outside the box). */
@@ -135,7 +147,7 @@ public class RbiNbtStructureEngine {
             if (o.length >= 3) bp.pois.add(new Poi(m.group(1), Integer.parseInt(o[0].trim()), Integer.parseInt(o[1].trim()), Integer.parseInt(o[2].trim())));
         }
 
-        bp.paletteBlockIds.add((byte) 0);
+        bp.paletteBlockIds.add((byte) 0); bp.paletteFullIds.add(0);
         bp.paletteNames.add("marshintine:air");
         int pal = text.indexOf("\"palette\"");
         m = P_NAME.matcher(pal >= 0 ? text.substring(pal) : text);
@@ -144,7 +156,7 @@ public class RbiNbtStructureEngine {
             int id = resolveBlockId(name);
             if (id < 0) { bp.problems.add("unknown palette block " + name + " (placed as Highland Slate)"); id = 3; }
             bp.paletteNames.add(name);
-            bp.paletteBlockIds.add((byte) id);
+            bp.paletteBlockIds.add((byte) (id > 255 ? MarshintineFlatBlocks.carrier(id) : id)); bp.paletteFullIds.add(id);   // v0.1.170 flattened blocks keep their id
         }
 
         if ((m = P_RLE.matcher(text)).find()) {
@@ -167,10 +179,11 @@ public class RbiNbtStructureEngine {
             int count = Math.max(0, bp.rleData.get(r));
             int palIdx = bp.rleData.get(r + 1);
             sum += count;
-            byte id;
-            if (palIdx >= 0 && palIdx < bp.paletteBlockIds.size()) id = bp.paletteBlockIds.get(palIdx);
+            byte id; int full = 0;
+            if (palIdx >= 0 && palIdx < bp.paletteBlockIds.size()) { id = bp.paletteBlockIds.get(palIdx); full = palIdx < bp.paletteFullIds.size() ? bp.paletteFullIds.get(palIdx) : 0; }
             else { id = 0; bp.problems.add("palette index " + palIdx + " out of range (placed as air)"); }
-            for (int k = 0; k < count && cursor < total; k++) v[cursor++] = id;
+            if (full > 255 && bp.flatVoxels == null) bp.flatVoxels = new short[total];
+            for (int k = 0; k < count && cursor < total; k++) { if (full > 255) bp.flatVoxels[cursor] = (short) full; v[cursor++] = id; }
         }
         bp.rleTotal = sum;
         if (sum < total) bp.problems.add("blocks_rle covers " + sum + " of " + total + " voxels (padded with air)");
@@ -338,7 +351,7 @@ public class RbiNbtStructureEngine {
             if (bx < 0 || bx > 15 || bz < 0 || bz > 15 || by <= InfiniteChunkWorld.MIN_Y || by >= InfiniteChunkWorld.MAX_Y) continue;
             // underwater ruins keep their water instead of carving air pockets
             if (id == 0 && c.get(bx, by, bz) == 6) continue;
-            int real = id == 27 ? 14 : (id & 0xFF);   // legacy blueprints marked chests with id 27 (Charcoal)
+            int real = id == 27 ? 14 : voxelId(bp, dx, dy, dz);   // legacy blueprints marked chests with id 27 (Charcoal); v0.1.170 flattened ids
             c.set(bx, by, bz, real);
             if (real == 14) MarshintineLootEngine.registerLootChest(c.cx * 16 + bx, by, c.cz * 16 + bz,
                     loot == null || loot.isEmpty() ? "marshintine:ruined_shrine_chest" : loot);

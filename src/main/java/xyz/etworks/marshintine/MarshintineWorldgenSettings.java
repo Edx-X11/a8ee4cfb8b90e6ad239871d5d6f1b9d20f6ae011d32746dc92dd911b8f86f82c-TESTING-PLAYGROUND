@@ -140,6 +140,7 @@ public final class MarshintineWorldgenSettings {
                     if (d == null || !d.block) { RbiContentLoader.log("WORLDGEN", "Unknown ore block " + key + " (skipped)"); continue; }
                     id = d.placeableBlockId;
                 }
+                if (id > 255) { RbiContentLoader.log("WORLDGEN", "Ore block " + key + " is a flattened block; ores must be legacy blocks for now (skipped)"); continue; }   // v0.1.170
                 int minY = clampY(intVal(body, "min_y", InfiniteChunkWorld.MIN_Y));
                 int maxY = clampY(intVal(body, "max_y", 64));
                 ores.add(new Ore(key, id, Math.max(1, intVal(body, "size", 8)), Math.max(0, intVal(body, "count", 1)),

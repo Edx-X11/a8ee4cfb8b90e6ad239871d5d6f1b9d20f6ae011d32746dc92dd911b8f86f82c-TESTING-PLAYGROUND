@@ -18,6 +18,39 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.171: Glassworks
+
+- **Six new kinds of glass**, each worked from the game's own glass texture:
+  - **Rippled** (two Clear Glass stacked)
+  - **Frosted** (glass and Gravisand)
+  - **Crown**, with a bullseye knot (five glass in an X)
+  - **Diamond-Leaded** (four glass round a Cobalt Ingot)
+  - **Reinforced**, with wire cast through it (eight glass round an Iron Grate)
+  - **Old**, green and full of bubbles (glass and Charcoal)
+- **Sixteen tinted glasses:** eight Clear Glass round *any* dye make eight. Each of the 50 dyes picks the nearest tint: Bone White, Mist Grey, Slate Grey, Peat Black, Bog Brown, Rowan Red, Amber, Gorse Yellow, Bracken Green, Pine Green, Loch Teal, Sky Blue, Lapis Blue, Heather Purple, Thistle Magenta or Bell Pink.
+- **Panes and slabs of every glass:**
+  - Six of a glass in two rows make 16 panes, which join their neighbours.
+  - Three in a row make 6 slabs, for skylights and floors you can see through.
+  - All of them dig by hand, sound like glass and drop themselves.
+- **Bars:**
+  - **Wrought Iron Bars:** six Cobalt Ingots make 16.
+  - **Copper Bars:** six Copper Coins make 16. Copper weathers about every two in-game days: Copper, Tarnished, Weathered, then Verdigris. Beeswax keeps it as it is; an axe takes the wax off, or scrapes it back a stage.
+- Two different glasses side by side now show the edge between them; two of the same kind still join seamlessly.
+- **Fixes after the Flattening:**
+  - Structures that use the new blocks no longer stamp timber logs instead.
+  - The Mason's and Joiner's Benches no longer take the new blocks as the wrong material.
+  - A data pack can't make a new block an ore by mistake.
+  - Scripts can place and read the new blocks, and item ids that aren't blocks no longer count as blocks.
+- New wiki page: *Glassworks*.
+
+### For developers
+
+- **Glass, panes, slabs and bars:** `MarshintineGlassworks` adds 75 flattened blocks with ids 778..852.
+- **Block shapes:** a flattened block can now be a cube, pane, slab or bars, can be see-through, and can dig and sound like a different block from its carrier.
+- **Atlases:** the atlases in memory are 64 rows tall, so items go up to 1096.
+- **Tests:** V01171GlassworksTest runs 31 checks.
+- Removed Attam.
+
 ## Alpha v0.1.170: The Flattening
 
 - **Room for new blocks.** A block id used to be one byte, and every byte had been taken since v0.1.13. Chunks now keep a second, 16-bit layer, so blocks can have ids up to 65,535.

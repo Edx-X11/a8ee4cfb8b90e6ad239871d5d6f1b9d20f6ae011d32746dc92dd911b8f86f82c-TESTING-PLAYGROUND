@@ -37,13 +37,25 @@ public final class MarshintineFlatBlocks {
             T_SANDSTONE = 261, T_MOSSY = 262, T_MOSSY_TOP = 263;
     public static final int TILE_FIRST = 256, TILE_LAST = 263;
 
-    /** One flattened block: its key (named marshintine:key), display name, carrier, and tiles for top, sides and bottom. */
-    public record Def(int id, String key, String name, int carrier, int top, int side, int bottom, String about) {}
+    /** Shapes a flattened block can take (v0.1.171). */
+    public static final int SHAPE_CUBE = 0, SHAPE_PANE = 1, SHAPE_SLAB = 2, SHAPE_BARS = 3;
+
+    /**
+     * One flattened block: its key (named marshintine:key), display name, carrier, tiles for top, sides and bottom, and
+     * (v0.1.171) its shape, whether its faces are see-through (drawn in the translucent pass), the legacy block it digs
+     * like and the one it sounds like.
+     */
+    public record Def(int id, String key, String name, int carrier, int top, int side, int bottom, String about,
+                      int shape, boolean translucent, int mineAs, int soundAs) {
+        public Def(int id, String key, String name, int carrier, int top, int side, int bottom, String about) {
+            this(id, key, name, carrier, top, side, bottom, about, SHAPE_CUBE, false, carrier, carrier);
+        }
+    }
 
     private static final Map<Integer, Def> BY_ID = new LinkedHashMap<>();
     private static final Map<String, Def> BY_KEY = new LinkedHashMap<>();
 
-    private static void def(Def d) {
+    static void def(Def d) {
         if (d.id() < FIRST || d.id() > MAX_ID) throw new IllegalStateException("flattened ids start at " + FIRST + ": " + d.id());
         if (d.carrier() <= 0 || d.carrier() > 255) throw new IllegalStateException("a carrier is a legacy block: " + d.carrier());
         if (BY_ID.put(d.id(), d) != null || BY_KEY.put(d.key(), d) != null) throw new IllegalStateException("duplicate flattened block " + d);
@@ -65,6 +77,7 @@ public final class MarshintineFlatBlocks {
                 "Craft: 4 Sandstone make 4. Warm sandstone dressed for the fronts of fine houses"));
         def(new Def(MOSSY_DRYSTANE, "mossy_drystane", "MOSSY DRYSTANE", STONE_CARRIER, T_MOSSY_TOP, T_MOSSY, T_DRYSTANE,
                 "Craft: Drystane and Lush Cave Moss side by side. An old dyke the moss has taken"));
+        MarshintineGlassworks.register();   // v0.1.171 Glassworks: glass, panes, slabs and bars
     }
 
     public static boolean isFlat(int id) { return id >= FIRST && BY_ID.containsKey(id); }
@@ -75,6 +88,16 @@ public final class MarshintineFlatBlocks {
 
     /** The legacy block standing in for a flattened id (Smooth Stone for an id this build doesn't know). */
     public static int carrier(int id) { Def d = BY_ID.get(id); return d == null ? STONE_CARRIER : d.carrier(); }
+    /** v0.1.171: the legacy block a flattened block digs like (speed, the right tool, whether it drops). */
+    public static int mineAs(int id) { Def d = BY_ID.get(id); return d == null ? carrier(id) : d.mineAs(); }
+    /** v0.1.171: the legacy block a flattened block sounds like. */
+    public static int soundAs(int id) { Def d = BY_ID.get(id); return d == null ? carrier(id) : d.soundAs(); }
+    public static int shape(int id) { Def d = BY_ID.get(id); return d == null ? SHAPE_CUBE : d.shape(); }
+    /** v0.1.171: true for a tile whose see-through faces belong in the translucent pass (tinted and textured glass). */
+    public static boolean translucentTile(int col, int row) {
+        int i = (row - 16) * 16 + col;
+        return i >= MarshintineGlassworks.TILE_FIRST && i <= MarshintineGlassworks.TILE_GLASS_LAST;
+    }
 
     /** Atlas tile {column, row} of a face: 0 top, 1 sides, 2 bottom (the mesher's convention). Null for an unknown id. */
     public static int[] tile(int id, int face) {
@@ -138,7 +161,7 @@ public final class MarshintineFlatBlocks {
         if (h == 2 && w == 2 && ((p[0] == basalt && p[1] == slate && p[2] == slate && p[3] == basalt) || (p[0] == slate && p[1] == basalt && p[2] == basalt && p[3] == slate)))
             return new int[]{WHINSTONE_ASHLAR, 4};   // four basalt alone already make Dark Slate Bricks
         if (h == 2 && w == 2 && all4(p, sandstone)) return new int[]{SANDSTONE_ASHLAR, 4};
-        return null;
+        return MarshintineGlassworks.recipe(p, h, w);
     }
     private static boolean all4(int[] p, int id) { return p[0] == id && p[1] == id && p[2] == id && p[3] == id; }
 
@@ -148,12 +171,14 @@ public final class MarshintineFlatBlocks {
             int[] at = MarshintineAtlasExt.tile(t);
             MarshintineAtlasExt.paint(sheet, w, at[0] * cell, at[1] * cell, cell, face16(t));
         }
+        MarshintineGlassworks.paintTerrain(sheet, w, cell);   /* v0.1.171 */
     }
 
     /** The item picture of a flattened block: a little cube of its own faces. */
     public static int[] icon16(int id) {
         Def d = BY_ID.get(id);
         if (d == null) return null;
+        if (MarshintineGlassworks.owns(id)) return MarshintineGlassworks.icon16(d);   /* v0.1.171 */
         int[] t = new int[256];
         MarshintineAtlasExt.cube(t, face16(d.top()), face16(d.side()));
         return t;

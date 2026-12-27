@@ -16,15 +16,15 @@ public class V01170FlatteningTest {
 
         // ---------------- the registry ----------------
         int[] ids = {772, 773, 774, 775, 776, 777};
-        boolean reg = MarshintineFlatBlocks.count() == 6;
+        boolean reg = MarshintineFlatBlocks.count() >= 6;   // v0.1.171 added Glassworks
         for (int id : ids) {
             MarshintineItemRegistry.ItemDef d = MarshintineItemRegistry.get(id);
             reg &= MarshintineFlatBlocks.isFlat(id) && d != null && d.block && d.placeableBlockId == id && d.blockDropId == id
                     && d.key.equals(MarshintineFlatBlocks.get(id).key()) && MarshintineFlatBlocks.carrier(id) == 25;
         }
         check("six flattened blocks, each its own item, placing and dropping itself", reg);
-        check("the item list reaches 777 and /give knows it", MarshintineItemRegistry.LAST_EXTRA == 777 && MarshintineItemRegistry.lastId() == 777);
-        check("nothing else counts as flattened", !MarshintineFlatBlocks.isFlat(771) && !MarshintineFlatBlocks.isFlat(25) && !MarshintineFlatBlocks.isFlat(778) && !MarshintineFlatBlocks.isFlat(0));
+        check("the item list reaches 777 and /give knows it", MarshintineItemRegistry.LAST_EXTRA >= 777 && MarshintineItemRegistry.lastId() == MarshintineItemRegistry.LAST_EXTRA);
+        check("nothing else counts as flattened", !MarshintineFlatBlocks.isFlat(771) && !MarshintineFlatBlocks.isFlat(25) && !MarshintineFlatBlocks.isFlat(0) && !MarshintineFlatBlocks.isFlat(MarshintineItemRegistry.LAST_EXTRA + 1));
         check("faces come from free extension tiles", Arrays.equals(MarshintineFlatBlocks.tile(772, 0), new int[]{0, 32}) && Arrays.equals(MarshintineFlatBlocks.tile(773, 0), new int[]{1, 32})
                 && Arrays.equals(MarshintineFlatBlocks.tile(773, 1), new int[]{2, 32}) && Arrays.equals(MarshintineFlatBlocks.tile(773, 2), new int[]{0, 32}) && MarshintineFlatBlocks.tile(900, 0) == null);
 
@@ -201,7 +201,7 @@ public class V01170FlatteningTest {
         check("it places as a plain block, never through the byte-id checks", src("MarshintineInputHandler.java").contains("if (MarshintineFlatBlocks.isFlat(id)) return true;") && gsrc.contains("if (MarshintineFlatBlocks.isFlat(block)) return false;"));
         check("middle click picks it", src("MarshintineInputHandler.java").contains("getFlatIfLoaded(app.targetBlock[0]"));
         check("pistons move it whole", src("MarshintineMechanisms.java").contains("getBlockIdIfLoaded(sx, sy, sz)"));
-        check("it sounds like its carrier and never waterlogs", !MarshintineWaterlogging.isWaterloggable(772) && src("SoundEngine.java").contains("MarshintineFlatBlocks.carrier(blockId)"));
+        check("it sounds like its carrier and never waterlogs", !MarshintineWaterlogging.isWaterloggable(772) && (src("SoundEngine.java").contains("MarshintineFlatBlocks.carrier(blockId)") || src("SoundEngine.java").contains("MarshintineFlatBlocks.soundAs(blockId)")));
 
         // ---------------- fix: blocks beside clear glass kept their faces ----------------
         int[] verts = new int[3];
@@ -214,7 +214,7 @@ public class V01170FlatteningTest {
             InfiniteChunkWorld.Chunk gc = gw.chunks.get(InfiniteChunkWorld.key(0, 0));
             verts[v] = MarshintineMeshBuilder.build(MarshintineMeshBuilder.captureSnapshot(gw, gc, 1L, 0, 0, 0, 0, 0.5f), 1).opaqueVertices;
         }
-        check("a block beside clear glass keeps the face you see through the glass", verts[1] > verts[2] + 4 && mesh.contains("if (n == CLEAR_GLASS) return s != CLEAR_GLASS;"));
+        check("a block beside clear glass keeps the face you see through the glass", verts[1] > verts[2] + 4 && mesh.contains("if (n == CLEAR_GLASS) return s != CLEAR_GLASS"));
 
         // ---------------- fix: blocks beside leaves keep their faces (leaves have holes) ----------------
         int[] lv = new int[2];
