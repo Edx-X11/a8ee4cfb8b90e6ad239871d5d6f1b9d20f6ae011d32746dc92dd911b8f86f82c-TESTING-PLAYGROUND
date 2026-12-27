@@ -4,7 +4,7 @@
 the old floor of the world into the deep strata, and find what was left behind: empty villages, buried halls and
 citadels floating in the high air. Build, farm, sail, fight, and share a realm with friends.
 
-*Alpha v0.1.165. Proprietary software, see [LICENSE](LICENSE) and the [EULA](EULA.md).*
+*Alpha v0.1.166. Proprietary software, see [LICENSE](LICENSE) and the [EULA](EULA.md).*
 
 ![Highland meadows](docs/screenshots/highland-meadows.jpg)
 
@@ -44,7 +44,7 @@ MarshLauncher; press **PLAY**. Step-by-step help: **[docs/](docs/README.md)**.
 - Survival and Creative, crafting and building, machines, boats and gliders.
 - Hand-shaded armour in nine materials, with fifty trims to make a set your own.
 - Highland Masonry: chisel any stone or wood part by part, cut runes into the old standing stones, and turn any block into slabs, stairs, walls, pillars and arches at the Mason's and Joiner's Benches. The Mason's Hammer strikes off exactly the part you aim at, with an outline showing every cut before you make it, and stairs join into corners like Minecraft's.
-- Chests with lids that swing open, and double chests when you set two side by side.
+- Chests with lids that swing open and creak, double chests when you set two side by side, and chest tiers (iron-bound, rose-gold, heartsteel, up to 216 slots) upgraded in place with bands.
 - Rose Kilns that each keep their own fire, cook while you're away, and glow, flame and smoke while they burn.
 - A record of your journey in the Highland Compendium.
 - Co-op with friends over the internet or your local network, with signed player profiles and peer-to-peer chat.
