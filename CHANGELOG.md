@@ -18,6 +18,31 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.164: Stairs and Fire
+
+- **Stairs that join, like Minecraft's.**
+  - Stairs from the Mason's and Joiner's Benches now turn to meet their neighbours.
+  - A stair with a crossways stair behind it becomes an outer corner. One with a crossways stair in front becomes an inner corner.
+  - Roofs and stairways go round corners by themselves, and neighbours re-shape when you place or break one.
+  - Stairs only join others the same way up, and a corner still breaks back into plain stairs.
+- **Every Rose Kiln keeps its own fire.**
+  - Each kiln now has its own slots, fuel and fire. Before, every kiln in a world shared one set, and it only cooked while its screen was open.
+  - It goes on cooking while you're away, as long as its land is loaded.
+  - It keeps what it holds when you leave the world, and spills it if broken.
+- **Kilns that look like kilns, and flame up.**
+  - The Rose Kiln is now a proper kiln: a stone body on a plinth, an arched mouth, a capstone and a chimney. Its mouth turns to you when you place it.
+  - While it burns, embers glow and a flame stands in its mouth. It lights the room, licks flame at its mouth and sends smoke up its chimney.
+  - When the fire dies, it goes cold and dark.
+
+### For developers
+
+- **`MarshintineKilns`:** one box of slots and fire per kiln, keyed by place, saved in `kilns.txt`.
+- **Kiln state:** facing in bits 0 and 1, lit in bit 2. A burning kiln lights the room like a torch at level 13.
+- **Joining stairs:** `MarshintineMasonry.joinStair` follows Minecraft's stair rules. Auto stairs carry `AUTO_STAIR` and the way they were laid in their shape code. `MarshintineMasonryPlay.restairAround` re-shapes stairs and their neighbours.
+- **Showcase:** new commands `stair x y z facing mat meta flip` and `kilnfire x y z`.
+- **Tests:** V01164StairsKilnTest runs 31 checks.
+- Removed Attam.
+
 ## Alpha v0.1.163: True Shade
 
 - **Carved blocks cast shade.**

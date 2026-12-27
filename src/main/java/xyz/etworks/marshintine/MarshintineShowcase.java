@@ -32,6 +32,7 @@ public final class MarshintineShowcase {
     static final int[] ARMOUR = new int[4];
     static final int[] BAUBLES = new int[8]; static int[] CANISTERS = {0, 0};   /* v0.1.112 */
     static long seed = 1L; static int dimension; static final List<double[]> SHIPS = new ArrayList<>(); static Path out = Paths.get("showcase"); static double settle = 20; static String bookText, bookTitle; static String ANVIL_NAME = null;   /* v0.1.162 */ public static boolean CLEAN = false;   /* v0.1.163 */
+    static final List<int[]> KILN_FIRES = new ArrayList<>();
     static int[] ANCHOR = null; static int ANCHOR_Y = Integer.MIN_VALUE;
     static final int ANCHORED = Integer.MIN_VALUE + 4000;
     /** "a3" is three above the anchor's ground (kept as a marker until the land is there), anything else a plain height. */
@@ -64,7 +65,8 @@ public final class MarshintineShowcase {
                     case "booktitle" -> bookTitle = l.substring(9).trim();
                     case "fardetail" -> GameOptions.farDetail = Integer.parseInt(p[1]);   /* v0.1.158 */
                     case "cloudmap" -> MarshintineVolumetricClouds.cloudMapPath = p[1];   /* v0.1.158 try a painted cloud map */
-                    case "shaped", "runecut" -> MASONS.add(p);   /* v0.1.160 */
+                    case "shaped", "runecut", "stair" -> MASONS.add(p);   /* v0.1.160; v0.1.164 stair x y z facing mat meta flip: laid stairs that join */
+                    case "kilnfire" -> KILN_FIRES.add(new int[]{Integer.parseInt(p[1]), anchorY(p[2]), Integer.parseInt(p[3])});   /* v0.1.164 a kiln with fuel and stone in it, burning */
                     case "signink" -> SIGN_INKS.add(new int[]{Integer.parseInt(p[1]), Integer.parseInt(p[2]), Integer.parseInt(p[3]), Integer.parseInt(p[4])});   /* v0.1.161 x y z flags (1 glow, 2 wax) */
                     case "cloudheight" -> MarshintineVolumetricClouds.cloudHeightPath = p[1];   /* v0.1.159 and a painted height map */
                     case "distance" -> { GameOptions.renderDistance = Integer.parseInt(p[1]); SodiumRendererOpt.renderDistance = MarshintineFarTerrain.nearChunks(GameOptions.renderDistance); }   /* v0.1.157 up to 100 */
@@ -241,6 +243,7 @@ public final class MarshintineShowcase {
             if (STAGE != null && !stageBuilt) break;   // after the yard is cleared, or it clears them
             if (MarshintineMasonry.get(x, y, z) != null && MarshintineMasonry.isCarved(g.chunkWorld.getBlock(x, y, z), g.chunkWorld.getMeta(x, y, z))) continue;
             MarshintineMasonry.Carve c;
+            if (q[0].equals("stair")) { int d = Integer.parseInt(q[4]); c = MarshintineMasonry.stair(Integer.parseInt(q[5]), Integer.parseInt(q[6]), d, q.length > 7 && q[7].equals("1"), new int[]{2, d}); MarshintineMasonry.put(x, y, z, c); g.chunkWorld.setBlock(x, y, z, MarshintineMasonry.HOST, MarshintineMasonry.S_CARVED); MarshintineMasonryPlay.restairAround(g.chunkWorld, x, y, z, true); continue; }
             if (q[0].equals("shaped")) c = MarshintineMasonry.shaped(Integer.parseInt(q[6]), Integer.parseInt(q[7]), Integer.parseInt(q[4]), Integer.parseInt(q[5]), q.length > 8 && q[8].equals("1"));
             else { c = MarshintineMasonry.full(Integer.parseInt(q[6]), Integer.parseInt(q[7]), 16); for (char f : q[5].toCharArray()) { MarshintineMasonry.Carve r = MarshintineMasonry.rune(c, Integer.parseInt(q[4]), f - '0'); if (r != null) c = r; } }
             MarshintineMasonry.put(x, y, z, c);
@@ -264,6 +267,12 @@ public final class MarshintineShowcase {
             }
         }
         if (CLEAN) g.hideHud = true;
+        if (anchorReady(g)) for (int[] kf : KILN_FIRES) {   /* v0.1.164 */
+            int ky = resolveY(kf[1]);
+            if (!g.chunkWorld.chunks.containsKey(InfiniteChunkWorld.key(Math.floorDiv(kf[0], 16), Math.floorDiv(kf[2], 16)))) continue;
+            MarshintineKilns.Box b = MarshintineKilns.box(MarshintineStorage.chestKey(kf[0], ky, kf[2]));
+            b.ids[MarshintineKiln.IN_A] = 3; b.counts[MarshintineKiln.IN_A] = 64; b.ids[MarshintineKiln.FUEL] = 27; b.counts[MarshintineKiln.FUEL] = 64;
+        }
         if (HOLD != 0) { g.menu.invIds[0] = HOLD; g.menu.invCounts[0] = 1; g.selectedSlot = 0; }
         for (int[] si : SIGN_INKS) MarshintineInk.FLAGS.put(MarshintineSigns.key(si[0], si[1], si[2]), si[3]);   /* v0.1.161 */
         for (String[] st : SIGN_TEXTS) g.signs.texts.put(MarshintineSigns.key(Integer.parseInt(st[0]), Integer.parseInt(st[1]), Integer.parseInt(st[2])), st[3]);   /* v0.1.143 */

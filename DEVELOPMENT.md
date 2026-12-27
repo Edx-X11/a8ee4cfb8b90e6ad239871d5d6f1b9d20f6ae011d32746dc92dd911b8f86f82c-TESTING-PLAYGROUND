@@ -351,6 +351,7 @@ and adventure mod, a sky dimension, a giant-creature mod); everything we make is
 - v0.1.161 Ink and Colour: thirteen coloured torches that light the land in their colour, &-colour codes on signs and in chat, every dye on signs, glow ink and wax-sealed signs.
 - v0.1.162 Hammer and Names: the Mason's Hammer strikes off exactly the part you aim at, outlines preview every cut and fit carvings, &-colours in books and scrolls, and any item can be named at the anvil.
 - v0.1.163 True Shade: carved roofs cast shade, carved faces are lit from the side they face, and carvings get soft corner shade.
+- v0.1.164 Stairs and Fire: stairs join into inner and outer corners like Minecraft's, and every Rose Kiln keeps its own slots and fire, cooks while you're away, and flames up as a proper kiln model.
 - Next: v0.1.40 audits from the daily runs (stack limits per item, item drops despawning); then more Hollow ideas.
 
 ### Later (after everything above) - the Hollow Cathedral

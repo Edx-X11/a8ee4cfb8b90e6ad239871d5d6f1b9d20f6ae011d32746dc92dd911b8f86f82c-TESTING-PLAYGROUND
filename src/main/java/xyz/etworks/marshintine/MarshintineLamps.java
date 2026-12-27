@@ -201,6 +201,7 @@ public final class MarshintineLamps {
     public static int emitAs(int host, int meta) {
         if (host == CLUSTER && isCandleMeta(meta)) return lit(meta) ? enc(TORCH, 3 * count(meta), 0) : 0;
         if (host == TORCH && (meta & BURNT) == 0 && MarshintineInk.torchColour(meta) > 0) return enc(TORCH, 14, 2 + MarshintineInk.torchColour(meta));   /* v0.1.161 a coloured torch */
+        if (host == MarshintineKilns.KILN && MarshintineKilns.lit(meta)) return enc(TORCH, 14, 0);   /* v0.1.164 a burning kiln lights the room */
         if (host == STONE && meta == S_SEA_LAMP) return enc(49, 15, 1);
         if (host == STONE && meta == S_MARSHSTONE_LAMP) return enc(MarshintineNewBlocks.MARSH_LAMP, 15, 2);
         return 0;

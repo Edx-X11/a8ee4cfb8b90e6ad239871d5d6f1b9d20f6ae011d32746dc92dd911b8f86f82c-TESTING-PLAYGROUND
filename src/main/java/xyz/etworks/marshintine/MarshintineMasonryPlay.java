@@ -336,10 +336,13 @@ public final class MarshintineMasonryPlay {
         }
         int facing = MarshintineBlockStates.facingFromYaw(app.yaw);
         if (app.collidesBoxAt(bx, by, bz)) return true;
-        MarshintineMasonry.Carve c = MarshintineMasonry.shaped(MarshintineMasonry.tagMat(tag), MarshintineMasonry.tagMeta(tag), sh, facing, flip);
+        MarshintineMasonry.Carve c = sh == 2   /* v0.1.164 stairs join their neighbours into corners */
+                ? MarshintineMasonry.stair(MarshintineMasonry.tagMat(tag), MarshintineMasonry.tagMeta(tag), facing, flip, new int[]{2, facing})
+                : MarshintineMasonry.shaped(MarshintineMasonry.tagMat(tag), MarshintineMasonry.tagMeta(tag), sh, facing, flip);
         MarshintineMasonry.put(bx, by, bz, c);
         app.chunkWorld.setBlock(bx, by, bz, MarshintineMasonry.HOST, MarshintineMasonry.S_CARVED);
         app.net.sendBlock(bx, by, bz, MarshintineMasonry.HOST);
+        if (sh == 2) restairAround(app.chunkWorld, bx, by, bz, true);
         SoundEngine.playBlock((byte) c.mat, false); app.swingTimer = 1f;
         app.consumeHeld();
         return true;
@@ -352,11 +355,38 @@ public final class MarshintineMasonryPlay {
         MarshintineMasonry.Carve c = MarshintineMasonry.get(x, y, z);
         if (c == null) return;
         MarshintineMasonry.put(x, y, z, null);
+        if (MarshintineMasonry.isAutoStair(c)) restairAround(app.chunkWorld, x, y, z, false);   /* v0.1.164 its neighbours straighten again */
         if (app.creative) return;
         for (int[] d : MarshintineMasonry.breakDrops(c)) {
             if (d[0] == MarshintineMasonry.BIT_POUCH) { stash(app, c.mat, c.matMeta, MarshintineMasonry.pouchUnits(d[2])); continue; }   // odd parts go into a pouch you carry
             for (int k = 0; k < d[1]; k++) { MarshintineGameApp.ItemDrop dr = new MarshintineGameApp.ItemDrop(d[0], x + 0.5, y + 0.4, z + 0.5); dr.tag = d[2]; app.drops.add(dr); }
         }
+    }
+
+    static final int[] DX = {0, 1, 0, -1}, DZ = {-1, 0, 1, 0};
+    /** v0.1.164: the laid facing of an auto stair at a place, the same way up, or -1. */
+    static int stairFacing(InfiniteChunkWorld w, int x, int y, int z, boolean flip) {
+        if (w != null && !MarshintineMasonry.isCarved(w.getBlockIfLoaded(x, y, z), w.getMeta(x, y, z))) return -1;
+        MarshintineMasonry.Carve c = MarshintineMasonry.get(x, y, z);
+        return MarshintineMasonry.isAutoStair(c) && MarshintineMasonry.upsideDown(c) == flip ? MarshintineMasonry.laidFacing(c) : -1;
+    }
+    /** v0.1.164: gives an auto stair the shape its neighbours ask for; true when it changed. */
+    public static boolean restair(InfiniteChunkWorld w, int x, int y, int z) {
+        MarshintineMasonry.Carve c = MarshintineMasonry.get(x, y, z);
+        if (!MarshintineMasonry.isAutoStair(c)) return false;
+        boolean flip = MarshintineMasonry.upsideDown(c);
+        int d = MarshintineMasonry.laidFacing(c);
+        int[] sf = MarshintineMasonry.joinStair(d, dir -> stairFacing(w, x + DX[dir], y, z + DZ[dir], flip));
+        MarshintineMasonry.Carve n = MarshintineMasonry.stair(c.mat, c.matMeta, d, flip, sf);
+        if (n.shape == c.shape) return false;
+        MarshintineMasonry.put(x, y, z, n);
+        return true;
+    }
+    /** v0.1.164: re-shapes a stair (when self) and the stairs beside it, then redraws. */
+    public static void restairAround(InfiniteChunkWorld w, int x, int y, int z, boolean self) {
+        if (self) restair(w, x, y, z);
+        for (int dir = 0; dir < 4; dir++) restair(w, x + DX[dir], y, z + DZ[dir]);
+        remesh(w, x, z);
     }
 
     /** How long a carved block takes to dig, as its material. */

@@ -316,6 +316,13 @@ public final class MarshintineGameApp {
     final MarshintineCurrach.Blocks boatBlocks = (bx, by, bz) -> (by < InfiniteChunkWorld.MIN_Y || by >= InfiniteChunkWorld.MAX_Y) ? 0 : chunkWorld.getBlock(bx, by, bz) & 0xFF;
     float suffocateTimer = 0f, drownDamageTimer = 0f, hurtFlash = 0f; int buriedBlock = 0; boolean onLadder = false;
     int[] targetBlock = null, placeBlock = null;
+    /** v0.1.164 the kilns' view of the world. */
+    final MarshintineKilns.World kilnWorld = new MarshintineKilns.World() {
+        public int id(int x, int y, int z) { return chunkWorld.getBlockIfLoaded(x, y, z) & 0xFF; }
+        public int meta(int x, int y, int z) { return chunkWorld.getMeta(x, y, z); }
+        public boolean loaded(int x, int z) { return chunkWorld.chunks.containsKey(InfiniteChunkWorld.key(Math.floorDiv(x, 16), Math.floorDiv(z, 16))); }
+        public void setMeta(int x, int y, int z, int m) { chunkWorld.setMeta(x, y, z, m); }
+    };
     String playerName = "TheWolferus", seedArg = "", activeRealmName = "Marshintine Valley";
     long activeRealmSeed = 0L;
     BetaMenuSystem menu;
@@ -622,7 +629,7 @@ public final class MarshintineGameApp {
         while (!net.pendingBlocks.isEmpty()) { int[] b = net.pendingBlocks.poll(); if (b != null && b[1] >= InfiniteChunkWorld.MIN_Y && b[1] < InfiniteChunkWorld.MAX_Y && Math.abs((double) b[0] - px) < 4096 && Math.abs((double) b[2] - pz) < 4096) { chunkWorld.setBlock(b[0], b[1], b[2], (byte) b[3]); if (b.length > 4) chunkWorld.setMeta(b[0], b[1], b[2], b[4]); } }   // audit: in the world and near us; v0.1.78: with its state
         net.flushBlocks((x, y, z) -> chunkWorld.getMeta(x, y, z));   // v0.1.78: this frame's changes go out with their states
         if (net.isConnected()) { netSyncTimer += dt; if (netSyncTimer >= 0.05f) { netSyncTimer = 0f; net.sendMove(playerName, px, py, pz, yaw, pitch, menu.invIds[selectedSlot]); } }
-        menu.tickKiln(dt); worldTicks = MarshintineDayCycle.advance(worldTicks, dt); worldTime = MarshintineSky.sunPhase(veil.dimension, MarshintineDayCycle.sunPhase(worldTicks)); /* v0.1.103 the Sky is always day */ tickScripting(dt); weather.tick(dt, currentBiome, py - MarshintineStratosphere.snowLineShift(season())); tickStorms(dt); soundEnvTimer += dt; if (soundEnvTimer >= 0.25f) { soundEnvTimer = 0f; SoundEngine.currentEnv = SoundPhysicsEngine.analyze(chunkWorld, px, py + 1.5, pz, px, py + 1.5, pz); }
+        MarshintineKilns.tick(menu, kilnWorld, dt); MarshintineKilns.breathe(kilnWorld, px, py, pz, dt, (long) (worldTicks * 7919));   /* v0.1.164 every kiln keeps its own fire */ worldTicks = MarshintineDayCycle.advance(worldTicks, dt); worldTime = MarshintineSky.sunPhase(veil.dimension, MarshintineDayCycle.sunPhase(worldTicks)); /* v0.1.103 the Sky is always day */ tickScripting(dt); weather.tick(dt, currentBiome, py - MarshintineStratosphere.snowLineShift(season())); tickStorms(dt); soundEnvTimer += dt; if (soundEnvTimer >= 0.25f) { soundEnvTimer = 0f; SoundEngine.currentEnv = SoundPhysicsEngine.analyze(chunkWorld, px, py + 1.5, pz, px, py + 1.5, pz); }
         leafDecayTimer += dt; // (held torches light the world in the terrain shader now; no re-meshing while one is held)
         skyExposure += (sampleSkyExposure() - skyExposure) * Math.min(1f, dt * 1.6f);
         weather.tickAudio(dt, skyExposure < 0.2f);
@@ -1838,6 +1845,7 @@ public final class MarshintineGameApp {
                 meta = def.placeMeta != 0 ? MarshintineDecor.placeState(block, def.placeMeta, facing, dx, dy, dz) : worldRng.nextInt(4);   // v0.1.13 frames and racks
             }
             default -> {
+                if ((block & 0xFF) == MarshintineKilns.KILN) { meta = MarshintineKilns.placeMeta(yaw); break; }   /* v0.1.164 the kiln's mouth turns to you */
                 if (block == MarshintineStates114.STONE_HOST && (def.placeMeta == MarshintinePumpkins.S_CARVED || def.placeMeta == MarshintinePumpkins.S_JACK)) { meta = MarshintinePumpkins.placeState(def.placeMeta, yaw); break; }   // v0.1.71: the face turns to you
                 if (block == MarshintineDecor.SHAPE_HOST && def.placeMeta == MarshintineDecor.SHAPE_BANNER_FOOT) {   /* v0.1.153 a banner: on a wall when a side was clicked, standing on top of a block; never on a ceiling */
                     if (dy > 0) return true;

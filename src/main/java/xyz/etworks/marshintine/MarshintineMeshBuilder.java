@@ -73,8 +73,9 @@ public final class MarshintineMeshBuilder {
             }
         }
         // Sky light: full cubes stop it, leaves let it through at a cost of 2 per block, everything else costs 1
+        OCCLUDER[ROSE_KILN] = false;   /* v0.1.164 the kiln is a model now (a mouth and a chimney), but still stops light */
         for (int id = 0; id < 256; id++) LIGHT_COST[id] = (byte) ((OCCLUDER[id] && !OPEN[id]) ? 0 : 1);
-        LIGHT_COST[LEAVES & 0xFF] = 2; LIGHT_COST[97] = 2;
+        LIGHT_COST[LEAVES & 0xFF] = 2; LIGHT_COST[97] = 2; LIGHT_COST[ROSE_KILN] = 0;
         for (int l = 0; l <= 15; l++) { float f = l / 15f; LEVEL_CURVE[l] = l == 0 ? 0f : f / (4f - 3f * f); }
     }
     public static boolean isWaterlogged(byte b) { return WATERLOGGED[b & 0xFF]; }
@@ -1804,6 +1805,36 @@ public final class MarshintineMeshBuilder {
         return new float[]{nx0, y0 / 16f, nz0, nx1, y1 / 16f, nz1};
     }
 
+    /**
+     * v0.1.164 the Rose Kiln as a kiln: a stone body on a plinth under a capstone, an arched mouth sunk into its front
+     * and a chimney at the back. Unlit its mouth is a cold dark hollow; lit, its embers glow and a fire stands in it.
+     */
+    private void emitKiln(int wx, int y, int wz, int meta) {
+        int f = (MarshintineKilns.facing(meta) - 2) & 3;   // the model's mouth is on its south side
+        boolean lit = MarshintineKilns.lit(meta);
+        int[] sd = tileUv((byte) 195, 1), tp = tileUv(ROSE_KILN, 0), rs = tileUv(ROSE_KILN, 1);   /* highland brick, the kiln's capstone, its rose-glazed face for the hearth */
+        float su = sd[0] * T16, sv = sd[1] * T16, tu = tp[0] * T16, tv = tp[1] * T16, ru = rs[0] * T16, rv = rs[1] * T16;
+        emitBoxTint(wx, y, wz, turn16(f, 0, 0, 0, 16, 3, 16), ru, rv, 0.80f, 0.78f, 0.78f);       // the plinth, rose-glazed
+        emitBoxTint(wx, y, wz, turn16(f, 1, 3, 1, 15, 14, 9), su, sv, 1f, 1f, 1f);                // the body behind the mouth
+        emitBoxTint(wx, y, wz, turn16(f, 1, 3, 9, 5, 14, 15), su, sv, 1f, 1f, 1f);                // either side of it
+        emitBoxTint(wx, y, wz, turn16(f, 11, 3, 9, 15, 14, 15), su, sv, 1f, 1f, 1f);
+        emitBoxTint(wx, y, wz, turn16(f, 5, 3, 9, 11, 4, 15), ru, rv, 0.86f, 0.84f, 0.84f);      // the hearth sill, rose-glazed
+        emitBoxTint(wx, y, wz, turn16(f, 5, 10, 9, 11, 14, 15), su, sv, 1f, 1f, 1f);              // the lintel
+        emitBoxTint(wx, y, wz, turn16(f, 4, 10, 14.5f, 12, 11, 15.6f), tu, tv, 0.92f, 0.90f, 0.88f);   // the arch's keystone course
+        emitBoxTint(wx, y, wz, turn16(f, 0, 14, 0, 16, 16, 16), tu, tv, 1f, 1f, 1f);              // the capstone
+        emitBoxTint(wx, y, wz, turn16(f, 5, 16, 2, 11, 21, 7), su, sv, 0.90f, 0.88f, 0.88f);      // the chimney
+        emitBoxTint(wx, y, wz, turn16(f, 4.5f, 21, 1.5f, 11.5f, 22, 7.5f), tu, tv, 0.86f, 0.84f, 0.82f);   // its cap
+        if (lit) {
+            emitBoxTint(wx, y, wz, turn16(f, 5.2f, 4, 8.9f, 10.8f, 10, 9.1f), su, sv, 1.00f, 0.62f, 0.26f);   // the back of the mouth, fire-lit
+            emitBoxTint(wx, y, wz, turn16(f, 5.6f, 4, 9.2f, 10.4f, 5.6f, 12.5f), su, sv, 1.00f, 0.52f, 0.14f);   // a bed of embers
+            emitBoxTint(wx, y, wz, turn16(f, 6.6f, 5.6f, 10.2f, 9.4f, 8.8f, 11.2f), su, sv, 1.00f, 0.80f, 0.36f);   // the flame
+            emitBoxTint(wx, y, wz, turn16(f, 7.4f, 8.8f, 10.5f, 8.6f, 9.8f, 10.9f), su, sv, 1.00f, 0.92f, 0.62f);   // its tip
+        } else {
+            emitBoxTint(wx, y, wz, turn16(f, 5.2f, 4, 8.9f, 10.8f, 10, 9.1f), su, sv, 0.16f, 0.14f, 0.14f);   // a cold dark hollow
+            emitBoxTint(wx, y, wz, turn16(f, 5.6f, 4, 9.2f, 10.4f, 4.8f, 12.5f), su, sv, 0.22f, 0.20f, 0.19f);   // old ash
+        }
+    }
+
     /** v0.1.154 the Smithing Table: a dark iron top on a stout oak body, a hammer and tongs hung on the front, a template on the top. */
     private void emitSmithing(int wx, int y, int wz, int f) {
         int[] pl = tileUv(PLANKS, 0), st = tileUv((byte) 25, 0), wl = tileUv(WOOL, 0);
@@ -1866,7 +1897,7 @@ public final class MarshintineMeshBuilder {
             case ROSE_FLOWER, SAPLING, TORCH, CORUNDUM_CLUSTER, GLOW_LICHEN, SUGAR_REEDS, HEATHER_FERN, BERRY_BUSH, BED, BED_HEAD,
                  DOOR_CLOSED, DOOR_OPEN, ROSE_DUST, LEVER_OFF, LEVER_ON, ENCHANT_TABLE, TIMBER_POST, LANTERN, CAMPFIRE, SIGNPOST,
                  FENCE_GATE, FENCE_GATE_OPEN, GLASS_PANE, LADDER, TIMBER_SLAB, SLATE_WALL, TIMBER_FENCE, STOOL, PAPER_LANTERN,
-                 HOLLOW_LOG, TINY_POTATO, VERTICAL_SLAB, TIMBER_STAIRS, WOODEN_LADDER, OLD_FENCE -> true;
+                 HOLLOW_LOG, TINY_POTATO, VERTICAL_SLAB, TIMBER_STAIRS, WOODEN_LADDER, OLD_FENCE, ROSE_KILN -> true;
             default -> false;
         };
     }
@@ -2304,6 +2335,7 @@ public final class MarshintineMeshBuilder {
         if ((b & 0xFF) == MarshintineLamps.CLUSTER && MarshintineLamps.isCandleMeta(snap.metaLocal(lx, y, lz))) { emitCandles(wx, y, wz, snap.metaLocal(lx, y, lz)); return; }   /* v0.1.151 */
         if (emitDecor(lx, y, lz, wx, wz, b & 0xFF)) return;   // v0.1.13 roofs, panes, chandeliers, sconces, frames, racks
         if (MarshintineNewBlocks.isShaped(b)) { emitShaped016(lx, y, lz, wx, wz, b & 0xFF, snap.metaLocal(lx, y, lz)); return; }
+        if (b == ROSE_KILN) { emitKiln(wx, y, wz, snap.metaLocal(lx, y, lz)); return; }   /* v0.1.164 */
         if ((b & 0xFF) == MarshintineTorches.TORCH) { emitTorch(wx, y, wz, snap.metaLocal(lx, y, lz)); return; }   /* v0.1.149 a torch in the round, standing or on a wall */
         if (CROSS[b & 0xFF]) { int[] cuv = tileUv(b, 0); float u0 = cuv[0]/16f, v0 = cuv[1]/16f, u1 = u0+1/16f, v1 = v0+1/16f;
             col(1f, 1f, 1f); v(wx+0.15f,y,wz+0.15f,u0,v1); v(wx+0.85f,y,wz+0.85f,u1,v1); v(wx+0.85f,y+0.9f,wz+0.85f,u1,v0); v(wx+0.15f,y+0.9f,wz+0.15f,u0,v0); v(wx+0.85f,y,wz+0.15f,u0,v1); v(wx+0.15f,y,wz+0.85f,u1,v1); v(wx+0.15f,y+0.9f,wz+0.85f,u1,v0); v(wx+0.85f,y+0.9f,wz+0.15f,u0,v0); return; }

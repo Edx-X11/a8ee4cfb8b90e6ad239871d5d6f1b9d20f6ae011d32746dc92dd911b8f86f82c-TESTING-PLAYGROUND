@@ -157,6 +157,32 @@ public final class MarshintineMasonry {
         return new Carve(mat, matMeta, 16, shapeCode(shape, facing, flip), b);
     }
     static int shapeCode(int shape, int facing, boolean flip) { return shape | (facing & 3) << 8 | (flip ? 1 << 10 : 0); }
+
+    // ---- v0.1.164 stairs that join -------------------------------------------------------------------------------------
+    /** Set in a shape code for stairs placed as stairs: they turn into corners to meet their neighbours. Bits 13..14 keep the way they were laid. */
+    public static final int AUTO_STAIR = 1 << 12;
+    public static boolean isAutoStair(Carve c) { return c != null && c.shape >= 0 && (c.shape & AUTO_STAIR) != 0; }
+    /** The way an auto stair was laid (its tall side: 0 N, 1 E, 2 S, 3 W). */
+    public static int laidFacing(Carve c) { return c.shape >>> 13 & 3; }
+    public static boolean upsideDown(Carve c) { return c.shape >= 0 && (c.shape & 1 << 10) != 0; }
+    /** Stairs laid facing d (upside down if flip), in the shape their neighbours ask for ({shape, facing}). */
+    public static Carve stair(int mat, int matMeta, int d, boolean flip, int[] shapeFacing) {
+        Carve c = shaped(mat, matMeta, shapeFacing[0], shapeFacing[1], flip);
+        return new Carve(c.mat, c.matMeta, 16, c.shape | AUTO_STAIR | (d & 3) << 13, c.bits);
+    }
+    /**
+     * How a stair laid facing d joins its neighbours, the way Minecraft's do: a stair behind it turned across makes it an
+     * outer corner, a stair in front of it turned across an inner corner. neighbour(dir) gives the laid facing of an auto
+     * stair the same way up in that direction (0 N, 1 E, 2 S, 3 W), or -1. Returns {shape, facing}.
+     */
+    public static int[] joinStair(int d, java.util.function.IntUnaryOperator neighbour) {
+        int left = (d + 3) & 3, right = (d + 1) & 3;
+        int back = neighbour.applyAsInt(d);
+        if (back >= 0 && (back & 1) != (d & 1) && neighbour.applyAsInt((back + 2) & 3) != d) return back == left ? new int[]{3, left} : new int[]{3, d};
+        int front = neighbour.applyAsInt((d + 2) & 3);
+        if (front >= 0 && (front & 1) != (d & 1) && neighbour.applyAsInt(front) != d) return front == left ? new int[]{4, left} : new int[]{4, d};
+        return new int[]{2, d};
+    }
     public static int shapeOf(int code) { return code < 0 ? -1 : code & 0xFF; }
 
     // ---- shaped items -------------------------------------------------------------------------------------------------
@@ -612,7 +638,7 @@ public final class MarshintineMasonry {
     public static List<int[]> breakDrops(Carve c) {
         List<int[]> out = new ArrayList<>();
         if (c == null) return out;
-        int sh = shapeOf(c.shape);
+        int sh = isAutoStair(c) ? 2 : shapeOf(c.shape);   /* v0.1.164 a stair turned into a corner still comes back as stairs */
         if (sh >= 0 && sh < SHAPE_NAMES.length) { out.add(new int[]{SHAPED, 1, shapedTag(c.mat, c.matMeta, sh)}); return out; }
         int u = c.units(), blocks = u / UNITS;
         int item = itemFor(c.mat, c.matMeta);
