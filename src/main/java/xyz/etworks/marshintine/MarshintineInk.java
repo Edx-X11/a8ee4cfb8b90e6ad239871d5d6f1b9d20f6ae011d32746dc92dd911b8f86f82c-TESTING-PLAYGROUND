@@ -95,10 +95,12 @@ public final class MarshintineInk {
     }
     /** A run of text in one colour (rgb, or -1 for the plain ink). */
     public record Run(String text, int rgb) {}
-    public static List<Run> runs(String s) {
+    public static List<Run> runs(String s) { return runs(s, -1); }
+    /** v0.1.162: runs starting in a colour carried over from the line before (books and scrolls wrap mid-colour). */
+    public static List<Run> runs(String s, int startRgb) {
         List<Run> out = new ArrayList<>();
         if (s == null) return out;
-        StringBuilder cur = new StringBuilder(); int col = -1;
+        StringBuilder cur = new StringBuilder(); int col = startRgb;
         for (int i = 0; i < s.length(); i++) {
             char ch = s.charAt(i);
             if (ch == '&' && i + 1 < s.length() && code(s.charAt(i + 1)) != -1) {
@@ -126,6 +128,46 @@ public final class MarshintineInk {
             b.append(ch); shown++;
         }
         return b.toString();
+    }
+
+    /** v0.1.162: draws one wrapped line of a book or scroll starting in a carried colour; returns the colour it ends in. */
+    public static int drawLine(BetaMenuSystem ui, int x, int y, String s, float scale, float r, float g, float b, int startRgb) {
+        int cx = x, end = startRgb;
+        for (Run run : runs(s, startRgb)) {
+            float rr = r, gg = g, bb = b;
+            if (run.rgb() >= 0) { rr = (run.rgb() >> 16 & 255) / 255f; gg = (run.rgb() >> 8 & 255) / 255f; bb = (run.rgb() & 255) / 255f; }
+            ui.drawText(cx, y, run.text(), scale, rr, gg, bb);
+            cx += (int) (run.text().length() * 6 * scale);
+            end = run.rgb();
+        }
+        // a code at the very end of a line still sets the colour for the next
+        List<Run> rs = runs(s + "\u0001", startRgb);
+        if (!rs.isEmpty()) end = rs.get(rs.size() - 1).rgb();
+        return end;
+    }
+
+    /** v0.1.162: word wrap at a width in showing letters (codes take no room), newlines kept. */
+    public static List<String> wrap(String text, int width) {
+        List<String> out = new ArrayList<>();
+        for (String para : text.split("\n", -1)) {
+            String rest = para;
+            while (visible(rest) > width) {
+                int shown = 0, cut = -1, lastSpace = -1;
+                for (int i = 0; i < rest.length(); i++) {
+                    char ch = rest.charAt(i);
+                    if (ch == '&' && i + 1 < rest.length() && code(rest.charAt(i + 1)) != -1) { i++; continue; }
+                    if (shown == width) { cut = i; break; }
+                    if (ch == ' ') lastSpace = i;
+                    shown++;
+                }
+                if (cut < 0) break;
+                int at = lastSpace > 0 ? lastSpace : cut;
+                out.add(rest.substring(0, at));
+                rest = rest.substring(at).stripLeading();
+            }
+            out.add(rest);
+        }
+        return out;
     }
 
     /** Draws text with its colour codes; plain runs take {r, g, b}. Every colour is scaled by light. Returns the width. */

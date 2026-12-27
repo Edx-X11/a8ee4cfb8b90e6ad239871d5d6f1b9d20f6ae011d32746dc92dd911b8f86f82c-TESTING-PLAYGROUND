@@ -16,7 +16,7 @@ public final class MarshintineMasonryArt {
         if (i == MarshintineMasonry.SHAPED && tag != 0) return MarshintineMasonry.shapedName(tag);
         if (i == MarshintineMasonry.BIT_POUCH) return MarshintineMasonry.pouchName(tag);
         if (i == MarshintineMasonry.TEMPLATE) return MarshintineMasonry.templateName(tag);
-        if (i == MarshintineMasonry.MASON_CHISEL || i == MarshintineMasonry.FINE_CHISEL)
+        if (i == MarshintineMasonry.MASON_CHISEL || i == MarshintineMasonry.FINE_CHISEL || i == MarshintineMasonry.MASON_HAMMER)
             return BetaMenuSystem.blockFullName(id) + " - CUTS " + MarshintineMasonry.MODES[MarshintineMasonry.modeOf(tag)];
         return BetaMenuSystem.blockFullName(id);
     }
@@ -91,6 +91,7 @@ public final class MarshintineMasonryArt {
     /** The crafting grid (trimmed to its contents, h rows of w): the masonry tools and benches, or null. */
     public static int[] recipe(int[] p, int h, int w) {
         if (h == 2 && w == 1 && p[0] == 85 && p[1] == 12) return new int[]{MarshintineMasonry.MASON_CHISEL, 1};
+        if (h == 2 && w == 2 && p[0] == 85 && p[1] == 85 && ((p[2] == 12 && p[3] == 0) || (p[2] == 0 && p[3] == 12))) return new int[]{MarshintineMasonry.MASON_HAMMER, 1};   /* v0.1.162 */
         if (h == 2 && w == 2 && p[0] == 85 && p[1] == 141 && p[2] == 12 && p[3] == 12) return new int[]{MarshintineMasonry.FINE_CHISEL, 1};
         if (h == 2 && w == 3 && p[0] == 184 && p[1] == 140 && p[2] == 184 && p[3] == 184 && p[4] == 184 && p[5] == 184) return new int[]{MarshintineMasonry.BIT_POUCH, 1};
         if (h == 2 && w == 1 && p[0] == 143 && p[1] == 3) return new int[]{MarshintineMasonry.TEMPLATE, 2};
@@ -137,6 +138,11 @@ public final class MarshintineMasonryArt {
                 for (int y = 2; y <= 13; y++) for (int x = 3; x <= 12; x++) t[y * 16 + x] = x == 3 || x == 12 || y == 2 || y == 13 ? 0xFF484C54 : ((x * 7 + y * 3) % 5 == 0 ? 0xFF7A808A : 0xFF6A707A);
                 int[][] r = {{7, 4}, {7, 5}, {7, 6}, {7, 7}, {7, 8}, {7, 9}, {7, 10}, {7, 11}, {8, 5}, {9, 6}, {8, 8}, {9, 9}, {6, 6}, {5, 7}};
                 for (int[] p : r) t[p[1] * 16 + p[0]] = 0xFFE2D6A8;
+            }
+            case MarshintineMasonry.MASON_HAMMER -> {   // a square iron head on an oak handle, its striking face bright
+                for (int i = 0; i < 9; i++) { int x = 4 + i, y = 14 - i; if (x > 11) break; t[y * 16 + x] = i % 2 == 0 ? oak : oakHi; t[(y + 1) * 16 + x] = oakLo; }
+                for (int y = 2; y <= 6; y++) for (int x = 8; x <= 14; x++) { if (Math.abs((x - 11) - (y - 4)) > 3) continue; t[y * 16 + x] = x + y <= 13 ? steelHi : x + y >= 18 ? steelLo : steel; }
+                t[3 * 16 + 13] = 0xFFFFFFFF; t[2 * 16 + 12] = 0xFFFFFFFF;
             }
             case MarshintineMasonry.MASON_BENCH, MarshintineMasonry.JOINER_BENCH -> {   // a sturdy bench, a saw blade (joiner) or a stone wheel (mason) on top
                 boolean joiner = id == MarshintineMasonry.JOINER_BENCH;

@@ -18,6 +18,37 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.162: Hammer and Names
+
+- **Mason's Hammer** (two Cobalt Ingots over a stick).
+  - Strike a block of stone or wood and it knocks off **exactly the part you aim at**, no more.
+  - On a whole block it works in eighths; on a carving it works at the carving's own grain, so fine work stays fine.
+  - It never digs, so you can't break your work by holding the button too long.
+  - Sneak and use it in the air to choose a single part, a small cube or a whole layer, like the chisels.
+- **See your cut before you make it.**
+  - Hold a chisel or the hammer and a gold outline shows exactly the part the next cut will take.
+  - Hold a Bit Pouch and a blue outline shows where the next part will go.
+- **Outlines that fit.** The outline round a carved block now hugs its real shape: a slab's is half a block, a post's is a post.
+- **Colour in books and scrolls.**
+  - The `&` colour codes from signs now work on every page you write.
+  - A colour runs on across lines until `&r` or another code, and codes take no room when a page wraps.
+- **Name your things.** The Highland Anvil has a name field.
+  - Lay a tool, weapon, piece of armour, book or banner on it, click the field and type.
+  - Names can be coloured with `&` codes.
+  - Naming costs a level, and can be done with other anvil work at the same time.
+  - Clear the field to take a name off, for nothing.
+  - A named item's tooltip shows its name, with what it really is beneath. Its enchantments, trim and wear stay as they were.
+
+### For developers
+
+- **`MarshintineItemNames`:** an item's name is one entry in its tag record, key 20000. Its value is the name's line number in the realm file `item_names.txt`. Names are shared in co-op as `iname` records.
+- **Masonry:** new `cutBounds`, `bounds` and `isItem` in `MarshintineMasonry`; new `hammerFrame`, `drawPreview` and `grainFor` in `MarshintineMasonryPlay`.
+- **Ink:** new `drawLine` (carries a colour from line to line), `wrap` (by visible letters) and `runs(text, startColour)`.
+- **Items:** 768 is the Mason's Hammer.
+- **Showcase:** new command `anvilname`.
+- **Tests:** V01162HammerTest runs 48 checks.
+- Removed Attam.
+
 ## Alpha v0.1.161: Ink and Colour
 
 - **Coloured torches.**

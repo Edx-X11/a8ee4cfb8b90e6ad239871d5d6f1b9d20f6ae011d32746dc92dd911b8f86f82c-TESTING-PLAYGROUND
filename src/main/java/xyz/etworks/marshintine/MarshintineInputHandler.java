@@ -108,7 +108,7 @@ public final class MarshintineInputHandler {
                         }
                         return;
                     }
-                    boolean typingSearch = (sc == BetaMenuSystem.Screen.INVENTORY || sc == BetaMenuSystem.Screen.CRAFTING_TABLE) && app.menu.jei.searchFocused;
+                    boolean typingSearch = ((sc == BetaMenuSystem.Screen.INVENTORY || sc == BetaMenuSystem.Screen.CRAFTING_TABLE) && app.menu.jei.searchFocused) || (sc == BetaMenuSystem.Screen.ANVIL_UI && app.menu.anvilNaming);   /* v0.1.162 typing a name */
                     if (!typingSearch && (sc == BetaMenuSystem.Screen.INVENTORY || sc == BetaMenuSystem.Screen.CRAFTING_TABLE || sc == BetaMenuSystem.Screen.CHEST_UI || sc == BetaMenuSystem.Screen.KILN_UI || sc == BetaMenuSystem.Screen.ENCHANT_UI || sc == BetaMenuSystem.Screen.TINKER_UI || sc == BetaMenuSystem.Screen.ANVIL_UI || sc == BetaMenuSystem.Screen.LOOM_UI || sc == BetaMenuSystem.Screen.SMITH_UI || sc == BetaMenuSystem.Screen.MASON_UI)) {
                         app.menu.returnAllGridItems(); app.menu.screen = BetaMenuSystem.Screen.IN_GAME; app.cursorLocked = true;
                         glfwSetInputMode(win, GLFW_CURSOR, GLFW_CURSOR_DISABLED); app.firstMouse = true;

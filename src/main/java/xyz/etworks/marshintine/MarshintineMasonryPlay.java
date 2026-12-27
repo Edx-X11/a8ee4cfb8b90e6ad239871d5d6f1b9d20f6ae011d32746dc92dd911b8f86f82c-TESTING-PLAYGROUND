@@ -1,6 +1,7 @@
 package xyz.etworks.marshintine;
 
 import static org.lwjgl.glfw.GLFW.*;
+import static org.lwjgl.opengl.GL11.*;
 
 /**
  * v0.1.160 Highland Masonry in play: the chisels, the Bit Pouch, the Masonry Template, placing shaped blocks, opening
@@ -40,13 +41,13 @@ public final class MarshintineMasonryPlay {
             int id = app.chunkWorld.getBlock(t[0], t[1], t[2]) & 0xFF, meta = app.chunkWorld.getMeta(t[0], t[1], t[2]);
             if (MarshintineMasonry.isBench(id, meta)) { openBench(app, MarshintineMasonry.isJoinerBench(id, meta) ? 1 : 0); return true; }
         }
-        if (held == MarshintineMasonry.MASON_CHISEL || held == MarshintineMasonry.FINE_CHISEL) return chisel(app, held, tag, sneak);
+        if (held == MarshintineMasonry.MASON_CHISEL || held == MarshintineMasonry.FINE_CHISEL || held == MarshintineMasonry.MASON_HAMMER) return chisel(app, held, tag, sneak);
         if (held == MarshintineMasonry.BIT_POUCH) return pouch(app, tag, sneak);
         if (held == MarshintineMasonry.TEMPLATE) return template(app, tag, sneak);
         if (held == MarshintineMasonry.SHAPED) return placeShaped(app, tag);
         return false;
     }
-    static boolean isTool(int id) { return id == MarshintineMasonry.MASON_CHISEL || id == MarshintineMasonry.FINE_CHISEL || id == MarshintineMasonry.BIT_POUCH || id == MarshintineMasonry.TEMPLATE || id == MarshintineMasonry.SHAPED; }
+    static boolean isTool(int id) { return id == MarshintineMasonry.MASON_HAMMER || id == MarshintineMasonry.MASON_CHISEL || id == MarshintineMasonry.FINE_CHISEL || id == MarshintineMasonry.BIT_POUCH || id == MarshintineMasonry.TEMPLATE || id == MarshintineMasonry.SHAPED; }
 
     static void openBench(MarshintineGameApp app, int kind) {
         app.menu.benchKind = kind; app.menu.benchShape = -1;
@@ -87,7 +88,7 @@ public final class MarshintineMasonryPlay {
     // ---- the chisels ----------------------------------------------------------------------------------------------------
     static boolean chisel(MarshintineGameApp app, int held, int tag, boolean sneak) {
         int[] t = app.targetBlock;
-        String tool = held == MarshintineMasonry.FINE_CHISEL ? "FINE-POINT CHISEL" : "MASON'S CHISEL";
+        String tool = held == MarshintineMasonry.FINE_CHISEL ? "FINE-POINT CHISEL" : held == MarshintineMasonry.MASON_HAMMER ? "MASON'S HAMMER" : "MASON'S CHISEL";
         if (t == null) {
             if (!sneak) return false;
             int mode = (MarshintineMasonry.modeOf(tag) + 1) % 3;
@@ -95,7 +96,7 @@ public final class MarshintineMasonryPlay {
             app.chat.addMessage("THE " + tool + " NOW TAKES " + MarshintineMasonry.MODES[mode]);
             SoundEngine.playUiClick(); return true;
         }
-        int res = held == MarshintineMasonry.FINE_CHISEL ? 16 : 8;
+        int res = grainFor(app, held, t);
         MarshintineMasonry.Carve c = carveAt(app, t, res);
         if (c == null) return false;
         boolean fresh = !MarshintineMasonry.isCarved(app.chunkWorld.getBlock(t[0], t[1], t[2]), app.chunkWorld.getMeta(t[0], t[1], t[2]));
@@ -114,6 +115,82 @@ public final class MarshintineMasonryPlay {
         SoundEngine.playBlock((byte) c.mat, false); app.swingTimer = 1f;
         if (fresh) MarshintineScripting.fire("block_carved", java.util.Map.<String, Object>of("x", t[0], "y", t[1], "z", t[2]));
         return true;
+    }
+
+    /** The grain a tool works at: the fine chisel sixteenths, the Mason's Chisel eighths, the hammer the carving's own (eighths on a whole block). */
+    static int grainFor(MarshintineGameApp app, int held, int[] t) {
+        if (held == MarshintineMasonry.FINE_CHISEL) return 16;
+        if (held == MarshintineMasonry.MASON_HAMMER && MarshintineMasonry.isCarved(app.chunkWorld.getBlock(t[0], t[1], t[2]), app.chunkWorld.getMeta(t[0], t[1], t[2]))) {
+            MarshintineMasonry.Carve c = MarshintineMasonry.get(t[0], t[1], t[2]);
+            if (c != null) return c.res;
+        }
+        return 8;
+    }
+
+    static boolean hammerWasDown;
+    /**
+     * v0.1.162 the Mason's Hammer: each strike (the attack button) knocks off exactly the part you aim at, the outline
+     * showing it first. The hammer never digs. Called every frame; true while the hammer is in hand (so digging waits).
+     */
+    public static boolean hammerFrame(MarshintineGameApp app, boolean attackDown) {
+        boolean holding = app.menu.invCounts[app.selectedSlot] > 0 && app.menu.invIds[app.selectedSlot] == MarshintineMasonry.MASON_HAMMER;
+        boolean strike = holding && attackDown && !hammerWasDown;
+        hammerWasDown = attackDown;
+        if (strike && app.targetBlock != null) {
+            if (!chisel(app, MarshintineMasonry.MASON_HAMMER, app.menu.invTags[app.selectedSlot], false)) { app.swingTimer = 1f; SoundEngine.playUiClick(); }
+        }
+        return holding;
+    }
+
+    /**
+     * v0.1.162 the outline of exactly what a tool will do, drawn before you use it: the parts a chisel or the hammer will
+     * cut, or where the Bit Pouch will set a part. Called while drawing the world (lines, world coordinates).
+     */
+    public static void drawPreview(MarshintineGameApp app) {
+        int[] t = app.targetBlock;
+        if (t == null || app.menu.invCounts[app.selectedSlot] <= 0) return;
+        int held = app.menu.invIds[app.selectedSlot], tag = app.menu.invTags[app.selectedSlot];
+        boolean cutter = held == MarshintineMasonry.MASON_CHISEL || held == MarshintineMasonry.FINE_CHISEL || held == MarshintineMasonry.MASON_HAMMER;
+        if (!cutter && held != MarshintineMasonry.BIT_POUCH) return;
+        int id = app.chunkWorld.getBlock(t[0], t[1], t[2]) & 0xFF, meta = app.chunkWorld.getMeta(t[0], t[1], t[2]);
+        boolean carved = MarshintineMasonry.isCarved(id, meta);
+        if (!carved && !MarshintineMasonry.carvable(id, meta)) return;
+        double[] r = ray(app);
+        float[] box;
+        if (cutter) {
+            int res = grainFor(app, held, t);
+            MarshintineMasonry.Carve c = carved ? MarshintineMasonry.get(t[0], t[1], t[2]) : null;
+            int work = res;
+            if (c != null && c.res > res) work = c.res;
+            MarshintineMasonry.Carve aimAt = c == null ? null : (c.res < work ? MarshintineMasonry.fine(c) : c);
+            int mode = MarshintineMasonry.modeOf(tag);
+            if (res == 8 && work == 16 && mode == 0) mode = 1;
+            int[] hit = MarshintineMasonry.aim(aimAt, work, t[0], t[1], t[2], r[0], r[1], r[2], r[3], r[4], r[5]);
+            if (hit == null) return;
+            int[] b = MarshintineMasonry.cutBounds(work, hit[0], hit[1], hit[2], hit[3], mode);
+            float k = 1f / work;
+            box = new float[]{t[0] + b[0] * k, t[1] + b[1] * k, t[2] + b[2] * k, t[0] + b[3] * k, t[1] + b[4] * k, t[2] + b[5] * k};
+            glColor3f(1.00f, 0.86f, 0.40f);
+        } else {
+            if (MarshintineMasonry.pouchUnits(tag) <= 0) return;
+            MarshintineMasonry.Carve here = carved ? MarshintineMasonry.get(t[0], t[1], t[2]) : null;
+            int res = here != null ? here.res : 8;
+            int[] hit = MarshintineMasonry.aim(here, res, t[0], t[1], t[2], r[0], r[1], r[2], r[3], r[4], r[5]);
+            if (hit == null) return;
+            int[] n = step(hit[3]);
+            float k = 1f / res;
+            float px = t[0] + (hit[0] + n[0]) * k, py = t[1] + (hit[1] + n[1]) * k, pz = t[2] + (hit[2] + n[2]) * k;
+            box = new float[]{px, py, pz, px + k, py + k, pz + k};
+            glColor3f(0.55f, 0.92f, 1.00f);
+        }
+        float e = 0.004f;
+        float x0 = box[0] - e, y0 = box[1] - e, z0 = box[2] - e, x1 = box[3] + e, y1 = box[4] + e, z1 = box[5] + e;
+        glLineWidth(2.5f);
+        glBegin(GL_LINES);
+        glVertex3f(x0,y0,z0); glVertex3f(x1,y0,z0); glVertex3f(x1,y0,z0); glVertex3f(x1,y0,z1); glVertex3f(x1,y0,z1); glVertex3f(x0,y0,z1); glVertex3f(x0,y0,z1); glVertex3f(x0,y0,z0);
+        glVertex3f(x0,y1,z0); glVertex3f(x1,y1,z0); glVertex3f(x1,y1,z0); glVertex3f(x1,y1,z1); glVertex3f(x1,y1,z1); glVertex3f(x0,y1,z1); glVertex3f(x0,y1,z1); glVertex3f(x0,y1,z0);
+        glVertex3f(x0,y0,z0); glVertex3f(x0,y1,z0); glVertex3f(x1,y0,z0); glVertex3f(x1,y1,z0); glVertex3f(x1,y0,z1); glVertex3f(x1,y1,z1); glVertex3f(x0,y0,z1); glVertex3f(x0,y1,z1);
+        glEnd();
     }
 
     /** Puts cut parts into a Bit Pouch the player carries (one of this material, else an empty one). */

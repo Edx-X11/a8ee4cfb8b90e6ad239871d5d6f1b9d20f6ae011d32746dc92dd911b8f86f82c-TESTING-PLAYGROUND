@@ -65,6 +65,7 @@ final class MarshintineSocialGlue {
         dataHash = MarshintineCoop.dataHash(gameRoot);
         try { MarshintineRbisHost.IRC_SEND = (ch, text) -> mesh.say(ch.startsWith("#") ? ch : "#" + ch, "[script] " + text, false); } catch (LinkageError ignored) { }
         coop = new MarshintineCoop(adapter, s, friends);
+        MarshintineItemNames.onChange = (k, v) -> { MarshintineCoop c = coop; if (c != null && (c.hosting() || c.connected())) c.sendKv("iname", k, v); };   /* v0.1.162 item names are shared */
         MarshintineMasonry.onChange = (k, v) -> { MarshintineCoop c = coop; if (c != null && (c.hosting() || c.connected())) c.sendKv("carve", k, v); };   /* v0.1.160 carved blocks are shared */
     }
 
@@ -96,6 +97,7 @@ final class MarshintineSocialGlue {
         // v0.1.13: shared records: display blocks ("disp") and container contents ("chest": 27 ids then 27 counts)
         public void applyKv(String ns, String key, int[] v) {
             if ("disp".equals(ns)) { if (v == null) app.display.data.remove(key); else app.display.data.put(key, v); }
+            else if ("iname".equals(ns)) MarshintineItemNames.applyRemote(key, v);   /* v0.1.162 */
             else if ("carve".equals(ns)) { MarshintineMasonry.applyRemote(key, v); try { int[] p = MarshintineMasonry.pos(key); if (MarshintineStorage.keyDimension(key) == MarshintineStorage.dimension) MarshintineMasonryPlay.remesh(app.chunkWorld, p[0], p[2]); } catch (RuntimeException ignored) { } }   /* v0.1.160 */
             else if ("rule".equals(ns) && "difficulty".equals(key)) { GameOptions.serverDifficulty = v != null && v.length == 1 && v[0] >= 0 && v[0] <= 3 ? v[0] : -1; }   // v0.1.34: the server's difficulty, for this visit only
             else if ("gen".equals(ns) && "preset".equals(key) && v != null && v.length == 1) { app.chunkWorld.settings().preset = v[0]; MarshintinePresets.applyTo(app.chunkWorld.settings()); MarshintineTerrainGen.active = app.chunkWorld.settings(); }   // v0.1.20
@@ -112,6 +114,7 @@ final class MarshintineSocialGlue {
             m.put(new String[]{"rule", "difficulty"}, new int[]{GameOptions.difficulty});   // v0.1.34: guests play at the host's difficulty
             for (java.util.Map.Entry<String, int[]> e : app.display.data.entrySet()) m.put(new String[]{"disp", e.getKey()}, e.getValue().clone());
             for (java.util.Map.Entry<String, int[]> e : MarshintineMasonry.allRecords().entrySet()) m.put(new String[]{"carve", e.getKey()}, e.getValue());   /* v0.1.160 */
+            for (java.util.Map.Entry<String, int[]> e : MarshintineItemNames.allRecords().entrySet()) m.put(new String[]{"iname", e.getKey()}, e.getValue());   /* v0.1.162 */
             for (java.util.Map.Entry<String, int[]> e : app.menu.chestIds.entrySet()) { if (MarshintineStorage.personal(e.getKey())) continue; int[] c = chestRecord(e.getKey()); if (c != null) m.put(new String[]{"chest", e.getKey()}, c); }
             return m;
         }

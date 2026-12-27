@@ -349,6 +349,7 @@ and adventure mod, a sky dimension, a giant-creature mod); everything we make is
 - v0.1.159 Far Detail and Heaped Clouds: every far-land level finer, texture speckle, corner shade, round tree crowns, no loading holes; Māddie's cloud map with a height map for full domed clouds, paintable in resource packs.
 - v0.1.160 Highland Masonry: chisels at two grains, the Bit Pouch, Masonry Templates and eight runes, the Mason's and Joiner's Benches with fifteen shapes of any block; carvings aimed, collided, dug, drawn, saved and shared part by part.
 - v0.1.161 Ink and Colour: thirteen coloured torches that light the land in their colour, &-colour codes on signs and in chat, every dye on signs, glow ink and wax-sealed signs.
+- v0.1.162 Hammer and Names: the Mason's Hammer strikes off exactly the part you aim at, outlines preview every cut and fit carvings, &-colours in books and scrolls, and any item can be named at the anvil.
 - Next: v0.1.40 audits from the daily runs (stack limits per item, item drops despawning); then more Hollow ideas.
 
 ### Later (after everything above) - the Hollow Cathedral

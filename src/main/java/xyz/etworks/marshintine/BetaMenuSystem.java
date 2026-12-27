@@ -566,14 +566,16 @@ public final class BetaMenuSystem {
         try { Files.createDirectories(saveIndexPath.getParent()); List<String> lines = new ArrayList<>(); for (RealmEntry r : realms) lines.add(r.name.replace("|","") + "|" + r.seedText.replace("|","") + "|" + r.numericSeed + "|" + (r.favorite ? "1" : "0")); Files.write(saveIndexPath, lines, StandardCharsets.UTF_8); } catch (Exception ignored) {}
     }
     public void sortRealms() { realms.sort((a, b) -> Boolean.compare(b.favorite, a.favorite)); }
-    public void handleCharInput(int cp) { if (screen == Screen.VOID_TERMINAL) { MarshintineVoidNet.typeChar(cp); return; } if (screen == Screen.CATALOG) { catalog.typeChar(cp); return; } if ((screen == Screen.INVENTORY || screen == Screen.CRAFTING_TABLE) && jei.searchFocused && cp >= 32 && cp < 127 && jei.searchQuery.length() < 18) { jei.searchQuery += (char) cp; return; } if (screen == Screen.MULTIPLAYER && directIpInput.length() < 64 && cp > 32 && cp < 127) directIpInput += (char) cp; else if (screen == Screen.CREATE_REALM && textChar(cp)) {   /* v0.1.31: printable text only (names are written into level and realm files) */ if (activeInputField == 0 && newRealmName.length() != 28) newRealmName += (char) cp; else if (activeInputField == 1 && newRealmSeed.length() != 36) newRealmSeed += (char) cp; } }
+    public void handleCharInput(int cp) { if (screen == Screen.ANVIL_UI && anvilNaming && anvilName != null) { if (cp >= 32 && cp < 127 && anvilName.length() < MarshintineItemNames.MAX_RAW && MarshintineInk.visible(anvilName + (char) cp) <= MarshintineItemNames.MAX_VISIBLE) anvilName += (char) cp; return; }   /* v0.1.162 */
+        if (screen == Screen.VOID_TERMINAL) { MarshintineVoidNet.typeChar(cp); return; } if (screen == Screen.CATALOG) { catalog.typeChar(cp); return; } if ((screen == Screen.INVENTORY || screen == Screen.CRAFTING_TABLE) && jei.searchFocused && cp >= 32 && cp < 127 && jei.searchQuery.length() < 18) { jei.searchQuery += (char) cp; return; } if (screen == Screen.MULTIPLAYER && directIpInput.length() < 64 && cp > 32 && cp < 127) directIpInput += (char) cp; else if (screen == Screen.CREATE_REALM && textChar(cp)) {   /* v0.1.31: printable text only (names are written into level and realm files) */ if (activeInputField == 0 && newRealmName.length() != 28) newRealmName += (char) cp; else if (activeInputField == 1 && newRealmSeed.length() != 36) newRealmSeed += (char) cp; } }
     /** v0.1.31: a character a name or seed field may take: printable, in the basic plane, no '|' (the realm list's separator). */
     static boolean textChar(int cp) {
         if (cp < 32 || cp > 0xFFFF || cp == '|' || cp == 127 || Character.isISOControl(cp)) return false;
         int t = Character.getType(cp);
         return t != Character.LINE_SEPARATOR && t != Character.PARAGRAPH_SEPARATOR && t != Character.SURROGATE && t != Character.FORMAT && t != Character.PRIVATE_USE && t != Character.UNASSIGNED;
     }
-    public void handleBackspace() { if ((screen == Screen.INVENTORY || screen == Screen.CRAFTING_TABLE) && jei.searchFocused && !jei.searchQuery.isEmpty()) { jei.searchQuery = jei.searchQuery.substring(0, jei.searchQuery.length() - 1); return; } if (screen == Screen.MULTIPLAYER && !directIpInput.isEmpty()) directIpInput = directIpInput.substring(0, directIpInput.length() - 1); else if (screen == Screen.CREATE_REALM) { if (activeInputField == 0 && !newRealmName.isEmpty()) newRealmName = newRealmName.substring(0, newRealmName.length() - 1); else if (activeInputField == 1 && !newRealmSeed.isEmpty()) newRealmSeed = newRealmSeed.substring(0, newRealmSeed.length() - 1); } }
+    public void handleBackspace() { if (screen == Screen.ANVIL_UI && anvilNaming && anvilName != null) { if (!anvilName.isEmpty()) anvilName = anvilName.substring(0, anvilName.length() - 1); return; }   /* v0.1.162 */
+        if ((screen == Screen.INVENTORY || screen == Screen.CRAFTING_TABLE) && jei.searchFocused && !jei.searchQuery.isEmpty()) { jei.searchQuery = jei.searchQuery.substring(0, jei.searchQuery.length() - 1); return; } if (screen == Screen.MULTIPLAYER && !directIpInput.isEmpty()) directIpInput = directIpInput.substring(0, directIpInput.length() - 1); else if (screen == Screen.CREATE_REALM) { if (activeInputField == 0 && !newRealmName.isEmpty()) newRealmName = newRealmName.substring(0, newRealmName.length() - 1); else if (activeInputField == 1 && !newRealmSeed.isEmpty()) newRealmSeed = newRealmSeed.substring(0, newRealmSeed.length() - 1); } }
     /** The title and pause menus' IRC CHAT button (the game points it at the social screen's chat tab). */
     public Runnable openChat;
     /** v0.1.17: the title panorama is drawn behind this frame, so the title only darkens it a little. */
@@ -935,6 +937,7 @@ return true;
         // Hand back whatever is still sitting in the 2x2 inventory grid and the 3x3 table grid.
         giveBack(craftGrid, craftCounts, craftGridTags); giveBack(tableGrid, tableCounts, tableGridTags);
         giveBack(enchantSlots, enchantCounts, enchantTags); giveBack(tinkerSlots, tinkerCounts, tinkerTags); giveBack(anvilIds, anvilCounts, anvilTags);   // v0.1.92: with their tags
+        anvilNaming = false; anvilName = null; anvilSeenId = -1;   /* v0.1.162 */
         giveBack(loomIds, loomCounts, loomTags);   /* v0.1.153 */
         giveBack(smithIds, smithCounts, smithTags);   /* v0.1.154 */
         giveBack(benchIds, benchCounts, benchTags);   /* v0.1.160 */
@@ -1350,7 +1353,19 @@ return true;
     /** v0.1.108: whether the anvil screen is showing the Sky Forge. */
     public boolean skyForge = false;
 
-    public MarshintineAnvil.Work anvilWork() { if (skyForge) return MarshintineSkyForge.work(anvilIds[0], anvilCounts[0], anvilTags[0], anvilIds[1], anvilCounts[1], anvilTags[1]); return MarshintineAnvil.work(anvilIds[0], anvilCounts[0], anvilTags[0], anvilIds[1], anvilCounts[1], anvilTags[1]); }
+    /** v0.1.162 the anvil's name field: what is typed (null until an item is laid on it), whether it has the keyboard. */
+    public String anvilName = null; public boolean anvilNaming = false;
+    int anvilSeenId = -1, anvilSeenTag = -1;
+    /** Fills the name field with the left item's own name whenever a different item is laid there. */
+    public void anvilTrack() {
+        if (anvilIds[0] == anvilSeenId && anvilTags[0] == anvilSeenTag) return;
+        anvilSeenId = anvilIds[0]; anvilSeenTag = anvilTags[0];
+        if (anvilIds[0] == 0) { anvilName = null; anvilNaming = false; return; }
+        if (!keepsTag(anvilIds[0])) { anvilName = null; anvilNaming = false; return; }   /* plain stacks can't hold a name */
+        String n = MarshintineItemNames.of(anvilTags[0]); anvilName = n == null ? "" : n;
+    }
+    public MarshintineAnvil.Work anvilWork() { if (!skyForge) { anvilTrack(); return MarshintineItemNames.rename(MarshintineAnvil.work(anvilIds[0], anvilCounts[0], anvilTags[0], anvilIds[1], anvilCounts[1], anvilTags[1]), anvilIds[0], anvilCounts[0], anvilTags[0], anvilName); }   /* v0.1.162 naming */
+        if (skyForge) return MarshintineSkyForge.work(anvilIds[0], anvilCounts[0], anvilTags[0], anvilIds[1], anvilCounts[1], anvilTags[1]); return MarshintineAnvil.work(anvilIds[0], anvilCounts[0], anvilTags[0], anvilIds[1], anvilCounts[1], anvilTags[1]); }
 
     /** Takes the anvil's work onto the cursor, paying its levels. */
     public boolean takeAnvil() {
@@ -1376,6 +1391,18 @@ return true;
         glColor3f(0.08f, 0.08f, 0.10f); fillRect(px0, py0, 380, 326); strokeRect(px0, py0, 380, 326, 0.62f, 0.66f, 0.78f);
         glColor3f(0.13f, 0.13f, 0.16f); fillRect(px0 + 8, py0 + 26, 364, 112); strokeRect(px0 + 8, py0 + 26, 364, 112, 0.36f, 0.38f, 0.46f);
         drawText(px0 + 16, py0 + 8, "HIGHLAND ANVIL", 1.7f, 0.84f, 0.88f, 0.98f);
+        }
+        if (!skyForge) {   /* v0.1.162 the name field: give any item a name of its own (& colour codes work) */
+            anvilTrack();
+            int fx = px0 + 168, fy = py0 + 6, fw = 204, fh = 17;
+            glDisable(GL_TEXTURE_2D); glColor3f(anvilNaming ? 0.04f : 0.10f, anvilNaming ? 0.04f : 0.10f, anvilNaming ? 0.06f : 0.12f); fillRect(fx, fy, fw, fh);
+            strokeRect(fx, fy, fw, fh, anvilNaming ? 0.96f : 0.42f, anvilNaming ? 0.84f : 0.44f, anvilNaming ? 0.40f : 0.52f);
+            if (anvilName == null) drawText(fx + 6, fy + 5, anvilIds[0] == 0 ? "LAY A TOOL OR ARMOUR TO NAME IT" : "THIS CAN'T TAKE A NAME", 0.95f, 0.42f, 0.42f, 0.48f);
+            else if (anvilName.isEmpty() && !anvilNaming) drawText(fx + 6, fy + 5, "CLICK TO NAME IT", 0.95f, 0.55f, 0.55f, 0.62f);
+            else {
+                String show = anvilName; while (MarshintineInk.visible(show) > 30) show = show.substring(1);
+                MarshintineInk.drawLine(this, fx + 6, fy + 5, show + (anvilNaming && (System.currentTimeMillis() / 400) % 2 == 0 ? "_" : ""), 1.0f, 0.96f, 0.96f, 0.98f, -1);
+            }
         }
         drawInvSlot(px0 + ANVIL_AX, py0 + ANVIL_Y, 36, anvilIds[0], anvilCounts[0], anvilTags[0]);
         drawText(px0 + ANVIL_AX + 54, py0 + ANVIL_Y + 12, "+", 1.8f, 0.80f, 0.82f, 0.90f);
@@ -1411,6 +1438,9 @@ return true;
     }
     private boolean clickAnvil(double mx, double my, int w, int h, boolean rightClick) {
         int cx = w / 2, px0 = cx - 190, py0 = h / 2 - 145;
+        boolean field = !skyForge && hit(mx, my, px0 + 168, py0 + 6, 204, 17);   /* v0.1.162 the name field takes the keyboard */
+        anvilNaming = field && anvilName != null;
+        if (field) return true;
         if (hit(mx, my, px0 + ANVIL_AX, py0 + ANVIL_Y, 36, 36)) { swapSlot(anvilIds, anvilCounts, rightClick, 0); return true; }
         if (hit(mx, my, px0 + ANVIL_BX, py0 + ANVIL_Y, 36, 36)) { swapSlot(anvilIds, anvilCounts, rightClick, 1); return true; }
         if (hit(mx, my, px0 + ANVIL_OX, py0 + ANVIL_Y - 4, 44, 44)) { if (!takeAnvil()) SoundEngine.playUiClick(); return true; }
@@ -1644,7 +1674,7 @@ return true;
                 glDisable(GL_TEXTURE_2D); glColor3f(0.1f, 0.1f, 0.1f); fillRect(x + 4, y + sz - 6, sz - 8, 3);
                 glColor3f(1f - pct, pct, 0.25f); fillRect(x + 4, y + sz - 6, (int) ((sz - 8) * pct), 3);
                 if (hovered) { int sIdx = (y > 400) ? ((x - ((1280 - 396) / 2 + 14)) / 40) : -1; String ench = ToolAttributeSystem.slotEnchantName.containsKey(sIdx) ? " [" + ToolAttributeSystem.slotEnchantName.get(sIdx) + " " + ToolAttributeSystem.slotEnchantLevel.get(sIdx) + "]" : ""; hoverTip = blockFullName(id) + " (" + curD + "/" + maxD + ")" + ench; richTip = MarshintineTooltip.forItem(blockFullName(id), tag, curD + "/" + maxD, false, ench.isEmpty() ? null : ench.trim()); }
-            } else if (hovered) { hoverTip = MarshintineMasonryArt.nameFor(id, tag) + MarshintineBaubles.tip(id); richTip = MarshintineWaystations.isWarpScroll(id) ? MarshintineWaystations.tooltip(tag) : MarshintineWriting.writable(id) ? MarshintineWriting.tooltip(id, tag, MarshintineMasonryArt.nameFor(id, tag)) : MarshintineTooltip.forItem(MarshintineMasonryArt.nameFor(id, tag), tag, "", false, MarshintineBaubles.tip(id) + MarshintineEnchantedScrolls.note(id) + MarshintineLamps.note(id, tag) + MarshintineCurses.note(id, tag) + MarshintineBanners.note(id, tag) + MarshintineTrims.note(id, tag)); }   // v0.1.112: what a bauble does
+            } else if (hovered) { hoverTip = MarshintineItemNames.shown(MarshintineMasonryArt.nameFor(id, tag), tag) + MarshintineBaubles.tip(id); richTip = MarshintineWaystations.isWarpScroll(id) ? MarshintineWaystations.tooltip(tag) : MarshintineWriting.writable(id) ? MarshintineWriting.tooltip(id, tag, MarshintineMasonryArt.nameFor(id, tag)) : MarshintineTooltip.forItem(MarshintineItemNames.shown(MarshintineMasonryArt.nameFor(id, tag), tag), tag, "", false, MarshintineItemNames.note(MarshintineMasonryArt.nameFor(id, tag), tag) + MarshintineBaubles.tip(id) + MarshintineEnchantedScrolls.note(id) + MarshintineLamps.note(id, tag) + MarshintineCurses.note(id, tag) + MarshintineBanners.note(id, tag) + MarshintineTrims.note(id, tag)); }   // v0.1.112: what a bauble does
         }
     }
 
@@ -1737,7 +1767,7 @@ return true;
             glColor4f(bot[0], bot[1], bot[2], 1f); glVertex2f(x0 + 2, ty + th - 1); glVertex2f(x0, ty + th - 1); }
         glEnd();
         int y = ty + 7;
-        for (MarshintineTooltip.Line l : lines) { drawText(tx + 9 + l.indent(), y, l.text(), l.scale(), l.r(), l.g(), l.b()); y += MarshintineTooltip.lineHeight(l); }
+        for (MarshintineTooltip.Line l : lines) { if (l.text().indexOf('&') >= 0) MarshintineInk.drawLine(this, tx + 9 + l.indent(), y, l.text(), l.scale(), l.r(), l.g(), l.b(), -1); else drawText(tx + 9 + l.indent(), y, l.text(), l.scale(), l.r(), l.g(), l.b()); y += MarshintineTooltip.lineHeight(l); }   /* v0.1.162 coloured item names */
     }
 
     public void drawText(int x, int y, String text, float s, float r, float g, float b) { drawText(x, y, text, s, r, g, b, 1f); }

@@ -129,6 +129,7 @@ public final class MarshintineDedicatedServer {
         Path dir = realmDir();
         saved = MarshintinePlayerData.readWorld(dir);
         MarshintineMasonry.openRealm(dir);   /* v0.1.160 carved blocks, shared with players like display blocks */
+        MarshintineItemNames.open(dir);   /* v0.1.162 */
         world.settings().genVersion = saved != null ? saved.genVersion : MarshintineWorld114.GEN_VERSION;
         // v0.1.34: the realm's own world type (a Skyblock realm stays Skyblock); a new realm takes world_type
         world.settings().preset = saved != null ? saved.preset : props.worldType;
@@ -200,6 +201,7 @@ public final class MarshintineDedicatedServer {
         public void applyKv(String ns, String key, int[] v) {
             if ("disp".equals(ns)) { if (v == null) display.remove(key); else display.put(key, v.clone()); }
             else if ("carve".equals(ns)) MarshintineMasonry.applyRemote(key, v);   /* v0.1.160 */
+            else if ("iname".equals(ns)) MarshintineItemNames.applyRemote(key, v);   /* v0.1.162 */
             else if ("chest".equals(ns)) {
                 if (v == null) { chestIds.remove(key); chestCounts.remove(key); }
                 else if (v.length == 54) { chestIds.put(key, Arrays.copyOfRange(v, 0, 27)); chestCounts.put(key, Arrays.copyOfRange(v, 27, 54)); }
@@ -212,6 +214,7 @@ public final class MarshintineDedicatedServer {
             m.put(new String[]{"rule", "difficulty"}, new int[]{props.difficulty});   // v0.1.34: players use the server's difficulty while here
             for (Map.Entry<String, int[]> e : display.entrySet()) m.put(new String[]{"disp", e.getKey()}, e.getValue().clone());
             for (Map.Entry<String, int[]> e : MarshintineMasonry.allRecords().entrySet()) m.put(new String[]{"carve", e.getKey()}, e.getValue());   /* v0.1.160 */
+            for (Map.Entry<String, int[]> e : MarshintineItemNames.allRecords().entrySet()) m.put(new String[]{"iname", e.getKey()}, e.getValue());   /* v0.1.162 */
             for (Map.Entry<String, int[]> e : chestIds.entrySet()) {
                 int[] c = chestCounts.get(e.getKey()); if (c == null) continue;
                 int[] r = new int[54]; System.arraycopy(e.getValue(), 0, r, 0, 27); System.arraycopy(c, 0, r, 27, 27);

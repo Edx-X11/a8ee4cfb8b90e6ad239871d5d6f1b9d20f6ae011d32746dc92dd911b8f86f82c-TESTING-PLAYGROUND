@@ -44,6 +44,7 @@ public final class MarshintineBookScreen {
 
     /** Splits a page into display lines (word wrap at {@link #LINE_CHARS}, newlines kept). */
     public static List<String> wrap(String text) {
+        if (text.indexOf('&') >= 0) return MarshintineInk.wrap(text, LINE_CHARS);   /* v0.1.162 colour codes take no room */
         List<String> out = new ArrayList<>();
         for (String para : text.split("\n", -1)) {
             String rest = para;
@@ -269,11 +270,12 @@ public final class MarshintineBookScreen {
         }
         List<String> lines = wrap(book.pages.get(page));
         int maxLines = (ty + PAGE_H - 26 - y) / 18;
+        int carry = -1;   /* v0.1.162 &-colour codes in books and scrolls, carried from line to line */
         for (int i = 0; i < lines.size() && i < maxLines; i++) {
             String l = lines.get(i);
             if (editable() && page == focus && i == lines.size() - 1 && (System.currentTimeMillis() / 400) % 2 == 0) l += "_";
             float[] ik = MarshintineWriting.ink(book);   /* v0.1.143 dyed ink */
-            ui.drawText(x + 12, y + i * 18, l, 1.3f, ik[0], ik[1], ik[2]);
+            carry = MarshintineInk.drawLine(ui, x + 12, y + i * 18, l, 1.3f, ik[0], ik[1], ik[2], carry);
         }
     }
 }

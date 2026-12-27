@@ -31,7 +31,7 @@ public final class MarshintineShowcase {
     static int XP_LEVEL = -1;
     static final int[] ARMOUR = new int[4];
     static final int[] BAUBLES = new int[8]; static int[] CANISTERS = {0, 0};   /* v0.1.112 */
-    static long seed = 1L; static int dimension; static final List<double[]> SHIPS = new ArrayList<>(); static Path out = Paths.get("showcase"); static double settle = 20; static String bookText, bookTitle;
+    static long seed = 1L; static int dimension; static final List<double[]> SHIPS = new ArrayList<>(); static Path out = Paths.get("showcase"); static double settle = 20; static String bookText, bookTitle; static String ANVIL_NAME = null;   /* v0.1.162 */
     static int index = -1, frames; static double shotStart; static boolean started;
 
     static void load() {
@@ -47,6 +47,7 @@ public final class MarshintineShowcase {
                     case "ship" -> SHIPS.add(new double[]{Double.parseDouble(p[1]), Double.parseDouble(p[2]), Double.parseDouble(p[3]), Double.parseDouble(p[4]), Double.parseDouble(p[5])});   // v0.1.26: kind x y z yaw
                     case "dimension" -> dimension = Integer.parseInt(p[1]);   // v0.1.22: 1 the Misty Veil, 2 the Hollow
                     case "preset" -> MarshintineGameApp.newRealmPreset = MarshintinePresets.of(p[1]);   // v0.1.45: the showcase realm's world type
+                    case "anvilname" -> ANVIL_NAME = l.substring(9).trim();   /* v0.1.162 an _anvil shot names the sword instead */
                     case "booktext" -> bookText = l.substring(8).trim().replace("\\n", "\n");   // v0.1.39: a _lore shot shows this page instead
                     case "booktitle" -> bookTitle = l.substring(9).trim();
                     case "fardetail" -> GameOptions.farDetail = Integer.parseInt(p[1]);   /* v0.1.158 */
@@ -263,6 +264,10 @@ public final class MarshintineShowcase {
             g.menu.anvilIds[1] = MarshintineEnchants.BOOK; g.menu.anvilCounts[1] = 1;
             g.menu.anvilTags[1] = MarshintineEnchants.withSet(0, java.util.Map.of(MarshintineEnchants.SHARPNESS, 3, MarshintineEnchants.UNBREAKING, 2, MarshintineEnchants.HEARTDRINKER, 1));
             g.menu.screen = BetaMenuSystem.Screen.ANVIL_UI;
+            if (ANVIL_NAME != null) {   /* v0.1.162 naming the sword, the field mid-typing */
+                g.menu.anvilIds[1] = 0; g.menu.anvilCounts[1] = 0; g.menu.anvilTags[1] = 0;
+                g.menu.anvilTrack(); g.menu.anvilName = ANVIL_NAME.replace('~', '#'); g.menu.anvilNaming = true;
+            }
         }
         if (s.name().contains("_skyforge") && g.menu.screen != BetaMenuSystem.Screen.ANVIL_UI) {   /* v0.1.108: a Skyforged II sword and six Zephyrite on the Sky Forge */
             g.menu.skyForge = true;

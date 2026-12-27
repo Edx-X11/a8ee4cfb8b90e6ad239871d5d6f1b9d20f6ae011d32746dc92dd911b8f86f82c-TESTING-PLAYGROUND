@@ -73,7 +73,7 @@ public final class MarshintineTooltip {
     }
 
     /** Pixel width and height of a tooltip. */
-    public static int width(List<Line> lines) { int w = 0; for (Line l : lines) w = Math.max(w, (int) (l.text().length() * 6 * l.scale()) + l.indent()); return w + 18; }
+    public static int width(List<Line> lines) { int w = 0; for (Line l : lines) w = Math.max(w, (int) (MarshintineInk.visible(l.text()) * 6 * l.scale()) + l.indent()); return w + 18; }   /* v0.1.162 colour codes take no room */
     public static int lineHeight(Line l) { return (int) (7 * l.scale()) + 6; }
     public static int height(List<Line> lines) { int h = 0; for (Line l : lines) h += lineHeight(l); return h + 12; }
 }

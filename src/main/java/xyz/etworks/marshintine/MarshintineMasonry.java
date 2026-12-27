@@ -44,7 +44,10 @@ public final class MarshintineMasonry {
 
     // ---- items and states ----------------------------------------------------------------------------------------
     public static final int SHAPED = 747, MASON_CHISEL = 748, FINE_CHISEL = 749, BIT_POUCH = 750, TEMPLATE = 751, MASON_BENCH = 752, JOINER_BENCH = 753;
-    public static final int FIRST_ITEM = SHAPED, LAST_ITEM = JOINER_BENCH;
+    /** v0.1.162 the Mason's Hammer: strike (attack) a block to knock off exactly the part you aim at. */
+    public static final int MASON_HAMMER = 768;
+    public static final int FIRST_ITEM = SHAPED, LAST_ITEM = JOINER_BENCH;   /* the first run; the hammer (768) sits after the ink items */
+    public static boolean isItem(int id) { return (id >= FIRST_ITEM && id <= LAST_ITEM) || id == MASON_HAMMER; }
     public static final int HOST = MarshintineDecor.SHAPE_HOST;
     public static final int S_CARVED = 36, S_MASON_BENCH = 37, S_JOINER_BENCH = 41;   /* the benches' facing in 37..40 and 41..44 */
     public static final int CHUNK_LIMIT = 1024;
@@ -334,6 +337,29 @@ public final class MarshintineMasonry {
         for (int[] p : parts) if (c.at(p[0], p[1], p[2])) { set(b, r, p[0], p[1], p[2], false); took++; }
         Carve n = new Carve(c.mat, c.matMeta, r, -1, b);
         return new Object[]{n.empty() ? null : n, took};
+    }
+
+    /** v0.1.162: the box (in parts, end exclusive) a cut would take, for the outline shown before you cut. */
+    public static int[] cutBounds(int res, int px, int py, int pz, int dir, int mode) {
+        if (mode == 2) {
+            if (dir <= 1) return new int[]{0, py, 0, res, py + 1, res};
+            if (dir <= 3) return new int[]{0, 0, pz, res, res, pz + 1};
+            return new int[]{px, 0, 0, px + 1, res, res};
+        }
+        if (mode == 1) { int x0 = px & ~1, y0 = py & ~1, z0 = pz & ~1; return new int[]{x0, y0, z0, x0 + 2, y0 + 2, z0 + 2}; }
+        return new int[]{px, py, pz, px + 1, py + 1, pz + 1};
+    }
+
+    /** v0.1.162: the smallest box round a carve's parts (cell-local 0..1), for the aiming outline. */
+    public static float[] bounds(Carve c) {
+        if (c == null) return new float[]{0, 0, 0, 1, 1, 1};
+        int x0 = c.res, y0 = c.res, z0 = c.res, x1 = -1, y1 = -1, z1 = -1;
+        for (int y = 0; y < c.res; y++) for (int z = 0; z < c.res; z++) for (int x = 0; x < c.res; x++) if (c.at(x, y, z)) {
+            x0 = Math.min(x0, x); y0 = Math.min(y0, y); z0 = Math.min(z0, z); x1 = Math.max(x1, x); y1 = Math.max(y1, y); z1 = Math.max(z1, z);
+        }
+        if (x1 < 0) return new float[]{0, 0, 0, 1, 1, 1};
+        float r = c.res;
+        return new float[]{x0 / r, y0 / r, z0 / r, (x1 + 1) / r, (y1 + 1) / r, (z1 + 1) / r};
     }
 
     /** Sets one part (at the carve's grain); null when it was already there. */
