@@ -248,6 +248,7 @@ public final class MarshintineInputHandler {
                     if (MarshintineFood.isFood(heldItem) && !(heldItem == 102 && app.targetBlock != null) && app.eatHeld()) return;
                     // SUBSYSTEMS: fishing and animal husbandry (no target block needed)
                     if (MarshintineUndercityPower.rightClick(app)) { app.swingTimer = 1.0f; return; }
+                    if (MarshintineInk.rightClick(app)) return;   /* v0.1.161 glow ink, wax and every dye on signs */
                     if (MarshintineWriting.rightClick(app)) { app.swingTimer = 1.0f; return; }   /* v0.1.143 dyed signs and the Writer's Table */
                     if (MarshintineLibrary.rightClick(app, glfwGetKey(win, GLFW_KEY_LEFT_SHIFT) == GLFW_PRESS)) { app.swingTimer = 1.0f; return; }   /* v0.1.142 chiseled bookshelves and lecterns */   /* v0.1.137 breakers, the Starcradle and the ticket gates */
                     if (MarshintineSubsystemOrchestrator.handleRightClickAny(app)) { app.swingTimer = 1.0f; return; }
@@ -437,6 +438,7 @@ public final class MarshintineInputHandler {
                         }
                         if (app.decorRightClick(win, hitBlock & 0xFF)) return;   // v0.1.13 frames, racks, armor stands, barrels and crates
                         if (hitBlock == CAMPFIRE) { app.campfireRightClick(app.targetBlock[0], app.targetBlock[1], app.targetBlock[2]); return; }   // v0.1.5 slow cooking
+                        if (MarshintineSigns.isSign(hitBlock) && MarshintineInk.waxed(MarshintineSigns.key(app.targetBlock[0], app.targetBlock[1], app.targetBlock[2])) && !(heldItem == SIGNPOST && glfwGetKey(win, GLFW_KEY_LEFT_SHIFT) == GLFW_PRESS)) { app.chat.addMessage("THIS SIGN IS SEALED WITH WAX"); return; }   /* v0.1.161 */
                         if (MarshintineSigns.isSign(hitBlock) && !(heldItem == SIGNPOST && glfwGetKey(win, GLFW_KEY_LEFT_SHIFT) == GLFW_PRESS)) {   // v0.1.5: edit the sign's text
                             int sf = MarshintineSigns.isWallSign(hitBlock) ? (hitBlock & 0xFF) - 221 : 4;
                             app.openSignEditor(app.targetBlock[0], app.targetBlock[1], app.targetBlock[2], sf); return;

@@ -52,6 +52,7 @@ public final class MarshintineShowcase {
                     case "fardetail" -> GameOptions.farDetail = Integer.parseInt(p[1]);   /* v0.1.158 */
                     case "cloudmap" -> MarshintineVolumetricClouds.cloudMapPath = p[1];   /* v0.1.158 try a painted cloud map */
                     case "shaped", "runecut" -> MASONS.add(p);   /* v0.1.160 */
+                    case "signink" -> SIGN_INKS.add(new int[]{Integer.parseInt(p[1]), Integer.parseInt(p[2]), Integer.parseInt(p[3]), Integer.parseInt(p[4])});   /* v0.1.161 x y z flags (1 glow, 2 wax) */
                     case "cloudheight" -> MarshintineVolumetricClouds.cloudHeightPath = p[1];   /* v0.1.159 and a painted height map */
                     case "distance" -> { GameOptions.renderDistance = Integer.parseInt(p[1]); SodiumRendererOpt.renderDistance = MarshintineFarTerrain.nearChunks(GameOptions.renderDistance); }   /* v0.1.157 up to 100 */
                     case "place" -> PLACES.add(new int[]{Integer.parseInt(p[1]), p[2].startsWith("g") ? Integer.MIN_VALUE + Integer.parseInt(p[2].substring(1)) : Integer.parseInt(p[2]), Integer.parseInt(p[3]), Integer.parseInt(p[4]), p.length > 5 ? Integer.parseInt(p[5]) : 0});   // v0.1.92: x y z id meta (y "g1" = one above the ground)
@@ -62,7 +63,7 @@ public final class MarshintineShowcase {
                     case "book" -> GameOptions.recipeBook = Boolean.parseBoolean(p[1]);   // v0.1.93
                     case "kit" -> { KIT.clear(); for (String e : p[1].split(",")) { String[] q = e.split(":"); KIT.add(new int[]{Integer.parseInt(q[0]), q.length > 1 ? Integer.parseInt(q[1]) : 1, q.length > 2 ? Integer.parseInt(q[2]) : 0}); } }   // v0.1.91: slots from 0 as id:count:tag
                     case "title" -> { TITLE = p[1]; MarshintinePanoramaWorld.OVERRIDE = new long[]{Long.parseLong(p[2]), Long.parseLong(p[3]), Long.parseLong(p[4])}; }   // v0.1.65: the title screen over a seed and spot
-                    case "signtext" -> SIGN_TEXTS.add(new String[]{p[1], p[2], p[3], l.substring(l.indexOf(p[4], l.indexOf(p[3]) + p[3].length())).trim().replace("\\n", "\n")});   /* v0.1.143: x y z facing[,dye]|lines */
+                    case "signtext" -> SIGN_TEXTS.add(new String[]{p[1], p[2], p[3], l.substring(l.indexOf(p[4], l.indexOf(p[3]) + p[3].length())).trim().replace("\\n", "\n").replace('~', '#')});   /* v0.1.143: x y z facing[,dye]|lines (v0.1.161: ~rrggbb for a dye colour, # starts a comment here) */
                     case "veilportal", "skygate", "voidgate" -> FX_GATES.add(new int[]{p[0].equals("veilportal") ? 0 : p[0].equals("skygate") ? 1 : 2, Integer.parseInt(p[1]), Integer.parseInt(p[2]), Integer.parseInt(p[3])});   /* v0.1.147 portals for the particle shots */
                     case "banner", "wallbanner", "fenceflag", "bed" -> (p[0].equals("bed") ? BEDS : BANNERS).add(p);   /* v0.1.154 fenceflag x y z flag deg */   /* v0.1.153 banner x y z flag deg | wallbanner x y z flag deg | bed x y z colour dir flag|- */
                     case "stand" -> STANDS.add(new int[]{Integer.parseInt(p[1]), Integer.parseInt(p[2]), Integer.parseInt(p[3]), Integer.parseInt(p[4]), Integer.parseInt(p[5]), p[6].equals("-") ? -1 : p[6].startsWith("@") ? -2 - Integer.parseInt(p[6].substring(1)) : Integer.parseInt(p[6].replace("#", ""), 16)});   /* v0.1.153 @id: a set of four armour ids from id (helmet, chest, legs, boots) */   /* v0.1.152 an armour stand in a dyed leather set: x y z facing pose RRGGBB (- for plain) */
@@ -243,6 +244,7 @@ public final class MarshintineShowcase {
             }
         }
         if (HOLD != 0) { g.menu.invIds[0] = HOLD; g.menu.invCounts[0] = 1; g.selectedSlot = 0; }
+        for (int[] si : SIGN_INKS) MarshintineInk.FLAGS.put(MarshintineSigns.key(si[0], si[1], si[2]), si[3]);   /* v0.1.161 */
         for (String[] st : SIGN_TEXTS) g.signs.texts.put(MarshintineSigns.key(Integer.parseInt(st[0]), Integer.parseInt(st[1]), Integer.parseInt(st[2])), st[3]);   /* v0.1.143 */
         if (s.name().contains("_table") && g.menu.screen != BetaMenuSystem.Screen.CRAFTING_TABLE) g.menu.screen = BetaMenuSystem.Screen.CRAFTING_TABLE;   /* v0.1.95: the workbench and its recipe guide */
         if (s.name().contains("_fill") && g.menu.tableGrid[0] == 0 && g.menu.tableGrid[1] == 0) for (MarshintineRecipeGuide.Recipe r : MarshintineRecipeGuide.latest()) if (r.out() == 15) {   /* v0.1.95: a guide click */
@@ -360,6 +362,7 @@ public final class MarshintineShowcase {
     /** v0.1.62: a sealed room deep underground, a meadow inside, its ceiling studded with NeroStone. */
     static int[] STAGE = null; static boolean FARM_DEMO = false; static boolean UC_POWER = false;
     static final List<String[]> SIGN_TEXTS = new ArrayList<>();
+    static final List<int[]> SIGN_INKS = new ArrayList<>();
     static final List<int[]> FX_GATES = new ArrayList<>(); static int HOLD = 0; static boolean fxGatesAdded;
     static final List<double[]> BEES = new ArrayList<>(); static boolean beesAdded;
     static String lastScroll = "";

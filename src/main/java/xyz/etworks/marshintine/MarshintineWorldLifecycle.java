@@ -163,6 +163,7 @@ public final class MarshintineWorldLifecycle {
         MarshintineBooks.open(dir);                          // v0.1.5: books/book_<id>.dat
         MarshintineFarTerrain.open(dir);                     /* v0.1.158 far_lod/: the land seen, for the far view */
         MarshintineMasonry.openRealm(dir);                   /* v0.1.160 masonry/: carved blocks and the template book */
+        MarshintineInk.open(dir);                            /* v0.1.161 signs_ink.txt: glowing and waxed signs */
         MarshintineWaystations.open(dir);
         MarshintineBees.open(dir);
         MarshintineBanners.open(dir); MarshintineBeds.open(dir);   /* v0.1.153 banners.txt (designs) and beds.txt (colours and sheets) */
@@ -269,6 +270,7 @@ public final class MarshintineWorldLifecycle {
         app.veil.reset(); app.chunkWorld.dimension = 0; MarshintineRegionStorage.dimension = null;   // v0.1.9
         MarshintineFarTerrain.open(null);   /* v0.1.158 saves and closes the far land */
         MarshintineMasonry.save(); MarshintineMasonry.openRealm(null);   /* v0.1.160 */
+        MarshintineInk.open(null);   /* v0.1.161 */
         app.mapData.open(null, 0L); MarshintineBooks.open(null); MarshintineWaystations.open(null); MarshintineBees.open(null); MarshintineLamps.open(app, null); MarshintineBanners.open(null); MarshintineBeds.open(null); app.thrownEggs.clear(); MarshintinePassiveMobs.pendingDrops.clear();
         app.drops.clear();
         MarshintineFluidEngine.reset();

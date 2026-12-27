@@ -627,4 +627,18 @@ game.register_items([
     { id: 751, key: "masonry_template", name: "MASONRY TEMPLATE", icon: [6, 42], stack: 1, category: :tools },
     { id: 752, key: "masons_bench", name: "MASON'S BENCH", icon: [7, 42], stack: 64, category: :decoration },
     { id: 753, key: "joiners_bench", name: "JOINER'S BENCH", icon: [8, 42], stack: 64, category: :decoration },
+    { id: 754, key: "scarlet_torch", name: "SCARLET TORCH", icon: [9, 42], stack: 64, category: :decoration },   // v0.1.161 Ink and Colour
+    { id: 755, key: "amber_torch", name: "AMBER TORCH", icon: [10, 42], stack: 64, category: :decoration },
+    { id: 756, key: "gold_torch", name: "GOLD TORCH", icon: [11, 42], stack: 64, category: :decoration },
+    { id: 757, key: "lime_torch", name: "LIME TORCH", icon: [12, 42], stack: 64, category: :decoration },
+    { id: 758, key: "green_torch", name: "GREEN TORCH", icon: [13, 42], stack: 64, category: :decoration },
+    { id: 759, key: "teal_torch", name: "TEAL TORCH", icon: [14, 42], stack: 64, category: :decoration },
+    { id: 760, key: "cyan_torch", name: "CYAN TORCH", icon: [15, 42], stack: 64, category: :decoration },
+    { id: 761, key: "blue_torch", name: "BLUE TORCH", icon: [0, 43], stack: 64, category: :decoration },
+    { id: 762, key: "violet_torch", name: "VIOLET TORCH", icon: [1, 43], stack: 64, category: :decoration },
+    { id: 763, key: "magenta_torch", name: "MAGENTA TORCH", icon: [2, 43], stack: 64, category: :decoration },
+    { id: 764, key: "pink_torch", name: "PINK TORCH", icon: [3, 43], stack: 64, category: :decoration },
+    { id: 765, key: "white_torch", name: "WHITE TORCH", icon: [4, 43], stack: 64, category: :decoration },
+    { id: 766, key: "frost_torch", name: "FROST TORCH", icon: [5, 43], stack: 64, category: :decoration },
+    { id: 767, key: "glow_ink", name: "GLOW INK", icon: [6, 43], stack: 64, category: :decoration },
 ])

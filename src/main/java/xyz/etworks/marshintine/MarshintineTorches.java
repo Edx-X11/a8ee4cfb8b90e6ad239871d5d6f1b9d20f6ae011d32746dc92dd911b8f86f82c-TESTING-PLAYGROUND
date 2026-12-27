@@ -107,7 +107,7 @@ public final class MarshintineTorches {
             int tm = app.chunkWorld.getMeta(tx, ty, tz);
             if (!heldBy(tm, o[0], o[1], o[2])) continue;
             app.chunkWorld.setBlock(tx, ty, tz, (byte) 0);
-            if (!app.creative) app.drops.add(new MarshintineGameApp.ItemDrop((tm & MarshintineLamps.BURNT) != 0 ? MarshintineLamps.STICK : TORCH, tx + 0.5, ty + 0.3, tz + 0.5));   /* v0.1.151 a burnt-out torch is only a stick */
+            if (!app.creative) app.drops.add(new MarshintineGameApp.ItemDrop((tm & MarshintineLamps.BURNT) != 0 ? MarshintineLamps.STICK : MarshintineInk.torchItem(MarshintineInk.torchColour(tm)), tx + 0.5, ty + 0.3, tz + 0.5));   /* v0.1.151 a burnt-out torch is only a stick */
             n++;
         }
         return n;

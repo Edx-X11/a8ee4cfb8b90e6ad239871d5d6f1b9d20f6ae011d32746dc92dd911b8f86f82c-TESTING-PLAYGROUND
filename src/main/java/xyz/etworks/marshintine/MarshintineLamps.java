@@ -186,8 +186,10 @@ public final class MarshintineLamps {
     // ---- light ------------------------------------------------------------------------------------------------------
     public static final int FLAG = 1 << 24;
     /** Our own colours: 1 sea green, 2 Marshdust blue-violet. */
-    static final float[][] RGB = {null, {0.56f, 0.94f, 1.00f}, {0.60f, 0.66f, 1.00f}};
-    private static final int[] SLOT = {-1, -1, -1}, SLOT_REV = {-1, -1, -1};
+    static final float[][] RGB = new float[16][];   /* v0.1.161: 3..15 the coloured torches (MarshintineInk) */
+    static { RGB[1] = new float[]{0.56f, 0.94f, 1.00f}; RGB[2] = new float[]{0.60f, 0.66f, 1.00f}; for (int c = 1; c <= MarshintineInk.torches(); c++) RGB[2 + c] = MarshintineInk.lampRgb(c); }
+    private static final int[] SLOT = new int[16], SLOT_REV = new int[16];
+    static { java.util.Arrays.fill(SLOT, -1); java.util.Arrays.fill(SLOT_REV, -1); }
 
     /** An emitter: block id (for anything else that reads it), level 0..15, and colour (0 = the block's own). */
     public static int enc(int id, int level, int colour) { return FLAG | ((colour & 15) << 20) | ((level & 15) << 16) | (id & 0xFF); }
@@ -198,6 +200,7 @@ public final class MarshintineLamps {
     /** The emitter a state gives off, or 0. Lit candles shine warm (a rose torch's colour) at three levels each. */
     public static int emitAs(int host, int meta) {
         if (host == CLUSTER && isCandleMeta(meta)) return lit(meta) ? enc(TORCH, 3 * count(meta), 0) : 0;
+        if (host == TORCH && (meta & BURNT) == 0 && MarshintineInk.torchColour(meta) > 0) return enc(TORCH, 14, 2 + MarshintineInk.torchColour(meta));   /* v0.1.161 a coloured torch */
         if (host == STONE && meta == S_SEA_LAMP) return enc(49, 15, 1);
         if (host == STONE && meta == S_MARSHSTONE_LAMP) return enc(MarshintineNewBlocks.MARSH_LAMP, 15, 2);
         return 0;
@@ -235,7 +238,7 @@ public final class MarshintineLamps {
     /** Item dropped (0 nothing), or -1 when the state is not ours. A burnt-out torch leaves a stick. */
     public static int dropFor(int id, int meta) {
         int b = id & 0xFF;
-        if (b == TORCH) return (meta & BURNT) != 0 ? STICK : -1;
+        if (b == TORCH) return (meta & BURNT) != 0 ? STICK : MarshintineInk.torchColour(meta) > 0 ? MarshintineInk.torchItem(MarshintineInk.torchColour(meta)) : -1;   /* v0.1.161 a coloured torch comes back in its colour */
         if (b == CLUSTER && isCandleMeta(meta)) return isCustom(meta) ? 0 : candleItem(colour(meta));   // a Dyeable Candle drops in broken(), with its colour
         if (b == STONE && meta == S_SEA_LAMP) return SEA_LAMP;
         if (b == STONE && meta == S_MARSHSTONE_LAMP) return MARSHSTONE_LAMP;

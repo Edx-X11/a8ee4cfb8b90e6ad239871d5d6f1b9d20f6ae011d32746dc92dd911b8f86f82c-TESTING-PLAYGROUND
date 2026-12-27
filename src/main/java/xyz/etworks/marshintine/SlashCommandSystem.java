@@ -131,7 +131,7 @@ public final class SlashCommandSystem {
             int rowY = baseY - (history.size() - 1 - i) * 20;
             glColor4f(0.06f, 0.05f, 0.09f, chatOpen ? 0.78f : Math.min(0.65f, toastTimer * 0.3f));
             glBegin(GL_QUADS); glVertex2f(12, rowY); glVertex2f(540, rowY); glVertex2f(540, rowY + 18); glVertex2f(12, rowY + 18); glEnd();
-            ui.drawText(18, rowY + 4, history.get(i), 1.35f, 0.99f, 0.97f, 0.98f);
+            MarshintineInk.drawCoded(ui, 18, rowY + 4, history.get(i), 1.35f, 0.99f, 0.97f, 0.98f, 1f);   /* v0.1.161 &-colour codes in chat */
         }
         if (chatOpen) {
             int iy = h - 82;

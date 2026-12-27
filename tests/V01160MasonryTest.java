@@ -11,7 +11,7 @@ public class V01160MasonryTest {
     public static void main(String[] a) throws Exception {
         MarshintineStorage.dimension = 0;
         // ---- items ----
-        check("items run to 753", MarshintineItemRegistry.LAST_EXTRA == 753);
+        check("items run to 753 or beyond", MarshintineItemRegistry.LAST_EXTRA >= 753);
         String[] keys = {"shaped_block", "masons_chisel", "fine_point_chisel", "bit_pouch", "masonry_template", "masons_bench", "joiners_bench"};
         boolean reg = true, icons = true;
         for (int i = 0; i < 7; i++) {

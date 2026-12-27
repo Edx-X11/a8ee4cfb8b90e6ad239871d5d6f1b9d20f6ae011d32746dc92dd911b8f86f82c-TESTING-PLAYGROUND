@@ -2227,8 +2227,11 @@ public final class MarshintineMeshBuilder {
     /** v0.1.149: the rose torch model (see {@link MarshintineTorches}): a stick box and a crossed head, leaning on a wall. */
     private void emitTorch(int wx, int y, int wz, int meta) {
         int[] t = (meta & MarshintineLamps.BURNT) != 0 ? MarshintineAtlasExt.tile(MarshintineLamps.T_BURNT_TORCH) : tileUv((byte) MarshintineTorches.TORCH, 0);   /* v0.1.151 burnt out */
+        int tc = (meta & MarshintineLamps.BURNT) != 0 ? 0 : MarshintineInk.torchColour(meta);   /* v0.1.161 a coloured torch's flame */
+        float[] fl = tc > 0 ? MarshintineInk.lampRgb(tc) : null;
         for (MarshintineTorches.Quad q : MarshintineTorches.quads(meta)) {
-            col(q.shade(), q.shade(), q.shade());
+            if (fl != null && q.shade() >= 1f) col(0.35f + 0.65f * fl[0], 0.35f + 0.65f * fl[1], 0.35f + 0.65f * fl[2]);
+            else col(q.shade(), q.shade(), q.shade());
             for (double[] p : q.p()) {
                 float pu = (float) Math.max(0.02, Math.min(15.98, p[3])), pv = (float) Math.max(0.02, Math.min(15.98, p[4]));
                 v(wx + (float) p[0], y + (float) p[1], wz + (float) p[2], (t[0] + pu / 16f) / 16f, (t[1] + pv / 16f) / 16f);

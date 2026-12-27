@@ -506,6 +506,8 @@ public final class BetaMenuSystem {
         if (shapes != null) return shapes;
         int[] v1116 = MarshintineSeas.recipe(p, h, w);   /* v0.1.116 the Cobalt and Sky Rods */
         if (v1116 != null) return v1116;
+        int[] v1161 = MarshintineInk.recipe(p, h, w);   /* v0.1.161 coloured torches and glow ink */
+        if (v1161 != null) return v1161;
         int[] v1160 = MarshintineMasonryArt.recipe(p, h, w);   /* v0.1.160 chisels, the pouch, templates and the benches */
         if (v1160 != null) return v1160;
         int[] v1154 = MarshintineTrims.recipe(p, h, w);   /* v0.1.154 the smithing table */

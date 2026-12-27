@@ -62,7 +62,7 @@ public final class MarshintineSigns {
         if (s == null) return out;
         int bar = s.indexOf('|');
         String[] ls = (bar >= 0 ? s.substring(bar + 1) : s).split("\n", -1);
-        for (int i = 0; i < LINES && i < ls.length; i++) out[i] = ls[i].length() > LINE_CHARS ? ls[i].substring(0, LINE_CHARS) : ls[i];
+        for (int i = 0; i < LINES && i < ls.length; i++) out[i] = MarshintineInk.clip(ls[i], LINE_CHARS);   /* v0.1.161 colour codes take no room */
         return out;
     }
 
@@ -84,7 +84,7 @@ public final class MarshintineSigns {
 
     public void typeChar(int cp) {
         if (editingKey == null || cp < 32 || cp >= 127) return;
-        if (lines[line].length() < LINE_CHARS) lines[line] += (char) cp;
+        if (MarshintineInk.visible(lines[line] + (char) cp) <= LINE_CHARS && lines[line].length() < LINE_CHARS * 3) lines[line] += (char) cp;   /* v0.1.161 codes are free */
         else if (line < LINES - 1) { line++; lines[line] += (char) cp; }
     }
 
@@ -103,12 +103,12 @@ public final class MarshintineSigns {
     public void finishEdit() {
         if (editingKey == null) return;
         boolean empty = true; for (String l : lines) empty &= l.isBlank();
-        int colour = MarshintineWriting.signColour(texts.get(editingKey));   /* v0.1.143: rewriting a dyed sign keeps its colour */
-        if (empty) texts.remove(editingKey); else texts.put(editingKey, MarshintineWriting.withSignColour(encode(facing, lines), colour));
+        String colour = MarshintineInk.colourField(texts.get(editingKey));   /* v0.1.143: rewriting a dyed sign keeps its colour (v0.1.161: any dye's) */
+        if (empty) texts.remove(editingKey); else texts.put(editingKey, MarshintineInk.withField(encode(facing, lines), colour));
         editingKey = null; closeRequested = false;
     }
 
-    public void remove(int x, int y, int z) { texts.remove(key(x, y, z)); }
+    public void remove(int x, int y, int z) { texts.remove(key(x, y, z)); MarshintineInk.forget(key(x, y, z)); }   /* v0.1.161 its glow and wax go with it */
 
     public boolean click(double mx, double my, int w, int h) {
         int cx = w / 2, y0 = h / 2 - 110;
@@ -166,12 +166,15 @@ public final class MarshintineSigns {
                 glRotatef(rot, 0, 1, 0);
                 float k = 0.0085f;
                 glScalef(k, -k, k);
-                int dye = MarshintineWriting.signColour(e.getValue());   /* v0.1.143 dyed letters */
-                float[] ink = dye < 0 ? new float[]{0.16f, 0.10f, 0.05f} : MarshintineWriting.inkOf(dye);
+                float[] ink = MarshintineInk.signInk(e.getValue());   /* v0.1.143 dyed letters (v0.1.161: any of the fifty dyes) */
+                boolean glow = MarshintineInk.glows(e.getKey());   /* v0.1.161 glow ink shines; plain ink darkens with the light round it */
+                float lit = glow ? 1f : MarshintineInk.lightAt(x + 0.5, y + 0.5, z + 0.5);
+                if (glow) { ink = new float[]{Math.min(1f, ink[0] * 0.55f + 0.45f), Math.min(1f, ink[1] * 0.55f + 0.45f), Math.min(1f, ink[2] * 0.55f + 0.45f)}; }
                 for (int i = 0; i < LINES; i++) {
                     String t = ls[i];
-                    int wpx = t.length() * 6;
-                    ui.drawText(-wpx / 2, -26 + i * 13, t, 1.0f, ink[0], ink[1], ink[2]);
+                    int wpx = MarshintineInk.visible(t) * 6;
+                    if (glow) MarshintineInk.rim(ui, -wpx / 2, -26 + i * 13, t, ink[0], ink[1], ink[2]);
+                    MarshintineInk.drawCoded(ui, -wpx / 2, -26 + i * 13, t, 1.0f, ink[0], ink[1], ink[2], lit);
                 }
                 glPopMatrix();
             }

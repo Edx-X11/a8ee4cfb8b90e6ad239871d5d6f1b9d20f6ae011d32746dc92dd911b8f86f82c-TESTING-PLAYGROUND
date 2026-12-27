@@ -18,6 +18,31 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.161: Ink and Colour
+
+- **Coloured torches.**
+  - Craft a Rose Torch with any dye for a torch in one of thirteen colours: scarlet, amber, gold, lime, green, teal, cyan, blue, violet, magenta, pink, white and frost.
+  - Eight torches round a dye make eight, and a coloured torch can be dyed again.
+  - They burn with a coloured flame and **light the land in their colour**, as far as a Rose Torch. They stand or hang on walls, burn out and relight, and come back in their colour when broken.
+- **Colour codes on signs and in chat.**
+  - Write `&` and a code to colour what follows: `&0` to `&9` and `&a` to `&f`, sixteen colours.
+  - `&r` goes back to the plain ink.
+  - Codes take no room on a sign line.
+- **Every dye on signs.** All fifty dyes now colour a sign's letters, not only the first eight.
+- **Glow Ink** (Glimmer Dust and Charcoal, for two). Use it on a sign and its letters shine in the dark with a dark rim round them.
+- **Plain sign letters darken at night** with the light round them, like everything else.
+- **Wax seals.** Use Beeswax on a sign to seal it, so its words can never be changed.
+
+### For developers
+
+- **`MarshintineInk`:** the coloured torches, colour code runs, sign colour fields, and glow and wax flags (saved in `signs_ink.txt`).
+- **Torches:** the Rose Torch keeps its colour in state bits 4 to 7, and its light uses lamp colours 3 to 15.
+- **Signs:** a sign's record can carry `,#rrggbb` after its facing.
+- **Items:** 754 to 767.
+- **Showcase:** new command `signink`, and `~rrggbb` in `signtext`.
+- **Tests:** V01161InkTest runs 43 checks.
+- Removed Attam.
+
 ## Alpha v0.1.160: Highland Masonry
 
 - **Carve any block of stone or wood, part by part.**

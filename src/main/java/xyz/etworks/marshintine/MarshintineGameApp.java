@@ -340,7 +340,7 @@ public final class MarshintineGameApp {
         playerName = MarshintineSession.current.username();
         System.out.println("[PROFILE] " + MarshintineSession.current.display() + (MarshintineSession.current.verified ? " (verified)" : " - " + MarshintineSession.current.problem));
         Path gameRoot = Paths.get("").toAbsolutePath().normalize();
-        System.out.println("[STEP 1] Loading project..."); RbiNbtStructureEngine.loadAllStructures(); MarshintineScripting.setWorld(scriptWorld()); MarshintineScripting.loadAll(gameRoot); MarshintineBratGlue.start(); MarshintineLeatherArt.load(gameRoot); MarshintineVolumetricClouds.gameRoot = gameRoot;   /* v0.1.159 cloud map and height map from the game folder or a resource pack */ MarshintineFlags.loadExtra(gameRoot); MarshintineBanners.loadLibrary(gameRoot);   /* v0.1.152 leather pictures (and a resource pack's, if one is there) */   /* v0.1.148 BratRBI-iAPI: mods start, then light colours */ baseProject = RbiContentLoader.loadProject(gameRoot, seedArg); RbisValidator.validateAndLog(gameRoot); System.out.println("[STEP 2] Project loaded.");
+        System.out.println("[STEP 1] Loading project..."); RbiNbtStructureEngine.loadAllStructures(); MarshintineScripting.setWorld(scriptWorld()); MarshintineScripting.loadAll(gameRoot); MarshintineBratGlue.start(); MarshintineLeatherArt.load(gameRoot); MarshintineVolumetricClouds.gameRoot = gameRoot; MarshintineInk.light = (lx, ly, lz) -> MarshintineEntityLight.sample(chunkWorld, lx, ly, lz, px, py, pz, menu.invIds[selectedSlot], (float) worldTime);   /* v0.1.161 sign letters darken with the light */   /* v0.1.159 cloud map and height map from the game folder or a resource pack */ MarshintineFlags.loadExtra(gameRoot); MarshintineBanners.loadLibrary(gameRoot);   /* v0.1.152 leather pictures (and a resource pack's, if one is there) */   /* v0.1.148 BratRBI-iAPI: mods start, then light colours */ baseProject = RbiContentLoader.loadProject(gameRoot, seedArg); RbisValidator.validateAndLog(gameRoot); System.out.println("[STEP 2] Project loaded.");
         activeRealmSeed = baseProject.resolvedSeed();
         menu = new BetaMenuSystem(gameRoot);
         menu.avatarDrawer = this::drawInventoryAvatar;   // v0.1.93 the player in the inventory
@@ -1816,7 +1816,7 @@ public final class MarshintineGameApp {
                 if (mt < 0) return true;
                 if (mt == 0 && !MarshintineMeshBuilder.isCutOccluder(chunkWorld.getBlockIfLoaded(bx, by - 1, bz))) return true;   // needs something solid to stand on
                 if (mt != 0 && !MarshintineMeshBuilder.isCutOccluder(chunkWorld.getBlockIfLoaded(targetBlock[0], targetBlock[1], targetBlock[2]))) return true;   // and a solid wall to hang on
-                meta = mt;
+                meta = mt | (def.placeMeta & 0xF0);   /* v0.1.161 a coloured torch keeps its colour */
             }
             case MarshintineNewBlocks.MARSHDUST_TORCH, MarshintineNewBlocks.BUTTON -> {
                 if (dy > 0 && block == MarshintineNewBlocks.MARSHDUST_TORCH) return true;      // torches don't hang from ceilings
