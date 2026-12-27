@@ -324,8 +324,8 @@ public final class MarshintineTerrainRenderer {
         GL20.glUniform3f(wSun, s[0], s[1], s[2]);
         GL20.glUniform3f(wSky, fogR * 0.5f + 0.21f * daylight, fogG * 0.5f + 0.32f * daylight, fogB * 0.5f + 0.48f * daylight);
         if (SodiumRendererOpt.fogEnabled) {
-            float fogEnd = SodiumRendererOpt.renderDistance * 15.5f * fogScale;
-            GL20.glUniform2f(wFogRange, fogEnd * 0.42f, fogEnd); GL20.glUniform1f(wFogEnabled, 1f);
+            float fogEnd = (MarshintineFarTerrain.fogBlocks > 0f ? MarshintineFarTerrain.fogBlocks : SodiumRendererOpt.renderDistance * 15.5f) * fogScale;   /* v0.1.157 the far land's haze when it is drawn */
+            GL20.glUniform2f(wFogRange, fogEnd * MarshintineFarTerrain.fogStart(), fogEnd); GL20.glUniform1f(wFogEnabled, 1f);
         } else GL20.glUniform1f(wFogEnabled, 0f);
     }
 
@@ -376,8 +376,8 @@ public final class MarshintineTerrainRenderer {
         if (uTimeMain >= 0) GL20.glUniform1f(uTimeMain, (float) (System.nanoTime() % 3_600_000_000_000L / 1e9));
         if (uFlicker >= 0) GL20.glUniform1f(uFlicker, GameOptions.lightFlicker ? 1f : 0f);
         if (SodiumRendererOpt.fogEnabled) {
-            float fogEnd = SodiumRendererOpt.renderDistance * 15.5f * fogScale;
-            GL20.glUniform2f(terrainFogRangeUniform, fogEnd * 0.42f, fogEnd);
+            float fogEnd = (MarshintineFarTerrain.fogBlocks > 0f ? MarshintineFarTerrain.fogBlocks : SodiumRendererOpt.renderDistance * 15.5f) * fogScale;   /* v0.1.157 the far land's haze when it is drawn */
+            GL20.glUniform2f(terrainFogRangeUniform, fogEnd * MarshintineFarTerrain.fogStart(), fogEnd);
             GL20.glUniform1f(terrainFogEnabledUniform, 1f);
         } else {
             GL20.glUniform1f(terrainFogEnabledUniform, 0f);

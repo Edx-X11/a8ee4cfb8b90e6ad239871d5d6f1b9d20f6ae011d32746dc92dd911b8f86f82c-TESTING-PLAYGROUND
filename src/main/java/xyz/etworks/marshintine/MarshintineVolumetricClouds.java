@@ -68,24 +68,23 @@ public final class MarshintineVolumetricClouds {
 
             float density(vec3 p, bool fine) {
                 vec2 q = p.xz + uWind;
-                vec4 w = texture2D(uNoise, q / 4608.0);
-                vec4 m = texture2D(uNoise, q / 1500.0 + vec2(0.37, 0.11));
-                vec4 k = texture2D(uNoise, q / 520.0 + vec2(0.71, 0.29));
-                float cov = clamp(uCover + (w.r - 0.5) * 0.55, 0.0, 1.0);
-                float shape = clamp((m.g * 0.50 + k.g * 0.22 + k.r * 0.28 - 0.5) * 2.3 + 0.5, 0.0, 1.0);
-                float base = clamp((shape - (1.0 - cov)) / max(cov, 0.12), 0.0, 1.0);
+                vec4 w = texture2D(uNoise, q / 5200.0);
+                vec4 m = texture2D(uNoise, q / 1700.0 + vec2(0.37, 0.11));
+                float cov = clamp(uCover + (w.r - 0.5) * 0.5, 0.0, 1.0);
+                float shape = m.g * 0.74 + m.r * 0.26;
+                float base = smoothstep(1.0 - cov - 0.10, 1.0 - cov + 0.28, shape);
                 float h = hfrac(p.y);
                 float sheet = cov * cov * cov * cov * 0.6 * (1.0 - smoothstep(0.0, 0.5, h));
                 if (base <= 0.0 && sheet <= 0.01) return 0.0;
-                float reach = 0.62 + 0.38 * uStorm;
-                float d = base * 1.35 + sheet - pow(h / reach, 1.6) * 1.05 - (1.0 - smoothstep(0.0, 0.07, h)) * 0.9;
+                float reach = 0.55 + 0.45 * uStorm;
+                float d = base * 1.15 + sheet - pow(h / reach, 1.4) * 0.95 - (1.0 - smoothstep(0.0, 0.09, h)) * 0.8;
                 if (d <= 0.0) return 0.0;
                 if (fine) {
-                    vec2 e = q * 1.6 + uWind * 0.6;
-                    vec4 a = texture2D(uNoise, e / 150.0 + vec2(p.y * 0.0060, -p.y * 0.0040));
-                    vec4 b = texture2D(uNoise, e / 61.0 + vec2(0.5 - p.y * 0.011, 0.5 + p.y * 0.009));
-                    float det = a.b * 0.40 + a.a * 0.35 + b.a * 0.25;
-                    float er = 0.30 + 0.32 * h;
+                    vec2 e = q + uWind * 0.5;
+                    vec4 a = texture2D(uNoise, e / 260.0 + vec2(p.y * 0.0047, -p.y * 0.0033));
+                    vec4 b = texture2D(uNoise, e / 90.0 + vec2(0.5 - p.y * 0.009, 0.5 + p.y * 0.008));
+                    float det = a.b * 0.55 + b.a * 0.45;
+                    float er = 0.42 + 0.28 * h;
                     d = (d - det * er) / (1.0 - det * er);
                 }
                 return clamp(d, 0.0, 1.0);
@@ -143,14 +142,50 @@ public final class MarshintineVolumetricClouds {
     // ---- the noise sheet -----------------------------------------------------------------------------------------
     /** The tiling noise sheet, ARGB: R coverage (smooth), G puffy cells, B fine smooth noise, A fine cells. */
     public static int[] noiseTexels(int n, long seed) {
-        float[] r = fbm(n, seed ^ 0x434F56L, 4, 5), g = cells(n, seed ^ 0x43454CL, 6), b = fbm(n, seed ^ 0x444554L, 16, 3), a = cells(n, seed ^ 0x464E43L, 14);
-        float[] g2 = cells(n, seed ^ 0x43454DL, 13);
+        float[] r = equalize(perlin(n, seed ^ 0x434F56L, 3, 6, 0.55f)), g = equalize(perlin(n, seed ^ 0x43454CL, 6, 6, 0.58f)), b = perlin(n, seed ^ 0x444554L, 16, 4, 0.55f), a = perlin(n, seed ^ 0x464E43L, 32, 3, 0.5f);
         int[] out = new int[n * n];
-        for (int i = 0; i < n * n; i++) {
-            float gg = g[i] * 0.72f + g2[i] * 0.28f;
-            out[i] = (byte8(a[i]) << 24) | (byte8(r[i]) << 16) | (byte8(gg) << 8) | byte8(b[i]);
-        }
+        for (int i = 0; i < n * n; i++) out[i] = (byte8(a[i]) << 24) | (byte8(r[i]) << 16) | (byte8(g[i]) << 8) | byte8(b[i]);
         return out;
+    }
+
+    /**
+     * v0.1.157 tiling Perlin (gradient) noise in fractal layers: soft, billowing and frayed, like a cloud map painted in
+     * an art program. The first layer has `cells` lattice cells across the sheet; each further layer doubles them.
+     */
+    static float[] perlin(int n, long seed, int cells, int octaves, float gain) {
+        float[] out = new float[n * n];
+        float amp = 1f;
+        for (int o = 0; o < octaves; o++) {
+            int c = cells << o;
+            long s = seed + o * 0x632BE5ABL;
+            float[] gx = new float[c * c], gy = new float[c * c];
+            for (int j = 0; j < c; j++) for (int i = 0; i < c; i++) { double ang = hash01(s, i, j) * Math.PI * 2; gx[j * c + i] = (float) Math.cos(ang); gy[j * c + i] = (float) Math.sin(ang); }
+            for (int y = 0; y < n; y++) for (int x = 0; x < n; x++) {
+                float fx = x * c / (float) n, fy = y * c / (float) n;
+                int x0 = (int) Math.floor(fx), y0 = (int) Math.floor(fy);
+                float tx = fx - x0, ty = fy - y0;
+                float v00 = dot(gx, gy, c, x0, y0, tx, ty), v10 = dot(gx, gy, c, x0 + 1, y0, tx - 1, ty), v01 = dot(gx, gy, c, x0, y0 + 1, tx, ty - 1), v11 = dot(gx, gy, c, x0 + 1, y0 + 1, tx - 1, ty - 1);
+                float ux = tx * tx * tx * (tx * (tx * 6 - 15) + 10), uy = ty * ty * ty * (ty * (ty * 6 - 15) + 10);
+                float top = v00 + (v10 - v00) * ux, bot = v01 + (v11 - v01) * ux;
+                out[y * n + x] += amp * (top + (bot - top) * uy);
+            }
+            amp *= gain;
+        }
+        stretch(out);
+        return out;
+    }
+    /** Spreads values evenly over 0..1 by rank (keeps every shape; a coverage of 40% then really covers 40%). */
+    static float[] equalize(float[] v) {
+        Integer[] idx = new Integer[v.length];
+        for (int i = 0; i < v.length; i++) idx[i] = i;
+        java.util.Arrays.sort(idx, (p, q) -> Float.compare(v[p], v[q]));
+        float[] out = new float[v.length];
+        for (int k = 0; k < idx.length; k++) out[idx[k]] = k / (float) (idx.length - 1);
+        return out;
+    }
+    private static float dot(float[] gx, float[] gy, int c, int ix, int iy, float dx, float dy) {
+        int k = Math.floorMod(iy, c) * c + Math.floorMod(ix, c);
+        return gx[k] * dx + gy[k] * dy;
     }
 
     private static int byte8(float v) { return Math.max(0, Math.min(255, Math.round(v * 255f))); }

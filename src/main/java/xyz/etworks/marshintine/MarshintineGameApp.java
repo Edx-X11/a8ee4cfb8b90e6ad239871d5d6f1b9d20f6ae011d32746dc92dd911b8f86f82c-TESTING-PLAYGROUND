@@ -871,6 +871,8 @@ public final class MarshintineGameApp {
     }
     /** v0.1.155: eye offset after stepping up a half step, eased back to 0 so the view glides up instead of jumping. */
     float stepEye = 0f;
+    /** v0.1.157: far terrain is drawn from the surface world only (not deep underground, where it would show through caves). */
+    boolean spectatorNoClipFarSkip() { return py < InfiniteChunkWorld.SEA_LEVEL - 40; }
     /** v0.1.155: the far plane this frame (the volumetric clouds keep inside it). */
     double cloudFar = 1000.0;
     /** v0.1.155: how far to rise to walk onto a ledge no higher than a slab (0 when it is higher, or when not on the ground). */
@@ -910,6 +912,7 @@ public final class MarshintineGameApp {
         else if (veil.dimension == MarshintineNexusHub.NEXUS) { fogR = 0.02f; fogG = 0.025f; fogB = 0.06f; }   /* v0.1.138 space */   /* v0.1.130: a softer, deeper blue up here */
         { int bxp = (int) Math.floor(px), bzp = (int) Math.floor(pz); MarshintineAtmosphere.biomeHaar = veil.dimension == MarshintineMistyVeil.OVERWORLD && MarshintineDelta.on(chunkWorld.settings()) ? MarshintineDelta.fog(BiomeProvider.getBiomeAt(activeRealmSeed, bxp, bzp), py) : 0f; }   // v0.1.72
         MarshintineAtmosphere.update(lastFrameDt, activeRealmSeed, worldTicks, py, weather.current == WeatherSystem.Weather.RAIN, veil.dimension == MarshintineMistyVeil.VEIL);   // v0.1.12 sea haar
+        if (veil.dimension == MarshintineMistyVeil.OVERWORLD) { float[] dg = MarshintineVolumetricClouds.duskGlow(worldTime, weather.current != WeatherSystem.Weather.CLEAR); float kk = dg[3] * ex * 0.42f; fogR += (dg[0] * day - fogR) * kk; fogG += (dg[1] * day - fogG) * kk; fogB += (dg[2] * day - fogB) * kk; }   /* v0.1.157 the haze warms at dawn and dusk, so the far land meets the glowing sky */
         if (MarshintineAtmosphere.haar > 0f) { float[] hf = MarshintineAtmosphere.fogColour(fogR, fogG, fogB, day); fogR = hf[0]; fogG = hf[1]; fogB = hf[2]; }
         float waterMurk = 1f;   // visual polish: under water the view closes in and darkens with depth
         double eyeY = py + eyeHeight();
@@ -952,13 +955,14 @@ public final class MarshintineGameApp {
         postFx.begin(MarshintineHiDpi.fbW, MarshintineHiDpi.fbH); glClearColor(fogR, fogG, fogB, 1.0f); glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
         glEnable(GL_DEPTH_TEST); glShadeModel(GL_SMOOTH); glEnable(GL_ALPHA_TEST); glAlphaFunc(GL_GREATER, 0.2f);
         if (SodiumRendererOpt.fogEnabled) {
-            float fogEnd = SodiumRendererOpt.renderDistance * 15.5f * (veil.dimension == MarshintineMistyVeil.VEIL ? 0.45f : veil.dimension == MarshintineOldKeeps.HOLLOW ? 0.6f : 1f) * MarshintineAtmosphere.fogScale() * waterMurk * ucFog;   // v0.1.9 thick haar in the Veil, v0.1.12 sea haar, visual polish murk
-            glEnable(GL_FOG); glFogi(GL_FOG_MODE, GL_LINEAR); glFogf(GL_FOG_START, fogEnd * 0.42f); glFogf(GL_FOG_END, fogEnd);
+            MarshintineFarTerrain.fogBlocks = veil.dimension == MarshintineMistyVeil.OVERWORLD && MarshintineFarTerrain.far(GameOptions.renderDistance) ? GameOptions.renderDistance * 16f * 0.97f : 0f;
+            float fogEnd = MarshintineFarTerrain.viewBlocks(GameOptions.renderDistance, veil.dimension == MarshintineMistyVeil.OVERWORLD && MarshintineFarTerrain.far(GameOptions.renderDistance)) * 0.97f * (veil.dimension == MarshintineMistyVeil.VEIL ? 0.45f : veil.dimension == MarshintineOldKeeps.HOLLOW ? 0.6f : 1f) * MarshintineAtmosphere.fogScale() * waterMurk * ucFog;   // v0.1.9 thick haar in the Veil, v0.1.12 sea haar, visual polish murk
+            glEnable(GL_FOG); glFogi(GL_FOG_MODE, GL_LINEAR); glFogf(GL_FOG_START, fogEnd * MarshintineFarTerrain.fogStart()); glFogf(GL_FOG_END, fogEnd);
             glFogfv(GL_FOG_COLOR, new float[]{fogR, fogG, fogB, 1.0f});
         } else glDisable(GL_FOG);
         glMatrixMode(GL_PROJECTION); glLoadIdentity();
         boolean optiZoom = (menu.screen == BetaMenuSystem.Screen.IN_GAME && !chat.isOpen() && MarshintineControls.rawDown(window, GameOptions.Key.ZOOM.code)); smoothZoomFov += ((optiZoom ? 23.0f : 0f) - smoothZoomFov) * Math.min(1f, lastFrameDt * 12f); boolean zooming = optiZoom || (menu.screen == BetaMenuSystem.Screen.IN_GAME && menu.invIds[selectedSlot] == SPYGLASS && MarshintineControls.useHeld(window)); double aspect = (double) Math.max(1, w[0]) / Math.max(1, h[0]), top = Math.tan(Math.toRadians(Math.max(9.5, (zooming && !optiZoom ? 11.5 : (MarshintineLuantiPolishEngine.baseFov * 0.5 + sprintFov - smoothZoomFov))))) * 0.08;
-        double farPlane = Math.max(320.0, SodiumRendererOpt.renderDistance * 16 * 1.6 + Math.abs(InfiniteChunkWorld.CLOUD_HEIGHT - py) + 120.0); if (MarshintineSettingsScreen.renderClouds && MarshintineVolumetricClouds.active()) farPlane = Math.max(farPlane, MarshintineVolumetricClouds.FAR_PLANE);   /* v0.1.155 the cloud sheets reach far */ cloudFar = Math.min(1400.0, farPlane); glFrustum(-top * aspect, top * aspect, -top, top, 0.08, Math.min(1400.0, farPlane));
+        double farPlane = Math.max(320.0, SodiumRendererOpt.renderDistance * 16 * 1.6 + Math.abs(InfiniteChunkWorld.CLOUD_HEIGHT - py) + 120.0); boolean farLand = veil.dimension == MarshintineMistyVeil.OVERWORLD && MarshintineFarTerrain.far(GameOptions.renderDistance); if (farLand) farPlane = Math.max(farPlane, GameOptions.renderDistance * 16 * 1.45 + 200.0);   /* v0.1.157 far terrain */ if (MarshintineSettingsScreen.renderClouds && MarshintineVolumetricClouds.active()) farPlane = Math.max(farPlane, MarshintineVolumetricClouds.FAR_PLANE);   /* v0.1.155 the cloud sheets reach far */ cloudFar = Math.min(farLand ? 2600.0 : 1400.0, farPlane); glFrustum(-top * aspect, top * aspect, -top, top, farLand ? 0.1 : 0.08, Math.min(farLand ? 2600.0 : 1400.0, farPlane));
         glMatrixMode(GL_MODELVIEW); glLoadIdentity();
         boolean snk = GameOptions.isDown(window, GameOptions.Key.SNEAK);
         boolean sleeping = sleepingTimer != 0f;
@@ -975,6 +979,7 @@ public final class MarshintineGameApp {
         float[] glow = veil.dimension == MarshintineMistyVeil.OVERWORLD || veil.dimension == MarshintineSky.SKY ? MarshintineVolumetricClouds.duskGlow(worldTime, weather.current != WeatherSystem.Weather.CLEAR) : null;   /* v0.1.155 dawn and dusk warm the sky on the sun's side */
         for (int i = 0; i != 33; i++) { double a = (i % 32) * (Math.PI * 2.0 / 32.0); if (glow != null) { float k = glow[3] * ex * (float) Math.pow(Math.max(0.0, Math.cos(a) * glow[4]), 3.0); glColor3f(fogR + (glow[0] - fogR) * k, fogG + (glow[1] - fogG) * k, fogB + (glow[2] - fogB) * k); } glVertex3f(sx + (float) Math.cos(a) * 190f, sy - 10f, sz + (float) Math.sin(a) * 190f); }
         glEnd(); HorizonSkyRenderer.renderCelestials(px, py, pz, worldTime, day, time); glDepthMask(true); glEnable(GL_FOG); glEnable(GL_TEXTURE_2D);
+        if (farLand && !spectatorNoClipFarSkip()) MarshintineFarTerrain.render(activeRealmSeed, px, py, pz, GameOptions.renderDistance, day, MarshintineVolumetricClouds.sunDir(worldTime));   /* v0.1.157 the land past the full chunks */
         glBindTexture(GL_TEXTURE_2D, terrainTexId);
         terrainRenderer.renderTerrain(chunkWorld, px, py, pz, yaw, lastFrameDt, time, activeRealmSeed, held, MarshintineSettingsScreen.renderWater, day, gR, gB);
         long stTerrain = System.nanoTime();

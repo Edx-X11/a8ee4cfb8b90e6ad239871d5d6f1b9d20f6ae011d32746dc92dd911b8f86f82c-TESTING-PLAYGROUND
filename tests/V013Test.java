@@ -78,7 +78,7 @@ public class V013Test {
         check(Math.abs(GameOptions.mouseSensitivity - 0.7f) < 1e-3 && GameOptions.invertMouseY && GameOptions.autoJump
                 && GameOptions.Key.JUMP.code == org.lwjgl.glfw.GLFW.GLFW_KEY_J && GameOptions.hotbarSlotFor(org.lwjgl.glfw.GLFW.GLFW_KEY_KP_3) == 2, "controls and rebound keys survive a restart");
         check(MarshintineLuantiPolishEngine.baseFov == 103 && SodiumRendererOpt.renderDistance == 9 && !MarshintineSettingsScreen.renderClouds, "loading applies the options to the engine");
-        Files.writeString(GameOptions.file, "fov=banana\nrenderDistance=99\nbrightness=NaN\nmaxFps=45\nclouds=maybe\nkey.jump=-7\nvolume.music=3\n# junk line without equals\n", java.nio.charset.StandardCharsets.UTF_8);
+        Files.writeString(GameOptions.file, "fov=banana\nrenderDistance=999\nbrightness=NaN\nmaxFps=45\nclouds=maybe\nkey.jump=-7\nvolume.music=3\n# junk line without equals\n", java.nio.charset.StandardCharsets.UTF_8);
         GameOptions.load();
         check(GameOptions.fov == 75 && GameOptions.renderDistance == 6 && GameOptions.brightness == 0.5f && GameOptions.maxFps == 0 && GameOptions.clouds
                 && GameOptions.Key.JUMP.code == org.lwjgl.glfw.GLFW.GLFW_KEY_SPACE && GameOptions.musicVolume == 1.0f, "malformed values fall back to defaults (volumes clamp to 100%)");

@@ -59,7 +59,7 @@ public class MarshintineSettingsScreen {
 
     /** Opens the options at the main page (call from the title screen or the game menu). */
     public static void openMain() {
-        GameOptions.renderDistance = SodiumRendererOpt.renderDistance; // keep in step with the +/- hotkeys
+        if (GameOptions.renderDistance <= MarshintineFarTerrain.NEAR_CAP) GameOptions.renderDistance = SodiumRendererOpt.renderDistance; // keep in step with the +/- hotkeys (v0.1.157: not past the full chunks)
         GameOptions.fov = Math.round(MarshintineLuantiPolishEngine.baseFov);
         page = Page.MAIN; awaitingKey = null; dragSlider = -1; lastSaveNote = "";
         open = true;
@@ -145,9 +145,9 @@ public class MarshintineSettingsScreen {
             case VIDEO -> {
                 int y = top;
                 out.add(slider(left, y, BW, new Slider() {
-                    public float get() { return (GameOptions.renderDistance - 2) / 10f; }
-                    public void set(float v) { GameOptions.renderDistance = 2 + Math.round(v * 10f); GameOptions.apply(); }
-                    public String label() { return "RENDER DISTANCE: " + GameOptions.renderDistance + " CHUNKS"; }
+                    public float get() { return (GameOptions.renderDistance - 2) / (float) (MarshintineFarTerrain.MAX_DISTANCE - 2); }   /* v0.1.157 2..100 */
+                    public void set(float v) { GameOptions.renderDistance = 2 + Math.round(v * (MarshintineFarTerrain.MAX_DISTANCE - 2)); GameOptions.apply(); }
+                    public String label() { return "RENDER DISTANCE: " + GameOptions.renderDistance + " CHUNKS" + (MarshintineFarTerrain.far(GameOptions.renderDistance) ? " (FAR LAND)" : ""); }
                 }));
                 out.add(button(right, y, BW, "CLOUDS: " + GameOptions.cloudsLabel(), () -> { GameOptions.nextClouds(); GameOptions.apply(); }));   /* v0.1.155 VOLUMETRIC / CLASSIC / OFF */
                 y += ROW;

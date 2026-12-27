@@ -32,7 +32,7 @@ public final class GameOptions {
     public static int fov = 75;                     // 60..110 degrees (vertical)
 
     // ---- Video ---------------------------------------------------------------------------------
-    public static int renderDistance = 6;           // chunk radius 2..12
+    public static int renderDistance = 6;           // chunk radius 2..100 (v0.1.157: past 12, far terrain)
     public static boolean clouds = true;            // 3D / Off
     public static boolean volumetricClouds = true;  /* v0.1.155 VOLUMETRIC (true) or CLASSIC tiles, when clouds are on */
     public static boolean smoothLighting = true;
@@ -171,7 +171,7 @@ public final class GameOptions {
                 p = new Properties();
             }
             fov = intIn(p, "fov", fov, 60, 110);
-            renderDistance = intIn(p, "renderDistance", renderDistance, 2, 12);
+            renderDistance = intIn(p, "renderDistance", renderDistance, 2, MarshintineFarTerrain.MAX_DISTANCE);
             clouds = bool(p, "clouds", clouds);
             volumetricClouds = bool(p, "volumetricClouds", volumetricClouds);
             smoothLighting = bool(p, "smoothLighting", smoothLighting);
@@ -330,7 +330,7 @@ public final class GameOptions {
     public static void apply() {
         MarshintineLuantiPolishEngine.baseFov = fov;
         MarshintineLuantiPolishEngine.currentFov = fov;
-        SodiumRendererOpt.renderDistance = renderDistance;
+        SodiumRendererOpt.renderDistance = MarshintineFarTerrain.nearChunks(renderDistance);   /* v0.1.157 full chunks stop at 12; the far terrain draws the rest */
         SodiumRendererOpt.showFpsHud = fpsHud;
         MarshintineSettingsScreen.renderClouds = clouds;
         MarshintineSettingsScreen.smoothLighting = smoothLighting;

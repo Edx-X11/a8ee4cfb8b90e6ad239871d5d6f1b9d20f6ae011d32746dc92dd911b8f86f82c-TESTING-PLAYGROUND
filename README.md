@@ -4,7 +4,7 @@
 the old floor of the world into the deep strata, and find what was left behind: empty villages, buried halls and
 citadels floating in the high air. Build, farm, sail, fight, and share a realm with friends.
 
-*Alpha v0.1.156. Proprietary software, see [LICENSE](LICENSE) and the [EULA](EULA.md).*
+*Alpha v0.1.157. Proprietary software, see [LICENSE](LICENSE) and the [EULA](EULA.md).*
 
 ![Highland meadows](docs/screenshots/highland-meadows.jpg)
 
@@ -21,6 +21,7 @@ citadels floating in the high air. Build, farm, sail, fight, and share a realm w
 | ![Glimmer Halls](docs/screenshots/cave-glimmer.jpg) | ![Flooded Caverns](docs/screenshots/cave-flooded.jpg) | ![An Echoing Chasm](docs/screenshots/cave-chasm.jpg) |
 | ![The Rift Warden](docs/screenshots/void-rift-warden.jpg) | ![A Climbers' Rest in an Abyssal Spire](docs/screenshots/depths-climbers-rest.jpg) | ![The Rootmother](docs/screenshots/depths-rootmother.jpg) |
 | ![Volumetric clouds at dusk](docs/screenshots/highland-skies-dusk.jpg) | ![Fair-weather cumulus](docs/screenshots/highland-skies-day.jpg) | ![Natural half steps in the land](docs/screenshots/natural-slabs.jpg) |
+| ![Far Horizons: lochs and peaks to the horizon](docs/screenshots/far-horizons-100.jpg) | ![The far land at dusk](docs/screenshots/far-horizons-dusk.jpg) | ![West over the lochs](docs/screenshots/far-horizons-west.jpg) |
 
 ## Play
 
@@ -35,6 +36,7 @@ MarshLauncher; press **PLAY**. Step-by-step help: **[docs/](docs/README.md)**.
 ## What to expect
 
 - A tall, varied world: dozens of biomes, oceans and reefs, caves and deep strata, and islands in the sky.
+- See up to 100 chunks: past the full chunks, far terrain draws the real mountains, lochs and coasts to the horizon.
 - Seasons and storms, volumetric clouds that catch the sunset, coloured light, a soundtrack the game plays itself.
 - Land that climbs in natural half steps, so hillsides are gentle to walk and soft to look at.
 - Survival and Creative, crafting and building, machines, boats and gliders.

@@ -18,6 +18,35 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.157: Far Horizons
+
+- **Render distance from 2 to 100 chunks.**
+  - Up to 12 chunks, the world is drawn in full detail as before.
+  - Past 12, the slider says FAR LAND. Full detail still stops at 12 chunks, and beyond that the land is drawn as **far terrain** out to your chosen distance (up to 1600 blocks).
+- **Far terrain is the real land.** It is made by the same generator from the same seed, so the mountains, lochs, coasts, snow-capped peaks and forests on the horizon are the ones you can walk to.
+  - The sea lies flat in its own colour.
+  - Peaks show rock and snow.
+  - Woods are a darker canopy.
+  - Everything is lit by the sun and fades softly into the haze.
+- **It stays fast.**
+  - Far terrain is made in big tiles on a background thread and reused as you move.
+  - It is coarser the further away it is, and each tile is drawn in one go with no work per frame.
+  - A full 100-chunk view takes under a second of background work to fill in.
+- **The haze reaches further when far land is on.** It warms at dawn and dusk, so the far hills meet the glowing sky.
+- **Softer, more natural clouds.**
+  - The volumetric clouds are now shaped by layered Perlin noise: billowing, irregular, with torn and wispy edges, instead of round puffs.
+  - The sky's cover still matches the weather.
+- Far terrain is drawn in the overworld only. In other dimensions and deep underground, the view stops at the full chunks.
+
+### For developers
+
+- **New class:** `MarshintineFarTerrain`.
+- **Options:** `GameOptions.renderDistance` now runs from 2 to 100. `SodiumRendererOpt.renderDistance` (the full chunks) is capped at 12.
+- **Haze:** the terrain shader and the fog share `MarshintineFarTerrain.fogBlocks` and `fogStart()`.
+- **Clouds:** `MarshintineVolumetricClouds` makes its noise sheet with `perlin()` and `equalize()`.
+- **Tests:** V01157FarHorizonsTest runs 24 checks.
+- Removed Attam.
+
 ## Alpha v0.1.156: Armour Art
 
 - **Every armour set redrawn.** Armour is now shaded like hand-made pixel art, lit from above. Each plate has a bright top rim, a darker lower edge and light falling softly down it, and each piece has real parts:

@@ -48,7 +48,7 @@ public final class MarshintineShowcase {
                     case "preset" -> MarshintineGameApp.newRealmPreset = MarshintinePresets.of(p[1]);   // v0.1.45: the showcase realm's world type
                     case "booktext" -> bookText = l.substring(8).trim().replace("\\n", "\n");   // v0.1.39: a _lore shot shows this page instead
                     case "booktitle" -> bookTitle = l.substring(9).trim();
-                    case "distance" -> SodiumRendererOpt.renderDistance = Integer.parseInt(p[1]);
+                    case "distance" -> { GameOptions.renderDistance = Integer.parseInt(p[1]); SodiumRendererOpt.renderDistance = MarshintineFarTerrain.nearChunks(GameOptions.renderDistance); }   /* v0.1.157 up to 100 */
                     case "place" -> PLACES.add(new int[]{Integer.parseInt(p[1]), p[2].startsWith("g") ? Integer.MIN_VALUE + Integer.parseInt(p[2].substring(1)) : Integer.parseInt(p[2]), Integer.parseInt(p[3]), Integer.parseInt(p[4]), p.length > 5 ? Integer.parseInt(p[5]) : 0});   // v0.1.92: x y z id meta (y "g1" = one above the ground)
                     case "baubles" -> { String[] q = p[1].split(","); for (int i = 0; i < 8 && i < q.length; i++) BAUBLES[i] = Integer.parseInt(q[i]); }   /* v0.1.112: amulet,ring,ring,belt,charm,charm,back,head */
                     case "canisters" -> CANISTERS = new int[]{Integer.parseInt(p[1]), Integer.parseInt(p[2])};
