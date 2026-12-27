@@ -47,12 +47,44 @@ public final class MarshintineGameRules {
         new Rule("randomTickSpeed", 3, 0, 100, "how fast crops grow and leaves fall; 0 stops them"),
         new Rule("playersSleepingPercent", 100, 0, 100, "how many players must sleep to skip the night"),
         new Rule("maxEntityCramming", 24, 0, 200, "creatures packed into one block before they are hurt"),
-        new Rule("spectatorsGenerateChunks", 1, 0, 0, "spectators load new land")
+        new Rule("spectatorsGenerateChunks", 1, 0, 0, "spectators load new land"),
+        // v0.1.169
+        new Rule("allowCheats", 1, 0, 0, "commands such as /give, /time and /gamemode, and Creative mode, may be used"),
+        new Rule("daySpeed", 100, 25, 400, "how fast the day passes, in percent (100 = a 20-minute day)"),
+        new Rule("hungerRate", 100, 0, 400, "how fast you get hungry, in percent"),
+        new Rule("fallDamagePercent", 100, 0, 400, "how much falling hurts, in percent"),
+        new Rule("doThunderstorms", 1, 0, 0, "thunderstorms and lightning"),
+        new Rule("doLeafDecay", 1, 0, 0, "leaves fall when their tree is cut"),
+        new Rule("doCropGrowth", 1, 0, 0, "crops grow and farmland dries out"),
+        new Rule("doSeasons", 1, 0, 0, "the seasons turn (when Seasons is on in the options)"),
+        new Rule("doAmbientCreatures", 1, 0, 0, "lantern moths, gloomrays and sky creatures"),
+        new Rule("doVoidRifts", 1, 0, 0, "void rifts tear open on dark nights"),
+        new Rule("doBattleTowers", 1, 0, 0, "the Sky's battle towers wake and fight"),
+        new Rule("doWildlife", 1, 0, 0, "deer, birds and other wild animals roam"),
+        new Rule("doChampions", 1, 0, 0, "infernal champions appear in the Highlands"),
+        new Rule("doFallingBlocks", 1, 0, 0, "sand and gravel fall when nothing holds them up"),
+        new Rule("doFluidFlow", 1, 0, 0, "water and lava flow"),
+        new Rule("keepExperience", 0, 0, 0, "keep all your levels when you die (otherwise half stay)"),
+        new Rule("toolWear", 1, 0, 0, "tools and armour wear out"),
+        new Rule("creatureCap", 12, 0, 64, "the most creatures that roam near you at once"),
+        new Rule("itemDespawnMinutes", 5, 1, 60, "how long dropped items lie before they vanish"),
+        new Rule("doItemPickup", 1, 0, 0, "walking over dropped items picks them up"),
+        new Rule("deathCoordinates", 1, 0, 0, "tell you where you died"),
+        // Single Life (set when the realm is made; not changed by hand)
+        new Rule("singleLife", 0, 0, 0, "Single Life: one life; when you fall the realm ends and you wander on as an Explorer"),
+        new Rule("singleLifeEnded", 0, 0, 0, "this Single Life realm has ended"),
+        new Rule("singleLifeDay", 0, 0, 1000000, "the day a Single Life ended")
     );
+
+    /** v0.1.169: rules a player can't change (Single Life's own; and in Single Life the screen is locked anyway). */
+    public static final List<String> HIDDEN = List.of("singleLife", "singleLifeEnded", "singleLifeDay");
 
     /** v0.1.168: the rules single player uses (and shows on the Game Rules screen); the rest are for servers. */
     public static final List<String> SINGLE_PLAYER = List.of("keepInventory", "doDaylightCycle", "doWeatherCycle", "doMobSpawning", "fallDamage",
-            "drowningDamage", "fireDamage", "naturalRegeneration", "hungerDrain", "doMobLoot", "showDeathMessages", "starterKit", "bonusBox");
+            "drowningDamage", "fireDamage", "naturalRegeneration", "hungerDrain", "doMobLoot", "showDeathMessages", "starterKit", "bonusBox",
+            /* v0.1.169 */ "allowCheats", "daySpeed", "hungerRate", "fallDamagePercent", "doThunderstorms", "doLeafDecay", "doCropGrowth", "doSeasons",
+            "doAmbientCreatures", "doVoidRifts", "doBattleTowers", "doWildlife", "doChampions", "doFallingBlocks", "doFluidFlow", "keepExperience", "toolWear",
+            "creatureCap", "itemDespawnMinutes", "doItemPickup", "deathCoordinates");
 
     /** v0.1.168: the open realm's rules, and the rules a realm being created will get. */
     public static volatile MarshintineGameRules current = new MarshintineGameRules();
@@ -62,7 +94,8 @@ public final class MarshintineGameRules {
 
     /** v0.1.168: "keepInventory" -> "KEEP INVENTORY" for the Game Rules screen. */
     public static String label(String name) {
-        return switch (name) { case "doMobSpawning" -> "CREATURES APPEAR"; case "doMobLoot" -> "CREATURE LOOT"; case "doDaylightCycle" -> "DAYLIGHT CYCLE"; case "doWeatherCycle" -> "WEATHER CYCLE"; case "hungerDrain" -> "HUNGER";
+        return switch (name) { case "doMobSpawning" -> "CREATURES APPEAR"; case "daySpeed" -> "DAY SPEED %"; case "hungerRate" -> "HUNGER RATE %"; case "fallDamagePercent" -> "FALL DAMAGE %";
+            case "allowCheats" -> "CHEATS"; case "creatureCap" -> "CREATURES NEARBY"; case "itemDespawnMinutes" -> "ITEMS LAST (MIN)"; case "doAmbientCreatures" -> "AMBIENT CREATURES"; case "doMobLoot" -> "CREATURE LOOT"; case "doDaylightCycle" -> "DAYLIGHT CYCLE"; case "doWeatherCycle" -> "WEATHER CYCLE"; case "hungerDrain" -> "HUNGER";
             default -> name.replaceAll("([a-z])([A-Z])", "$1 $2").toUpperCase(java.util.Locale.ROOT); };
     }
 
@@ -134,6 +167,10 @@ public final class MarshintineGameRules {
             case "randomTickSpeed" -> new int[]{0, 1, 3, 6, 10, 20, 50, 100};
             case "playersSleepingPercent" -> new int[]{0, 25, 50, 75, 100};
             case "maxEntityCramming" -> new int[]{0, 8, 24, 64, 200};
+            case "daySpeed" -> new int[]{25, 50, 100, 200, 400};
+            case "hungerRate", "fallDamagePercent" -> new int[]{0, 25, 50, 100, 200, 400};
+            case "creatureCap" -> new int[]{0, 4, 8, 12, 24, 48, 64};
+            case "itemDespawnMinutes" -> new int[]{1, 2, 5, 10, 30, 60};
             default -> new int[]{r.min, r.def, r.max};
         };
         int now = get(r.name), next = steps[0];

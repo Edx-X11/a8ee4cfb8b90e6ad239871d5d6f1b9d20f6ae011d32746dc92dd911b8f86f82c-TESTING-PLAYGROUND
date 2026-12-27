@@ -17,6 +17,11 @@ public final class MarshintineSpectator {
     private MarshintineSpectator() {}
 
     public static final int SURVIVAL = 0, CREATIVE = 1, SPECTATOR = 3;
+    /**
+     * v0.1.169 Explorer: what a Single Life realm becomes after its one death. Like a spectator (fly, never hurt,
+     * touch nothing, no inventory) but solid: no flying through walls into caves you never found.
+     */
+    public static final int EXPLORER = 4;
 
     /** Flying speed steps, as multiples of {@link #BASE_SPEED}. */
     public static final double[] SPEEDS = {0.1, 0.25, 0.5, 1.0, 1.5, 2.0, 3.0, 4.0, 6.0};
@@ -25,7 +30,7 @@ public final class MarshintineSpectator {
     public static final double BASE_SPEED = 10.9, VERTICAL = 8.0;
 
     /** Reads a saved or typed mode number; anything unknown is Survival. */
-    public static int clampMode(int m) { return m == CREATIVE || m == SPECTATOR ? m : SURVIVAL; }
+    public static int clampMode(int m) { return m == CREATIVE || m == SPECTATOR || m == EXPLORER ? m : SURVIVAL; }
 
     /** Parses /gamemode arguments; returns -1 when the word is not a mode. */
     public static int parse(String word) {

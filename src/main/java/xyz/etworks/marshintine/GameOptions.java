@@ -117,7 +117,7 @@ public final class GameOptions {
     /** v0.1.34: the difficulty a server you joined runs at (-1: none). Never saved; cleared when you leave. */
     public static volatile int serverDifficulty = -1;
     /** The difficulty in force: the server's while joined to one, else your own. */
-    public static int effectiveDifficulty() { int s = serverDifficulty; return s >= 0 && s <= 3 ? s : difficulty; }
+    public static int effectiveDifficulty() { int s = serverDifficulty; return MarshintineSingleLife.difficulty(s >= 0 && s <= 3 ? s : difficulty); }   /* v0.1.169 Single Life is Hard */
     public static final String[] DIFFICULTY_NAMES = {"PEACEFUL", "EASY", "NORMAL", "HARD"};
 
     /** Rebindable actions, in the order the Controls screen lists them. */

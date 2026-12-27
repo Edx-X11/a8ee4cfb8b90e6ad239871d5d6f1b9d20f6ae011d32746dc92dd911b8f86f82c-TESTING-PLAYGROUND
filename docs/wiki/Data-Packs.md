@@ -1,4 +1,4 @@
-# Data Packs, Game Rules and the Death Cairn (v0.1.168)
+# Data Packs, Game Rules, Single Life and the Death Cairn (v0.1.168, v0.1.169)
 
 Data packs change a world's data without any code: loot, recipes, blocks and items, biomes, structures, creatures,
 quests, the starter kit and the default game rules. Each world has its own packs, so one realm can be a feast-filled
@@ -129,15 +129,51 @@ Every realm has its own rules in `realms/<realm>/gamerules.rbis`. Change them:
 - in game from the game menu's **GAME RULES...** (saved at once);
 - with `/gamerule [rule [value]]` in chat (or on a server's console).
 
-Single player uses: **keepInventory**, **doDaylightCycle**, **doWeatherCycle**, **doMobSpawning**, **fallDamage**,
-**drowningDamage**, **fireDamage**, **naturalRegeneration**, **hungerDrain**, **doMobLoot**, **showDeathMessages**,
-**starterKit** and **bonusBox**. The rest (spawnRadius, pvp, playersSleepingPercent ...) are for servers; see
-[Server Plugins and Tools](Server-Plugins.md).
+Single player uses these (the screen shows them over two pages):
+
+| Rule | Default | What it does |
+|---|---|---|
+| keepInventory | off | keep your things when you die (otherwise a death cairn) |
+| doDaylightCycle, daySpeed | on, 100 | the sun moves; daySpeed 25..400 % (200 = a 10-minute day) |
+| doWeatherCycle, doThunderstorms, doSeasons | on | weather changes; storms and lightning; the seasons turn (with Seasons on in the options) |
+| doMobSpawning, creatureCap | on, 12 | creatures appear; the most that roam near you |
+| doWildlife, doAmbientCreatures, doChampions | on | deer and birds; lantern moths, gloomrays and sky creatures; infernal champions |
+| doVoidRifts, doBattleTowers | on | rifts on dark nights; the Sky's battle towers |
+| fallDamage, fallDamagePercent | on, 100 | falling hurts, and how much (0..400 %) |
+| drowningDamage, fireDamage | on | running out of air and fire and lava hurt |
+| naturalRegeneration, hungerDrain, hungerRate | on, on, 100 | health comes back when fed; hunger goes down, and how fast (0..400 %) |
+| doMobLoot | on | creatures drop loot |
+| doCropGrowth, doLeafDecay | on | crops grow and farmland dries; leaves fall from cut trees |
+| doFallingBlocks, doFluidFlow | on | sand and gravel fall; water and lava flow |
+| doItemPickup, itemDespawnMinutes | on, 5 | walking over items picks them up; how long dropped items last (1..60 minutes) |
+| keepExperience | off | keep all your levels when you die (otherwise half stay) |
+| toolWear | on | tools and armour wear out |
+| showDeathMessages, deathCoordinates | on | deaths are told in chat; you're told where you died |
+| starterKit, bonusBox | on, off | what a new player starts with |
+| allowCheats | on | commands such as /give, /time, /gamemode and /gamerule may be used |
+
+The rest (spawnRadius, pvp, playersSleepingPercent ...) are for servers; see [Server Plugins and Tools](Server-Plugins.md).
 
 **What you start with:** the Create Realm screen's start button chooses the **starter kit**, a **bonus box** by the
 spawn (the Bonus Chest from v0.1.69), **both**, or **nothing**. It sets the `starterKit` and `bonusBox` rules.
 
 Realms made before v0.1.168 get `keepInventory: true`, because that is how they always played.
+
+## Single Life (permadeath) and Explorer mode (v0.1.169)
+
+Choose **GAME MODE: SINGLE LIFE** on the Create Realm screen for one life:
+
+- the difficulty is Hard and can't be changed; cheats are off (no Creative, no /give, /time, /gamemode, /gamerule and
+  the like), and the realm's rules can't be changed;
+- when you fall, your things go into a death cairn where you fell, a screen says **THE HIGHLANDS REMEMBER YOU** with
+  how you fell and how many days you lasted, and the realm ends;
+- you then wander on as an **Explorer**: you fly, nothing can hurt you, you can't break, place or use anything, and
+  you carry nothing (the inventory won't open). Unlike Spectator mode you stay solid, so you can't fly through rock
+  into caves you never found;
+- the realm list marks it **SINGLE LIFE: ENDED ON DAY n**, and it opens in Explorer mode from then on.
+
+A living Single Life realm shows **SINGLE LIFE** in the list. Its state is kept in its game rules (`singleLife`,
+`singleLifeEnded`, `singleLifeDay`), which the Game Rules screen doesn't show.
 
 ## The death cairn
 
@@ -160,4 +196,5 @@ a double chest). The chat tells you where: *YOUR THINGS ARE IN A CAIRN AT x y z*
 - `MarshintineGameRules`: `current`, `pending`, `currentDir`, `forRealm`, `applyToGame`, `step`, `label`,
   `SINGLE_PLAYER`.
 - `MarshintineDeathCairn`. `BetaMenuSystem.Screen.GAME_RULES`.
-- Tests: `V01168RulesPacksTest`.
+- v0.1.169: `MarshintineSingleLife` (cheat list, Hard, ending, the list line and the closing screen), `MarshintineSpectator.EXPLORER` (game mode 4: a spectator whose flight keeps collision), the rules screen's pages (`RULES_PER_PAGE`).
+- Tests: `V01168RulesPacksTest`, `V01169SingleLifeTest`.

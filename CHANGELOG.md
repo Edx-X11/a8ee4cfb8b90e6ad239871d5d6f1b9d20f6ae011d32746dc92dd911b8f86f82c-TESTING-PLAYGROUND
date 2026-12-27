@@ -18,6 +18,31 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.169: Single Life
+
+- **Single Life (permadeath).** Choose **GAME MODE: SINGLE LIFE** when you make a realm. You get one life.
+  - The difficulty is Hard, cheats are off, and the rules can't be changed.
+  - When you fall, your things go into a death cairn and a screen says *The Highlands remember you*, with how you fell and how many days you lasted.
+- **Explorer mode.** After a Single Life ends, you wander on as an Explorer.
+  - You fly and nothing can hurt you, but you can't change anything and you carry nothing.
+  - Unlike a spectator you stay solid, so you can't fly through rock into caves you never found.
+  - The realm list marks the realm *Single Life: ended on day n*, and it opens in Explorer mode from then on.
+- **21 more game rules**, all on the Game Rules screen (now two pages):
+  - **World:** day speed, thunderstorms, seasons, leaf decay, crop growth, falling sand and gravel, flowing water and lava.
+  - **Creatures:** wildlife, ambient creatures, infernal champions, void rifts, the Sky's battle towers, how many creatures roam near you.
+  - **Survival:** hunger rate, fall damage percentage, keep experience, tool wear.
+  - **Items:** item pickup, how long dropped items last.
+  - **Death and cheats:** death coordinates, and a cheats switch that locks `/give`, `/time`, `/gamemode` and the like.
+- The wiki page now covers Single Life, Explorer mode and every game rule.
+
+### For developers
+
+- **Single Life:** `MarshintineSingleLife`.
+- **Explorer mode:** `MarshintineSpectator.EXPLORER` (game mode 4).
+- **Single Life state:** stored as game rules (`singleLife`, `singleLifeEnded`, `singleLifeDay`).
+- **Tests:** V01169SingleLifeTest runs 21 checks.
+- Removed Attam.
+
 ## Alpha v0.1.168: Rules and Packs
 
 - **Data packs for every world.** Change a world's data without any code.

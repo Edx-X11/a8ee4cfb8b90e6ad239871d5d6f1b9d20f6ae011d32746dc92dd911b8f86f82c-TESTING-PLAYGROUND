@@ -2,6 +2,7 @@
 
 | Version | Headline |
 |---|---|
+| 0.1.169 | Single Life |
 | 0.1.168 | Rules and Packs |
 | 0.1.167 | The Server |
 | 0.1.166 | Chest Tiers |

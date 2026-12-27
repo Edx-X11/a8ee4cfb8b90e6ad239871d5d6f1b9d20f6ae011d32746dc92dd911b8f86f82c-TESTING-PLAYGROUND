@@ -71,6 +71,7 @@ public final class SlashCommandSystem {
 
         String[] p = raw.substring(1).split("\\s+");
         String cmd = p[0].toLowerCase();
+        if (MarshintineSingleLife.blocked(cmd)) { addMessage(MarshintineSingleLife.on() ? "NO CHEATS IN A SINGLE LIFE REALM" : "CHEATS ARE OFF IN THIS REALM"); return; }   /* v0.1.169 */
         try {
             switch (cmd) {
                 case "help" -> addMessage("CMDS: /TIME DAY|NIGHT, /WEATHER CLEAR|RAIN|SNOW, /GIVE ID CNT, /TP X Y Z, /HEAL, /PET, /RELOAD");

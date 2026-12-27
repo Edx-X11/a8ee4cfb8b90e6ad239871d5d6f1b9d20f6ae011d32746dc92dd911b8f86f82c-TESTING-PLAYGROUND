@@ -25,7 +25,7 @@ public final class MarshintineGameApp {
     /** v0.1.18 block lookup over loaded chunks only (rope, grapple, lifts, updrafts, the depth-slice map). */
     // ---- v0.1.19 seasons and thunderstorms ----------------------------------------------------------------------
     MarshintineStratosphere.Storms storms;
-    MarshintineStratosphere.Season season() { return MarshintineStratosphere.season((long) Math.floor(worldTicks / MarshintineDayCycle.TICKS_PER_DAY), GameOptions.seasons); }
+    MarshintineStratosphere.Season season() { return MarshintineStratosphere.season((long) Math.floor(worldTicks / MarshintineDayCycle.TICKS_PER_DAY), GameOptions.seasons && MarshintineGameRules.current.is("doSeasons")); }
     /** v0.1.19: Storm Sentinels on the citadel walk-ways and Sky Wisps in the air around it (by day as well: they are not afraid of light). */
     // ---- v0.1.20 Highland Compendium ----------------------------------------------------------------------------
     void openCompendium(java.nio.file.Path realmFolder) {
@@ -133,7 +133,7 @@ public final class MarshintineGameApp {
     /** Written books and fireworks (tagged items) never time out, since each is one of a kind; anything below the world is gone. */
     static boolean dropExpired(ItemDrop d) {
         if (d.y < InfiniteChunkWorld.MIN_Y - 64) return true;
-        return d.age > DROP_LIFETIME && !BetaMenuSystem.tagged(d.blockId) && d.tag == 0;
+        return d.age > MarshintineGameRules.current.get("itemDespawnMinutes") * 60f && !BetaMenuSystem.tagged(d.blockId) && d.tag == 0;
     }
     static void trimDrops(List<ItemDrop> drops) {
         List<ItemDrop> plain = new ArrayList<>();
@@ -384,7 +384,7 @@ public final class MarshintineGameApp {
         activeRealmSeed = baseProject.resolvedSeed();
         menu = new BetaMenuSystem(gameRoot);
         menu.avatarDrawer = this::drawInventoryAvatar;   // v0.1.93 the player in the inventory
-        MarshintineToolWear.menu = menu; MarshintineToolWear.exempt = () -> creative || spectator;   // v0.1.91 tool wear
+        MarshintineToolWear.menu = menu; MarshintineToolWear.exempt = () -> creative || spectator || !MarshintineGameRules.current.is("toolWear");   /* v0.1.169 rule */   // v0.1.91 tool wear
         MarshintineToolWear.say = s -> chat.addMessage(s);
         MarshintineToolWear.breakFx = () -> { SoundEngine.playBlock(PLANKS, true); MarshintineParticles.WORLD.blockBreak((int) Math.floor(px), (int) Math.floor(py + 1.2), (int) Math.floor(pz), 0x8A7A62); };
         menu.overflow = (id, n, tag) -> { for (int k = 0; k < Math.min(n, 640); k++) { ItemDrop d = new ItemDrop(id, px, py + 0.6, pz); d.tag = tag; drops.add(d); } };
@@ -517,7 +517,7 @@ public final class MarshintineGameApp {
             if (!spectator) { int fx = (int) Math.floor(px), fy = (int) Math.floor(py - 0.1), fz = (int) Math.floor(pz);   // v0.1.71: landing hard tramples farmland (sneak to step lightly)
                 if (MarshintineFarm.trample(chunkWorld, fx, fy, fz, dropDist, GameOptions.isDown(window, GameOptions.Key.SNEAK), worldRng, this::dropItem)) SoundEngine.playBlock(DIRT, true); }
             if (RbiScriptDatapackEngine.fallDamage && dropDist > 3.6 && !MarshintineShrines.blessed(MarshintineShrines.LUTH)) {   // v0.1.75: Luth of the Wind
-                int dmg = gear.fallDamage(dropDist);   // v0.1.5: Feather Fall runestone
+                int dmg = gear.fallDamage(dropDist) * MarshintineGameRules.current.get("fallDamagePercent") / 100;   // v0.1.5: Feather Fall runestone (v0.1.169: fallDamagePercent)
                 if (MarshintineSky.soft(chunkWorld.getBlock((int) Math.floor(px), (int) Math.floor(py - 0.1), (int) Math.floor(pz)), chunkWorld.getMeta((int) Math.floor(px), (int) Math.floor(py - 0.1), (int) Math.floor(pz)))) dmg = 0;   // v0.1.94: clouds are soft
                 { int ff = MarshintineEnchants.level(menu.armorTags[3], MarshintineEnchants.FEATHER_FALLING); if (ff > 0) dmg = (int) Math.floor(dmg * (1.0 - 0.18 * ff)); }   // v0.1.92
                 dmg = MarshintineAstral.fall(dmg, menu.armorIds);   /* v0.1.97: the astral set */
@@ -535,11 +535,12 @@ public final class MarshintineGameApp {
         // v0.1.5 hunger: drain from exhaustion, regenerate when well fed, starve when empty
         if (creative) { hungerState.reset(); playerAir = 20; }   // v0.1.6: no hunger or drowning in Creative
         if (!MarshintineGameRules.current.is("hungerDrain")) hungerState.exhaustion = 0f;   /* v0.1.168 game rules */
+        else { float rate = MarshintineGameRules.current.get("hungerRate") / 100f; if (rate != 1f && hungerState.exhaustion > lastExhaustion) hungerState.exhaustion = lastExhaustion + (hungerState.exhaustion - lastExhaustion) * rate; }   /* v0.1.169 hungerRate */
         int hungerHp = hungerState.tick(dt, playerHealth, ToolAttributeSystem.maxPlayerHealth, GameOptions.effectiveDifficulty());
         if (hungerHp > 0 && !MarshintineGameRules.current.is("naturalRegeneration")) hungerHp = 0;
         if (hungerHp > 0) playerHealth = Math.min(ToolAttributeSystem.maxPlayerHealth, playerHealth + hungerHp);
         else if (hungerHp < 0) hurtPlayer(-hungerHp, "STARVED IN THE HIGHLANDS");
-        playerHunger = hungerState.hunger;
+        playerHunger = hungerState.hunger; lastExhaustion = hungerState.exhaustion;
         MarshintineRiftcraft.tick(dt);   // v0.1.80
         { int mend = MarshintineShrines.tick(dt); if (mend > 0 && playerHealth > 0) playerHealth = Math.min(ToolAttributeSystem.maxPlayerHealth, playerHealth + mend); }   // v0.1.75 blessings
         hurtFlash = Math.max(0f, hurtFlash - dt);
@@ -561,7 +562,7 @@ public final class MarshintineGameApp {
                     }
                 }
             }
-            if (RbiScriptDatapackEngine.mobSpawning && mobs.size() < 12 && chunkWorld != null && veil.dimension != MarshintineOldKeeps.HOLLOW && veil.dimension != MarshintineNexusHub.NEXUS && veil.dimension != MarshintineSky.SKY) {   // v0.1.24: no Highland animals in the Hollow; v0.1.99: nor in the Sky, which has its own
+            if (RbiScriptDatapackEngine.mobSpawning && mobs.size() < MarshintineGameRules.current.get("creatureCap") && chunkWorld != null && veil.dimension != MarshintineOldKeeps.HOLLOW && veil.dimension != MarshintineNexusHub.NEXUS && veil.dimension != MarshintineSky.SKY) {   // v0.1.24: no Highland animals in the Hollow; v0.1.99: nor in the Sky, which has its own
                 double sx = px + (worldRng.nextBoolean() ? 1 : -1) * (16.0 + worldRng.nextDouble() * 18.0);
                 double sz = pz + (worldRng.nextBoolean() ? 1 : -1) * (16.0 + worldRng.nextDouble() * 18.0);
                 int bx = (int) Math.floor(sx), bz = (int) Math.floor(sz);
@@ -621,7 +622,7 @@ public final class MarshintineGameApp {
         if (MarshintineSettingsScreen.remeshRequested) { MarshintineSettingsScreen.remeshRequested = false; if (chunkWorld != null) for (var rc : chunkWorld.chunks.values()) rc.dirty = true; }
         if (menu.screen != BetaMenuSystem.Screen.IN_GAME && menu.screen != BetaMenuSystem.Screen.PAUSED) { renderFrame(window, (float) now); if (MarshintineShowcase.ON) MarshintineShowcase.afterRender(this, window); glfwSwapBuffers(window); glfwPollEvents(); double effectiveCap = (MarshintineSettingsScreen.fpsCap > 0) ? MarshintineSettingsScreen.fpsCap : 1000.0; double framePacerTarget = now + (1.0 / effectiveCap) * 0.94; while (org.lwjgl.glfw.GLFW.glfwGetTime() < framePacerTarget) { Thread.onSpinWait(); } continue; } MarshintineLuantiPolishEngine.tickControls(window, dt, chat, menu.screen == BetaMenuSystem.Screen.IN_GAME && !chat.chatOpen);
         String suiteMsg = MarshintineEngineSuite.tickQuickKeys(window, menu.screen == BetaMenuSystem.Screen.IN_GAME && !chat.isOpen()); if (suiteMsg != null) chat.addMessage(suiteMsg);
-        MarshintineMovementFeel.tick(window, dt, onGround, Math.abs(vx) + Math.abs(vz) > 0.05, GameOptions.isDown(window, GameOptions.Key.SNEAK)); MarshintineCompanionEngine.tick(dt, chunkWorld, px, py, pz, menu); if (menu.screen == BetaMenuSystem.Screen.IN_GAME) { MarshintineFluidEngine.tick(chunkWorld, dt); MarshintineFallingBlocks.tick(chunkWorld, dt, (id, dx, dy, dz) -> drops.add(new ItemDrop(id, dx, dy, dz))); } chat.tick(dt); RecipeUnlockJournal.tick(dt); handSwayX *= Math.max(0f, 1f - dt * 12f); handSwayY *= Math.max(0f, 1f - dt * 12f); slowSubsystemsAccum += dt; if (slowSubsystemsAccum >= 0.20f) { float sDt = slowSubsystemsAccum; slowSubsystemsAccum = 0f; if (RbiScriptDatapackEngine.mobSpawning && veil.dimension != MarshintineNexusHub.NEXUS) HorizonWildlifeSystem.tick(chunkWorld, px, py, pz, sDt); HighlandWeatherEngine.tick(sDt, px, py, pz); MarshintineFishingEngine.tick(sDt, px, py, pz); if (MarshintineFishingEngine.isLineCast && !MarshintineSeas.isRod(menu.invIds[selectedSlot])) MarshintineFishingEngine.reset();   /* v0.1.119: switching away from the rod reels the line in */ MarshintineForagingEngine.tick(sDt, chunkWorld); MarshintineFertilizerAndWatering.tick(sDt); MarshintineFarmingEngine.tick(sDt, chunkWorld); MarshintineHusbandryEngine.tick(sDt, menu); if (veil.dimension != MarshintineNexusHub.NEXUS) HorizonWildlifeSystem.tickExtendedFauna(sDt, (float) px, (float) py, (float) pz, menu.invIds[selectedSlot]); if (veil.dimension != MarshintineOldKeeps.HOLLOW && veil.dimension != MarshintineSky.SKY && veil.dimension != MarshintineNexusHub.NEXUS) InfernalChampionSystem.tick(chunkWorld, px, py, pz, sDt); else if (!InfernalChampionSystem.CHAMPIONS.isEmpty()) InfernalChampionSystem.clear();   /* v0.1.24: no Highland champions in the Hollow; v0.1.106: nor in the Sky */ FerriteChunkPool.tickPrune(chunkWorld, px, pz, sDt); }
+        MarshintineMovementFeel.tick(window, dt, onGround, Math.abs(vx) + Math.abs(vz) > 0.05, GameOptions.isDown(window, GameOptions.Key.SNEAK)); MarshintineCompanionEngine.tick(dt, chunkWorld, px, py, pz, menu); if (menu.screen == BetaMenuSystem.Screen.IN_GAME) { if (MarshintineGameRules.current.is("doFluidFlow")) MarshintineFluidEngine.tick(chunkWorld, dt); if (MarshintineGameRules.current.is("doFallingBlocks")) MarshintineFallingBlocks.tick(chunkWorld, dt, (id, dx, dy, dz) -> drops.add(new ItemDrop(id, dx, dy, dz))); } chat.tick(dt); RecipeUnlockJournal.tick(dt); handSwayX *= Math.max(0f, 1f - dt * 12f); handSwayY *= Math.max(0f, 1f - dt * 12f); slowSubsystemsAccum += dt; if (slowSubsystemsAccum >= 0.20f) { float sDt = slowSubsystemsAccum; slowSubsystemsAccum = 0f; if (RbiScriptDatapackEngine.mobSpawning && MarshintineGameRules.current.is("doWildlife") && veil.dimension != MarshintineNexusHub.NEXUS) HorizonWildlifeSystem.tick(chunkWorld, px, py, pz, sDt); HighlandWeatherEngine.tick(sDt, px, py, pz); MarshintineFishingEngine.tick(sDt, px, py, pz); if (MarshintineFishingEngine.isLineCast && !MarshintineSeas.isRod(menu.invIds[selectedSlot])) MarshintineFishingEngine.reset();   /* v0.1.119: switching away from the rod reels the line in */ MarshintineForagingEngine.tick(sDt, chunkWorld); MarshintineFertilizerAndWatering.tick(sDt); MarshintineFarmingEngine.tick(sDt, chunkWorld); MarshintineHusbandryEngine.tick(sDt, menu); if (veil.dimension != MarshintineNexusHub.NEXUS && MarshintineGameRules.current.is("doWildlife")) HorizonWildlifeSystem.tickExtendedFauna(sDt, (float) px, (float) py, (float) pz, menu.invIds[selectedSlot]); if (MarshintineGameRules.current.is("doChampions") && veil.dimension != MarshintineOldKeeps.HOLLOW && veil.dimension != MarshintineSky.SKY && veil.dimension != MarshintineNexusHub.NEXUS) InfernalChampionSystem.tick(chunkWorld, px, py, pz, sDt); else if (!InfernalChampionSystem.CHAMPIONS.isEmpty()) InfernalChampionSystem.clear();   /* v0.1.24: no Highland champions in the Hollow; v0.1.106: nor in the Sky */ FerriteChunkPool.tickPrune(chunkWorld, px, pz, sDt); }
 
 
 
@@ -656,7 +657,7 @@ public final class MarshintineGameApp {
             if (by >= InfiniteChunkWorld.MIN_Y && by < InfiniteChunkWorld.MAX_Y && isSolid(chunkWorld.getBlock(bx, by, bz)) && ny - 0.14 - by < dTop) { d.y = by + dTop + 0.14; d.vy = 0; } else d.y = ny;
             double dx = px - d.x, dy = (py + 0.8) - d.y, dz = pz - d.z, dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
             if (dist != 0 && dist <= 1.8 * MarshintineBaubles.pullScale() && menu.hasRoom(d.blockId)) { d.x += (dx / dist) * 6.5 * dt; d.y += (dy / dist) * 6.5 * dt; d.z += (dz / dist) * 6.5 * dt; }
-            if (!spectator && dist <= 0.75 && d.age >= 0.25f && menu.addItem(d.blockId, 1, d.tag)) { SoundEngine.playPop(); it.remove(); }   // full inventory: it stays on the ground
+            if (!spectator && dist <= 0.75 && MarshintineGameRules.current.is("doItemPickup") && d.age >= 0.25f && menu.addItem(d.blockId, 1, d.tag)) { SoundEngine.playPop(); it.remove(); }   // full inventory: it stays on the ground
             else if (dropExpired(d)) it.remove();   // v0.1.40: ordinary drops go after 5 minutes, and anything that falls into the void goes at once
         }
         if (drops.size() > MAX_DROPS) trimDrops(drops);
@@ -664,15 +665,16 @@ public final class MarshintineGameApp {
         while (!net.pendingBlocks.isEmpty()) { int[] b = net.pendingBlocks.poll(); if (b != null && b[1] >= InfiniteChunkWorld.MIN_Y && b[1] < InfiniteChunkWorld.MAX_Y && Math.abs((double) b[0] - px) < 4096 && Math.abs((double) b[2] - pz) < 4096) { chunkWorld.setBlock(b[0], b[1], b[2], (byte) b[3]); if (b.length > 4) chunkWorld.setMeta(b[0], b[1], b[2], b[4]); } }   // audit: in the world and near us; v0.1.78: with its state
         net.flushBlocks((x, y, z) -> chunkWorld.getMeta(x, y, z));   // v0.1.78: this frame's changes go out with their states
         if (net.isConnected()) { netSyncTimer += dt; if (netSyncTimer >= 0.05f) { netSyncTimer = 0f; net.sendMove(playerName, px, py, pz, yaw, pitch, menu.invIds[selectedSlot]); } }
-        tickChests(dt); MarshintineKilns.tick(menu, kilnWorld, dt); MarshintineKilns.breathe(kilnWorld, px, py, pz, dt, (long) (worldTicks * 7919));   /* v0.1.164 every kiln keeps its own fire */ if (MarshintineGameRules.current.is("doDaylightCycle")) worldTicks = MarshintineDayCycle.advance(worldTicks, dt);   /* v0.1.168 game rule */ worldTime = MarshintineSky.sunPhase(veil.dimension, MarshintineDayCycle.sunPhase(worldTicks)); /* v0.1.103 the Sky is always day */ tickScripting(dt); if (MarshintineGameRules.current.is("doWeatherCycle")) weather.tick(dt, currentBiome, py - MarshintineStratosphere.snowLineShift(season())); tickStorms(dt); soundEnvTimer += dt; if (soundEnvTimer >= 0.25f) { soundEnvTimer = 0f; SoundEngine.currentEnv = SoundPhysicsEngine.analyze(chunkWorld, px, py + 1.5, pz, px, py + 1.5, pz); }
+        tickChests(dt); MarshintineKilns.tick(menu, kilnWorld, dt); MarshintineKilns.breathe(kilnWorld, px, py, pz, dt, (long) (worldTicks * 7919));   /* v0.1.164 every kiln keeps its own fire */ if (MarshintineGameRules.current.is("doDaylightCycle")) worldTicks = MarshintineDayCycle.advance(worldTicks, dt * MarshintineGameRules.current.get("daySpeed") / 100f);   /* v0.1.168 game rule */ worldTime = MarshintineSky.sunPhase(veil.dimension, MarshintineDayCycle.sunPhase(worldTicks)); /* v0.1.103 the Sky is always day */ tickScripting(dt); if (MarshintineGameRules.current.is("doWeatherCycle")) weather.tick(dt, currentBiome, py - MarshintineStratosphere.snowLineShift(season())); if (MarshintineGameRules.current.is("doThunderstorms")) tickStorms(dt); soundEnvTimer += dt; if (soundEnvTimer >= 0.25f) { soundEnvTimer = 0f; SoundEngine.currentEnv = SoundPhysicsEngine.analyze(chunkWorld, px, py + 1.5, pz, px, py + 1.5, pz); }
         leafDecayTimer += dt; // (held torches light the world in the terrain shader now; no re-meshing while one is held)
         skyExposure += (sampleSkyExposure() - skyExposure) * Math.min(1f, dt * 1.6f);
         weather.tickAudio(dt, skyExposure < 0.2f);
-        MarshintineLeafDecay.tick(chunkWorld, dt, this::spawnLeafDrop);   // v0.1.66
+        if (MarshintineGameRules.current.is("doLeafDecay")) MarshintineLeafDecay.tick(chunkWorld, dt, this::spawnLeafDrop);   // v0.1.66
         tickHotSprings(dt);   // v0.1.73
         farmTimer += dt;
         loaderTimer += dt;
         if (loaderTimer >= 1.5f) { loaderTimer = 0f; MarshintineAstral.keepLoaded(chunkWorld); }   /* v0.1.97 chunk loaders */
+        if (farmTimer >= 0.5f && !MarshintineGameRules.current.is("doCropGrowth")) farmTimer = 0f;   /* v0.1.169 */
         if (farmTimer >= 0.5f) {   // v0.1.71 the farm: hydration, growth, pumpkins, crops popping off
             MarshintineFarm.tick(chunkWorld, farmTimer, px, pz, weather.current == WeatherSystem.Weather.RAIN, season(), worldRng, this::dropItem);
             farmTimer = 0f;
@@ -735,6 +737,7 @@ public final class MarshintineGameApp {
         if (!cursorLocked || menu.screen != BetaMenuSystem.Screen.IN_GAME) MarshintineControls.releaseMouseLatches();   // v0.1.27
         combatRightClick(!spectator && cursorLocked && menu.screen == BetaMenuSystem.Screen.IN_GAME && MarshintineControls.useHeld(windowHandle));
         if (spectatorToast > 0f) spectatorToast = Math.max(0f, spectatorToast - dt);
+        if (rememberTimer > 0f) rememberTimer = Math.max(0f, rememberTimer - dt);   /* v0.1.169 */
         MarshintineWindAudio.update(py);   // high-altitude wind (Weather slider)
         ventScanTimer -= dt; if (ventScanTimer <= 0f) { ventScanTimer = 0.5f; scanVents(); }
         for (int[] v : nearVents) if (Math.abs(px - (v[0] + 0.5)) < 0.7 && Math.abs(pz - (v[2] + 0.5)) < 0.7 && py >= v[1] && py < v[1] + v[3]) { vy = Math.min(vy + 14.0 * dt, 3.5); }   // vent updraft
@@ -781,7 +784,7 @@ public final class MarshintineGameApp {
         if (!creative && !spectator) { float ch = MarshintineCurses.hungerPerSecond(menu.armorIds, menu.armorTags); if (ch > 0) hungerState.addExhaustion(ch * dt); }   /* v0.1.152 the Curse of Hunger */
         if (!spectator) { double[] hv = MarshintineBees.honey(chunkWorld, px, py, pz, vx, vy, vz, onGround); vx = hv[0]; vy = hv[1]; vz = hv[2]; if (hv[3] > 0) peakFallY = py; }   /* v0.1.150 honey blocks */
         double[] specPos = null, specVel = null;   // v0.1.70: spectators fly through everything
-        if (spectator && riding == null && piloting == null) { specVel = MarshintineSpectator.velocity(mf, ms, jmp, snk, yaw, spectatorSpeed, GameOptions.isDown(window, GameOptions.Key.SPRINT)); specPos = MarshintineSpectator.move(px, py, pz, specVel, dt); }
+        if (spectator && riding == null && piloting == null) { specVel = MarshintineSpectator.velocity(mf, ms, jmp, snk, yaw, spectatorSpeed, GameOptions.isDown(window, GameOptions.Key.SPRINT)); specPos = MarshintineSpectator.move(px, py, pz, specVel, dt); if (explorer) { vx = specVel[0]; vy = specVel[1]; vz = specVel[2]; specPos = null; } }   /* v0.1.169 an Explorer flies but stays solid */
         double nx = px + vx * dt; boolean hitX = collidesBox(nx, py, pz); if (hitX && specPos == null) { double up = stepUp(nx, py, pz); if (up > 0) { py += up; stepEye -= (float) up; hitX = false; } }   /* v0.1.155 walk up half steps */ if (!hitX && (!snk || !onGround || hasSupport(nx, py, pz))) px = nx;
         double nz = pz + vz * dt; boolean hitZ = collidesBox(px, py, nz); if (hitZ && specPos == null) { double up = stepUp(px, py, nz); if (up > 0) { py += up; stepEye -= (float) up; hitZ = false; } } if (!hitZ && (!snk || !onGround || hasSupport(px, py, nz))) pz = nz;
         stepEye *= (float) Math.exp(-dt * 13.0);
@@ -1395,7 +1398,16 @@ public final class MarshintineGameApp {
     }
 
     private void drawSpectatorHud(int w, int h) {
-        String tag = "SPECTATOR";
+        if (rememberTimer > 0f && rememberLines != null) {   /* v0.1.169 the end of a Single Life */
+            float a = Math.min(1f, rememberTimer / 1.5f) * Math.min(1f, (9f - rememberTimer) * 1.5f);
+            glDisable(GL_TEXTURE_2D); glEnable(GL_BLEND); glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+            glColor4f(0.05f, 0.03f, 0.06f, 0.78f * a); glBegin(GL_QUADS); glVertex2f(0, 0); glVertex2f(w, 0); glVertex2f(w, h); glVertex2f(0, h); glEnd();
+            for (int i = 0; i < rememberLines.length; i++) {
+                float sc = i == 0 ? 3.0f : 1.7f; String t = rememberLines[i];
+                menu.drawCentered(w / 2, (int) (h * 0.34f) + (i == 0 ? 0 : 40 + i * 30), t, sc, i == 0 ? 0.99f : 0.82f, i == 0 ? 0.80f : 0.75f, i == 0 ? 0.88f : 0.86f);
+            }
+        }
+        String tag = explorer ? "EXPLORER" : "SPECTATOR";
         float tw = tag.length() * 8f * 1.3f;
         glDisable(GL_TEXTURE_2D); glEnable(GL_BLEND); glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
         glColor4f(0.08f, 0.06f, 0.10f, 0.55f); glBegin(GL_QUADS); glVertex2f(w / 2f - tw / 2 - 10, h - 40); glVertex2f(w / 2f + tw / 2 + 10, h - 40); glVertex2f(w / 2f + tw / 2 + 10, h - 16); glVertex2f(w / 2f - tw / 2 - 10, h - 40 + 24); glEnd();
@@ -1931,6 +1943,10 @@ public final class MarshintineGameApp {
     boolean creative = false, flying = false, blocking = false;
     /** Game mode the realm being created will start in (set on the Create Realm screen). */
     static boolean newRealmCreative = false;
+    /** v0.1.169: the realm being created is Single Life (one life, then Explorer). */
+    static boolean newRealmSingleLife = false;
+    /** v0.1.169: the "Highlands remember you" screen after a Single Life ends. */
+    float rememberTimer = 0f; String[] rememberLines;
     /** v0.1.20: the world type of the next new realm (CREATE NEW REALM, or --preset from MarshLauncher). */
     static int newRealmPreset = MarshintinePresets.DEFAULT;
     int worldGameMode = 0;
@@ -1941,16 +1957,20 @@ public final class MarshintineGameApp {
     /** v0.1.70 Spectator: no collision, always flying, touches nothing (see MarshintineSpectator). */
     /** v0.1.132: the camera is under water this frame (music and the land's sound go dull). */
     volatile boolean eyeSubmerged;
+    /** v0.1.169: Explorer mode (a spectator who stays solid; see MarshintineSpectator.EXPLORER). */
+    boolean explorer = false;
     boolean spectator = false; int spectatorSpeed = MarshintineSpectator.DEFAULT_SPEED; float spectatorToast = 0f;
 
     /** 0 Survival, 1 Creative, 3 Spectator (the number saved with the player and the realm). */
-    int gameMode() { return spectator ? MarshintineSpectator.SPECTATOR : creative ? MarshintineSpectator.CREATIVE : MarshintineSpectator.SURVIVAL; }
+    int gameMode() { return explorer ? MarshintineSpectator.EXPLORER : spectator ? MarshintineSpectator.SPECTATOR : creative ? MarshintineSpectator.CREATIVE : MarshintineSpectator.SURVIVAL; }
 
     void setGameMode(int mode) {
         mode = MarshintineSpectator.clampMode(mode);
         boolean was = spectator;
-        spectator = mode == MarshintineSpectator.SPECTATOR;
+        explorer = mode == MarshintineSpectator.EXPLORER;
+        spectator = mode == MarshintineSpectator.SPECTATOR || explorer;
         applyCreative(mode != MarshintineSpectator.SURVIVAL);
+        if (explorer) { MarshintineDeathCairn.clear(menu); menu.returnAllGridItems(); MarshintineDeathCairn.clear(menu); }   /* v0.1.169 an Explorer carries nothing */
         if (spectator) {
             flying = true; vx = vy = vz = 0; peakFallY = py; blocking = false; breakProgress = 0f;
             if (riding != null) riding = null;
@@ -2104,6 +2124,7 @@ public final class MarshintineGameApp {
 
     static boolean isOre(int id) { return id == 83 || id == 84 || id == 169 || id == 7 || id == 236 || id == 96; }
 
+    float lastExhaustion = 0f;   /* v0.1.169 */
     float hostileSpawnTimer = 0f, poisonTimer = 0f, poisonTick = 0f, sunBurnTimer = 0f;
     /** Flying venom arrows: {x, y, z, vx, vy, vz, fromX, fromZ, age}. */
     final java.util.List<double[]> venomArrows = new java.util.ArrayList<>();
@@ -2126,21 +2147,23 @@ public final class MarshintineGameApp {
         {   // v0.1.79: rifts tear open on dark nights under the open sky
             boolean riftNight = Math.cos(worldTime * Math.PI * 2.0) < -0.35;
             boolean ok = MarshintineVoidRifts.allowed(riftNight, veil.dimension == MarshintineMistyVeil.OVERWORLD, skyExposure > 0.5f, RbiScriptDatapackEngine.mobSpawning, GameOptions.effectiveDifficulty()) && !creative && !spectator;
+            if (!MarshintineGameRules.current.is("doVoidRifts")) ok = false;   /* v0.1.169 rule */
             MarshintineVoidRifts.tick(dt, ok, px, py, pz, worldRng, riftWorld);
             for (MarshintineVoidRifts.Rift r : MarshintineVoidRifts.RIFTS) MarshintineParticles.WORLD.rift(r.x, r.y, r.z, dt, r.age);
         }
         {   // v0.1.83: Gloomrays wheel round the Abyssal Spires
             MarshintineGloomrays.lanternHeld = (menu.invIds[selectedSlot] & 0xFFFF) == MarshintineGloomrays.ABYSS_LANTERN;
             boolean ok = MarshintineGloomrays.allowed(veil.dimension, py, MarshintineAbyss.active(), RbiScriptDatapackEngine.mobSpawning, GameOptions.effectiveDifficulty()) && !creative && !spectator;
+            if (!MarshintineGameRules.current.is("doAmbientCreatures")) ok = false;   /* v0.1.169 rule */
             MarshintineGloomrays.tick(dt, ok, chunkWorld.seed(), px, py, pz, worldRng, riftWorld);
             for (double[] s : MarshintineRootmother.SUMMONS) riftWorld.spawn(MarshintineGloomrays.GLOOMRAY, s[0], s[1], s[2]);   // v0.1.88: the Rootmother's Gloomrays
             MarshintineRootmother.SUMMONS.clear();
             MarshintineLanternMoths.heartHeld = (menu.invIds[selectedSlot] & 0xFFFF) == MarshintineAbyss.ROOTHEART;   // v0.1.86: Lantern Moths round the roothearts
             boolean moths = MarshintineLanternMoths.allowed(veil.dimension, MarshintineAbyss.rootsOn(), RbiScriptDatapackEngine.mobSpawning) && !spectator;
-            MarshintineLanternMoths.tick(dt, moths, chunkWorld.seed(), px, py, pz, worldRng, riftWorld);
+            MarshintineLanternMoths.tick(dt, moths && MarshintineGameRules.current.is("doAmbientCreatures"), chunkWorld.seed(), px, py, pz, worldRng, riftWorld);
             MarshintineBees.tick(this, dt);   /* v0.1.150 bees, hives and honey */
-            MarshintineSkyCreatures.tick(dt, MarshintineSkyCreatures.allowed(veil.dimension, RbiScriptDatapackEngine.mobSpawning) && !spectator, GameOptions.effectiveDifficulty() > 0 && !creative, chunkWorld.seed(), px, py, pz, worldRng, riftWorld);   /* v0.1.99 the Sky's creatures */
-            { String tw = MarshintineBattleTowers.tick(dt, veil.dimension == MarshintineSky.SKY && !spectator && !creative && GameOptions.effectiveDifficulty() > 0, chunkWorld.seed(), px, py, pz, worldRng, riftWorld); if (tw != null) chat.addMessage(tw); }   /* v0.1.101 the Battle Towers wake */
+            MarshintineSkyCreatures.tick(dt, MarshintineSkyCreatures.allowed(veil.dimension, RbiScriptDatapackEngine.mobSpawning) && MarshintineGameRules.current.is("doAmbientCreatures") && !spectator, GameOptions.effectiveDifficulty() > 0 && !creative, chunkWorld.seed(), px, py, pz, worldRng, riftWorld);   /* v0.1.99 the Sky's creatures */
+            { String tw = MarshintineBattleTowers.tick(dt, veil.dimension == MarshintineSky.SKY && MarshintineGameRules.current.is("doBattleTowers") && !spectator && !creative && GameOptions.effectiveDifficulty() > 0, chunkWorld.seed(), px, py, pz, worldRng, riftWorld); if (tw != null) chat.addMessage(tw); }   /* v0.1.101 the Battle Towers wake */
         }
         if (burnTick) for (MobEntity m : new java.util.ArrayList<>(mobs)) if (m.smoulder > 0f) {   // v0.1.76: struck by a garnet sword
             m.smoulder = Math.max(0f, m.smoulder - 1f);
@@ -3435,14 +3458,32 @@ public final class MarshintineGameApp {
         playerHealth = Math.max(0, playerHealth - dmg);
         hungerState.addExhaustion(MarshintineHunger.EX_DAMAGE);
         hurtFlash = 0.35f;
+        if (playerHealth == 0 && MarshintineSingleLife.on() && !explorer) {   /* v0.1.169 Single Life: the realm ends here */
+            int gone = MarshintineCurses.died(menu);
+            String at = MarshintineDeathCairn.build(this, px, py, pz, spawnX, spawnY, spawnZ);
+            long day = (long) Math.floor(worldTicks / MarshintineDayCycle.TICKS_PER_DAY);
+            MarshintineSingleLife.end(day);
+            playerHealth = ToolAttributeSystem.maxPlayerHealth; hungerState.reset(); playerHunger = 20; playerAir = 20; submergedAir = 10f;
+            setGameMode(MarshintineSpectator.EXPLORER);
+            if (py < InfiniteChunkWorld.MIN_Y + 4) { double[] home = {spawnX, spawnY, spawnZ}; px = home[0]; py = home[1]; pz = home[2]; }   // out of the void
+            freeFromBlocks(); vx = vy = vz = 0; peakFallY = py;
+            rememberLines = MarshintineSingleLife.rememberLines(day, cause); rememberTimer = 9f;
+            if (gone > 0) chat.addMessage(gone == 1 ? "SOMETHING CURSED VANISHED WITH YOU" : gone + " CURSED THINGS VANISHED WITH YOU");
+            if (at != null) chat.addMessage("YOUR THINGS LIE IN A CAIRN AT " + at);
+            chat.addMessage(cause + " - YOUR SINGLE LIFE HAS ENDED");
+            if (MarshintineGameRules.current.is("showDeathMessages")) social.playerDied(cause);
+            worldLifecycle.saveActiveRealm();
+            return;
+        }
         if (playerHealth == 0) {
+            if (MarshintineGameRules.current.is("deathCoordinates")) chat.addMessage("YOU DIED AT " + (int) Math.floor(px) + " " + (int) Math.floor(py) + " " + (int) Math.floor(pz));   /* v0.1.169 */
             int vanishedFirst = MarshintineCurses.died(menu);   /* v0.1.152 bindings let go; the Curse of Vanishing takes its things (v0.1.168: before the cairn) */
             String cairn = MarshintineGameRules.current.is("keepInventory") ? null : MarshintineDeathCairn.build(this, px, py, pz, spawnX, spawnY, spawnZ);   /* v0.1.168 */
             playerHealth = ToolAttributeSystem.maxPlayerHealth;
             hungerState.reset(); playerHunger = 20; playerAir = 20; submergedAir = 10f;
             homeForRespawn();   /* v0.1.118: the respawn point is in the Highlands; dying in another world brings you home first */
             px = spawnX; py = spawnY; pz = spawnZ; vx = vy = vz = 0; peakFallY = py; wasAirborne = false;
-            MarshintineExperience.died();   // v0.1.92: half your levels stay
+            if (!MarshintineGameRules.current.is("keepExperience")) MarshintineExperience.died();   // v0.1.92: half your levels stay (v0.1.169: keepExperience keeps them all)
             int vanished = vanishedFirst;
             if (cairn != null) chat.addMessage("YOUR THINGS ARE IN A CAIRN AT " + cairn);
             if (vanished > 0) { chat.addMessage(vanished == 1 ? "SOMETHING CURSED VANISHED WITH YOUR DEATH" : vanished + " CURSED THINGS VANISHED WITH YOUR DEATH"); MarshintineScripting.fire("curse_vanished", java.util.Map.of("count", (long) vanished)); }

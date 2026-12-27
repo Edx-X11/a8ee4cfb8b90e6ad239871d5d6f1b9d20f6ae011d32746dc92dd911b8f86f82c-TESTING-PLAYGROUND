@@ -369,6 +369,7 @@ and adventure mod, a sky dimension, a giant-creature mod); everything we make is
 - v0.1.166 Chest Tiers: bands upgrade chests in place to iron-bound, rose-gold and heartsteel (up to 108 slots, 216 doubled), paged chest screens, a proper chest sound, and hooped barrels.
 - v0.1.167 The Server: jar, RBIScript and RbiJS plugins through MarshServerApi with per-plugin configs, game rules, operators and UUID whitelists, restart, automatic updates, automatic port forwarding (UPnP), flood protection, a detailed server guide, and setup tools on the new Server and Tools page.
 - v0.1.168 Rules and Packs: data packs per world (.rbis, .rbijson, .rbipack), game rules in single player (screen, game menu, /gamerule), a start choice, and death cairns.
+- v0.1.169 Single Life: permadeath that ends in Explorer mode, cheats locked, and 21 more game rules.
 - Next: v0.1.40 audits from the daily runs (stack limits per item, item drops despawning); then more Hollow ideas.
 
 ### Later (after everything above) - the Hollow Cathedral

@@ -145,6 +145,10 @@ public final class MarshintineShowcase {
             MarshintineGameRules.pending.set("keepInventory", "true"); MarshintineGameRules.pending.set("doWeatherCycle", "false"); MarshintineGameRules.pending.set("bonusBox", "true");
             g.menu.openGameRules(true);
         }
+        if (s.name().contains("_rules2")) { MarshintineGameRules.pending = new MarshintineGameRules(); MarshintineGameRules.pending.set("daySpeed", "200"); MarshintineGameRules.pending.set("doSeasons", "false"); g.menu.openGameRules(true); g.menu.rulesPage = 1; }   /* v0.1.169 */
+        if (s.name().contains("_slcreate")) { MarshintineGameApp.newRealmSingleLife = true; MarshintineGameRules.pending = new MarshintineGameRules(); g.menu.newRealmName = "One Life in the Glen"; g.menu.newRealmSeed = "505"; g.menu.screen = BetaMenuSystem.Screen.CREATE_REALM; }
+        if (s.name().contains("_remember")) { g.menu.screen = BetaMenuSystem.Screen.IN_GAME; g.setGameMode(MarshintineSpectator.EXPLORER); g.rememberLines = MarshintineSingleLife.rememberLines(11, "FELL FROM A CRAG ABOVE THE LOCH"); g.rememberTimer = 6f; }
+        if (s.name().contains("_explorer")) { g.menu.screen = BetaMenuSystem.Screen.IN_GAME; g.setGameMode(MarshintineSpectator.EXPLORER); g.rememberTimer = 0f; }
         if (s.name().contains("_createui")) {   /* v0.1.168 Create Realm with its new buttons */
             MarshintineGameRules.pending = new MarshintineGameRules(); MarshintineGameRules.pending.set("bonusBox", "true");
             g.menu.newRealmName = "Glen of Ailsa"; g.menu.newRealmSeed = "heather";

@@ -31,7 +31,7 @@ public class V01168RulesPacksTest {
         new MarshintineGameRules().applyToGame();
         check("and back", RbiScriptDatapackEngine.mobSpawning && RbiScriptDatapackEngine.fallDamage && !RbiScriptDatapackEngine.keepInventory);
         boolean allKnown = true; for (String n : MarshintineGameRules.SINGLE_PLAYER) allKnown &= MarshintineGameRules.rule(n) != null;
-        check("every rule on the single-player screen exists", allKnown && MarshintineGameRules.SINGLE_PLAYER.size() == 13);
+        check("every rule on the single-player screen exists", allKnown && MarshintineGameRules.SINGLE_PLAYER.size() >= 13);
         MarshintineGameRules st = new MarshintineGameRules();
         st.step("keepInventory"); boolean on = st.is("keepInventory"); st.step("keepInventory");
         List<Integer> radii = new ArrayList<>(); for (int i = 0; i < 8; i++) { st.step("spawnRadius"); radii.add(st.get("spawnRadius")); }

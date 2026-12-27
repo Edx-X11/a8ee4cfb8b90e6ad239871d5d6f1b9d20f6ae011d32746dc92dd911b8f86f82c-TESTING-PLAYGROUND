@@ -46,7 +46,10 @@ public final class BetaMenuSystem {
     public final Map<String, int[]> chestTags = new HashMap<>();
     /** v0.1.168: the Game Rules screen edits the new realm's rules (from Create Realm) or the open realm's (from the game menu). */
     public boolean rulesForNew = true;
-    public void openGameRules(boolean forNew) { rulesForNew = forNew; screen = Screen.GAME_RULES; }
+    public void openGameRules(boolean forNew) { rulesForNew = forNew; rulesPage = 0; screen = Screen.GAME_RULES; }
+    static final int RULES_PER_PAGE = 22; int rulesPage;
+    /** v0.1.169: the realm list's Single Life lines, read from each realm's rules (refreshed every few seconds). */
+    final java.util.Map<String, String> lifeLines = new java.util.HashMap<>(); long lifeLinesAt;
     MarshintineGameRules editedRules() { return rulesForNew ? MarshintineGameRules.pending : MarshintineGameRules.current; }
     long packCountAt; int packCount;
     /** v0.1.40: how many of an item fit in one slot (its own limit: beds, tools, buckets and runestones stack lower than 64). */
@@ -631,18 +634,19 @@ public final class BetaMenuSystem {
             }
             int by = h - 96;
             if (hit(mx, my, cx - 210, by, 204, 34) && !realms.isEmpty()) { cb.launchRealm(realms.get(selectedRealmIdx)); return true; }
-            if (hit(mx, my, cx + 6, by, 204, 34)) { newRealmName = "New Realm"; newRealmSeed = ""; activeInputField = 0; MarshintineGameApp.newRealmCreative = false; MarshintineGameRules.pending = new MarshintineGameRules(); if (MarshintineWorldStart.newRealmBonusChest) MarshintineGameRules.pending.set("bonusBox", "true"); screen = Screen.CREATE_REALM; return true; }
+            if (hit(mx, my, cx + 6, by, 204, 34)) { newRealmName = "New Realm"; newRealmSeed = ""; activeInputField = 0; MarshintineGameApp.newRealmCreative = false; MarshintineGameApp.newRealmSingleLife = false; MarshintineGameRules.pending = new MarshintineGameRules(); if (MarshintineWorldStart.newRealmBonusChest) MarshintineGameRules.pending.set("bonusBox", "true"); screen = Screen.CREATE_REALM; return true; }
             if (hit(mx, my, cx - 210, by + 42, 132, 34) && realms.size() != 1 && !realms.get(selectedRealmIdx).favorite) { realms.remove(selectedRealmIdx); selectedRealmIdx = Math.max(0, selectedRealmIdx - 1); saveRealms(); return true; }
             if (hit(mx, my, cx - 66, by + 42, 276, 34)) { screen = Screen.TITLE; return true; }
         } else if (screen == Screen.CREATE_REALM) {
             if (hit(mx, my, cx - 180, 145, 360, 34)) { activeInputField = 0; return true; }
             if (hit(mx, my, cx - 180, 225, 360, 34)) { activeInputField = 1; return true; }
-            if (hit(mx, my, cx - 180, 300, 360, 34)) { MarshintineGameApp.newRealmCreative = !MarshintineGameApp.newRealmCreative; return true; }
+            if (hit(mx, my, cx - 180, 300, 360, 34)) { if (MarshintineGameApp.newRealmSingleLife) { MarshintineGameApp.newRealmSingleLife = false; MarshintineGameApp.newRealmCreative = false; } else if (MarshintineGameApp.newRealmCreative) { MarshintineGameApp.newRealmCreative = false; MarshintineGameApp.newRealmSingleLife = true; } else MarshintineGameApp.newRealmCreative = true; return true; }   /* v0.1.169 Survival, Creative, Single Life */
             if (hit(mx, my, cx - 180, 342, 360, 34)) { MarshintineGameApp.newRealmPreset = (MarshintineGameApp.newRealmPreset + 1) % MarshintinePresets.IDS.length; return true; }   // v0.1.20
             if (hit(mx, my, cx - 180, 384, 176, 34)) { MarshintineWorldStart.newRealmStructures = !MarshintineWorldStart.newRealmStructures; return true; }   // v0.1.69
             if (hit(mx, my, cx + 4, 384, 176, 34)) { MarshintineWorldStart.nextStart(MarshintineGameRules.pending); return true; }   /* v0.1.168: kit, bonus box, both or nothing */
             if (hit(mx, my, cx - 180, 426, 176, 34)) { openGameRules(true); return true; }   /* v0.1.168 */
             if (hit(mx, my, cx + 4, 426, 176, 34)) { java.nio.file.Path pd = MarshintineWorldStart.pendingPacks(); MarshintineDataPacks.writeReadme(pd); MarshintineWorldStart.openFolder(pd); packCountAt = 0; return true; }
+            if (hit(mx, my, cx - 180, h - 110, 360, 36) && MarshintineGameApp.newRealmSingleLife) MarshintineSingleLife.applyToNew(MarshintineGameRules.pending);   /* v0.1.169 */
             if (hit(mx, my, cx - 180, h - 110, 360, 36)) { String name = newRealmName.isBlank() ? "Unnamed Realm" : newRealmName.trim(); RealmEntry created = new RealmEntry(name, newRealmSeed.trim(), RbiContentLoader.resolveSeed(newRealmSeed), false); realms.add(0, created); sortRealms(); selectedRealmIdx = realms.indexOf(created); saveRealms(); cb.launchRealm(created); return true; }
             if (hit(mx, my, cx - 180, h - 64, 360, 36)) { screen = Screen.SELECT_REALM; return true; }
         } else if (screen == Screen.INVENTORY || screen == Screen.CRAFTING_TABLE || screen == Screen.CHEST_UI || screen == Screen.KILN_UI) {
@@ -737,9 +741,14 @@ for (int i = 0; i != 9; i++) if (hit(mx, my, px0 + 14 + i * 40, py0 + 276, 36, 3
 } else if (screen == Screen.GAME_RULES) {   /* v0.1.168 */
     MarshintineGameRules r = editedRules();
     java.util.List<String> names = MarshintineGameRules.SINGLE_PLAYER;
-    for (int i = 0; i < names.size(); i++) {
-        int bx = i % 2 == 0 ? cx - 306 : cx + 6, by = 104 + (i / 2) * 42;
-        if (hit(mx, my, bx, by, 300, 34)) {
+    int pages = (names.size() + RULES_PER_PAGE - 1) / RULES_PER_PAGE;
+    if (pages > 1 && hit(mx, my, cx - 214, h - 64, 44, 36)) { rulesPage = Math.max(0, rulesPage - 1); return true; }
+    if (pages > 1 && hit(mx, my, cx + 170, h - 64, 44, 36)) { rulesPage = Math.min(pages - 1, rulesPage + 1); return true; }
+    boolean locked = !rulesForNew && MarshintineSingleLife.on();   /* v0.1.169: no changing the rules of one life */
+    for (int i = rulesPage * RULES_PER_PAGE; i < Math.min(names.size(), (rulesPage + 1) * RULES_PER_PAGE) && !locked; i++) {
+        int k = i - rulesPage * RULES_PER_PAGE;
+        int bx = k % 2 == 0 ? cx - 306 : cx + 6, by = 108 + (k / 2) * 38;
+        if (hit(mx, my, bx, by, 300, 32)) {
             r.step(names.get(i)); SoundEngine.playUiClick();
             if (!rulesForNew) { r.applyToGame(); if (MarshintineGameRules.currentDir != null) try { r.save(MarshintineGameRules.currentDir); } catch (java.io.IOException ignored) { } }
             return true;
@@ -1170,7 +1179,10 @@ return true;
                 strokeRect(cx - 210, ry, 420, 44, sel ? 0.96f : 0.35f, sel ? 0.45f : 0.25f, sel ? 0.71f : 0.42f);
                 drawText(cx - 198, ry + 8, r.name.toUpperCase(), 2.0f, 0.99f, 0.97f, 0.98f);
                 if (r.isLegacy()) drawText(cx - 198, ry + 26, "LEGACY WORLD (PRE-V0.1.2) - CANNOT OPEN", 1.5f, 0.95f, 0.48f, 0.42f);
-                else drawText(cx - 198, ry + 26, "SEED: " + r.numericSeed, 1.5f, 0.72f, 0.65f, 0.77f);
+                else { if (System.currentTimeMillis() - lifeLinesAt > 3000) { lifeLines.clear(); lifeLinesAt = System.currentTimeMillis(); }
+                    String life = lifeLines.computeIfAbsent(r.name + "|" + r.numericSeed, k -> MarshintineSingleLife.listLine(MarshintineRealmStorage.getRealmFolder(r.name, r.numericSeed)));   /* v0.1.169 */
+                    drawText(cx - 198, ry + 26, "SEED: " + r.numericSeed, 1.5f, 0.72f, 0.65f, 0.77f);
+                    if (!life.isEmpty()) drawText(cx - 40, ry + 26, (life.contains("ENDED") ? "(X) " : "") + life, 1.5f, life.contains("ENDED") ? 0.80f : 0.96f, life.contains("ENDED") ? 0.62f : 0.45f, life.contains("ENDED") ? 0.66f : 0.71f); }
                 drawText(cx + 182, ry + 11, r.favorite ? "*" : "-", 2.6f, r.favorite ? 0.96f : 0.45f, r.favorite ? 0.45f : 0.38f, r.favorite ? 0.71f : 0.50f);
             }
             int by = h - 96;
@@ -1182,7 +1194,8 @@ return true;
             drawText(cx - 180, 124, "REALM NAME", 1.7f, 0.72f, 0.65f, 0.77f); drawInputBox(cx - 180, 145, 360, 34, newRealmName, activeInputField == 0);
             drawText(cx - 180, 204, "SEED FOR THE REALM GENERATOR", 1.7f, 0.72f, 0.65f, 0.77f); drawInputBox(cx - 180, 225, 360, 34, newRealmSeed, activeInputField == 1);
             drawText(cx - 180, 268, "LEAVE BLANK FOR A RANDOM REALM", 1.5f, 0.96f, 0.45f, 0.71f);
-            drawButton(cx - 180, 300, 360, 34, "GAME MODE: " + (MarshintineGameApp.newRealmCreative ? "CREATIVE" : "SURVIVAL"), true);   // v0.1.6
+            drawButton(cx - 180, 300, 360, 34, "GAME MODE: " + (MarshintineGameApp.newRealmSingleLife ? "SINGLE LIFE" : MarshintineGameApp.newRealmCreative ? "CREATIVE" : "SURVIVAL"), true);   // v0.1.6 (v0.1.169 Single Life)
+            if (MarshintineGameApp.newRealmSingleLife && hit(mouseX, mouseY, cx - 180, 300, 360, 34)) hoverTip = "PERMADEATH: ONE LIFE. WHEN YOU FALL THE REALM ENDS AND YOU WANDER ON AS AN EXPLORER";
             drawButton(cx - 180, 342, 360, 34, "WORLD TYPE: " + MarshintinePresets.NAMES[MarshintineGameApp.newRealmPreset], true);   // v0.1.20
             drawButton(cx - 180, 384, 176, 34, "STRUCTURES: " + (MarshintineWorldStart.newRealmStructures ? "ON" : "OFF"), true);   // v0.1.69
             drawButton(cx + 4, 384, 176, 34, MarshintineWorldStart.START_NAMES[MarshintineWorldStart.startChoice(MarshintineGameRules.pending)], true);   /* v0.1.168 */
@@ -1292,13 +1305,18 @@ return true;
             drawCentered(cx, 40, "GAME RULES", 2.6f, 0.99f, 0.97f, 0.98f);
             drawCentered(cx, 74, rulesForNew ? "FOR THE NEW REALM" : "FOR THIS REALM (SAVED AT ONCE)", 1.5f, 0.72f, 0.65f, 0.77f);
             java.util.List<String> names = MarshintineGameRules.SINGLE_PLAYER;
-            for (int i = 0; i < names.size(); i++) {
-                String n = names.get(i); int bx = i % 2 == 0 ? cx - 306 : cx + 6, by = 104 + (i / 2) * 42;
-                drawButton(bx, by, 300, 34, MarshintineGameRules.label(n) + ": " + (MarshintineGameRules.rule(n).min() == 0 && MarshintineGameRules.rule(n).max() == 0 ? (r.is(n) ? "ON" : "OFF") : r.text(n)), true);
-                if (hit(mouseX, mouseY, bx, by, 300, 34)) hoverTip = MarshintineGameRules.rule(n).help().toUpperCase(java.util.Locale.ROOT);
+            int pages = (names.size() + RULES_PER_PAGE - 1) / RULES_PER_PAGE; rulesPage = Math.max(0, Math.min(pages - 1, rulesPage));
+            boolean locked = !rulesForNew && MarshintineSingleLife.on();
+            if (locked) drawCentered(cx, 92, "A SINGLE LIFE REALM'S RULES CAN'T BE CHANGED", 1.4f, 0.98f, 0.55f, 0.48f);
+            for (int i = rulesPage * RULES_PER_PAGE; i < Math.min(names.size(), (rulesPage + 1) * RULES_PER_PAGE); i++) {
+                int k = i - rulesPage * RULES_PER_PAGE;
+                String n = names.get(i); int bx = k % 2 == 0 ? cx - 306 : cx + 6, by = 108 + (k / 2) * 38;
+                drawButton(bx, by, 300, 32, MarshintineGameRules.label(n) + ": " + (MarshintineGameRules.rule(n).min() == 0 && MarshintineGameRules.rule(n).max() == 0 ? (r.is(n) ? "ON" : "OFF") : r.text(n)), true);
+                if (hit(mouseX, mouseY, bx, by, 300, 32)) hoverTip = MarshintineGameRules.rule(n).help().toUpperCase(java.util.Locale.ROOT);
             }
             drawButton(cx - 160, h - 64, 320, 36, "DONE", true);
-        } else if (screen == Screen.PAUSED) { drawCentered(cx, h / 2 - 110, "GAME MENU", 2.8f, 0.99f, 0.97f, 0.98f); drawButton(cx - 160, h / 2 + 146, 320, 34, "GAME RULES...", true); drawButton(cx - 160, h / 2 - 64, 320, 34, "BACK TO GAME", true); drawButton(cx - 160, h / 2 - 22, 320, 34, "OPTIONS...", true); drawButton(cx - 160, h / 2 + 20, 320, 34, (net != null && net.isHosting()) ? "LAN ACTIVE (PORT 25575)" : "OPEN TO LAN", true); drawButton(cx - 160, h / 2 + 62, 320, 34, "SAVE AND QUIT TO TITLE", true); drawButton(cx - 160, h / 2 + 104, 320, 34, "IRC CHAT (P2P)", true); }
+            if (pages > 1) { drawButton(cx - 214, h - 64, 44, 36, "<", rulesPage > 0); drawButton(cx + 170, h - 64, 44, 36, ">", rulesPage < pages - 1); drawCentered(cx, h - 84, "PAGE " + (rulesPage + 1) + " OF " + pages, 1.4f, 0.72f, 0.65f, 0.77f); }
+        } else if (screen == Screen.PAUSED) { drawCentered(cx, h / 2 - 110, "GAME MENU", 2.8f, 0.99f, 0.97f, 0.98f); drawButton(cx - 160, h / 2 + 146, 320, 34, MarshintineSingleLife.on() ? "GAME RULES (SINGLE LIFE)" : "GAME RULES...", true); drawButton(cx - 160, h / 2 - 64, 320, 34, "BACK TO GAME", true); drawButton(cx - 160, h / 2 - 22, 320, 34, "OPTIONS...", true); drawButton(cx - 160, h / 2 + 20, 320, 34, (net != null && net.isHosting()) ? "LAN ACTIVE (PORT 25575)" : "OPEN TO LAN", true); drawButton(cx - 160, h / 2 + 62, 320, 34, "SAVE AND QUIT TO TITLE", true); drawButton(cx - 160, h / 2 + 104, 320, 34, "IRC CHAT (P2P)", true); }
     }
     // ---- Rose Kiln screen (v0.1.5): two inputs, fuel with a burning flame, progress arrow, output ----
     static final int KILN_AX = 104, KILN_BX = 146, KILN_AY = 26, KILN_FX = 125, KILN_FY = 98, KILN_OX = 262, KILN_OY = 56;

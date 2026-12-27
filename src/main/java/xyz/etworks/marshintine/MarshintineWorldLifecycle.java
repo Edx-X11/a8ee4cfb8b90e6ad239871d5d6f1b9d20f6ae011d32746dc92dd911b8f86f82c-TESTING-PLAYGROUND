@@ -233,6 +233,7 @@ public final class MarshintineWorldLifecycle {
             app.worldGameMode = MarshintineGameApp.newRealmCreative ? 1 : 0; MarshintineGameApp.newRealmCreative = false;
         }
         app.setGameMode(app.worldGameMode);
+        if (MarshintineSingleLife.ended()) app.setGameMode(MarshintineSpectator.EXPLORER);   /* v0.1.169 an ended Single Life opens in Explorer mode */
         MarshintinePlayerData.Player p = MarshintinePlayerData.readPlayer(dir);
         MarshintineExperience.reset();   // v0.1.92: each realm its own levels
         if (p == null) return false;
@@ -259,6 +260,8 @@ public final class MarshintineWorldLifecycle {
             for (java.util.Map.Entry<String, int[]> e : app.menu.chestIds.entrySet()) if (MarshintineStorage.personal(e.getKey())) MarshintineIdPalette.apply(remap, e.getValue());
         }
         app.setGameMode(p.gameMode >= 0 ? p.gameMode : app.worldGameMode);   // v0.1.70: Spectator is kept too
+        if (MarshintineSingleLife.ended()) app.setGameMode(MarshintineSpectator.EXPLORER);   /* v0.1.169 */
+        else if (MarshintineSingleLife.on() && app.gameMode() != MarshintineSpectator.SURVIVAL) app.setGameMode(MarshintineSpectator.SURVIVAL);   /* no way round one life */
         app.veil.bonuses = p.bonuses;   // v0.1.9
         if (w == null) { app.spawnX = app.px; app.spawnY = app.py; app.spawnZ = app.pz; }
         return true;
