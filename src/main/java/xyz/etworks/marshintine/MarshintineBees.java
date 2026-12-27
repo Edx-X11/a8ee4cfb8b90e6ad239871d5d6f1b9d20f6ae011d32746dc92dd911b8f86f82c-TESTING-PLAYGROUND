@@ -137,7 +137,7 @@ public final class MarshintineBees {
             StringBuilder s = new StringBuilder();
             s.append(h.dim).append('|').append(h.x).append('|').append(h.y).append('|').append(h.z).append('|').append(h.nest ? 'n' : 'h').append('|').append(h.honey).append('|');
             List<Resting> all = new ArrayList<>(h.inside);   // bees out flying are saved as resting, so none are lost on leaving
-            for (Map.Entry<MarshintineGameApp.MobEntity, Bee> e : STATE.entrySet()) { Bee b = e.getValue(); if (all.size() < MAX_BEES && !b.stung && b.hasHome && b.hx == h.x && b.hy == h.y && b.hz == h.z && h.dim == dimension()) all.add(new Resting(5f, b.nectar, e.getKey().baby)); }
+            for (Map.Entry<MarshintineGameApp.MobEntity, Bee> e : STATE.entrySet()) { Bee b = e.getValue(); if (all.size() < MAX_BEES && !b.stung && b.hasHome && b.hd == h.dim && b.hx == h.x && b.hy == h.y && b.hz == h.z) all.add(new Resting(5f, b.nectar, e.getKey().baby)); }
             for (int i = 0; i < all.size(); i++) { Resting r = all.get(i); if (i > 0) s.append(';'); s.append(String.format(Locale.ROOT, "%.1f", r.left)).append(',').append(r.nectar ? 1 : 0).append(',').append(r.baby ? 1 : 0); }
             lines.add(s.toString());
         }
@@ -158,6 +158,8 @@ public final class MarshintineBees {
     public static final int WANDER = 0, TO_FLOWER = 1, GATHER = 2, HOME = 3, ANGRY = 4, FOLLOW = 5;
     public static final class Bee {
         public boolean hasHome; public int hx, hy, hz;
+        /** Maintenance 2026-12-27: the world its home is in (a bee taken out of the world after a change of world goes back to the right hive). */
+        public int hd;
         public boolean nectar, stung; public float anger, stingDeath, modeTimer, love, breedWait, cropTimer, searchTimer;
         public int mode = WANDER; public double tx, ty, tz; public boolean targetSet;
     }
@@ -324,12 +326,12 @@ public final class MarshintineBees {
             double d = dist(m.x, m.y, m.z, h.x + 0.5, h.y + 0.5, h.z + 0.5);
             if (d < bd && h.inside.size() + homedOutside(h) < MAX_BEES) { best = h; bd = d; }
         }
-        if (best != null) { b.hasHome = true; b.hx = best.x; b.hy = best.y; b.hz = best.z; }
+        if (best != null) { b.hasHome = true; b.hd = best.dim; b.hx = best.x; b.hy = best.y; b.hz = best.z; }
     }
 
     static int homedOutside(Hive h) {
         int n = 0;
-        for (Map.Entry<MarshintineGameApp.MobEntity, Bee> e : STATE.entrySet()) { Bee b = e.getValue(); if (b.hasHome && b.hx == h.x && b.hy == h.y && b.hz == h.z) n++; }
+        for (Map.Entry<MarshintineGameApp.MobEntity, Bee> e : STATE.entrySet()) { Bee b = e.getValue(); if (b.hasHome && b.hd == h.dim && b.hx == h.x && b.hy == h.y && b.hz == h.z) n++; }
         return n;
     }
 
@@ -344,10 +346,36 @@ public final class MarshintineBees {
 
     /** A bee far from the player goes quietly back into its hive (if it has one with room) instead of vanishing. */
     public static void sendHome(MarshintineGameApp.MobEntity m) {
-        Bee b = STATE.remove(m);
-        if (b == null || !b.hasHome || b.stung) return;
-        Hive h = HIVES.get(key(dimension(), b.hx, b.hy, b.hz));
-        if (h != null && h.inside.size() < MAX_BEES) { h.inside.add(new Resting(b.nectar ? STAY_NECTAR : STAY_EMPTY, b.nectar, m.baby)); dirty = true; }
+        returnHome(m, STATE.remove(m));
+    }
+
+    /** Maintenance 2026-12-27: puts a bee that left the world back into its own hive (in the world its hive is in). */
+    static boolean returnHome(MarshintineGameApp.MobEntity m, Bee b) {
+        if (b == null || !b.hasHome || b.stung) return false;
+        Hive h = HIVES.get(key(b.hd, b.hx, b.hy, b.hz));
+        if (h == null || h.inside.size() >= MAX_BEES) return false;
+        h.inside.add(new Resting(b.nectar ? STAY_NECTAR : STAY_EMPTY, b.nectar, m.baby)); dirty = true;
+        return true;
+    }
+
+    /** Maintenance 2026-12-27: a bee was killed (the game calls this from damageMob), so it is not sent home. */
+    public static void killed(MarshintineGameApp.MobEntity m) { STATE.remove(m); GONE.remove(m); DIED.remove(m); }
+
+    /**
+     * Maintenance 2026-12-27: bees the game took out of the world without telling us (a change of world, the Nexus,
+     * the far-despawn sweep) go back into their hives instead of being forgotten. Killed bees were already removed.
+     */
+    static void settleRemoved(Collection<MarshintineGameApp.MobEntity> mobs) {
+        if (STATE.isEmpty()) return;
+        Set<MarshintineGameApp.MobEntity> live = Collections.newSetFromMap(new IdentityHashMap<>());
+        live.addAll(mobs);
+        for (Iterator<Map.Entry<MarshintineGameApp.MobEntity, Bee>> it = STATE.entrySet().iterator(); it.hasNext(); ) {
+            Map.Entry<MarshintineGameApp.MobEntity, Bee> e = it.next();
+            MarshintineGameApp.MobEntity m = e.getKey(); Bee b = e.getValue();   // read before remove: an IdentityHashMap entry dies with it
+            if (live.contains(m)) continue;
+            it.remove();
+            returnHome(m, b);
+        }
     }
 
     /** A pollen-laden bee passing over a crop may help it along one age. */
@@ -392,7 +420,7 @@ public final class MarshintineBees {
             if (GONE.remove(m)) { it.remove(); continue; }
             if (DIED.remove(m)) { MarshintineParticles.WORLD.spawnStyle(MarshintineParticles.Kind.SMOKE.ordinal(), m.x, m.y, m.z, 0, 0.3, 0, 0x9A9080, 0.5f, 1f); STATE.remove(m); it.remove(); }
         }
-        STATE.keySet().removeIf(m -> !g.mobs.contains(m));
+        settleRemoved(g.mobs);   // maintenance 2026-12-27: was STATE.keySet().removeIf(...), which lost every bee taken away by a change of world
         // find homes near the player
         if ((scanTimer -= dt) <= 0f) { scanTimer = 2f; scan(g); }
         // hives
@@ -408,7 +436,7 @@ public final class MarshintineBees {
                 if (solidAt(w, h.x + f[0] + 0.5, h.y + 0.5, h.z + f[2] + 0.5)) continue;   // its mouth is blocked
                 MarshintineGameApp.MobEntity m = new MarshintineGameApp.MobEntity(BEE, h.x + 0.5 + f[0] * 0.8, h.y + 0.3, h.z + 0.5 + f[2] * 0.8);
                 m.baby = r.baby; if (m.baby) m.growTimer = BABY_GROW * 0.5f;
-                Bee b = state(m); b.hasHome = true; b.hx = h.x; b.hy = h.y; b.hz = h.z;
+                Bee b = state(m); b.hasHome = true; b.hd = h.dim; b.hx = h.x; b.hy = h.y; b.hz = h.z;
                 g.mobs.add(m);
                 if (r.nectar && h.honey < MAX_HONEY) { h.honey++; setHomeBlock(w, h); }
                 it.remove(); dirty = true;
@@ -519,7 +547,7 @@ public final class MarshintineBees {
                     if (ob.love > 0f && dist(o.x, o.y, o.z, aimed.x, aimed.y, aimed.z) < 8) {
                         MarshintineGameApp.MobEntity baby = new MarshintineGameApp.MobEntity(BEE, (o.x + aimed.x) / 2, (o.y + aimed.y) / 2, (o.z + aimed.z) / 2);
                         baby.baby = true; baby.growTimer = BABY_GROW;
-                        Bee bb = state(baby); bb.hasHome = b.hasHome; bb.hx = b.hx; bb.hy = b.hy; bb.hz = b.hz;
+                        Bee bb = state(baby); bb.hasHome = b.hasHome; bb.hd = b.hd; bb.hx = b.hx; bb.hy = b.hy; bb.hz = b.hz;
                         g.mobs.add(baby); b.love = 0; ob.love = 0; b.breedWait = 300f; ob.breedWait = 300f;
                         MarshintineExperience.drop(baby.x, baby.y, baby.z, 1 + g.worldRng.nextInt(4), g.worldRng);
                         MarshintineScripting.fire("bee_bred", Map.of());
@@ -582,7 +610,7 @@ public final class MarshintineBees {
         int meta = g.chunkWorld.getMeta(h.x, h.y, h.z); int[] f = isHome(meta) ? front(meta) : new int[]{0, 1, 0};
         for (Resting r : h.inside) {
             MarshintineGameApp.MobEntity m = new MarshintineGameApp.MobEntity(BEE, h.x + 0.5 + f[0] * 0.8, h.y + 0.5 + f[1] * 0.8, h.z + 0.5 + f[2] * 0.8);
-            m.baby = r.baby; Bee b = state(m); b.anger = ANGER_TIME; b.hasHome = true; b.hx = h.x; b.hy = h.y; b.hz = h.z;
+            m.baby = r.baby; Bee b = state(m); b.anger = ANGER_TIME; b.hasHome = true; b.hd = h.dim; b.hx = h.x; b.hy = h.y; b.hz = h.z;
             g.mobs.add(m);
         }
         h.inside.clear(); dirty = true;
@@ -599,7 +627,7 @@ public final class MarshintineBees {
         if (!isHome(meta)) return;
         Hive h = HIVES.remove(key(g.veil.dimension, x, y, z));
         if (h == null) h = new Hive(g.veil.dimension, x, y, z, isNest(meta));
-        boolean silk = g.heldEnch(MarshintineEnchants.SILK_TOUCH) > 0;
+        boolean silk = byHand(g, x, y, z) && g.heldEnch(MarshintineEnchants.SILK_TOUCH) > 0;   // maintenance 2026-12-27: a blast never keeps the colony, whatever the player holds
         dirty = true;
         if (silk) {
             if (!g.creative) { MarshintineGameApp.ItemDrop d = new MarshintineGameApp.ItemDrop(h.nest ? BEE_NEST : BEEHIVE, x + 0.5, y + 0.4, z + 0.5); d.tag = homeTag(h.inside, h.honey); g.drops.add(d); }
@@ -612,6 +640,12 @@ public final class MarshintineBees {
         if (!quiet) angerHive(g, h, true);
         else for (Resting r : h.inside) { MarshintineGameApp.MobEntity m = new MarshintineGameApp.MobEntity(BEE, x + 0.5, y + 0.5, z + 0.5); m.baby = r.baby; g.mobs.add(m); }
         HIVES.remove(h.key());
+    }
+
+    /** Maintenance 2026-12-27: the block being broken is the one the player is mining (not a blast elsewhere). */
+    static boolean byHand(MarshintineGameApp g, int x, int y, int z) {
+        int[] t = g.targetBlock;
+        return t != null && t[0] == x && t[1] == y && t[2] == z;
     }
 
     /** A home's item tag: bees inside (0..3, with which carry nectar and which are babies) and its honey. */

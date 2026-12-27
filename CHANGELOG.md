@@ -40,6 +40,14 @@
 - **Tests:** V01154TrimsTest runs 89 checks.
 - Removed Attam.
 
+Maintenance fixes made on 27 December (in v0.1.154's files):
+- **Bees no longer vanish when you change world.** Bees out flying when you went through a gate, crossed to the
+  Nexus or were carried far away were forgotten, so a hive slowly emptied every time you travelled. They now go back
+  into their own hive (in the world it is in) and come out again when you return. A killed bee is not sent back.
+- **A blast never keeps a colony.** A blasting charge that broke a nest or hive near you kept its bees in the item if
+  you happened to be holding a Silk Touch tool. Now only mining it yourself with Silk Touch does that.
+- Tests: MaintenanceTest (beesAudit, 8 new checks).
+
 ## Alpha v0.1.153: Banners, Looms and Beds
 
 - **Banners.** Craft a banner from six Heather Wool over a stick, then dye it in the grid for its base colour. Set it up on the ground or hang it on a wall. Its cloth sways in the wind, and when you break it you get it back with its design.

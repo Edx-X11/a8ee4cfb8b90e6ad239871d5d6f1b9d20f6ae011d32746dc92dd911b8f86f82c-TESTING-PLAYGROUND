@@ -14,7 +14,7 @@ public class MaintenanceTest {
     static String src(String f) throws Exception { return Files.readString(ROOT.resolve("src/main/java/xyz/etworks/marshintine/" + f), StandardCharsets.UTF_8); }
 
     public static void main(String[] a) throws Exception {
-        inventory(); terminal(); voidNetAudit(); airshipAudit(); marshdustAudit(); nightlyRelease(); machinesAudit(); nexusAudit(); ciJdkFallback(); joining(); scrolling(); smallWindows();
+        inventory(); terminal(); voidNetAudit(); airshipAudit(); marshdustAudit(); nightlyRelease(); machinesAudit(); nexusAudit(); beesAudit(); ciJdkFallback(); joining(); scrolling(); smallWindows();
         System.out.println(fails == 0 ? "ALL MAINTENANCE CHECKS PASSED" : fails + " CHECK(S) FAILED");
         System.exit(fails > 0 ? 1 : 0);
     }
@@ -343,6 +343,44 @@ public class MaintenanceTest {
         int pt = power.indexOf("static boolean portal(MarshintineGameApp app"), co = power.indexOf("if (inCoop(app))", pt), cr = power.indexOf("MarshintineNexusHub.cross(app);", pt), home = power.indexOf("MarshintineNexusHub.goHome(app, false);", pt);
         check(pt > 0 && co > pt && cr > co && home > pt && home < co, "the Nexus portal refuses to cross while hosting or joined to co-op (going home is always allowed)");
         check(power.contains("app.social.coop.hosting() || app.social.coop.connected()"), "co-op is hosting or connected, as at the other gates");
+    }
+
+    /** 2026-12-27: bees (v0.1.150): bees taken out of the world by a change of world were lost; a blast kept a colony with Silk Touch. */
+    static void beesAudit() throws Exception {
+        Map<String, MarshintineBees.Hive> keepH = new LinkedHashMap<>(MarshintineBees.HIVES);
+        try {
+            MarshintineBees.HIVES.clear(); MarshintineBees.STATE.clear();
+            MarshintineBees.Hive h = new MarshintineBees.Hive(1, 10, 64, -7, true); MarshintineBees.HIVES.put(h.key(), h);
+            MarshintineBees.Hive same = new MarshintineBees.Hive(0, 10, 64, -7, false); MarshintineBees.HIVES.put(same.key(), same);
+            MarshintineGameApp.MobEntity away = new MarshintineGameApp.MobEntity(MarshintineBees.BEE, 12, 65, -6), here = new MarshintineGameApp.MobEntity(MarshintineBees.BEE, 11, 65, -6),
+                    dead = new MarshintineGameApp.MobEntity(MarshintineBees.BEE, 13, 65, -6), stung = new MarshintineGameApp.MobEntity(MarshintineBees.BEE, 14, 65, -6);
+            for (MarshintineGameApp.MobEntity m : List.of(away, here, dead, stung)) { MarshintineBees.Bee b = MarshintineBees.state(m); b.hasHome = true; b.hd = 1; b.hx = 10; b.hy = 64; b.hz = -7; }
+            MarshintineBees.state(away).nectar = true; MarshintineBees.state(stung).stung = true;
+            MarshintineBees.killed(dead);
+            MarshintineBees.settleRemoved(List.of(here));   // the world changed: only 'here' is still in the game's list
+            check(h.inside.size() == 1 && h.inside.get(0).nectar && same.inside.isEmpty(), "a bee taken out of the world by a change of world goes back into its own hive, in its own world (" + h.inside.size() + "/" + same.inside.size() + ")");
+            check(MarshintineBees.STATE.size() == 1 && MarshintineBees.STATE.containsKey(here), "a bee still in the world keeps its mind; killed and stung bees are not sent home");
+            MarshintineGameApp.MobEntity a2 = new MarshintineGameApp.MobEntity(MarshintineBees.BEE, 0, 0, 0), a3 = new MarshintineGameApp.MobEntity(MarshintineBees.BEE, 0, 0, 0), a4 = new MarshintineGameApp.MobEntity(MarshintineBees.BEE, 0, 0, 0);
+            for (MarshintineGameApp.MobEntity m : List.of(a2, a3, a4)) { MarshintineBees.Bee b = MarshintineBees.state(m); b.hasHome = true; b.hd = 1; b.hx = 10; b.hy = 64; b.hz = -7; }
+            MarshintineBees.settleRemoved(List.of());
+            check(h.inside.size() == MarshintineBees.MAX_BEES && MarshintineBees.STATE.isEmpty(), "a hive never holds more than its three bees");
+            Path dir = Files.createTempDirectory("bees");
+            MarshintineBees.open(dir);
+            MarshintineBees.Hive far = new MarshintineBees.Hive(2, -40, 120, 33, false); MarshintineBees.HIVES.put(far.key(), far);
+            MarshintineGameApp.MobEntity out = new MarshintineGameApp.MobEntity(MarshintineBees.BEE, -39, 121, 33);
+            MarshintineBees.Bee ob = MarshintineBees.state(out); ob.hasHome = true; ob.hd = 2; ob.hx = -40; ob.hy = 120; ob.hz = 33;
+            MarshintineBees.save();
+            MarshintineBees.open(dir);
+            MarshintineBees.Hive back = MarshintineBees.hive(2, -40, 120, 33);
+            check(back != null && back.inside.size() == 1 && !Files.exists(dir.resolve("bees.txt.tmp")), "a bee out flying from a hive in another world is saved with its hive (bees.txt, atomic)");
+            MarshintineBees.open(null);
+        } finally { MarshintineBees.HIVES.clear(); MarshintineBees.HIVES.putAll(keepH); MarshintineBees.STATE.clear(); }
+        String bees = src("MarshintineBees.java"), game = src("MarshintineGameApp.java");
+        check(bees.contains("settleRemoved(g.mobs);") && !bees.contains("STATE.keySet().removeIf(m -> !g.mobs.contains(m))"), "the bee tick sends home the bees the game removed, instead of forgetting them");
+        int dm = game.indexOf("void damageMob(MobEntity m, float dmg, boolean byPlayer)"), rm = game.indexOf("mobs.remove(m);", dm), kl = game.indexOf("MarshintineBees.killed(m);", dm);
+        check(dm > 0 && rm > dm && kl > rm && kl - rm < 120, "a bee killed in damageMob is marked killed, so it is not sent back to its hive");
+        check(bees.contains("boolean silk = byHand(g, x, y, z) && g.heldEnch(MarshintineEnchants.SILK_TOUCH) > 0;"), "a blast never keeps a colony in the item because of the Silk Touch tool in the player's hand");
+        check(bees.contains("Hive h = HIVES.get(key(b.hd, b.hx, b.hy, b.hz));") && bees.contains("b.hd == h.dim && b.hx == h.x"), "a bee's home is looked up in the world its hive is in");
     }
 
     static void ciJdkFallback() throws Exception {

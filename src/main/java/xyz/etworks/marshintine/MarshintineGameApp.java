@@ -1607,6 +1607,7 @@ public final class MarshintineGameApp {
         MarshintineSubtitles.from(m.x, m.z); SoundEngine.playMobCall(m.kind, byPlayer ? 1.0 : Math.hypot(m.x - px, m.z - pz));
         if (m.hp > 0) return;
         mobs.remove(m);
+        if (m.kind == MarshintineBees.BEE) MarshintineBees.killed(m);   // maintenance 2026-12-27: a dead bee is not sent back to its hive
         String name = MarshintineMobTuning.name(m.kind);
         if (MarshintineBosses.isBoss(m.kind)) veil.bossDefeated(m.kind);   // v0.1.9
         if (m.kind == MarshintineOldKeeps.WARDEN) veil.wardenDefeated();   // v0.1.22
