@@ -178,10 +178,17 @@ jobs:
           set -e
           cp -r build/package/headlessmarshintine /tmp/srv
           cd /tmp/srv
-          (sleep 40; echo "motd CI says hello"; sleep 2; echo save; sleep 2; echo stop; sleep 20) | timeout 120 ./start-server.sh --no-panel --port 48399 | tee server.log
+          mkdir -p plugins/scripts && cp plugin-examples/welcome.rbis plugins/scripts/
+          (sleep 40; echo "motd CI says hello"; sleep 2; echo "spawn"; sleep 1; echo "gamerule keepInventory true"; sleep 1; echo plugins; sleep 1; echo save; sleep 2; echo stop; sleep 20) | timeout 120 ./start-server.sh --no-panel --port 48399 | tee server.log
           grep -q "is open on port 48399" server.log
           grep -q "Saved the realm" server.log
           grep -q 'motd: "CI says hello"' marshintine_server_properties.prop
+          grep -q "enabled welcome" server.log
+          grep -q "Follow the cairns" server.log
+          grep -q "keepInventory = true" server.log
+          grep -q "keepInventory: true" realms/*/gamerules.rbis
+          test -f plugins/config/welcome/config.rbis
+          test -f setup-server.sh && test -f setup-server.ps1 && test -f rbijs-jars.txt
           ls realms
       - uses: actions/upload-artifact@v5
         with:

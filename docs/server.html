@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Marshintine - Server and Tools</title>
+<style>
+  :root { --bg:#141019; --card:#1e1826; --line:#352b40; --text:#f2ecf4; --muted:#b4a8bc; --pink:#f472b6; --heather:#8e5c8a; --moss:#6fa84e; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:radial-gradient(ellipse at top, #2a1f33 0%, var(--bg) 60%); color:var(--text); font:16px/1.55 system-ui, -apple-system, "Segoe UI", Ubuntu, sans-serif; }
+  header { padding:56px 20px 28px; text-align:center; }
+  h1 { margin:0; font-size:clamp(34px, 6vw, 58px); letter-spacing:.14em; color:var(--pink); font-weight:800; }
+  .tag { color:var(--muted); margin-top:6px; letter-spacing:.06em; }
+  main { max-width:980px; margin:0 auto; padding:0 20px 60px; }
+  .hero { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:26px; text-align:center; }
+  .big { display:inline-block; margin:14px 0 6px; padding:16px 34px; border-radius:999px; background:var(--pink); color:#1a0f19; font-weight:800; font-size:19px; text-decoration:none; }
+  .big:hover { filter:brightness(1.08); }
+  .small { color:var(--muted); font-size:14px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:14px; margin-top:22px; }
+  .os { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:18px; }
+  .os h3 { margin:0 0 4px; font-size:17px; }
+  .os .sub { color:var(--muted); font-size:13px; margin-bottom:10px; }
+  .os a.dl { display:block; margin:6px 0; padding:8px 12px; border-radius:10px; background:#2a2233; border:1px solid var(--line); color:var(--text); text-decoration:none; font-size:14px; word-break:break-all; }
+  .os a.dl:hover { border-color:var(--pink); }
+  .os a.guide { color:var(--pink); font-size:14px; }
+  h2 { margin:40px 0 10px; color:var(--pink); font-size:22px; }
+  ol li { margin:6px 0; }
+  code { background:#2a2233; padding:2px 6px; border-radius:6px; font-size:14px; }
+  footer { text-align:center; color:var(--muted); font-size:13px; padding:30px; border-top:1px solid var(--line); }
+  a { color:var(--pink); }
+</style>
+<style>
+  pre { background:#2a2233; border:1px solid var(--line); border-radius:10px; padding:12px 14px; overflow:auto; font-size:14px; }
+  table { width:100%; border-collapse:collapse; font-size:15px; }
+  td, th { text-align:left; padding:8px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { color:var(--muted); font-weight:600; }
+  nav.top { text-align:center; margin-top:10px; font-size:14px; }
+  nav.top a { margin:0 8px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>MARSHINTINE</h1>
+  <div class="tag">SERVER AND TOOLS</div>
+  <nav class="top"><a href="index.html">Download the game</a> &middot; <a href="play.html">How to Play</a> &middot; <a id="rel" href="#">All releases</a></nav>
+</header>
+<main>
+  <section class="hero">
+    <div><b>Run your own Highlands.</b> A headless server for Windows, Linux, FreeBSD/BSD and macOS, with plugins in Java, RBIScript or JavaScript.</div>
+    <a class="big" id="primary" href="#">Download the server</a>
+    <div class="small" id="version">Finding the newest build&hellip;</div>
+  </section>
+
+  <h2>Easiest: the setup tool</h2>
+  <p>It downloads the newest server, asks a few questions (server name, world, players, your operator name, memory&hellip;),
+     writes the settings and starts it. Run it again on the same folder to update; your settings, realms and plugins stay.</p>
+  <div class="grid">
+    <div class="os"><h3>Windows</h3><div class="sub">10 and 11 &middot; one window</div>
+      <a class="dl" href="server/setup-server.bat" download>setup-server.bat</a>
+      <a class="dl" href="server/setup-server.ps1" download>setup-server.ps1</a>
+      <div class="sub">Double-click the .bat (it runs the .ps1 beside it). It can install Java 21 for you with winget.</div></div>
+    <div class="os"><h3>Linux &middot; FreeBSD &middot; BSD</h3><div class="sub">windows on a desktop, prompts over SSH</div>
+      <a class="dl" href="server/setup-server.sh" download>setup-server.sh</a>
+      <div class="sub">Run <code>sh setup-server.sh</code>. Needs Java 21, unzip and curl, wget or fetch.</div></div>
+    <div class="os"><h3>macOS</h3><div class="sub">Intel and Apple silicon</div>
+      <a class="dl" href="server/setup-server.command" download>setup-server.command</a>
+      <a class="dl" href="server/setup-server.sh" download>setup-server.sh</a>
+      <div class="sub">Keep both in one folder and double-click the .command.</div></div>
+    <div class="os"><h3>Docker</h3><div class="sub">amd64 and arm64</div>
+      <pre>docker run -d -p 48320:48320 \
+  -v marshintine:/data \
+  ghcr.io/edx-x11/marshintine-server</pre></div>
+  </div>
+
+  <h2>By hand</h2>
+  <ol>
+    <li>Install Java 21 or newer.</li>
+    <li>Download the server zip above and unpack it.</li>
+    <li>Run <code>start-server.sh</code> (Linux, macOS, BSD) or <code>start-server.bat</code> (Windows). The first start writes
+        <code>marshintine_server_properties.prop</code>, a commented settings file: edit it and restart.</li>
+    <li>Players join on port <b>48320</b> (open it on your router for friends outside your network).</li>
+  </ol>
+
+  <h2>What it can do</h2>
+  <table>
+    <tr><th>Plugins</th><td>Jar plugins (trusted), RBIScript plugins and RbiJS JavaScript plugins (both sandboxed), each with its own
+        <code>plugins/config/&lt;name&gt;/config.rbis</code>. Examples ship in <code>plugin-examples/</code>.</td></tr>
+    <tr><th>Commands</th><td><code>op</code>, <code>kick</code>, <code>ban</code>, <code>whitelist</code> (names or UUIDs), <code>gamerule</code>,
+        <code>plugins</code>, <code>plugin reload</code>, <code>config</code>, <code>update</code>, <code>restart</code>, <code>backup</code>, <code>stop</code> &hellip;</td></tr>
+    <tr><th>Game rules</th><td>keepInventory, daylight and weather cycles, mob spawning, PvP, fall damage, spawn radius, tick speed and more, per realm.</td></tr>
+    <tr><th>Updates</th><td>The server checks for a new version every day, tells you (or downloads it), and <code>restart</code> finishes it.
+        Plugins made for an older game are switched off with the reason.</td></tr>
+    <tr><th>Running it</th><td>A web panel, automatic saves and backups, spawn protection, idle kick, chat anti-spam, systemd and FreeBSD rc.d files.</td></tr>
+  </table>
+
+  <h2>Optional: RbiJS</h2>
+  <p>JavaScript plugins run on RbiJS, Marshintine's scripting layer on GraalJS. It is about 30 MB, so it is not part of the game:
+     the setup tool can install it into the server's <code>rbijs/</code> folder (the jars are listed in
+     <a href="server/rbijs-jars.txt">rbijs-jars.txt</a>, all from Maven Central).</p>
+
+  <h2>Guides</h2>
+  <ul>
+    <li><a href="https://github.com/Edx-X11/a8ee4cfb8b90e6ad239871d5d6f1b9d20f6ae011d32746dc92dd911b8f86f82c-TESTING-PLAYGROUND/blob/main/docs/wiki/Server-Plugins.md">Server Plugins and Tools</a>: plugins, commands, game rules, updates, every new setting</li>
+    <li><a href="https://github.com/Edx-X11/a8ee4cfb8b90e6ad239871d5d6f1b9d20f6ae011d32746dc92dd911b8f86f82c-TESTING-PLAYGROUND/blob/main/docs/wiki/Multiplayer-and-Networking.md">Multiplayer and Networking</a>: the server's settings, panel, backups and protocol</li>
+  </ul>
+</main>
+<footer>Marshintine is proprietary software: running a server means agreeing to the <a href="https://github.com/Edx-X11/a8ee4cfb8b90e6ad239871d5d6f1b9d20f6ae011d32746dc92dd911b8f86f82c-TESTING-PLAYGROUND/blob/main/EULA.md">EULA</a>.</footer>
+<script>
+const REPO = "Edx-X11/a8ee4cfb8b90e6ad239871d5d6f1b9d20f6ae011d32746dc92dd911b8f86f82c-TESTING-PLAYGROUND";
+document.getElementById("rel").href = "https://github.com/" + REPO + "/releases";
+fetch("https://api.github.com/repos/" + REPO + "/releases?per_page=15").then(r => r.json()).then(list => {
+  const withServer = (list || []).filter(r => !r.draft && (r.assets || []).some(a => /^marshintine-server-.*\.zip$/.test(a.name)));
+  const rel = withServer.find(r => !r.prerelease && !/nightly/i.test(r.tag_name)) || withServer[0];
+  if (!rel) throw new Error("none");
+  const a = rel.assets.find(x => /^marshintine-server-.*\.zip$/.test(x.name));
+  const p = document.getElementById("primary");
+  p.href = a.browser_download_url; p.textContent = "Download " + a.name;
+  document.getElementById("version").textContent = rel.name + " · " + (rel.published_at || "").slice(0, 10) + " · " + (a.size / 1048576).toFixed(0) + " MB";
+}).catch(() => {
+  const p = document.getElementById("primary");
+  p.href = "https://github.com/" + REPO + "/releases"; p.textContent = "See the releases page";
+  document.getElementById("version").textContent = "Could not ask GitHub just now.";
+});
+</script>
+</body>
+</html>

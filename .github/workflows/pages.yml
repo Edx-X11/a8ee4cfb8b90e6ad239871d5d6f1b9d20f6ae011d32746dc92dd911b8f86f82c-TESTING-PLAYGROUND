@@ -4,7 +4,7 @@ name: Setup page
 on:
   push:
     branches: [main]
-    paths: ["docs/**"]
+    paths: ["docs/**", "tools/server-setup/**"]
   workflow_dispatch:
 permissions:
   contents: read
@@ -20,6 +20,8 @@ jobs:
       - uses: actions/configure-pages@v5
         with: { enablement: true }
         continue-on-error: true
+      - name: Server setup tools (Server and Tools page)
+        run: mkdir -p docs/server && cp tools/server-setup/* docs/server/
       - uses: actions/upload-pages-artifact@v3
         with: { path: docs }
       - id: d
