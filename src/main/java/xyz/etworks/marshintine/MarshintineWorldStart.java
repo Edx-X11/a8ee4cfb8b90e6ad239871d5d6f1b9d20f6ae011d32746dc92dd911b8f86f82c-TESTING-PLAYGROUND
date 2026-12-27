@@ -25,6 +25,51 @@ public final class MarshintineWorldStart {
     /** Chosen on CREATE NEW REALM (and by MarshLauncher's flags). */
     public static boolean newRealmBonusChest = false, newRealmStructures = true;
 
+    /** v0.1.168: where the Create Realm screen collects data packs before the realm exists (realms/.new_realm_datapacks). */
+    public static java.nio.file.Path pendingPacks() { return MarshintineRealmStorage.REALMS_DIR.resolve(".new_realm_datapacks"); }
+
+    /** v0.1.168: how many packs are waiting for the next new realm (the Create Realm screen's button counts them). */
+    public static int pendingPackCount() {
+        java.nio.file.Path d = pendingPacks();
+        if (!java.nio.file.Files.isDirectory(d)) return 0;
+        try (java.util.stream.Stream<java.nio.file.Path> s = java.nio.file.Files.list(d)) {
+            return (int) s.filter(p -> { String n = p.getFileName().toString().toLowerCase(java.util.Locale.ROOT); return !n.startsWith(".") && !n.equals("readme.txt") && !n.equals("disabled.txt"); }).count();
+        } catch (java.io.IOException e) { return 0; }
+    }
+
+    /** v0.1.168: moves the waiting packs into a new realm's datapacks/ folder. */
+    public static void takePendingPacks(java.nio.file.Path into) {
+        java.nio.file.Path d = pendingPacks();
+        MarshintineDataPacks.writeReadme(into);
+        if (!java.nio.file.Files.isDirectory(d)) return;
+        try (java.util.stream.Stream<java.nio.file.Path> s = java.nio.file.Files.list(d)) {
+            for (java.nio.file.Path p : s.toList()) {
+                String n = p.getFileName().toString();
+                if (n.equalsIgnoreCase("README.txt")) continue;
+                java.nio.file.Files.move(p, into.resolve(n), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            }
+        } catch (java.io.IOException e) { System.err.println("[PACKS] could not move the new realm's data packs: " + e.getMessage()); }
+    }
+
+    /** v0.1.168: opens a folder in the system's file manager (Explorer, Finder or the desktop's own). */
+    public static boolean openFolder(java.nio.file.Path dir) {
+        try {
+            java.nio.file.Files.createDirectories(dir);
+            String os = System.getProperty("os.name", "").toLowerCase(java.util.Locale.ROOT);
+            String[] cmd = os.contains("win") ? new String[]{"explorer.exe", dir.toAbsolutePath().toString()} : os.contains("mac") ? new String[]{"open", dir.toAbsolutePath().toString()} : new String[]{"xdg-open", dir.toAbsolutePath().toString()};
+            new ProcessBuilder(cmd).redirectErrorStream(true).redirectOutput(ProcessBuilder.Redirect.DISCARD).start();
+            return true;
+        } catch (Exception e) { return false; }
+    }
+
+    /** v0.1.168: the Create Realm screen's start choice from the starterKit and bonusBox rules. */
+    public static final String[] START_NAMES = {"STARTER KIT", "BONUS BOX", "KIT AND BOX", "NOTHING"};
+    public static int startChoice(MarshintineGameRules r) { boolean k = r.is("starterKit"), b = r.is("bonusBox"); return k && b ? 2 : k ? 0 : b ? 1 : 3; }
+    public static void nextStart(MarshintineGameRules r) {
+        int n = (startChoice(r) + 1) % 4;
+        r.set("starterKit", n == 0 || n == 2 ? "true" : "false"); r.set("bonusBox", n == 1 || n == 2 ? "true" : "false");
+    }
+
     /** The starter kit: slot, item, count. */
     public static final int[][] KIT = {{0, 3, 16}, {1, 10, 16}, {2, 13, 8}, {3, 15, 1}, {4, 103, 1}, {5, 24, 4}};
 

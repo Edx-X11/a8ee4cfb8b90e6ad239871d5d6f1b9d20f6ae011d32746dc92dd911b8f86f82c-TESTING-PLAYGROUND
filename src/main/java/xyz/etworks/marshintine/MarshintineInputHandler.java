@@ -168,6 +168,7 @@ public final class MarshintineInputHandler {
                                 MarshintineSettingsScreen.openMain(); return;
                             }
                             if (myR[0] >= cyP + 104 && myR[0] <= cyP + 138) { app.social.openChat(); return; }   // IRC chat from the pause menu
+                            if (myR[0] >= cyP + 146 && myR[0] <= cyP + 180) { if (MarshintineGameRules.currentDir != null) app.menu.openGameRules(false); return; }   /* v0.1.168 */
                             if (myR[0] > cyP + 12 && myR[0] < cyP + 20 || myR[0] > cyP + 54 && myR[0] < cyP + 62 || myR[0] > cyP + 96 && myR[0] < cyP + 104 || myR[0] > cyP - 30 && myR[0] < cyP - 22) return;   // v0.1.17: gaps between buttons do nothing
                             if (myR[0] >= cyP + 62 && myR[0] <= cyP + 96) {
                                 app.worldLifecycle.saveForQuitToTitle(); app.menu.screen = BetaMenuSystem.Screen.TITLE; app.cursorLocked = false;

@@ -138,6 +138,9 @@ public final class MarshintineDedicatedServer {
         srv.startConsole();
         if (srv.props.upnp) { srv.portForward = new MarshintinePortForward(srv.coop.port(), srv::say); srv.portForward.start(); }   /* v0.1.167 */
         srv.run();
+        // v0.1.168: `stop` runs the shutdown on its own thread; wait for it (the save) before main returns, or the
+        // launcher could end the program halfway through writing the realm
+        if (srv.shutDown) try { srv.stopped.await(120, java.util.concurrent.TimeUnit.SECONDS); } catch (InterruptedException ignored) { }
     }
 
     public MarshintineDedicatedServer(Path gameRoot, Options o, MarshintineSession session) throws IOException { this(gameRoot, o, session, null); }
@@ -437,10 +440,16 @@ public final class MarshintineDedicatedServer {
     }
 
     private volatile boolean shutDown;
+    /** v0.1.168: counted down when a shutdown has finished (realm saved, plugins and panel stopped). */
+    final java.util.concurrent.CountDownLatch stopped = new java.util.concurrent.CountDownLatch(1);
 
     public void shutdown() {
-        if (shutDown) return;
+        if (shutDown) { try { stopped.await(120, java.util.concurrent.TimeUnit.SECONDS); } catch (InterruptedException ignored) { } return; }   /* the shutdown hook waits for one already running */
         shutDown = true;
+        try { shutdown0(); } finally { stopped.countDown(); }
+    }
+
+    private void shutdown0() {
         running = false;
         if (portForward != null) try { portForward.stop(); } catch (Throwable ignored) { }
         if (plugins != null) try { plugins.disableAll(); } catch (Throwable t) { System.err.println("[SERVER] plugins failed to stop: " + t); }

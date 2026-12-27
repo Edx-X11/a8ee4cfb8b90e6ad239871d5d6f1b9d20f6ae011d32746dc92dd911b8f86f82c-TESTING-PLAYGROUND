@@ -27,8 +27,9 @@ public final class MarshintineWorldLifecycle {
     public void initRealm(RbiContentLoader.LoadedProject proj) {
         InfiniteChunkWorld chunkWorld = app.chunkWorld;
         chunkWorld.strictAsync = false; // realm setup (spawn search, landmarks) is allowed to generate synchronously
-        chunkWorld.init(proj);
         resetSessionState();
+        openRulesAndPacks();   /* v0.1.168: the realm's data packs and game rules, before its land is made */
+        chunkWorld.init(proj);
         if (app.activeRealmName != null) app.openCompendium(MarshintineRealmStorage.getRealmFolder(app.activeRealmName, app.activeRealmSeed));   // v0.1.20
         MarshintineVoidNet.state = app.activeRealmName == null ? new MarshintineVoidNet.State() : MarshintineVoidNet.load(MarshintineVoidNet.file(MarshintineRealmStorage.getRealmFolder(app.activeRealmName, app.activeRealmSeed)));   // v0.1.25
         MarshintineUndercityPower.restoreFlicker(null);
@@ -37,7 +38,9 @@ public final class MarshintineWorldLifecycle {
         app.airships.clear(); app.piloting = null;
         if (app.activeRealmName != null) { app.airships.addAll(MarshintineAirships.load(MarshintineAirships.file(MarshintineRealmStorage.getRealmFolder(app.activeRealmName, app.activeRealmSeed)))); for (MarshintineAirships.Ship sh : app.airships) app.nextShipId = Math.max(app.nextShipId, sh.id + 1); }   // v0.1.26
         if (!loadActiveRealm()) {
-            app.menu.resetForNewRealm();
+            app.menu.clearAllItems();   /* v0.1.168: the start the realm was made with (game rules starterKit and bonusBox) */
+            if (MarshintineGameRules.current.is("starterKit")) MarshintineWorldStart.giveKit(app.menu.invIds, app.menu.invCounts);
+            for (int[] st : MarshintineDataPacks.starterKit()) app.menu.giveOrDrop(st[0], st[1]);
             chunkWorld.settings().preset = MarshintineGameApp.newRealmPreset; MarshintinePresets.applyTo(chunkWorld.settings()); MarshintineTerrainGen.active = chunkWorld.settings();   // v0.1.20 world type
             chunkWorld.settings().structures = MarshintineWorldStart.newRealmStructures; MarshintineWorldStart.applyStructures(chunkWorld.settings());   // v0.1.69
             double[] presetSpawn = MarshintinePresets.spawn(chunkWorld.settings().preset);
@@ -66,7 +69,7 @@ public final class MarshintineWorldLifecycle {
             app.spawnX = app.px; app.spawnY = app.py; app.spawnZ = app.pz;
             // v0.1.69: the Skyblock chest, and the Bonus Chest when it was asked for
             if (chunkWorld.settings().preset == MarshintinePresets.SKYBLOCK) MarshintineWorldStart.placeSkyblockChest(chunkWorld, app.menu.chestIds, app.menu.chestCounts);
-            else if (MarshintineWorldStart.newRealmBonusChest && !MarshintinePresets.empty(chunkWorld.settings().preset))
+            else if (MarshintineGameRules.current.is("bonusBox") && !MarshintinePresets.empty(chunkWorld.settings().preset))
                 MarshintineWorldStart.placeBonusChest(chunkWorld, (int) Math.floor(app.px), (int) Math.floor(app.py) - 1, (int) Math.floor(app.pz), app.menu.chestIds, app.menu.chestCounts);
         }
         for (int i = 0; i != 10; i++) {
@@ -265,7 +268,30 @@ public final class MarshintineWorldLifecycle {
      * Clears everything that belongs to the world being left: items, entities, drops, the fluid queue,
      * pending chest loot and per-world subsystems. Called before any world loads and when quitting to the title.
      */
+    /**
+     * v0.1.168: opens the realm's data packs (moving in any the Create Realm screen collected), reloads the game's data
+     * when packs come or go, and loads the realm's game rules.
+     */
+    void openRulesAndPacks() {
+        if (app.activeRealmName == null) return;
+        java.nio.file.Path dir = MarshintineRealmStorage.getRealmFolder(app.activeRealmName, app.activeRealmSeed);
+        boolean newRealm = !java.nio.file.Files.exists(dir.resolve("world.dat"));
+        java.nio.file.Path packs = dir.resolve(MarshintineDataPacks.DIR);
+        if (newRealm) MarshintineWorldStart.takePendingPacks(packs);
+        java.util.List<MarshintineDataPacks.Pack> all = MarshintineDataPacks.activate(packs);
+        if (MarshintineDataPacks.any()) {
+            MarshintineScripting.reload();
+            RbiContentLoader.log("PACKS", MarshintineDataPacks.summary(all));
+            if (newRealm) for (java.util.Map.Entry<String, Object> e : MarshintineDataPacks.ruleDefaults().entrySet()) MarshintineGameRules.pending.set(e.getKey(), String.valueOf(e.getValue()));
+        } else if (!all.isEmpty()) RbiContentLoader.log("PACKS", MarshintineDataPacks.summary(all));
+        MarshintineGameRules.current = MarshintineGameRules.forRealm(dir, newRealm); MarshintineGameRules.currentDir = dir;
+        MarshintineGameRules.current.applyToGame();
+    }
+
     public void resetSessionState() {
+        if (MarshintineDataPacks.any()) { MarshintineDataPacks.deactivate(); MarshintineScripting.reload(); }   /* v0.1.168: the last realm's packs go */
+        else MarshintineDataPacks.deactivate();
+        MarshintineGameRules.current = new MarshintineGameRules(); MarshintineGameRules.current.applyToGame(); MarshintineGameRules.currentDir = null;
         if (app.menu != null) app.menu.clearAllItems();
         app.mobs.clear(); app.harpoons.clear(); app.flying = false; app.creative = false;
         app.currachs.boats.clear(); app.riding = null; app.airships.clear(); app.piloting = null;   /* v0.1.26 */ app.signs.texts.clear(); app.campfires.clear();

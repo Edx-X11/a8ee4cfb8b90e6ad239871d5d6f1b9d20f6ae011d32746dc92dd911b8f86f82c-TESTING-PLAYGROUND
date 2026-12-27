@@ -140,6 +140,16 @@ public final class MarshintineShowcase {
         else if (MarshintineSettingsScreen.open) { MarshintineSettingsScreen.open = false; g.menu.screen = BetaMenuSystem.Screen.IN_GAME; }
         if (!s.name().matches(".*_(inv|leather|table|anvil|skyforge|altar|lore|crown|relic|fill|waygui|loom|smith|mason).*") && (g.menu.screen == BetaMenuSystem.Screen.INVENTORY || g.menu.screen == BetaMenuSystem.Screen.CRAFTING_TABLE || g.menu.screen == BetaMenuSystem.Screen.ANVIL_UI || g.menu.screen == BetaMenuSystem.Screen.LOOM_UI || g.menu.screen == BetaMenuSystem.Screen.SMITH_UI))
             g.menu.screen = BetaMenuSystem.Screen.IN_GAME;   /* v0.1.118: a screen opened for one shot no longer stays open for the next */
+        if (s.name().contains("_rulesui")) {   /* v0.1.168 the Game Rules screen, a few rules changed */
+            MarshintineGameRules.pending = new MarshintineGameRules();
+            MarshintineGameRules.pending.set("keepInventory", "true"); MarshintineGameRules.pending.set("doWeatherCycle", "false"); MarshintineGameRules.pending.set("bonusBox", "true");
+            g.menu.openGameRules(true);
+        }
+        if (s.name().contains("_createui")) {   /* v0.1.168 Create Realm with its new buttons */
+            MarshintineGameRules.pending = new MarshintineGameRules(); MarshintineGameRules.pending.set("bonusBox", "true");
+            g.menu.newRealmName = "Glen of Ailsa"; g.menu.newRealmSeed = "heather";
+            g.menu.screen = BetaMenuSystem.Screen.CREATE_REALM;
+        }
         if (s.name().contains("_inv") && g.menu.screen != BetaMenuSystem.Screen.INVENTORY) {   // v0.1.66: the inventory open over the view
             int[] ids = {24, 147, 12, 108, 85, 35, 102, 87, 41}, n = {2, 3, 8, 1, 6, 17, 5, 2, 1};
             for (int i = 0; i < ids.length; i++) { g.menu.invIds[i] = ids[i]; g.menu.invCounts[i] = n[i]; }

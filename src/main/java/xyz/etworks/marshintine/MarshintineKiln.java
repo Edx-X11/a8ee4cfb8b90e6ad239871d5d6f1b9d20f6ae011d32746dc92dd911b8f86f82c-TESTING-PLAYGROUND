@@ -68,7 +68,7 @@ public final class MarshintineKiln {
         List<Recipe> list = new ArrayList<>();
         for (Map.Entry<String, Map<String, Object>> e : entries.entrySet()) {
             Map<String, Object> r = e.getValue();
-            if (!":rose_kiln".equals(String.valueOf(r.get("station")))) continue;
+            if (!"rose_kiln".equals(String.valueOf(r.get("station")).replaceFirst("^:", ""))) continue;   /* v0.1.168: "rose_kiln" from a JSON pack too */
             if (Boolean.TRUE.equals(r.get("planned"))) continue;
             Recipe rec = parse(e.getKey(), r, problems);
             if (rec != null) list.add(rec);

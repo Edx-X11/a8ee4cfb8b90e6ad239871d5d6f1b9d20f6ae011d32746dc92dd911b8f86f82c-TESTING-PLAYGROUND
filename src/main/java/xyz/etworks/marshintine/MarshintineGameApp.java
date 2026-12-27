@@ -281,6 +281,7 @@ public final class MarshintineGameApp {
             @Override public String reloadTextures() { return "RESTART THE GAME TO RELOAD TEXTURES"; }
             @Override public String reloadScripts() { return g.reloadScripts(); }
             @Override public String social(String raw) { return g.social.chatHook(raw); }
+            @Override public String gameRule(String rest) { if (MarshintineGameRules.currentDir == null) return null; String r = MarshintineGameRules.current.command(rest, MarshintineGameRules.currentDir); MarshintineGameRules.current.applyToGame(); return r; }   /* v0.1.168 */
             @Override public String remoteCommand(String raw) { MarshintineCoop c = g.social.coop; if (c == null || !c.connected()) return null; c.sendChat(raw.length() > 256 ? raw.substring(0, 256) : raw); return ""; }   /* v0.1.167 */
         };
     }
@@ -371,7 +372,7 @@ public final class MarshintineGameApp {
             if ("--user".equals(args[i]) && i + 1 != args.length) playerName = args[++i];
             if ("--seed".equals(args[i]) && i + 1 != args.length) seedArg = args[++i];
             if ("--preset".equals(args[i]) && i + 1 != args.length) newRealmPreset = MarshintinePresets.of(args[++i]);   // v0.1.20
-            if ("--bonus-chest".equals(args[i])) MarshintineWorldStart.newRealmBonusChest = true;      // v0.1.69
+            if ("--bonus-chest".equals(args[i])) { MarshintineWorldStart.newRealmBonusChest = true; MarshintineGameRules.pending.set("bonusBox", "true"); }      // v0.1.69
             if ("--no-structures".equals(args[i])) MarshintineWorldStart.newRealmStructures = false;   // v0.1.69
         }
         // v0.1.8: the signed profile the launcher started us with (or an unverified guest)
@@ -533,7 +534,9 @@ public final class MarshintineGameApp {
         }
         // v0.1.5 hunger: drain from exhaustion, regenerate when well fed, starve when empty
         if (creative) { hungerState.reset(); playerAir = 20; }   // v0.1.6: no hunger or drowning in Creative
+        if (!MarshintineGameRules.current.is("hungerDrain")) hungerState.exhaustion = 0f;   /* v0.1.168 game rules */
         int hungerHp = hungerState.tick(dt, playerHealth, ToolAttributeSystem.maxPlayerHealth, GameOptions.effectiveDifficulty());
+        if (hungerHp > 0 && !MarshintineGameRules.current.is("naturalRegeneration")) hungerHp = 0;
         if (hungerHp > 0) playerHealth = Math.min(ToolAttributeSystem.maxPlayerHealth, playerHealth + hungerHp);
         else if (hungerHp < 0) hurtPlayer(-hungerHp, "STARVED IN THE HIGHLANDS");
         playerHunger = hungerState.hunger;
@@ -661,7 +664,7 @@ public final class MarshintineGameApp {
         while (!net.pendingBlocks.isEmpty()) { int[] b = net.pendingBlocks.poll(); if (b != null && b[1] >= InfiniteChunkWorld.MIN_Y && b[1] < InfiniteChunkWorld.MAX_Y && Math.abs((double) b[0] - px) < 4096 && Math.abs((double) b[2] - pz) < 4096) { chunkWorld.setBlock(b[0], b[1], b[2], (byte) b[3]); if (b.length > 4) chunkWorld.setMeta(b[0], b[1], b[2], b[4]); } }   // audit: in the world and near us; v0.1.78: with its state
         net.flushBlocks((x, y, z) -> chunkWorld.getMeta(x, y, z));   // v0.1.78: this frame's changes go out with their states
         if (net.isConnected()) { netSyncTimer += dt; if (netSyncTimer >= 0.05f) { netSyncTimer = 0f; net.sendMove(playerName, px, py, pz, yaw, pitch, menu.invIds[selectedSlot]); } }
-        tickChests(dt); MarshintineKilns.tick(menu, kilnWorld, dt); MarshintineKilns.breathe(kilnWorld, px, py, pz, dt, (long) (worldTicks * 7919));   /* v0.1.164 every kiln keeps its own fire */ worldTicks = MarshintineDayCycle.advance(worldTicks, dt); worldTime = MarshintineSky.sunPhase(veil.dimension, MarshintineDayCycle.sunPhase(worldTicks)); /* v0.1.103 the Sky is always day */ tickScripting(dt); weather.tick(dt, currentBiome, py - MarshintineStratosphere.snowLineShift(season())); tickStorms(dt); soundEnvTimer += dt; if (soundEnvTimer >= 0.25f) { soundEnvTimer = 0f; SoundEngine.currentEnv = SoundPhysicsEngine.analyze(chunkWorld, px, py + 1.5, pz, px, py + 1.5, pz); }
+        tickChests(dt); MarshintineKilns.tick(menu, kilnWorld, dt); MarshintineKilns.breathe(kilnWorld, px, py, pz, dt, (long) (worldTicks * 7919));   /* v0.1.164 every kiln keeps its own fire */ if (MarshintineGameRules.current.is("doDaylightCycle")) worldTicks = MarshintineDayCycle.advance(worldTicks, dt);   /* v0.1.168 game rule */ worldTime = MarshintineSky.sunPhase(veil.dimension, MarshintineDayCycle.sunPhase(worldTicks)); /* v0.1.103 the Sky is always day */ tickScripting(dt); if (MarshintineGameRules.current.is("doWeatherCycle")) weather.tick(dt, currentBiome, py - MarshintineStratosphere.snowLineShift(season())); tickStorms(dt); soundEnvTimer += dt; if (soundEnvTimer >= 0.25f) { soundEnvTimer = 0f; SoundEngine.currentEnv = SoundPhysicsEngine.analyze(chunkWorld, px, py + 1.5, pz, px, py + 1.5, pz); }
         leafDecayTimer += dt; // (held torches light the world in the terrain shader now; no re-meshing while one is held)
         skyExposure += (sampleSkyExposure() - skyExposure) * Math.min(1f, dt * 1.6f);
         weather.tickAudio(dt, skyExposure < 0.2f);
@@ -699,7 +702,7 @@ public final class MarshintineGameApp {
         byte headBlk = chunkWorld.getBlock((int) Math.floor(px), (int) Math.floor(py + 1.5), (int) Math.floor(pz));
         boolean inWater = (wet(bodyBlk) || wet(headBlk));
         boolean inLava = MarshintineLava.isLava(chunkWorld, (int) Math.floor(px), (int) Math.floor(py + 0.4), (int) Math.floor(pz)) || MarshintineLava.isLava(chunkWorld, (int) Math.floor(px), (int) Math.floor(py + 1.5), (int) Math.floor(pz));   // v0.1.60
-        { int burn = MarshintineBaubles.burn(MarshintineLava.burn(inLava && !creative, dt), worldRng); if (burn > 0) hurtPlayer(burn, inLava ? "SWAM IN LAVA" : "BURNED TO A CRISP"); }
+        { int burn = MarshintineBaubles.burn(MarshintineLava.burn(inLava && !creative, dt), worldRng); if (burn > 0 && MarshintineGameRules.current.is("fireDamage")) hurtPlayer(burn, inLava ? "SWAM IN LAVA" : "BURNED TO A CRISP"); }
         byte feetCell = chunkWorld.getBlock((int) Math.floor(px), (int) Math.floor(py), (int) Math.floor(pz));
         onLadder = MarshintineConnectShapes.isLadder(feetCell) || MarshintineConnectShapes.isLadder(chunkWorld.getBlock((int) Math.floor(px), (int) Math.floor(py + 1.0), (int) Math.floor(pz)));
         // Suffocation (v0.1.5): eyes inside a solid opaque block hurt 1 HP every 0.5 s (the overlay hides the inside)
@@ -713,7 +716,7 @@ public final class MarshintineGameApp {
         boolean aboveHeadWet = wet(chunkWorld.getBlock((int) Math.floor(px), (int) Math.floor(py + 2.5), (int) Math.floor(pz)));
         if (wet(headBlk) && gear.snorkelBreathes(true, aboveHeadWet)) { airTimer = 0f; drownDamageTimer = 0f; playerAir = 20; }
         else if (wet(headBlk) && !MarshintineShrines.blessed(MarshintineShrines.CAOL)) { airTimer += dt; if (airTimer >= gear.airInterval() * MarshintineBaubles.airScale()) {   /* v0.1.112 Loch Rings */ airTimer = 0f; if (playerAir > 0) playerAir--; }
-            if (playerAir == 0) { drownDamageTimer += dt; if (drownDamageTimer >= 1.0f) { drownDamageTimer -= 1.0f; SoundEngine.playBlock(WATER, true); hurtPlayer(2, "DROWNED IN A HIGHLAND LOCH"); } } else drownDamageTimer = 0f; }
+            if (playerAir == 0) { drownDamageTimer += dt; if (drownDamageTimer >= 1.0f) { drownDamageTimer -= 1.0f; SoundEngine.playBlock(WATER, true); if (MarshintineGameRules.current.is("drowningDamage")) hurtPlayer(2, "DROWNED IN A HIGHLAND LOCH"); } } else drownDamageTimer = 0f; }
         else { airTimer = 0f; drownDamageTimer = 0f; playerAir = 20; }
         tickBoats(dt, fwd, bck, lft, rgt, snk);
         tickAirships(dt, fwd, bck, lft, rgt, snk, jmp, GameOptions.isDown(window, GameOptions.Key.SPRINT));   // v0.1.26
@@ -1687,7 +1690,7 @@ public final class MarshintineGameApp {
         if (m.kind == MarshintineHostiles.BOG_SLIME) mobs.addAll(MarshintineHostiles.split(m, worldRng));   // big slimes split (v0.1.6)
         if (m.kind == MarshintineHostiles.DREEK && m.collar == 1 && worldRng.nextInt(4) == 0) drops.add(new ItemDrop(MarshintineCombatGear.SEA_HARPOON, m.x, m.y + 0.5, m.z));
         if (m.kind == MarshintineHostiles.BOG_SLIME && m.collar < 2) { /* only the smallest slimes leave globules */ }
-        else if (!m.baby) {
+        else if (!m.baby && MarshintineGameRules.current.is("doMobLoot")) {   /* v0.1.168 game rule */
             int rolls = 1 + (byPlayer ? MarshintineEnchants.lootingRolls(heldEnch(MarshintineEnchants.LOOTING), worldRng) + MarshintineBaubles.extraLootRolls(worldRng) : 0);   // v0.1.92 Looting; v0.1.112 the Luckpenny
             for (int roll = 0; roll < rolls; roll++)
             for (int[] st : MarshintineLootEngine.roll("marshintine:mobs/" + name, worldRng, null))
@@ -3433,14 +3436,17 @@ public final class MarshintineGameApp {
         hungerState.addExhaustion(MarshintineHunger.EX_DAMAGE);
         hurtFlash = 0.35f;
         if (playerHealth == 0) {
+            int vanishedFirst = MarshintineCurses.died(menu);   /* v0.1.152 bindings let go; the Curse of Vanishing takes its things (v0.1.168: before the cairn) */
+            String cairn = MarshintineGameRules.current.is("keepInventory") ? null : MarshintineDeathCairn.build(this, px, py, pz, spawnX, spawnY, spawnZ);   /* v0.1.168 */
             playerHealth = ToolAttributeSystem.maxPlayerHealth;
             hungerState.reset(); playerHunger = 20; playerAir = 20; submergedAir = 10f;
             homeForRespawn();   /* v0.1.118: the respawn point is in the Highlands; dying in another world brings you home first */
             px = spawnX; py = spawnY; pz = spawnZ; vx = vy = vz = 0; peakFallY = py; wasAirborne = false;
             MarshintineExperience.died();   // v0.1.92: half your levels stay
-            int vanished = MarshintineCurses.died(menu);   /* v0.1.152 bindings let go; the Curse of Vanishing takes its things */
+            int vanished = vanishedFirst;
+            if (cairn != null) chat.addMessage("YOUR THINGS ARE IN A CAIRN AT " + cairn);
             if (vanished > 0) { chat.addMessage(vanished == 1 ? "SOMETHING CURSED VANISHED WITH YOUR DEATH" : vanished + " CURSED THINGS VANISHED WITH YOUR DEATH"); MarshintineScripting.fire("curse_vanished", java.util.Map.of("count", (long) vanished)); }
-            chat.addMessage(cause + " - RESPAWNED AT BED"); social.playerDied(cause);   // v0.1.20 death message for everyone in the realm
+            chat.addMessage(cause + " - RESPAWNED AT BED"); if (MarshintineGameRules.current.is("showDeathMessages")) social.playerDied(cause);   // v0.1.20 death message for everyone in the realm
         }
     }
 

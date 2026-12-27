@@ -52,6 +52,19 @@ never offers a nightly as an update. MarshLauncher's **Releases** tab reads the 
 Status is kept in `docs/dev/STATUS.md` (newest first). Each daily maintenance run also writes `docs/dev/handoff/<yyyy-mm-dd>.md`: one
 section per fix (what broke, where, what must stay). Read the newest ones before starting a version. Remaining planned versions:
 
+### The road ahead (as of v0.1.168)
+- Next versions: the flattening (namespaced ids such as `marshintine:oak_log`, 16-bit block storage, a palette per world),
+  Smokehouse and Bloomery, Highland woods and Stonecrust Logs, the paint pot and harling, wool, tartan and carpets,
+  the Controller Overhaul, the Highland Larder (crops, cooking, food you can set down, Glowbells), Feats
+  (achievements), brewing and the copper still, pack sync and Server Textures for servers.
+- Before release: **Profiles and Stores**. Store builds for Steam (Steamworks), Epic (Epic Online Services), GOG
+  (DRM-free, optional Galaxy) and itch.io; single player works offline everywhere; a profile is linked once to a
+  store purchase, and a small licence service lets online play, official servers and friends check ownership (the
+  Minecraft model). No obfuscation for now (decided 2026-12-27); make the GitHub repo private before selling.
+- Before release: **the demo build**. A separate demo edition: one realm, "Highland Demo", seed 505, the normal
+  world type, game rules fixed and no cheats (no Creative, no commands, no Game Rules screen, no data packs or mods), ending after 7 in-game
+  days with a "buy the full game" screen; the demo realm can be carried into the full game.
+
 ### v0.1.19 - the stratosphere and the weather (DONE)
 See CHANGELOG.md. Test: `V0119StratosphereAndWeatherTest`.
 
@@ -355,6 +368,7 @@ and adventure mod, a sky dimension, a giant-creature mod); everything we make is
 - v0.1.165 Chests in the Round: chests become 3D models with lids that swing open, two chests side by side join into a double chest with 54 slots, and the kiln chimney's texture glitch is fixed.
 - v0.1.166 Chest Tiers: bands upgrade chests in place to iron-bound, rose-gold and heartsteel (up to 108 slots, 216 doubled), paged chest screens, a proper chest sound, and hooped barrels.
 - v0.1.167 The Server: jar, RBIScript and RbiJS plugins through MarshServerApi with per-plugin configs, game rules, operators and UUID whitelists, restart, automatic updates, automatic port forwarding (UPnP), flood protection, a detailed server guide, and setup tools on the new Server and Tools page.
+- v0.1.168 Rules and Packs: data packs per world (.rbis, .rbijson, .rbipack), game rules in single player (screen, game menu, /gamerule), a start choice, and death cairns.
 - Next: v0.1.40 audits from the daily runs (stack limits per item, item drops despawning); then more Hollow ideas.
 
 ### Later (after everything above) - the Hollow Cathedral

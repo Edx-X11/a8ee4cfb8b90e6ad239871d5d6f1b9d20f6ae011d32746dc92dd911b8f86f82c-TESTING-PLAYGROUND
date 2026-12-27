@@ -18,6 +18,33 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.168: Rules and Packs
+
+- **Data packs for every world.** Change a world's data without any code.
+  - **What they can change:** loot tables and loot injections, Rose Kiln recipes, blocks and items, biomes, structures, creatures, quests, the starter kit and the default game rules.
+  - **Formats:** write them in RBIScript (`.rbis`) or plain JSON (`.rbijson`). A pack is a folder, a `.rbipack` zip, or a single file.
+  - **Adding them:** press **DATA PACKS...** on the Create Realm screen to open a folder, then drop packs in. Later, use the realm's `datapacks/` folder.
+  - **Safe loading:** packs load after the game's data and mods. A pack with a mistake is reported (file and line) and skipped. Outdated packs and packs listed in `disabled.txt` are skipped too. Leaving a world unloads its packs.
+- **Game rules in single player.**
+  - Press **GAME RULES...** when making a realm, or from the game menu at any time, or type `/gamerule`.
+  - The rules: keep inventory, daylight cycle, weather cycle, creatures appearing, fall, drowning and fire damage, natural regeneration, hunger, creature loot, death messages, starter kit and bonus box.
+- **What you start with:** the starter kit, a bonus box by the spawn, both, or nothing.
+- **Death cairns.** With keep inventory off, your things don't scatter and vanish when you die.
+  - They go into chests built where you fell, and the chat tells you where.
+  - Your armour and pack go in too. Baubles stay with you.
+  - Realms made before this version keep their things on death, as they always did.
+- **Fix:** typing `stop` at a server console could end the program while it was still saving, so a realm's last save could be cut short. The server now waits for its shutdown to finish.
+- **A new wiki page:** Data Packs, Game Rules and the Death Cairn. It covers how packs are made, every kind of content a pack can contain, and a first-pack tutorial.
+
+### For developers
+
+- **New classes:** `MarshintineDataPacks` (pack loading, the JSON reader and the `.rbijson` to RBIScript conversion) and `MarshintineDeathCairn`.
+- **Game rules:** `MarshintineGameRules` gained `current`, `pending`, `forRealm` and `applyToGame`.
+- **Menus:** the new `BetaMenuSystem.Screen.GAME_RULES`.
+- **Loading:** `MarshintineRbisHost.files` adds pack files after mods. `MarshintineWorldLifecycle.openRulesAndPacks` loads them when a realm opens.
+- **Tests:** V01168RulesPacksTest runs 37 checks.
+- Removed Attam.
+
 ## Alpha v0.1.167: The Server
 
 The dedicated server grows up: plugins, game rules, operators, automatic updates and a setup tool for every system.

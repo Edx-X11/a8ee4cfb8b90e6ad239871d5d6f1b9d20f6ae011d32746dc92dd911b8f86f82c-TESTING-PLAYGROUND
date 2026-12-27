@@ -65,7 +65,7 @@ public final class MarshintineRbisHost {
     /** Set by the game: sends a line to the chat mesh from a script (v0.1.8). */
     public static volatile java.util.function.BiFunction<String, String, Boolean> IRC_SEND;
 
-    static final String[] KINDS = {"biome", "structure", "worldgen", "ore", "achievement", "recipe", "trades", "tool_tier",
+    public static final String[] KINDS = {"biome", "structure", "worldgen", "ore", "achievement", "recipe", "trades", "tool_tier",
             "harvest", "feature", "atmosphere", "classic_feel", "mob", "quest", "poi", "item_def", "network",
             "particle", "particle_effect", "light_source"};   /* v0.1.147 data-driven particle styles and effects (data/marshintine_particles.rbis) */
 
@@ -106,6 +106,8 @@ public final class MarshintineRbisHost {
         loot.sort(Comparator.naturalOrder()); scripts.sort(Comparator.naturalOrder());
         // mounted .rbicrate mods (v0.1.6) load after the base files of the same kind
         data.addAll(MarshintineModCrates.files("data")); loot.addAll(MarshintineModCrates.files("loot")); scripts.addAll(MarshintineModCrates.files("scripts"));
+        // v0.1.168: the open world's (or the server's) data packs load last, so they can replace or add to anything
+        data.addAll(MarshintineDataPacks.files("data")); loot.addAll(MarshintineDataPacks.files("loot")); scripts.addAll(MarshintineDataPacks.files("scripts"));
         List<Path> all = new ArrayList<>(data); all.addAll(loot); all.addAll(scripts);
         return all;
     }

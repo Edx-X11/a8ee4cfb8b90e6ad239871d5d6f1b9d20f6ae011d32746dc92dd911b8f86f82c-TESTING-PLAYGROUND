@@ -90,8 +90,8 @@ After an update, plugins made for an older game are switched off: a plugin's `ga
 `naturalRegeneration`, `fallDamage`, `drowningDamage`, `fireDamage`, `freezeDamage`, `pvp`, `doTileDrops`,
 `doMobLoot`, `showDeathMessages`, `announceFeats`, `hungerDrain`, `bonusBox`, `starterKit` (switches), and
 `spawnRadius` (0..128), `randomTickSpeed` (0..100), `playersSleepingPercent` (0..100), `maxEntityCramming` (0..200),
-`spectatorsGenerateChunks`. A damaged file keeps the defaults and warns. The single-player rules screen and the
-bonus box come in v0.1.168.
+`spectatorsGenerateChunks`. A damaged file keeps the defaults and warns. Single player has its own Game Rules screen
+since v0.1.168: see [Data Packs, Game Rules and the Death Cairn](Data-Packs.md).
 
 ## New settings (`marshintine_server_properties.prop`)
 

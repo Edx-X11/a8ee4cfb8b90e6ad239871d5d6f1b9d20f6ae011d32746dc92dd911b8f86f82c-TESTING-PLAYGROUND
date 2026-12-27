@@ -4,7 +4,7 @@
 the old floor of the world into the deep strata, and find what was left behind: empty villages, buried halls and
 citadels floating in the high air. Build, farm, sail, fight, and share a realm with friends.
 
-*Alpha v0.1.167. Proprietary software, see [LICENSE](LICENSE) and the [EULA](EULA.md).*
+*Alpha v0.1.168. Proprietary software, see [LICENSE](LICENSE) and the [EULA](EULA.md).*
 
 ![Highland meadows](docs/screenshots/highland-meadows.jpg)
 
@@ -39,6 +39,7 @@ JavaScript (RbiJS), keep themselves up to date and have game rules, operators an
 
 ## What to expect
 
+- Data packs for each world in RBIScript or plain JSON, game rules you can set per realm (keep inventory, daylight, weather, hunger and more), a choice of starter kit or bonus box, and death cairns that keep your things safe.
 - A tall, varied world: dozens of biomes, oceans and reefs, caves and deep strata, and islands in the sky.
 - See up to 100 chunks: past the full chunks, the far land is built in blocks from the real generator and from the land you have already seen, mountains, lochs, towns and all, to the horizon, down to single blocks, with the textures' own speckle and round tree crowns.
 - Torches in thirteen colours that light the land in their colour, and signs in every dye with colour codes, glowing letters and wax seals.

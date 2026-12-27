@@ -50,6 +50,22 @@ public final class MarshintineGameRules {
         new Rule("spectatorsGenerateChunks", 1, 0, 0, "spectators load new land")
     );
 
+    /** v0.1.168: the rules single player uses (and shows on the Game Rules screen); the rest are for servers. */
+    public static final List<String> SINGLE_PLAYER = List.of("keepInventory", "doDaylightCycle", "doWeatherCycle", "doMobSpawning", "fallDamage",
+            "drowningDamage", "fireDamage", "naturalRegeneration", "hungerDrain", "doMobLoot", "showDeathMessages", "starterKit", "bonusBox");
+
+    /** v0.1.168: the open realm's rules, and the rules a realm being created will get. */
+    public static volatile MarshintineGameRules current = new MarshintineGameRules();
+    public static volatile MarshintineGameRules pending = new MarshintineGameRules();
+    /** v0.1.168: the open realm's folder, where the Game Rules screen saves the current rules (null: none open). */
+    public static volatile Path currentDir;
+
+    /** v0.1.168: "keepInventory" -> "KEEP INVENTORY" for the Game Rules screen. */
+    public static String label(String name) {
+        return switch (name) { case "doMobSpawning" -> "CREATURES APPEAR"; case "doMobLoot" -> "CREATURE LOOT"; case "doDaylightCycle" -> "DAYLIGHT CYCLE"; case "doWeatherCycle" -> "WEATHER CYCLE"; case "hungerDrain" -> "HUNGER";
+            default -> name.replaceAll("([a-z])([A-Z])", "$1 $2").toUpperCase(java.util.Locale.ROOT); };
+    }
+
     private final Map<String, Integer> values = new LinkedHashMap<>();
     public final List<String> warnings = new ArrayList<>();
 
@@ -82,6 +98,47 @@ public final class MarshintineGameRules {
         }
         if (r.name.equals("keepInventory")) RbiScriptDatapackEngine.keepInventory = values.get(r.name) != 0;
         return null;
+    }
+
+    /** A copy (for the Create Realm screen's pending rules). */
+    public MarshintineGameRules copy() { MarshintineGameRules g = new MarshintineGameRules(); g.values.putAll(values); return g; }
+
+    /**
+     * v0.1.168: the rules of a realm being opened in the game. A realm with no rules file is either new (it takes the
+     * Create Realm screen's rules) or from before v0.1.168 (it keeps its things on death, as it always did).
+     */
+    public static MarshintineGameRules forRealm(Path realmDir, boolean newRealm) {
+        if (realmDir != null && Files.isRegularFile(realmDir.resolve(FILE))) return load(realmDir);
+        MarshintineGameRules g = newRealm ? pending.copy() : new MarshintineGameRules();
+        if (!newRealm) g.set("keepInventory", "true");
+        RbiScriptDatapackEngine.keepInventory = g.is("keepInventory");
+        if (realmDir != null) try { Files.createDirectories(realmDir); g.save(realmDir); } catch (IOException ignored) { }
+        return g;
+    }
+
+    /** v0.1.168: pushes the rules into the game's switches (mob spawning, fall damage, keep inventory, the clock). */
+    public void applyToGame() {
+        RbiScriptDatapackEngine.keepInventory = is("keepInventory");
+        RbiScriptDatapackEngine.doDaylightCycle = is("doDaylightCycle");
+        RbiScriptDatapackEngine.mobSpawning = is("doMobSpawning");
+        RbiScriptDatapackEngine.fallDamage = is("fallDamage");
+    }
+
+    /** v0.1.168: the next value of a number rule on the Game Rules screen (a few useful steps, round and round). */
+    public void step(String name) {
+        Rule r = rule(name);
+        if (r == null) return;
+        if (r.bool()) { set(r.name, is(r.name) ? "false" : "true"); return; }
+        int[] steps = switch (r.name) {
+            case "spawnRadius" -> new int[]{0, 4, 8, 16, 32, 64, 128};
+            case "randomTickSpeed" -> new int[]{0, 1, 3, 6, 10, 20, 50, 100};
+            case "playersSleepingPercent" -> new int[]{0, 25, 50, 75, 100};
+            case "maxEntityCramming" -> new int[]{0, 8, 24, 64, 200};
+            default -> new int[]{r.min, r.def, r.max};
+        };
+        int now = get(r.name), next = steps[0];
+        for (int v : steps) if (v > now) { next = v; break; }
+        set(r.name, String.valueOf(next));
     }
 
     public static MarshintineGameRules load(Path realmDir) {

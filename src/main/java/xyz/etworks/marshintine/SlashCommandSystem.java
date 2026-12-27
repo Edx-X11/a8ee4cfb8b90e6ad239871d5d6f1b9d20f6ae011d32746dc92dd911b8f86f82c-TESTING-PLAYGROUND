@@ -26,6 +26,8 @@ public final class SlashCommandSystem {
         default String social(String raw) { return null; }
         /** v0.1.167: a command this game doesn't know, sent to the dedicated server we're on (its plugins). Null: not on a server. */
         default String remoteCommand(String raw) { return null; }
+        /** v0.1.168: /gamerule [rule [value]] for the open realm; null when no realm of ours is open. */
+        default String gameRule(String rest) { return null; }
     }
 
     public void open(boolean slash) {
@@ -112,6 +114,12 @@ public final class SlashCommandSystem {
                     int val = p.length >= 3 ? Integer.parseInt(p[2]) : 8;
                     host.rbiChunkCmd(sub, val);
                     addMessage("RBICHUNK " + sub.toUpperCase() + (p.length >= 3 ? " (" + val + " CHUNKS)" : ""));
+                }
+                case "gamerule" -> {   // v0.1.168
+                    String rest = raw.replaceFirst("^/?\\S+\\s*", "");
+                    String r = host.gameRule(rest);
+                    if (r == null) { String rr = host.remoteCommand(raw); addMessage(rr == null ? "NO REALM IS OPEN" : rr.isEmpty() ? "SENT TO THE SERVER" : rr); }
+                    else for (String part : r.split("(?<=\\G.{60})")) addMessage(part);
                 }
                 case "attribute" -> {
                     int val = p.length >= 2 ? Integer.parseInt(p[1]) : 40;
