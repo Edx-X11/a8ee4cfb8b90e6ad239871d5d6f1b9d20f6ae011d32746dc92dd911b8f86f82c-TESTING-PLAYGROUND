@@ -28,6 +28,7 @@ Marshintine is a voxel sandbox set in a stylised Scottish Highlands, written in 
 | [Highland Skies and Land](Highland-Skies-and-Land.md) | natural half-step slabs in new land, walking up half steps, volumetric clouds, sunset light, weather in the sky |
 | [Far Horizons](Far-Horizons.md) | render distance up to 100 chunks, far terrain past the full chunks, Perlin clouds |
 | [Highland Masonry](Highland-Masonry.md) | chisels, the Mason's Hammer and carving part by part with cut outlines, the Bit Pouch, templates and runes, the Mason's and Joiner's Benches |
+| [Chests and Storage](Chests-and-Storage.md) | 3D chests with opening lids, double chests, barrels, crates and the Veil Coffer |
 | [Kilns and Furnaces](Kilns-and-Furnaces.md) | the Rose Kiln: its own slots and fire for every kiln, cooking while you're away, flame and smoke when it burns |
 | [Ink and Colour](Ink-and-Colour.md) | coloured torches and light, &-colour codes on signs, in chat and in books, every dye on signs, glow ink, waxed signs, naming items at the anvil |
 | [Baubles](Baubles.md) | the eight accessory slots, heart canisters, packs, every bauble and its recipe |
