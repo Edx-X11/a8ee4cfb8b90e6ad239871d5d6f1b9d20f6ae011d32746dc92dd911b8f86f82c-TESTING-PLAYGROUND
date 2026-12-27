@@ -1628,6 +1628,25 @@ public final class MarshintineMeshBuilder {
         return new float[]{nx0, y0 / 16f, nz0, nx1, y1 / 16f, nz1};
     }
 
+    /** v0.1.154 the Smithing Table: a dark iron top on a stout oak body, a hammer and tongs hung on the front, a template on the top. */
+    private void emitSmithing(int wx, int y, int wz, int f) {
+        int[] pl = tileUv(PLANKS, 0), st = tileUv((byte) 25, 0), wl = tileUv(WOOL, 0);
+        float pu = pl[0] * T16, pv = pl[1] * T16, su = st[0] * T16, sv = st[1] * T16, wu = wl[0] * T16, wv = wl[1] * T16;
+        emitBoxTint(wx, y, wz, turn16(f, 1, 0, 1, 15, 12, 15), pu, pv, 0.62f, 0.48f, 0.34f);          // the oak body
+        emitBoxTint(wx, y, wz, turn16(f, 0, 0, 0, 2, 12, 2), pu, pv, 0.50f, 0.38f, 0.26f);            // corner posts
+        emitBoxTint(wx, y, wz, turn16(f, 14, 0, 0, 16, 12, 2), pu, pv, 0.50f, 0.38f, 0.26f);
+        emitBoxTint(wx, y, wz, turn16(f, 0, 0, 14, 2, 12, 16), pu, pv, 0.50f, 0.38f, 0.26f);
+        emitBoxTint(wx, y, wz, turn16(f, 14, 0, 14, 16, 12, 16), pu, pv, 0.50f, 0.38f, 0.26f);
+        emitBoxTint(wx, y, wz, turn16(f, 0, 12, 0, 16, 16, 16), su, sv, 0.36f, 0.38f, 0.44f);         // the iron top
+        emitBoxTint(wx, y, wz, turn16(f, 0.5f, 15.6f, 0.5f, 15.5f, 16.1f, 1.5f), su, sv, 0.52f, 0.55f, 0.62f);   // its bright front lip
+        emitBoxTint(wx, y, wz, turn16(f, 4, 16, 5, 11, 16.4f, 11), wu, wv, 0.44f, 0.48f, 0.56f);       // a template lying on the top
+        emitBoxTint(wx, y, wz, turn16(f, 6, 16.4f, 7, 9, 16.6f, 9), wu, wv, 0.85f, 0.72f, 0.38f);      // its gold knot
+        emitBoxTint(wx, y, wz, turn16(f, 4, 4, 0.4f, 5, 10, 1), pu, pv, 0.70f, 0.52f, 0.32f);          // the hammer's handle
+        emitBoxTint(wx, y, wz, turn16(f, 3, 9, 0.2f, 6.5f, 11, 1), su, sv, 0.62f, 0.64f, 0.70f);       // its head
+        emitBoxTint(wx, y, wz, turn16(f, 10, 4, 0.4f, 10.6f, 10.5f, 1), su, sv, 0.40f, 0.42f, 0.48f);  // tongs
+        emitBoxTint(wx, y, wz, turn16(f, 11.4f, 4, 0.4f, 12, 10.5f, 1), su, sv, 0.40f, 0.42f, 0.48f);
+    }
+
     /** v0.1.153 the Loom: an oak frame with its warp of threads, a beam of woven cloth at the front, the heddle and a shuttle. */
     private void emitLoom(int wx, int y, int wz, int f) {
         int[] pl = tileUv(PLANKS, 0), wl = tileUv(WOOL, 0);
@@ -2168,6 +2187,16 @@ public final class MarshintineMeshBuilder {
                         : dz == 1 ? new float[]{0, 0.5625f, 8 / 16f, 1, 0.59f, 10 / 16f}
                         : new float[]{0, 0.5625f, 6 / 16f, 1, 0.59f, 8 / 16f};
                 emitBox(wx, y, wz, fb, wt[0] * T16, wt[1] * T16);
+                // the white sheet folds over the edge at the strip and carries on down both sides and the head end, under the pillow
+                float lo = 0.16f, hi = 0.59f, o = 0.012f;
+                float[][] down = dx == 1 ? new float[][]{{8 / 16f, lo, -o, 1, hi, 0.002f}, {8 / 16f, lo, 0.998f, 1, hi, 1 + o}, {0.998f, lo, -o, 1 + o, hi, 1 + o}}
+                        : dx == -1 ? new float[][]{{0, lo, -o, 8 / 16f, hi, 0.002f}, {0, lo, 0.998f, 8 / 16f, hi, 1 + o}, {-o, lo, -o, 0.002f, hi, 1 + o}}
+                        : dz == 1 ? new float[][]{{-o, lo, 8 / 16f, 0.002f, hi, 1}, {0.998f, lo, 8 / 16f, 1 + o, hi, 1}, {-o, lo, 0.998f, 1 + o, hi, 1 + o}}
+                        : new float[][]{{-o, lo, 0, 0.002f, hi, 8 / 16f}, {0.998f, lo, 0, 1 + o, hi, 8 / 16f}, {-o, lo, -o, 1 + o, hi, 0.002f}};
+                for (float[] dn : down) emitBox(wx, y, wz, dn, wt[0] * T16, wt[1] * T16);
+                float[] under = dx == 1 ? new float[]{8 / 16f, 0.5625f, -o, 1 + o, 0.574f, 1 + o} : dx == -1 ? new float[]{-o, 0.5625f, -o, 8 / 16f, 0.574f, 1 + o}
+                        : dz == 1 ? new float[]{-o, 0.5625f, 8 / 16f, 1 + o, 0.574f, 1 + o} : new float[]{-o, 0.5625f, -o, 1 + o, 0.574f, 8 / 16f};
+                emitBox(wx, y, wz, under, wt[0] * T16, wt[1] * T16);   // and lies flat under the pillow
             }
             if (isHead) {   // visual polish: a plump wool pillow at the head end
                 float[] pb = dx == 1 ? new float[]{10 / 16f, 0.5625f, 2 / 16f, 15 / 16f, 0.6875f, 14 / 16f}
@@ -2512,6 +2541,7 @@ public final class MarshintineMeshBuilder {
         if (b == MarshintineNewBlocks.LILY_PAD && MarshintineDecor.mountKind(b, m) != 0) { emitMount(wx, y, wz, m); return true; }
         if (b == MarshintineNewBlocks.STANDING_STONE && m >= MarshintineDecor.SHAPE_BANNER_FOOT && m <= MarshintineDecor.SHAPE_WALL_BANNER) return true;   /* v0.1.153 the banner itself is drawn with the display blocks */
         if (b == MarshintineNewBlocks.STANDING_STONE && m >= MarshintineDecor.SHAPE_LOOM && m <= MarshintineDecor.SHAPE_LOOM + 3) { emitLoom(wx, y, wz, m - MarshintineDecor.SHAPE_LOOM); return true; }
+        if (b == MarshintineNewBlocks.STANDING_STONE && m >= MarshintineDecor.SHAPE_SMITHING && m <= MarshintineDecor.SHAPE_SMITHING + 3) { emitSmithing(wx, y, wz, m - MarshintineDecor.SHAPE_SMITHING); return true; }
         if (b == MarshintineNewBlocks.STANDING_STONE && m >= MarshintineDecor.SHAPE_BATTLEMENT && m <= MarshintineDecor.SHAPE_COFFER) {
             if (m == MarshintineDecor.SHAPE_BATTLEMENT) {
                 int[] t = MarshintineAtlasExt.tile(MarshintineAtlasExt.T_BATTLE);

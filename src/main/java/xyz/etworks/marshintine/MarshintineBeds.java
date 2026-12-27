@@ -151,25 +151,33 @@ public final class MarshintineBeds {
         }
     }
 
+    /**
+     * The sheet covers the whole bed, foot to head, with the pillow sitting on it (it lies just above the turned-down
+     * strip, so that is hidden too), and hangs down all four sides past the frame. The banner runs along the bed, its
+     * top at the pillow; on the sides the design's outer edge folds down, so the drape reads as the same cloth.
+     */
     static void drawSheet(int x, int y, int z, int dx, int dz, int bannerTag, float light) {
-        float top = y + 0.5625f + 0.004f, low = y + 0.10f;   // the sheet drapes well down the sides, past the frame
-        // the sheet covers the foot block and three quarters of the head block (the pillow stays bare)
-        float len = 1.72f;
+        float top = y + 0.5625f + 0.006f, low = y + 0.10f;
         glPushMatrix();
         glTranslated(x + 0.5, 0, z + 0.5);
         float ang = dx == 1 ? 90 : dx == -1 ? -90 : dz == 1 ? 0 : 180;
         glRotatef(ang, 0, 1, 0);   // now +z runs from the foot towards the head
         glEnable(GL_TEXTURE_2D); glBindTexture(GL_TEXTURE_2D, MarshintineBanners.texture(bannerTag));
-        glColor3f(light, light, light);
-        float z0 = -0.5f - 0.03f, z1 = z0 + len + 0.03f, hx = 0.5f + 0.03f;   // a little proud of the blanket, so it hangs over it
+        float e = 0.015f, z0 = -0.5f - e, z1 = 1.0f, hx = 0.5f + e;   // up to the turned-down strip, just proud of the bed; the white sheet carries on beyond it
+        float fold = 0.14f;   // how much of the design's edge shows on each drape
+        float side = light * 0.80f, end = light * 0.72f;
         glBegin(GL_QUADS);
-        // the banner's top (v=0) at the head end, its foot (v=1) at the bed's foot
+        glColor3f(light, light, light);   // the top: the banner's foot (v=1) at the bed's foot, its top (v=0) under the pillow
         glTexCoord2f(0, 1); glVertex3f(-hx, top, z0); glTexCoord2f(1, 1); glVertex3f(hx, top, z0);
-        glTexCoord2f(1, 0.1f); glVertex3f(hx, top, z1); glTexCoord2f(0, 0.1f); glVertex3f(-hx, top, z1);
-        glColor3f(light * 0.78f, light * 0.78f, light * 0.78f);   // the sides, hanging down
-        glTexCoord2f(0, 1); glVertex3f(-hx, low, z0); glTexCoord2f(0, 1); glVertex3f(-hx, top, z0); glTexCoord2f(0, 0.1f); glVertex3f(-hx, top, z1); glTexCoord2f(0, 0.1f); glVertex3f(-hx, low, z1);
-        glTexCoord2f(1, 0.1f); glVertex3f(hx, low, z1); glTexCoord2f(1, 0.1f); glVertex3f(hx, top, z1); glTexCoord2f(1, 1); glVertex3f(hx, top, z0); glTexCoord2f(1, 1); glVertex3f(hx, low, z0);
-        glTexCoord2f(0, 1); glVertex3f(hx, low, z0); glTexCoord2f(1, 1); glVertex3f(hx, top, z0); glTexCoord2f(1, 1); glVertex3f(-hx, top, z0); glTexCoord2f(0, 1); glVertex3f(-hx, low, z0);
+        glTexCoord2f(1, 0); glVertex3f(hx, top, z1); glTexCoord2f(0, 0); glVertex3f(-hx, top, z1);
+        glColor3f(side, side, side);      // the left drape: the design's left edge folding down
+        glTexCoord2f(fold, 1); glVertex3f(-hx, top, z0); glTexCoord2f(fold, 0); glVertex3f(-hx, top, z1);
+        glTexCoord2f(0, 0); glVertex3f(-hx, low, z1); glTexCoord2f(0, 1); glVertex3f(-hx, low, z0);
+        glTexCoord2f(1 - fold, 0); glVertex3f(hx, top, z1); glTexCoord2f(1 - fold, 1); glVertex3f(hx, top, z0);   // the right drape
+        glTexCoord2f(1, 1); glVertex3f(hx, low, z0); glTexCoord2f(1, 0); glVertex3f(hx, low, z1);
+        glColor3f(end, end, end);         // the foot end, and the head end behind the pillow
+        glTexCoord2f(0, 1 - fold * 0.5f); glVertex3f(-hx, top, z0); glTexCoord2f(1, 1 - fold * 0.5f); glVertex3f(hx, top, z0);
+        glTexCoord2f(1, 1); glVertex3f(hx, low, z0); glTexCoord2f(0, 1); glVertex3f(-hx, low, z0);
         glEnd();
         glDisable(GL_TEXTURE_2D);
         glPopMatrix();

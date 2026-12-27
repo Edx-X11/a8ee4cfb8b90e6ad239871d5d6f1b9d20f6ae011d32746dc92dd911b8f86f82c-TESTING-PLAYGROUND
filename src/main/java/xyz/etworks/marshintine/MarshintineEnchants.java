@@ -108,7 +108,8 @@ public final class MarshintineEnchants {
     /** Sorts, drops empty levels and caps each at its top. */
     static int[] canonical(Map<Integer, Integer> m) {
         TreeMap<Integer, Integer> t = new TreeMap<>();
-        for (Map.Entry<Integer, Integer> e : m.entrySet()) { Ench en = get(e.getKey()); if (en != null && e.getValue() > 0) t.put(e.getKey(), Math.min(topLevel(e.getKey()), e.getValue())); }
+        for (Map.Entry<Integer, Integer> e : m.entrySet()) { if (MarshintineTrims.isTrimKey(e.getKey())) { if (e.getValue() != 0) t.put(e.getKey(), e.getValue()); continue; }   /* v0.1.154 a trim rides along as one entry */
+            Ench en = get(e.getKey()); if (en != null && e.getValue() > 0) t.put(e.getKey(), Math.min(topLevel(e.getKey()), e.getValue())); }
         int[] out = new int[t.size() * 2]; int i = 0;
         for (Map.Entry<Integer, Integer> e : t.entrySet()) { out[i++] = e.getKey(); out[i++] = e.getValue(); }
         return out;
@@ -131,7 +132,7 @@ public final class MarshintineEnchants {
         Map<Integer, Integer> m = new LinkedHashMap<>();
         if (idx <= 0 || idx >= SETS.size()) return m;
         int[] s = SETS.get(idx);
-        for (int i = 0; i + 1 < s.length; i += 2) m.put(s[i], s[i + 1]);
+        for (int i = 0; i + 1 < s.length; i += 2) if (!MarshintineTrims.isTrimKey(s[i])) m.put(s[i], s[i + 1]);   /* v0.1.154 trims are not enchantments */
         return m;
     }
 
@@ -151,10 +152,30 @@ public final class MarshintineEnchants {
         return 0;
     }
 
-    public static boolean any(int tag) { int idx = tag >>> MarshintineToolWear.WEAR_BITS; return idx > 0 && idx < SETS.size(); }
+    public static boolean any(int tag) { int idx = tag >>> MarshintineToolWear.WEAR_BITS; if (idx <= 0 || idx >= SETS.size()) return false; int[] s = SETS.get(idx); for (int i = 0; i < s.length; i += 2) if (!MarshintineTrims.isTrimKey(s[i])) return true; return false; }   /* v0.1.154: a trim alone does not glint */
+
+    /** v0.1.154: the trim in a tag's record, {pattern code, material code}, or null. */
+    public static int[] trimOf(int tag) {
+        int idx = tag >>> MarshintineToolWear.WEAR_BITS;
+        if (idx <= 0 || idx >= SETS.size()) return null;
+        int[] s = SETS.get(idx);
+        for (int i = 0; i + 1 < s.length; i += 2) if (MarshintineTrims.isTrimKey(s[i])) return new int[]{s[i] - MarshintineTrims.TRIM_KEY, s[i + 1]};
+        return null;
+    }
+    /** v0.1.154: the tag with a new trim (replacing any), its enchantments and wear kept. */
+    public static int withTrim(int tag, int pattern, int material) {
+        Map<Integer, Integer> m = new LinkedHashMap<>(of(tag));
+        m.put(MarshintineTrims.TRIM_KEY + pattern, material);
+        return (intern(m) << MarshintineToolWear.WEAR_BITS) | MarshintineToolWear.wear(tag);
+    }
 
     /** The tag with these enchantments and its wear kept. */
-    public static int withSet(int tag, Map<Integer, Integer> m) { return (intern(m) << MarshintineToolWear.WEAR_BITS) | MarshintineToolWear.wear(tag); }
+    public static int withSet(int tag, Map<Integer, Integer> m) {   /* v0.1.154: the trim already on the item stays, whatever is enchanted */
+        int[] t = trimOf(tag);
+        boolean hasTrim = false; for (int k : m.keySet()) if (MarshintineTrims.isTrimKey(k)) hasTrim = true;
+        if (t != null && !hasTrim) { m = new LinkedHashMap<>(m); m.put(MarshintineTrims.TRIM_KEY + t[0], t[1]); }
+        return (intern(m) << MarshintineToolWear.WEAR_BITS) | MarshintineToolWear.wear(tag);
+    }
 
     /** For world.dat: {count, then for each set after 0: n pairs, pairs...}. */
     public static int[] save() {

@@ -8,6 +8,7 @@
 // Structures name their table in data/marshintine_structures.rbis. /reload applies to chests not opened yet.
 
 game.loot_table("marshintine:ruined_shrine_chest", rolls: [4, 7], entries: [
+    { item: "marshintine:arantrumrr_template", chance: 0.10, count: [1, 1] },   // v0.1.154 its trim suits the place
     { item: "marshintine:banner_pattern_scroll", chance: 0.10, count: [1, 1] },   // v0.1.153 its set suits the place
     { item: "marshintine:bone",           chance: 0.40, count: [1, 3] },   // v0.1.5
     { item: "marshintine:rose_gold_ingot",   weight: 24, count: [1, 4] },
@@ -27,6 +28,7 @@ game.loot_table("marshintine:ruined_shrine_chest", rolls: [4, 7], entries: [
 ])
 
 game.loot_table("marshintine:sea_temple_chest", rolls: [4, 7], entries: [
+    { item: "marshintine:arantrumrr_template", chance: 0.12, count: [1, 1] },   // v0.1.154 its trim suits the place
     { item: "marshintine:banner_pattern_scroll", chance: 0.14, count: [1, 1] },   // v0.1.153 its set suits the place
     { item: "marshintine:loch_pearl",  chance: 0.30, count: [1, 3] },   // v0.1.117 fishing baubles
     { item: "marshintine:tidewarden_amulet",  chance: 0.06, count: [1, 1] },   // v0.1.117 fishing baubles
@@ -68,6 +70,7 @@ game.loot_table("marshintine:geode_chamber_chest", rolls: [4, 7], entries: [
 ])
 
 game.loot_table("marshintine:dungeon_chest", rolls: [3, 6], entries: [
+    { item: "marshintine:arantrumrr_template", chance: 0.10, count: [1, 1] },   // v0.1.154 its trim suits the place
     { item: "marshintine:banner_pattern_scroll", chance: 0.08, count: [1, 1] },   // v0.1.153 its set suits the place
     { item: "marshintine:leather",          weight: 8,  count: [1, 3] },   // v0.1.152
     { item: "marshintine:leather_boots",    chance: 0.10, count: [1, 1] },
@@ -90,6 +93,7 @@ game.loot_table("marshintine:dungeon_chest", rolls: [3, 6], entries: [
 ])
 
 game.loot_table("marshintine:mineshaft_chest", rolls: [3, 6], entries: [
+    { item: "marshintine:arantrumrr_template", chance: 0.06, count: [1, 1] },   // v0.1.154 its trim suits the place
     { item: "marshintine:leather_helmet",   chance: 0.12, count: [1, 1] },   // v0.1.152 a miner's cap
     { item: "marshintine:leather_boots",    chance: 0.12, count: [1, 1] },
     { item: "marshintine:music_disc_under_the_hill", chance: 0.05, count: [1, 1] },   // v0.1.126 the discs from under the hill
@@ -131,6 +135,7 @@ game.loot_table("marshintine:village_hut_chest", rolls: [3, 5], entries: [
 ])
 
 game.loot_table("marshintine:sunken_loch_chest", rolls: [3, 6], entries: [
+    { item: "marshintine:arantrumrr_template", chance: 0.10, count: [1, 1] },   // v0.1.154 its trim suits the place
     { item: "marshintine:loch_pearl",  chance: 0.25, count: [1, 2] },   // v0.1.117 fishing baubles
     { item: "marshintine:tidewarden_amulet",  chance: 0.03, count: [1, 1] },   // v0.1.117 fishing baubles
     { item: "marshintine:loch_ring",  chance: 0.10, count: [1, 1] },   // v0.1.112 baubles
@@ -149,6 +154,7 @@ game.loot_table("marshintine:sunken_loch_chest", rolls: [3, 6], entries: [
 ])
 
 game.loot_table("marshintine:forgotten_grave_chest", rolls: [2, 4], entries: [
+    { item: "marshintine:arantrumrr_template", chance: 0.08, count: [1, 1] },   // v0.1.154 its trim suits the place
     { item: "marshintine:banner_pattern_scroll", chance: 0.08, count: [1, 1] },   // v0.1.153 its set suits the place
     { item: "marshintine:rowan_charm",  chance: 0.10, count: [1, 1] },   // v0.1.112 baubles
     { item: "marshintine:heart_shard",  chance: 0.20, count: [1, 1] },   // v0.1.112 baubles
@@ -165,6 +171,7 @@ game.loot_table("marshintine:forgotten_grave_chest", rolls: [2, 4], entries: [
 ])
 
 game.loot_table("marshintine:monolith_cache", rolls: [2, 3], entries: [
+    { item: "marshintine:arantrumrr_template", chance: 0.14, count: [1, 1] },   // v0.1.154 its trim suits the place
     { item: "marshintine:banner_pattern_scroll", chance: 0.16, count: [1, 1] },   // v0.1.153 its set suits the place
     { item: "marshintine:rose_crystal",       weight: 30, count: [1, 3] },
     { item: "marshintine:rose_crystal_shard", weight: 30, count: [2, 5] },
@@ -177,6 +184,7 @@ game.loot_table("marshintine:monolith_cache", rolls: [2, 3], entries: [
 ])
 
 game.loot_table("marshintine:watchtower_chest", rolls: [3, 5], entries: [
+    { item: "marshintine:arantrumrr_template", chance: 0.10, count: [1, 1] },   // v0.1.154 its trim suits the place
     { item: "marshintine:banner_pattern_scroll", chance: 0.10, count: [1, 1] },   // v0.1.153 its set suits the place
     { item: "marshintine:leather_helmet",   chance: 0.15, count: [1, 1] },   // v0.1.152 a watchman's old gear
     { item: "marshintine:leather_chestplate", chance: 0.12, count: [1, 1] },
@@ -195,6 +203,7 @@ game.loot_table("marshintine:watchtower_chest", rolls: [3, 5], entries: [
 ])
 
 game.loot_table("marshintine:sky_island_chest", rolls: [4, 6], entries: [
+    { item: "marshintine:arantrumrr_template", chance: 0.12, count: [1, 1] },   // v0.1.154 its trim suits the place
     { item: "marshintine:banner_pattern_scroll", chance: 0.12, count: [1, 1] },   // v0.1.153 its set suits the place
     { item: "marshintine:music_disc_northern_lights", weight: 4, count: [1, 1] },   // v0.1.16
     { item: "marshintine:signed_journal", chance: 0.20, count: [1, 1] },   // explorer journal (v0.1.5), some with treasure maps
@@ -272,6 +281,7 @@ game.loot_table("marshintine:complex_floor_2", rolls: [3, 6], entries: [
 ])
 
 game.loot_table("marshintine:complex_floor_3", rolls: [3, 7], entries: [
+    { item: "marshintine:arantrumrr_template", chance: 0.10, count: [1, 1] },   // v0.1.154 its trim suits the place
     { item: "marshintine:slime_globule",    weight: 16, count: [1, 4] },
     { item: "marshintine:sea_shard",        weight: 12, count: [1, 3] },
     { item: "marshintine:cobalt_ingot",     weight: 12, count: [2, 5] },
@@ -301,6 +311,7 @@ game.loot_table("marshintine:complex_floor_4", rolls: [4, 7], entries: [
 ])
 
 game.loot_table("marshintine:complex_floor_5", rolls: [4, 8], entries: [
+    { item: "marshintine:arantrumrr_template", chance: 0.14, count: [1, 1] },   // v0.1.154 its trim suits the place
     { item: "marshintine:corundum_cluster", weight: 14, count: [1, 3] },
     { item: "marshintine:skeer_shard",      weight: 12, count: [1, 3] },
     { item: "marshintine:rose_crystal",     weight: 10, count: [1, 3] },
@@ -393,6 +404,7 @@ game.loot_table("marshintine:dwarven_gallery_chest", rolls: [3, 6], entries: [
 
 // The keeper's chest always holds the key to the vault.
 game.loot_table("marshintine:dwarven_keeper_chest", rolls: [2, 4], entries: [
+    { item: "marshintine:arantrumrr_template", chance: 0.14, count: [1, 1] },   // v0.1.154 its trim suits the place
     { item: "marshintine:banner_pattern_scroll", chance: 0.12, count: [1, 1] },   // v0.1.153 its set suits the place
     { item: "marshintine:treasury_key",         chance: 1.0,  count: [1, 1] },
     { item: "marshintine:signed_journal",       chance: 0.60, count: [1, 1] },
@@ -406,6 +418,7 @@ game.loot_table("marshintine:dwarven_keeper_chest", rolls: [2, 4], entries: [
 ])
 
 game.loot_table("marshintine:dwarven_treasury_chest", rolls: [5, 8], entries: [
+    { item: "marshintine:arantrumrr_template", chance: 0.16, count: [1, 1] },   // v0.1.154 its trim suits the place
     { item: "marshintine:miners_band",  chance: 0.12, count: [1, 1] },   // v0.1.112 baubles
     { item: "marshintine:delvers_pack",  chance: 0.05, count: [1, 1] },   // v0.1.112 baubles
     { item: "marshintine:stags_ring",  chance: 0.06, count: [1, 1] },   // v0.1.112 baubles
@@ -449,6 +462,7 @@ game.loot_table("marshintine:sunken_barrel", rolls: [3, 5], entries: [
 // ---- v0.1.15: abandoned Highland villages (nobody lives in them) ----
 
 game.loot_table("marshintine:abandoned_village_chest", rolls: [2, 5], entries: [
+    { item: "marshintine:arantrumrr_template", chance: 0.08, count: [1, 1] },   // v0.1.154 its trim suits the place
     { item: "marshintine:banner_pattern_scroll", chance: 0.14, count: [1, 1] },   // v0.1.153 its set suits the place
     { item: "marshintine:leather",          weight: 12, count: [1, 3] },   // v0.1.152
     { item: "marshintine:leather_chestplate", chance: 0.10, count: [1, 1] },
@@ -501,6 +515,7 @@ game.loot_table("marshintine:village_cellar_chest", rolls: [4, 7], entries: [
 
 // ---- v0.1.22: the Old Keeps ----
 game.loot_table("marshintine:old_keep_store", rolls: [4, 7], entries: [
+    { item: "marshintine:arantrumrr_template", chance: 0.12, count: [1, 1] },   // v0.1.154 its trim suits the place
     { item: "marshintine:banner_pattern_scroll", chance: 0.14, count: [1, 1] },   // v0.1.153 its set suits the place
     { item: "marshintine:drovers_rucksack",  chance: 0.06, count: [1, 1] },   // v0.1.112 baubles
     { item: "marshintine:foragers_belt",  chance: 0.06, count: [1, 1] },   // v0.1.112 baubles

@@ -106,6 +106,20 @@ public final class MarshintineBookScreen {
 
     /** Layout: x of the left page. */
     static int left(int w) { return w / 2 - PAGE_W - 6; }
+    /** v0.1.154: whether a banner is carried (set by the game before opening at a Writer's Table). */
+    public boolean hasBanner;
+    /** v0.1.154: a bound banner tiled down a page's outer margin, a hair in from the edge, with a thin rule beside it. */
+    static void drawBannerMargin(int x, int y, int tag) {
+        int w = 18, h = PAGE_H - 20;
+        glEnable(GL_TEXTURE_2D); glBindTexture(GL_TEXTURE_2D, MarshintineBanners.texture(tag)); glColor3f(1f, 1f, 1f);
+        float reps = h / 36f;
+        glBegin(GL_QUADS);
+        glTexCoord2f(0, 0); glVertex2f(x + 2, y + 10); glTexCoord2f(1, 0); glVertex2f(x + 2 + w, y + 10);
+        glTexCoord2f(1, reps); glVertex2f(x + 2 + w, y + 10 + h); glTexCoord2f(0, reps); glVertex2f(x + 2, y + 10 + h);
+        glEnd();
+        glDisable(GL_TEXTURE_2D);
+        glColor3f(0.42f, 0.30f, 0.18f); BetaMenuSystem.fillRect(x + 1, y + 9, w + 2, 1); BetaMenuSystem.fillRect(x + 1, y + 10 + h, w + 2, 1);
+    }
     static int top(int h) { return h / 2 - PAGE_H / 2 - 20; }
 
     /** Clicks; hasMap = a Parchment Map is in the inventory. Returns an action for the game: 0 none, 1 embed map, 2 sign done. */
@@ -126,6 +140,7 @@ public final class MarshintineBookScreen {
             }
             if (hit(mx, my, px, py, 110, 26)) { palette = palette == 1 ? 0 : 1; return 0; }
             if (hit(mx, my, px + 118, py, 110, 26)) { palette = palette == 2 ? 0 : 2; return 0; }
+            if (!scroll() && hit(mx, my, px + 236, py, 130, 26)) { if (book.banner > 0) { flash("BANNER TAKEN OUT"); return 4; } if (!hasBanner) { flash("CARRY A BANNER TO BIND IT IN"); return 0; } flash("BANNER BOUND IN"); return 3; }   /* v0.1.154 */
         }
         if (scroll()) {
             if (hit(mx, my, scrollLeft(w), ty, SCROLL_W, PAGE_H)) { focus = spread; return 0; }
@@ -178,6 +193,7 @@ public final class MarshintineBookScreen {
                 glColor3f(pp[0] * 0.92f, pp[1] * 0.91f, pp[2] * 0.86f); BetaMenuSystem.fillRect(p == 0 ? x + PAGE_W - 10 : x, ty, 10, PAGE_H);
                 int page = spread + p;
                 if (editable() && page == focus) BetaMenuSystem.strokeRect(x + 2, ty + 2, PAGE_W - 4, PAGE_H - 4, 0.80f, 0.42f, 0.56f);
+                if (book.banner > 0) drawBannerMargin(p == 0 ? x : x + PAGE_W - 22, ty, book.banner - 1);   /* v0.1.154 a bound banner down the outer margin */
                 if (page < book.pages.size()) drawPage(ui, x, ty, page);
                 float[] ik = MarshintineWriting.ink(book);
                 ui.drawText(x + PAGE_W / 2 - 14, ty + PAGE_H - 16, String.valueOf(page + 1), 1.1f, ik[0] * 0.8f + 0.1f, ik[1] * 0.8f + 0.1f, ik[2] * 0.8f + 0.1f);
@@ -193,6 +209,7 @@ public final class MarshintineBookScreen {
             int px = lx + 90, py = by + 34;
             ui.drawButton(px, py, 110, 26, "DYE PAPER", true);
             ui.drawButton(px + 118, py, 110, 26, "DYE INK", true);
+            if (!scroll()) ui.drawButton(px + 236, py, 130, 26, book.banner > 0 ? "UNBIND BANNER" : "BIND BANNER", book.banner > 0 || hasBanner);   /* v0.1.154 */
             if (palette != 0) {
                 int sx = w / 2 - 4 * 38, sy = py + 34;
                 glDisable(GL_TEXTURE_2D);

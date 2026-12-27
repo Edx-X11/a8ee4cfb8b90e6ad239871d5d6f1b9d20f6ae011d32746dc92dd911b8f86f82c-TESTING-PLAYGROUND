@@ -341,6 +341,7 @@ and adventure mod, a sky dimension, a giant-creature mod); everything we make is
 - v0.1.151 Lights of the Realm: beeswax candles in sixteen colours, Dyeable Candles in any hex colour, fifty dyes, sea and Marshstone lamps, burnt-out mineshaft torches, see-through honey you sink into and slide down.
 - v0.1.152 Leather and Curses: dyed leather armour in any colour, leather and old dyed armour in chests, five curses (Binding, Vanishing, Brittleness, the Bog, Hunger), Minecraft-style candles with modelled flames in softer colours.
 - v0.1.153 Banners, Looms and Beds: 503 original banner patterns with 16 layers, 140 flags, patterns drawn by the player, a 3D loom and its screen, pattern scrolls in loot, beds in sixteen colours and a Dyeable Bed with banner bedsheets; every armour set in Minecraft's shapes with crisp textures, worn visibly by the player; Mouse Tweaks-style inventory controls.
+- v0.1.154 AranTrumrr Trims: the Smithing Table, 30 armour and 20 tool trims in 16 materials or any dye, templates found in the realms with the Keepers' lore, banners bound into books, flags on fence posts, a softer banner sway, better bedsheets.
 - Next: v0.1.40 audits from the daily runs (stack limits per item, item drops despawning); then more Hollow ideas.
 
 ### Later (after everything above) - the Hollow Cathedral

@@ -1106,7 +1106,7 @@ public final class MarshintineGameApp {
         } else if (MarshintineAtlasMap.isFlatItem(held)) {
             int[] uv = MarshintineAtlasMap.itemSlot(held);
             glScalef(0.42f, 0.42f, 0.42f);
-            ExtrudedItemMesh.drawExtrudedItem(itemsTexId, uv[0], uv[1]); if (BetaMenuSystem.hasItemGlint(held, selectedSlot) || MarshintineEnchants.any(menu.invTags[selectedSlot])) { glDisable(GL_TEXTURE_2D); glEnable(GL_BLEND); glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA); float[] gc = BetaMenuSystem.shimmerAt(0.5f, 0.5f, time); glBlendFunc(GL_SRC_ALPHA, GL_ONE); glColor4f(gc[0], gc[1], gc[2], 0.16f + 0.12f * (float)Math.sin(time * 2.6)); drawBox(-0.22f, -0.22f, -0.06f, 0.22f, 0.22f, 0.06f); glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA); glEnable(GL_TEXTURE_2D); }
+            ExtrudedItemMesh.drawExtrudedItem(itemsTexId, uv[0], uv[1]); if (menu.invTags[selectedSlot] != 0) MarshintineTrims.heldOverlay(held, menu.invTags[selectedSlot], 1f);   /* v0.1.154 the trim on the tool in your hand */ if (BetaMenuSystem.hasItemGlint(held, selectedSlot) || MarshintineEnchants.any(menu.invTags[selectedSlot])) { glDisable(GL_TEXTURE_2D); glEnable(GL_BLEND); glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA); float[] gc = BetaMenuSystem.shimmerAt(0.5f, 0.5f, time); glBlendFunc(GL_SRC_ALPHA, GL_ONE); glColor4f(gc[0], gc[1], gc[2], 0.16f + 0.12f * (float)Math.sin(time * 2.6)); drawBox(-0.22f, -0.22f, -0.06f, 0.22f, 0.22f, 0.06f); glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA); glEnable(GL_TEXTURE_2D); }
         } else {
             glEnable(GL_TEXTURE_2D); glBindTexture(GL_TEXTURE_2D, terrainTexId); glColor3f(1f, 1f, 1f); glScalef(0.28f, 0.28f, 0.28f);
             glBegin(GL_QUADS); drawFace(held, 0, 0, 0, 0, 1f, tileUv(held, 0)); drawFace(held, 0, 0, 0, 2, 0.85f, tileUv(held, 1)); drawFace(held, 0, 0, 0, 5, 0.7f, tileUv(held, 1)); glEnd();
@@ -1816,10 +1816,11 @@ public final class MarshintineGameApp {
                 if (block == MarshintineStates114.STONE_HOST && (def.placeMeta == MarshintinePumpkins.S_CARVED || def.placeMeta == MarshintinePumpkins.S_JACK)) { meta = MarshintinePumpkins.placeState(def.placeMeta, yaw); break; }   // v0.1.71: the face turns to you
                 if (block == MarshintineDecor.SHAPE_HOST && def.placeMeta == MarshintineDecor.SHAPE_BANNER_FOOT) {   /* v0.1.153 a banner: on a wall when a side was clicked, standing on top of a block; never on a ceiling */
                     if (dy > 0) return true;
-                    if (dy == 0 && !MarshintineMeshBuilder.isCutOccluder(chunkWorld.getBlockIfLoaded(targetBlock[0], targetBlock[1], targetBlock[2]))) return true;
+                    if (dy == 0 && !MarshintineMeshBuilder.isCutOccluder(chunkWorld.getBlockIfLoaded(targetBlock[0], targetBlock[1], targetBlock[2])) && !MarshintineConnectShapes.isFence(chunkWorld.getBlockIfLoaded(targetBlock[0], targetBlock[1], targetBlock[2]))) return true;   /* v0.1.154 or on a fence post, as a flag */
                     meta = dy == 0 ? MarshintineDecor.SHAPE_WALL_BANNER : MarshintineDecor.SHAPE_BANNER_FOOT; break;
                 }
                 if (block == MarshintineDecor.SHAPE_HOST && def.placeMeta == MarshintineDecor.SHAPE_LOOM) { meta = MarshintineDecor.SHAPE_LOOM + (facing & 3); break; }   /* v0.1.153 the loom faces you */
+                if (block == MarshintineDecor.SHAPE_HOST && def.placeMeta == MarshintineDecor.SHAPE_SMITHING) { meta = MarshintineDecor.SHAPE_SMITHING + (facing & 3); break; }   /* v0.1.154 */
                 if (block == MarshintineStates114.STONE_HOST && MarshintineBees.turnsToPlayer(def.placeMeta)) { meta = MarshintineBees.placeState(def.placeMeta, yaw); break; }   /* v0.1.150 a hive's mouth turns to you */
                 meta = machines.placeMeta(block, def.placeMeta, dx, dy, dz, bx, by, bz);   // v0.1.7 rails and machines
                 if (meta == Integer.MIN_VALUE) return false;
@@ -1839,7 +1840,7 @@ public final class MarshintineGameApp {
         chunkWorld.setBlock(bx, by, bz, block, meta);
         if (stand) { chunkWorld.setBlock(bx, by + 1, bz, block, MarshintineDecor.SHAPE_STAND_TOP); display.placeStand(bx, by, bz, yaw); }
         if (banner) chunkWorld.setBlock(bx, by + 1, bz, block, MarshintineDecor.SHAPE_BANNER_TOP);
-        if (banner || (block == MarshintineNewBlocks.STANDING_STONE && meta == MarshintineDecor.SHAPE_WALL_BANNER)) display.placeBanner(bx, by, bz, menu.invTags[selectedSlot], !banner, yaw, dx, dz);
+        if (banner || (block == MarshintineNewBlocks.STANDING_STONE && meta == MarshintineDecor.SHAPE_WALL_BANNER)) display.placeBanner(bx, by, bz, menu.invTags[selectedSlot], !banner, yaw, dx, dz); if (!banner && dy == 0 && MarshintineConnectShapes.isFence(chunkWorld.getBlockIfLoaded(targetBlock[0], targetBlock[1], targetBlock[2]))) { int[] bv = display.data.get(MarshintineDisplay.key('b', bx, by, bz)); if (bv != null) bv[2] = 2; }   /* v0.1.154 a flag flying from the post */
         if (way) { chunkWorld.setBlock(bx, by + 1, bz, block, MarshintineWaystations.S_TOP); MarshintineWaystations.placed(this, bx, by, bz); }
         if (block == MarshintineStates114.STONE_HOST && MarshintineBees.isHome(meta)) MarshintineBees.placed(this, bx, by, bz, meta, menu.invTags[selectedSlot]);
         if (block == MarshintineStates114.CLUSTER_HOST && MarshintineLamps.isCustom(meta)) MarshintineLamps.placed(this, bx, by, bz, menu.invTags[selectedSlot]);   /* v0.1.151 a Dyeable Candle keeps its colour */   /* v0.1.150 a carried colony moves in */
@@ -2880,10 +2881,22 @@ public final class MarshintineGameApp {
             if (act == 2 && menu.book.slot >= 0 && menu.invIds[menu.book.slot] == MarshintineItemRegistry.BOOK_AND_QUILL) menu.invIds[menu.book.slot] = MarshintineItemRegistry.SIGNED_JOURNAL;
             if (act == 2 && menu.book.slot >= 0 && menu.invIds[menu.book.slot] == MarshintineWriting.SCROLL) menu.invIds[menu.book.slot] = MarshintineWriting.WRITTEN_SCROLL;   /* v0.1.143 */
             if (act >= 100) { MarshintineWriting.dye(this, act); menu.book.dyes = MarshintineWriting.dyesCarried(this); }   /* v0.1.143 the Writer's Table */
+            if (act == 3 && menu.book.book.banner == 0) {   /* v0.1.154 a banner bound into the book */
+                for (int i = 0; i < 36; i++) if ((menu.invIds[i] & 0xFFFF) == MarshintineBanners.BANNER && menu.invCounts[i] > 0) {
+                    menu.book.book.banner = menu.invTags[i] + 1;
+                    if (!creative && --menu.invCounts[i] <= 0) { menu.invIds[i] = 0; menu.invCounts[i] = 0; menu.invTags[i] = 0; }
+                    MarshintineBooks.save(menu.book.book); break;
+                }
+                menu.book.hasBanner = hasBanner();
+            }
+            if (act == 4 && menu.book.book.banner > 0) { menu.giveOrDrop(MarshintineBanners.BANNER, 1, menu.book.book.banner - 1); menu.book.book.banner = 0; MarshintineBooks.save(menu.book.book); menu.book.hasBanner = hasBanner(); }
         };
+        menu.book.hasBanner = hasBanner();
         menu.screen = BetaMenuSystem.Screen.BOOK_UI; cursorLocked = false;
         org.lwjgl.glfw.GLFW.glfwSetInputMode(windowHandle, org.lwjgl.glfw.GLFW.GLFW_CURSOR, org.lwjgl.glfw.GLFW.GLFW_CURSOR_NORMAL); firstMouse = true;
     }
+
+    boolean hasBanner() { for (int i = 0; i < 36; i++) if ((menu.invIds[i] & 0xFFFF) == MarshintineBanners.BANNER && menu.invCounts[i] > 0) return true; return false; }
 
     /** v0.1.146: the Worlds Waystones screen, opened at waystation {@code hereId}. */
     void openWaystones(int hereId) {
@@ -3501,7 +3514,8 @@ public final class MarshintineGameApp {
         if (veil.dimension == MarshintineSky.SKY) MarshintineSkyRelics.dress(ids, cnts, menu.chestTags.computeIfAbsent(key, k -> new int[27]), new java.util.Random(activeRealmSeed ^ key.hashCode() ^ 0x5E1C5L), MarshintineSkyRelics.richness(table));   /* v0.1.107 Sky relics */
         boolean pristine = MarshintineShatteredTower.LOOT_CROWN.equals(table) || MarshintineBattleTowers.LOOT_TOP.equals(table) || MarshintineEonTemples.LOOT.equals(table);
         MarshintineCurses.dressLoot(ids, menu.chestTags.computeIfAbsent(key, k -> new int[27]), new java.util.Random(activeRealmSeed ^ key.hashCode() ^ 0xC0125EL), pristine);
-        MarshintineBanners.dressLoot(table, ids, menu.chestTags.computeIfAbsent(key, k -> new int[27]), new java.util.Random(activeRealmSeed ^ key.hashCode() ^ 0xBA22E2L));   /* v0.1.153 pattern scrolls of the place's own set */   /* v0.1.152 dyed leather, and curses on old gear */
+        MarshintineBanners.dressLoot(table, ids, menu.chestTags.computeIfAbsent(key, k -> new int[27]), new java.util.Random(activeRealmSeed ^ key.hashCode() ^ 0xBA22E2L));
+        MarshintineTrims.dressLoot(table, ids, menu.chestTags.computeIfAbsent(key, k -> new int[27]), new java.util.Random(activeRealmSeed ^ key.hashCode() ^ 0x7217E5L));   /* v0.1.154 templates of the place's own trims */   /* v0.1.153 pattern scrolls of the place's own set */   /* v0.1.152 dyed leather, and curses on old gear */
         menu.chestIds.put(key, ids); menu.chestCounts.put(key, cnts);
         InfiniteChunkWorld.Chunk ch = chunkWorld.chunks.get(InfiniteChunkWorld.key(Math.floorDiv(wx, 16), Math.floorDiv(wz, 16)));
         if (ch != null) ch.modified = true; // keep the looted chunk in the save so the chest is never re-rolled

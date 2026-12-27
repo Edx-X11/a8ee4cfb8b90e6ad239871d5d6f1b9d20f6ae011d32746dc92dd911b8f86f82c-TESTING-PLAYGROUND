@@ -93,6 +93,7 @@ public class GateAudit {
           { int[] o = MarshintineBanners.recipe(new int[]{30, 30, 30, 30, 30, 30, 0, 12, 0}, 3, 3); if (o != null) outputs.add(o[0]); o = MarshintineBanners.recipe(new int[]{140, 140, 10, 10}, 2, 2); if (o != null) outputs.add(o[0]);   // v0.1.153
             for (MarshintineDyes.Dye d : MarshintineDyes.ALL) { int[] rb = MarshintineBeds.recolour(new int[]{29, d.id(), 0, 0}); if (rb != null) outputs.add(rb[0]); }
             int[] r2 = MarshintineBeds.recolour(new int[]{728, 655, 0, 0}); if (r2 != null) outputs.add(r2[0]); }
+          { int[] o = MarshintineTrims.recipe(new int[]{85, 85, 10, 10, 10, 10}, 3, 2); if (o != null) outputs.add(o[0]); int[] c = MarshintineTrims.copyCraft(new int[]{85, 85, 85, 85, MarshintineTrims.TEMPLATE, 85, 85, 25, 85}, new int[]{0, 0, 0, 0, 3, 0, 0, 0, 0}); if (c != null) outputs.add(c[0]); }   // v0.1.154
           for (MarshintineDyes.Dye d : MarshintineDyes.ALL) { int[] o = d.source() == 563 ? MarshintineDyes.recipe(new int[]{563, 563}, 1, 2) : MarshintineDyes.recipe(new int[]{d.source()}, 1, 1); if (o != null) outputs.add(o[0]); } }
         List<String> noRecipe = new ArrayList<>();
         for (int id = 245; id <= last; id++) {

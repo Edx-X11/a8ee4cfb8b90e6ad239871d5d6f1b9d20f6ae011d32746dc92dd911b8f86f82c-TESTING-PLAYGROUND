@@ -54,6 +54,7 @@ public final class MarshintineCompendium {
             new Adv("dyed_leather", Tab.CRAFT, "Dressed to Dye", "Dye a piece of leather armour.", "event:leather_dyed"),
             new Adv("banner_woven", Tab.CRAFT, "Weaver of the Glen", "Weave a pattern onto a banner at a Loom.", "event:banner_woven"),   /* v0.1.153 */
             new Adv("flag_woven", Tab.CRAFT, "Under Many Flags", "Weave a whole flag at a Loom.", "event:flag_woven"),
+            new Adv("item_trimmed", Tab.CRAFT, "AranTrumrr", "Lay a trim on armour or a tool at a Smithing Table.", "event:item_trimmed"),   /* v0.1.154 */
             new Adv("pattern_drawn", Tab.CRAFT, "Hand of the Weaver", "Draw a banner pattern of your own at a Loom.", "event:pattern_drawn"),
             // Depths
             new Adv("below_sea", Tab.DEPTHS, "Under the Hill", "Go below Y 0.", "below:0"),

@@ -203,7 +203,7 @@ public final class MarshintineDisplay {
             if (kind == 'f' && MarshintineDecor.mountKind(id, meta) == MarshintineDecor.MOUNT_FRAME && v[0] != 0) drawFrameItem(app, x, y, z, MarshintineDecor.mountSide(meta), v, light);
             else if (kind == 'r' && MarshintineDecor.mountKind(id, meta) == MarshintineDecor.MOUNT_RACK) drawRack(app, x, y, z, MarshintineDecor.mountSide(meta), v, light);
             else if (kind == 's' && id == MarshintineDecor.SHAPE_HOST && meta == MarshintineDecor.SHAPE_STAND_FOOT) drawStand(x, y, z, v, light);
-            else if (kind == 'b' && id == MarshintineDecor.SHAPE_HOST && (meta == MarshintineDecor.SHAPE_BANNER_FOOT || meta == MarshintineDecor.SHAPE_WALL_BANNER)) MarshintineBanners.draw(x, y, z, v[0], v.length > 2 && v[2] == 1, v.length > 1 ? v[1] : 0, light, time);   /* v0.1.153 */
+            else if (kind == 'b' && id == MarshintineDecor.SHAPE_HOST && (meta == MarshintineDecor.SHAPE_BANNER_FOOT || meta == MarshintineDecor.SHAPE_WALL_BANNER)) { if (v.length > 2 && v[2] == 2) MarshintineBanners.drawFlag(x, y, z, v[0], v.length > 1 ? v[1] : 0, light, time); else MarshintineBanners.draw(x, y, z, v[0], v.length > 2 && v[2] == 1, v.length > 1 ? v[1] : 0, light, time); }   /* v0.1.153 */
         }
         glPopAttrib();
         glColor3f(1f, 1f, 1f);

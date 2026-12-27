@@ -414,7 +414,8 @@ public final class MarshintineBanners {
         for (int s = 0; s < strips; s++) {
             float v0 = s / (float) strips, v1 = (s + 1) / (float) strips;
             float y0 = top - clothH * v0, y1 = top - clothH * v1;
-            float z1 = (float) (Math.sin(time * 1.7 + x * 0.37 + z * 0.29 + s * 0.6) * 0.035 * (s + 1) * wind);
+            double sw = Math.sin(time * 0.9 + x * 0.37 + z * 0.29) * 0.075;   /* v0.1.154: a soft swing of the whole cloth about its bar, as in Minecraft */
+            float z1 = (float) ((Math.sin(time * 1.5 + x * 0.37 + z * 0.29 + s * 0.55) * 0.010 * (s + 1) + sw * (s + 1) / strips) * wind);
             float shade = light * (0.92f + 0.08f * (float) Math.cos(time * 1.7 + s));
             glColor3f(shade, shade, shade);
             glBegin(GL_QUADS);   // front (+z) and back
@@ -425,6 +426,48 @@ public final class MarshintineBanners {
             glTexCoord2f(0, v1); glVertex3f(-clothW / 2, y1, z1 - 0.01f); glTexCoord2f(1, v1); glVertex3f(clothW / 2, y1, z1 - 0.01f);
             glEnd();
             zPrev = z1;
+        }
+        glDisable(GL_TEXTURE_2D);
+        glPopMatrix();
+    }
+
+    /**
+     * v0.1.154: a banner flown as a flag from a fence post: its hoist against the post, the cloth streaming out sideways
+     * in eight strips that ripple in the wind, the wave running out to the fly, a little more in rain and storms.
+     */
+    public static void drawFlag(int x, int y, int z, int tag, int facing, float light, double time) {
+        final float U = 1f / 16f;
+        glPushMatrix();
+        glTranslated(x + 0.5, y, z + 0.5);
+        glRotatef(-facing, 0, 1, 0);   // +z points away from the post
+        glDisable(GL_TEXTURE_2D);
+        glColor3f(0.40f * light, 0.42f * light, 0.46f * light);   // two iron brackets on the post
+        MarshintineAltarBooks.box(-U, 14 * U, -1f + U, U, 15 * U, -1f + 4 * U);   // the post's middle is a block back
+        MarshintineAltarBooks.box(-U, -4 * U, -1f + U, U, -3 * U, -1f + 4 * U);
+        glEnable(GL_TEXTURE_2D); glBindTexture(GL_TEXTURE_2D, texture(tag));
+        int strips = 8; float len = 40 * U, hgt = 20 * U, top = 15 * U, z0 = -1f + 3 * U;   // the hoist against the post
+        double gust = 1.0 + 0.35 * Math.sin(time * 0.31 + x * 0.11);
+        float xPrev = 0f;
+        for (int s = 0; s < strips; s++) {
+            float v0 = s / (float) strips, v1 = (s + 1) / (float) strips;
+            float za = z0 + len * v0, zb = z0 + len * v1;
+            float k = (s + 1) / (float) strips;
+            float x1 = (float) (Math.sin(time * 2.4 - s * 0.85 + x * 0.3 + z * 0.2) * 0.10 * k * gust);
+            float sag = 0.06f * k * k;   // the fly droops a little
+            float shade = light * (0.90f + 0.10f * (float) Math.sin(time * 2.4 - s * 0.85));
+            glColor3f(shade, shade, shade);
+            glBegin(GL_QUADS);   // u runs down the hoist (top to bottom), v out along the cloth
+            glTexCoord2f(0, v0); glVertex3f(xPrev + 0.004f, top - (s == 0 ? 0 : 0.06f * (s / (float) strips) * (s / (float) strips)), za);
+            glTexCoord2f(0, v1); glVertex3f(x1 + 0.004f, top - sag, zb);
+            glTexCoord2f(1, v1); glVertex3f(x1 + 0.004f, top - hgt - sag, zb);
+            glTexCoord2f(1, v0); glVertex3f(xPrev + 0.004f, top - hgt - (s == 0 ? 0 : 0.06f * (s / (float) strips) * (s / (float) strips)), za);
+            glColor3f(shade * 0.82f, shade * 0.82f, shade * 0.82f);   // the back, mirrored as a real flag is
+            glTexCoord2f(1, v0); glVertex3f(xPrev - 0.004f, top - hgt - (s == 0 ? 0 : 0.06f * (s / (float) strips) * (s / (float) strips)), za);
+            glTexCoord2f(1, v1); glVertex3f(x1 - 0.004f, top - hgt - sag, zb);
+            glTexCoord2f(0, v1); glVertex3f(x1 - 0.004f, top - sag, zb);
+            glTexCoord2f(0, v0); glVertex3f(xPrev - 0.004f, top - (s == 0 ? 0 : 0.06f * (s / (float) strips) * (s / (float) strips)), za);
+            glEnd();
+            xPrev = x1;
         }
         glDisable(GL_TEXTURE_2D);
         glPopMatrix();

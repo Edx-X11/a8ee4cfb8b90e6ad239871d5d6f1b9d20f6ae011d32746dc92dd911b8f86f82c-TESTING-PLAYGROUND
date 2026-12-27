@@ -59,7 +59,7 @@ public final class MarshintineShowcase {
                     case "title" -> { TITLE = p[1]; MarshintinePanoramaWorld.OVERRIDE = new long[]{Long.parseLong(p[2]), Long.parseLong(p[3]), Long.parseLong(p[4])}; }   // v0.1.65: the title screen over a seed and spot
                     case "signtext" -> SIGN_TEXTS.add(new String[]{p[1], p[2], p[3], l.substring(l.indexOf(p[4], l.indexOf(p[3]) + p[3].length())).trim().replace("\\n", "\n")});   /* v0.1.143: x y z facing[,dye]|lines */
                     case "veilportal", "skygate", "voidgate" -> FX_GATES.add(new int[]{p[0].equals("veilportal") ? 0 : p[0].equals("skygate") ? 1 : 2, Integer.parseInt(p[1]), Integer.parseInt(p[2]), Integer.parseInt(p[3])});   /* v0.1.147 portals for the particle shots */
-                    case "banner", "wallbanner", "bed" -> (p[0].equals("bed") ? BEDS : BANNERS).add(p);   /* v0.1.153 banner x y z flag deg | wallbanner x y z flag deg | bed x y z colour dir flag|- */
+                    case "banner", "wallbanner", "fenceflag", "bed" -> (p[0].equals("bed") ? BEDS : BANNERS).add(p);   /* v0.1.154 fenceflag x y z flag deg */   /* v0.1.153 banner x y z flag deg | wallbanner x y z flag deg | bed x y z colour dir flag|- */
                     case "stand" -> STANDS.add(new int[]{Integer.parseInt(p[1]), Integer.parseInt(p[2]), Integer.parseInt(p[3]), Integer.parseInt(p[4]), Integer.parseInt(p[5]), p[6].equals("-") ? -1 : p[6].startsWith("@") ? -2 - Integer.parseInt(p[6].substring(1)) : Integer.parseInt(p[6].replace("#", ""), 16)});   /* v0.1.153 @id: a set of four armour ids from id (helmet, chest, legs, boots) */   /* v0.1.152 an armour stand in a dyed leather set: x y z facing pose RRGGBB (- for plain) */
                     case "candlecol" -> CANDLE_COLS.add(new int[]{Integer.parseInt(p[1]), Integer.parseInt(p[2]), Integer.parseInt(p[3]), Integer.parseInt(p[4].replace("#", ""), 16)});   /* v0.1.151 a Dyeable Candle's colour: x y z RRGGBB */
                     case "bee" -> BEES.add(new double[]{Double.parseDouble(p[1]), Double.parseDouble(p[2]), Double.parseDouble(p[3]), Double.parseDouble(p[4]), p.length > 5 ? Double.parseDouble(p[5]) : 0});   /* v0.1.150 a bee hovering for a close-up: x y z yaw flags (1 pollen, 2 angry, 4 baby) */
@@ -109,7 +109,7 @@ public final class MarshintineShowcase {
         g.hideHud = !s.hud();
         if (s.page() != null) { MarshintineSettingsScreen.open = true; MarshintineSettingsScreen.page = MarshintineSettingsScreen.Page.valueOf(s.page()); g.menu.screen = BetaMenuSystem.Screen.PAUSED; }
         else if (MarshintineSettingsScreen.open) { MarshintineSettingsScreen.open = false; g.menu.screen = BetaMenuSystem.Screen.IN_GAME; }
-        if (!s.name().matches(".*_(inv|leather|table|anvil|skyforge|altar|lore|crown|relic|fill|waygui|loom).*") && (g.menu.screen == BetaMenuSystem.Screen.INVENTORY || g.menu.screen == BetaMenuSystem.Screen.CRAFTING_TABLE || g.menu.screen == BetaMenuSystem.Screen.ANVIL_UI))
+        if (!s.name().matches(".*_(inv|leather|table|anvil|skyforge|altar|lore|crown|relic|fill|waygui|loom|smith).*") && (g.menu.screen == BetaMenuSystem.Screen.INVENTORY || g.menu.screen == BetaMenuSystem.Screen.CRAFTING_TABLE || g.menu.screen == BetaMenuSystem.Screen.ANVIL_UI || g.menu.screen == BetaMenuSystem.Screen.LOOM_UI || g.menu.screen == BetaMenuSystem.Screen.SMITH_UI))
             g.menu.screen = BetaMenuSystem.Screen.IN_GAME;   /* v0.1.118: a screen opened for one shot no longer stays open for the next */
         if (s.name().contains("_inv") && g.menu.screen != BetaMenuSystem.Screen.INVENTORY) {   // v0.1.66: the inventory open over the view
             int[] ids = {24, 147, 12, 108, 85, 35, 102, 87, 41}, n = {2, 3, 8, 1, 6, 17, 5, 2, 1};
@@ -138,10 +138,10 @@ public final class MarshintineShowcase {
             int x = Integer.parseInt(b[1]), y = Integer.parseInt(b[2]), z = Integer.parseInt(b[3]), deg = b.length > 5 ? Integer.parseInt(b[5]) : 0;
             if (!g.chunkWorld.chunks.containsKey(InfiniteChunkWorld.key(Math.floorDiv(x, 16), Math.floorDiv(z, 16)))) continue;
             int tag = 0; for (MarshintineFlags.Flag f : MarshintineFlags.ALL) if (f.key().equals(b[4])) tag = MarshintineBanners.tagOf(f.design());
-            boolean wall = b[0].equals("wallbanner");
+            boolean wall = b[0].equals("wallbanner") || b[0].equals("fenceflag");
             g.chunkWorld.setBlock(x, y, z, MarshintineDecor.SHAPE_HOST, wall ? MarshintineDecor.SHAPE_WALL_BANNER : MarshintineDecor.SHAPE_BANNER_FOOT);
             if (!wall) g.chunkWorld.setBlock(x, y + 1, z, MarshintineDecor.SHAPE_HOST, MarshintineDecor.SHAPE_BANNER_TOP);
-            g.display.data.put(MarshintineDisplay.key('b', x, y, z), new int[]{tag, deg, wall ? 1 : 0});
+            g.display.data.put(MarshintineDisplay.key('b', x, y, z), new int[]{tag, deg, b[0].equals("fenceflag") ? 2 : wall ? 1 : 0});
         }
         for (String[] b : BEDS) {
             int x = Integer.parseInt(b[1]), y = Integer.parseInt(b[2]), z = Integer.parseInt(b[3]), col = Integer.parseInt(b[4]), dir = Integer.parseInt(b[5]);
@@ -164,13 +164,35 @@ public final class MarshintineShowcase {
             }
             g.menu.screen = BetaMenuSystem.Screen.LOOM_UI; g.menu.mouseX = 0; g.menu.mouseY = 0;
         }
+        if (s.name().contains("_smith")) {   /* v0.1.154 the smithing table's screen: a Thistle template, an iron chestplate, Astral Gold */
+            g.menu.smithIds[0] = MarshintineTrims.TEMPLATE; g.menu.smithCounts[0] = 1; g.menu.smithTags[0] = 1;
+            g.menu.smithIds[1] = 123; g.menu.smithCounts[1] = 1; g.menu.smithTags[1] = 0;
+            g.menu.smithIds[2] = 535; g.menu.smithCounts[2] = 4;
+            int[] tools = {MarshintineTrims.TEMPLATE, MarshintineTrims.TEMPLATE, MarshintineTrims.TEMPLATE, 122, 124, 125, 412, 476, 86};
+            int[] tt = {7, 101 + 9, 22, MarshintineTrims.apply(122, 0, 3, 275), MarshintineTrims.apply(124, 0, 5, 413), MarshintineTrims.apply(125, 0, 14, 87), 0, 0, 0};
+            for (int i = 0; i < 9; i++) { g.menu.invIds[9 + i] = tools[i]; g.menu.invCounts[9 + i] = tools[i] >= 400 && tools[i] < 500 || tools[i] == 86 ? 8 : 1; g.menu.invTags[9 + i] = tt[i]; }
+            int[] wt = {MarshintineToolWear.wears(267) ? 267 : 266, 383, 384, 385, 386, 387};
+            for (int i = 0; i < wt.length; i++) { g.menu.invIds[18 + i] = wt[i]; g.menu.invCounts[18 + i] = 1; g.menu.invTags[18 + i] = MarshintineTrims.apply(wt[i], 0, 101 + (i * 3) % 20, MarshintineTrims.MATERIALS[(i * 5) % 16].item()); }
+            g.menu.screen = BetaMenuSystem.Screen.SMITH_UI; g.menu.mouseX = 0; g.menu.mouseY = 0;
+        }
+        if (s.name().contains("_trims")) {   /* v0.1.154 every stand's armour trimmed, in different trims and materials */
+            int n = 0;
+            for (Map.Entry<String, int[]> e : g.display.data.entrySet()) {
+                if (!e.getKey().contains("s:")) continue;
+                int[] v = e.getValue(); if (v.length < 10) continue;
+                for (int k = 0; k < 4; k++) if (v[k] != 0) v[6 + k] = MarshintineTrims.apply(v[k], v[6 + k], 1 + (n * 7) % MarshintineTrims.ARMOUR.length, MarshintineTrims.MATERIALS[(n * 3 + 1) % 16].item());
+                n++;
+            }
+        }
         for (int[] st : STANDS) if (g.chunkWorld.chunks.containsKey(InfiniteChunkWorld.key(Math.floorDiv(st[0], 16), Math.floorDiv(st[2], 16)))) {   /* v0.1.152 */
             g.chunkWorld.setBlock(st[0], st[1], st[2], MarshintineDecor.SHAPE_HOST, MarshintineDecor.SHAPE_STAND_FOOT);
             g.chunkWorld.setBlock(st[0], st[1] + 1, st[2], MarshintineDecor.SHAPE_HOST, MarshintineDecor.SHAPE_STAND_TOP);
             int t = st[5] < 0 ? 0 : MarshintineCurses.withColour(0, st[5]);
             int b0 = st[5] <= -2 ? -2 - st[5] : 258;
             int[] set = b0 == 281 ? new int[]{281, 259, 260, 261} : new int[]{b0, b0 + 1, b0 + 2, b0 + 3};   // the miner's helm goes with plain leather
-            g.display.data.put(MarshintineDisplay.key('s', st[0], st[1], st[2]), new int[]{set[0], set[1], set[2], set[3], st[4], st[3], t, t, t, t});
+            int[] sv = {set[0], set[1], set[2], set[3], st[4], st[3], t, t, t, t};
+            if (s.name().contains("_trims")) { int n = st[0] * 3 + st[2]; for (int k = 0; k < 4; k++) sv[6 + k] = MarshintineTrims.apply(sv[k], sv[6 + k], 1 + (n * 7 + k * 11) % MarshintineTrims.ARMOUR.length, MarshintineTrims.MATERIALS[(n * 5 + 2) % 16].item()); }   /* v0.1.154 */
+            g.display.data.put(MarshintineDisplay.key('s', st[0], st[1], st[2]), sv);
         }
         for (int[] cc : CANDLE_COLS) MarshintineLamps.PLACED.put(MarshintineLamps.key(0, cc[0], cc[1], cc[2]), cc[3] & 0xFFFFFF);   /* v0.1.151 */
         for (int[] pl : PLACES) if (g.chunkWorld.chunks.containsKey(InfiniteChunkWorld.key(Math.floorDiv(pl[0], 16), Math.floorDiv(pl[2], 16)))) {   // v0.1.92

@@ -2,6 +2,7 @@
 
 | Version | Headline |
 |---|---|
+| 0.1.154 | AranTrumrr Trims |
 | 0.1.153 | Banners, Looms and Beds |
 | 0.1.152 | Leather and Curses |
 | 0.1.151 | Lights of the Realm |

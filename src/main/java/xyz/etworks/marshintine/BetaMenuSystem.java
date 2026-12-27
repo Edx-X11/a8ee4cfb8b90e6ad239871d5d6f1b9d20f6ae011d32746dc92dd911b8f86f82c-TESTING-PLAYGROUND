@@ -6,7 +6,7 @@ import java.util.*;
 import static org.lwjgl.opengl.GL11.*;
 
 public final class BetaMenuSystem {
-    public enum Screen { TITLE, SELECT_REALM, CREATE_REALM, IN_GAME, PAUSED, INVENTORY, CRAFTING_TABLE, CHEST_UI, KILN_UI, SKIN_WARDROBE, MULTIPLAYER, ENCHANT_UI, TINKER_UI, BOOK_UI, SIGN_UI, CATALOG, MODS, VOID_TERMINAL, ANVIL_UI, WAYSTONE_UI, LOOM_UI } public final int[] tinkerSlots = new int[3]; public final int[] tinkerCounts = new int[3]; public final int[] enchantSlots = new int[3]; public final int[] enchantCounts = new int[3]; public int enchantSeed = 101, enchantPower = 0; public final int[] backpackIds = new int[18]; public final int[] backpackCounts = new int[18]; public String directIpInput = "127.0.0.1"; public LanMultiplayer net;
+    public enum Screen { TITLE, SELECT_REALM, CREATE_REALM, IN_GAME, PAUSED, INVENTORY, CRAFTING_TABLE, CHEST_UI, KILN_UI, SKIN_WARDROBE, MULTIPLAYER, ENCHANT_UI, TINKER_UI, BOOK_UI, SIGN_UI, CATALOG, MODS, VOID_TERMINAL, ANVIL_UI, WAYSTONE_UI, LOOM_UI, SMITH_UI } public final int[] tinkerSlots = new int[3]; public final int[] tinkerCounts = new int[3]; public final int[] enchantSlots = new int[3]; public final int[] enchantCounts = new int[3]; public int enchantSeed = 101, enchantPower = 0; public final int[] backpackIds = new int[18]; public final int[] backpackCounts = new int[18]; public String directIpInput = "127.0.0.1"; public LanMultiplayer net;
     public final int[] invIds = new int[36];
     public final int[] invCounts = new int[36];
     public final int[] craftGrid = new int[4];
@@ -40,12 +40,13 @@ public final class BetaMenuSystem {
      */
     public final int[] invTags = new int[36], backpackTags = new int[18];
     public int cursorTag = 0;
-    public final int[] loomIds = new int[3], loomCounts = new int[3], loomTags = new int[3];   /* v0.1.153 the loom: banner, dye, pattern scroll */
+    public final int[] loomIds = new int[3], loomCounts = new int[3], loomTags = new int[3];
+    public final int[] smithIds = new int[3], smithCounts = new int[3], smithTags = new int[3];   /* v0.1.154 the smithing table: template, piece, material */   /* v0.1.153 the loom: banner, dye, pattern scroll */
     public final Map<String, int[]> chestTags = new HashMap<>();
     /** v0.1.40: how many of an item fit in one slot (its own limit: beds, tools, buckets and runestones stack lower than 64). */
     public static int cap(int id) { return MarshintineStorage.maxStack(id); }
     /** v0.1.151: items that stack only with the same tag (Dyeable Candles by colour, bee homes by their colony, filled bee jars). */
-    public static boolean byTag(int id) { int i = id & 0xFFFF; return i == MarshintineLamps.DYEABLE || i == MarshintineBees.BEE_NEST || i == MarshintineBees.BEEHIVE || i == MarshintineBees.BEE_JAR_FULL || i == MarshintineBanners.BANNER || i == MarshintineBanners.DYEABLE_BED || i == MarshintineBanners.PATTERN_SCROLL; }   /* v0.1.153 banners stack only with the same design, scrolls with the same set */
+    public static boolean byTag(int id) { int i = id & 0xFFFF; return i == MarshintineLamps.DYEABLE || i == MarshintineBees.BEE_NEST || i == MarshintineBees.BEEHIVE || i == MarshintineBees.BEE_JAR_FULL || i == MarshintineBanners.BANNER || i == MarshintineBanners.DYEABLE_BED || i == MarshintineBanners.PATTERN_SCROLL || i == MarshintineTrims.TEMPLATE; }   /* v0.1.153 banners stack only with the same design, scrolls with the same set */
     public static boolean tagged(int id) { return byTag(id) || id == 206 || id == 207 || id == MarshintineFireworks.STAR || id == MarshintineFireworks.ROCKET || MarshintineWriting.isScroll(id); }   /* v0.1.144 bug hunt: scrolls carry their writing in the tag too (moving one lost it) */
     /** v0.1.91: what keeps its tag when it moves: tagged items, and tools (their tag is their wear). */
     public static boolean keepsTag(int id) { return tagged(id) || (id & 0xFFFF) == MarshintineEnchants.BOOK || MarshintineEnchantedScrolls.is(id) || MarshintineWaystations.isWarpScroll(id) || MarshintineToolWear.wears(id) || MarshintineEnchants.enchantable(id); }   // v0.1.92: and anything that can carry enchantments
@@ -201,6 +202,7 @@ public final class BetaMenuSystem {
     /** v0.1.153: a plain banner and a dye (base colour), the Dyeable Bed and dyes (mixed colour), a bed and a dye (the nearest coloured bed). */
     static int[] bannerAndBedCraft(int[] grid, int[] tags) {
         int[] r = MarshintineBanners.dyeCraft(grid, tags); if (r != null) return r;
+        r = MarshintineTrims.copyCraft(grid, tags); if (r != null) return r;   /* v0.1.154 a template copied */
         r = MarshintineBeds.dyeCraft(grid, tags); if (r != null) return r;
         return MarshintineBeds.recolour(grid);
     }
@@ -501,6 +503,8 @@ public final class BetaMenuSystem {
         if (shapes != null) return shapes;
         int[] v1116 = MarshintineSeas.recipe(p, h, w);   /* v0.1.116 the Cobalt and Sky Rods */
         if (v1116 != null) return v1116;
+        int[] v1154 = MarshintineTrims.recipe(p, h, w);   /* v0.1.154 the smithing table */
+        if (v1154 != null) return v1154;
         int[] v1153 = MarshintineBanners.recipe(p, h, w);   /* v0.1.153 the banner and the loom */
         if (v1153 != null) return v1153;
         int[] v1151 = MarshintineLamps.recipe(p, h, w);   /* v0.1.151 candles (and their dyes), sea lamps, Marshstone lamps */
@@ -683,6 +687,8 @@ for (int i = 0; i != 9; i++) if (hit(mx, my, px0 + 14 + i * 40, py0 + 276, 36, 3
     return clickWaystones(mx, my, w, h);   /* v0.1.146 */
 } else if (screen == Screen.LOOM_UI) {
     return MarshintineLoom.click(this, mx, my, w, h, rightClick);   /* v0.1.153 */
+} else if (screen == Screen.SMITH_UI) {
+    return MarshintineSmithing.click(this, mx, my, w, h, rightClick);   /* v0.1.154 */
 } else if (screen == Screen.ANVIL_UI) {
     return clickAnvil(mx, my, w, h, rightClick);   // v0.1.92
 } else if (screen == Screen.ENCHANT_UI) {
@@ -921,6 +927,7 @@ return true;
         giveBack(craftGrid, craftCounts, craftGridTags); giveBack(tableGrid, tableCounts, tableGridTags);
         giveBack(enchantSlots, enchantCounts, enchantTags); giveBack(tinkerSlots, tinkerCounts, tinkerTags); giveBack(anvilIds, anvilCounts, anvilTags);   // v0.1.92: with their tags
         giveBack(loomIds, loomCounts, loomTags);   /* v0.1.153 */
+        giveBack(smithIds, smithCounts, smithTags);   /* v0.1.154 */
         if (cursorId != 0 && cursorCount > 0) giveOrDrop(cursorId, cursorCount, cursorTag);
         cursorId = 0; cursorCount = 0; cursorTag = 0;
     }
@@ -1192,6 +1199,8 @@ return true;
             drawWaystones(w, h);   /* v0.1.146 the Worlds Waystones */
         } else if (screen == Screen.LOOM_UI) {
             MarshintineLoom.draw(this, w, h);   /* v0.1.153 */
+        } else if (screen == Screen.SMITH_UI) {
+            MarshintineSmithing.draw(this, w, h);   /* v0.1.154 */
         } else if (screen == Screen.ANVIL_UI) {
             drawAnvil(w, h);   // v0.1.92
         } else if (screen == Screen.ENCHANT_UI) {
@@ -1606,6 +1615,7 @@ return true;
             MarshintineCurses.swatch(this, x + 6, y + 5, sz - 12, id, tag);   /* v0.1.152 dyed leather */
             MarshintineBanners.slotIcon(this, x + 6, y + 5, sz - 12, id, tag);   /* v0.1.153 the banner's own design */
             MarshintineBeds.swatch(this, x + 6, y + 5, sz - 12, id, tag);
+            if (tag != 0) MarshintineTrims.slotOverlay(x + 6, y + 5, sz - 12, id, tag);   /* v0.1.154 the trim over the picture */
             if (count != 1) { glDisable(GL_TEXTURE_2D); String num = String.valueOf(count); drawText(x + sz - (num.length() * 9) - 3, y + sz - 12, num, 1.4f, 0.99f, 0.97f, 0.98f); }
             if (hasItemGlint(id, x * 31 + y) || hasItemGlint(id, -1) || MarshintineEnchants.any(tag)) drawEnchantShimmer(x + 6, y + 5, sz - 12, id);   // v0.1.93: a pink shimmer over the item itself
             if (MarshintineToolWear.wears(id)) {   // v0.1.91: real wear, carried in the slot's tag
@@ -1621,7 +1631,7 @@ return true;
                 glDisable(GL_TEXTURE_2D); glColor3f(0.1f, 0.1f, 0.1f); fillRect(x + 4, y + sz - 6, sz - 8, 3);
                 glColor3f(1f - pct, pct, 0.25f); fillRect(x + 4, y + sz - 6, (int) ((sz - 8) * pct), 3);
                 if (hovered) { int sIdx = (y > 400) ? ((x - ((1280 - 396) / 2 + 14)) / 40) : -1; String ench = ToolAttributeSystem.slotEnchantName.containsKey(sIdx) ? " [" + ToolAttributeSystem.slotEnchantName.get(sIdx) + " " + ToolAttributeSystem.slotEnchantLevel.get(sIdx) + "]" : ""; hoverTip = blockFullName(id) + " (" + curD + "/" + maxD + ")" + ench; richTip = MarshintineTooltip.forItem(blockFullName(id), tag, curD + "/" + maxD, false, ench.isEmpty() ? null : ench.trim()); }
-            } else if (hovered) { hoverTip = blockFullName(id) + MarshintineBaubles.tip(id); richTip = MarshintineWaystations.isWarpScroll(id) ? MarshintineWaystations.tooltip(tag) : MarshintineWriting.writable(id) ? MarshintineWriting.tooltip(id, tag, blockFullName(id)) : MarshintineTooltip.forItem(blockFullName(id), tag, "", false, MarshintineBaubles.tip(id) + MarshintineEnchantedScrolls.note(id) + MarshintineLamps.note(id, tag) + MarshintineCurses.note(id, tag) + MarshintineBanners.note(id, tag)); }   // v0.1.112: what a bauble does
+            } else if (hovered) { hoverTip = blockFullName(id) + MarshintineBaubles.tip(id); richTip = MarshintineWaystations.isWarpScroll(id) ? MarshintineWaystations.tooltip(tag) : MarshintineWriting.writable(id) ? MarshintineWriting.tooltip(id, tag, blockFullName(id)) : MarshintineTooltip.forItem(blockFullName(id), tag, "", false, MarshintineBaubles.tip(id) + MarshintineEnchantedScrolls.note(id) + MarshintineLamps.note(id, tag) + MarshintineCurses.note(id, tag) + MarshintineBanners.note(id, tag) + MarshintineTrims.note(id, tag)); }   // v0.1.112: what a bauble does
         }
     }
 

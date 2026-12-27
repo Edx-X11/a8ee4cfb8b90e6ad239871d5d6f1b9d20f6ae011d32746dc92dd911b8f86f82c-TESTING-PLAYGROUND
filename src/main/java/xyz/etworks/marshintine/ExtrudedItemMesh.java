@@ -99,6 +99,13 @@ public final class ExtrudedItemMesh {
     }
 
     /** Tests the centre texel of the logical pixel (lx, ly) inside the 64px atlas cell (tx, ty). */
+    /** v0.1.153: which of an item picture's 16x16 pixels are drawn (null when the atlas isn't loaded). */
+    public static boolean[] opaque16(int tx, int ty) {
+        if (atlasImg == null || MarshintineAtlasMap.onIconPage(ty)) return null;
+        boolean[] o = new boolean[256];
+        for (int y = 0; y < 16; y++) for (int x = 0; x < 16; x++) o[y * 16 + x] = isOpaque(tx, ty, x, y);
+        return o;
+    }
     private static boolean isOpaque(int tx, int ty, int lx, int ly) {
         if (atlasImg == null || lx < 0 || ly < 0 || lx >= LOGICAL || ly >= LOGICAL) return false;
         int cellW = atlasImg.getWidth() / 16, cellH = atlasImg.getHeight() / MarshintineAtlasMap.ROWS;

@@ -29,6 +29,7 @@ public final class MarshintineArmourModel {
     public static void head(int[] ids, int[] tags, float light) {
         int id = ids[0]; if (id == 0) return;
         float a = 4 * U + OUT;
+        MarshintineTrims.drawWorn(tags[0], 0, light, -a, -OUT, -a, a, 8 * U + OUT, a);   /* v0.1.154 its trim (drawn first; the piece covers what lies under it) */
         if (leather(id)) MarshintineLeatherArt.helmet(tags[0], light, -a, -OUT, -a, a, 8 * U + OUT, a);
         else shell(id, tags[0], light, 1f, 0, -a, -OUT, -a, a, 8 * U + OUT, a);
         if (id == 281) { glDisable(GL_TEXTURE_2D); glColor3f(0.42f * light, 0.30f * light, 0.14f * light); MarshintineAltarBooks.box(-1.5f * U, 4.5f * U, a, 1.5f * U, 7.5f * U, a + 1.5f * U);   /* the miner's lantern on the brow, lit */
@@ -39,11 +40,13 @@ public final class MarshintineArmourModel {
     public static void body(int[] ids, int[] tags, float light) {
         if (ids[2] != 0) {
             float x = 4 * U + HALF, z = 2 * U + HALF;
+            MarshintineTrims.drawWorn(tags[2], 5, light, -x, 12 * U - HALF, -z, x, 24 * U + HALF, z);
             if (leather(ids[2])) MarshintineLeatherArt.waist(tags[2], light, -x, 12 * U - HALF, -z, x, 24 * U + HALF, z);
             else shell(ids[2], tags[2], light, 0.92f, 5, -x, 12 * U - HALF, -z, x, 24 * U + HALF, z);
         }
         if (ids[1] != 0) {
             float x = 4 * U + OUT, z = 2 * U + OUT;
+            MarshintineTrims.drawWorn(tags[1], 1, light, -x, 12 * U - OUT, -z, x, 24 * U + OUT, z);
             if (leather(ids[1])) MarshintineLeatherArt.chest(tags[1], light, -x, 12 * U - OUT, -z, x, 24 * U + OUT, z);
             else shell(ids[1], tags[1], light, 1f, 1, -x, 12 * U - OUT, -z, x, 24 * U + OUT, z);
         }
@@ -53,6 +56,7 @@ public final class MarshintineArmourModel {
     public static void arm(int[] ids, int[] tags, float light, float aw) {
         int id = ids[1]; if (id == 0) return;
         float x = aw / 2 + OUT, z = 2 * U + OUT;
+        MarshintineTrims.drawWorn(tags[1], 2, light, -x, -0.70f - OUT, -z, x, 0.05f + OUT, z);
         if (leather(id)) MarshintineLeatherArt.sleeve(tags[1], light, -x, -0.70f - OUT, -z, x, 0.05f + OUT, z);
         else shell(id, tags[1], light, 0.9f, 2, -x, -0.70f - OUT, -z, x, 0.05f + OUT, z);
     }
@@ -61,11 +65,13 @@ public final class MarshintineArmourModel {
     public static void leg(int[] ids, int[] tags, float light) {
         if (ids[2] != 0) {
             float x = 2 * U + HALF;
+            MarshintineTrims.drawWorn(tags[2], 4, light, -x, -12 * U - HALF, -x, x, HALF, x);
             if (leather(ids[2])) MarshintineLeatherArt.leg(tags[2], light, -x, -12 * U - HALF, -x, x, HALF, x);
             else shell(ids[2], tags[2], light, 0.92f, 4, -x, -12 * U - HALF, -x, x, HALF, x);
         }
         if (ids[3] != 0) {
             float x = 2 * U + OUT;
+            MarshintineTrims.drawWorn(tags[3], 3, light, -x, -12 * U - OUT, -x, x, OUT, x);
             if (leather(ids[3])) MarshintineLeatherArt.boot(tags[3], light, -x, -12 * U - OUT, -x, x, OUT, x);
             else shell(ids[3], tags[3], light, 0.85f, 3, -x, -12 * U - OUT, -x, x, OUT, x);
         }

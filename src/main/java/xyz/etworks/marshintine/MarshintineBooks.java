@@ -32,6 +32,8 @@ public final class MarshintineBooks {
         public boolean signed;
         /** v0.1.143: 0 a book, 1 a scroll; the dyed page colour and ink colour (indices into MarshintineWriting.DYES, -1 plain). */
         public int kind = 0, paper = -1, ink = -1;
+        /** v0.1.154: a banner bound into the book (its design tag + 1; 0 none), shown down the pages' outer margins. */
+        public int banner = 0;
         public final List<String> pages = new ArrayList<>(List.of(""));
         public final Map<Integer, Stamp> stamps = new HashMap<>();
     }
@@ -86,6 +88,7 @@ public final class MarshintineBooks {
         if (b.kind != 0) sb.append("kind=").append(b.kind).append('\n');   // v0.1.143 (optional: older books read as plain books)
         if (b.paper >= 0) sb.append("paper=").append(b.paper).append('\n');
         if (b.ink >= 0) sb.append("ink=").append(b.ink).append('\n');
+        if (b.banner > 0) sb.append("banner=").append(b.banner).append('\n');   /* v0.1.154 */
         for (int i = 0; i < b.pages.size(); i++) sb.append("page.").append(i).append('=').append(esc(b.pages.get(i))).append('\n');
         for (Map.Entry<Integer, Stamp> e : b.stamps.entrySet()) {
             Stamp s = e.getValue();
@@ -116,6 +119,7 @@ public final class MarshintineBooks {
                     case "kind" -> b.kind = Integer.parseInt(v.trim()) == 1 ? 1 : 0;
                     case "paper" -> b.paper = MarshintineWriting.validDye(Integer.parseInt(v.trim()));
                     case "ink" -> b.ink = MarshintineWriting.validDye(Integer.parseInt(v.trim()));
+                    case "banner" -> b.banner = Math.max(0, Integer.parseInt(v.trim()));   /* v0.1.154 */
                     default -> {
                         if (k.startsWith("page.")) pages.put(Integer.parseInt(k.substring(5)), unesc(v));
                         else if (k.startsWith("stamp.")) {

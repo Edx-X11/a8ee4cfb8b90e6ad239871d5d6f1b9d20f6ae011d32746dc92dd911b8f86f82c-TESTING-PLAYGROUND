@@ -18,6 +18,28 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.154: AranTrumrr Trims
+
+- **The Smithing Table and AranTrumrr Trims.** Craft a Smithing Table from two Cobalt Ingots over four Timber Planks. Lay an AranTrumrr Template, a piece of armour or a tool, and a material on it to give the piece a trim. Trims only change how an item looks. The piece keeps its enchantments, curses, dye and wear.
+- **50 original trims.** There are 30 for armour, including Thistle, Stag, Saltire, Rune, Knotwork, Void Vein, Tidemark, Keeper's Eye, Birlinn, Wolf Fang, Sky Citadel, Nexus Star, Celtic Cross, Tartan Weave and Eon Spiral. There are 20 for tools and weapons, including Bound Grip, Runed Edge, Silver Inlay, Spiral Inlay, Saltire Guard, Eye Gem and Wolf Tooth.
+- **Choose the trim's colour** with one of sixteen metals, gems and shards (Cobalt, Rose Gold, Voidsilver, Gloamite, Ember Garnet, Astral Gold, Loch Pearl and more), or with any dye for that dye's exact colour.
+- **You can see trims everywhere:** on worn armour (on you and on armour stands), on the tool in your hand, on item pictures in every slot, and in the tooltip.
+- **Templates are found in chests** across the realms, and each place has its own: knotwork in shrines, tidemarks in sea temples, crowns and claymores in keeps, runes in monoliths, sky citadels on sky islands, thistles in villages. Each template carries a line of the Keepers' lore. To copy one, craft it surrounded by seven Cobalt Ingots with Smooth Stone below; you get two.
+- **Banners in books.** At a Writer's Table, bind a banner into a book and its design runs down the outer margins of every page. You can unbind it again.
+- **Flags on fence posts.** Place a banner on the side of a fence post and it flies as a flag, held by two iron brackets and rippling out in the wind.
+- **Gentler banner sway.** Banners on poles and walls now swing softly, as in Minecraft.
+- **Bedsheets look better.** A banner bedsheet now covers the bed up to the turned-down white strip under the pillow. The white sheet folds down the sides and lies flat under the pillow, so the bedding looks like one piece. Plain coloured beds get the same white sheet down the sides.
+- One new advancement: AranTrumrr.
+
+### For developers
+
+- **New classes:** `MarshintineTrims` and `MarshintineSmithing`. New items 745 and 746, and standing-stone metas 16 to 19.
+- **How a trim is stored:** a trim is one extra entry in the item's enchantment set (key 10000 + trim code). Enchanting, curses, the anvil and the Sky Forge keep it automatically, and saves are unchanged.
+- **Books:** books gain an optional `banner=` line.
+- **Flags:** banner display entries use 2 in their third value for a flag.
+- **Tests:** V01154TrimsTest runs 89 checks.
+- Removed Attam.
+
 ## Alpha v0.1.153: Banners, Looms and Beds
 
 - **Banners.** Craft a banner from six Heather Wool over a stick, then dye it in the grid for its base colour. Set it up on the ground or hang it on a wall. Its cloth sways in the wind, and when you break it you get it back with its design.
