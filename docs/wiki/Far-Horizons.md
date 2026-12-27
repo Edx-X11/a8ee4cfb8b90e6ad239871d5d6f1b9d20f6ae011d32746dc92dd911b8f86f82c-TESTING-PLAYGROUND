@@ -46,6 +46,34 @@ It is lit by the sun (and dimmed at night) and laid into the haze. With far land
 
 While a tile is being made, a coarser one already made is drawn in its place, so the horizon fills in quickly.
 
+## v0.1.158: built like the near land
+
+![The far land at HIGH detail](../screenshots/far-land-west.jpg)
+
+Since v0.1.158 the far land is built in columns, like the near land, so it reads as the same blocky world all the way to the horizon:
+
+- Each cell is a flat top with real sides down to its lower neighbours: grass over earth, snow over rock, sand over sandstone. Sides darken towards their foot.
+- Colours are the real textures' own colours, read from the terrain atlas (and so from your resource pack), with grass and leaves tinted by their biome exactly as up close.
+- Woods are single tree crowns, not a flat canopy. Steep ground shows rock, cells vary a little in shade like blocks do, and hollows sit in shade.
+
+**The land you have seen.** Every full chunk the game meshes in the overworld leaves its real surface behind: for each column its topmost solid, leafy or watery block (grass, flowers and torches are seen through). Far tiles use that before the generator's guess, so towns, keeps, ruins, trees, lochs and everything you have built still stand on the horizon as they really are.
+
+- A coarse far cell shows its tallest column, so a lone tower or tree is not lost.
+- It is saved with the realm in `far_lod/` (one small compressed file per 32 x 32 chunks, written whole and then moved into place), so the far land of a realm you return to is ready at once.
+- When you see new land, the far tiles there are rebuilt in the background while the old ones are still drawn.
+
+**FAR LAND DETAIL** in Video Settings:
+
+| Setting | Sample size by distance | |
+|---|---|---|
+| LOW | 4 / 8 / 16 blocks | lightest |
+| MEDIUM (default) | 2 / 4 / 8 blocks | |
+| HIGH | 1 / 2 / 4 / 8 blocks | single blocks out to 256 |
+
+Flat runs of the same top are drawn as one quad, so a meadow or a loch costs little. When nothing has been made yet for a tile, a quick coarse one comes first and the fine one follows.
+
+![From above: woods, rivers, beaches and crags](../screenshots/far-land-above.jpg)
+
 ## For developers
 
 - `MarshintineFarTerrain`:
@@ -54,4 +82,7 @@ While a tile is being made, a coarser one already made is drawn in its place, so
   - `fogBlocks` and `fogStart()` set the haze, which the terrain shader shares.
 - `GameOptions.renderDistance` is now 2..100. `SodiumRendererOpt.renderDistance` (full chunks) is `min(renderDistance, 12)`.
 - Showcase `distance N` accepts up to 100.
-- Tests: `V01157FarHorizonsTest`.
+- `capture(chunk)`, `captureSome(world, n)`, `captured(x, z, step)`, `open(realmFolder)`, `save()`; `fillColours(atlas)`; `step(dist, detail)`.
+- `MarshintineRegionStorage.writeAtomicBytes` writes a binary file the safe way.
+- Showcase: `fardetail N`, `cloudmap <file>`.
+- Tests: `V01157FarHorizonsTest`, `V01158FarLandTest`.

@@ -57,6 +57,10 @@ The coverage and shape channels are evened out by rank, so a sky set to 40% cove
 
 Where the shape is strongest the cloud rises highest, so each cloud is a heap with a flat base. The fine layers fray the edges, more towards the top. Under heavy cover a low sheet joins the heaps into an overcast.
 
+**A painted cloud map.** Since v0.1.158 a resource pack (or the game) can give `textures/environment/cloud_map.png`: any size, light where cloud is. Its brightness becomes the clouds' shapes and, blurred, their broad coverage; the fine fraying stays generated. Without one, the clouds use the generated noise.
+
+![Clouds shaped by a painted map, at dusk](../screenshots/cloud-map-dusk.jpg)
+
 **Light.** At each step the shader looks a little way towards the sun to see how much cloud is in the way. That gives:
 
 - bright tops and dark bellies
