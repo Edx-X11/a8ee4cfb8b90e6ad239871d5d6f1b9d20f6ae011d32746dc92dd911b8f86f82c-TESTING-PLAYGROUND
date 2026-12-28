@@ -780,9 +780,11 @@ public final class MarshintineGameApp {
         for (int[] v : nearVents) if (Math.abs(px - (v[0] + 0.5)) < 0.7 && Math.abs(pz - (v[2] + 0.5)) < 0.7 && py >= v[1] && py < v[1] + v[3]) { vy = Math.min(vy + 14.0 * dt, 3.5); }   // vent updraft
         if (riding != null || piloting != null) { onGround = true; vx = vy = vz = 0; peakFallY = py; wasAirborne = false; }
         double mf = (fwd ? 1 : 0) - (bck ? 1 : 0), ms = (rgt ? 1 : 0) - (lft ? 1 : 0), len = Math.hypot(mf, ms);
+        double padScale = 1.0;
+        if (len == 0) { double[] pad = MarshintineGamepad.move(); if (pad != null) { mf = pad[0]; ms = pad[1]; len = Math.hypot(mf, ms); padScale = Math.min(1.0, len); } }   /* v0.1.184 analog walking: tilt a little to creep */
         if (riding != null || piloting != null) { mf = 0; ms = 0; len = 0; }
-        if (len != 0) { BetterStatsTracker.distanceWalked += 4.317 * dt; walkBobPhase += dt * (spr ? 13.5f : 9.5f);
-            mf /= len; ms /= len; walkBobTime += dt * (spr ? 12.0 : 9.0); stepTimer += dt;
+        if (len != 0) { BetterStatsTracker.distanceWalked += 4.317 * dt * padScale; walkBobPhase += dt * (spr ? 13.5f : 9.5f) * (float) padScale;
+            mf = mf / len * padScale; ms = ms / len * padScale; walkBobTime += dt * (spr ? 12.0 : 9.0); stepTimer += dt;
             if (inWater && riding == null && !spectator && stepTimer >= (onGround ? 0.42f : 0.62f)) { stepTimer = 0f; if (onGround) SoundEngine.playSplash(); else SoundEngine.playSwimStroke(); MarshintineParticles.WORLD.splash(px, Math.floor(py) + 0.9, pz, onGround ? 6 : 3); }   // v0.1.5 splashes, visual polish swim strokes
             if (onGround && !inWater && stepTimer >= 0.42f && wet(feetCell)) { stepTimer = 0f; SoundEngine.playSplash(); }   /* visual polish: paddling in the shallows splashes */
             if (onGround && !inWater && stepTimer >= 0.42f) { stepTimer = 0f; int bx = (int) Math.floor(px), by = (int) Math.floor(py - 0.2), bz = (int) Math.floor(pz); if (by >= InfiniteChunkWorld.MIN_Y && by < InfiniteChunkWorld.MAX_Y && chunkWorld.getBlock(bx, by, bz) != AIR) SoundEngine.playStep((byte) MarshintineNaturalSlabs.soundAs(chunkWorld.getBlock(bx, by, bz), chunkWorld.getMeta(bx, by, bz))); }
@@ -1568,6 +1570,7 @@ public final class MarshintineGameApp {
                 glColor3f(0.05f, 0.05f, 0.05f); menu.fillRect(sx + 5, startY + slotSize - 7, slotSize - 10, 3); glColor3f(wc[0], wc[1], wc[2]); menu.fillRect(sx + 5, startY + slotSize - 7, Math.max(1, (int) ((slotSize - 10) * wf)), 3); }
             if (bid != 0 && bcnt != 0) { menu.drawIsometricBlock(sx + 6, startY + 5, slotSize - 12, bid); MarshintineLamps.swatch(menu, sx + 6, startY + 5, slotSize - 12, bid, menu.invTags[i]); MarshintineCurses.swatch(menu, sx + 6, startY + 5, slotSize - 12, bid, menu.invTags[i]); if (MarshintineEnchants.any(menu.invTags[i]) || BetaMenuSystem.hasItemGlint(bid, -1)) menu.drawEnchantShimmer(sx + 6, startY + 5, slotSize - 12, bid); /* v0.1.93 */ if (bcnt != 1) { glDisable(GL_TEXTURE_2D); String num = String.valueOf(bcnt); menu.drawText(sx + slotSize - (num.length() * 9) - 3, startY + slotSize - 13, num, 1.4f, 0.99f, 0.97f, 0.98f); } }
         }
+        MarshintineGamepad.renderPrompts(menu, startX, startY, slotSize, w, h);   /* v0.1.184 button prompts beside the hotbar */
         glDisable(GL_TEXTURE_2D);
     }
 

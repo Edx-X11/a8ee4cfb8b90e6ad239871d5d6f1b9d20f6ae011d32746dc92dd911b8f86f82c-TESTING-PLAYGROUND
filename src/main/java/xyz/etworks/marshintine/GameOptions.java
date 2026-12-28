@@ -108,6 +108,10 @@ public final class GameOptions {
     public static final String[] COLORBLIND_NAMES = {"OFF", "DEUTERANOPIA", "PROTANOPIA", "TRITANOPIA"};
     /** Right-stick look speed, slider 0..1 (0.5 is about 220 degrees a second at full tilt). */
     public static float gamepadLook = 0.5f;
+    /** v0.1.184 Controller Overhaul: the sticks' dead zone, the look response curve (MarshintinePadBinds.CURVES), its own invert, separate vertical speed, button prompts, and the menu pointer's speed. */
+    public static float gamepadDeadzone = 0.15f, gamepadLookY = 0.75f, gamepadPointer = 0.5f;
+    public static int gamepadCurve = 1;
+    public static boolean gamepadInvertY = false, gamepadPrompts = true;
     /** The UI scale steps the options screen cycles through. */
     public static final float[] UI_SCALES = {0.75f, 1.0f, 1.25f, 1.5f, 2.0f};
 
@@ -156,7 +160,7 @@ public final class GameOptions {
         mouseSensitivity = 0.5f; invertMouseY = false; autoJump = false; uiScale = 1.0f;
         toggleSneak = false; toggleSprint = false; toggleAttack = false; ctrlClickUse = MarshintineControls.isMac(); rawMouse = false;
         scrollSensitivity = 1f; invertScroll = false; damageTilt = true; showHand = true; recipeBook = true; mouseTweaks = true; wheelTweak = true; musicToasts = true;
-        fancyWater = true; bloom = true; seaHaar = true; viewBobbing = true; itemSway = true; subtitles = false; gamepad = true; menuPanorama = true; panoramaSpeed = 1f; ambientParticles = true; voidFog = true; seasons = true; lightFlicker = true; aoMode = 1; lightingQuality = 2; betterLight = true; showCoordinates = false; subtitleScale = 1f; subtitleBackground = 0.6f; colorblind = 0; gamepadLook = 0.5f; wayfarerTitles = true; snowDrifts = true; difficulty = 2;
+        fancyWater = true; bloom = true; seaHaar = true; viewBobbing = true; itemSway = true; subtitles = false; gamepad = true; menuPanorama = true; panoramaSpeed = 1f; ambientParticles = true; voidFog = true; seasons = true; lightFlicker = true; aoMode = 1; lightingQuality = 2; betterLight = true; showCoordinates = false; subtitleScale = 1f; subtitleBackground = 0.6f; colorblind = 0; gamepadLook = 0.5f; gamepadDeadzone = 0.15f; gamepadLookY = 0.75f; gamepadPointer = 0.5f; gamepadCurve = 1; gamepadInvertY = false; gamepadPrompts = true; MarshintinePadBinds.layout = MarshintinePadBinds.Layout.CLASSIC; MarshintinePadBinds.resetCustom(); wayfarerTitles = true; snowDrifts = true; difficulty = 2;
         resetKeys();
     }
 
@@ -218,6 +222,13 @@ public final class GameOptions {
             colorblind = intIn(p, "access.colorblind", colorblind, 0, 3);
             gamepad = bool(p, "gamepad.enabled", gamepad);
             gamepadLook = floatIn(p, "gamepad.look", gamepadLook, 0f, 1f);
+            gamepadDeadzone = floatIn(p, "gamepad.deadzone", gamepadDeadzone, 0.05f, 0.4f);   /* v0.1.184 */
+            gamepadLookY = floatIn(p, "gamepad.lookY", gamepadLookY, 0.25f, 1.5f);
+            gamepadPointer = floatIn(p, "gamepad.pointer", gamepadPointer, 0f, 1f);
+            gamepadCurve = intIn(p, "gamepad.curve", gamepadCurve, 0, 2);
+            gamepadInvertY = bool(p, "gamepad.invertY", gamepadInvertY);
+            gamepadPrompts = bool(p, "gamepad.prompts", gamepadPrompts);
+            MarshintinePadBinds.load(p);
             wayfarerTitles = bool(p, "baa.wayfarerTitles", wayfarerTitles);
             snowDrifts = bool(p, "baa.snowDrifts", snowDrifts);
             invertMouseY = bool(p, "invertMouseY", invertMouseY);
@@ -292,6 +303,9 @@ public final class GameOptions {
         p.setProperty("access.colorblind", Integer.toString(colorblind));
         p.setProperty("gamepad.enabled", Boolean.toString(gamepad));
         p.setProperty("gamepad.look", fmt(gamepadLook));
+        p.setProperty("gamepad.deadzone", fmt(gamepadDeadzone)); p.setProperty("gamepad.lookY", fmt(gamepadLookY)); p.setProperty("gamepad.pointer", fmt(gamepadPointer));   /* v0.1.184 */
+        p.setProperty("gamepad.curve", Integer.toString(gamepadCurve)); p.setProperty("gamepad.invertY", Boolean.toString(gamepadInvertY)); p.setProperty("gamepad.prompts", Boolean.toString(gamepadPrompts));
+        MarshintinePadBinds.save(p);
         p.setProperty("baa.wayfarerTitles", Boolean.toString(wayfarerTitles));
         p.setProperty("baa.snowDrifts", Boolean.toString(snowDrifts));
         p.setProperty("invertMouseY", Boolean.toString(invertMouseY));

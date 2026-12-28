@@ -25,7 +25,7 @@ public class MarshintineSettingsScreen {
     public static float mouseSensitivity = 0.5f;
     public static float gammaBrightness = 0.5f;
 
-    public enum Page { MAIN, VIDEO, RBIFLICKERS, AUDIO, CONTROLS, EFFECTS, ACCESS, KEYBINDS }
+    public enum Page { MAIN, VIDEO, RBIFLICKERS, AUDIO, CONTROLS, EFFECTS, ACCESS, KEYBINDS, GAMEPAD }   /* v0.1.184 GAMEPAD */
     public static Page page = Page.MAIN;
 
     /** Set when an option needs every chunk re-meshed (lighting, grass, CTM); the game loop clears it. */
@@ -68,6 +68,7 @@ public class MarshintineSettingsScreen {
     /** ESC: cancels a pending rebind, otherwise acts like Done on the current page. */
     public static void back() {
         if (awaitingKey != null) { awaitingKey = null; return; }
+        if (MarshintineGamepad.awaiting != null) { MarshintineGamepad.awaiting = null; return; }   /* v0.1.184 */
         done();
     }
 
@@ -75,9 +76,9 @@ public class MarshintineSettingsScreen {
         boolean ok = GameOptions.save();
         MarshintineLuantiPolishEngine.saveConfig();
         lastSaveNote = ok ? "" : "COULD NOT SAVE OPTIONS.PROPERTIES";
-        dragSlider = -1; awaitingKey = null;
+        dragSlider = -1; awaitingKey = null; MarshintineGamepad.awaiting = null;
         if (page == Page.RBIFLICKERS || page == Page.EFFECTS) page = Page.VIDEO;
-        else if (page == Page.KEYBINDS) page = Page.CONTROLS;   // v0.1.27
+        else if (page == Page.KEYBINDS || page == Page.GAMEPAD) page = Page.CONTROLS;   // v0.1.27 (v0.1.184 and the controller page)
         else if (page != Page.MAIN) page = Page.MAIN;
         else { open = false; ReesesOptionsScreen.open = false; }
     }
@@ -311,8 +312,55 @@ public class MarshintineSettingsScreen {
                     GameOptions.toggleAttack = false; GameOptions.ctrlClickUse = MarshintineControls.isMac(); GameOptions.scrollSensitivity = 1f; MarshintineControls.clearLatches();
                 }));
                 y += ROW + 8;
-                out.add(button(cx - BW / 2, y, BW, "KEY BINDS...", () -> { page = Page.KEYBINDS; bindPage = 0; }));
+                out.add(button(left, y, BW, "KEY BINDS...", () -> { page = Page.KEYBINDS; bindPage = 0; }));
+                out.add(button(right, y, BW, "CONTROLLER...", () -> page = Page.GAMEPAD));   /* v0.1.184 */
                 y += ROW + 16;
+                out.add(button(cx - BW / 2, y, BW, "DONE", MarshintineSettingsScreen::done));
+            }
+            case GAMEPAD -> {   /* v0.1.184 Controller Overhaul: layout, sticks, prompts, and every button rebound by pressing it */
+                int y = Math.max(40, h / 2 - 250);
+                MarshintinePadBinds.Family fam = MarshintineGamepad.family();
+                String pad = MarshintineGamepad.connectedName();
+                out.add(button(left, y, BW, "CONTROLLER: " + (GameOptions.gamepad ? (pad.isEmpty() ? "ON (NONE FOUND)" : "ON") : "OFF"), () -> { GameOptions.gamepad = !GameOptions.gamepad; GameOptions.apply(); }));
+                out.add(button(right, y, BW, "LAYOUT: " + MarshintinePadBinds.layout, () -> { MarshintinePadBinds.Layout[] ls = MarshintinePadBinds.Layout.values(); MarshintinePadBinds.layout = ls[(MarshintinePadBinds.layout.ordinal() + 1) % ls.length]; GameOptions.apply(); }));
+                y += ROW;
+                out.add(slider(left, y, BW, new Slider() {
+                    public float get() { return GameOptions.gamepadLook; }
+                    public void set(float v) { GameOptions.gamepadLook = Math.round(v * 100f) / 100f; GameOptions.apply(); }
+                    public String label() { return "LOOK SPEED: " + Math.round(GameOptions.gamepadLook * 200f) + "%"; }
+                }));
+                out.add(slider(right, y, BW, new Slider() {
+                    public float get() { return (GameOptions.gamepadLookY - 0.25f) / 1.25f; }
+                    public void set(float v) { GameOptions.gamepadLookY = Math.round((0.25f + v * 1.25f) * 20f) / 20f; GameOptions.apply(); }
+                    public String label() { return "UP AND DOWN: " + Math.round(GameOptions.gamepadLookY * 100f) + "% OF ACROSS"; }
+                }));
+                y += ROW;
+                out.add(slider(left, y, BW, new Slider() {
+                    public float get() { return (GameOptions.gamepadDeadzone - 0.05f) / 0.35f; }
+                    public void set(float v) { GameOptions.gamepadDeadzone = Math.round((0.05f + v * 0.35f) * 100f) / 100f; GameOptions.apply(); }
+                    public String label() { return "DEAD ZONE: " + Math.round(GameOptions.gamepadDeadzone * 100f) + "%"; }
+                }));
+                out.add(button(right, y, BW, "AIM CURVE: " + MarshintinePadBinds.CURVES[GameOptions.gamepadCurve], () -> { GameOptions.gamepadCurve = (GameOptions.gamepadCurve + 1) % 3; GameOptions.apply(); }));
+                y += ROW;
+                out.add(button(left, y, BW, "INVERT LOOK (PAD): " + onOff(GameOptions.gamepadInvertY), () -> { GameOptions.gamepadInvertY = !GameOptions.gamepadInvertY; GameOptions.apply(); }));
+                out.add(slider(right, y, BW, new Slider() {
+                    public float get() { return GameOptions.gamepadPointer; }
+                    public void set(float v) { GameOptions.gamepadPointer = Math.round(v * 100f) / 100f; GameOptions.apply(); }
+                    public String label() { return "MENU POINTER SPEED: " + Math.round(GameOptions.gamepadPointer * 200f) + "%"; }
+                }));
+                y += ROW;
+                out.add(button(left, y, BW, "BUTTON PROMPTS: " + onOff(GameOptions.gamepadPrompts), () -> { GameOptions.gamepadPrompts = !GameOptions.gamepadPrompts; GameOptions.apply(); }));
+                out.add(button(right, y, BW, "RESET BUTTONS", () -> { MarshintinePadBinds.resetCustom(); MarshintinePadBinds.layout = MarshintinePadBinds.Layout.CLASSIC; GameOptions.apply(); }));
+                y += ROW + 10;
+                MarshintinePadBinds.Action[] acts = MarshintinePadBinds.Action.values();
+                for (int i = 0; i < acts.length; i++) {
+                    MarshintinePadBinds.Action a = acts[i];
+                    boolean wait = MarshintineGamepad.awaiting == a;
+                    String lab = a.label + ": " + (wait ? "> PRESS A BUTTON <" : MarshintinePadBinds.label(fam, MarshintinePadBinds.input(a)));
+                    out.add(button(i % 2 == 0 ? left : right, y, BW, lab, () -> MarshintineGamepad.awaiting = MarshintineGamepad.awaiting == a ? null : a));
+                    if (i % 2 == 1) y += ROW - 4;
+                }
+                y += ROW + 6;
                 out.add(button(cx - BW / 2, y, BW, "DONE", MarshintineSettingsScreen::done));
             }
             case KEYBINDS -> {   // v0.1.27: every action, keyboard or mouse, a page at a time
@@ -410,12 +458,13 @@ public class MarshintineSettingsScreen {
         String title = switch (page) {
             case MAIN -> "OPTIONS"; case VIDEO -> "VIDEO SETTINGS"; case RBIFLICKERS -> "RBIFLICKERS";
             case AUDIO -> "AUDIO AND MUSIC"; case CONTROLS -> "MOUSE, TOUCHPAD AND CONTROLS"; case KEYBINDS -> "KEY BINDS";
-            case EFFECTS -> "WATER, BLOOM AND HAAR"; case ACCESS -> "ACCESSIBILITY";
+            case EFFECTS -> "WATER, BLOOM AND HAAR"; case ACCESS -> "ACCESSIBILITY"; case GAMEPAD -> "CONTROLLER";
         };
         java.util.List<Widget> ws = layout(w, h);
         int titleY = ws.isEmpty() ? 40 : ws.get(0).y - 46;
         menu.drawCentered(cx, titleY, title, 2.6f, 0.99f, 0.97f, 0.98f);
         if (page == Page.KEYBINDS) menu.drawCentered(cx, titleY + 26, "CLICK AN ACTION, THEN PRESS A KEY OR MOUSE BUTTON. ESC CANCELS.", 1.1f, 0.72f, 0.65f, 0.77f);
+        if (page == Page.GAMEPAD) menu.drawCentered(cx, titleY + 26, MarshintineGamepad.connectedName().isEmpty() ? "NO CONTROLLER FOUND: PLUG ONE IN ANY TIME" : MarshintineGamepad.connectedName().toUpperCase(java.util.Locale.ROOT) + "  (" + MarshintineGamepad.family() + " BUTTONS)  CLICK AN ACTION, THEN PRESS ITS BUTTON", 1.1f, 0.72f, 0.65f, 0.77f);
         if (page == Page.CONTROLS) menu.drawCentered(cx, titleY + 26, "TOUCHPAD: TRY THE PRESET, OR BIND BREAK AND PLACE TO KEYS IN KEY BINDS", 1.1f, 0.72f, 0.65f, 0.77f);
 
         double mx = menu.mouseX, my = menu.mouseY;

@@ -83,6 +83,8 @@ keys), 20 to a page, and marks a code used by two actions with `(TWICE)`. The me
 the triggers are mouse buttons (marked `synthetic`), the face and shoulder buttons tap whatever key or button the
 matching action is bound to (`tapBound`), and the right stick turns the camera.
 
+Since v0.1.184 which button does what comes from `MarshintinePadBinds` (layouts, custom binds, button names by pad family, dead zone and aim curves), and the left stick walks with analog speed through `MarshintineGamepad.move()`. See [Playing with a Controller](Controller.md).
+
 ## Tests
 `V0127ControlsTest`: defaults, remapping (left-handed swap, keyboard break and place, side buttons, Ctrl+Click,
 gamepad after a rebind), toggles and latches, scroll arithmetic, save and load (including broken values and old

@@ -20,6 +20,7 @@ Marshintine is a voxel sandbox set in a stylised Scottish Highlands, written in 
 | [Server Plugins and Tools](Server-Plugins.md) | jar, RBIScript and RbiJS plugins, plugin configs, game rules, operators, restart and automatic updates, the setup tools |
 | [Audio](Audio.md) | the mixer, output, sound effects, rain and wind, music |
 | [Input and Options](Input-and-Options.md) | options file, bindings, the controls layer, touchpad helpers, gamepad |
+| [Playing with a Controller](Controller.md) | layouts, rebinding every button, Xbox/PlayStation/Nintendo button names, analog walking, dead zone and aim curve, prompts (v0.1.184) |
 | [Enchanting and Relics](Enchanting-and-Relics.md) | enchantment sets, the altar and anvil, Sky relics and levels past the altar |
 | [Fishing](Fishing.md) | every world's fish, treasure, rods, Lure and Luck of the Deep, the Fisher's Logs |
 | [Lore](Lore.md) | the War of Realms, the Five Knights of Yemora, the Eloyion, the Nexus, the books |
@@ -46,5 +47,5 @@ Marshintine is a voxel sandbox set in a stylised Scottish Highlands, written in 
 | [Screenshots](Screenshots.md) | the world, the Hollow and the menus |
 | [Version History](Version-History.md) | a short history from v0.1.0 to today |
 
-**Current version:** Alpha v0.1.183. Ids and save formats are append-only: see
+**Current version:** Alpha v0.1.184. Ids and save formats are append-only: see
 [IDS.md](../../IDS.md).

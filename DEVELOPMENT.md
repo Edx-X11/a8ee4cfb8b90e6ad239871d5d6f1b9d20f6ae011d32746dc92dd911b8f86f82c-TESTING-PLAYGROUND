@@ -78,9 +78,10 @@ section per fix (what broke, where, what must stay). Read the newest ones before
 - v0.1.181 Bottles, Jars and the Press: sea shale and sea shale glass (generation 175), the Press, bottles, jars and crocks as models, pickling in brine, a pickled kind of every food.
 - v0.1.182 The Drying Rack: jerky, dried salmon and stockfish, leather from raw hides, Monster Flesh and Monster Jerky; pickled kinds for all of them.
 - v0.1.183 Weaving at the Loom: a tartan page on the Loom (two wool and a dye make four), and six Loom-only tartans with their carpets.
-- Next: v0.1.184 the Controller Overhaul.
+- v0.1.184 the Controller Overhaul: a Controller options page, layouts and rebinding, pad-family button names, analog walking, round dead zone and aim curves, and button prompts.
+- Next: v0.1.185 the Highland Larder (crops, cooking, food you can set down, Glowbells).
 - Then:
-  the Highland Larder (crops, cooking, food you can set down, Glowbells), Feats
+  Feats
   (achievements), brewing and the copper still, pack sync and Server Textures for servers.
 - Before release: **Profiles and Stores**. Store builds for Steam (Steamworks), Epic (Epic Online Services), GOG
   (DRM-free, optional Galaxy) and itch.io; single player works offline everywhere; a profile is linked once to a

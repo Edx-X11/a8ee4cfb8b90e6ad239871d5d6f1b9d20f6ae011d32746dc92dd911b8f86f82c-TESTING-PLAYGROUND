@@ -18,6 +18,17 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.184: the Controller Overhaul
+
+- **A Controller page in the options** (Controls → Controller…). It holds the layout, look speed with a separate up-and-down speed, a round dead zone, an aim curve (Linear, Smooth or Precise), invert look for the pad alone, menu pointer speed, and button prompts on or off.
+- **Rebind every button.** Click an action, then press its button. If another action had that button, the two swap, so no button ever does two things. You can also pick a ready-made layout: **Classic**, **Southpaw** (sticks swapped) or **Bumpers** (attack and use on the bumpers, the hotbar on the triggers).
+- **Your pad's own button names.** Xbox, PlayStation and Switch Pro controllers are told apart, so the options and prompts say A, Cross or B for the same button, in the right colours.
+- **Analog walking.** Tilt the stick a little to creep. The keyboard still takes over whenever a key is held.
+- **Button prompts** beside the hotbar and in the corner, which follow your layout and binds.
+- **Better menus with a pad.** The D-pad steps the pointer one slot at a time, and chat says when a controller connects or leaves.
+- 52 new checks.
+- Removed Attam.
+
 ## Alpha v0.1.183: Weaving at the Loom
 
 - **The Loom weaves tartan.** Its new TARTAN page shows every sett as a swatch of the cloth itself. Put two wool of any colour and a dye in the Loom, pick a sett, and take four tartan off it. That's cheaper than the workbench, and it doesn't need the sett's own colours.
