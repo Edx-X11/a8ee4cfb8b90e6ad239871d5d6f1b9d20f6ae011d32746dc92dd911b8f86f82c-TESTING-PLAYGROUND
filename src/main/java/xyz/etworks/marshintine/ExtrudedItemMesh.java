@@ -43,7 +43,7 @@ public final class ExtrudedItemMesh {
      */
     public static void drawExtrudedItem(int texId, int tx, int ty, float light) {
         if (MarshintineAtlasMap.onIconPage(ty)) {   // v0.1.17: a dynamic item's icon page (flat, double-sided)
-            int id = MarshintineItemRegistry.DYNAMIC_FIRST + (ty - MarshintineAtlasMap.DYNAMIC_ROW0) * 16 + tx;
+            int id = MarshintineAtlasMap.pageFirst() + (ty - MarshintineAtlasMap.DYNAMIC_ROW0) * 16 + tx;   /* v0.1.180 */
             MarshintineIconPages.drawInWorld(id, light, texId);
             return;
         }

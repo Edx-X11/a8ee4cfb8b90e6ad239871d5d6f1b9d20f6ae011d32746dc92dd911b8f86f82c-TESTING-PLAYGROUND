@@ -97,6 +97,7 @@ public final class MarshintineFlatBlocks {
         MarshintineWoods.register();   /* v0.1.178 Highland Woods: Scots pine, rowan and alder */
         MarshintineWoods.registerStonecrust();
         MarshintineColour.register();   /* v0.1.179 World of Colour: wool, carpets, tartan, harling */
+        MarshintinePottery.register();   /* v0.1.180 pottery and flower pots */
     }
 
     public static boolean isFlat(int id) { return id >= FIRST && BY_ID.containsKey(id); }
@@ -202,6 +203,7 @@ public final class MarshintineFlatBlocks {
         if (g2 != null) return g2;
         int[] g3 = MarshintineWoods.recipe(p, h, w);   /* v0.1.178 */
         if (g3 == null) g3 = MarshintineColour.recipe(p, h, w);   /* v0.1.179 */
+        if (g3 == null) g3 = MarshintinePottery.recipe(p, h, w);   /* v0.1.180 */
         return g3 != null ? g3 : MarshintineSmokeworks.recipe(p, h, w);   /* v0.1.177 */
     }
     private static boolean all4(int[] p, int id) { return p[0] == id && p[1] == id && p[2] == id && p[3] == id; }
@@ -217,6 +219,7 @@ public final class MarshintineFlatBlocks {
         MarshintineSmokeworks.paintTerrain(sheet, w, cell);   /* v0.1.177 */
         MarshintineWoods.paintTerrain(sheet, w, cell);   /* v0.1.178 */
         MarshintineColour.paintTerrain(sheet, w, cell);   /* v0.1.179 */
+        MarshintinePottery.paintTerrain(sheet, w, cell);   /* v0.1.180 */
     }
 
     /** The item picture of a flattened block: a little cube of its own faces. */
@@ -228,6 +231,7 @@ public final class MarshintineFlatBlocks {
         if (MarshintineSmokeworks.owns(id)) return MarshintineSmokeworks.icon16(id);   /* v0.1.177 */
         if (MarshintineWoods.owns(id)) return MarshintineWoods.icon16(id);   /* v0.1.178 */
         if (MarshintineColour.owns(id)) return MarshintineColour.icon16(id);   /* v0.1.179 */
+        if (MarshintinePottery.owns(id)) return MarshintinePottery.icon16(id);   /* v0.1.180 */
         int[] t = new int[256];
         MarshintineAtlasExt.cube(t, face16(d.top()), face16(d.side()));
         return t;

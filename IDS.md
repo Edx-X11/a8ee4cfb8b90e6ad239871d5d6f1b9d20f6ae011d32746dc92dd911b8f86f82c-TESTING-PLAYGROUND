@@ -625,6 +625,67 @@ Creature kinds 23 (Storm Sentinel) and 24 (Sky Wisp) are the citadel guardians (
 | 995 | duck_egg_paint_pot | Duck Egg Paint Pot | item, 24 uses, then a bowl (v0.1.179) |
 | 996 | sage_paint_pot | Sage Paint Pot | item, 24 uses, then a bowl (v0.1.179) |
 | 997 | heather_paint_pot | Heather Paint Pot | item, 24 uses, then a bowl (v0.1.179) |
+| 998 | unfired_pot | Unfired Pot | flattened pottery model (carrier Highland Bricks 195; meta bits 0..1 facing, bit 2 planted) (v0.1.180) |
+| 999 | unfired_jug | Unfired Jug | flattened pottery model (carrier Highland Bricks 195; meta bits 0..1 facing, bit 2 planted) (v0.1.180) |
+| 1000 | unfired_urn | Unfired Urn | flattened pottery model (carrier Highland Bricks 195; meta bits 0..1 facing, bit 2 planted) (v0.1.180) |
+| 1001 | unfired_flower_pot | Unfired Flower Pot | flattened pottery model (carrier Highland Bricks 195; meta bits 0..1 facing, bit 2 planted) (v0.1.180) |
+| 1002 | terracotta_pot | Terracotta Pot | flattened pottery model (carrier Highland Bricks 195; meta bits 0..1 facing, bit 2 planted) (v0.1.180) |
+| 1003 | terracotta_jug | Terracotta Jug | flattened pottery model (carrier Highland Bricks 195; meta bits 0..1 facing, bit 2 planted) (v0.1.180) |
+| 1004 | terracotta_urn | Terracotta Urn | flattened pottery model (carrier Highland Bricks 195; meta bits 0..1 facing, bit 2 planted) (v0.1.180) |
+| 1005 | terracotta_flower_pot | Terracotta Flower Pot | flattened pottery model (carrier Highland Bricks 195; meta bits 0..1 facing, bit 2 planted) (v0.1.180) |
+| 1006 | celadon_pot | Celadon Pot | flattened pottery model (carrier Highland Bricks 195; meta bits 0..1 facing, bit 2 planted) (v0.1.180) |
+| 1007 | cobalt_pot | Cobalt Pot | flattened pottery model (carrier Highland Bricks 195; meta bits 0..1 facing, bit 2 planted) (v0.1.180) |
+| 1008 | oxblood_pot | Oxblood Pot | flattened pottery model (carrier Highland Bricks 195; meta bits 0..1 facing, bit 2 planted) (v0.1.180) |
+| 1009 | honey_pot | Honey Pot | flattened pottery model (carrier Highland Bricks 195; meta bits 0..1 facing, bit 2 planted) (v0.1.180) |
+| 1010 | tenmoku_pot | Tenmoku Pot | flattened pottery model (carrier Highland Bricks 195; meta bits 0..1 facing, bit 2 planted) (v0.1.180) |
+| 1011 | ash_white_pot | Ash White Pot | flattened pottery model (carrier Highland Bricks 195; meta bits 0..1 facing, bit 2 planted) (v0.1.180) |
+| 1012 | heather_pot | Heather Pot | flattened pottery model (carrier Highland Bricks 195; meta bits 0..1 facing, bit 2 planted) (v0.1.180) |
+| 1013 | sea_green_pot | Sea Green Pot | flattened pottery model (carrier Highland Bricks 195; meta bits 0..1 facing, bit 2 planted) (v0.1.180) |
+| 1014 | celadon_jug | Celadon Jug | flattened pottery model (carrier Highland Bricks 195; meta bits 0..1 facing, bit 2 planted) (v0.1.180) |
+| 1015 | cobalt_jug | Cobalt Jug | flattened pottery model (carrier Highland Bricks 195; meta bits 0..1 facing, bit 2 planted) (v0.1.180) |
+| 1016 | oxblood_jug | Oxblood Jug | flattened pottery model (carrier Highland Bricks 195; meta bits 0..1 facing, bit 2 planted) (v0.1.180) |
+| 1017 | honey_jug | Honey Jug | flattened pottery model (carrier Highland Bricks 195; meta bits 0..1 facing, bit 2 planted) (v0.1.180) |
+| 1018 | tenmoku_jug | Tenmoku Jug | flattened pottery model (carrier Highland Bricks 195; meta bits 0..1 facing, bit 2 planted) (v0.1.180) |
+| 1019 | ash_white_jug | Ash White Jug | flattened pottery model (carrier Highland Bricks 195; meta bits 0..1 facing, bit 2 planted) (v0.1.180) |
+| 1020 | heather_jug | Heather Jug | flattened pottery model (carrier Highland Bricks 195; meta bits 0..1 facing, bit 2 planted) (v0.1.180) |
+| 1021 | sea_green_jug | Sea Green Jug | flattened pottery model (carrier Highland Bricks 195; meta bits 0..1 facing, bit 2 planted) (v0.1.180) |
+| 1022 | celadon_urn | Celadon Urn | flattened pottery model (carrier Highland Bricks 195; meta bits 0..1 facing, bit 2 planted) (v0.1.180) |
+| 1023 | cobalt_urn | Cobalt Urn | flattened pottery model (carrier Highland Bricks 195; meta bits 0..1 facing, bit 2 planted) (v0.1.180) |
+| 1024 | oxblood_urn | Oxblood Urn | flattened pottery model (carrier Highland Bricks 195; meta bits 0..1 facing, bit 2 planted) (v0.1.180) |
+| 1025 | honey_urn | Honey Urn | flattened pottery model (carrier Highland Bricks 195; meta bits 0..1 facing, bit 2 planted) (v0.1.180) |
+| 1026 | tenmoku_urn | Tenmoku Urn | flattened pottery model (carrier Highland Bricks 195; meta bits 0..1 facing, bit 2 planted) (v0.1.180) |
+| 1027 | ash_white_urn | Ash White Urn | flattened pottery model (carrier Highland Bricks 195; meta bits 0..1 facing, bit 2 planted) (v0.1.180) |
+| 1028 | heather_urn | Heather Urn | flattened pottery model (carrier Highland Bricks 195; meta bits 0..1 facing, bit 2 planted) (v0.1.180) |
+| 1029 | sea_green_urn | Sea Green Urn | flattened pottery model (carrier Highland Bricks 195; meta bits 0..1 facing, bit 2 planted) (v0.1.180) |
+| 1030 | celadon_flower_pot | Celadon Flower Pot | flattened pottery model (carrier Highland Bricks 195; meta bits 0..1 facing, bit 2 planted) (v0.1.180) |
+| 1031 | cobalt_flower_pot | Cobalt Flower Pot | flattened pottery model (carrier Highland Bricks 195; meta bits 0..1 facing, bit 2 planted) (v0.1.180) |
+| 1032 | oxblood_flower_pot | Oxblood Flower Pot | flattened pottery model (carrier Highland Bricks 195; meta bits 0..1 facing, bit 2 planted) (v0.1.180) |
+| 1033 | honey_flower_pot | Honey Flower Pot | flattened pottery model (carrier Highland Bricks 195; meta bits 0..1 facing, bit 2 planted) (v0.1.180) |
+| 1034 | tenmoku_flower_pot | Tenmoku Flower Pot | flattened pottery model (carrier Highland Bricks 195; meta bits 0..1 facing, bit 2 planted) (v0.1.180) |
+| 1035 | ash_white_flower_pot | Ash White Flower Pot | flattened pottery model (carrier Highland Bricks 195; meta bits 0..1 facing, bit 2 planted) (v0.1.180) |
+| 1036 | heather_flower_pot | Heather Flower Pot | flattened pottery model (carrier Highland Bricks 195; meta bits 0..1 facing, bit 2 planted) (v0.1.180) |
+| 1037 | sea_green_flower_pot | Sea Green Flower Pot | flattened pottery model (carrier Highland Bricks 195; meta bits 0..1 facing, bit 2 planted) (v0.1.180) |
+| 1038 | unfired_knotwork_pot | Unfired Knotwork Pot | flattened pottery model (carrier Highland Bricks 195; meta bits 0..1 facing, bit 2 planted) (v0.1.180) |
+| 1039 | unfired_spiral_pot | Unfired Spiral Pot | flattened pottery model (carrier Highland Bricks 195; meta bits 0..1 facing, bit 2 planted) (v0.1.180) |
+| 1040 | unfired_beast_pot | Unfired Beast Pot | flattened pottery model (carrier Highland Bricks 195; meta bits 0..1 facing, bit 2 planted) (v0.1.180) |
+| 1041 | unfired_stag_pot | Unfired Stag Pot | flattened pottery model (carrier Highland Bricks 195; meta bits 0..1 facing, bit 2 planted) (v0.1.180) |
+| 1042 | unfired_salmon_pot | Unfired Salmon Pot | flattened pottery model (carrier Highland Bricks 195; meta bits 0..1 facing, bit 2 planted) (v0.1.180) |
+| 1043 | unfired_knotwork_urn | Unfired Knotwork Urn | flattened pottery model (carrier Highland Bricks 195; meta bits 0..1 facing, bit 2 planted) (v0.1.180) |
+| 1044 | unfired_spiral_urn | Unfired Spiral Urn | flattened pottery model (carrier Highland Bricks 195; meta bits 0..1 facing, bit 2 planted) (v0.1.180) |
+| 1045 | unfired_beast_urn | Unfired Beast Urn | flattened pottery model (carrier Highland Bricks 195; meta bits 0..1 facing, bit 2 planted) (v0.1.180) |
+| 1046 | unfired_stag_urn | Unfired Stag Urn | flattened pottery model (carrier Highland Bricks 195; meta bits 0..1 facing, bit 2 planted) (v0.1.180) |
+| 1047 | unfired_salmon_urn | Unfired Salmon Urn | flattened pottery model (carrier Highland Bricks 195; meta bits 0..1 facing, bit 2 planted) (v0.1.180) |
+| 1048 | knotwork_pot | Knotwork Pot | flattened pottery model (carrier Highland Bricks 195; meta bits 0..1 facing, bit 2 planted) (v0.1.180) |
+| 1049 | spiral_pot | Spiral Pot | flattened pottery model (carrier Highland Bricks 195; meta bits 0..1 facing, bit 2 planted) (v0.1.180) |
+| 1050 | beast_pot | Beast Pot | flattened pottery model (carrier Highland Bricks 195; meta bits 0..1 facing, bit 2 planted) (v0.1.180) |
+| 1051 | stag_pot | Stag Pot | flattened pottery model (carrier Highland Bricks 195; meta bits 0..1 facing, bit 2 planted) (v0.1.180) |
+| 1052 | salmon_pot | Salmon Pot | flattened pottery model (carrier Highland Bricks 195; meta bits 0..1 facing, bit 2 planted) (v0.1.180) |
+| 1053 | knotwork_urn | Knotwork Urn | flattened pottery model (carrier Highland Bricks 195; meta bits 0..1 facing, bit 2 planted) (v0.1.180) |
+| 1054 | spiral_urn | Spiral Urn | flattened pottery model (carrier Highland Bricks 195; meta bits 0..1 facing, bit 2 planted) (v0.1.180) |
+| 1055 | beast_urn | Beast Urn | flattened pottery model (carrier Highland Bricks 195; meta bits 0..1 facing, bit 2 planted) (v0.1.180) |
+| 1056 | stag_urn | Stag Urn | flattened pottery model (carrier Highland Bricks 195; meta bits 0..1 facing, bit 2 planted) (v0.1.180) |
+| 1057 | salmon_urn | Salmon Urn | flattened pottery model (carrier Highland Bricks 195; meta bits 0..1 facing, bit 2 planted) (v0.1.180) |
+| 1058 | potters_knife | Potter'S Knife | item, 64 uses (v0.1.180) |
 
 **The Flattening (v0.1.170).** Block ids are no longer limited to one byte. A chunk keeps a second, 16-bit layer for ids
 above 255; a cell holding such a *flattened block* keeps its carrier (a legacy block that behaves the same) in the byte.
@@ -632,7 +693,7 @@ A flattened block's id is also its item id, from 772 up to 65,535, append-only l
 name (`marshintine:<item key>`; states without an item take brackets, `marshintine:timber_stairs[129]`), and each realm
 keeps `blocks.palette` (id and name per line) so ids that ever move are converted after a backup. New blocks from now on
 are flattened blocks, not states. Terrain extension tiles 256..263 are the first flattened blocks' faces. Next free:
-item and block 998, stone state 162, standing-stone meta 45, cluster-host meta 200, tile 386 (mob tile 148, mob kind 41). v0.1.179 World of Colour: 934..953 wool (16 dyes, then cream, fawn, moorit and Hebridean grey fleece), 954..973 carpets, 974..979 tartans, 980..985 tartan carpets, 986..991 harling, 992..997 Paint Pots (items); tiles 354..385; flattened shape SHAPE_CARPET 8 (carrier Lily Pad 230). v0.1.178 Highland Woods: 920..931 Scots pine, rowan and alder (log, planks, leaves, sapling), 932 Rowan Berries, 933 Stonecrust Log, tiles 333..353; flattened shapes SHAPE_LOG 6 and SHAPE_SPRITE 7, flag FLAG_OWN_COLOUR 2. v0.1.177 Smokehouse and Bloomery: 910..911 flattened workshops, 912..919 items, tiles 327..332. v0.1.172 Glassworks II: items and blocks 853..909 (copper families of 4 stages + 4 waxed: blocks, cut copper, copper glass, panes, doors, trapdoors; four bars; glass doors and trapdoors), tiles 291..326; shaped items of a flattened material set tag bit 0x40000000 with the id in the low 16 bits. v0.1.171 Glassworks: items and blocks 778..852 (22 glasses as blocks, panes and slabs; wrought iron bars; copper bars in four weathering stages and waxed), terrain extension tiles 264..290; the atlases are 64 rows tall (items to 1096).
+item and block 1059, stone state 162, standing-stone meta 45, cluster-host meta 200, tile 407 (mob tile 148, mob kind 41). v0.1.180 Pottery and Flower Pots (and built-in ids now run to 16383; mod and data-file items start at 16384, icons of built-ins past 1096 on icon pages): 998..1001 unfired pot, jug, urn, flower pot; 1002..1005 terracotta; 1006..1037 glazed (shape*8 + glaze); 1038..1047 unfired carved pot/urn (5 designs each); 1048..1057 carved; 1058 Potter's Knife; tiles 386..406; realm file data/flowerpots.txt (key, plant item). v0.1.179 World of Colour: 934..953 wool (16 dyes, then cream, fawn, moorit and Hebridean grey fleece), 954..973 carpets, 974..979 tartans, 980..985 tartan carpets, 986..991 harling, 992..997 Paint Pots (items); tiles 354..385; flattened shape SHAPE_CARPET 8 (carrier Lily Pad 230). v0.1.178 Highland Woods: 920..931 Scots pine, rowan and alder (log, planks, leaves, sapling), 932 Rowan Berries, 933 Stonecrust Log, tiles 333..353; flattened shapes SHAPE_LOG 6 and SHAPE_SPRITE 7, flag FLAG_OWN_COLOUR 2. v0.1.177 Smokehouse and Bloomery: 910..911 flattened workshops, 912..919 items, tiles 327..332. v0.1.172 Glassworks II: items and blocks 853..909 (copper families of 4 stages + 4 waxed: blocks, cut copper, copper glass, panes, doors, trapdoors; four bars; glass doors and trapdoors), tiles 291..326; shaped items of a flattened material set tag bit 0x40000000 with the id in the low 16 bits. v0.1.171 Glassworks: items and blocks 778..852 (22 glasses as blocks, panes and slabs; wrought iron bars; copper bars in four weathering stages and waxed), terrain extension tiles 264..290; the atlases are 64 rows tall (items to 1096).
 
 Undercity machinery (v0.1.137), Smooth Stone states with no item and no drop: 117 empty Starcradle (tile 210), 118 dead
 portal (211), 119 breaker open (tile 212), 120 breaker closed (213, glows), 121 lit Starcradle (214, glows), 122 live

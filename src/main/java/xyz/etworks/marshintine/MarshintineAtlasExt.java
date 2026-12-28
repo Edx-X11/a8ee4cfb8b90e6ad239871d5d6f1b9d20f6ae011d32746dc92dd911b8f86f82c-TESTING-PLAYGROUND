@@ -78,6 +78,28 @@ public final class MarshintineAtlasExt {
         return out;
     }
 
+    /** v0.1.180: built-in items past EXT_MAX keep their icons on the icon pages, painted here from their own art at the page's cell size. */
+    static void paintPagedBuiltins() {
+        for (MarshintineItemRegistry.ItemDef d : MarshintineItemRegistry.all()) {
+            if (!MarshintineAtlasMap.pagedId(d.id) || MarshintineItemRegistry.isDynamic(d.id)) continue;
+            int S = MarshintineIconPages.CELL_PX;
+            int[] art = pagedArt(d.id, S);
+            if (art == null) continue;
+            java.awt.image.BufferedImage im = new java.awt.image.BufferedImage(S, S, java.awt.image.BufferedImage.TYPE_INT_ARGB);
+            im.setRGB(0, 0, S, S, art, 0, S);
+            MarshintineIconPages.paint(d.id, im, -1, d.key);
+        }
+    }
+    /** The picture of a paged built-in at S px: its own art where it has some, else its small icon scaled up. */
+    static int[] pagedArt(int id, int S) {
+        if (MarshintinePottery.owns(id)) return MarshintinePottery.iconAt(id, S);
+        int[] small = icon16(id);
+        if (small == null) return null;
+        int[] o = new int[S * S];
+        for (int y = 0; y < S; y++) for (int x = 0; x < S; x++) o[y * S + x] = small[(y * 16 / S) * 16 + x * 16 / S];
+        return o;
+    }
+
     /** The items sheet extended with the icons of items EXT_FIRST and up (w x 2h). */
     public static int[] extendItems(int[] px, int w, int h) {
         int[] out = new int[w * h * (MarshintineAtlasMap.ROWS / 16)];   /* v0.1.112: 16 x ROWS */
@@ -89,6 +111,7 @@ public final class MarshintineAtlasExt {
             int[] s = MarshintineAtlasMap.itemSlot(id);
             paint(out, w, s[0] * cell, s[1] * cell, cell, icon);
         }
+        paintPagedBuiltins();   /* v0.1.180 built-in items past the extension rows */
         MarshintineLeatherArt.paintItems(out, w, cell);   /* v0.1.152 Minecraft-style leather pictures */
         MarshintineArmourArt.paintItems(out, w, cell);   /* v0.1.153 every other armour set, to match its worn look */
         MarshintineAtlasExt2.fixItems(out, w, cell);   // v0.1.14 texture audit: icons that used to repeat another item's
@@ -96,6 +119,7 @@ public final class MarshintineAtlasExt {
         MarshintineSmokeworks.paintItems(out, w, cell);   /* v0.1.177 the smokeworks at full size */
         MarshintineWoods.paintItems(out, w, cell);   /* v0.1.178 the woods at full size */
         MarshintineColour.paintItems(out, w, cell);   /* v0.1.179 World of Colour at full size */
+        MarshintinePottery.paintItems(out, w, cell);   /* v0.1.180 pottery at full size */
         return out;
     }
 

@@ -130,6 +130,9 @@ public class GateAudit {
         for (int i = 0; i < 20; i++) { int[] o = MarshintineColour.recipe(new int[]{934 + i, 934 + i}, 1, 2); if (o != null) outputs.add(o[0]); }
         for (int i = 0; i < 6; i++) { int[] q = MarshintineColour.SETT_RECIPE[i]; int[] o = MarshintineColour.recipe(new int[]{934 + q[0], 934 + q[1], 934 + q[2], 934 + q[3]}, 2, 2); if (o != null) outputs.add(o[0]); o = MarshintineColour.recipe(new int[]{974 + i, 974 + i}, 1, 2); if (o != null) outputs.add(o[0]); }
         { int[] o = MarshintineColour.recipe(new int[]{351, 57, 98, 98}, 2, 2); if (o != null) outputs.add(o[0]); }
+        for (int s = 0; s < 4; s++) { int[] o = MarshintinePottery.recipe(MarshintinePottery.SHAPE_GRID[s], MarshintinePottery.SHAPE_H[s], 3); if (o != null) outputs.add(o[0]); }   /* v0.1.180 pottery */
+        { int[] o = MarshintinePottery.recipe(new int[]{141, 12}, 2, 1); if (o != null) outputs.add(o[0]); }
+        for (int d : colourProbe) for (int s = 0; s < 4; s++) { int[] o = MarshintinePottery.recipe(new int[]{1002 + s, d}, 1, 2); if (o != null) outputs.add(o[0]); }
         List<String> noRecipe = new ArrayList<>();
         for (int id = 245; id <= last; id++) {
             var d = MarshintineItemRegistry.get(id);

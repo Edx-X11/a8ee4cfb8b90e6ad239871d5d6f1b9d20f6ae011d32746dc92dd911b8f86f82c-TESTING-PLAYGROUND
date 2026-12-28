@@ -1857,6 +1857,28 @@ public final class MarshintineGameApp {
         if (id == MarshintineNewBlocks.MARSHDUST_REPEATER) { logic().cycleRepeater(x, y, z); SoundEngine.playBlock(STONE, false); return true; }
         int flatHere = chunkWorld.getFlatIfLoaded(x, y, z);   /* v0.1.172 glass and copper doors and trapdoors */
         MarshintineFlatBlocks.Def flatDef = flatHere != 0 ? MarshintineFlatBlocks.get(flatHere) : null;
+        if (flatHere != 0 && menu.invIds[selectedSlot] == MarshintinePottery.KNIFE && menu.invCounts[selectedSlot] > 0 && MarshintinePottery.carveNext(flatHere) != 0 && !MarshintineToolWear.isBroken(MarshintinePottery.KNIFE, menu.invTags[selectedSlot])) {   /* v0.1.180 carve the next design */
+            int carved = MarshintinePottery.carveNext(flatHere);
+            chunkWorld.setBlock(x, y, z, carved, chunkWorld.getMeta(x, y, z)); net.sendBlock(x, y, z, carved);
+            if (!creative) MarshintineToolWear.use(selectedSlot, 1);
+            chat.addMessage(MarshintineItemRegistry.get(carved).displayName);
+            SoundEngine.playBlock(168, false); swingTimer = 1f; return true;
+        }
+        if (MarshintinePottery.isFlowerPot(flatHere)) {   /* v0.1.180 plant a flower pot, or take its plant back */
+            int held = menu.invCounts[selectedSlot] > 0 ? menu.invIds[selectedSlot] : 0;
+            int[] got = new int[1];
+            int r = MarshintinePottery.use(MarshintineStorage.chestKey(x, y, z), held, got);
+            if (r == 1) {
+                if (!creative) { menu.invCounts[selectedSlot]--; if (menu.invCounts[selectedSlot] <= 0) { menu.invCounts[selectedSlot] = 0; menu.invIds[selectedSlot] = 0; menu.invTags[selectedSlot] = 0; } }
+                chunkWorld.setMeta(x, y, z, chunkWorld.getMeta(x, y, z) | MarshintinePottery.PLANTED);
+                SoundEngine.playBlock(2, false); swingTimer = 1f; return true;
+            }
+            if (r == 2) {
+                drops.add(new ItemDrop(got[0], x + 0.5, y + 0.6, z + 0.5));
+                chunkWorld.setMeta(x, y, z, chunkWorld.getMeta(x, y, z) & ~MarshintinePottery.PLANTED);
+                SoundEngine.playBlock(2, false); swingTimer = 1f; return true;
+            }
+        }
         int recol = flatHere != 0 ? MarshintineColour.recolour(flatHere, menu.invIds[selectedSlot]) : 0;   /* v0.1.179 a dye on wool or a carpet, a Paint Pot on harling */
         if (recol != 0) {
             chunkWorld.setBlock(x, y, z, recol, chunkWorld.getMeta(x, y, z)); net.sendBlock(x, y, z, recol);
@@ -1914,7 +1936,7 @@ public final class MarshintineGameApp {
         int flatPlace = 0;   /* v0.1.172: a flattened door or trapdoor places as its carrier does (facing, two halves), then keeps its own id */
         if (MarshintineFlatBlocks.isFlat(block)) {
             int fs = MarshintineFlatBlocks.shape(block);
-            if (fs != MarshintineFlatBlocks.SHAPE_DOOR && fs != MarshintineFlatBlocks.SHAPE_TRAPDOOR && !MarshintineSmokeworks.isWorkshop(block)) return false;   /* v0.1.177 workshops turn to you */   /* v0.1.170 other flattened blocks place as plain blocks (their low byte must never pass for a legacy id) */
+            if (fs != MarshintineFlatBlocks.SHAPE_DOOR && fs != MarshintineFlatBlocks.SHAPE_TRAPDOOR && !MarshintineSmokeworks.isWorkshop(block) && !MarshintinePottery.isModel(block)) return false;   /* v0.1.177 workshops turn to you */   /* v0.1.170 other flattened blocks place as plain blocks (their low byte must never pass for a legacy id) */
             flatPlace = block; block = MarshintineFlatBlocks.carrier(block);
         }
         int bx = placeBlock[0], by = placeBlock[1], bz = placeBlock[2];
@@ -1950,7 +1972,7 @@ public final class MarshintineGameApp {
                 meta = def.placeMeta != 0 ? MarshintineDecor.placeState(block, def.placeMeta, facing, dx, dy, dz) : worldRng.nextInt(4);   // v0.1.13 frames and racks
             }
             default -> {
-                if (flatPlace != 0 && MarshintineSmokeworks.isWorkshop(flatPlace)) { meta = MarshintineKilns.placeMeta(yaw); break; }   /* v0.1.177 its front turns to you */
+                if (flatPlace != 0 && (MarshintineSmokeworks.isWorkshop(flatPlace) || MarshintinePottery.isModel(flatPlace))) { meta = MarshintineKilns.placeMeta(yaw); break; }   /* v0.1.180 a jug's spout turns from you too */   /* v0.1.177 its front turns to you */
                 if ((block & 0xFF) == MarshintineKilns.KILN) { meta = MarshintineKilns.placeMeta(yaw); break; }
                 if ((block & 0xFF) == MarshintineChests.CHEST) { meta = MarshintineChests.place(chestCells, bx, by, bz, yaw); break; }   /* v0.1.165 front to you; joins a chest beside it */   /* v0.1.164 the kiln's mouth turns to you */
                 if (block == MarshintineStates114.STONE_HOST && (def.placeMeta == MarshintinePumpkins.S_CARVED || def.placeMeta == MarshintinePumpkins.S_JACK)) { meta = MarshintinePumpkins.placeState(def.placeMeta, yaw); break; }   // v0.1.71: the face turns to you

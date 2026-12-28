@@ -29,7 +29,7 @@ public final class MarshintineKiln {
         @Override public String toString() { return id + " (" + inA + "x" + countA + (inB != 0 ? " + " + inB + "x" + countB : "") + " -> " + out + "x" + outCount + ")"; }
     }
 
-    static final List<Recipe> BUILTIN = List.of(
+    static final List<Recipe> BUILTIN = withPottery(List.of(
             new Recipe("marshintine:smooth_stone", 3, 1, 0, 0, 25, 1, 60),
             new Recipe("marshintine:clear_glass", 2, 1, 0, 0, 26, 1, 60),
             new Recipe("marshintine:charcoal", 4, 1, 0, 0, 27, 1, 60),
@@ -61,7 +61,10 @@ public final class MarshintineKiln {
             new Recipe("marshintine:charcoal_scots_pine", MarshintineWoods.PINE_LOG, 1, 0, 0, 27, 1, 60),   /* v0.1.178 */
             new Recipe("marshintine:charcoal_rowan", MarshintineWoods.ROWAN_LOG, 1, 0, 0, 27, 1, 60),
             new Recipe("marshintine:charcoal_alder", MarshintineWoods.ALDER_LOG, 1, 0, 0, 27, 1, 60),
-            new Recipe("marshintine:iron_from_bloom", MarshintineSmokeworks.IRON_BLOOM, 1, 0, 0, MarshintineSmokeworks.COBALT, 1, 100));   /* v0.1.177 */
+            new Recipe("marshintine:iron_from_bloom", MarshintineSmokeworks.IRON_BLOOM, 1, 0, 0, MarshintineSmokeworks.COBALT, 1, 100)));   /* v0.1.177 */
+
+    /** v0.1.180: every unfired pot, jug, urn and flower pot fires to terracotta. */
+    static List<Recipe> withPottery(List<Recipe> base) { List<Recipe> l = new ArrayList<>(base); l.addAll(MarshintinePottery.kilnRecipes()); return List.copyOf(l); }
 
     static volatile List<Recipe> recipes = BUILTIN;
 

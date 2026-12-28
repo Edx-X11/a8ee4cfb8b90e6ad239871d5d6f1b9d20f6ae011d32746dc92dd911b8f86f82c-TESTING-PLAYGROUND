@@ -18,6 +18,17 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.180: Pottery and Flower Pots
+
+- **Shape clay at the workbench** into an unfired **pot**, **jug**, **urn** or **flower pot**. Each one is a small 3D model you can set down, and a jug turns its spout away from you. **Fire it in a kiln** to make terracotta.
+- **Eight glazes**: Celadon, Cobalt, Oxblood, Honey, Tenmoku, Ash White, Heather and Sea Green. Put a terracotta piece and a dye side by side to glaze it. The glazes are glossy and pool darker toward the foot. Celadon and ash white are finely crazed, and tenmoku breaks to rust where it runs thin.
+- **Carving**: make a **Potter's Knife** from flint over a stick, then use it on an unfired pot or urn you've set down. Each use carves the next of five original designs: knotwork, spirals, a Pictish-style beast, a stag and a salmon. Fire the piece to keep its carving.
+- **Flower pots**: plant any flower, sapling, fern, bush or toadstool in a fired or glazed flower pot, including the new pine, rowan and alder saplings. Use the pot with an empty hand to take the plant back out. Breaking a flower pot gives you its plant too.
+- **Room for much more**: the game's own items and blocks can now use ids up to 16383. Mod items start at 16384, and realms renumber any older mod items by name when they open.
+- **Fixed:** the World of Colour carpets were filed in a creative category that didn't exist.
+- 47 new checks.
+- Removed Attam.
+
 ## Alpha v0.1.179: World of Colour
 
 - **Wool in sixteen colours**: Heather Wool and any dye make the wool nearest that dye's colour. There are more than forty dyes, and every one of them now has a use on wool.

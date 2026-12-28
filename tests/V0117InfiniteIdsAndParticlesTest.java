@@ -124,7 +124,8 @@ public class V0117InfiniteIdsAndParticlesTest {
         int base = MarshintineItemRegistry.DYNAMIC_FIRST;
         for (int i = 0; i < 10_001; i++) if (i % 997 == 0 || i == 10_000) MarshintineIconPages.paint(base + i, null, -1, "mod:i" + i);
         int[] w = MarshintineIconPages.where(base + 10_000);
-        check(MarshintineIconPages.pages() == 10_000 / 256 + 1 && w[0] == 39 && w[1] == (10_000 % 256) % 16, "icon pages grow as ids grow: 10,001 ids need " + MarshintineIconPages.pages() + " pages");
+        int pi = base + 10_000 - MarshintineAtlasMap.pageFirst();   /* v0.1.180 pages start where the atlas ends */
+        check(MarshintineIconPages.pages() == pi / 256 + 1 && w[0] == pi / 256 && w[1] == (pi % 256) % 16, "icon pages grow as ids grow: 10,001 ids need " + MarshintineIconPages.pages() + " pages");
         int center = MarshintineIconPages.pixel(base + 10_000, 16, 16), corner = MarshintineIconPages.pixel(base + 10_000, 0, 0);
         check((center >>> 24) == 255 && (corner >>> 24) == 0, "a new item gets a generated gem icon (solid middle, clear corners)");
         java.awt.image.BufferedImage own = new java.awt.image.BufferedImage(8, 8, java.awt.image.BufferedImage.TYPE_INT_ARGB);
@@ -132,7 +133,7 @@ public class V0117InfiniteIdsAndParticlesTest {
         MarshintineIconPages.paint(base + 1, own, -1, "x");
         check(MarshintineIconPages.pixel(base + 1, 31, 31) == 0xFF123456 && MarshintineIconPages.colourOf("a:b") == MarshintineIconPages.colourOf("a:b"), "a mod's own icon is scaled into its cell; generated colours are stable");
         int[] slot = MarshintineAtlasMap.itemSlot(base + 10_000);
-        int decoded = MarshintineItemRegistry.DYNAMIC_FIRST + (slot[1] - MarshintineAtlasMap.DYNAMIC_ROW0) * 16 + slot[0];
+        int decoded = MarshintineAtlasMap.pageFirst() + (slot[1] - MarshintineAtlasMap.DYNAMIC_ROW0) * 16 + slot[0];
         check(MarshintineAtlasMap.onIconPage(slot[1]) && decoded == base + 10_000 && !MarshintineAtlasMap.onIconPage(MarshintineAtlasMap.itemSlot(370)[1]), "item slots of dynamic ids point at icon pages; built-in icons stay in the items atlas");
         String ex = read("ExtrudedItemMesh.java"), menu = read("BetaMenuSystem.java");
         check(ex.contains("MarshintineIconPages.drawInWorld") && menu.contains("MarshintineIconPages.drawFlat"), "held, dropped and inventory icons of dynamic items draw from their page");

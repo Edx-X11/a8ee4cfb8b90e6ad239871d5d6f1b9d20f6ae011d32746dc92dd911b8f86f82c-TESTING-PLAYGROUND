@@ -228,7 +228,8 @@ public final class MarshintineAtlasExt2 {
         if (MarshintineFlatBlocks.isFlat(id)) return MarshintineFlatBlocks.icon16(id);   /* v0.1.170 */
         if (id >= MarshintineSmokeworks.FIRST_ITEM && id <= MarshintineSmokeworks.LAST) return MarshintineSmokeworks.icon16(id);
         if (id == MarshintineWoods.ROWAN_BERRIES) return MarshintineWoods.icon16(id);   /* v0.1.178 */
-        if (MarshintineColour.isPot(id)) return MarshintineColour.icon16(id);   /* v0.1.179 Paint Pots */   /* v0.1.177 bog iron, the bloom, smoked food */
+        if (MarshintineColour.isPot(id)) return MarshintineColour.icon16(id);   /* v0.1.179 Paint Pots */
+        if (id == MarshintinePottery.KNIFE) return MarshintinePottery.icon16(id);   /* v0.1.180 */   /* v0.1.177 bog iron, the bloom, smoked food */
         if (id >= 365 && id <= 370) return disc(DISC_LABELS[id - 365]);
         if (id >= MarshintineMusic.FIRST_HOLLOW_DISC && id < MarshintineMusic.FIRST_HOLLOW_DISC + MarshintineMusic.HOLLOW_DISC_COUNT) return disc(HOLLOW_DISC_LABELS[id - MarshintineMusic.FIRST_HOLLOW_DISC]);   // v0.1.52
         if (id == MarshintineNeroStone.NEROSTONE) return MarshintineNeroStone.icon16();   // v0.1.62

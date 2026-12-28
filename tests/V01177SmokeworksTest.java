@@ -213,7 +213,7 @@ public class V01177SmokeworksTest {
         String mesh = src("MarshintineMeshBuilder.java");
         check("drawn as models", mesh.contains("emitWorkshop(s.baseWx + lx, y, s.baseWz + lz") && mesh.contains("MarshintineSmokeworks.isWorkshop(snap.extLocal(lx, y, lz))) return false;")
                 && mesh.contains("MarshintineSmokeworks.isWorkshop(snap.extLocal(lx, y, lz))) return true;"));
-        check("placed facing the player", app.contains("!MarshintineSmokeworks.isWorkshop(block)) return false;") && app.contains("MarshintineSmokeworks.isWorkshop(flatPlace)) { meta = MarshintineKilns.placeMeta(yaw)"));
+        check("placed facing the player", app.contains("!MarshintineSmokeworks.isWorkshop(block)") && app.contains("MarshintineSmokeworks.isWorkshop(flatPlace)") && app.contains("meta = MarshintineKilns.placeMeta(yaw)"));
 
 
     }

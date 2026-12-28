@@ -538,6 +538,9 @@ public final class MarshintineMeshBuilder {
                     } else if (b == (byte) MarshintineStates114.STONE_HOST && s.metaLocal(lx, y, lz) == MarshintineBees.S_HONEY) {   /* v0.1.151 the honey block: a clear skin round a darker core */
                         lightCell(opaque, lx, y, lz, specialSkyLight(lx, y, lz), sampleLightAtLocal(lx, y, lz));
                         emitHoney(lx, y, lz);
+                    } else if (s.ext != null && MarshintinePottery.isModel(s.extLocal(lx, y, lz))) {   /* v0.1.180 pots, jugs, urns and flower pots */
+                        lightCell(opaque, lx, y, lz, specialSkyLight(lx, y, lz), sampleLightAtLocal(lx, y, lz));
+                        emitPottery(s.baseWx + lx, y, s.baseWz + lz, s.extLocal(lx, y, lz), s.metaLocal(lx, y, lz));
                     } else if (s.ext != null && MarshintineSmokeworks.isWorkshop(s.extLocal(lx, y, lz))) {   /* v0.1.177 the smokehouse's and bloomery's models */
                         lightCell(opaque, lx, y, lz, specialSkyLight(lx, y, lz), sampleLightAtLocal(lx, y, lz));
                         emitWorkshop(s.baseWx + lx, y, s.baseWz + lz, s.extLocal(lx, y, lz), s.metaLocal(lx, y, lz));
@@ -1124,6 +1127,7 @@ public final class MarshintineMeshBuilder {
         if (!isGenericCube(b)) return false;
         if (b == (byte) MarshintineStates114.STONE_HOST && MarshintineLibrary.lectern(snap.metaLocal(lx, y, lz))) return false;   /* v0.1.142 drawn as a model */
         if (snap.ext != null && MarshintineSmokeworks.isWorkshop(snap.extLocal(lx, y, lz))) return false;   /* v0.1.177 drawn as a model */
+        if (snap.ext != null && MarshintinePottery.isModel(snap.extLocal(lx, y, lz))) return false;   /* v0.1.180 drawn as a model */
         if (b == (byte) MarshintineStates114.STONE_HOST && MarshintineWaystations.isState(snap.metaLocal(lx, y, lz))) return false;   /* v0.1.146 drawn as a model */
         if (b == (byte) MarshintineStates114.STONE_HOST && snap.metaLocal(lx, y, lz) == MarshintineBees.S_HONEY) return false;   /* v0.1.151 drawn see-through (emitHoney) */
         if (b == (byte) 38) return false;   /* v0.1.147 the rune altar is drawn as a model */
@@ -1587,6 +1591,7 @@ public final class MarshintineMeshBuilder {
         if (OPEN[n & 0xFF]) return true;
         if (n == (byte) MarshintineStates114.STONE_HOST && MarshintineLibrary.lectern(snap.metaLocal(lx, y, lz))) return true;   /* v0.1.142: a lectern hides nothing behind it */
         if (snap.ext != null && MarshintineSmokeworks.isWorkshop(snap.extLocal(lx, y, lz))) return true;   /* v0.1.177: nor does a smokehouse or bloomery */
+        if (snap.ext != null && MarshintinePottery.isModel(snap.extLocal(lx, y, lz))) return true;   /* v0.1.180: nor does a pot */
         if (n == (byte) MarshintineStates114.STONE_HOST && MarshintineWaystations.isState(snap.metaLocal(lx, y, lz))) return true;   /* v0.1.146: nor does a waystation */
         if (n == (byte) MarshintineStates114.STONE_HOST && snap.metaLocal(lx, y, lz) == MarshintineBees.S_HONEY) return true;   /* v0.1.151: honey is see-through */
         if (n == (byte) 38) return true;   /* v0.1.147: nor the rune altar */
@@ -2025,6 +2030,44 @@ public final class MarshintineMeshBuilder {
      * tapering up from a ring of fieldstones, a rim round its throat, a clay tuyere pipe and a tapping arch at the front;
      * while it burns the throat, the pipe and the arch glow.
      */
+    /** v0.1.180: a pot, jug, urn or flower pot; the belly takes the whole tile round each side (so a carving shows whole). */
+    private void emitPottery(int wx, int y, int wz, int flat, int meta) {
+        int f = (MarshintineSmokeworks.facing(meta) - 2) & 3;
+        int[] body = MarshintineAtlasExt.tile(MarshintinePottery.bodyTile(flat)), plain = MarshintineAtlasExt.tile(MarshintinePottery.plainTile(flat)), soil = MarshintineAtlasExt.tile(MarshintinePottery.T_SOIL);
+        for (float[] p : MarshintinePottery.model(MarshintinePottery.shape(flat))) {
+            float[] bx = turn16(f, p[0], p[1], p[2], p[3], p[4], p[5]);
+            int part = (int) p[6];
+            if (part == 0) emitBoxWrap(wx, y, wz, bx, plain[0] * T16, plain[1] * T16, body[0] * T16, body[1] * T16, 1f, 1f, 1f);
+            else if (part == 1) emitBoxTint(wx, y, wz, bx, plain[0] * T16, plain[1] * T16, 1f, 1f, 1f);
+            else if (part == 2) emitBoxTint(wx, y, wz, bx, plain[0] * T16, plain[1] * T16, 0.42f, 0.38f, 0.36f);
+            else emitBoxTint(wx, y, wz, bx, soil[0] * T16, soil[1] * T16, 1f, 1f, 1f);
+        }
+        if ((meta & MarshintinePottery.PLANTED) != 0) {
+            int plant = MarshintinePottery.plantAt(wx, y, wz);
+            int[] pt = plant == 0 ? null : MarshintinePottery.plantTile(plant);
+            if (pt != null) { col(1f, 1f, 1f); crossSprite(wx + 0.5f, y + MarshintinePottery.SOIL_Y, wz + 0.5f, 0.30f, 0.70f, pt[0], pt[1]); }
+        }
+    }
+
+    /** v0.1.180: emitBoxTint2 with the side tile stretched whole over each side, however small the box. */
+    private void emitBoxWrap(int wx, int y, int wz, float[] b, float tu, float tv, float su, float sv, float r, float g, float bl) {
+        float x0 = wx + b[0], y0 = y + b[1], z0 = wz + b[2], x1 = wx + b[3], y1 = y + b[4], z1 = wz + b[5];
+        float t = 1f / 16f;
+        float[] ux = inTile(b[0], b[3]), uz = inTile(b[2], b[5]);
+        float ua = tu + ux[0] * t, ub = tu + ux[1] * t, vc = tv + uz[0] * t, vd = tv + uz[1] * t;
+        float sa = su, sb = su + t, va = sv + 0.002f * t, vb = sv + 0.998f * t;
+        col(0.94f * r, 0.92f * g, 0.90f * bl);
+        v(x0,y1,z0,ua,vc); v(x0,y1,z1,ua,vd); v(x1,y1,z1,ub,vd); v(x1,y1,z0,ub,vc);
+        col(0.62f * r, 0.60f * g, 0.58f * bl);
+        v(x0,y0,z1,ua,vd); v(x0,y0,z0,ua,vc); v(x1,y0,z0,ub,vc); v(x1,y0,z1,ub,vd);
+        col(0.82f * r, 0.80f * g, 0.78f * bl);
+        v(x0,y0,z1,sa,vb); v(x1,y0,z1,sb,vb); v(x1,y1,z1,sb,va); v(x0,y1,z1,sa,va);
+        v(x1,y0,z0,sa,vb); v(x0,y0,z0,sb,vb); v(x0,y1,z0,sb,va); v(x1,y1,z0,sa,va);
+        col(0.70f * r, 0.68f * g, 0.66f * bl);
+        v(x1,y0,z1,sa,vb); v(x1,y0,z0,sb,vb); v(x1,y1,z0,sb,va); v(x1,y1,z1,sa,va);
+        v(x0,y0,z0,sa,vb); v(x0,y0,z1,sb,vb); v(x0,y1,z1,sb,va); v(x0,y1,z0,sa,va);
+    }
+
     private void emitWorkshop(int wx, int y, int wz, int flat, int meta) {
         int f = (MarshintineSmokeworks.facing(meta) - 2) & 3;   // the model's front is its south side
         boolean lit = MarshintineSmokeworks.lit(meta);

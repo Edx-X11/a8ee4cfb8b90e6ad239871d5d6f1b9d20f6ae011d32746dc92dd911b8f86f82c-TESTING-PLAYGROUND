@@ -1794,7 +1794,7 @@ return true;
     public void drawIsometricBlock(int x, int y, int sz, int id) {
         int bid = id >= MarshintineAtlasMap.FIRST_EXTRA ? id : id & 0xFF;
         if (bid == 0) return;
-        if (MarshintineItemRegistry.isDynamic(bid)) { MarshintineIconPages.drawFlat(bid, x, y, sz, 0); glDisable(GL_TEXTURE_2D); return; }   // v0.1.17 icon pages
+        if (MarshintineAtlasMap.pagedId(bid)) { MarshintineIconPages.drawFlat(bid, x, y, sz, 0); glDisable(GL_TEXTURE_2D); return; }   // v0.1.17 icon pages
         if (MarshintineAtlasMap.isFlatItem(bid)) {
             if (itemsTexId == 0) return;
             glEnable(GL_TEXTURE_2D); glBindTexture(GL_TEXTURE_2D, itemsTexId);

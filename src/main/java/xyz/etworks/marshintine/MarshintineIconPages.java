@@ -27,8 +27,8 @@ public final class MarshintineIconPages {
 
     /** Page and cell of a dynamic item: {page, col, row}. */
     public static int[] where(int id) {
-        int i = id - MarshintineItemRegistry.DYNAMIC_FIRST;
-        if (i < 0) throw new IllegalArgumentException("not a dynamic id: " + id);
+        int i = id - MarshintineAtlasMap.pageFirst();   /* v0.1.180 pages start where the atlas's extension rows end */
+        if (i < 0) throw new IllegalArgumentException("not an icon-page id: " + id);
         int page = i / PAGE_CELLS, c = i % PAGE_CELLS;
         return new int[]{page, c % CELLS, c / CELLS};
     }

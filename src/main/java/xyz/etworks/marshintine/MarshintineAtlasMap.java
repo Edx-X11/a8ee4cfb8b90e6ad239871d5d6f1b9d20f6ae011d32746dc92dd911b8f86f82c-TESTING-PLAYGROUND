@@ -39,6 +39,9 @@ public final class MarshintineAtlasMap {
     /** v0.1.17: item slots at or below this row are on icon pages, not the items atlas (see MarshintineIconPages). */
     public static final int DYNAMIC_ROW0 = 1 << 16;
     public static boolean onIconPage(int row) { return row >= DYNAMIC_ROW0; }
+    /** v0.1.180: the first id whose icon lives on an icon page (built-ins past the extension rows, then every dynamic item). */
+    public static int pageFirst() { return EXT_MAX + 1; }
+    public static boolean pagedId(int id) { return id > EXT_MAX; }
     public static final int EXT_FIRST = MAX_EXTRA + 1, EXT_MAX = EXT_FIRST + 767;   /* v0.1.171: three pages of extension rows (16..63) */   /* v0.1.112: two pages of extension rows (16..47) */
     /** Texture V of the top of a row in a 16 x ROWS sheet. */
     public static float tv(int row) { return row / (float) ROWS; }
@@ -47,7 +50,7 @@ public final class MarshintineAtlasMap {
 
     /** Item atlas cell for any block/item id. Direct id grid keeps all 0..255 ids collision-free; 256+ use SPARE. */
     public static int[] itemSlot(int id) {
-        if (id >= MarshintineItemRegistry.DYNAMIC_FIRST) { int i = id - MarshintineItemRegistry.DYNAMIC_FIRST; return new int[]{i & 15, DYNAMIC_ROW0 + (i >> 4)}; }   // v0.1.17: icon pages (MarshintineIconPages)
+        if (id > EXT_MAX) { int i = id - pageFirst(); return new int[]{i & 15, DYNAMIC_ROW0 + (i >> 4)}; }   /* v0.1.180 from the end of the extension rows, built-in or dynamic */   // v0.1.17: icon pages (MarshintineIconPages)
         if (id >= EXT_FIRST && id <= EXT_MAX) { int i = id - EXT_FIRST; return new int[]{i & 15, 16 + (i >> 4)}; }   // v0.1.13 extension rows
         if (id >= FIRST_EXTRA) {
             int i = id - FIRST_EXTRA, v = i < SPARE.length ? SPARE[i] : 0;

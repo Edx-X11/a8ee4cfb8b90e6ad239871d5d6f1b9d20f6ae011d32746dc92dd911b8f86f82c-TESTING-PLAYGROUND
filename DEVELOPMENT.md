@@ -74,8 +74,8 @@ section per fix (what broke, where, what must stay). Read the newest ones before
 - v0.1.177 Smokehouse and Bloomery: smoked food that keeps you full longest, peat as the smoking fuel; bog iron from peat, the bloomery and iron blooms reheated into cobalt ingots.
 - v0.1.178 Highland Woods: Scots pine, rowan and alder (log, planks, leaves, sapling), rowan berries, Stonecrust Logs (generation 174); the smokehouse and bloomery as 3D models with 64 px art.
 - v0.1.179 World of Colour: wool in sixteen dyes and four natural fleeces, carpets, six original tartans in 2/2 twill, harling and limewash Paint Pots; the woods' leaves and bark redrawn.
-- Next: v0.1.180 **Pottery** (thrown pots, jugs and urns in fired sea clay, glazes in any dye, carved designs as 3D
-  models) and **Flower Pots** for any flower, sapling or fern; weaving tartan at the Loom.
+- v0.1.180 Pottery and Flower Pots: unfired, terracotta, eight glazes and five carved designs on pots, jugs, urns and flower pots as 3D models; potted plants; built-in ids to 16383.
+- Next: v0.1.181 weaving tartan at the Loom.
 - Then:
   the Controller Overhaul, the Highland Larder (crops, cooking, food you can set down, Glowbells), Feats
   (achievements), brewing and the copper still, pack sync and Server Textures for servers.

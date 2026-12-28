@@ -17,7 +17,7 @@ public class V01179WorldOfColourTest {
 
     public static void main(String[] args) throws Exception {
         final int W0 = MarshintineColour.WOOL0, C0 = MarshintineColour.CARPET0, T0 = MarshintineColour.TARTAN0, H0 = MarshintineColour.HARLING0, P0 = MarshintineColour.POT0;
-        check("ids 934..997", MarshintineItemRegistry.LAST_EXTRA == 997 && MarshintineColour.FIRST == 934 && MarshintineColour.LAST == 997);
+        check("ids 934..997", MarshintineItemRegistry.LAST_EXTRA >= 997 && MarshintineColour.FIRST == 934 && MarshintineColour.LAST == 997);
         boolean all = true; for (int id = 934; id <= 997; id++) if (MarshintineItemRegistry.get(id) == null) all = false;
         check("all registered", all);
         check("names", "WHITE WOOL".equals(MarshintineItemRegistry.get(W0).displayName) && "MOORIT FLEECE".equals(MarshintineItemRegistry.get(W0 + 18).displayName)
