@@ -93,6 +93,7 @@ public final class MarshintineAtlasExt {
     /** The picture of a paged built-in at S px: its own art where it has some, else its small icon scaled up. */
     static int[] pagedArt(int id, int S) {
         if (MarshintinePottery.owns(id)) return MarshintinePottery.iconAt(id, S);
+        if (MarshintineBottles.owns(id)) return MarshintineBottles.iconAt(id, S);
         int[] small = icon16(id);
         if (small == null) return null;
         int[] o = new int[S * S];
@@ -120,6 +121,7 @@ public final class MarshintineAtlasExt {
         MarshintineWoods.paintItems(out, w, cell);   /* v0.1.178 the woods at full size */
         MarshintineColour.paintItems(out, w, cell);   /* v0.1.179 World of Colour at full size */
         MarshintinePottery.paintItems(out, w, cell);   /* v0.1.180 pottery at full size */
+        MarshintineBottles.paintItems(out, w, cell);   /* v0.1.181 bottles, jars and pickles at full size */
         return out;
     }
 

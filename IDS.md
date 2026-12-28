@@ -686,6 +686,83 @@ Creature kinds 23 (Storm Sentinel) and 24 (Sky Wisp) are the citadel guardians (
 | 1056 | stag_urn | Stag Urn | flattened pottery model (carrier Highland Bricks 195; meta bits 0..1 facing, bit 2 planted) (v0.1.180) |
 | 1057 | salmon_urn | Salmon Urn | flattened pottery model (carrier Highland Bricks 195; meta bits 0..1 facing, bit 2 planted) (v0.1.180) |
 | 1058 | potters_knife | Potter'S Knife | item, 64 uses (v0.1.180) |
+| 1059 | sea_shale | Sea Shale | flattened block (v0.1.181) |
+| 1060 | sea_shale_glass | Sea Shale Glass | flattened block (v0.1.181) |
+| 1061 | sea_salt | Sea Salt | item (v0.1.181) |
+| 1062 | the_press | The Press | flattened model (carrier Highland Bricks 195; meta bits 0..1 facing, 2 press jar mode / jar holds something, 3 pickled, 4 redraw) (v0.1.181) |
+| 1063 | glass_jar | Glass Jar | flattened model (carrier Highland Bricks 195; meta bits 0..1 facing, 2 press jar mode / jar holds something, 3 pickled, 4 redraw) (v0.1.181) |
+| 1064 | sea_shale_bottle | Sea Shale Bottle | flattened model (carrier Highland Bricks 195; meta bits 0..1 facing, 2 press jar mode / jar holds something, 3 pickled, 4 redraw) (v0.1.181) |
+| 1065 | sea_shale_jar | Sea Shale Jar | flattened model (carrier Highland Bricks 195; meta bits 0..1 facing, 2 press jar mode / jar holds something, 3 pickled, 4 redraw) (v0.1.181) |
+| 1066 | unfired_clay_bottle | Unfired Clay Bottle | flattened model (carrier Highland Bricks 195; meta bits 0..1 facing, 2 press jar mode / jar holds something, 3 pickled, 4 redraw) (v0.1.181) |
+| 1067 | stoneware_bottle | Stoneware Bottle | flattened model (carrier Highland Bricks 195; meta bits 0..1 facing, 2 press jar mode / jar holds something, 3 pickled, 4 redraw) (v0.1.181) |
+| 1068 | unfired_crock | Unfired Crock | flattened model (carrier Highland Bricks 195; meta bits 0..1 facing, 2 press jar mode / jar holds something, 3 pickled, 4 redraw) (v0.1.181) |
+| 1069 | pickling_crock | Pickling Crock | flattened model (carrier Highland Bricks 195; meta bits 0..1 facing, 2 press jar mode / jar holds something, 3 pickled, 4 redraw) (v0.1.181) |
+| 1070 | pickled_highland_apple | Pickled Highland Apple | pickled food, item (v0.1.181) |
+| 1071 | pickled_baked_apple | Pickled Baked Apple | pickled food, item (v0.1.181) |
+| 1072 | pickled_loch_trout | Pickled Loch Trout | pickled food, item (v0.1.181) |
+| 1073 | pickled_highland_roast | Pickled Highland Roast | pickled food, item (v0.1.181) |
+| 1074 | pickled_sweet_roseberries | Pickled Sweet Roseberries | pickled food, item (v0.1.181) |
+| 1075 | pickled_bread | Pickled Barley Bread | pickled food, item (v0.1.181) |
+| 1076 | pickled_berry_pie | Pickled Highland Berry Pie | pickled food, item (v0.1.181) |
+| 1077 | pickled_berry_stew | Pickled Roseberry Stew | pickled food, item (v0.1.181) |
+| 1078 | pickled_raw_mutton | Pickled Raw Mutton | pickled food, item (v0.1.181) |
+| 1079 | pickled_raw_beef | Pickled Raw Beef | pickled food, item (v0.1.181) |
+| 1080 | pickled_highland_porridge | Pickled Highland Porridge | pickled food, item (v0.1.181) |
+| 1081 | pickled_roast_mutton | Pickled Roast Mutton | pickled food, item (v0.1.181) |
+| 1082 | pickled_roast_beef | Pickled Roast Beef | pickled food, item (v0.1.181) |
+| 1083 | pickled_raw_poultry | Pickled Raw Poultry | pickled food, item (v0.1.181) |
+| 1084 | pickled_roast_poultry | Pickled Roast Poultry | pickled food, item (v0.1.181) |
+| 1085 | pickled_cooked_trout | Pickled Cooked Trout | pickled food, item (v0.1.181) |
+| 1086 | pickled_fried_egg | Pickled Fried Egg | pickled food, item (v0.1.181) |
+| 1087 | pickled_raw_venison | Pickled Raw Venison | pickled food, item (v0.1.181) |
+| 1088 | pickled_roast_venison | Pickled Roast Venison | pickled food, item (v0.1.181) |
+| 1089 | pickled_cured_flesh | Pickled Cured Flesh | pickled food, item (v0.1.181) |
+| 1090 | pickled_cullen_skink | Pickled Cullen Skink | pickled food, item (v0.1.181) |
+| 1091 | pickled_stovies | Pickled Stovies | pickled food, item (v0.1.181) |
+| 1092 | pickled_scotch_broth | Pickled Scotch Broth | pickled food, item (v0.1.181) |
+| 1093 | pickled_cranachan | Pickled Cranachan | pickled food, item (v0.1.181) |
+| 1094 | pickled_pumpkin_pie | Pickled Pumpkin Pie | pickled food, item (v0.1.181) |
+| 1095 | pickled_neep | Pickled Neep | pickled food, item (v0.1.181) |
+| 1096 | pickled_tattie | Pickled Tattie | pickled food, item (v0.1.181) |
+| 1097 | pickled_baked_tattie | Pickled Baked Tattie | pickled food, item (v0.1.181) |
+| 1098 | pickled_clapshot | Pickled Clapshot | pickled food, item (v0.1.181) |
+| 1099 | pickled_rootheart | Pickled Rootheart | pickled food, item (v0.1.181) |
+| 1100 | pickled_bloomer_bread | Pickled Bloomer Bread | pickled food, item (v0.1.181) |
+| 1101 | pickled_sky_carrot | Pickled Sky Carrot | pickled food, item (v0.1.181) |
+| 1102 | pickled_golden_carrot | Pickled Golden Carrot | pickled food, item (v0.1.181) |
+| 1103 | pickled_melon_slice | Pickled Melon Slice | pickled food, item (v0.1.181) |
+| 1104 | pickled_glow_berries | Pickled Glow Berries | pickled food, item (v0.1.181) |
+| 1105 | pickled_salmon | Pickled Atlantic Salmon | pickled food, item (v0.1.181) |
+| 1106 | pickled_cooked_salmon | Pickled Cooked Salmon | pickled food, item (v0.1.181) |
+| 1107 | pickled_pike | Pickled Loch Pike | pickled food, item (v0.1.181) |
+| 1108 | pickled_cooked_pike | Pickled Cooked Pike | pickled food, item (v0.1.181) |
+| 1109 | pickled_arctic_char | Pickled Arctic Char | pickled food, item (v0.1.181) |
+| 1110 | pickled_cooked_arctic_char | Pickled Cooked Char | pickled food, item (v0.1.181) |
+| 1111 | pickled_herring | Pickled Herring | pickled food, item (v0.1.181) |
+| 1112 | pickled_kipper | Pickled Kipper | pickled food, item (v0.1.181) |
+| 1113 | pickled_mackerel | Pickled Mackerel | pickled food, item (v0.1.181) |
+| 1114 | pickled_cooked_mackerel | Pickled Cooked Mackerel | pickled food, item (v0.1.181) |
+| 1115 | pickled_lopan_crab | Pickled Lopan Crab | pickled food, item (v0.1.181) |
+| 1116 | pickled_dressed_crab | Pickled Dressed Crab | pickled food, item (v0.1.181) |
+| 1117 | pickled_skyfin | Pickled Skyfin | pickled food, item (v0.1.181) |
+| 1118 | pickled_cooked_skyfin | Pickled Cooked Skyfin | pickled food, item (v0.1.181) |
+| 1119 | pickled_cloud_carp | Pickled Cloud Carp | pickled food, item (v0.1.181) |
+| 1120 | pickled_cooked_cloud_carp | Pickled Cooked Cloud Carp | pickled food, item (v0.1.181) |
+| 1121 | pickled_gloomfish | Pickled Gloomfish | pickled food, item (v0.1.181) |
+| 1122 | pickled_cooked_gloomfish | Pickled Cooked Gloomfish | pickled food, item (v0.1.181) |
+| 1123 | pickled_voidling_eel | Pickled Voidling Eel | pickled food, item (v0.1.181) |
+| 1124 | pickled_smoked_eel | Pickled Smoked Eel | pickled food, item (v0.1.181) |
+| 1125 | pickled_mistfish | Pickled Mistfish | pickled food, item (v0.1.181) |
+| 1126 | pickled_cooked_mistfish | Pickled Cooked Mistfish | pickled food, item (v0.1.181) |
+| 1127 | pickled_smoked_mutton | Pickled Smoked Mutton | pickled food, item (v0.1.181) |
+| 1128 | pickled_smoked_beef | Pickled Smoked Beef | pickled food, item (v0.1.181) |
+| 1129 | pickled_smoked_venison | Pickled Smoked Venison | pickled food, item (v0.1.181) |
+| 1130 | pickled_smoked_poultry | Pickled Smoked Poultry | pickled food, item (v0.1.181) |
+| 1131 | pickled_smoked_salmon | Pickled Smoked Salmon | pickled food, item (v0.1.181) |
+| 1132 | pickled_smoked_fish | Pickled Smoked Fish | pickled food, item (v0.1.181) |
+| 1133 | pickled_rowan_berries | Pickled Rowan Berries | pickled food, item (v0.1.181) |
+| 1134 | pickled_egg | Pickled Egg | pickled food, item (v0.1.181) |
+| 1135 | pickled_samphire | Pickled Samphire | pickled food, item (v0.1.181) |
 
 **The Flattening (v0.1.170).** Block ids are no longer limited to one byte. A chunk keeps a second, 16-bit layer for ids
 above 255; a cell holding such a *flattened block* keeps its carrier (a legacy block that behaves the same) in the byte.
@@ -693,7 +770,7 @@ A flattened block's id is also its item id, from 772 up to 65,535, append-only l
 name (`marshintine:<item key>`; states without an item take brackets, `marshintine:timber_stairs[129]`), and each realm
 keeps `blocks.palette` (id and name per line) so ids that ever move are converted after a backup. New blocks from now on
 are flattened blocks, not states. Terrain extension tiles 256..263 are the first flattened blocks' faces. Next free:
-item and block 1059, stone state 162, standing-stone meta 45, cluster-host meta 200, tile 407 (mob tile 148, mob kind 41). v0.1.180 Pottery and Flower Pots (and built-in ids now run to 16383; mod and data-file items start at 16384, icons of built-ins past 1096 on icon pages): 998..1001 unfired pot, jug, urn, flower pot; 1002..1005 terracotta; 1006..1037 glazed (shape*8 + glaze); 1038..1047 unfired carved pot/urn (5 designs each); 1048..1057 carved; 1058 Potter's Knife; tiles 386..406; realm file data/flowerpots.txt (key, plant item). v0.1.179 World of Colour: 934..953 wool (16 dyes, then cream, fawn, moorit and Hebridean grey fleece), 954..973 carpets, 974..979 tartans, 980..985 tartan carpets, 986..991 harling, 992..997 Paint Pots (items); tiles 354..385; flattened shape SHAPE_CARPET 8 (carrier Lily Pad 230). v0.1.178 Highland Woods: 920..931 Scots pine, rowan and alder (log, planks, leaves, sapling), 932 Rowan Berries, 933 Stonecrust Log, tiles 333..353; flattened shapes SHAPE_LOG 6 and SHAPE_SPRITE 7, flag FLAG_OWN_COLOUR 2. v0.1.177 Smokehouse and Bloomery: 910..911 flattened workshops, 912..919 items, tiles 327..332. v0.1.172 Glassworks II: items and blocks 853..909 (copper families of 4 stages + 4 waxed: blocks, cut copper, copper glass, panes, doors, trapdoors; four bars; glass doors and trapdoors), tiles 291..326; shaped items of a flattened material set tag bit 0x40000000 with the id in the low 16 bits. v0.1.171 Glassworks: items and blocks 778..852 (22 glasses as blocks, panes and slabs; wrought iron bars; copper bars in four weathering stages and waxed), terrain extension tiles 264..290; the atlases are 64 rows tall (items to 1096).
+item and block 1136, stone state 162, standing-stone meta 45, cluster-host meta 200, tile 419 (mob tile 148, mob kind 41). v0.1.181 Bottles, Jars and the Press: 1059 Sea Shale (generation 175 on shores), 1060 Sea Shale Glass, 1061 Sea Salt, 1062 the Press, 1063..1069 glass jar, sea shale bottle and jar, unfired clay bottle, stoneware bottle, unfired crock, pickling crock; 1070..1135 pickled foods (MarshintineBottles.FOODS order, append-only; ids past 1096 keep icons on icon pages); tiles 407..418; realm file data/jars.txt (key, food, count, brine, pickled, seconds). v0.1.180 Pottery and Flower Pots (and built-in ids now run to 16383; mod and data-file items start at 16384, icons of built-ins past 1096 on icon pages): 998..1001 unfired pot, jug, urn, flower pot; 1002..1005 terracotta; 1006..1037 glazed (shape*8 + glaze); 1038..1047 unfired carved pot/urn (5 designs each); 1048..1057 carved; 1058 Potter's Knife; tiles 386..406; realm file data/flowerpots.txt (key, plant item). v0.1.179 World of Colour: 934..953 wool (16 dyes, then cream, fawn, moorit and Hebridean grey fleece), 954..973 carpets, 974..979 tartans, 980..985 tartan carpets, 986..991 harling, 992..997 Paint Pots (items); tiles 354..385; flattened shape SHAPE_CARPET 8 (carrier Lily Pad 230). v0.1.178 Highland Woods: 920..931 Scots pine, rowan and alder (log, planks, leaves, sapling), 932 Rowan Berries, 933 Stonecrust Log, tiles 333..353; flattened shapes SHAPE_LOG 6 and SHAPE_SPRITE 7, flag FLAG_OWN_COLOUR 2. v0.1.177 Smokehouse and Bloomery: 910..911 flattened workshops, 912..919 items, tiles 327..332. v0.1.172 Glassworks II: items and blocks 853..909 (copper families of 4 stages + 4 waxed: blocks, cut copper, copper glass, panes, doors, trapdoors; four bars; glass doors and trapdoors), tiles 291..326; shaped items of a flattened material set tag bit 0x40000000 with the id in the low 16 bits. v0.1.171 Glassworks: items and blocks 778..852 (22 glasses as blocks, panes and slabs; wrought iron bars; copper bars in four weathering stages and waxed), terrain extension tiles 264..290; the atlases are 64 rows tall (items to 1096).
 
 Undercity machinery (v0.1.137), Smooth Stone states with no item and no drop: 117 empty Starcradle (tile 210), 118 dead
 portal (211), 119 breaker open (tile 212), 120 breaker closed (213, glows), 121 lit Starcradle (214, glows), 122 live

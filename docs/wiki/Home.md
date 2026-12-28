@@ -36,6 +36,7 @@ Marshintine is a voxel sandbox set in a stylised Scottish Highlands, written in 
 | [Highland Woods](Highland-Woods.md) | Scots pine, rowan and alder: logs, planks, leaves, saplings; Stonecrust Logs (v0.1.178) |
 | [World of Colour](World-of-Colour.md) | Wool in sixteen dyes and four fleeces, carpets, six original tartans, harling and Paint Pots (v0.1.179) |
 | [Pottery](Pottery.md) | Pots, jugs, urns and flower pots: shaping, firing, eight glazes, five carved designs, planting (v0.1.180) |
+| [Bottles and Pickling](Bottles-and-Pickling.md) | Sea Shale and its glass, the Press, bottles, jars and crocks, a pickled kind of every food (v0.1.181) |
 | [Kilns and Furnaces](Kilns-and-Furnaces.md) | the Rose Kiln: its own slots and fire for every kiln, cooking while you're away, flame and smoke when it burns; the Smokehouse and the Bloomery (v0.1.177) |
 | [Ink and Colour](Ink-and-Colour.md) | coloured torches and light, &-colour codes on signs, in chat and in books, every dye on signs, glow ink, waxed signs, naming items at the anvil |
 | [Baubles](Baubles.md) | the eight accessory slots, heart canisters, packs, every bauble and its recipe |
@@ -44,5 +45,5 @@ Marshintine is a voxel sandbox set in a stylised Scottish Highlands, written in 
 | [Screenshots](Screenshots.md) | the world, the Hollow and the menus |
 | [Version History](Version-History.md) | a short history from v0.1.0 to today |
 
-**Current version:** Alpha v0.1.180. Ids and save formats are append-only: see
+**Current version:** Alpha v0.1.181. Ids and save formats are append-only: see
 [IDS.md](../../IDS.md).

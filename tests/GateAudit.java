@@ -31,7 +31,7 @@ public class GateAudit {
         check(dupKeys.isEmpty(), "no two ids share a key" + (dupKeys.isEmpty() ? "" : ": " + dupKeys));
         check(noIcon.isEmpty(), "every item above 255 has a hand-drawn icon" + (noIcon.isEmpty() ? "" : ": " + noIcon));
         check(cellClash.isEmpty(), "items 256.." + last + " use distinct spare atlas cells" + (cellClash.isEmpty() ? "" : ": " + cellClash));
-        check(last <= MarshintineAtlasMap.EXT_MAX, "the last item id (" + last + ") has an icon cell (spare cells to " + MarshintineAtlasMap.MAX_EXTRA + ", extension rows to " + MarshintineAtlasMap.EXT_MAX + "; " + (MarshintineAtlasMap.EXT_MAX - last) + " left)");
+        check(last < MarshintineItemRegistry.DYNAMIC_FIRST, "the last item id (" + last + ") is a built-in id with an icon (atlas cells to " + MarshintineAtlasMap.EXT_MAX + ", then icon pages; built-ins end at " + (MarshintineItemRegistry.DYNAMIC_FIRST - 1) + ")");   /* v0.1.181 */
         check(MarshintineItemRegistry.MAX_ID == 255, "block ids stay within one byte (0..255)");
 
         // data files agree with the registry
@@ -132,6 +132,7 @@ public class GateAudit {
         { int[] o = MarshintineColour.recipe(new int[]{351, 57, 98, 98}, 2, 2); if (o != null) outputs.add(o[0]); }
         for (int s = 0; s < 4; s++) { int[] o = MarshintinePottery.recipe(MarshintinePottery.SHAPE_GRID[s], MarshintinePottery.SHAPE_H[s], 3); if (o != null) outputs.add(o[0]); }   /* v0.1.180 pottery */
         { int[] o = MarshintinePottery.recipe(new int[]{141, 12}, 2, 1); if (o != null) outputs.add(o[0]); }
+        { int[] o = MarshintineBottles.recipe(new int[]{10, 85, 10, 0, 55, 0, 10, 10, 10}, 3, 3); if (o != null) outputs.add(o[0]); }   /* v0.1.181 */
         for (int d : colourProbe) for (int s = 0; s < 4; s++) { int[] o = MarshintinePottery.recipe(new int[]{1002 + s, d}, 1, 2); if (o != null) outputs.add(o[0]); }
         List<String> noRecipe = new ArrayList<>();
         for (int id = 245; id <= last; id++) {

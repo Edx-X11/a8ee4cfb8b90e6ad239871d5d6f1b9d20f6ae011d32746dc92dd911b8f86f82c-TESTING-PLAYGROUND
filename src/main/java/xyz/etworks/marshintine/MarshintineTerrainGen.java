@@ -1059,6 +1059,7 @@ public final class MarshintineTerrainGen {
             if (ci.ocean || ci.islandDist >= 0 || ci.river > 0.35) continue;
             int surf = ci.surface;
             byte ground = c.get(lx, surf, lz);
+            if (ci.beach && !ci.biome.cold() && s.genVersion >= MarshintineBottles.GEN_VERSION && MarshintineBottles.shore(c, seed, lx, surf, lz, bx + lx, bz + lz, ground)) continue;   /* v0.1.181 sea shale on the shore (generation 175) */
             if (newBiomeDecor(c, seed, ci, lx, surf, lz, ground, rng, worldType)) continue;   // v0.1.6 biomes
             boolean snowy = ground == SNOW && ci.biome.cold();
             if ((ground != GRASS && !snowy) || c.get(lx, surf + 1, lz) != AIR) continue;

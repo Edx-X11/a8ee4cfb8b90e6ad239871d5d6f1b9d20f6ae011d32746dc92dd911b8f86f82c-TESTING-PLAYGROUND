@@ -16,7 +16,7 @@ public class V01180PotteryTest {
 
     public static void main(String[] args) throws Exception {
         final int C = 168;
-        check("ids 998..1058", MarshintineItemRegistry.LAST_EXTRA == 1058 && MarshintinePottery.FIRST == 998 && MarshintinePottery.LAST == 1058);
+        check("ids 998..1058", MarshintineItemRegistry.LAST_EXTRA >= 1058 && MarshintinePottery.FIRST == 998 && MarshintinePottery.LAST == 1058);
         boolean all = true; for (int id = 998; id <= 1058; id++) if (MarshintineItemRegistry.get(id) == null) all = false;
         check("all registered", all);
         check("names", "UNFIRED JUG".equals(MarshintineItemRegistry.get(999).displayName) && "TERRACOTTA URN".equals(MarshintineItemRegistry.get(1004).displayName)

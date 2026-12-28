@@ -64,7 +64,7 @@ public final class MarshintineKiln {
             new Recipe("marshintine:iron_from_bloom", MarshintineSmokeworks.IRON_BLOOM, 1, 0, 0, MarshintineSmokeworks.COBALT, 1, 100)));   /* v0.1.177 */
 
     /** v0.1.180: every unfired pot, jug, urn and flower pot fires to terracotta. */
-    static List<Recipe> withPottery(List<Recipe> base) { List<Recipe> l = new ArrayList<>(base); l.addAll(MarshintinePottery.kilnRecipes()); return List.copyOf(l); }
+    static List<Recipe> withPottery(List<Recipe> base) { List<Recipe> l = new ArrayList<>(base); l.addAll(MarshintinePottery.kilnRecipes()); l.addAll(MarshintineBottles.kilnRecipes()); /* v0.1.181 */ return List.copyOf(l); }
 
     static volatile List<Recipe> recipes = BUILTIN;
 

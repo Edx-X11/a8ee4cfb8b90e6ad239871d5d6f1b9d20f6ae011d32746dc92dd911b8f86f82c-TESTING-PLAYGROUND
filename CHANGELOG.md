@@ -18,6 +18,16 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.181: Bottles, Jars and the Press
+
+- **Sea Shale**: a dark, layered stone in patches along the shore (in new realms). It sometimes gives **Sea Salt** when you break it, and a kiln fires it to **Sea Shale Glass**, sea-green and full of small bubbles.
+- **The Press**: a timber frame with an iron screw. Use it with an empty hand to switch between bottles and jars, then use it with Clear Glass, Sea Shale Glass or Clay to press **glass bottles**, **glass jars**, **sea shale bottles and jars**, **clay bottles** and **crocks**. A kiln turns clay ones into salt-glazed **stoneware bottles** and **pickling crocks**.
+- **Every bottle, jar and crock can be set down** as a little 3D model, so you can line them up on shelves. The bottles are ready for the potions, drinks and spirits that come with brewing.
+- **Pickling**: put Sea Salt in a jar or crock you've set down to make brine, then add up to eight of one food. It pickles after a few minutes, and you take the pickles out by hand. A glass jar shows what's inside.
+- **Every food in the game now has a pickled kind** (apart from sugar): 66 in all, from pickled neeps, eggs and herring to pickled salmon, roasts and berries. Pickled food fills you a little more and keeps you full for longer.
+- 54 new checks.
+- Removed Attam.
+
 ## Alpha v0.1.180: Pottery and Flower Pots
 
 - **Shape clay at the workbench** into an unfired **pot**, **jug**, **urn** or **flower pot**. Each one is a small 3D model you can set down, and a jug turns its spout away from you. **Fire it in a kiln** to make terracotta.

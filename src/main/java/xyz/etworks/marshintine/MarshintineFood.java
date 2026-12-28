@@ -8,7 +8,7 @@ public final class MarshintineFood {
     private MarshintineFood() {}
 
     /** Ids up to 1023 (items above 255 since v0.1.6). */
-    static final int N = 1024;
+    static final int N = MarshintineItemRegistry.DYNAMIC_FIRST;   /* v0.1.181: was 1024; built-in foods now go past it */
     static final int[] HUNGER = new int[N];
     static final float[] SAT = new float[N];
     static final int[] DEFAULT_HUNGER = new int[N];
@@ -46,6 +46,7 @@ public final class MarshintineFood {
         }
         for (int[] r : TABLE) { DEFAULT_HUNGER[r[0]] = r[1]; DEFAULT_SAT[r[0]] = r[2] / 100f; }
         for (int[] r : MarshintineSmokeworks.FOOD) { DEFAULT_HUNGER[r[0]] = r[1]; DEFAULT_SAT[r[0]] = r[2] / 100f; }   /* v0.1.177 smoked food */
+        for (int i = 0; i < MarshintineBottles.FOODS.length; i++) { int pk = MarshintineBottles.PICKLED0 + i; DEFAULT_HUNGER[pk] = MarshintineBottles.pickledHunger(i); DEFAULT_SAT[pk] = MarshintineBottles.pickledSaturation(i); }   /* v0.1.181 every food pickled */
         reset();
     }
 

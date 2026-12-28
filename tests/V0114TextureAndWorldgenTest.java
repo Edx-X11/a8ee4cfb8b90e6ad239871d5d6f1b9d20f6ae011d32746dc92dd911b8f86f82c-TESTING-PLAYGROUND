@@ -74,6 +74,9 @@ public class V0114TextureAndWorldgenTest {
             String sig; int opaque = 0, fill = 0; reset();
             if (flat) {
                 int[] s = MarshintineAtlasMap.itemSlot(id); long h = 17;
+                if (MarshintineAtlasMap.pagedId(id)) {   /* v0.1.181 built-ins past the atlas rows keep their icons on icon pages */
+                    for (int y = 0; y < MarshintineIconPages.CELL_PX; y++) for (int x = 0; x < MarshintineIconPages.CELL_PX; x++) { int p = MarshintineIconPages.pixel(id, x, y); h = h * 31 + ((p >>> 24) == 0 ? 0 : p); if ((p >>> 24) != 0) opaque++; if (filler(p)) fill++; }
+                } else
                 for (int y = 0; y < cell; y++) for (int x = 0; x < cell; x++) { int p = I[(s[1] * cell + y) * w + s[0] * cell + x]; h = h * 31 + ((p >>> 24) == 0 ? 0 : p); if ((p >>> 24) != 0) opaque++; if (filler(p)) fill++; }
                 sig = "icon:" + h;
             } else {

@@ -96,7 +96,7 @@ public class V01178HighlandWoodsTest {
         MarshintineWorldgenSettings now = MarshintineWorldgenSettings.defaults(); now.genVersion = MarshintineWorld114.GEN_VERSION;
         Random a = new Random(3), b = new Random(3);
         check("older realms: no stonecrust and the same draws", !MarshintineWoods.stonecrustHere(old, BiomeProvider.Biome.OLD_GROWTH_WOODLAND, a) && a.nextLong() == b.nextLong());
-        check("generation 174", MarshintineWorld114.GEN_VERSION == 174 && MarshintineWoods.GEN_VERSION == 174);
+        check("generation 174", MarshintineWorld114.GEN_VERSION >= 174 && MarshintineWoods.GEN_VERSION == 174);
         int crust = 0; Random cr = new Random(1); for (int i = 0; i < 200; i++) if (MarshintineWoods.stonecrustHere(now, BiomeProvider.Biome.OLD_GROWTH_WOODLAND, cr)) crust++;
         check("half the fallen logs of the old woods are stonecrust", crust > 70 && crust < 130 && !MarshintineWoods.stonecrustHere(now, BiomeProvider.Biome.LOWLANDS, cr));
         // a chunk with a pine in it, built the way generation does

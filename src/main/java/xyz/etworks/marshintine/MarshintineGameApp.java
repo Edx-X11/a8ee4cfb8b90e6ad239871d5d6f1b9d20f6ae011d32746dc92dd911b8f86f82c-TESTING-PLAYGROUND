@@ -332,6 +332,18 @@ public final class MarshintineGameApp {
         public void set(int x, int y, int z, int id, int meta) { if (y > InfiniteChunkWorld.MIN_Y && y < InfiniteChunkWorld.MAX_Y) chunkWorld.setBlock(x, y, z, id, meta); }
     };
     /** v0.1.177 the smokehouses' and bloomeries' view of the world. */
+    /** v0.1.181 jars pickle in their own time; the ones that turned redraw. */
+    void tickJars(float dt) {
+        MarshintineBottles.tick(dt);
+        for (String k : MarshintineBottles.takeRipened()) {
+            String pos = k;
+            if (k.startsWith("d")) { int c = k.indexOf(':'); if (c < 0 || !k.substring(1, c).equals(String.valueOf(MarshintineStorage.dimension))) continue; pos = k.substring(c + 1); }
+            else if (MarshintineStorage.dimension != 0) continue;
+            String[] p = pos.split(",");
+            try { int x = Integer.parseInt(p[0]), y = Integer.parseInt(p[1]), z = Integer.parseInt(p[2]); chunkWorld.setMeta(x, y, z, (chunkWorld.getMeta(x, y, z) & 3) | MarshintineBottles.metaBits(k)); }
+            catch (RuntimeException ignored) { }
+        }
+    }
     final MarshintineSmokeworks.World smokeWorld = new MarshintineSmokeworks.World() {
         public int flat(int x, int y, int z) { return chunkWorld.getFlatIfLoaded(x, y, z); }
         public boolean loaded(int x, int z) { return chunkWorld.chunks.containsKey(InfiniteChunkWorld.key(Math.floorDiv(x, 16), Math.floorDiv(z, 16))); }
@@ -678,7 +690,7 @@ public final class MarshintineGameApp {
         while (!net.pendingBlocks.isEmpty()) { int[] b = net.pendingBlocks.poll(); if (b != null && b[1] >= InfiniteChunkWorld.MIN_Y && b[1] < InfiniteChunkWorld.MAX_Y && Math.abs((double) b[0] - px) < 4096 && Math.abs((double) b[2] - pz) < 4096) { if (b[3] > 255) chunkWorld.setBlock(b[0], b[1], b[2], b[3]); else chunkWorld.setBlock(b[0], b[1], b[2], (byte) b[3]); /* v0.1.170 flattened ids (packet 4) */ if (b.length > 4) chunkWorld.setMeta(b[0], b[1], b[2], b[4]); } }   // audit: in the world and near us; v0.1.78: with its state
         net.flushBlocks((x, y, z) -> chunkWorld.getMeta(x, y, z));   // v0.1.78: this frame's changes go out with their states
         if (net.isConnected()) { netSyncTimer += dt; if (netSyncTimer >= 0.05f) { netSyncTimer = 0f; net.sendMove(playerName, px, py, pz, yaw, pitch, menu.invIds[selectedSlot]); } }
-        tickChests(dt); MarshintineKilns.tick(menu, kilnWorld, dt); MarshintineKilns.breathe(kilnWorld, px, py, pz, dt, (long) (worldTicks * 7919));   /* v0.1.164 every kiln keeps its own fire */ MarshintineSmokeworks.tick(smokeWorld, dt); MarshintineSmokeworks.breathe(smokeWorld, px, py, pz, dt, (long) (worldTicks * 6151));   /* v0.1.177 */ if (MarshintineGameRules.current.is("doDaylightCycle")) worldTicks = MarshintineDayCycle.advance(worldTicks, dt * MarshintineGameRules.current.get("daySpeed") / 100f);   /* v0.1.168 game rule */ worldTime = MarshintineSky.sunPhase(veil.dimension, MarshintineDayCycle.sunPhase(worldTicks)); /* v0.1.103 the Sky is always day */ tickScripting(dt); if (MarshintineGameRules.current.is("doWeatherCycle")) weather.tick(dt, currentBiome, py - MarshintineStratosphere.snowLineShift(season())); if (MarshintineGameRules.current.is("doThunderstorms")) tickStorms(dt); soundEnvTimer += dt; if (soundEnvTimer >= 0.25f) { soundEnvTimer = 0f; SoundEngine.currentEnv = SoundPhysicsEngine.analyze(chunkWorld, px, py + 1.5, pz, px, py + 1.5, pz); }
+        tickChests(dt); MarshintineKilns.tick(menu, kilnWorld, dt); MarshintineKilns.breathe(kilnWorld, px, py, pz, dt, (long) (worldTicks * 7919));   /* v0.1.164 every kiln keeps its own fire */ MarshintineSmokeworks.tick(smokeWorld, dt); MarshintineSmokeworks.breathe(smokeWorld, px, py, pz, dt, (long) (worldTicks * 6151));   /* v0.1.177 */ tickJars(dt); if (MarshintineGameRules.current.is("doDaylightCycle")) worldTicks = MarshintineDayCycle.advance(worldTicks, dt * MarshintineGameRules.current.get("daySpeed") / 100f);   /* v0.1.168 game rule */ worldTime = MarshintineSky.sunPhase(veil.dimension, MarshintineDayCycle.sunPhase(worldTicks)); /* v0.1.103 the Sky is always day */ tickScripting(dt); if (MarshintineGameRules.current.is("doWeatherCycle")) weather.tick(dt, currentBiome, py - MarshintineStratosphere.snowLineShift(season())); if (MarshintineGameRules.current.is("doThunderstorms")) tickStorms(dt); soundEnvTimer += dt; if (soundEnvTimer >= 0.25f) { soundEnvTimer = 0f; SoundEngine.currentEnv = SoundPhysicsEngine.analyze(chunkWorld, px, py + 1.5, pz, px, py + 1.5, pz); }
         leafDecayTimer += dt; // (held torches light the world in the terrain shader now; no re-meshing while one is held)
         skyExposure += (sampleSkyExposure() - skyExposure) * Math.min(1f, dt * 1.6f);
         weather.tickAudio(dt, skyExposure < 0.2f);
@@ -1864,6 +1876,33 @@ public final class MarshintineGameApp {
             chat.addMessage(MarshintineItemRegistry.get(carved).displayName);
             SoundEngine.playBlock(168, false); swingTimer = 1f; return true;
         }
+        if (flatHere == MarshintineBottles.PRESS) {   /* v0.1.181 the press: set it, or press glass and clay */
+            int held = menu.invCounts[selectedSlot] > 0 ? menu.invIds[selectedSlot] : 0, m = chunkWorld.getMeta(x, y, z);
+            if (held == 0) {
+                chunkWorld.setMeta(x, y, z, m ^ MarshintineBottles.JARS);
+                chat.addMessage(MarshintineBottles.jarMode(m ^ MarshintineBottles.JARS) ? "THE PRESS IS SET FOR JARS" : "THE PRESS IS SET FOR BOTTLES");
+                SoundEngine.playBlock(10, false); swingTimer = 1f; return true;
+            }
+            int[] made = MarshintineBottles.press(m, held);
+            if (made != null) {
+                if (!creative && menu.invCounts[selectedSlot] < made[2]) { chat.addMessage("IT TAKES " + made[2] + " CLAY"); return true; }
+                if (!creative) { menu.invCounts[selectedSlot] -= made[2]; if (menu.invCounts[selectedSlot] <= 0) { menu.invCounts[selectedSlot] = 0; menu.invIds[selectedSlot] = 0; menu.invTags[selectedSlot] = 0; } }
+                for (int k = 0; k < made[1]; k++) drops.add(new ItemDrop(made[0], x + 0.5, y + 1.1, z + 0.5));
+                SoundEngine.playBlock(25, false); swingTimer = 1f; return true;
+            }
+        }
+        if (MarshintineBottles.isJar(flatHere)) {   /* v0.1.181 brine, food in, food out */
+            int held = menu.invCounts[selectedSlot] > 0 ? menu.invIds[selectedSlot] : 0;
+            int[] got = new int[1]; String[] msg = new String[1];
+            String key = MarshintineStorage.chestKey(x, y, z);
+            int r = MarshintineBottles.use(key, held, got, msg);
+            if (r == 1 && !creative) { menu.invCounts[selectedSlot]--; if (menu.invCounts[selectedSlot] <= 0) { menu.invCounts[selectedSlot] = 0; menu.invIds[selectedSlot] = 0; menu.invTags[selectedSlot] = 0; } }
+            if (r == 2) drops.add(new ItemDrop(got[0], x + 0.5, y + 0.7, z + 0.5));
+            if (msg[0] != null) chat.addMessage(msg[0]);
+            int m = chunkWorld.getMeta(x, y, z) & 3;
+            chunkWorld.setMeta(x, y, z, m | MarshintineBottles.metaBits(key) | (r != 0 ? 16 * (1 - ((chunkWorld.getMeta(x, y, z) >> 4) & 1)) : (chunkWorld.getMeta(x, y, z) & 16)));   /* bit 4 flips so a new count redraws */
+            if (r != 0 || held == 0 || msg[0] != null) { if (r != 0) SoundEngine.playBlock(26, false); swingTimer = 1f; return true; }
+        }
         if (MarshintinePottery.isFlowerPot(flatHere)) {   /* v0.1.180 plant a flower pot, or take its plant back */
             int held = menu.invCounts[selectedSlot] > 0 ? menu.invIds[selectedSlot] : 0;
             int[] got = new int[1];
@@ -1936,7 +1975,7 @@ public final class MarshintineGameApp {
         int flatPlace = 0;   /* v0.1.172: a flattened door or trapdoor places as its carrier does (facing, two halves), then keeps its own id */
         if (MarshintineFlatBlocks.isFlat(block)) {
             int fs = MarshintineFlatBlocks.shape(block);
-            if (fs != MarshintineFlatBlocks.SHAPE_DOOR && fs != MarshintineFlatBlocks.SHAPE_TRAPDOOR && !MarshintineSmokeworks.isWorkshop(block) && !MarshintinePottery.isModel(block)) return false;   /* v0.1.177 workshops turn to you */   /* v0.1.170 other flattened blocks place as plain blocks (their low byte must never pass for a legacy id) */
+            if (fs != MarshintineFlatBlocks.SHAPE_DOOR && fs != MarshintineFlatBlocks.SHAPE_TRAPDOOR && !MarshintineSmokeworks.isWorkshop(block) && !MarshintinePottery.isModel(block) && !MarshintineBottles.isModel(block)) return false;   /* v0.1.177 workshops turn to you */   /* v0.1.170 other flattened blocks place as plain blocks (their low byte must never pass for a legacy id) */
             flatPlace = block; block = MarshintineFlatBlocks.carrier(block);
         }
         int bx = placeBlock[0], by = placeBlock[1], bz = placeBlock[2];
@@ -1972,7 +2011,7 @@ public final class MarshintineGameApp {
                 meta = def.placeMeta != 0 ? MarshintineDecor.placeState(block, def.placeMeta, facing, dx, dy, dz) : worldRng.nextInt(4);   // v0.1.13 frames and racks
             }
             default -> {
-                if (flatPlace != 0 && (MarshintineSmokeworks.isWorkshop(flatPlace) || MarshintinePottery.isModel(flatPlace))) { meta = MarshintineKilns.placeMeta(yaw); break; }   /* v0.1.180 a jug's spout turns from you too */   /* v0.1.177 its front turns to you */
+                if (flatPlace != 0 && (MarshintineSmokeworks.isWorkshop(flatPlace) || MarshintinePottery.isModel(flatPlace) || MarshintineBottles.isModel(flatPlace))) { meta = MarshintineKilns.placeMeta(yaw); break; }   /* v0.1.180 a jug's spout turns from you too */   /* v0.1.177 its front turns to you */
                 if ((block & 0xFF) == MarshintineKilns.KILN) { meta = MarshintineKilns.placeMeta(yaw); break; }
                 if ((block & 0xFF) == MarshintineChests.CHEST) { meta = MarshintineChests.place(chestCells, bx, by, bz, yaw); break; }   /* v0.1.165 front to you; joins a chest beside it */   /* v0.1.164 the kiln's mouth turns to you */
                 if (block == MarshintineStates114.STONE_HOST && (def.placeMeta == MarshintinePumpkins.S_CARVED || def.placeMeta == MarshintinePumpkins.S_JACK)) { meta = MarshintinePumpkins.placeState(def.placeMeta, yaw); break; }   // v0.1.71: the face turns to you
@@ -2560,6 +2599,7 @@ public final class MarshintineGameApp {
             for (int[] d : MarshintineWoods.leafDrops(flatWas, worldRng)) dropItem(x, y, z, d[0], d[1]);
             return;
         }
+        if (flatWas == MarshintineBottles.SHALE && worldRng.nextInt(3) == 0) dropItem(x, y, z, MarshintineBottles.SALT, 1);   /* v0.1.181 sea salt from the shale */
         if (flatWas != 0) { breakingTool = -1; drops.add(new ItemDrop(flatWas, x + 0.5, y + 0.4, z + 0.5)); return; }
         int digTool = breakingTool;   // v0.1.76: a hot garnet tool smelts what it digs
         breakingTool = -1;

@@ -75,7 +75,8 @@ section per fix (what broke, where, what must stay). Read the newest ones before
 - v0.1.178 Highland Woods: Scots pine, rowan and alder (log, planks, leaves, sapling), rowan berries, Stonecrust Logs (generation 174); the smokehouse and bloomery as 3D models with 64 px art.
 - v0.1.179 World of Colour: wool in sixteen dyes and four natural fleeces, carpets, six original tartans in 2/2 twill, harling and limewash Paint Pots; the woods' leaves and bark redrawn.
 - v0.1.180 Pottery and Flower Pots: unfired, terracotta, eight glazes and five carved designs on pots, jugs, urns and flower pots as 3D models; potted plants; built-in ids to 16383.
-- Next: v0.1.181 weaving tartan at the Loom.
+- v0.1.181 Bottles, Jars and the Press: sea shale and sea shale glass (generation 175), the Press, bottles, jars and crocks as models, pickling in brine, a pickled kind of every food.
+- Next: v0.1.182 the **Drying Rack** (jerky from meat and fish, leather from hides, Monster Jerky from rotten flesh), then weaving tartan at the Loom.
 - Then:
   the Controller Overhaul, the Highland Larder (crops, cooking, food you can set down, Glowbells), Feats
   (achievements), brewing and the copper still, pack sync and Server Textures for servers.
