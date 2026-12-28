@@ -538,6 +538,9 @@ public final class MarshintineMeshBuilder {
                     } else if (b == (byte) MarshintineStates114.STONE_HOST && s.metaLocal(lx, y, lz) == MarshintineBees.S_HONEY) {   /* v0.1.151 the honey block: a clear skin round a darker core */
                         lightCell(opaque, lx, y, lz, specialSkyLight(lx, y, lz), sampleLightAtLocal(lx, y, lz));
                         emitHoney(lx, y, lz);
+                    } else if (s.ext != null && MarshintineLarder.isModel(s.extLocal(lx, y, lz))) {   /* v0.1.185 the cooking pot, plates and food set down */
+                        lightCell(opaque, lx, y, lz, specialSkyLight(lx, y, lz), sampleLightAtLocal(lx, y, lz));
+                        emitParts(s.baseWx + lx, y, s.baseWz + lz, s.extLocal(lx, y, lz), s.metaLocal(lx, y, lz));
                     } else if (s.ext != null && s.extLocal(lx, y, lz) == MarshintineDrying.RACK) {   /* v0.1.182 the drying rack and what hangs on it */
                         lightCell(opaque, lx, y, lz, specialSkyLight(lx, y, lz), sampleLightAtLocal(lx, y, lz));
                         emitParts(s.baseWx + lx, y, s.baseWz + lz, s.extLocal(lx, y, lz), s.metaLocal(lx, y, lz));
@@ -1136,6 +1139,7 @@ public final class MarshintineMeshBuilder {
         if (snap.ext != null && MarshintinePottery.isModel(snap.extLocal(lx, y, lz))) return false;   /* v0.1.180 drawn as a model */
         if (snap.ext != null && MarshintineBottles.isModel(snap.extLocal(lx, y, lz))) return false;   /* v0.1.181 drawn as a model */
         if (snap.ext != null && snap.extLocal(lx, y, lz) == MarshintineDrying.RACK) return false;   /* v0.1.182 drawn as a model */
+        if (snap.ext != null && MarshintineLarder.isModel(snap.extLocal(lx, y, lz))) return false;   /* v0.1.185 drawn as a model */
         if (b == (byte) MarshintineStates114.STONE_HOST && MarshintineWaystations.isState(snap.metaLocal(lx, y, lz))) return false;   /* v0.1.146 drawn as a model */
         if (b == (byte) MarshintineStates114.STONE_HOST && snap.metaLocal(lx, y, lz) == MarshintineBees.S_HONEY) return false;   /* v0.1.151 drawn see-through (emitHoney) */
         if (b == (byte) 38) return false;   /* v0.1.147 the rune altar is drawn as a model */
@@ -1602,6 +1606,7 @@ public final class MarshintineMeshBuilder {
         if (snap.ext != null && MarshintinePottery.isModel(snap.extLocal(lx, y, lz))) return true;   /* v0.1.180: nor does a pot */
         if (snap.ext != null && MarshintineBottles.isModel(snap.extLocal(lx, y, lz))) return true;   /* v0.1.181: nor a bottle or jar */
         if (snap.ext != null && snap.extLocal(lx, y, lz) == MarshintineDrying.RACK) return true;   /* v0.1.182: nor a drying rack */
+        if (snap.ext != null && MarshintineLarder.isModel(snap.extLocal(lx, y, lz))) return true;   /* v0.1.185: nor a pot or plate */
         if (n == (byte) MarshintineStates114.STONE_HOST && MarshintineWaystations.isState(snap.metaLocal(lx, y, lz))) return true;   /* v0.1.146: nor does a waystation */
         if (n == (byte) MarshintineStates114.STONE_HOST && snap.metaLocal(lx, y, lz) == MarshintineBees.S_HONEY) return true;   /* v0.1.151: honey is see-through */
         if (n == (byte) 38) return true;   /* v0.1.147: nor the rune altar */
@@ -2062,7 +2067,7 @@ public final class MarshintineMeshBuilder {
     /** v0.1.181: a model given as parts (box in sixteenths, tile, tint, wrap), turned to its facing. */
     private void emitParts(int wx, int y, int wz, int flat, int meta) {
         int f = (MarshintineSmokeworks.facing(meta) - 2) & 3;
-        for (float[] p : flat == MarshintineDrying.RACK ? MarshintineDrying.parts(wx, y, wz) : MarshintineBottles.parts(flat, meta, wx, y, wz)) {
+        for (float[] p : flat == MarshintineDrying.RACK ? MarshintineDrying.parts(wx, y, wz) : MarshintineLarder.isModel(flat) ? MarshintineLarder.parts(flat, meta, MarshintineStorage.chestKey(wx, y, wz)) : MarshintineBottles.parts(flat, meta, wx, y, wz)) {
             float[] bx = turn16(f, p[0], p[1], p[2], p[3], p[4], p[5]);
             int[] t = MarshintineAtlasExt.tile((int) p[6]);
             if (p[10] > 0) emitBoxWrap(wx, y, wz, bx, t[0] * T16, t[1] * T16, t[0] * T16, t[1] * T16, p[7], p[8], p[9]);
@@ -2595,6 +2600,17 @@ public final class MarshintineMeshBuilder {
     }
 
     /** Two crossed quads centred on (cx, cz), half-width hw, height h, from a terrain tile. */
+    /** v0.1.185: a crop as four upright planes in a #, a quarter in from each side, seen from both faces. */
+    private void hashSprite(float x, float y0, float z, int tx, int ty) {
+        float u0 = tx * T16, v0 = ty * T16, u1 = u0 + T16 * 0.999f, v1 = v0 + T16 * 0.999f, y1 = y0 + 1f;
+        for (float k : new float[]{0.25f, 0.75f}) {
+            float a = x + k; v(a, y0, z, u0, v1); v(a, y0, z + 1, u1, v1); v(a, y1, z + 1, u1, v0); v(a, y1, z, u0, v0);
+            v(a, y0, z + 1, u0, v1); v(a, y0, z, u1, v1); v(a, y1, z, u1, v0); v(a, y1, z + 1, u0, v0);
+            float b = z + k; v(x, y0, b, u0, v1); v(x + 1, y0, b, u1, v1); v(x + 1, y1, b, u1, v0); v(x, y1, b, u0, v0);
+            v(x + 1, y0, b, u0, v1); v(x, y0, b, u1, v1); v(x, y1, b, u1, v0); v(x + 1, y1, b, u0, v0);
+        }
+    }
+
     private void crossSprite(float cx, float y0, float cz, float hw, float h, int tx, int ty) {
         float u0 = tx * T16, v0 = ty * T16, u1 = u0 + T16 * 0.999f, v1 = v0 + T16 * 0.999f;
         float y1 = y0 + h;
@@ -2770,23 +2786,30 @@ public final class MarshintineMeshBuilder {
             emitBox(wx, y, wz, MarshintineSigns.board(b), u0, v0);
             return;
         }
-        if (b == CAMPFIRE) {
-            int[] fw = tileUv(PLANKS, 0);
-            float u0 = fw[0] / 16f, v0 = fw[1] / 16f, u1 = u0 + 1f/16f, v1 = v0 + 1f/16f;
-            float pad = (b == CAMPFIRE) ? 0.08f : 0.42f, hTop = (b == CAMPFIRE) ? 0.38f : 0.92f;
-            col(b == CAMPFIRE ? 0.72f : 0.92f, b == CAMPFIRE ? 0.52f : 0.86f, b == CAMPFIRE ? 0.38f : 0.76f);
-            v(wx+pad,y+hTop,wz+pad,u0,v0); v(wx+pad,y+hTop,wz+1-pad,u0,v1); v(wx+1-pad,y+hTop,wz+1-pad,u1,v1); v(wx+1-pad,y+hTop,wz+pad,u1,v0);
-            v(wx+pad,y,wz+1-pad,u0,v1); v(wx+1-pad,y,wz+1-pad,u1,v1); v(wx+1-pad,y+hTop,wz+1-pad,u1,v0); v(wx+pad,y+hTop,wz+1-pad,u0,v0);
-            v(wx+1-pad,y,wz+pad,u0,v1); v(wx+pad,y,wz+pad,u1,v1); v(wx+pad,y+hTop,wz+pad,u1,v0); v(wx+1-pad,y+hTop,wz+pad,u0,v0);
-            v(wx+1-pad,y,wz+1-pad,u0,v1); v(wx+1-pad,y,wz+pad,u1,v1); v(wx+1-pad,y+hTop,wz+pad,u1,v0); v(wx+1-pad,y+hTop,wz+1-pad,u0,v0);
-            v(wx+pad,y,wz+pad,u0,v1); v(wx+pad,y,wz+1-pad,u1,v1); v(wx+pad,y+hTop,wz+1-pad,u1,v0); v(wx+pad,y+hTop,wz+pad,u0,v0);
-            if (b == CAMPFIRE) {
-                int[] fuv = tileUv(CAMPFIRE, 0);
-                float fu0 = fuv[0]/16f, fv0 = fuv[1]/16f, fu1 = fu0 + 1f/16f, fv1 = fv0 + 1f/16f;
-                col(1f, 0.85f, 0.55f);
-                v(wx+0.2f,y+0.35f,wz+0.2f,fu0,fv1); v(wx+0.8f,y+0.35f,wz+0.8f,fu1,fv1); v(wx+0.8f,y+0.92f,wz+0.8f,fu1,fv0); v(wx+0.2f,y+0.92f,wz+0.2f,fu0,fv0);
-                v(wx+0.8f,y+0.35f,wz+0.2f,fu0,fv1); v(wx+0.2f,y+0.35f,wz+0.8f,fu1,fv1); v(wx+0.2f,y+0.92f,wz+0.8f,fu1,fv0); v(wx+0.8f,y+0.92f,wz+0.2f,fu0,fv0);
+        if (b == CAMPFIRE) {   /* v0.1.185 a real campfire: a ring of fieldstones, a bed of embers, logs laid crosswise and the flames */
+            int[] st = tileUv((byte) 171, 0), bark = tileUv((byte) 4, 1), end = tileUv((byte) 4, 0), em = tileUv((byte) 39, 0), fuv = tileUv(CAMPFIRE, 0);
+            for (int i = 0; i < 9; i++) {   // the stones, each a little different
+                double ang = i * Math.PI * 2 / 9 + 0.2;
+                float cx = 0.5f + (float) Math.cos(ang) * 0.4f, cz = 0.5f + (float) Math.sin(ang) * 0.4f, hw = 0.075f + 0.02f * ((i * 7) % 3), hh = 0.09f + 0.035f * ((i * 5) % 3);
+                float sh = 0.72f + 0.08f * ((i * 3) % 4);
+                emitBoxTint(wx, y, wz, new float[]{cx - hw, 0f, cz - hw * 0.9f, cx + hw, hh, cz + hw * 0.9f}, st[0] / 16f, st[1] / 16f, sh, sh, sh * 1.02f);
+                emitBoxTint(wx, y, wz, new float[]{cx - hw * 0.65f, hh, cz - hw * 0.6f, cx + hw * 0.65f, hh + 0.03f, cz + hw * 0.6f}, st[0] / 16f, st[1] / 16f, sh * 1.08f, sh * 1.08f, sh * 1.1f);
             }
+            emitBoxTint(wx, y, wz, new float[]{0.2f, 0f, 0.2f, 0.8f, 0.05f, 0.8f}, em[0] / 16f, em[1] / 16f, 1f, 0.72f, 0.5f);      // the embers
+            emitBoxTint(wx, y, wz, new float[]{0.3f, 0.05f, 0.3f, 0.7f, 0.08f, 0.7f}, em[0] / 16f, em[1] / 16f, 1f, 0.85f, 0.6f);
+            for (float z : new float[]{0.33f, 0.67f}) {   // the lower logs, along x, their ends cut and their middles charred
+                emitBoxTint(wx, y, wz, new float[]{0.1f, 0.04f, z - 0.075f, 0.9f, 0.19f, z + 0.075f}, bark[0] / 16f, bark[1] / 16f, 0.78f, 0.66f, 0.56f);
+                emitBoxTint(wx, y, wz, new float[]{0.36f, 0.185f, z - 0.06f, 0.64f, 0.2f, z + 0.06f}, em[0] / 16f, em[1] / 16f, 0.45f, 0.3f, 0.25f);
+                emitBoxTint(wx, y, wz, new float[]{0.08f, 0.05f, z - 0.065f, 0.1f, 0.18f, z + 0.065f}, end[0] / 16f, end[1] / 16f, 0.95f, 0.88f, 0.78f);
+                emitBoxTint(wx, y, wz, new float[]{0.9f, 0.05f, z - 0.065f, 0.92f, 0.18f, z + 0.065f}, end[0] / 16f, end[1] / 16f, 0.95f, 0.88f, 0.78f);
+            }
+            for (float x : new float[]{0.34f, 0.66f}) {   // the upper logs, along z
+                emitBoxTint(wx, y, wz, new float[]{x - 0.07f, 0.17f, 0.12f, x + 0.07f, 0.31f, 0.88f}, bark[0] / 16f, bark[1] / 16f, 0.74f, 0.62f, 0.52f);
+                emitBoxTint(wx, y, wz, new float[]{x - 0.055f, 0.305f, 0.38f, x + 0.055f, 0.32f, 0.62f}, em[0] / 16f, em[1] / 16f, 0.42f, 0.28f, 0.24f);
+                emitBoxTint(wx, y, wz, new float[]{x - 0.06f, 0.18f, 0.1f, x + 0.06f, 0.3f, 0.12f}, end[0] / 16f, end[1] / 16f, 0.95f, 0.88f, 0.78f);
+                emitBoxTint(wx, y, wz, new float[]{x - 0.06f, 0.18f, 0.88f, x + 0.06f, 0.3f, 0.9f}, end[0] / 16f, end[1] / 16f, 0.95f, 0.88f, 0.78f);
+            }
+            for (float[] p : MarshintineLarder.flames(wx * 31 + wz)) { int[] pt = MarshintineAtlasExt.tile((int) p[6]); emitBoxTint(wx, y, wz, new float[]{p[0] / 16f, p[1] / 16f, p[2] / 16f, p[3] / 16f, p[4] / 16f, p[5] / 16f}, pt[0] * T16, pt[1] * T16, p[7], p[8], p[9]); }   // the flames, licking up through the logs
             return;
         }
         if (b == LADDER || b == WOODEN_LADDER) {   // v0.1.5: one quad 0.05 off the wall that holds it, seen from both sides
@@ -3138,6 +3161,11 @@ public final class MarshintineMeshBuilder {
         if (d == null || d.shape() == MarshintineFlatBlocks.SHAPE_CUBE || d.shape() == MarshintineFlatBlocks.SHAPE_LOG) return false;
         int[] t = MarshintineAtlasExt.tile(d.side());
         if (d.shape() == MarshintineFlatBlocks.SHAPE_SPRITE) { col(1f, 1f, 1f); crossSprite(wx + 0.5f, y, wz + 0.5f, 0.42f, 0.92f, t[0], t[1]); return true; }   /* v0.1.178 saplings */
+        if (d.shape() == MarshintineFlatBlocks.SHAPE_CROP) {   /* v0.1.185 the Larder's crops, as 3D plants */
+            col(1f, 1f, 1f); hashSprite(wx, y - 1f / 16f, wz, t[0], t[1]);   /* the fine detail as a # of planes, */
+            for (float[] p : MarshintineLarder.cropModel(d.id(), wx * 73856093 ^ wz * 19349663)) { int[] pt = MarshintineAtlasExt.tile((int) p[6]); emitBoxTint(wx, y, wz, new float[]{p[0] / 16f, (p[1] - 1) / 16f, p[2] / 16f, p[3] / 16f, (p[4] - 1) / 16f, p[5] / 16f}, pt[0] * T16, pt[1] * T16, p[7], p[8], p[9]); }   /* and the plant's body built solid round it */
+            return true;
+        }
         if (d.shape() == MarshintineFlatBlocks.SHAPE_CARPET) { emitBoxTint(wx, y, wz, new float[]{0, 0, 0, 1, 1 / 16f, 1}, t[0] * T16, t[1] * T16, 1f, 1f, 1f); return true; }   /* v0.1.179 carpets */
         float tu = t[0] * T16, tv = t[1] * T16;
         if (d.translucent()) { translucent.light(opaque.lSky, opaque.lBlk, opaque.lR, opaque.lG, opaque.lB); seeThrough = true; }

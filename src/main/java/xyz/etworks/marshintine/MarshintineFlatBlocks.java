@@ -39,7 +39,7 @@ public final class MarshintineFlatBlocks {
 
     /** Shapes a flattened block can take (v0.1.171). */
     public static final int SHAPE_CUBE = 0, SHAPE_PANE = 1, SHAPE_SLAB = 2, SHAPE_BARS = 3, SHAPE_DOOR = 4, SHAPE_TRAPDOOR = 5,
-            SHAPE_LOG = 6, SHAPE_SPRITE = 7, SHAPE_CARPET = 8;   /* v0.1.179 a carpet a sixteenth of a block thick */   /* v0.1.178: a log lying along its axis (top = cut end, side = bark, bottom = bark turned); a crossed sprite (saplings) */   /* v0.1.172 doors and trapdoors */
+            SHAPE_LOG = 6, SHAPE_SPRITE = 7, SHAPE_CARPET = 8, SHAPE_CROP = 9;   /* v0.1.185 a crop drawn as a # of four planes */   /* v0.1.179 a carpet a sixteenth of a block thick */   /* v0.1.178: a log lying along its axis (top = cut end, side = bark, bottom = bark turned); a crossed sprite (saplings) */   /* v0.1.172 doors and trapdoors */
     /** Def flags (v0.1.172): opens by hand (doors and trapdoors; without it only a Marshdust signal moves it). */
     public static final int FLAG_HAND_OPEN = 1;
     /** v0.1.178: drawn in its own colours (leaves that aren't tinted by the biome). */
@@ -100,6 +100,7 @@ public final class MarshintineFlatBlocks {
         MarshintinePottery.register();   /* v0.1.180 pottery and flower pots */
         MarshintineBottles.register();   /* v0.1.181 sea shale, the press, bottles, jars and crocks */
         MarshintineDrying.register();   /* v0.1.182 the drying rack */
+        MarshintineLarder.register();   /* v0.1.185 the Highland Larder: crops, the cooking pot, plates */
     }
 
     public static boolean isFlat(int id) { return id >= FIRST && BY_ID.containsKey(id); }
@@ -208,6 +209,7 @@ public final class MarshintineFlatBlocks {
         if (g3 == null) g3 = MarshintinePottery.recipe(p, h, w);   /* v0.1.180 */
         if (g3 == null) g3 = MarshintineBottles.recipe(p, h, w);   /* v0.1.181 */
         if (g3 == null) g3 = MarshintineDrying.recipe(p, h, w);   /* v0.1.182 */
+        if (g3 == null) g3 = MarshintineLarder.recipe(p, h, w);   /* v0.1.185 */
         return g3 != null ? g3 : MarshintineSmokeworks.recipe(p, h, w);   /* v0.1.177 */
     }
     private static boolean all4(int[] p, int id) { return p[0] == id && p[1] == id && p[2] == id && p[3] == id; }
@@ -226,6 +228,7 @@ public final class MarshintineFlatBlocks {
         MarshintinePottery.paintTerrain(sheet, w, cell);   /* v0.1.180 */
         MarshintineBottles.paintTerrain(sheet, w, cell);   /* v0.1.181 */
         MarshintineDrying.paintTerrain(sheet, w, cell);   /* v0.1.182 */
+        MarshintineLarder.paintTerrain(sheet, w, cell);   /* v0.1.185 */
     }
 
     /** The item picture of a flattened block: a little cube of its own faces. */
@@ -240,6 +243,7 @@ public final class MarshintineFlatBlocks {
         if (MarshintinePottery.owns(id)) return MarshintinePottery.icon16(id);   /* v0.1.180 */
         if (MarshintineBottles.owns(id)) return MarshintineBottles.icon16(id);   /* v0.1.181 */
         if (MarshintineDrying.owns(id)) return MarshintineDrying.icon16(id);   /* v0.1.182 */
+        if (MarshintineLarder.owns(id)) return MarshintineLarder.icon16(id);   /* v0.1.185 */
         int[] t = new int[256];
         MarshintineAtlasExt.cube(t, face16(d.top()), face16(d.side()));
         return t;

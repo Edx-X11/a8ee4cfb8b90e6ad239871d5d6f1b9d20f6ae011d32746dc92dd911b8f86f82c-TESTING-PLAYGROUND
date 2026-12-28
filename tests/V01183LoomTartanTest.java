@@ -15,7 +15,7 @@ public class V01183LoomTartanTest {
     }
 
     public static void main(String[] args) throws Exception {
-        check("ids 1154..1165", MarshintineItemRegistry.LAST_EXTRA == 1165 && MarshintineColour.TARTAN_B0 == 1154 && MarshintineColour.LAST_B == 1165 && MarshintineColour.ALL_SETTS == 12);
+        check("ids 1154..1165", MarshintineItemRegistry.LAST_EXTRA >= 1165 && MarshintineColour.TARTAN_B0 == 1154 && MarshintineColour.LAST_B == 1165 && MarshintineColour.ALL_SETTS == 12);
         boolean all = true; for (int id = 1154; id <= 1165; id++) if (MarshintineItemRegistry.get(id) == null) all = false;
         check("all registered", all);
         check("names", "HOLLOW CATHEDRAL TARTAN".equals(MarshintineItemRegistry.get(1155).displayName) && "STORM SENTINEL TARTAN CARPET".equals(MarshintineItemRegistry.get(1165).displayName));

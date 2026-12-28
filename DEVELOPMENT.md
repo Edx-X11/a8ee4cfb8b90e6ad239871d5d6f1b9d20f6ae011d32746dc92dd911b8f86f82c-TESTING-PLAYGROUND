@@ -79,7 +79,8 @@ section per fix (what broke, where, what must stay). Read the newest ones before
 - v0.1.182 The Drying Rack: jerky, dried salmon and stockfish, leather from raw hides, Monster Flesh and Monster Jerky; pickled kinds for all of them.
 - v0.1.183 Weaving at the Loom: a tartan page on the Loom (two wool and a dye make four), and six Loom-only tartans with their carpets.
 - v0.1.184 the Controller Overhaul: a Controller options page, layouts and rebinding, pad-family button names, analog walking, round dead zone and aim curves, and button prompts.
-- Next: v0.1.185 the Highland Larder (crops, cooking, food you can set down, Glowbells).
+- v0.1.185 the Highland Larder: oats, kail, leeks and Glowbells as 3D crops, the Cooking Pot and its twelve dishes, oatcakes and tarts, food you can set down on plates or tables, pickled greens, and the 3D campfire.
+- Next: v0.1.186 the Caves Overhaul for the taller world: winding tunnels and noodle passages, cheese caverns with pillars and ledges instead of giant hollows, flooded caves and aquifers, ravines, dripstone and lush life, carving and features scaled to the full height, structures placed in real caves.
 - Then:
   Feats
   (achievements), brewing and the copper still, pack sync and Server Textures for servers.

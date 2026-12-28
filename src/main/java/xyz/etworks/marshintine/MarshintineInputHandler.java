@@ -254,6 +254,7 @@ public final class MarshintineInputHandler {
                     if (app.shrineRightClick()) return;   // v0.1.75 an offering at a shrine
                     if (app.lopanRightClick()) return;   // v0.1.73 Purified Water from a Fountain of Elders
                     if (app.farmRightClick()) return;   // v0.1.71 the farm (before eating, so neeps and tatties plant)
+                    if (app.larderRightClick()) return;   /* v0.1.185 the cooking pot, plates, setting food down (before eating) */
                     if (MarshintineBees.rightClick(app)) return;   /* v0.1.150 honey bottles, bee jars, breeding, harvesting hives */
                     if (MarshintineWaystations.rightClick(app)) { app.swingTimer = 1.0f; return; }   /* v0.1.146 waystations and warp scrolls (before books, so a scroll in hand binds) */
                     if (app.phaseCRightClick(win)) return;   // v0.1.5: throw eggs, read books, pin the map, eat or place cake

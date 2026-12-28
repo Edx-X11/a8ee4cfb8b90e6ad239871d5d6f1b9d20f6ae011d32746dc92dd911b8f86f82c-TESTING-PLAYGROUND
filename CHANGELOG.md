@@ -18,6 +18,17 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.185: the Highland Larder
+
+- **Four new crops: oats, kail, leeks and Glowbells.** In the world each is a small 3D plant. Wild oats, kail seeds and leeks turn up when you cut heather fern, and Glowbell Bulbs come away with glowing cave lichen. Kail and leeks shrug off the winter. Pick kail and Glowbells by hand and they grow on. Glowbells need no light at all and do best out of the sun, and ripe ones glow.
+- **The Cooking Pot.** Set it on a campfire, magma, lava or a lit kiln, put in up to six ingredients, and it simmers them into two or three helpings. It makes twelve dishes: Kail Broth, Cock-a-Leekie, Neep Bree, Tattie Soup, Skirlie, Glowbell Broth, Kail Brose, Haggis (with neeps and tatties), porridge, and the Stew Pot's Cullen Skink, Stovies and Scotch Broth. Broths are ladled out with a Bowl, and you get the bowl back when you've eaten.
+- **On the workbench:** Oatcakes, Glowbell Tart, and Cranachan from oats, berries and honey. Glowbell dishes sharpen your eyes in the dark for a while.
+- **Food you can set down.** Sneak and use a dish, pie, loaf or roast on a table to set it there. Use it to eat it where it sits, or sneak to pick it back up. Earthenware Plates can be set out first.
+- **Pickled kail, leeks, Glowbells, haggis and oatcakes.**
+- **A proper campfire:** a ring of stones, glowing embers, crossed logs and flames built up in layers, instead of a slab on fire.
+- 73 new checks.
+- Removed Attam.
+
 ## Alpha v0.1.184: the Controller Overhaul
 
 - **A Controller page in the options** (Controls → Controller…). It holds the layout, look speed with a separate up-and-down speed, a round dead zone, an aim curve (Linear, Smooth or Precise), invert look for the pad alone, menu pointer speed, and button prompts on or off.

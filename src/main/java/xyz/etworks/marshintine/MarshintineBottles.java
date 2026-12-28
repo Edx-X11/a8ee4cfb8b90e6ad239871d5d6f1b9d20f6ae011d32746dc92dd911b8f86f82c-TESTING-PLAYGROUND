@@ -40,23 +40,26 @@ public final class MarshintineBottles {
     /** v0.1.182: foods added since, with their pickled kinds from PICKLED_B on (the first run is full). Append-only. */
     public static final int[] FOODS_B = {1138, 1139, 1140, 1141, 1142, 1143, 1144, 1145};
     public static final int PICKLED_B = 1146, LAST_B = PICKLED_B + FOODS_B.length - 1;
+    /** v0.1.185: the Larder's kail, leeks, Glowbells, haggis and oatcakes (dishes in bowls aren't jarred). Append-only. */
+    public static final int[] FOODS_C = {1184, 1185, 1187, 1197, 1198};
+    public static final int PICKLED_C = 1200, LAST_C = PICKLED_C + FOODS_C.length - 1;
     /** How many foods pickle in all. */
-    public static int pickleCount() { return FOODS.length + FOODS_B.length; }
+    public static int pickleCount() { return FOODS.length + FOODS_B.length + FOODS_C.length; }
     /** The raw food and the pickled id of pickle number i (FOODS, then FOODS_B). */
-    public static int rawAt(int i) { return i < FOODS.length ? FOODS[i] : FOODS_B[i - FOODS.length]; }
-    public static int pickledAt(int i) { return i < FOODS.length ? PICKLED0 + i : PICKLED_B + i - FOODS.length; }
+    public static int rawAt(int i) { return i < FOODS.length ? FOODS[i] : i < FOODS.length + FOODS_B.length ? FOODS_B[i - FOODS.length] : FOODS_C[i - FOODS.length - FOODS_B.length]; }
+    public static int pickledAt(int i) { return i < FOODS.length ? PICKLED0 + i : i < FOODS.length + FOODS_B.length ? PICKLED_B + i - FOODS.length : PICKLED_C + i - FOODS.length - FOODS_B.length; }
     public static final int LAST_BLOCK = CROCK;
 
     // ---- tiles ------------------------------------------------------------------------------------------------------------
     public static final int TILE_FIRST = 407, T_SHALE = 407, T_SHALE_TOP = 408, T_SHALE_GLASS = 409, T_OAK = 410, T_IRON = 411, T_JAR_GLASS = 412,
             T_SEA_GLASS = 413, T_STONEWARE = 414, T_CROCK = 415, T_CORK = 416, T_CLOTH = 417, T_BRINE = 418, TILE_LAST = 418;
 
-    public static boolean owns(int id) { return (id >= FIRST && id <= LAST) || (id >= PICKLED_B && id <= LAST_B); }
+    public static boolean owns(int id) { return (id >= FIRST && id <= LAST) || (id >= PICKLED_B && id <= LAST_B) || (id >= PICKLED_C && id <= LAST_C); }
     public static boolean isModel(int id) { return id >= PRESS && id <= CROCK; }
     public static boolean isJar(int id) { return id == GLASS_JAR || id == SEA_JAR || id == CROCK; }
-    public static boolean isPickled(int id) { return (id >= PICKLED0 && id <= LAST) || (id >= PICKLED_B && id <= LAST_B); }
+    public static boolean isPickled(int id) { return (id >= PICKLED0 && id <= LAST) || (id >= PICKLED_B && id <= LAST_B) || (id >= PICKLED_C && id <= LAST_C); }
     public static int pickledOf(int food) { for (int i = 0; i < pickleCount(); i++) if (rawAt(i) == food) return pickledAt(i); return 0; }
-    public static int rawOf(int pickled) { if (pickled >= PICKLED0 && pickled <= LAST) return FOODS[pickled - PICKLED0]; if (pickled >= PICKLED_B && pickled <= LAST_B) return FOODS_B[pickled - PICKLED_B]; return 0; }
+    public static int rawOf(int pickled) { if (pickled >= PICKLED0 && pickled <= LAST) return FOODS[pickled - PICKLED0]; if (pickled >= PICKLED_B && pickled <= LAST_B) return FOODS_B[pickled - PICKLED_B]; if (pickled >= PICKLED_C && pickled <= LAST_C) return FOODS_C[pickled - PICKLED_C]; return 0; }
     public static boolean pickleable(int food) { return pickledOf(food) != 0; }
 
     /** A pickled food's name. */

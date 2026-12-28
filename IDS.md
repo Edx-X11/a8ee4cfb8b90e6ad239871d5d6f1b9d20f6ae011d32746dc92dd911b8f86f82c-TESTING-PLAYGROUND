@@ -793,6 +793,45 @@ Creature kinds 23 (Storm Sentinel) and 24 (Sky Wisp) are the citadel guardians (
 | 1163 | gorse_tartan_carpet | Gorse Tartan Carpet | flattened carpet (carrier Lily Pad 230) (v0.1.183) |
 | 1164 | bluebell_wood_tartan_carpet | Bluebell Wood Tartan Carpet | flattened carpet (carrier Lily Pad 230) (v0.1.183) |
 | 1165 | storm_sentinel_tartan_carpet | Storm Sentinel Tartan Carpet | flattened carpet (carrier Lily Pad 230) (v0.1.183) |
+| 1166 | oat_crop_0 | Oats (Sprouting) | flattened crop (# shape, carrier Wild Rose 9) (v0.1.185) |
+| 1167 | oat_crop_1 | Oats (Young) | flattened crop (# shape, carrier Wild Rose 9) (v0.1.185) |
+| 1168 | oat_crop_2 | Oats (Grown) | flattened crop (# shape, carrier Wild Rose 9) (v0.1.185) |
+| 1169 | oat_crop_3 | Oats (Ripe) | flattened crop (# shape, carrier Wild Rose 9) (v0.1.185) |
+| 1170 | kail_crop_0 | Kail (Sprouting) | flattened crop (# shape, carrier Wild Rose 9) (v0.1.185) |
+| 1171 | kail_crop_1 | Kail (Young) | flattened crop (# shape, carrier Wild Rose 9) (v0.1.185) |
+| 1172 | kail_crop_2 | Kail (Grown) | flattened crop (# shape, carrier Wild Rose 9) (v0.1.185) |
+| 1173 | kail_crop_3 | Kail (Ripe) | flattened crop (# shape, carrier Wild Rose 9) (v0.1.185) |
+| 1174 | leek_crop_0 | Leeks (Sprouting) | flattened crop (# shape, carrier Wild Rose 9) (v0.1.185) |
+| 1175 | leek_crop_1 | Leeks (Young) | flattened crop (# shape, carrier Wild Rose 9) (v0.1.185) |
+| 1176 | leek_crop_2 | Leeks (Grown) | flattened crop (# shape, carrier Wild Rose 9) (v0.1.185) |
+| 1177 | leek_crop_3 | Leeks (Ripe) | flattened crop (# shape, carrier Wild Rose 9) (v0.1.185) |
+| 1178 | glowbell_crop_0 | Glowbells (Sprouting) | flattened crop (# shape, carrier Wild Rose 9) (v0.1.185) |
+| 1179 | glowbell_crop_1 | Glowbells (Young) | flattened crop (# shape, carrier Wild Rose 9) (v0.1.185) |
+| 1180 | glowbell_crop_2 | Glowbells (Grown) | flattened crop (# shape, carrier Wild Rose 9) (v0.1.185) |
+| 1181 | glowbell_crop_3 | Glowbells (Ripe) | flattened crop (# shape, carrier Glowing Cave Lichen 95, lit) (v0.1.185) |
+| 1182 | oats | Oats | item (v0.1.185) |
+| 1183 | kail_seeds | Kail Seeds | item (v0.1.185) |
+| 1184 | kail | Kail | item (v0.1.185) |
+| 1185 | leek | Leek | item (v0.1.185) |
+| 1186 | glowbell_bulb | Glowbell Bulb | item (v0.1.185) |
+| 1187 | glowbell | Glowbell | item (v0.1.185) |
+| 1188 | cooking_pot | Cooking Pot | flattened model (carrier Highland Bricks 195) (v0.1.185) |
+| 1189 | earthenware_plate | Earthenware Plate | flattened model (carrier Highland Bricks 195) (v0.1.185) |
+| 1190 | kail_broth | Kail Broth | item (v0.1.185) |
+| 1191 | cock_a_leekie | Cock-A-Leekie | item (v0.1.185) |
+| 1192 | neep_bree | Neep Bree | item (v0.1.185) |
+| 1193 | tattie_soup | Tattie Soup | item (v0.1.185) |
+| 1194 | skirlie | Skirlie | item (v0.1.185) |
+| 1195 | glowbell_broth | Glowbell Broth | item (v0.1.185) |
+| 1196 | kail_brose | Kail Brose | item (v0.1.185) |
+| 1197 | haggis | Haggis | item (v0.1.185) |
+| 1198 | oatcakes | Oatcakes | item (v0.1.185) |
+| 1199 | glowbell_tart | Glowbell Tart | item (v0.1.185) |
+| 1200 | pickled_kail | Pickled Kail | pickled food (MarshintineBottles.FOODS_C) (v0.1.185) |
+| 1201 | pickled_leek | Pickled Leek | pickled food (MarshintineBottles.FOODS_C) (v0.1.185) |
+| 1202 | pickled_glowbell | Pickled Glowbell | pickled food (MarshintineBottles.FOODS_C) (v0.1.185) |
+| 1203 | pickled_haggis | Pickled Haggis | pickled food (MarshintineBottles.FOODS_C) (v0.1.185) |
+| 1204 | pickled_oatcakes | Pickled Oatcakes | pickled food (MarshintineBottles.FOODS_C) (v0.1.185) |
 
 **The Flattening (v0.1.170).** Block ids are no longer limited to one byte. A chunk keeps a second, 16-bit layer for ids
 above 255; a cell holding such a *flattened block* keeps its carrier (a legacy block that behaves the same) in the byte.
@@ -800,7 +839,7 @@ A flattened block's id is also its item id, from 772 up to 65,535, append-only l
 name (`marshintine:<item key>`; states without an item take brackets, `marshintine:timber_stairs[129]`), and each realm
 keeps `blocks.palette` (id and name per line) so ids that ever move are converted after a backup. New blocks from now on
 are flattened blocks, not states. Terrain extension tiles 256..263 are the first flattened blocks' faces. Next free:
-item and block 1166, stone state 162, standing-stone meta 45, cluster-host meta 200, tile 430 (mob tile 148, mob kind 41). v0.1.183 Weaving at the Loom: 1154..1159 the Loom's six tartans (Misty Veil, Hollow Cathedral, Sea Shale, Gorse, Bluebell Wood, Storm Sentinel), 1160..1165 their carpets; tiles 424..429; MarshintineColour.settOf/tartanBlock/tartanCarpet/tartanTile map setts 0..11. v0.1.182 The Drying Rack: 1136 the Drying Rack, 1137 Raw Hide, 1138 Monster Flesh, 1139..1145 beef, mutton, venison and poultry jerky, dried salmon, stockfish, Monster Jerky; 1146..1153 the pickled kinds of 1138..1145 (MarshintineBottles.FOODS_B, a second append-only run); tiles 419..423; realm file data/drying.txt (key, then item and seconds per peg). v0.1.181 Bottles, Jars and the Press: 1059 Sea Shale (generation 175 on shores), 1060 Sea Shale Glass, 1061 Sea Salt, 1062 the Press, 1063..1069 glass jar, sea shale bottle and jar, unfired clay bottle, stoneware bottle, unfired crock, pickling crock; 1070..1135 pickled foods (MarshintineBottles.FOODS order, append-only; ids past 1096 keep icons on icon pages); tiles 407..418; realm file data/jars.txt (key, food, count, brine, pickled, seconds). v0.1.180 Pottery and Flower Pots (and built-in ids now run to 16383; mod and data-file items start at 16384, icons of built-ins past 1096 on icon pages): 998..1001 unfired pot, jug, urn, flower pot; 1002..1005 terracotta; 1006..1037 glazed (shape*8 + glaze); 1038..1047 unfired carved pot/urn (5 designs each); 1048..1057 carved; 1058 Potter's Knife; tiles 386..406; realm file data/flowerpots.txt (key, plant item). v0.1.179 World of Colour: 934..953 wool (16 dyes, then cream, fawn, moorit and Hebridean grey fleece), 954..973 carpets, 974..979 tartans, 980..985 tartan carpets, 986..991 harling, 992..997 Paint Pots (items); tiles 354..385; flattened shape SHAPE_CARPET 8 (carrier Lily Pad 230). v0.1.178 Highland Woods: 920..931 Scots pine, rowan and alder (log, planks, leaves, sapling), 932 Rowan Berries, 933 Stonecrust Log, tiles 333..353; flattened shapes SHAPE_LOG 6 and SHAPE_SPRITE 7, flag FLAG_OWN_COLOUR 2. v0.1.177 Smokehouse and Bloomery: 910..911 flattened workshops, 912..919 items, tiles 327..332. v0.1.172 Glassworks II: items and blocks 853..909 (copper families of 4 stages + 4 waxed: blocks, cut copper, copper glass, panes, doors, trapdoors; four bars; glass doors and trapdoors), tiles 291..326; shaped items of a flattened material set tag bit 0x40000000 with the id in the low 16 bits. v0.1.171 Glassworks: items and blocks 778..852 (22 glasses as blocks, panes and slabs; wrought iron bars; copper bars in four weathering stages and waxed), terrain extension tiles 264..290; the atlases are 64 rows tall (items to 1096).
+item and block 1205, stone state 162, standing-stone meta 45, cluster-host meta 200, tile 452 (mob tile 148, mob kind 41). v0.1.185 The Highland Larder: 1166..1181 crops (oats, kail, leeks, Glowbells; four stages each, flattened shape SHAPE_CROP 9), 1182 Oats, 1183 Kail Seeds, 1184 Kail, 1185 Leek, 1186 Glowbell Bulb, 1187 Glowbell, 1188 Cooking Pot, 1189 Earthenware Plate (also food set down; state bit 7 = a real plate), 1190..1196 bowl dishes (Kail Broth, Cock-a-Leekie, Neep Bree, Tattie Soup, Skirlie, Glowbell Broth, Kail Brose), 1197 Haggis, 1198 Oatcakes, 1199 Glowbell Tart, 1200..1204 pickled kail, leek, Glowbell, haggis, oatcakes (MarshintineBottles.FOODS_C, a third append-only run); tiles 430..451; realm file data/larder.txt (P key, six ingredients, seconds, result, servings / D key, item). v0.1.183 Weaving at the Loom: 1154..1159 the Loom's six tartans (Misty Veil, Hollow Cathedral, Sea Shale, Gorse, Bluebell Wood, Storm Sentinel), 1160..1165 their carpets; tiles 424..429; MarshintineColour.settOf/tartanBlock/tartanCarpet/tartanTile map setts 0..11. v0.1.182 The Drying Rack: 1136 the Drying Rack, 1137 Raw Hide, 1138 Monster Flesh, 1139..1145 beef, mutton, venison and poultry jerky, dried salmon, stockfish, Monster Jerky; 1146..1153 the pickled kinds of 1138..1145 (MarshintineBottles.FOODS_B, a second append-only run); tiles 419..423; realm file data/drying.txt (key, then item and seconds per peg). v0.1.181 Bottles, Jars and the Press: 1059 Sea Shale (generation 175 on shores), 1060 Sea Shale Glass, 1061 Sea Salt, 1062 the Press, 1063..1069 glass jar, sea shale bottle and jar, unfired clay bottle, stoneware bottle, unfired crock, pickling crock; 1070..1135 pickled foods (MarshintineBottles.FOODS order, append-only; ids past 1096 keep icons on icon pages); tiles 407..418; realm file data/jars.txt (key, food, count, brine, pickled, seconds). v0.1.180 Pottery and Flower Pots (and built-in ids now run to 16383; mod and data-file items start at 16384, icons of built-ins past 1096 on icon pages): 998..1001 unfired pot, jug, urn, flower pot; 1002..1005 terracotta; 1006..1037 glazed (shape*8 + glaze); 1038..1047 unfired carved pot/urn (5 designs each); 1048..1057 carved; 1058 Potter's Knife; tiles 386..406; realm file data/flowerpots.txt (key, plant item). v0.1.179 World of Colour: 934..953 wool (16 dyes, then cream, fawn, moorit and Hebridean grey fleece), 954..973 carpets, 974..979 tartans, 980..985 tartan carpets, 986..991 harling, 992..997 Paint Pots (items); tiles 354..385; flattened shape SHAPE_CARPET 8 (carrier Lily Pad 230). v0.1.178 Highland Woods: 920..931 Scots pine, rowan and alder (log, planks, leaves, sapling), 932 Rowan Berries, 933 Stonecrust Log, tiles 333..353; flattened shapes SHAPE_LOG 6 and SHAPE_SPRITE 7, flag FLAG_OWN_COLOUR 2. v0.1.177 Smokehouse and Bloomery: 910..911 flattened workshops, 912..919 items, tiles 327..332. v0.1.172 Glassworks II: items and blocks 853..909 (copper families of 4 stages + 4 waxed: blocks, cut copper, copper glass, panes, doors, trapdoors; four bars; glass doors and trapdoors), tiles 291..326; shaped items of a flattened material set tag bit 0x40000000 with the id in the low 16 bits. v0.1.171 Glassworks: items and blocks 778..852 (22 glasses as blocks, panes and slabs; wrought iron bars; copper bars in four weathering stages and waxed), terrain extension tiles 264..290; the atlases are 64 rows tall (items to 1096).
 
 Undercity machinery (v0.1.137), Smooth Stone states with no item and no drop: 117 empty Starcradle (tile 210), 118 dead
 portal (211), 119 breaker open (tile 212), 120 breaker closed (213, glows), 121 lit Starcradle (214, glows), 122 live

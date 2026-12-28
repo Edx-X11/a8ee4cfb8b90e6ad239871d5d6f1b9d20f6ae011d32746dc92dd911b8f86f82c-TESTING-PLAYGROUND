@@ -27,7 +27,7 @@ public final class MarshintineShowcase {
     static final List<Shot> SHOTS = new ArrayList<>();
     static final List<String[]> MASONS = new ArrayList<>();   /* v0.1.160 shaped x y z shape facing mat meta flip | runecut x y z rune faces mat meta */
     static boolean PLACE_ONCE;
-    static final List<int[]> WORKSHOPS = new ArrayList<>(), TREES = new ArrayList<>(), POTPLANTS = new ArrayList<>(), JARFILLS = new ArrayList<>(), RACKHANGS = new ArrayList<>();
+    static final List<int[]> WORKSHOPS = new ArrayList<>(), TREES = new ArrayList<>(), POTPLANTS = new ArrayList<>(), JARFILLS = new ArrayList<>(), RACKHANGS = new ArrayList<>(), LARDER = new ArrayList<>();
     static final List<int[]> KIT = new ArrayList<>(), PLACES = new ArrayList<>(), CANDLE_COLS = new ArrayList<>(), STANDS = new ArrayList<>();
     static final List<String[]> BANNERS = new ArrayList<>(), BEDS = new ArrayList<>();   /* v0.1.153 */
     static int XP_LEVEL = -1;
@@ -93,6 +93,7 @@ public final class MarshintineShowcase {
                         int y0 = anchorY(p[2]), y1 = anchorY(p[5]), id = Integer.parseInt(p[7]), mt = p.length > 8 ? Integer.parseInt(p[8]) : 0;
                         for (int x = Math.min(x0, x1); x <= Math.max(x0, x1); x++) for (int z = Math.min(z0, z1); z <= Math.max(z0, z1); z++) for (int y = Math.min(y0, y1); y <= Math.max(y0, y1); y++) PLACES.add(new int[]{x, y, z, id, mt}); }
                     case "rackhang" -> RACKHANGS.add(new int[]{Integer.parseInt(p[1]), Integer.parseInt(p[2]), Integer.parseInt(p[3]), Integer.parseInt(p[4]), Integer.parseInt(p[5]), Integer.parseInt(p[6]), Integer.parseInt(p[7])});   /* v0.1.182 a drying rack: x y z and four items */
+                    case "potfill", "serve" -> { int[] q = new int[p.length]; q[0] = p[0].equals("serve") ? 1 : 0; for (int i = 1; i < p.length; i++) q[i] = Integer.parseInt(p[i]); LARDER.add(q); }   /* v0.1.185 potfill x y z servings result | potfill x y z 0 ingredients..., serve x y z item */
                     case "jarfill" -> JARFILLS.add(new int[]{Integer.parseInt(p[1]), Integer.parseInt(p[2]), Integer.parseInt(p[3]), Integer.parseInt(p[4]), Integer.parseInt(p[5]), Integer.parseInt(p[6])});   /* v0.1.181 a filled jar: x y z food count pickled */
                     case "potplant" -> POTPLANTS.add(new int[]{Integer.parseInt(p[1]), Integer.parseInt(p[2]), Integer.parseInt(p[3]), Integer.parseInt(p[4])});   /* v0.1.180 a planted flower pot: x y z item */
                     case "workshop" -> WORKSHOPS.add(new int[]{Integer.parseInt(p[1]), Integer.parseInt(p[2]), Integer.parseInt(p[3]), Integer.parseInt(p[4]), Integer.parseInt(p[5])});   /* v0.1.177 a working smokehouse or bloomery: x y z kind count (always fuelled) */
@@ -266,6 +267,9 @@ public final class MarshintineShowcase {
             int ty = resolveY(anchorY(String.valueOf(tr[1])));
             MarshintineWoods.build(g.woodsPut, tr[3], tr[0], ty, tr[2], new Random(tr[4])); ti.remove(); }
         for (int[] rh : RACKHANGS) { int ry = resolveY(anchorY(String.valueOf(rh[1]))); MarshintineDrying.Rack rr = new MarshintineDrying.Rack(); for (int i = 0; i < 4; i++) { rr.item[i] = rh[3 + i]; rr.time[i] = MarshintineDrying.dried(rh[3 + i]) ? MarshintineDrying.DRY_SECONDS : 40f; } MarshintineDrying.RACKS.put(MarshintineStorage.chestKey(rh[0], ry, rh[2]), rr); }   /* v0.1.182 */
+        for (int[] lf : LARDER) { int ly = resolveY(anchorY(String.valueOf(lf[2]))); String lk = MarshintineStorage.chestKey(lf[1], ly, lf[3]);   /* v0.1.185 */
+            if (lf[0] == 1) MarshintineLarder.serve(lk, lf[4]);
+            else { MarshintineLarder.Pot pt = new MarshintineLarder.Pot(); if (lf[4] > 0) { pt.servings = lf[4]; pt.result = lf[5]; } else for (int i = 5; i < lf.length && i - 5 < MarshintineLarder.POT_SLOTS; i++) pt.in[i - 5] = lf[i]; MarshintineLarder.POTS.put(lk, pt); } }
         for (int[] jf : JARFILLS) { int jy = resolveY(anchorY(String.valueOf(jf[1]))); MarshintineBottles.Jar jj = new MarshintineBottles.Jar(); jj.food = jf[3]; jj.count = jf[4]; jj.pickled = jf[5] != 0; jj.brine = jf[5] == 0; MarshintineBottles.JARS_HELD.put(MarshintineStorage.chestKey(jf[0], jy, jf[2]), jj); }   /* v0.1.181 */
         for (int[] pp : POTPLANTS) { int py = resolveY(anchorY(String.valueOf(pp[1]))); MarshintinePottery.PLANTS.put(MarshintineStorage.chestKey(pp[0], py, pp[2]), pp[3]); }   /* v0.1.180 */
         for (int[] ws : WORKSHOPS) { MarshintineSmokeworks.Box wb = MarshintineSmokeworks.box(MarshintineStorage.chestKey(ws[0], resolveY(anchorY(String.valueOf(ws[1]))), ws[2])); wb.kind = ws[3]; wb.in = ws[4]; wb.fuel = 600f; wb.cook = 1f; }   /* v0.1.177 kept working for the shot */

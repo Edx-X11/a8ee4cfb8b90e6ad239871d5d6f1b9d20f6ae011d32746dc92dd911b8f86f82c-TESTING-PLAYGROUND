@@ -155,7 +155,7 @@ public final class MarshintineFarm {
     /** Compost on farmland (or on a crop, for the soil beneath) makes it rich. */
     public static boolean compost(InfiniteChunkWorld w, int x, int y, int z) {
         inDim(w.dimension);
-        if (isCrop(w.getBlockIfLoaded(x, y, z), w.getMeta(x, y, z))) y--;
+        if (isCrop(w.getBlockIfLoaded(x, y, z), w.getMeta(x, y, z)) || MarshintineLarder.isCrop(w.getFlatIfLoaded(x, y, z))) y--;
         int m = w.getMeta(x, y, z);
         if (!isFarmland(w.getBlockIfLoaded(x, y, z), m) || isRich(m)) return false;
         w.setMeta(x, y, z, farmMeta(isWet(m), true));
@@ -168,6 +168,7 @@ public final class MarshintineFarm {
     /** Bone meal: a crop jumps 2..5 ages (a ripe stem tries for a pumpkin); grass sprouts flowers and ferns around. */
     public static boolean boneMeal(InfiniteChunkWorld w, int x, int y, int z, Random rng) {
         inDim(w.dimension);
+        if (MarshintineLarder.isCrop(w.getFlatIfLoaded(x, y, z))) return MarshintineLarder.boneMeal(w, x, y, z, rng);   /* v0.1.185 */
         int b = w.getBlockIfLoaded(x, y, z) & 0xFF, m = w.getMeta(x, y, z);
         if (isCrop(b, m)) {
             int k = kind(m), a = age(m);
@@ -238,6 +239,7 @@ public final class MarshintineFarm {
     }
 
     static void popCrop(InfiniteChunkWorld w, int x, int y, int z, Dropper out) {
+        if (MarshintineLarder.isCrop(w.getFlatIfLoaded(x, y, z))) { MarshintineLarder.pop(w, x, y, z, out); return; }   /* v0.1.185 */
         int m = w.getMeta(x, y, z);
         if (!isCrop(w.getBlockIfLoaded(x, y, z), m)) return;
         w.setBlock(x, y, z, 0);
@@ -339,7 +341,7 @@ public final class MarshintineFarm {
                     boolean nowWet = waterNear(w, x, y, z) || (raining && skyOpen(w, x, y, z));
                     if (nowWet != wet) { w.setMeta(x, y, z, farmMeta(nowWet, isRich(m))); wet = nowWet; }
                 }
-                boolean cropAbove = isCrop(above, w.getMeta(x, y + 1, z));
+                boolean cropAbove = isCrop(above, w.getMeta(x, y + 1, z)) || MarshintineLarder.isCrop(w.getFlatIfLoaded(x, y + 1, z));   /* v0.1.185 */
                 if (!wet && !cropAbove && !isRich(m) && rng.nextDouble() < dt / 120.0) { w.setBlock(x, y, z, DIRT, 0); gone.add(k); }
                 continue;
             }
@@ -360,6 +362,7 @@ public final class MarshintineFarm {
                 } else if ((kind == PUMPKIN_STEM || kind == MELON_STEM) && rng.nextDouble() < dt * seasonFactor(kind, season) / 90.0 && lit(w, x, y, z)) fruit(w, x, y, z, rng);
                 continue;
             }
+            { int fl = w.getFlatIfLoaded(x, y, z); if (MarshintineLarder.isCrop(fl)) { if (!MarshintineLarder.tickCrop(w, fl, x, y, z, dt, raining, season, rng, out)) gone.add(k); continue; } }   /* v0.1.185 the Larder's crops */
             gone.add(k);   // nothing of ours there any more
         }
         for (long k : gone) INDEX.remove(k);

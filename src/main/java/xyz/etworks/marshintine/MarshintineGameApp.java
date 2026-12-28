@@ -337,6 +337,8 @@ public final class MarshintineGameApp {
         MarshintineBottles.tick(dt);
         MarshintineDrying.tick(dt, weather.current == WeatherSystem.Weather.RAIN);   /* v0.1.182 racks dry in the open, not in the rain */
         for (String k : MarshintineDrying.takeChanged()) { int[] at = keyHere(k); if (at != null) chunkWorld.setMeta(at[0], at[1], at[2], (chunkWorld.getMeta(at[0], at[1], at[2]) & 3) | MarshintineDrying.stateBits(k)); }
+        MarshintineLarder.tick(dt, k -> { int[] at = keyHere(k); if (at == null || !chunkWorld.isAreaLoaded(at[0], at[2], 0)) return false; int b = chunkWorld.getBlockIfLoaded(at[0], at[1] - 1, at[2]) & 0xFF; return MarshintineLarder.heats(b, chunkWorld.getMeta(at[0], at[1] - 1, at[2]), MarshintineLava.isLava(chunkWorld, at[0], at[1] - 1, at[2])); });   /* v0.1.185 pots simmer over a fire */
+        for (String k : MarshintineLarder.takeChanged()) { int[] at = keyHere(k); if (at != null) chunkWorld.setMeta(at[0], at[1], at[2], (chunkWorld.getMeta(at[0], at[1], at[2]) & 0x83) | MarshintineLarder.stateBits(k)); }
         for (String k : MarshintineBottles.takeRipened()) {
             String pos = k;
             if (k.startsWith("d")) { int c = k.indexOf(':'); if (c < 0 || !k.substring(1, c).equals(String.valueOf(MarshintineStorage.dimension))) continue; pos = k.substring(c + 1); }
@@ -1999,7 +2001,7 @@ public final class MarshintineGameApp {
         int flatPlace = 0;   /* v0.1.172: a flattened door or trapdoor places as its carrier does (facing, two halves), then keeps its own id */
         if (MarshintineFlatBlocks.isFlat(block)) {
             int fs = MarshintineFlatBlocks.shape(block);
-            if (fs != MarshintineFlatBlocks.SHAPE_DOOR && fs != MarshintineFlatBlocks.SHAPE_TRAPDOOR && !MarshintineSmokeworks.isWorkshop(block) && !MarshintinePottery.isModel(block) && !MarshintineBottles.isModel(block) && block != MarshintineDrying.RACK) return false;   /* v0.1.177 workshops turn to you */   /* v0.1.170 other flattened blocks place as plain blocks (their low byte must never pass for a legacy id) */
+            if (fs != MarshintineFlatBlocks.SHAPE_DOOR && fs != MarshintineFlatBlocks.SHAPE_TRAPDOOR && !MarshintineSmokeworks.isWorkshop(block) && !MarshintinePottery.isModel(block) && !MarshintineBottles.isModel(block) && block != MarshintineDrying.RACK && !MarshintineLarder.isModel(block)) return false;   /* v0.1.177 workshops turn to you */   /* v0.1.170 other flattened blocks place as plain blocks (their low byte must never pass for a legacy id) */
             flatPlace = block; block = MarshintineFlatBlocks.carrier(block);
         }
         int bx = placeBlock[0], by = placeBlock[1], bz = placeBlock[2];
@@ -2035,7 +2037,7 @@ public final class MarshintineGameApp {
                 meta = def.placeMeta != 0 ? MarshintineDecor.placeState(block, def.placeMeta, facing, dx, dy, dz) : worldRng.nextInt(4);   // v0.1.13 frames and racks
             }
             default -> {
-                if (flatPlace != 0 && (MarshintineSmokeworks.isWorkshop(flatPlace) || MarshintinePottery.isModel(flatPlace) || MarshintineBottles.isModel(flatPlace) || flatPlace == MarshintineDrying.RACK)) { meta = MarshintineKilns.placeMeta(yaw); break; }   /* v0.1.180 a jug's spout turns from you too */   /* v0.1.177 its front turns to you */
+                if (flatPlace != 0 && (MarshintineSmokeworks.isWorkshop(flatPlace) || MarshintinePottery.isModel(flatPlace) || MarshintineBottles.isModel(flatPlace) || flatPlace == MarshintineDrying.RACK || MarshintineLarder.isModel(flatPlace))) { meta = MarshintineKilns.placeMeta(yaw) | (flatPlace == MarshintineLarder.PLATE ? MarshintineLarder.REAL_PLATE : 0); break; }   /* v0.1.180 a jug's spout turns from you too */   /* v0.1.177 its front turns to you */
                 if ((block & 0xFF) == MarshintineKilns.KILN) { meta = MarshintineKilns.placeMeta(yaw); break; }
                 if ((block & 0xFF) == MarshintineChests.CHEST) { meta = MarshintineChests.place(chestCells, bx, by, bz, yaw); break; }   /* v0.1.165 front to you; joins a chest beside it */   /* v0.1.164 the kiln's mouth turns to you */
                 if (block == MarshintineStates114.STONE_HOST && (def.placeMeta == MarshintinePumpkins.S_CARVED || def.placeMeta == MarshintinePumpkins.S_JACK)) { meta = MarshintinePumpkins.placeState(def.placeMeta, yaw); break; }   // v0.1.71: the face turns to you
@@ -2603,6 +2605,10 @@ public final class MarshintineGameApp {
         if (held == MarshintineSkyFarm.GLOW_BERRIES && y > py + 1.4 && MarshintineSkyFarm.hang(chunkWorld, x, y, z)) { consumeHeld(); SoundEngine.playBlock(GRASS, false); swingTimer = 1f; return true; }   /* held up to a ceiling: a new vine */
         java.util.List<int[]> picked = MarshintineFarm.handPick(chunkWorld, x, y, z, worldRng, season());
         if (picked != null) { int hv = MarshintineEloyion.harvestMultiplier(menu.armorIds, worldRng); for (int[] s : picked) dropItem(x, y, z, s[0], s[1] * hv); SoundEngine.playPop(); swingTimer = 1f; return true; }
+        { java.util.List<int[]> lp = MarshintineLarder.handPick(chunkWorld, x, y, z, worldRng); if (lp != null) { int hv = MarshintineEloyion.harvestMultiplier(menu.armorIds, worldRng); for (int[] s : lp) dropItem(x, y, z, s[0], s[1] * hv); net.sendBlock(x, y, z, chunkWorld.getFlatIfLoaded(x, y, z)); SoundEngine.playPop(); swingTimer = 1f; return true; } }   /* v0.1.185 kail and Glowbells picked by hand */
+        if (MarshintineLarder.kindForSeed(held) >= 0 && MarshintineLarder.plant(chunkWorld, x, y, z, held) >= 0) {   /* v0.1.185 oats, kail, leeks and Glowbells */
+            net.sendBlock(x, y + 1, z, chunkWorld.getFlatIfLoaded(x, y + 1, z)); consumeHeld(); SoundEngine.playBlock(GRASS, false); swingTimer = 1f; return true;
+        }
         if (MarshintineFarm.kindForItem(held) >= 0 && MarshintineFarm.plant(chunkWorld, x, y, z, held) >= 0) {
             consumeHeld(); SoundEngine.playBlock(GRASS, false); swingTimer = 1f; return true;
         }
@@ -2612,6 +2618,61 @@ public final class MarshintineGameApp {
             swingTimer = 1f; return true;
         }
         return false;
+    }
+    /** v0.1.185 the Larder: the cooking pot, plates and food set down (before eating, so a dish in hand is set down or served). */
+    boolean larderRightClick() {
+        if (targetBlock == null || spectator) return false;
+        int x = targetBlock[0], y = targetBlock[1], z = targetBlock[2];
+        int flat = chunkWorld.getFlatIfLoaded(x, y, z), held = menu.invCounts[selectedSlot] > 0 ? menu.invIds[selectedSlot] & 0xFFFF : 0;
+        boolean sneak = windowHandle != 0 && GameOptions.isDown(windowHandle, GameOptions.Key.SNEAK);
+        String key = MarshintineStorage.chestKey(x, y, z);
+        if (flat == MarshintineLarder.POT) {
+            int b = chunkWorld.getBlockIfLoaded(x, y - 1, z) & 0xFF;
+            boolean heated = MarshintineLarder.heats(b, chunkWorld.getMeta(x, y - 1, z), MarshintineLava.isLava(chunkWorld, x, y - 1, z));
+            int[] got = new int[1]; String[] msg = new String[1];
+            int r = MarshintineLarder.usePot(key, held, heated, got, msg);
+            if (r == 1 || r == 3) consumeHeld();
+            if (r >= 2) menu.giveOrDrop(got[0], 1);
+            if (msg[0] != null) chat.addMessage(msg[0]);
+            if (r != 0) { chunkWorld.setMeta(x, y, z, (chunkWorld.getMeta(x, y, z) & 3) | MarshintineLarder.stateBits(key)); SoundEngine.playBlock(r == 1 ? WATER : PLANKS, false); swingTimer = 1f; }
+            return r != 0 || held == 0 || msg[0] != null;
+        }
+        if (flat == MarshintineLarder.PLATE) {
+            int on = MarshintineLarder.servedAt(key), m = chunkWorld.getMeta(x, y, z);
+            boolean realPlate = (m & MarshintineLarder.REAL_PLATE) != 0;
+            if (on == 0) {
+                if (held != 0 && MarshintineLarder.servable(held)) { MarshintineLarder.serve(key, held); consumeHeld(); chunkWorld.setMeta(x, y, z, (m & 0x83) | MarshintineLarder.stateBits(key)); SoundEngine.playBlock(168, false); swingTimer = 1f; return true; }
+                return false;
+            }
+            if (held != 0) return false;
+            if (!sneak && !hungerState.wantsFood()) { chat.addMessage("YOU'RE FULL"); return true; }
+            MarshintineLarder.unserve(key);
+            if (sneak) menu.giveOrDrop(on, 1);
+            else { eatFood(on); if (MarshintineLarder.inBowl(on)) menu.giveOrDrop(150, 1); }
+            if (realPlate) chunkWorld.setMeta(x, y, z, m & 0x83);
+            else { chunkWorld.setBlock(x, y, z, 0); net.sendBlock(x, y, z, 0); }
+            swingTimer = 1f; return true;
+        }
+        if (sneak && held != 0 && MarshintineLarder.servable(held) && placeBlock != null && placeBlock[1] == y + 1 && placeBlock[0] == x && placeBlock[2] == z
+                && placeBlock[1] < InfiniteChunkWorld.MAX_Y && (chunkWorld.getBlockIfLoaded(x, y + 1, z) & 0xFF) == 0 && isSolid(chunkWorld.getBlock(x, y, z))) {   /* set it down on top of a block */
+            String k2 = MarshintineStorage.chestKey(x, y + 1, z);
+            MarshintineLarder.serve(k2, held);
+            chunkWorld.setBlock(x, y + 1, z, MarshintineLarder.PLATE, MarshintineKilns.placeMeta(yaw) | MarshintineLarder.stateBits(k2));
+            net.sendBlock(x, y + 1, z, MarshintineLarder.PLATE);
+            consumeHeld(); SoundEngine.playBlock(168, false); swingTimer = 1f; return true;
+        }
+        return false;
+    }
+    /** Eats a food (from a plate) as if it were held: hunger, glow, and the scripting event. */
+    void eatFood(int id) {
+        hungerState.eat(MarshintineFood.hunger(id), MarshintineFood.saturation(id));
+        playerHunger = hungerState.hunger;
+        if (MarshintineLarder.glows(id)) veil.alchemy.active.merge(0, MarshintineLarder.GLOW_SECONDS, Math::max);
+        SoundEngine.playBlock(GRASS, false);
+        java.util.Map<String, Object> ev = new java.util.LinkedHashMap<>();
+        ev.put("item", id); ev.put("key", MarshintineItemRegistry.get(id) != null ? MarshintineItemRegistry.get(id).key : String.valueOf(id));
+        ev.put("hunger", hungerState.hunger); ev.put("saturation", (double) hungerState.saturation);
+        MarshintineScripting.fire("food_eaten", ev);
     }
     void spawnBlockDrops(int id, int x, int y, int z, int fortune) {
         int flatWas = id > 255 && MarshintineFlatBlocks.isFlat(id) ? id : MarshintineFlatBlocks.takeReplaced(x, y, z, id);   /* v0.1.170 a flattened block drops itself, however it was broken */
@@ -2623,6 +2684,15 @@ public final class MarshintineGameApp {
             for (int[] d : MarshintineWoods.leafDrops(flatWas, worldRng)) dropItem(x, y, z, d[0], d[1]);
             return;
         }
+        if (MarshintineLarder.isCrop(flatWas)) {   /* v0.1.185 a crop gives its harvest when ripe, its seed back when not */
+            breakingTool = -1;
+            int soil = y - 1 >= InfiniteChunkWorld.MIN_Y ? chunkWorld.getMeta(x, y - 1, z) : 0;
+            for (int[] d : MarshintineLarder.drops(flatWas, MarshintineFarm.isFarmland(chunkWorld.getBlockIfLoaded(x, y - 1, z), soil) && MarshintineFarm.isRich(soil), worldRng)) dropItem(x, y, z, d[0], d[1] * (MarshintineLarder.ripe(flatWas) ? MarshintineEloyion.harvestMultiplier(menu.armorIds, worldRng) : 1));
+            return;
+        }
+        if (flatWas == MarshintineLarder.PLATE && (lastBrokenMeta & MarshintineLarder.REAL_PLATE) == 0) { breakingTool = -1; return; }   /* v0.1.185 food set down without a plate drops only itself (spilled by the glue) */
+        if (flatWas == 0 && (id & 0xFF) == MarshintineLarder.LICHEN_ID && MarshintineLarder.lichenBulb(worldRng)) dropItem(x, y, z, MarshintineLarder.GLOWBELL_BULB, 1);   /* v0.1.185 */
+        if (flatWas == 0 && (id & 0xFF) == HEATHER_FERN && veil.dimension == MarshintineMistyVeil.OVERWORLD) { int sd = MarshintineLarder.fernSeed(worldRng); if (sd != 0) dropItem(x, y, z, sd, 1); }   /* v0.1.185 wild oats, kail and leeks */
         if (flatWas == MarshintineBottles.SHALE && worldRng.nextInt(3) == 0) dropItem(x, y, z, MarshintineBottles.SALT, 1);   /* v0.1.181 sea salt from the shale */
         if (flatWas != 0) { breakingTool = -1; drops.add(new ItemDrop(flatWas, x + 0.5, y + 0.4, z + 0.5)); return; }
         int digTool = breakingTool;   // v0.1.76: a hot garnet tool smelts what it digs
@@ -3668,6 +3738,8 @@ public final class MarshintineGameApp {
         playerHunger = hungerState.hunger;
         { float sick = MarshintineDrying.poisonOnEat(id, worldRng); if (sick > 0 && !creative) { poisonTimer = Math.max(poisonTimer, sick); chat.addMessage(id == MarshintineDrying.MONSTER_FLESH ? "THAT WAS A MISTAKE" : "IT DISAGREES WITH YOU"); } }   /* v0.1.182 */
         menu.invCounts[selectedSlot]--; if (menu.invCounts[selectedSlot] == 0) menu.invIds[selectedSlot] = 0;
+        if (MarshintineLarder.inBowl(id)) menu.giveOrDrop(150, 1);   /* v0.1.185 the bowl comes back */
+        if (MarshintineLarder.glows(id)) veil.alchemy.active.merge(0, MarshintineLarder.GLOW_SECONDS, Math::max);   /* v0.1.185 Glowbells: eyes sharp in the dark */
         SoundEngine.playBlock(GRASS, false); swingTimer = 1.0f;
         java.util.Map<String, Object> ev = new java.util.LinkedHashMap<>();
         ev.put("item", id); ev.put("key", MarshintineItemRegistry.get(id) != null ? MarshintineItemRegistry.get(id).key : String.valueOf(id));
