@@ -5,7 +5,9 @@ Every profile is an **Ed25519** key pair; the player UUID derives from the publi
 challenge-response signed with the profile's session key. Keys are stored encrypted (DPAPI, Keychain, Secret
 Service or a passphrase).
 
-## Co-op protocol (`MarshintineCoop`, TCP 48320, protocol version 3)
+## Co-op protocol (`MarshintineCoop`, TCP 48320, protocol version 4)
+
+Version 4 (v0.1.175): chunks carry 1,024 sections (the Taller World). Version 3 (v0.1.170): block ids are shorts.
 Length-prefixed frames (max 4 MiB): `int length, byte type, payload`.
 
 | Type | Name | Direction |

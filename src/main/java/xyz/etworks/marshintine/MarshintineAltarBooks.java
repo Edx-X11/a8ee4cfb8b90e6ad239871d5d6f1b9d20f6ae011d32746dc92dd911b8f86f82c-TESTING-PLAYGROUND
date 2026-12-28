@@ -25,7 +25,7 @@ public final class MarshintineAltarBooks {
     final List<int[]> tables = new ArrayList<>();
     float scanTimer;
 
-    static long key(int x, int y, int z) { return ((long) x & 0x3FFFFFFL) << 38 | ((long) z & 0x3FFFFFFL) << 12 | (y & 0xFFFL); }
+    static long key(int x, int y, int z) { return ((long) x & 0x1FFFFFFL) << 39 | ((long) z & 0x1FFFFFFL) << 14 | ((y - InfiniteChunkWorld.MIN_Y) & 0x3FFFL); }   /* v0.1.175: 14 bits of Y */
 
     /** Yaw (degrees, about +Y) that turns a book's +Z face toward (dx, dz). */
     public static float faceYaw(double dx, double dz) { return (float) Math.toDegrees(Math.atan2(dx, dz)); }

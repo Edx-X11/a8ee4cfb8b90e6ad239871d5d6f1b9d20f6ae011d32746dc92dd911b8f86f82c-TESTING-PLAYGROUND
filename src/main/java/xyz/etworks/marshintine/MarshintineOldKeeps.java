@@ -39,7 +39,7 @@ public final class MarshintineOldKeeps {
     /** The Hollow: island top, island radius and how far the islets reach. */
     public static final int HOLLOW_TOP = 64, ISLAND_R = 28, ISLET_CELL = 48, ISLET_REACH = 400;
     /** v0.1.53: the Hollow's full height: from its floor of nothing at -900 (fall past it and the Hollow drags you back) up to the top of the world. */
-    public static final int HOLLOW_FLOOR = -900, HOLLOW_CEIL = InfiniteChunkWorld.MAX_Y - 1;
+    public static final int HOLLOW_FLOOR = -900, HOLLOW_CEIL = 2043;   /* v0.1.175: fixed at the old top of the world (the Void Strands reach it; the world above is open air now) */
 
     static final int AIR = 0, WATER = 6, PLANKS = 10, CHEST = 14, SLATE = 3, IRON_GRATE = 44, CRYSTAL_LAMP = 49, LANTERN = 82,
             COBWEB = 247, COBBLE = 171, MOSSY = 172;

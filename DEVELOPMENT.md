@@ -67,9 +67,11 @@ section per fix (what broke, where, what must stay). Read the newest ones before
   `blocks.palette`, `datapacks/`, `players/`, `worlds/<highlands|misty_veil|hollow|sky|nexus>/`, `data/`, `backups/`;
   older realms moved once after a full backup).
 - v0.1.174 XLI regions and the realm layout: per-chunk checksums, saves that write only what changed, blocks stored by their own ids; realms laid out as worlds/, data/, players/, realm.rbinbt; older realms moved once after a full backup.
-- Next: v0.1.175 **The Taller World** (worlds much taller, e.g. Y -8192..8191; the regions already address sections by
-  absolute Y), then **streaming chunks** (load chunks from their region when needed and let far ones go, using the
-  XLI index, so memory no longer grows with everything ever built).
+- Done in v0.1.175: The Taller World (Y -8196 .. 8187; new realms have three more deep tiers down to the bedrock at
+  -8180; older realms keep their floor and deep strata; tall columns are meshed in bands).
+- v0.1.175 The Taller World: Y -8196 .. 8187; three new deep tiers (Crystal Halls, Hushed Deep, Root Fire) down to bedrock at -8180 in new realms; older realms unchanged; tall columns meshed in bands.
+- Next: v0.1.176 **Streaming chunks** (chunks load from their region when needed and far ones are let go, through the XLI
+  index and `MarshintineRegionXli.save`, so memory no longer grows with everything ever built).
 - Then: Smokehouse and Bloomery, Highland woods and Stonecrust Logs, the paint pot and harling, wool, tartan and carpets,
   the Controller Overhaul, the Highland Larder (crops, cooking, food you can set down, Glowbells), Feats
   (achievements), brewing and the copper still, pack sync and Server Textures for servers.

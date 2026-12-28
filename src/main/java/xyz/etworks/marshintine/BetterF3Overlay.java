@@ -11,7 +11,8 @@ public final class BetterF3Overlay {
         drawCard(10, 10, 355, 62, 0.96f, 0.45f, 0.71f);
         ui.drawText(18, 16, "[MARSHINTINE] " + MarshintineVersion.UPPER + " (" + fps + " FPS)", 1.7f, 0.96f, 0.45f, 0.71f);
         ui.drawText(18, 36, "REALM: " + realmName.toUpperCase(), 1.5f, 0.99f, 0.97f, 0.98f);
-        ui.drawText(18, 52, "BIOME: " + BiomeProvider.getBiomeAt(seed, (int)Math.floor(px), (int)Math.floor(pz)).displayName, 1.4f, 0.52f, 0.92f, 0.72f);
+        int stratum = MarshintineDeepStrata.tier((int) Math.floor(py));   /* v0.1.175: below Y -100 the stratum is what you are in */
+        ui.drawText(18, 52, (stratum > 0 ? "STRATUM: " + MarshintineDeepStrata.tierName(stratum) : "BIOME: " + BiomeProvider.getBiomeAt(seed, (int)Math.floor(px), (int)Math.floor(pz)).displayName), 1.4f, 0.52f, 0.92f, 0.72f);
 
         int cx = Math.floorDiv((int) Math.floor(px), 16), cz = Math.floorDiv((int) Math.floor(pz), 16);
         String facing = getCardinal(yaw);

@@ -42,10 +42,12 @@ public final class MarshintineAtmosphere {
     /**
      * Void fog (v0.1.18): {r, g, b, scale, strength}. Below Y -1900 the light of the deep fades towards a dark violet
      * murk that closes in to about 10 blocks at the bedrock floor; strength 0 above -1900 (or with the option off).
+     * v0.1.175: in a realm with the deeper strata the murk starts at -7600, above the floor at -8180.
      */
     public static float[] voidFog(double eyeY, float fullView, boolean enabled) {
-        if (!enabled || eyeY >= MarshintineDeepStrata.VOID_FOG_Y) return new float[]{0f, 0f, 0f, 1f, 0f};
-        float f = (float) Math.min(1.0, (MarshintineDeepStrata.VOID_FOG_Y - eyeY) / (double) (MarshintineDeepStrata.VOID_FOG_Y - InfiniteChunkWorld.FLOOR_Y));
+        int fogY = MarshintineDeepStrata.voidFogY(MarshintineTerrainGen.active), floor = InfiniteChunkWorld.floorY();
+        if (!enabled || eyeY >= fogY) return new float[]{0f, 0f, 0f, 1f, 0f};
+        float f = (float) Math.min(1.0, (fogY - eyeY) / (double) (fogY - floor));
         float dist = 90f - 80f * (float) Math.sqrt(f);
         return new float[]{0.05f + 0.03f * (1f - f), 0.02f + 0.02f * (1f - f), 0.07f + 0.04f * (1f - f), Math.min(1f, dist / Math.max(1f, fullView)), f};
     }

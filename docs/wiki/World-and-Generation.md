@@ -1,18 +1,39 @@
 # World and Generation
 
-## Height and sections
+## Height and sections (v0.1.175 the Taller World)
 | Constant | Value |
 |---|---|
-| `MIN_Y` / `FLOOR_Y` | -2308 / -2300 (bedrock floor) |
+| `MIN_Y` / `MAX_Y` | -8196 / 8188 (exclusive): 16,384 blocks, 1,024 sections of 16 |
+| `DEEP_FLOOR_Y` | -8180: the bedrock floor of a realm made since v0.1.175 |
+| `FLOOR_Y` | -2300: the bedrock floor of an older realm (and of Superflat, Skyblock and the other presets) |
 | `BASE_MIN_Y` | -100 (the floor before v0.1.18) |
-| `MAX_Y` | 2044 (exclusive) |
-| Sections | 272 sections of 16 blocks (4352 blocks) |
 | Sea level / cloud layer / cirrus | Y 64 / Y 260 / Y 1100 |
+
+`InfiniteChunkWorld.floorY(settings)` gives a realm's floor. The grid of sections is the one used since v0.1.18 (it
+only grew at both ends), and regions save sections by their absolute Y, so every saved block keeps its place. An
+older realm keeps its floor at -2300 and its deep strata exactly as before, and gains the open air from 2044 up to 8187.
 
 Chunks keep only non-empty sections. Below Y -100 the **deep strata** (`MarshintineDeepStrata`) are generated lazily
 as a player approaches (`ensure` / `stream` / `release`); pristine deep sections are never written to disk, only
-edited ones (`deepGen` / `deepEdited` bit sets on the chunk). Tiers: -100..-700, -700..-1400, below -1400, with void
-fog from Y -1900.
+edited ones (`deepGen` / `deepEdited` bit sets on the chunk).
+
+| Tier | Y | |
+|---|---|---|
+| I, the Undercroft | -100 .. -700 | slate and granite, winding tunnels, aquifers |
+| II, the Basalt Deeps | -700 .. -1400 | basalt, wide caverns, richer cobalt and amethyst |
+| III, the Ember Abyss | -1400 .. -2300 | magma veins, lava-lake caverns, rose crystal, ember garnets |
+| IV, the Crystal Halls | -2300 .. -3600 | tall halls in basalt and calcite, walls of budding corundum, corundum clusters on the floors |
+| V, the Hushed Deep | -3600 .. -5800 | the greatest voids, held up by slate pillars with faint ember seams; little ore, no water |
+| VI, the Root Fire | -5800 .. -8180 | obsidian and basalt over seas of magma (about -7900 .. -7300), ember garnets |
+
+Tiers IV to VI exist in realms made since v0.1.175 (generation version 173). The void fog comes in from Y -1900 in an
+older realm and from Y -7600 in a new one. Below Y -100 the F3 screen names the stratum instead of the biome, and no
+sun or stars are drawn through the rock overhead.
+
+**Meshing a tall column.** A chunk column can hold the surface and, thousands of blocks below, the deep sections round
+a player down there. A column whose blocks have a gap of three or more empty sections is meshed as separate bands
+(`MarshintineMeshBuilder.Snapshot.below`), each only as tall as its own blocks; a band under the ground above it gets
+no sky light, and a band deep underground is drawn as cave geometry (only near the player).
 
 ## Generation versions
 New terrain features are gated by `MarshintineWorldgenSettings.genVersion`, stored per realm, so old realms never

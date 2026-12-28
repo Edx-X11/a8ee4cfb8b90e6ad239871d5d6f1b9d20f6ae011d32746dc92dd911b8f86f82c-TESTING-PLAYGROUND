@@ -26,7 +26,7 @@ public final class MarshintineLeafDecay {
 
     static final List<Pending> PENDING = new ArrayList<>();
     static final java.util.Set<Long> MARKED = new java.util.HashSet<>();   // each leaf once, however many logs are cut
-    static long key(int x, int y, int z) { return ((long) x & 0x3FFFFFF) << 38 | ((long) z & 0x3FFFFFF) << 12 | (y & 0xFFF); }
+    static long key(int x, int y, int z) { return ((long) x & 0x1FFFFFF) << 39 | ((long) z & 0x1FFFFFF) << 14 | ((y - InfiniteChunkWorld.MIN_Y) & 0x3FFF); }   /* v0.1.175: 14 bits of Y */
     static double clock;
 
     /** Called when a block is broken: a log marks the leaves round it. */

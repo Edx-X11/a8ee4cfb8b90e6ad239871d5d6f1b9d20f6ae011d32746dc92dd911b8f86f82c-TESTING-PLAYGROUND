@@ -128,7 +128,7 @@ public final class LanMultiplayer {
     public void sendBlock(int x, int y, int z, int id) {
         if (!isConnected()) return;
         synchronized (outgoingBlocks) {
-            long k = ((long) (x & 0x3FFFFFF) << 38) ^ ((long) (y & 0xFFF) << 26) ^ (z & 0x3FFFFFF);
+            long k = ((long) (x & 0x1FFFFFF) << 39) | ((long) (z & 0x1FFFFFF) << 14) | ((y - InfiniteChunkWorld.MIN_Y) & 0x3FFF);   /* v0.1.175: every Y of the taller world (12 bits wrapped below -2048 and above 2047) */
             outgoingBlocks.remove(k);
             outgoingBlocks.put(k, new int[]{x, y, z, id});
             if (outgoingBlocks.size() > 4096) outgoingBlocks.remove(outgoingBlocks.keySet().iterator().next());

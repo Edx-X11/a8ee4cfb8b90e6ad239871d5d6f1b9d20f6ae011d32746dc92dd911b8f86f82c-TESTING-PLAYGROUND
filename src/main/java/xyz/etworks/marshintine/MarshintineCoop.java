@@ -24,7 +24,7 @@ import java.util.zip.*;
  * <p><b>Host commands</b>: /list, /kick name, /ban name, /tp name [to name].
  */
 public final class MarshintineCoop {
-    public static final int PORT = 48320, MAX_GUESTS = 8, VERSION = 3;   // 3: v0.1.170 (block ids are shorts: flattened blocks); 2: v0.1.20 (ping, player list, whispers, whitelist)
+    public static final int PORT = 48320, MAX_GUESTS = 8, VERSION = 4;   // 4: v0.1.175 (1024 sections a chunk: the Taller World); 3: v0.1.170 (block ids are shorts: flattened blocks); 2: v0.1.20 (ping, player list, whispers, whitelist)
     /** A link that has been silent this long is dropped (the host sends time and poses several times a second). */
     public static final int TIMEOUT_MS = 30_000;
 

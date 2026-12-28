@@ -18,6 +18,30 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.175: The Taller World
+
+- **The world is now 16,384 blocks tall**, from Y -8196 to 8187: four times as tall as before. There's room to build, fly and dig higher than ever.
+- **Three new tiers below the Ember Abyss**, in realms made from this version on:
+  - **The Crystal Halls** (-2300 to -3600): tall halls in basalt and calcite. The walls are skinned with budding corundum and the floors grown with corundum clusters.
+  - **The Hushed Deep** (-3600 to -5800): the greatest voids under the world, held up by slate pillars with faint ember seams. Very little ore and no water.
+  - **The Root Fire** (-5800 to -8180): obsidian and basalt over seas of magma, with ember garnets. The void fog closes in from -7600.
+  - Bedrock now lies at -8180.
+- **Your existing realms are safe.** They keep their bedrock at -2300 and their deep strata exactly as they were, and gain all the open air above. Nothing is converted.
+- Below Y -100 the F3 screen names the stratum you're in instead of the biome.
+- **Fixed:** the sun and stars showed through the unloaded rock above you deep underground.
+- **Fixed:** the far-off land was slow to read a chunk with empty columns.
+- **Co-op:** players need the same version to play together (protocol 4).
+
+### For developers
+
+- **Height constants:** `MIN_Y` = -8196 and `MAX_Y` = 8188, with 1,024 sections. The section grid is unchanged, so every saved section keeps its place.
+- **Floors:** `InfiniteChunkWorld.floorY(settings)` gives a realm's floor: -2300, or -8180 from generation version 173.
+- **Meshing:** a chunk column with a long empty gap is now meshed as separate bands (`Snapshot.below`). Before this, a player 7,000 blocks down made every chunk's mesh window span all the way to the surface, which ran a 3 GB heap out of memory. I caught it while rendering this release.
+- **Position keys:** the keys for flowing water, falling blocks, Marshdust, farms, chest lids, chunk loaders, leaf decay, altar books and LAN updates now hold 14 bits of Y. The full test suite caught that they wrapped at the new heights.
+- **Older realms keep their shapes:** the Hollow's Void Strands still end at 2043, and mountains are still capped at 2036.
+- **Tests:** V01175TallerWorldTest runs 28 checks, including a byte-for-byte check that older realms' deep strata generate exactly as before.
+- Removed Attam.
+
 ## Alpha v0.1.174: XLI Regions and the Realm Layout
 
 - **Tidier realm folders.** Each realm now keeps its parts apart:

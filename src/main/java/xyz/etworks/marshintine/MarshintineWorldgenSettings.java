@@ -30,7 +30,7 @@ public final class MarshintineWorldgenSettings {
     // Terrain shape
     public double continentScale = 1300, hillScale = 140, mountainScale = 520, megaPeakScale = 1600;
     public double hillHeight = 12, mountainHeight = 175, megaPeakHeight = 360;
-    public int peakLimit = InfiniteChunkWorld.MAX_Y - 8;
+    public int peakLimit = 2036;   /* v0.1.175: the old top of the world - 8, kept so no realm's terrain changes shape (the world is taller now) */
     public int snowLine = 190, treeLine = 175;
 
     // Oceans

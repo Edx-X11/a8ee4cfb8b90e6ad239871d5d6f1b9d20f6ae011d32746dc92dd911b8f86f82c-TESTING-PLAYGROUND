@@ -16,7 +16,7 @@ public final class MarshintineAltarBook {
     static final Map<Long, float[]> OPEN = new HashMap<>();
     static long lastNanos;
 
-    static long key(int x, int y, int z) { return ((long) x & 0x3FFFFFF) | (((long) z & 0x3FFFFFF) << 26) | (((long) y & 0xFFF) << 52); }
+    static long key(int x, int y, int z) { return ((long) x & 0x1FFFFFF) | (((long) z & 0x1FFFFFF) << 25) | (((long) (y - InfiniteChunkWorld.MIN_Y) & 0x3FFF) << 50); }   /* v0.1.175: 14 bits of Y */
 
     /** Where the book of an altar floats, and how it faces (yaw in degrees, towards (px, pz)). Pure, for tests. */
     public static double[] pose(int x, int y, int z, double px, double pz, double t) {

@@ -61,11 +61,11 @@ public final class MarshintineAstral {
     public static final int RADIUS = 1;   // chunks each side: a 3 x 3 square
 
     static long pack(int dim, int x, int y, int z) {
-        return ((long) (dim & 0xFF) << 56) | ((long) (x & 0x3FFFFF) << 34) | ((long) ((y + 4096) & 0x1FFF) << 21) | (z & 0x1FFFFFL);
+        return ((long) (dim & 0xFF) << 56) | ((long) (x & 0x1FFFFF) << 35) | ((long) ((y - InfiniteChunkWorld.MIN_Y) & 0x3FFF) << 21) | (z & 0x1FFFFFL);   /* v0.1.175: 14 bits of Y; x and z 21 bits (+-1 million) */
     }
     static int dimOf(long k) { return (int) (k >>> 56) & 0xFF; }
-    static int xOf(long k) { int v = (int) ((k >>> 34) & 0x3FFFFF); return v << 10 >> 10; }
-    static int yOf(long k) { return (int) ((k >>> 21) & 0x1FFF) - 4096; }
+    static int xOf(long k) { int v = (int) ((k >>> 35) & 0x1FFFFF); return v << 11 >> 11; }
+    static int yOf(long k) { return (int) ((k >>> 21) & 0x3FFF) + InfiniteChunkWorld.MIN_Y; }
     static int zOf(long k) { int v = (int) (k & 0x1FFFFF); return v << 11 >> 11; }
 
     /** InfiniteChunkWorld.setMeta calls this: a loader's state appearing registers it. */

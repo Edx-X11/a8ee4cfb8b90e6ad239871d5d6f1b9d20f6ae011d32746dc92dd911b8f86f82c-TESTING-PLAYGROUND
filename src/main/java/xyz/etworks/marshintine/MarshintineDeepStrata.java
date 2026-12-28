@@ -17,12 +17,31 @@ import static xyz.etworks.marshintine.MarshintineNoise.*;
  *       whose floors are lakes of glowing magma; rose crystal. Below -1900 the void fog closes in.</li>
  *   <li>The bedrock floor: solid at -2300, ragged up to -2297.</li>
  * </ul>
+ * v0.1.175 the Taller World: in a realm made since, the Ember Abyss opens downwards instead, into three more tiers,
+ * and the floor lies at -8180:
+ * <ul>
+ *   <li><b>Tier IV, the Crystal Halls</b> (-2300 .. -3600): tall halls in basalt and calcite, their walls skinned with
+ *       budding corundum and their floors grown with corundum clusters; rose crystal in seams.</li>
+ *   <li><b>Tier V, the Hushed Deep</b> (-3600 .. -5800): the greatest voids under the world, kilometres of open dark
+ *       held up by slate pillars, with little ore and no water.</li>
+ *   <li><b>Tier VI, the Root Fire</b> (-5800 .. -8180): obsidian and basalt over seas of magma; ember garnets.
+ *       The void fog closes in from -7600.</li>
+ * </ul>
  * Everything is a pure function of the seed and position, so a released section comes back exactly the same.
  */
 public final class MarshintineDeepStrata {
     private MarshintineDeepStrata() {}
 
     public static final int TIER2_Y = -700, TIER3_Y = -1400, VOID_FOG_Y = -1900;
+    /** v0.1.175: the deeper tiers (realms made since; generation version {@link #DEEPER_VERSION}). */
+    public static final int TIER4_Y = -2300, TIER5_Y = -3600, TIER6_Y = -5800, DEEP_VOID_FOG_Y = -7600, DEEPER_VERSION = 173;
+    static final long S_HALL = 0x44454550_48L, S_HUSH = 0x44454550_49L, S_SEA = 0x44454550_4AL;
+
+    /** True when a realm has the deeper strata (made since v0.1.175, the normal world). */
+    public static boolean deeper(MarshintineWorldgenSettings s) { return s != null && s.genVersion >= DEEPER_VERSION && s.preset == 0; }
+
+    /** Where the void fog starts in a realm. */
+    public static int voidFogY(MarshintineWorldgenSettings s) { return deeper(s) ? DEEP_VOID_FOG_Y : VOID_FOG_Y; }
     /** Sections 0 .. TOP_SECTION - 1 are deep strata; TOP_SECTION is the first one generated with the chunk (Y -100). */
     public static final int TOP_SECTION = InfiniteChunkWorld.sectionOf(InfiniteChunkWorld.BASE_MIN_Y);
     static final byte AIR = 0, SLATE = 3, WATER = 6, HOST = 25, MAGMA = 39, COBALT = 83, AMETHYST = 84, ROSE = 7, BEDROCK = (byte) 170;
@@ -30,7 +49,12 @@ public final class MarshintineDeepStrata {
             S_ROCK = 0x44454550_45L, S_ORE = 0x44454550_46L, S_TABLE = 0x44454550_47L;
 
     /** Which strata tier a Y lies in: 1, 2 or 3 (0 above the strata). */
-    public static int tier(int y) { return y >= InfiniteChunkWorld.BASE_MIN_Y ? 0 : y >= TIER2_Y ? 1 : y >= TIER3_Y ? 2 : 3; }
+    public static int tier(int y) { return y >= InfiniteChunkWorld.BASE_MIN_Y ? 0 : y >= TIER2_Y ? 1 : y >= TIER3_Y ? 2 : y >= TIER4_Y ? 3 : y >= TIER5_Y ? 4 : y >= TIER6_Y ? 5 : 6; }
+
+    /** v0.1.175: the name of a tier, for the Compendium and the F3 screen. */
+    public static String tierName(int t) {
+        return switch (t) { case 1 -> "THE UNDERCROFT"; case 2 -> "THE BASALT DEEPS"; case 3 -> "THE EMBER ABYSS"; case 4 -> "THE CRYSTAL HALLS"; case 5 -> "THE HUSHED DEEP"; case 6 -> "THE ROOT FIRE"; default -> ""; };
+    }
 
     public static boolean isDeepSection(int si) { return si >= 0 && si < TOP_SECTION; }
 
@@ -112,21 +136,24 @@ public final class MarshintineDeepStrata {
     /** Fills one section (blocks indexed like a chunk section); returns its states, or null when it has none. */
     public static byte[] generate(long seed, int cx, int cz, int si, byte[] out) {
         int baseY = InfiniteChunkWorld.sectionBaseY(si), bx = cx * 16, bz = cz * 16;
-        if (baseY + 15 < InfiniteChunkWorld.FLOOR_Y) return null;   // under the bedrock: never seen
+        final int floor = InfiniteChunkWorld.floorY();   // v0.1.175: -2300, or -8180 in a realm with the deeper strata
+        if (baseY + 15 < floor) return null;   // under the bedrock: never seen
+        if (baseY + 15 < TIER4_Y) return generateDeeper(seed, cx, cz, baseY, out, floor);   // v0.1.175 tiers IV .. VI (only reached in a deeper realm)
         // Coarse 4x4x4 lattice of the cave fields, interpolated (5 x 5 x 5 samples per section)
         double[] tunA = lattice(seed ^ S_CAVE_A, bx, baseY, bz, 36, 22), tunB = lattice(seed ^ S_CAVE_B, bx, baseY, bz, 36, 22);
         double[] cav = lattice(seed ^ S_CAVERN, bx, baseY, bz, 70, 40), rock = lattice(seed ^ S_ROCK, bx, baseY, bz, 40, 28);
         byte[] meta = null;
         for (int ly = 0; ly < 16; ly++) {
             int y = baseY + ly, t = tier(y);
-            if (y < InfiniteChunkWorld.FLOOR_Y) continue;
+            if (y < floor) continue;
+            if (y < TIER4_Y) { byte[][] mh = {meta}; generateDeeperRow(seed, bx, bz, y, ly, out, floor, mh); meta = mh[0]; continue; }   // the -2304 .. -2301 rows of the section that straddles the old floor (deeper realms only)
             for (int lx = 0; lx < 16; lx++) for (int lz = 0; lz < 16; lz++) {
                 int wx = bx + lx, wz = bz + lz, i = (ly << 8) | (lx << 4) | lz;
-                if (y <= InfiniteChunkWorld.FLOOR_Y + (int) (hash(seed ^ 0x4245L, wx, wz) & 3)) { out[i] = BEDROCK; continue; }
+                if (y <= floor + (int) (hash(seed ^ 0x4245L, wx, wz) & 3)) { out[i] = BEDROCK; continue; }
                 double a = sample(tunA, lx, ly, lz), b = sample(tunB, lx, ly, lz), cv = sample(cav, lx, ly, lz), rk = sample(rock, lx, ly, lz);
                 boolean tunnel = Math.abs(a) < (t == 1 ? 0.075 : 0.055) && Math.abs(b) < (t == 1 ? 0.075 : 0.055);
                 boolean cavern = t >= 2 && cv > (t == 3 ? 0.30 : 0.40);
-                boolean nearFloor = y <= InfiniteChunkWorld.FLOOR_Y + 6;
+                boolean nearFloor = y <= floor + 6;
                 if ((tunnel || cavern) && !nearFloor && y < InfiniteChunkWorld.BASE_MIN_Y - 3) {
                     if (t == 1 && y <= waterTable(seed, wx, wz)) out[i] = WATER;                  // aquifer
                     else if (t == 3 && cavern && cv < 0.38 && y <= lakeLevel(seed, wx, wz)) out[i] = MAGMA;   // lava lake
@@ -154,6 +181,75 @@ public final class MarshintineDeepStrata {
             meta = MarshintineEmberForge.fill(seed, cx, cz, baseY, out, meta);      // v0.1.76 the Keepers' forges
         }
         return meta;
+    }
+
+    // ------------------------------------------------------------------------------------------------ v0.1.175 the deeper tiers
+
+    /** Fills a section wholly below Y -2300 (tiers IV .. VI). */
+    static byte[] generateDeeper(long seed, int cx, int cz, int baseY, byte[] out, int floor) {
+        byte[][] meta = {null};
+        int bx = cx * 16, bz = cz * 16;
+        for (int ly = 0; ly < 16; ly++) { int y = baseY + ly; if (y >= floor) generateDeeperRow(seed, bx, bz, y, ly, out, floor, meta); }
+        return meta[0];
+    }
+
+    /**
+     * One row of blocks (16 x 16) in tiers IV .. VI. Pure in (seed, x, y, z), sampled from 3D noise directly, so rows of
+     * the same section don't depend on each other. {@code meta[0]} receives the states.
+     */
+    static void generateDeeperRow(long seed, int bx, int bz, int y, int ly, byte[] out, int floor, byte[][] meta) {
+        int t = tier(y);
+        for (int lx = 0; lx < 16; lx++) for (int lz = 0; lz < 16; lz++) {
+            int wx = bx + lx, wz = bz + lz, i = (ly << 8) | (lx << 4) | lz;
+            if (y <= floor + (int) (hash(seed ^ 0x4245L, wx, wz) & 3)) { out[i] = BEDROCK; continue; }
+            boolean nearFloor = y <= floor + 6;
+            byte id; int state = 0;
+            long h = hash(seed ^ S_ORE, wx, y, wz);
+            int roll = (int) ((h >>> 20) & 1023);
+            if (t == 4) {   // the Crystal Halls: tall halls (stretched in Y), skinned with crystal
+                double hall = noise3(seed ^ S_HALL, wx / 64.0, y / 90.0, wz / 64.0), rk = noise3(seed ^ S_ROCK, wx / 40.0, y / 28.0, wz / 40.0);
+                if (hall > 0.30 && !nearFloor) {
+                    boolean onFloor = noise3(seed ^ S_HALL, wx / 64.0, (y - 1) / 90.0, wz / 64.0) <= 0.30;
+                    out[i] = onFloor && roll < 40 ? (byte) 48 : AIR;   // corundum clusters grow from the hall floors
+                    continue;
+                }
+                if (hall > 0.25) {   // the crystal skin, in broad patches of corundum and calcite
+                    double patch = noise3(seed ^ S_HALL ^ 0x51L, wx / 9.0, y / 9.0, wz / 9.0);
+                    id = HOST; state = patch > -0.15 ? MarshintineStates114.S_BUDDING_CORUNDUM : MarshintineStates114.S_CALCITE;
+                }
+                else { id = HOST; state = rk > 0.2 ? MarshintineStates114.S_CALCITE : MarshintineStates114.S_BASALT; }
+                if (roll < 5) { id = ROSE; state = 0; }
+                else if (roll < 9) { id = AMETHYST; state = 0; }
+            } else if (t == 5) {   // the Hushed Deep: vast voids round slate pillars
+                double hush = noise3(seed ^ S_HUSH, wx / 150.0, y / 110.0, wz / 150.0);
+                double pillar = noise2(seed ^ S_HUSH ^ 0x50L, wx / 22.0, wz / 22.0);
+                if (hush > 0.05 && pillar < 0.55 && !nearFloor && y > TIER6_Y + 8) { out[i] = AIR; continue; }
+                id = SLATE;
+                if (pillar >= 0.55 && pillar < 0.575 && hush > 0.05 && (hash(seed ^ S_HUSH, wx, y >> 2, wz) & 7) == 0) { out[i] = MAGMA; continue; }   // ember seams glow faintly in the pillars' skins
+                if (roll < 2) { id = COBALT; }
+                else if (roll < 3) { id = AMETHYST; }
+            } else {   // the Root Fire: obsidian crust over magma seas
+                double cav = noise3(seed ^ S_CAVERN, wx / 80.0, y / 46.0, wz / 80.0), rk = noise3(seed ^ S_ROCK, wx / 40.0, y / 28.0, wz / 40.0);
+                if (cav > 0.28 && !nearFloor) {
+                    out[i] = y <= seaLevel(seed, wx, wz) ? MAGMA : AIR;
+                    continue;
+                }
+                id = HOST; state = rk > 0.1 ? MarshintineStates114.S_OBSIDIAN : MarshintineStates114.S_BASALT;
+                if (Math.abs(rk) < 0.025) { id = MAGMA; state = 0; }
+                else if (MarshintineEmberForge.garnet(roll)) { state = MarshintineEmberForge.S_GARNET_ORE; }
+                else if (roll < 4) { id = ROSE; state = 0; }
+            }
+            out[i] = id;
+            if (state != 0) {
+                if (meta[0] == null) meta[0] = new byte[4096];
+                meta[0][i] = (byte) state;
+            }
+        }
+    }
+
+    /** v0.1.175: the surface of the magma seas of the Root Fire, about -7900 .. -7300. */
+    public static int seaLevel(long seed, int wx, int wz) {
+        return -7600 + (int) Math.round(fbm2(seed ^ S_SEA, wx, wz, 420, 2) * 300);
     }
 
     /** The local aquifer water table (Tier I): water fills caves below it. Varies between about -620 and -140. */

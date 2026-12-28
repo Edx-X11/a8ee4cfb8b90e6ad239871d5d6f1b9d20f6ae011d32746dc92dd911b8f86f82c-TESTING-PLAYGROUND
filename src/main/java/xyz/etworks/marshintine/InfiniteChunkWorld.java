@@ -1,8 +1,10 @@
 package xyz.etworks.marshintine;
 
 /**
- * Infinite column world (Alpha v0.1.18): storage Y = {@link #MIN_Y} .. {@link #MAX_Y} - 1, 272 sections of 16.
- * The playable world runs from the bedrock floor at {@link #FLOOR_Y} (-2300) to {@link #MAX_Y} - 1 (2043).
+ * Infinite column world (Alpha v0.1.18; v0.1.175 the Taller World): storage Y = {@link #MIN_Y} (-8196) ..
+ * {@link #MAX_Y} - 1 (8187), 1024 sections of 16. A realm made since v0.1.175 runs from the bedrock floor at
+ * {@link #DEEP_FLOOR_Y} (-8180) to the top; an older realm keeps its floor at {@link #FLOOR_Y} (-2300) and gains the
+ * open air above 2043. See {@link #floorY}.
  *
  * Generation is vertical-streamed: the classic band from {@link #BASE_MIN_Y} (-100) up is generated with the chunk;
  * the deep strata below it (aquifers, lava caverns, the tiered caves, the void-fog depths) are generated a section at
@@ -12,16 +14,23 @@ package xyz.etworks.marshintine;
  */
 public final class InfiniteChunkWorld {
     public static final int CHUNK_W = 16, CHUNK_D = 16;
-    public static final int MIN_Y = -2308, MAX_Y = 2044;            // MAX_Y exclusive; -2308 keeps old -100 sections aligned
-    public static final int FLOOR_Y = -2300;                         // the bedrock floor (rows below it are never generated)
+    public static final int MIN_Y = -8196, MAX_Y = 8188;            // MAX_Y exclusive; v0.1.175 (was -2308 .. 2044): the same 16-block grid, so every saved section keeps its place
+    public static final int FLOOR_Y = -2300;                         // the classic bedrock floor (realms made before v0.1.175; rows below it are never generated)
+    public static final int DEEP_FLOOR_Y = -8180;                    // v0.1.175: the bedrock floor of realms made since
     public static final int BASE_MIN_Y = -100;                       // bottom of the band generated with each chunk (pre-0.1.18 floor)
-    public static final int WORLD_HEIGHT = MAX_Y - MIN_Y;            // 4352
-    public static final int SECTION = 16, SECTIONS = 272;            // 272 * 16 = 4352
+    public static final int WORLD_HEIGHT = MAX_Y - MIN_Y;            // 16384
+    public static final int SECTION = 16, SECTIONS = 1024;           // 1024 * 16 = 16384
     public static final int SEA_LEVEL = 64;                          // top water block of the open sea
     public static final int CLOUD_HEIGHT = 260;
     public static final int RENDER_RADIUS = 4;
 
     public static boolean inWorld(int y) { return y >= MIN_Y && y < MAX_Y; }
+
+    /** v0.1.175: the bedrock floor of a realm: {@link #DEEP_FLOOR_Y} for one made since the Taller World, else {@link #FLOOR_Y}. */
+    public static int floorY(MarshintineWorldgenSettings s) { return MarshintineDeepStrata.deeper(s) ? DEEP_FLOOR_Y : FLOOR_Y; }
+
+    /** The floor of the realm being played (the generator's settings). */
+    public static int floorY() { return floorY(MarshintineTerrainGen.active); }
 
     /** Index inside a 4096-entry section for local x/z and world y. */
     public static int sectionIndex(int lx, int y, int lz) { return (((y - MIN_Y) & 15) << 8) | (lx << 4) | lz; }

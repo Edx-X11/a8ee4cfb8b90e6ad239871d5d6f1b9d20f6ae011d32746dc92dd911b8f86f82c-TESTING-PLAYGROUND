@@ -65,6 +65,6 @@ public final class RoseCircuitEngine {
     }
 
     public static long pack(int x, int y, int z) {
-        return MarshintineMarshdust.pack(x, y, z);   // 13-bit Y: the realm is taller than 4096 blocks
+        return MarshintineMarshdust.pack(x, y, z);   // 14-bit Y (v0.1.175): the realm is 16,384 blocks tall
     }
 }

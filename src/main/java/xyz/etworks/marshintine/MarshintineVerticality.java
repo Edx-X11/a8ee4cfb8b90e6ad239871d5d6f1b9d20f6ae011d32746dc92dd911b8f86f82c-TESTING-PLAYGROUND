@@ -37,7 +37,7 @@ public final class MarshintineVerticality {
      */
     public static int hangRope(Blocks w, Writer out, int x, int y, int z) {
         int n = 0;
-        for (int yy = y; yy > y - ROPE_LENGTH && yy > InfiniteChunkWorld.FLOOR_Y; yy--) {
+        for (int yy = y; yy > y - ROPE_LENGTH && yy > InfiniteChunkWorld.floorY(); yy--) {
             int b = w.at(x, yy, z) & 0xFF;
             if (b != AIR && b != 6) break;
             out.set(x, yy, z, ROPE_BLOCK);
@@ -91,7 +91,7 @@ public final class MarshintineVerticality {
         int step = down ? -1 : 1;
         for (int d = 1; d <= LIFT_SCAN; d++) {
             int yy = y + d * step;
-            if (yy <= InfiniteChunkWorld.FLOOR_Y || yy >= InfiniteChunkWorld.MAX_Y - 2) break;
+            if (yy <= InfiniteChunkWorld.floorY() || yy >= InfiniteChunkWorld.MAX_Y - 2) break;
             if (isLiftStone(w.at(x, yy, z), w.meta(x, yy, z)) && free(w.at(x, yy + 1, z)) && free(w.at(x, yy + 2, z))) return yy + 1;
         }
         return Integer.MIN_VALUE;

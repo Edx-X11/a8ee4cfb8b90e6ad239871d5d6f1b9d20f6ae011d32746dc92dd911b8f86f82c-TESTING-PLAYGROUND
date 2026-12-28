@@ -153,10 +153,10 @@ public final class MarshintineChests {
     /** Lids held open whatever the screen (the showcase's open chests). */
     public static final java.util.Set<Long> HELD_OPEN = ConcurrentHashMap.newKeySet();
     public static void holdOpen(int x, int y, int z) { HELD_OPEN.add(key(x, y, z)); LIDS.putIfAbsent(key(x, y, z), new float[]{1f}); }
-    static long key(int x, int y, int z) { return ((long) x & 0x3FFFFFFL) << 38 | ((long) z & 0x3FFFFFFL) << 12 | (y & 0xFFFL); }
-    static int kx(long k) { return (int) (k >> 38); }
-    static int kz(long k) { return (int) ((k << 26) >> 38); }
-    static int ky(long k) { int y = (int) (k & 0xFFF); return y >= 2048 ? y - 4096 : y; }
+    static long key(int x, int y, int z) { return ((long) x & 0x1FFFFFFL) << 39 | ((long) z & 0x1FFFFFFL) << 14 | ((y - InfiniteChunkWorld.MIN_Y) & 0x3FFFL); }   /* v0.1.175: 14 bits of Y (the 12 wrapped outside -2048..2047) */
+    static int kx(long k) { return (int) (k >> 39); }
+    static int kz(long k) { return (int) ((k << 25) >> 39); }
+    static int ky(long k) { return (int) (k & 0x3FFF) + InfiniteChunkWorld.MIN_Y; }
 
     /** True while a chest's lid is up (the mesher leaves the lid out; it is drawn each frame instead). */
     public static boolean lidUp(int x, int y, int z) { return LIDS.containsKey(key(x, y, z)); }

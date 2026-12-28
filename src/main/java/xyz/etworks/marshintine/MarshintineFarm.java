@@ -110,10 +110,10 @@ public final class MarshintineFarm {
     public static void inDim(int d) { if (d != dim || INDEX != BY_DIM.get(d)) { dim = d; INDEX = indexOf(d); } }
     /** Saved farm positions carry their dimension in y: y + DIM_STRIDE * dimension (heights stay within +-5000). */
     public static final int DIM_STRIDE = 10000;
-    public static long pack(int x, int y, int z) { return ((long) (x & 0x1FFFFFF) << 39) | ((long) (z & 0x1FFFFFF) << 14) | (y & 0x3FFF); }
+    public static long pack(int x, int y, int z) { return ((long) (x & 0x1FFFFFF) << 39) | ((long) (z & 0x1FFFFFF) << 14) | ((y - InfiniteChunkWorld.MIN_Y) & 0x3FFF); }   /* v0.1.175: y above the world's floor (all 16,384 rows) */
     public static int ux(long k) { return (int) (k >> 39); }
     public static int uz(long k) { return (int) ((k << 25) >> 39); }
-    public static int uy(long k) { return (int) ((k << 50) >> 50); }
+    public static int uy(long k) { return (int) (k & 0x3FFF) + InfiniteChunkWorld.MIN_Y; }
     public static void track(int x, int y, int z) { INDEX.add(pack(x, y, z)); }
     public static int tracked() { int n = 0; for (Set<Long> s : BY_DIM.values()) n += s.size(); return n; }
     /** How many farm blocks a dimension tracks. */

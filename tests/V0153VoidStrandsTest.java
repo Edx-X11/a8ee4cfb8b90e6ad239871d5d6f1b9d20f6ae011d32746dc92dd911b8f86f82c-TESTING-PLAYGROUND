@@ -13,7 +13,7 @@ public class V0153VoidStrandsTest {
         MarshintineScripting.loadAll(ROOT);
         MarshintineWorldgenSettings old = MarshintineTerrainGen.active;
         try {
-            check(MarshintineOldKeeps.HOLLOW_FLOOR == -900 && MarshintineOldKeeps.HOLLOW_CEIL == 2043, "the Hollow runs from -900 up to 2043 (you fall out below -900, no longer below -16)");
+            check(MarshintineOldKeeps.HOLLOW_FLOOR == -900 && MarshintineOldKeeps.HOLLOW_CEIL == 2043 && InfiniteChunkWorld.MAX_Y > 2043, "the Hollow runs from -900 up to 2043 (you fall out below -900, no longer below -16)");
             MarshintineWorldgenSettings on = MarshintineWorldgenSettings.defaults(); on.genVersion = MarshintineWorld114.GEN_VERSION; MarshintineTerrainGen.active = on;
             check(MarshintineWorld114.GEN_VERSION >= 130 && MarshintineHollowHelix.active(), "new realms have the Void Strands (generation version " + MarshintineWorld114.GEN_VERSION + ")");
             long seed = 20261236L;

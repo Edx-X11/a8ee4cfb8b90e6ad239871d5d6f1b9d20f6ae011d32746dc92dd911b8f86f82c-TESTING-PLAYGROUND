@@ -36,11 +36,11 @@ public final class MarshintineFluidEngine {
     public static void reset() { PENDING.clear(); accumulator = 0f; }
     public static int pendingCount() { return PENDING.size(); }
 
-    // y is stored relative to the world floor (0..4351) in the low 13 bits (v0.1.18; x and z keep 25 and 26 bits)
-    static long pack(int x, int y, int z) { return ((long) (x & 0x1FFFFFF) << 39) | ((long) (z & 0x3FFFFFF) << 13) | ((y - InfiniteChunkWorld.MIN_Y) & 0x1FFF); }
+    // y is stored relative to the world floor (0..16383) in the low 14 bits (v0.1.175 the Taller World; was 13); x and z 25 bits each (+-16 million)
+    static long pack(int x, int y, int z) { return ((long) (x & 0x1FFFFFF) << 39) | ((long) (z & 0x1FFFFFF) << 14) | ((y - InfiniteChunkWorld.MIN_Y) & 0x3FFF); }
     static int ux(long p) { return (int) (p >> 39) << 7 >> 7; }
-    static int uz(long p) { return (int) ((p >> 13) & 0x3FFFFFF) << 6 >> 6; }
-    static int uy(long p) { return (int) (p & 0x1FFF) + InfiniteChunkWorld.MIN_Y; }
+    static int uz(long p) { return (int) ((p >> 14) & 0x1FFFFFF) << 7 >> 7; }
+    static int uy(long p) { return (int) (p & 0x3FFF) + InfiniteChunkWorld.MIN_Y; }
 
     public static void schedule(int x, int y, int z) { if (y > InfiniteChunkWorld.MIN_Y && y < InfiniteChunkWorld.MAX_Y) PENDING.add(pack(x, y, z)); }
 

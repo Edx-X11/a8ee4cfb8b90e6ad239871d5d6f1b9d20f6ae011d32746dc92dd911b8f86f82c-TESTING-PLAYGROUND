@@ -82,14 +82,15 @@ public class WorldgenTest {
         int floating = 0, overLimit = 0, noBedrock = 0, maxTop = MIN_Y;
         for (Chunk c : mtn) for (int lx = 0; lx < 16; lx++) for (int lz = 0; lz < 16; lz++) {
             MarshintineTerrainGen.column(SEED, c.cx * 16 + lx, c.cz * 16 + lz, S, ci);
-            if (lx == 0 && lz == 0) for (int si = 0; si < 2; si++) MarshintineDeepStrata.ensure(c, SEED, si);   // v0.1.18: the floor is in the deep strata
-            if (c.get(lx, FLOOR_Y, lz) != (byte) 170) noBedrock++;
+            int fy = InfiniteChunkWorld.floorY();   // v0.1.175: -8180 in a new realm, -2300 in an older one
+            if (lx == 0 && lz == 0) for (int si = InfiniteChunkWorld.sectionOf(fy); si < InfiniteChunkWorld.sectionOf(fy) + 2; si++) MarshintineDeepStrata.ensure(c, SEED, si);   // v0.1.18: the floor is in the deep strata
+            if (c.get(lx, fy, lz) != (byte) 170) noBedrock++;
             int top = c.columnTop(lx, lz);
             for (int y = ci.surface + 8; y <= Math.min(top, CLOUD_HEIGHT + 20); y++) if (terrain(c.get(lx, y, lz) & 0xFF) && !anchored(c.cx * 16 + lx, y, c.cz * 16 + lz)) floating++;
             if (ci.surface > S.peakLimit) overLimit++;
             maxTop = Math.max(maxTop, ci.surface);
         }
-        check(noBedrock == 0, "bedrock floor at Y -2300 under every column (v0.1.18 deep strata)");
+        check(noBedrock == 0, "bedrock floor under every column (Y -2300 in an older realm, -8180 since v0.1.175)");
         check(floating == 0, "no floating terrain above any mountain (" + floating + " stray blocks; highest ground " + maxTop + ")");
         check(overLimit == 0 && maxTop < S.peakLimit, "mountain peaks stay below the " + S.peakLimit + " ceiling");
         MarshintineTerrainGen.ColumnInfo big = new MarshintineTerrainGen.ColumnInfo(); int megaMax = MIN_Y;

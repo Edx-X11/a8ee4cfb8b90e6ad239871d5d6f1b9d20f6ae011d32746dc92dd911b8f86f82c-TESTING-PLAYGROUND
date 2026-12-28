@@ -286,6 +286,7 @@ public final class MarshintineFarTerrain {
         for (int lx = 0; lx < 16; lx++) for (int lz = 0; lz < 16; lz++) {
             int y = c.columnTop(lx, lz), id = 0;
             while (y >= InfiniteChunkWorld.MIN_Y) {
+                if (c.sections[InfiniteChunkWorld.sectionOf(y)] == null) { y = InfiniteChunkWorld.sectionBaseY(InfiniteChunkWorld.sectionOf(y)) - 1; continue; }   /* v0.1.175: skip empty sections (the world is 16,384 tall) */
                 int b = c.get(lx, y, lz) & 0xFF;
                 if (b == MarshintineNaturalSlabs.HOST && MarshintineNaturalSlabs.isMeta(c.meta(lx, y, lz))) { id = MarshintineNaturalSlabs.material(c.meta(lx, y, lz)); break; }
                 if (b != 0 && shows(b)) { id = b; break; }

@@ -54,11 +54,11 @@ public final class MarshintineMarshdust {
                 || b == DOOR_CLOSED || b == DOOR_OPEN || b == GATE || b == GATE_OPEN || MarshintineMechanisms.isMachine(b);
     }
 
-    /** Position key: x 25 bits, z 26 bits, y 13 bits (-4096..4095; the realm is 4352 blocks tall since v0.1.18). */
-    public static long pack(int x, int y, int z) { return ((long) (x & 0x1FFFFFF) << 39) | ((long) (z & 0x3FFFFFF) << 13) | ((y + 4096) & 0x1FFF); }
+    /** Position key: x 25 bits, z 25 bits, y 14 bits above the world's floor (v0.1.175: the realm is 16,384 blocks tall; was 13 bits, -4096..4095). */
+    public static long pack(int x, int y, int z) { return ((long) (x & 0x1FFFFFF) << 39) | ((long) (z & 0x1FFFFFF) << 14) | ((y - InfiniteChunkWorld.MIN_Y) & 0x3FFF); }
     static int ux(long k) { return (int) (k >> 39); }
-    static int uz(long k) { return (int) ((k >> 13) & 0x3FFFFFF) << 6 >> 6; }
-    static int uy(long k) { return (int) (k & 0x1FFF) - 4096; }
+    static int uz(long k) { return (int) ((k >> 14) & 0x1FFFFFF) << 7 >> 7; }
+    static int uy(long k) { return (int) (k & 0x3FFF) + InfiniteChunkWorld.MIN_Y; }
 
     int id(int x, int y, int z) { return w.getBlockIfLoaded(x, y, z) & 0xFF; }
     int meta(int x, int y, int z) { return w.getMeta(x, y, z); }

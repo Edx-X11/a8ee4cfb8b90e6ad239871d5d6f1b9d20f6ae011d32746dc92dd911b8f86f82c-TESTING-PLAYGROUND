@@ -1,6 +1,8 @@
 package xyz.etworks.marshintine;
 
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 
 /**
  * Off-thread terrain mesh builder.
@@ -133,6 +135,10 @@ public final class MarshintineMeshBuilder {
         public final float lightTime;
         /** When false the builder skips cave geometry below the chunk's deep-cut height (far chunks never draw it). */
         public boolean includeDeep = true;
+        /** v0.1.175: the next band down the column (meshed on its own and joined to this one), or null. */
+        public Snapshot below;
+        /** v0.1.175: for a lower band, per padded column, whether something above it keeps the sky off (null = none). */
+        public boolean[] capped;
 
         public Snapshot(int baseWx, int baseWz, long seed, double playerX, double playerY, double playerZ, int heldItem, float lightTime) {
             this(baseWx, baseWz, seed, playerX, playerY, playerZ, heldItem, lightTime, InfiniteChunkWorld.MIN_Y, 16);
@@ -231,11 +237,65 @@ public final class MarshintineMeshBuilder {
         // so the empty sky above the terrain costs nothing.
         // v0.1.18: and from the lowest allocated section nearby, so the empty deep world below costs nothing either
         int topSec = 0, b0 = InfiniteChunkWorld.SECTIONS;
+        boolean[] used = new boolean[InfiniteChunkWorld.SECTIONS];   /* v0.1.175: which sections hold anything in the 3x3 */
         for (int ccx = minCx; ccx <= maxCx; ccx++) for (int ccz = minCz; ccz <= maxCz; ccz++) {
             InfiniteChunkWorld.Chunk src = world.chunks.get(InfiniteChunkWorld.key(ccx, ccz));
-            if (src != null) { topSec = Math.max(topSec, src.topSection()); int lo = src.bottomSection(); if (lo >= 0) b0 = Math.min(b0, lo); }
+            if (src == null) continue;
+            int hi = src.topSection(), lo = src.bottomSection();
+            if (lo < 0) continue;
+            topSec = Math.max(topSec, hi); b0 = Math.min(b0, lo);
+            for (int si = lo; si <= hi; si++) if (src.sections[si] != null) used[si] = true;
         }
         if (b0 > topSec) b0 = Math.min(topSec, InfiniteChunkWorld.sectionOf(InfiniteChunkWorld.BASE_MIN_Y));
+        // v0.1.175 the Taller World: a column 16,384 blocks tall can hold the surface and, thousands of blocks below, the
+        // deep sections round a player down there. Holding all of it in one window cost megabytes a chunk, so a column
+        // with a long empty gap is meshed as separate bands (see Snapshot.below), each as tall as its own blocks.
+        List<int[]> bands = new ArrayList<>();
+        int runLo = -1, runHi = -1, gap = 0;
+        for (int si = b0; si <= topSec; si++) {
+            if (used[si]) { if (runLo < 0) runLo = si; else if (gap >= BAND_GAP) { bands.add(new int[]{runLo, runHi}); runLo = si; } runHi = si; gap = 0; }
+            else if (runLo >= 0) gap++;
+        }
+        if (runLo >= 0) bands.add(new int[]{runLo, runHi});
+        if (bands.isEmpty()) bands.add(new int[]{b0, topSec});
+        bands.get(0)[0] = Math.min(bands.get(0)[0], b0);
+        int[] top = bands.get(bands.size() - 1);
+        Snapshot s = band(world, baseWx, baseWz, minCx, maxCx, minCz, maxCz, seed, playerX, playerY, playerZ, heldItem, lightTime, includeDeep,
+                bands.size() == 1 ? b0 : top[0], topSec);
+        Snapshot at = s;
+        for (int b = bands.size() - 2; b >= 0; b--) {   // the lower bands, top to bottom
+            int[] r = bands.get(b);
+            Snapshot low = band(world, baseWx, baseWz, minCx, maxCx, minCz, maxCz, seed, playerX, playerY, playerZ, heldItem, lightTime, includeDeep, r[0], r[1]);
+            low.capped = cappedAbove(world, baseWx, baseWz, r[1]);
+            at.below = low; at = low;
+        }
+        return s;
+    }
+
+    /** v0.1.175: sections of empty air (across the 3x3) that split a column into two bands. */
+    static final int BAND_GAP = 3;
+
+    /** v0.1.175: per padded column, whether anything lies above section {@code hiSec} (so no sky reaches a band below it). */
+    static boolean[] cappedAbove(InfiniteChunkWorld world, int baseWx, int baseWz, int hiSec) {
+        boolean[] cap = new boolean[SPAN * SPAN];
+        for (int ax = 0; ax < SPAN; ax++) for (int az = 0; az < SPAN; az++) {
+            int wx = baseWx + ax - PAD, wz = baseWz + az - PAD;
+            InfiniteChunkWorld.Chunk src = world.chunks.get(InfiniteChunkWorld.key(Math.floorDiv(wx, 16), Math.floorDiv(wz, 16)));
+            if (src == null) continue;
+            int in = (Math.floorMod(wx, 16) << 4) | Math.floorMod(wz, 16);
+            outer:
+            for (int si = src.topSection(); si > hiSec; si--) {
+                byte[] sec = src.sections[si];
+                if (sec == null) continue;
+                for (int ly = 0; ly < 16; ly++) if (sec[(ly << 8) | in] != 0) { cap[ax * SPAN + az] = true; break outer; }
+            }
+        }
+        return cap;
+    }
+
+    /** One vertical band of a snapshot: sections {@code b0} .. {@code topSec} (plus two rows of air above). */
+    static Snapshot band(InfiniteChunkWorld world, int baseWx, int baseWz, int minCx, int maxCx, int minCz, int maxCz, long seed,
+                         double playerX, double playerY, double playerZ, int heldItem, float lightTime, boolean includeDeep, int b0, int topSec) {
         int yBase = InfiniteChunkWorld.sectionBaseY(b0);
         int yCount = Math.min(InfiniteChunkWorld.MAX_Y - yBase, (topSec - b0 + 1) * 16 + 2);
         Snapshot s = new Snapshot(baseWx, baseWz, seed, playerX, playerY, playerZ, heldItem, lightTime, yBase, yCount);
@@ -296,7 +356,26 @@ public final class MarshintineMeshBuilder {
     }
 
     public static MeshData build(Snapshot snapshot, int revision) {
-        return new MarshintineMeshBuilder().run(snapshot, revision);
+        MeshData md = new MarshintineMeshBuilder().run(snapshot, revision);
+        for (Snapshot b = snapshot.below; b != null; b = b.below) md = join(md, new MarshintineMeshBuilder().run(b, revision));   /* v0.1.175 bands */
+        return md;
+    }
+
+    /** v0.1.175: one chunk's mesh from two bands of its column (upper first). */
+    static MeshData join(MeshData up, MeshData low) {
+        MeshData md = new MeshData(cat(up.opaque, low.opaque), up.opaqueVertices + low.opaqueVertices, cat(up.water, low.water), up.waterVertices + low.waterVertices,
+                cat(up.deep, low.deep), up.deepVertices + low.deepVertices, up.hasDeep && low.hasDeep, up.deepCutY != NO_CUT ? up.deepCutY : low.deepCutY, up.revision);
+        md.translucent = cat(up.translucent, low.translucent);
+        md.translucentVertices = up.translucentVertices + low.translucentVertices;
+        return md;
+    }
+
+    static float[] cat(float[] a, float[] b) {
+        if (b.length == 0) return a;
+        if (a.length == 0) return b;
+        float[] c = Arrays.copyOf(a, a.length + b.length);
+        System.arraycopy(b, 0, c, a.length, b.length);
+        return c;
     }
 
     // ------------------------------------------------------------------------------------------
@@ -521,6 +600,7 @@ public final class MarshintineMeshBuilder {
                 if (OCCLUDER[b & 0xFF] || carvedShade(b, lx, y, lz)) { top = y; break; }   /* v0.1.162 carved roofs cast shade */
             }
             int i = (lx + PAD) * SPAN + (lz + PAD);
+            if (snap.capped != null && snap.capped[i] && top == snap.yBase - 1) top = snap.yTop() - 1;   /* v0.1.175: a band under the ground above it gets no sky */
             skyTop[i] = top; waterTop[i] = wt;
         }
     }
@@ -739,6 +819,10 @@ public final class MarshintineMeshBuilder {
     public static volatile boolean noDeepCut = false;
     private int computeDeepCut() {
         if (noDeepCut) return NO_CUT;
+        if (snap.capped != null && snap.yTop() <= InfiniteChunkWorld.BASE_MIN_Y) {   /* v0.1.175: a band deep under the ground, roofed over everywhere, is all cave: draw it only near the player (land under a sky isle is not) */
+            boolean all = true; for (boolean b : snap.capped) if (!b) { all = false; break; }
+            if (all) return snap.yTop() + 1;
+        }
         int minTop = Integer.MAX_VALUE;
         int start = Math.min(snap.yTop() - 1, InfiniteChunkWorld.CLOUD_HEIGHT); // below the sky-island band
         for (int lx = -PAD; lx < 16 + PAD; lx++) {

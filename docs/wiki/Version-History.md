@@ -2,6 +2,7 @@
 
 | Version | Headline |
 |---|---|
+| 0.1.175 | The Taller World |
 | 0.1.174 | XLI Regions and the Realm Layout |
 | 0.1.173 | The Great Unstating |
 | 0.1.172 | Glassworks II |

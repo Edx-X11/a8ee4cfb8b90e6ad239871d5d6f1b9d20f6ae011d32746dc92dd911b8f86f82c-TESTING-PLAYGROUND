@@ -32,8 +32,8 @@ public class V0118RegionLightingAndVerticalityTest {
     }
 
     static void height() {
-        check(InfiniteChunkWorld.FLOOR_Y == -2300 && InfiniteChunkWorld.MAX_Y - 1 == 2043, "world runs from bedrock at -2300 to 2043");
-        check(InfiniteChunkWorld.SECTIONS == 272 && InfiniteChunkWorld.SECTIONS * 16 == InfiniteChunkWorld.WORLD_HEIGHT, "272 sections of 16");
+        check(InfiniteChunkWorld.FLOOR_Y == -2300 && InfiniteChunkWorld.MAX_Y - 1 >= 2043, "world runs from bedrock at -2300 (an older realm's floor) to at least 2043 (8187 since v0.1.175)");
+        check(InfiniteChunkWorld.SECTIONS >= 272 && InfiniteChunkWorld.SECTIONS * 16 == InfiniteChunkWorld.WORLD_HEIGHT, "272 sections of 16 (1024 since v0.1.175)");
         check(Math.floorMod(InfiniteChunkWorld.BASE_MIN_Y - InfiniteChunkWorld.MIN_Y, 16) == 0, "old Y -100 sections stay section-aligned");
         for (int y : new int[]{InfiniteChunkWorld.MIN_Y, -1, 0, 2043}) {
             long p = MarshintineFluidEngine.pack(-1234567, y, 7654321);
@@ -117,7 +117,10 @@ public class V0118RegionLightingAndVerticalityTest {
         check(water > 0, "aquifers flood Tier I caves below the water table");
         check(magma > 0, "lava caverns and magma veins in Tier III");
         check(granite > 0 && basalt > 0 && cobalt > 0, "granite, basalt and cobalt in the strata");
+        MarshintineWorldgenSettings was = MarshintineTerrainGen.active, classic = new MarshintineWorldgenSettings(); classic.genVersion = 172;   /* v0.1.175: an older realm keeps its floor at -2300 */
+        MarshintineTerrainGen.active = classic;
         byte[] f = new byte[4096]; MarshintineDeepStrata.generate(SEED, 2, 2, InfiniteChunkWorld.sectionOf(-2300), f);
+        MarshintineTerrainGen.active = was;
         int bed = 0; for (int x = 0; x < 16; x++) for (int z = 0; z < 16; z++) if (f[InfiniteChunkWorld.sectionIndex(x, -2300, z)] == (byte) 170) bed++;
         check(bed == 256, "solid bedrock at -2300");
         byte[] g1 = new byte[4096], g2 = new byte[4096];
@@ -160,10 +163,13 @@ public class V0118RegionLightingAndVerticalityTest {
     }
 
     static void fog() {
+        MarshintineWorldgenSettings was = MarshintineTerrainGen.active, classic = new MarshintineWorldgenSettings(); classic.genVersion = 172;   /* v0.1.175: an older realm's fog (a new realm's starts at -7600) */
+        MarshintineTerrainGen.active = classic;
         check(MarshintineAtmosphere.voidFog(-1800, 200, true)[4] == 0f, "no void fog above -1900");
         float[] mid = MarshintineAtmosphere.voidFog(-2100, 200, true), low = MarshintineAtmosphere.voidFog(-2299, 200, true);
         check(mid[4] > 0f && low[4] > mid[4] && low[3] * 200 < 12 && mid[3] > low[3], "void fog closes in towards the floor (" + (int) (low[3] * 200) + " blocks at -2299)");
         check(MarshintineAtmosphere.voidFog(-2299, 200, false)[4] == 0f, "the void fog option turns it off");
+        MarshintineTerrainGen.active = was;
         GameOptions.voidFog = false; GameOptions.save(); GameOptions.voidFog = true; GameOptions.load();
         boolean saved = !GameOptions.voidFog; GameOptions.voidFog = true; GameOptions.save();
         check(saved, "the void fog option saves and loads");

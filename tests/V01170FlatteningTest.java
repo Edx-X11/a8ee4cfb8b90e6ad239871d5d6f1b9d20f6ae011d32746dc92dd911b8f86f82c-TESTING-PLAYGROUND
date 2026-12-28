@@ -168,7 +168,7 @@ public class V01170FlatteningTest {
         check("they are cheats in Single Life", MarshintineSingleLife.CHEATS.contains("setblock") && MarshintineSingleLife.CHEATS.contains("fill"));
 
         // ---------------- co-op and LAN ----------------
-        check("co-op protocol 3 (ids are shorts)", MarshintineCoop.VERSION == 3);
+        check("co-op protocol 3 (ids are shorts; 4 since v0.1.175)", MarshintineCoop.VERSION >= 3);
         InfiniteChunkWorld.Chunk nc = new InfiniteChunkWorld.Chunk(4, 4);
         nc.set(0, 64, 0, (byte) 1); nc.set(1, 64, 0, 776); nc.setMeta(0, 64, 0, 2);
         byte[] msg = MarshintineCoop.chunkMsg(nc);
