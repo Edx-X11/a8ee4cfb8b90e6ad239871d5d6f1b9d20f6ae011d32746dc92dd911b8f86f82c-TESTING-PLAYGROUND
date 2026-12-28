@@ -16,7 +16,7 @@ public class V01181BottlesTest {
 
     public static void main(String[] args) throws Exception {
         final int B = MarshintineBottles.FIRST;
-        check("ids 1059..1135", MarshintineItemRegistry.LAST_EXTRA == 1135 && B == 1059 && MarshintineBottles.LAST == 1135 && MarshintineBottles.FOODS.length == 66);
+        check("ids 1059..1135", MarshintineItemRegistry.LAST_EXTRA >= 1135 && B == 1059 && MarshintineBottles.LAST == 1135 && MarshintineBottles.FOODS.length == 66);
         boolean all = true; for (int id = 1059; id <= 1135; id++) if (MarshintineItemRegistry.get(id) == null) all = false;
         check("all registered", all);
         check("names", "SEA SHALE".equals(MarshintineItemRegistry.get(1059).displayName) && "THE PRESS".equals(MarshintineItemRegistry.get(1062).displayName)

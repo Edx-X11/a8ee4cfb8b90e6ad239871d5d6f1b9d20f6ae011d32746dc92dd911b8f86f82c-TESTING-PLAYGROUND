@@ -37,44 +37,52 @@ public final class MarshintineBottles {
             600, 601, 602, 603, 604, 605, 606, 607, 608, 609, 610, 611, 612, 613, 614, 615, 616, 617, 618, 619, 620, 621,
             914, 915, 916, 917, 918, 919, 932, 154, 166};
     public static final int LAST = PICKLED0 + FOODS.length - 1;
+    /** v0.1.182: foods added since, with their pickled kinds from PICKLED_B on (the first run is full). Append-only. */
+    public static final int[] FOODS_B = {1138, 1139, 1140, 1141, 1142, 1143, 1144, 1145};
+    public static final int PICKLED_B = 1146, LAST_B = PICKLED_B + FOODS_B.length - 1;
+    /** How many foods pickle in all. */
+    public static int pickleCount() { return FOODS.length + FOODS_B.length; }
+    /** The raw food and the pickled id of pickle number i (FOODS, then FOODS_B). */
+    public static int rawAt(int i) { return i < FOODS.length ? FOODS[i] : FOODS_B[i - FOODS.length]; }
+    public static int pickledAt(int i) { return i < FOODS.length ? PICKLED0 + i : PICKLED_B + i - FOODS.length; }
     public static final int LAST_BLOCK = CROCK;
 
     // ---- tiles ------------------------------------------------------------------------------------------------------------
     public static final int TILE_FIRST = 407, T_SHALE = 407, T_SHALE_TOP = 408, T_SHALE_GLASS = 409, T_OAK = 410, T_IRON = 411, T_JAR_GLASS = 412,
             T_SEA_GLASS = 413, T_STONEWARE = 414, T_CROCK = 415, T_CORK = 416, T_CLOTH = 417, T_BRINE = 418, TILE_LAST = 418;
 
-    public static boolean owns(int id) { return id >= FIRST && id <= LAST; }
+    public static boolean owns(int id) { return (id >= FIRST && id <= LAST) || (id >= PICKLED_B && id <= LAST_B); }
     public static boolean isModel(int id) { return id >= PRESS && id <= CROCK; }
     public static boolean isJar(int id) { return id == GLASS_JAR || id == SEA_JAR || id == CROCK; }
-    public static boolean isPickled(int id) { return id >= PICKLED0 && id <= LAST; }
-    public static int pickledOf(int food) { for (int i = 0; i < FOODS.length; i++) if (FOODS[i] == food) return PICKLED0 + i; return 0; }
-    public static int rawOf(int pickled) { return isPickled(pickled) ? FOODS[pickled - PICKLED0] : 0; }
+    public static boolean isPickled(int id) { return (id >= PICKLED0 && id <= LAST) || (id >= PICKLED_B && id <= LAST_B); }
+    public static int pickledOf(int food) { for (int i = 0; i < pickleCount(); i++) if (rawAt(i) == food) return pickledAt(i); return 0; }
+    public static int rawOf(int pickled) { if (pickled >= PICKLED0 && pickled <= LAST) return FOODS[pickled - PICKLED0]; if (pickled >= PICKLED_B && pickled <= LAST_B) return FOODS_B[pickled - PICKLED_B]; return 0; }
     public static boolean pickleable(int food) { return pickledOf(food) != 0; }
 
     /** A pickled food's name. */
     public static String pickledName(int i) {
-        int raw = FOODS[i];
+        int raw = rawAt(i);
         if (raw == 166) return "PICKLED SAMPHIRE";
         if (raw == 154) return "PICKLED EGG";
         MarshintineItemRegistry.ItemDef d = MarshintineItemRegistry.get(raw);
         return "PICKLED " + (d == null ? "FOOD" : d.displayName);
     }
     public static String pickledKey(int i) {
-        int raw = FOODS[i];
+        int raw = rawAt(i);
         if (raw == 166) return "pickled_samphire";
         MarshintineItemRegistry.ItemDef d = MarshintineItemRegistry.get(raw);
         return "pickled_" + (d == null ? "food_" + raw : d.key);
     }
     /** Hunger a pickled food restores: one more than the food itself (eggs and samphire have their own). */
     public static int pickledHunger(int i) {
-        int raw = FOODS[i];
+        int raw = rawAt(i);
         if (raw == 154) return 4;
         if (raw == 166) return 3;
         return Math.min(10, Math.max(1, MarshintineFood.DEFAULT_HUNGER[raw]) + 1);
     }
     /** Pickled food keeps you full a good while longer. */
     public static float pickledSaturation(int i) {
-        int raw = FOODS[i];
+        int raw = rawAt(i);
         float base = raw == 154 || raw == 166 ? 0.3f : MarshintineFood.DEFAULT_SAT[raw];
         return Math.min(1.2f, Math.round((base + 0.3f) * 100f) / 100f);
     }
@@ -256,7 +264,7 @@ public final class MarshintineBottles {
     public static float[] foodColour(int food) {
         return FOOD_RGB.computeIfAbsent(food, f -> {
             int[] ic = null;
-            try { ic = MarshintineItemIcons.icon16(f); } catch (Throwable ignored) { }
+            try { ic = MarshintineItemIcons.icon16(f); if (ic == null && f > 255) ic = MarshintineAtlasExt.icon16(f); } catch (Throwable ignored) { }
             long r = 0, g = 0, b = 0, n = 0;
             if (ic != null) for (int v : ic) if ((v >>> 24) > 128) { r += (v >> 16) & 255; g += (v >> 8) & 255; b += v & 255; n++; }
             if (n == 0) {   // foods drawn only in the hand-made atlas: their colours by hand

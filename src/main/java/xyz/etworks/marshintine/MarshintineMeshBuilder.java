@@ -538,6 +538,9 @@ public final class MarshintineMeshBuilder {
                     } else if (b == (byte) MarshintineStates114.STONE_HOST && s.metaLocal(lx, y, lz) == MarshintineBees.S_HONEY) {   /* v0.1.151 the honey block: a clear skin round a darker core */
                         lightCell(opaque, lx, y, lz, specialSkyLight(lx, y, lz), sampleLightAtLocal(lx, y, lz));
                         emitHoney(lx, y, lz);
+                    } else if (s.ext != null && s.extLocal(lx, y, lz) == MarshintineDrying.RACK) {   /* v0.1.182 the drying rack and what hangs on it */
+                        lightCell(opaque, lx, y, lz, specialSkyLight(lx, y, lz), sampleLightAtLocal(lx, y, lz));
+                        emitParts(s.baseWx + lx, y, s.baseWz + lz, s.extLocal(lx, y, lz), s.metaLocal(lx, y, lz));
                     } else if (s.ext != null && MarshintineBottles.isModel(s.extLocal(lx, y, lz))) {   /* v0.1.181 the press, bottles, jars and crocks */
                         lightCell(opaque, lx, y, lz, specialSkyLight(lx, y, lz), sampleLightAtLocal(lx, y, lz));
                         emitParts(s.baseWx + lx, y, s.baseWz + lz, s.extLocal(lx, y, lz), s.metaLocal(lx, y, lz));
@@ -1132,6 +1135,7 @@ public final class MarshintineMeshBuilder {
         if (snap.ext != null && MarshintineSmokeworks.isWorkshop(snap.extLocal(lx, y, lz))) return false;   /* v0.1.177 drawn as a model */
         if (snap.ext != null && MarshintinePottery.isModel(snap.extLocal(lx, y, lz))) return false;   /* v0.1.180 drawn as a model */
         if (snap.ext != null && MarshintineBottles.isModel(snap.extLocal(lx, y, lz))) return false;   /* v0.1.181 drawn as a model */
+        if (snap.ext != null && snap.extLocal(lx, y, lz) == MarshintineDrying.RACK) return false;   /* v0.1.182 drawn as a model */
         if (b == (byte) MarshintineStates114.STONE_HOST && MarshintineWaystations.isState(snap.metaLocal(lx, y, lz))) return false;   /* v0.1.146 drawn as a model */
         if (b == (byte) MarshintineStates114.STONE_HOST && snap.metaLocal(lx, y, lz) == MarshintineBees.S_HONEY) return false;   /* v0.1.151 drawn see-through (emitHoney) */
         if (b == (byte) 38) return false;   /* v0.1.147 the rune altar is drawn as a model */
@@ -1597,6 +1601,7 @@ public final class MarshintineMeshBuilder {
         if (snap.ext != null && MarshintineSmokeworks.isWorkshop(snap.extLocal(lx, y, lz))) return true;   /* v0.1.177: nor does a smokehouse or bloomery */
         if (snap.ext != null && MarshintinePottery.isModel(snap.extLocal(lx, y, lz))) return true;   /* v0.1.180: nor does a pot */
         if (snap.ext != null && MarshintineBottles.isModel(snap.extLocal(lx, y, lz))) return true;   /* v0.1.181: nor a bottle or jar */
+        if (snap.ext != null && snap.extLocal(lx, y, lz) == MarshintineDrying.RACK) return true;   /* v0.1.182: nor a drying rack */
         if (n == (byte) MarshintineStates114.STONE_HOST && MarshintineWaystations.isState(snap.metaLocal(lx, y, lz))) return true;   /* v0.1.146: nor does a waystation */
         if (n == (byte) MarshintineStates114.STONE_HOST && snap.metaLocal(lx, y, lz) == MarshintineBees.S_HONEY) return true;   /* v0.1.151: honey is see-through */
         if (n == (byte) 38) return true;   /* v0.1.147: nor the rune altar */
@@ -2057,7 +2062,7 @@ public final class MarshintineMeshBuilder {
     /** v0.1.181: a model given as parts (box in sixteenths, tile, tint, wrap), turned to its facing. */
     private void emitParts(int wx, int y, int wz, int flat, int meta) {
         int f = (MarshintineSmokeworks.facing(meta) - 2) & 3;
-        for (float[] p : MarshintineBottles.parts(flat, meta, wx, y, wz)) {
+        for (float[] p : flat == MarshintineDrying.RACK ? MarshintineDrying.parts(wx, y, wz) : MarshintineBottles.parts(flat, meta, wx, y, wz)) {
             float[] bx = turn16(f, p[0], p[1], p[2], p[3], p[4], p[5]);
             int[] t = MarshintineAtlasExt.tile((int) p[6]);
             if (p[10] > 0) emitBoxWrap(wx, y, wz, bx, t[0] * T16, t[1] * T16, t[0] * T16, t[1] * T16, p[7], p[8], p[9]);

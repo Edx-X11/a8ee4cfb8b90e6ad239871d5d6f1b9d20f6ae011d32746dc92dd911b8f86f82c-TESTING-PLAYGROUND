@@ -329,6 +329,7 @@ final class MarshintineMachinesGlue {
             for (int pg = 1; pg < 4; pg++) spill(MarshintineChests.pageKey(base, pg), x + 0.5, y + 0.4, z + 0.5);
             if (!app.creative) for (int b : MarshintineChests.refund(meta)) app.drops.add(new MarshintineGameApp.ItemDrop(b, x + 0.5, y + 0.4, z + 0.5));
         }
+        for (int[] d : MarshintineDrying.broken(MarshintineStorage.chestKey(x, y, z))) app.drops.add(new MarshintineGameApp.ItemDrop(d[0], x + 0.5, y + 0.6, z + 0.5));   /* v0.1.182 a rack drops what hangs on it */
         for (int[] d : MarshintineBottles.broken(MarshintineStorage.chestKey(x, y, z))) for (int k = 0; k < d[1]; k++) app.drops.add(new MarshintineGameApp.ItemDrop(d[0], x + 0.5, y + 0.4, z + 0.5));   /* v0.1.181 a jar spills its food */
         { int plant = MarshintinePottery.broken(MarshintineStorage.chestKey(x, y, z)); if (plant != 0) app.drops.add(new MarshintineGameApp.ItemDrop(plant, x + 0.5, y + 0.4, z + 0.5)); }   /* v0.1.180 a flower pot gives back its plant */
         for (int[] d : MarshintineSmokeworks.broken(MarshintineStorage.chestKey(x, y, z))) for (int k = 0; k < d[1]; k++) app.drops.add(new MarshintineGameApp.ItemDrop(d[0], x + 0.5, y + 0.4, z + 0.5));   /* v0.1.177 a smokehouse or bloomery spills what it held */

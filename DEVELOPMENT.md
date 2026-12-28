@@ -76,7 +76,8 @@ section per fix (what broke, where, what must stay). Read the newest ones before
 - v0.1.179 World of Colour: wool in sixteen dyes and four natural fleeces, carpets, six original tartans in 2/2 twill, harling and limewash Paint Pots; the woods' leaves and bark redrawn.
 - v0.1.180 Pottery and Flower Pots: unfired, terracotta, eight glazes and five carved designs on pots, jugs, urns and flower pots as 3D models; potted plants; built-in ids to 16383.
 - v0.1.181 Bottles, Jars and the Press: sea shale and sea shale glass (generation 175), the Press, bottles, jars and crocks as models, pickling in brine, a pickled kind of every food.
-- Next: v0.1.182 the **Drying Rack** (jerky from meat and fish, leather from hides, Monster Jerky from rotten flesh), then weaving tartan at the Loom.
+- v0.1.182 The Drying Rack: jerky, dried salmon and stockfish, leather from raw hides, Monster Flesh and Monster Jerky; pickled kinds for all of them.
+- Next: v0.1.183 weaving tartan at the Loom.
 - Then:
   the Controller Overhaul, the Highland Larder (crops, cooking, food you can set down, Glowbells), Feats
   (achievements), brewing and the copper still, pack sync and Server Textures for servers.

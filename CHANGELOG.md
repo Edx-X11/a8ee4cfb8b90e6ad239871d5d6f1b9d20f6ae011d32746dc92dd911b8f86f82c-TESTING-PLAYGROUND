@@ -18,6 +18,16 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.182: The Drying Rack
+
+- **The Drying Rack**: a squared timber frame on braced feet, with four dowels and twine. Hang raw meat, fish, hides or Monster Flesh on it and they dry in the open air. It doesn't dry in the rain. Every piece shows on the rack, and you take pieces down by hand.
+- **Jerky**: beef, mutton, venison and poultry jerky. Salmon dries to **dried salmon**, and every other fish to **stockfish**. They're light and keep you full for a long while.
+- **Raw Hide** now drops from coos and red deer. Dry it on the rack to make **leather**.
+- **Monster Flesh** drops from the flesh-and-blood monsters: Drovi, Dreeks, Draggs, crag spiders, and lost, pale and gaunt miners. Eating it raw will very likely poison you. Dry it into **Monster Jerky** and it only sometimes disagrees with you.
+- The new foods can all be pickled too.
+- 37 new checks.
+- Removed Attam.
+
 ## Alpha v0.1.181: Bottles, Jars and the Press
 
 - **Sea Shale**: a dark, layered stone in patches along the shore (in new realms). It sometimes gives **Sea Salt** when you break it, and a kiln fires it to **Sea Shale Glass**, sea-green and full of small bubbles.

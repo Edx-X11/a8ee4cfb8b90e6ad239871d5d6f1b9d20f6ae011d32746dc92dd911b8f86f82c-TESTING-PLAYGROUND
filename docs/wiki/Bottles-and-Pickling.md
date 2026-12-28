@@ -37,7 +37,7 @@ You can set down every bottle, jar and crock as a small 3D model, so they work w
 
 A glass jar shows its food through the glass, and the level drops as you take food out. A crock is tied over with cloth while it holds anything. You can also keep pickles you've already made in a jar, with no brine needed. Breaking a jar or crock gives back whatever was in it.
 
-**Every food in the game has a pickled kind**, apart from sugar. That's 66 in all: pickled neeps, tatties, eggs, herring, samphire (from sea grass), the fish, the roasts, the smoked meats, the berries, the breads and the pies. A pickled food restores one more hunger than the fresh food, and it keeps you full for longer.
+**Every food in the game has a pickled kind**, apart from sugar. That's 66 in all: pickled neeps, tatties, eggs, herring, samphire (from sea grass), the fish, the roasts, the smoked meats, the berries, the breads and the pies. Since v0.1.182 the dried foods and Monster Flesh pickle too. A pickled food restores one more hunger than the fresh food, and it keeps you full for longer.
 
 ## Ids
 

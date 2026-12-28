@@ -7,6 +7,7 @@ game.loot_table("marshintine:mobs/baa", rolls: 0, entries: [
 ])
 
 game.loot_table("marshintine:mobs/coo", rolls: 0, entries: [
+    { item: "marshintine:raw_hide", chance: 0.6, count: [1, 1] },   // v0.1.182 dry it on a rack
     { item: "marshintine:leather",  chance: 0.85, count: [1, 2] },
     { item: "marshintine:raw_beef", chance: 1.0,  count: [1, 3] },
 ])
@@ -44,6 +45,7 @@ game.loot_table("marshintine:mobs/duck", rolls: 0, entries: [
 
 // Wildlife (v0.1.5). Wolves and seals leave nothing; tamed wolves never despawn.
 game.loot_table("marshintine:mobs/red_deer", rolls: 0, entries: [
+    { item: "marshintine:raw_hide", chance: 0.7, count: [1, 1] },   // v0.1.182
     { item: "marshintine:raw_venison", chance: 1.0, count: [1, 3] },
     { item: "marshintine:leather",     chance: 1.0, count: [0, 2] },
 ])
@@ -64,11 +66,13 @@ game.loot_table("marshintine:mobs/paleskeer", rolls: 0, entries: [
 ])
 
 game.loot_table("marshintine:mobs/drovi", rolls: 0, entries: [
+    { item: "marshintine:monster_flesh", chance: 0.6, count: [1, 2] },   // v0.1.182
     { item: "marshintine:cured_flesh",    chance: 1.0,  count: [0, 2] },
     { item: "marshintine:sulfur_crystal", chance: 0.05, count: [1, 1] },
 ])
 
 game.loot_table("marshintine:mobs/dreek", rolls: 0, entries: [
+    { item: "marshintine:monster_flesh", chance: 0.5, count: [1, 1] },   // v0.1.182
     { item: "marshintine:sea_shard", chance: 1.0, count: [0, 2] },
     { item: "marshintine:bone",      chance: 1.0, count: [0, 1] },
 ])
@@ -85,11 +89,13 @@ game.loot_table("marshintine:mobs/bog_slime", rolls: 0, entries: [
 ])
 
 game.loot_table("marshintine:mobs/crag_spider", rolls: 0, entries: [
+    { item: "marshintine:monster_flesh", chance: 0.4, count: [1, 1] },   // v0.1.182
     { item: "marshintine:spider_silk", chance: 1.0, count: [0, 2] },
     { item: "marshintine:venom_gland", chance: 0.4, count: [1, 1] },   // v0.1.9
 ])
 
 game.loot_table("marshintine:mobs/draggs", rolls: 0, entries: [
+    { item: "marshintine:monster_flesh", chance: 0.6, count: [1, 2] },   // v0.1.182
     { item: "marshintine:bone",        chance: 1.0,  count: [0, 2] },
     { item: "marshintine:rose_arrows", chance: 1.0,  count: [0, 2] },
     { item: "marshintine:moss_clump",  chance: 1.0,  count: [0, 1] },
@@ -98,6 +104,7 @@ game.loot_table("marshintine:mobs/draggs", rolls: 0, entries: [
 ])
 
 game.loot_table("marshintine:mobs/lost_miner", rolls: 0, entries: [
+    { item: "marshintine:monster_flesh", chance: 0.5, count: [1, 1] },   // v0.1.182
     { item: "marshintine:charcoal",    chance: 1.0, count: [0, 2] },
     { item: "marshintine:rose_torch",  chance: 1.0, count: [0, 2] },
     { item: "marshintine:iron_scraps", chance: 0.5, count: [1, 1] },
@@ -108,6 +115,7 @@ game.loot_table("marshintine:mobs/lost_miner", rolls: 0, entries: [
 ])
 
 game.loot_table("marshintine:mobs/pale_miner", rolls: 0, entries: [
+    { item: "marshintine:monster_flesh", chance: 0.5, count: [1, 1] },   // v0.1.182
     { item: "marshintine:sulfur_crystal",      chance: 0.5,  count: [1, 1] },
     { item: "marshintine:glowing_cave_lichen", chance: 1.0,  count: [0, 2] },
     { item: "marshintine:cobalt_ingot",        chance: 0.3,  count: [1, 1] },
@@ -118,6 +126,7 @@ game.loot_table("marshintine:mobs/pale_miner", rolls: 0, entries: [
 ])
 
 game.loot_table("marshintine:mobs/gaunt_miner", rolls: 0, entries: [
+    { item: "marshintine:monster_flesh", chance: 0.5, count: [1, 2] },   // v0.1.182
     { item: "marshintine:rose_crystal_shard", chance: 1.0,  count: [1, 3] },
     { item: "marshintine:corundum_cluster",   chance: 1.0,  count: [0, 2] },
     { item: "marshintine:blank_runestone",    chance: 0.25, count: [1, 1] },

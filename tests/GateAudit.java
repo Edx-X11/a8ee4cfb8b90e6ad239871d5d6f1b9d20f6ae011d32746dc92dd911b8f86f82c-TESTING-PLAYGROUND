@@ -133,6 +133,7 @@ public class GateAudit {
         for (int s = 0; s < 4; s++) { int[] o = MarshintinePottery.recipe(MarshintinePottery.SHAPE_GRID[s], MarshintinePottery.SHAPE_H[s], 3); if (o != null) outputs.add(o[0]); }   /* v0.1.180 pottery */
         { int[] o = MarshintinePottery.recipe(new int[]{141, 12}, 2, 1); if (o != null) outputs.add(o[0]); }
         { int[] o = MarshintineBottles.recipe(new int[]{10, 85, 10, 0, 55, 0, 10, 10, 10}, 3, 3); if (o != null) outputs.add(o[0]); }   /* v0.1.181 */
+        { int[] o = MarshintineDrying.recipe(new int[]{10, 12, 10, 140, 140, 140, 10, 0, 10}, 3, 3); if (o != null) outputs.add(o[0]); }   /* v0.1.182 */
         for (int d : colourProbe) for (int s = 0; s < 4; s++) { int[] o = MarshintinePottery.recipe(new int[]{1002 + s, d}, 1, 2); if (o != null) outputs.add(o[0]); }
         List<String> noRecipe = new ArrayList<>();
         for (int id = 245; id <= last; id++) {
