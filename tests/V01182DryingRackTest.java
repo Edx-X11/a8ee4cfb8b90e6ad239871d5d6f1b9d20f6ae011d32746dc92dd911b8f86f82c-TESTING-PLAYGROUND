@@ -15,7 +15,7 @@ public class V01182DryingRackTest {
     }
 
     public static void main(String[] args) throws Exception {
-        check("ids 1136..1153", MarshintineItemRegistry.LAST_EXTRA == 1153 && MarshintineDrying.FIRST == 1136 && MarshintineDrying.LAST == 1145 && MarshintineBottles.LAST_B == 1153);
+        check("ids 1136..1153", MarshintineItemRegistry.LAST_EXTRA >= 1153 && MarshintineDrying.FIRST == 1136 && MarshintineDrying.LAST == 1145 && MarshintineBottles.LAST_B == 1153);
         boolean all = true; for (int id = 1136; id <= 1153; id++) if (MarshintineItemRegistry.get(id) == null) all = false;
         check("all registered", all);
         check("names", "DRYING RACK".equals(MarshintineItemRegistry.get(1136).displayName) && "MONSTER JERKY".equals(MarshintineItemRegistry.get(1145).displayName)

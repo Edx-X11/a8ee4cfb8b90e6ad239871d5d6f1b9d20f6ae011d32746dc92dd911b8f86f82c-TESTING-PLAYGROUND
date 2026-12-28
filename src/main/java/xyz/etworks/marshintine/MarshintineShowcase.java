@@ -214,6 +214,10 @@ public final class MarshintineShowcase {
                 for (int y = 0; y < 40; y++) for (int x = 0; x < 20; x++) { double dx = Math.abs(x - 9.5), dy = y - 16; boolean heart = (dy < 0 && Math.hypot(dx - 3.5, dy + 1) < 4) || (dy >= -1 && dy < 9 && dx < 7.5 - dy * 0.85); if (heart || (Math.abs(x - 9.5) < 1 && y > 27 && y < 37) || (y == 31 && Math.abs(x - 9.5) < 4)) MarshintineLoom.DRAFT[y * 20 + x] = true; }
                 MarshintineLoom.selected = MarshintineBanners.addCustom(MarshintineLoom.DRAFT);
             }
+            if (s.name().contains("_loomtartan")) {   /* v0.1.183 the tartan page: red wool and berry dye, the Hollow Cathedral chosen */
+                MarshintineLoom.page = 3; MarshintineLoom.selected = 7;
+                g.menu.loomIds[0] = MarshintineColour.WOOL0 + 14; g.menu.loomCounts[0] = 8; g.menu.loomTags[0] = 0; g.menu.loomIds[2] = 0; g.menu.loomCounts[2] = 0;
+            }
             g.menu.screen = BetaMenuSystem.Screen.LOOM_UI; g.menu.mouseX = 0; g.menu.mouseY = 0;
         }
         if (s.name().contains("_smith")) {   /* v0.1.154 the smithing table's screen: a Thistle template, an iron chestplate, Astral Gold */

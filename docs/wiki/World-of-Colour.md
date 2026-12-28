@@ -36,7 +36,26 @@ Six original setts. Each is woven thread by thread in a **2/2 twill**, the weave
 | Peat Moss | Brown, Fawn Fleece / Moorit Fleece, Brown |
 | Rowan | Red, Black / Black, Red |
 
-Each square makes four. Two tartan side by side make three tartan carpets. Tartan is crafted at the workbench for now; weaving it at the Loom is planned.
+Each square makes four. Two tartan side by side make three tartan carpets.
+
+### Weaving at the Loom (v0.1.183)
+
+The Loom has a **TARTAN** page. Put **two wool of any colour** in its first slot and **a dye** in its second, choose a sett, and take **four** tartan off the loom. That's cheaper than the workbench square, and it doesn't need the sett's own colours, because the Loom dyes the threads.
+
+The Loom also weaves six setts of its own that you can't make at the workbench:
+
+| Tartan | Its colours |
+|---|---|
+| Misty Veil | pale grey, purple and blue with a white line |
+| Hollow Cathedral | black and deep purple with a thin gold line |
+| Sea Shale | slate grey, sea blue and teal |
+| Gorse | green and gorse yellow over brown |
+| Bluebell Wood | woodland green, bluebell blue and purple |
+| Storm Sentinel | storm grey and black with a yellow flash |
+
+![The Loom's tartan page](../screenshots/loom-tartan.jpg)
+
+Each of these has its own carpet too: two tartan side by side make three.
 
 ## Harling
 

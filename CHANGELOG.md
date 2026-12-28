@@ -18,6 +18,13 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.183: Weaving at the Loom
+
+- **The Loom weaves tartan.** Its new TARTAN page shows every sett as a swatch of the cloth itself. Put two wool of any colour and a dye in the Loom, pick a sett, and take four tartan off it. That's cheaper than the workbench, and it doesn't need the sett's own colours.
+- **Six new tartans you can only weave at the Loom**: Misty Veil, Hollow Cathedral, Sea Shale, Gorse, Bluebell Wood and Storm Sentinel. Each is an original sett woven thread by thread in a 2/2 twill, and each has its own carpet.
+- 37 new checks.
+- Removed Attam.
+
 ## Alpha v0.1.182: The Drying Rack
 
 - **The Drying Rack**: a squared timber frame on braced feet, with four dowels and twine. Hang raw meat, fish, hides or Monster Flesh on it and they dry in the open air. It doesn't dry in the rain. Every piece shows on the rack, and you take pieces down by hand.

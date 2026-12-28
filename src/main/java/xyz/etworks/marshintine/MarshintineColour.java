@@ -38,9 +38,24 @@ public final class MarshintineColour {
     static final int[] NATURAL_FROM = {BONE, WHEAT, PEAT, SLATE};
 
     /** The six setts: name, key, and the thread count of one half (colour index into WOOL_RGB, threads), mirrored. */
-    static final String[] SETT_NAME = {"MARSHINTINE TARTAN", "OLD VALLEY HUNTING TARTAN", "HEATHER DRESS TARTAN", "LOPAN ISLES TARTAN", "PEAT MOSS TARTAN", "ROWAN TARTAN"};
-    static final String[] SETT_KEY = {"marshintine_tartan", "old_valley_hunting_tartan", "heather_dress_tartan", "lopan_isles_tartan", "peat_moss_tartan", "rowan_tartan"};
-    static final int RED = 14, GREEN = 13, BLUE = 11, BLACK = 15, YELLOW = 4, WHITE = 0, PURPLE = 10, CYAN = 9, LBLUE = 3, BROWN = 12, CREAM = 16, FAWN = 17, MOORIT = 18, LGREY = 8;
+    static final String[] SETT_NAME = {"MARSHINTINE TARTAN", "OLD VALLEY HUNTING TARTAN", "HEATHER DRESS TARTAN", "LOPAN ISLES TARTAN", "PEAT MOSS TARTAN", "ROWAN TARTAN",
+            "MISTY VEIL TARTAN", "HOLLOW CATHEDRAL TARTAN", "SEA SHALE TARTAN", "GORSE TARTAN", "BLUEBELL WOOD TARTAN", "STORM SENTINEL TARTAN"};
+    static final String[] SETT_KEY = {"marshintine_tartan", "old_valley_hunting_tartan", "heather_dress_tartan", "lopan_isles_tartan", "peat_moss_tartan", "rowan_tartan",
+            "misty_veil_tartan", "hollow_cathedral_tartan", "sea_shale_tartan", "gorse_tartan", "bluebell_wood_tartan", "storm_sentinel_tartan"};
+    static final int RED = 14, GREEN = 13, BLUE = 11, BLACK = 15, YELLOW = 4, WHITE = 0, PURPLE = 10, CYAN = 9, LBLUE = 3, BROWN = 12, CREAM = 16, FAWN = 17, MOORIT = 18, LGREY = 8, GREY = 7;
+    /** v0.1.183: six more setts, woven only at the Loom: blocks and carpets past the first range, tiles after the drying rack's. */
+    public static final int ALL_SETTS = 12, TARTAN_B0 = 1154, TARTAN_CARPET_B0 = 1160, LAST_B = 1165, T_TARTAN_B0 = 424, TILE_LAST_B = 429;
+    /** A tartan's sett (0..11) from its block or its carpet, or -1. */
+    public static int settOf(int id) {
+        if (id >= TARTAN0 && id < TARTAN0 + SETTS) return id - TARTAN0;
+        if (id >= TARTAN_CARPET0 && id < TARTAN_CARPET0 + SETTS) return id - TARTAN_CARPET0;
+        if (id >= TARTAN_B0 && id < TARTAN_B0 + SETTS) return SETTS + id - TARTAN_B0;
+        if (id >= TARTAN_CARPET_B0 && id < TARTAN_CARPET_B0 + SETTS) return SETTS + id - TARTAN_CARPET_B0;
+        return -1;
+    }
+    public static int tartanBlock(int sett) { return sett < SETTS ? TARTAN0 + sett : TARTAN_B0 + sett - SETTS; }
+    public static int tartanCarpet(int sett) { return sett < SETTS ? TARTAN_CARPET0 + sett : TARTAN_CARPET_B0 + sett - SETTS; }
+    public static int tartanTile(int sett) { return sett < SETTS ? T_TARTAN0 + sett : T_TARTAN_B0 + sett - SETTS; }
     /** Each half-sett sums to 32 threads, so a mirrored sett is 64 threads: one thread per pixel of a 64 px tile. */
     static final int[][][] SETT = {
             {{RED, 10}, {GREEN, 6}, {RED, 2}, {BLUE, 8}, {YELLOW, 1}, {BLUE, 1}, {RED, 4}},
@@ -49,6 +64,12 @@ public final class MarshintineColour {
             {{BLUE, 10}, {CYAN, 6}, {WHITE, 1}, {CYAN, 2}, {LBLUE, 9}, {WHITE, 2}, {BLUE, 2}},
             {{BROWN, 10}, {FAWN, 6}, {GREEN, 4}, {MOORIT, 8}, {YELLOW, 1}, {BROWN, 3}},
             {{RED, 12}, {BLACK, 12}, {WHITE, 1}, {BLACK, 3}, {RED, 4}},
+            {{LGREY, 10}, {PURPLE, 4}, {LGREY, 2}, {BLUE, 8}, {WHITE, 2}, {BLUE, 2}, {PURPLE, 4}},
+            {{BLACK, 12}, {PURPLE, 8}, {BLACK, 2}, {YELLOW, 1}, {BLACK, 3}, {PURPLE, 6}},
+            {{GREY, 10}, {CYAN, 6}, {GREY, 2}, {BLUE, 8}, {WHITE, 1}, {BLUE, 5}},
+            {{GREEN, 10}, {YELLOW, 6}, {GREEN, 2}, {BROWN, 8}, {YELLOW, 2}, {BROWN, 4}},
+            {{GREEN, 12}, {BLUE, 6}, {LBLUE, 2}, {GREEN, 4}, {PURPLE, 6}, {WHITE, 2}},
+            {{GREY, 12}, {BLACK, 6}, {YELLOW, 1}, {BLACK, 3}, {LGREY, 8}, {WHITE, 2}},
     };
     /** The four wools a sett is crafted from, in its 2x2 square (top left, top right, bottom left, bottom right). */
     static final int[][] SETT_RECIPE = {{RED, GREEN, BLUE, RED}, {GREEN, BLUE, BLACK, GREEN}, {CREAM, PURPLE, GREEN, CREAM}, {BLUE, CYAN, WHITE, BLUE}, {BROWN, FAWN, MOORIT, BROWN}, {RED, BLACK, BLACK, RED}};
@@ -57,10 +78,10 @@ public final class MarshintineColour {
     static final String[] WASH_KEY = {"white", "ochre", "castle_pink", "duck_egg", "sage", "heather"};
     public static final int[] WASH_RGB = {0xEEEAE0, 0xD8AE5E, 0xE4A495, 0xBCD8D2, 0xA8B88E, 0xB4A0BE};
 
-    public static boolean owns(int id) { return id >= FIRST && id <= LAST; }
+    public static boolean owns(int id) { return (id >= FIRST && id <= LAST) || (id >= TARTAN_B0 && id <= LAST_B); }
     public static boolean isWool(int id) { return id >= WOOL0 && id < WOOL0 + WOOLS; }
-    public static boolean isCarpet(int id) { return (id >= CARPET0 && id < CARPET0 + WOOLS) || (id >= TARTAN_CARPET0 && id < TARTAN_CARPET0 + SETTS); }
-    public static boolean isTartan(int id) { return id >= TARTAN0 && id < TARTAN0 + SETTS; }
+    public static boolean isCarpet(int id) { return (id >= CARPET0 && id < CARPET0 + WOOLS) || (id >= TARTAN_CARPET0 && id < TARTAN_CARPET0 + SETTS) || (id >= TARTAN_CARPET_B0 && id < TARTAN_CARPET_B0 + SETTS); }
+    public static boolean isTartan(int id) { return (id >= TARTAN0 && id < TARTAN0 + SETTS) || (id >= TARTAN_B0 && id < TARTAN_B0 + SETTS); }
     public static boolean isHarling(int id) { return id >= HARLING0 && id < HARLING0 + WASHES; }
     public static boolean isPot(int id) { return id >= POT0 && id < POT0 + WASHES; }
 
@@ -82,6 +103,10 @@ public final class MarshintineColour {
             for (int k = 0; k < 4; k++) { if (k > 0) r.append(k == 2 ? " over " : ", "); r.append(cap(WOOL_NAME[SETT_RECIPE[s][k]])); }
             def(TARTAN0 + s, SETT_KEY[s], SETT_NAME[s], HEATHER_WOOL, T_TARTAN0 + s, "Craft: " + r + " wool in a square make four. A sett of its own, woven thread by thread", MarshintineFlatBlocks.SHAPE_CUBE, HEATHER_WOOL);
             def(TARTAN_CARPET0 + s, SETT_KEY[s] + "_carpet", SETT_NAME[s].replace(" TARTAN", " TARTAN CARPET"), LITTER, T_TARTAN0 + s, "Craft: two " + cap(SETT_NAME[s]) + " side by side make three", MarshintineFlatBlocks.SHAPE_CARPET, LITTER);
+        }
+        for (int s = SETTS; s < ALL_SETTS; s++) {   /* v0.1.183 the Loom's own setts */
+            def(tartanBlock(s), SETT_KEY[s], SETT_NAME[s], HEATHER_WOOL, tartanTile(s), "Woven at the Loom from two wool and a dye. A sett of its own, woven thread by thread", MarshintineFlatBlocks.SHAPE_CUBE, HEATHER_WOOL);
+            def(tartanCarpet(s), SETT_KEY[s] + "_carpet", SETT_NAME[s].replace(" TARTAN", " TARTAN CARPET"), LITTER, tartanTile(s), "Craft: two " + cap(SETT_NAME[s]) + " side by side make three", MarshintineFlatBlocks.SHAPE_CARPET, LITTER);
         }
         for (int w = 0; w < WASHES; w++)
             def(HARLING0 + w, WASH_KEY[w] + "_harling", WASH_NAME[w] + " HARLING", STONE, T_HARL0 + w,
@@ -130,7 +155,7 @@ public final class MarshintineColour {
                 if (wi >= 0) return new int[]{WOOL0 + wi, 1};
             }
             if (h == 1 && a == b && isWool(a)) return new int[]{CARPET0 + (a - WOOL0), 3};
-            if (h == 1 && a == b && isTartan(a)) return new int[]{TARTAN_CARPET0 + (a - TARTAN0), 3};
+            if (h == 1 && a == b && isTartan(a)) return new int[]{tartanCarpet(settOf(a)), 3};
             if (a == HARLING0 || b == HARLING0) {   // white harling and a dye
                 int other = a == HARLING0 ? b : a, wi = nearestWash(other);
                 if (wi > 0) return new int[]{HARLING0 + wi, 1};
@@ -171,6 +196,7 @@ public final class MarshintineColour {
             int c;
             if (tile < T_TARTAN0) c = wool(WOOL_RGB[tile - T_WOOL0], u, v, tile);
             else if (tile < T_HARL0) c = tartan(tile - T_TARTAN0, x * 64 / S, y * 64 / S, u, v);
+            else if (tile >= T_TARTAN_B0) c = tartan(SETTS + tile - T_TARTAN_B0, x * 64 / S, y * 64 / S, u, v);   /* v0.1.183 */
             else c = harling(WASH_RGB[tile - T_HARL0], u, v);
             t[y * S + x] = c;
         }
@@ -246,6 +272,7 @@ public final class MarshintineColour {
 
     public static void paintTerrain(int[] sheet, int w, int cell) {
         for (int t = TILE_FIRST; t <= TILE_LAST; t++) { int[] at = MarshintineAtlasExt.tile(t); put(sheet, w, at[0] * cell, at[1] * cell, cell, face(t, cell)); }
+        for (int t = T_TARTAN_B0; t <= TILE_LAST_B; t++) { int[] at = MarshintineAtlasExt.tile(t); put(sheet, w, at[0] * cell, at[1] * cell, cell, face(t, cell)); }   /* v0.1.183 */
     }
     public static void paintItems(int[] sheet, int w, int cell) {
         for (int id = FIRST; id <= LAST; id++) { int[] s = MarshintineAtlasMap.itemSlot(id); put(sheet, w, s[0] * cell, s[1] * cell, cell, iconAt(id, cell)); }
@@ -253,8 +280,7 @@ public final class MarshintineColour {
     static int tileOf(int id) {
         if (isWool(id)) return T_WOOL0 + id - WOOL0;
         if (id >= CARPET0 && id < CARPET0 + WOOLS) return T_WOOL0 + id - CARPET0;
-        if (isTartan(id)) return T_TARTAN0 + id - TARTAN0;
-        if (id >= TARTAN_CARPET0 && id < TARTAN_CARPET0 + SETTS) return T_TARTAN0 + id - TARTAN_CARPET0;
+        if (settOf(id) >= 0) return tartanTile(settOf(id));
         return T_HARL0 + id - HARLING0;
     }
     static int[] iconAt(int id, int S) {

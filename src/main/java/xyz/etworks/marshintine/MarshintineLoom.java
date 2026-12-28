@@ -1,5 +1,6 @@
 package xyz.etworks.marshintine;
 
+import java.util.HashMap;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -19,7 +20,9 @@ public final class MarshintineLoom {
 
     static final int PANEL_W = 380, PANEL_H = 326, SIDE_W = 300, COLS = 10, ROWS = 5, CELL_W = 28, CELL_H = 50;
     static final int BANNER_X = 16, DYE_X = 60, SCROLL_X = 104, SLOT_Y = 34, OUT_X = 322, OUT_Y = 52;
-    public static int page = 0, flagCategory = 0, scroll = 0, selected = -1;   // page 0 patterns, 1 flags; selected: pattern index or flag index
+    public static int page = 0, flagCategory = 0, scroll = 0, selected = -1;   // page 0 patterns, 1 flags, 2 drawing, 3 tartan (v0.1.183); selected: pattern, flag or sett index
+    /** v0.1.183: what a sett takes at the Loom: two wool of any colour and one dye; it gives four. */
+    public static final int TARTAN_WOOL = 2, TARTAN_DYE = 1, TARTAN_MADE = 4;
     static String note = "";
 
     static int sideX(int px0) { return px0 + PANEL_W + 8; }
@@ -36,6 +39,12 @@ public final class MarshintineLoom {
     /** What the loom would weave now: {tag, dyes used} or null, with a note saying why not. */
     static int[] result(BetaMenuSystem m) {
         note = "";
+        if (page == 3) {   /* v0.1.183 weaving tartan: {block, wool used, dye used} */
+            if (!MarshintineColour.isWool(m.loomIds[0] & 0xFFFF) || m.loomCounts[0] < TARTAN_WOOL) { note = "PUT TWO WOOL IN THE FIRST SLOT"; return null; }
+            if (dyeRgb(m) < 0 || m.loomCounts[1] < TARTAN_DYE) { note = "PUT A DYE IN THE SECOND SLOT"; return null; }
+            if (selected < 0 || selected >= MarshintineColour.ALL_SETTS) { note = "CHOOSE A SETT ON THE RIGHT"; return null; }
+            return new int[]{MarshintineColour.tartanBlock(selected), TARTAN_WOOL, TARTAN_DYE};
+        }
         if ((m.loomIds[0] & 0xFFFF) != MarshintineBanners.BANNER || m.loomCounts[0] <= 0) { note = "PUT A BANNER IN THE FIRST SLOT"; return null; }
         MarshintineBanners.Design d = MarshintineBanners.designOf(m.loomTags[0]);
         int rgb = dyeRgb(m);
@@ -64,7 +73,7 @@ public final class MarshintineLoom {
         m.drawInvSlot(px0 + BANNER_X, py0 + SLOT_Y, 36, m.loomIds[0], m.loomCounts[0], m.loomTags[0]);
         m.drawInvSlot(px0 + DYE_X, py0 + SLOT_Y, 36, m.loomIds[1], m.loomCounts[1], m.loomTags[1]);
         m.drawInvSlot(px0 + SCROLL_X, py0 + SLOT_Y, 36, m.loomIds[2], m.loomCounts[2], m.loomTags[2]);
-        if (m.loomIds[0] == 0) hint(m, px0 + BANNER_X, py0 + SLOT_Y, "B");
+        if (m.loomIds[0] == 0) hint(m, px0 + BANNER_X, py0 + SLOT_Y, page == 3 ? "W" : "B");
         if (m.loomIds[1] == 0) hint(m, px0 + DYE_X, py0 + SLOT_Y, "D");
         if (m.loomIds[2] == 0) hint(m, px0 + SCROLL_X, py0 + SLOT_Y, "S");
         int[] res = result(m);
@@ -76,9 +85,15 @@ public final class MarshintineLoom {
             if (d.layers() > 0) button(m, px0 + 16, py0 + 96, 84, "UNDO LAYER", true);
         }
         glDisable(GL_TEXTURE_2D); glColor3f(0.86f, 0.80f, 0.66f); m.drawArrow(px0 + 220, py0 + 70, 40);
+        if (page == 3) {   /* v0.1.183 the cloth coming off the loom, a big swatch of the sett */
+            if (res != null) swatch(px0 + 264, py0 + 36, 52, selected);
+            m.drawInvSlot(px0 + OUT_X, py0 + OUT_Y, 40, res != null ? res[0] : 0, res != null ? TARTAN_MADE : 0, 0);
+            m.drawText(px0 + 16, py0 + 122, res != null ? "TWO WOOL AND A DYE MAKE " + TARTAN_MADE : note, 1.0f, res != null ? 0.62f : 0.80f, res != null ? 0.98f : 0.62f, res != null ? 0.42f : 0.50f);
+        } else {
         if (res != null) cloth(m, px0 + 268, py0 + 32, 2, res[0]);
         m.drawInvSlot(px0 + OUT_X, py0 + OUT_Y, 40, res != null ? MarshintineBanners.BANNER : 0, res != null ? 1 : 0, res != null ? res[0] : 0);
         m.drawText(px0 + 16, py0 + 122, res != null ? (res[1] > 1 ? "USES " + res[1] + " DYES" : "USES 1 DYE") : note, 1.0f, res != null ? 0.62f : 0.80f, res != null ? 0.98f : 0.62f, res != null ? 0.42f : 0.50f);
+        }
         for (int i = 0; i != 27; i++) m.drawInvSlot(px0 + 14 + (i % 9) * 40, py0 + 148 + (i / 9) * 40, 36, m.invIds[9 + i], m.invCounts[9 + i], m.invTags[9 + i]);
         for (int i = 0; i != 9; i++) m.drawInvSlot(px0 + 14 + i * 40, py0 + 276, 36, m.invIds[i], m.invCounts[i], m.invTags[i]);
         drawSide(m, sideX(px0), py0);
@@ -117,11 +132,13 @@ public final class MarshintineLoom {
     static void drawSide(BetaMenuSystem m, int sx, int sy) {
         glDisable(GL_TEXTURE_2D);
         glColor3f(0.09f, 0.07f, 0.06f); BetaMenuSystem.fillRect(sx, sy, SIDE_W, PANEL_H); BetaMenuSystem.strokeRect(sx, sy, SIDE_W, PANEL_H, 0.86f, 0.70f, 0.42f);
-        button(m, sx + 8, sy + 6, 92, "PATTERNS", page == 0);
-        button(m, sx + 104, sy + 6, 92, "FLAGS", page == 1);
-        button(m, sx + 200, sy + 6, 92, "DRAW", page == 2);
+        button(m, sx + 8, sy + 6, 68, "PATTERNS", page == 0);
+        button(m, sx + 80, sy + 6, 68, "FLAGS", page == 1);
+        button(m, sx + 152, sy + 6, 68, "DRAW", page == 2);
+        button(m, sx + 224, sy + 6, 68, "TARTAN", page == 3);   /* v0.1.183 */
         int gy = sy + 32;
         if (page == 2) { drawEditor(m, sx, sy); return; }
+        if (page == 3) { drawSetts(m, sx, sy); return; }
         if (page == 1) {
             for (int c = 0; c < MarshintineFlags.CATEGORIES.length; c++) {
                 String lab = c == 2 ? "CELTIC" : c == 3 ? "REALMS" : MarshintineFlags.CATEGORIES[c];
@@ -168,6 +185,39 @@ public final class MarshintineLoom {
     }
     static boolean hit(double mx, double my, int x, int y, int w, int h) { return mx >= x && my >= y && mx < x + w && my < y + h; }
 
+    // ---- v0.1.183 the tartan page: twelve setts, each a swatch of the real cloth --------------------------------------
+    static final int SETT_CELL = 64;
+    static final String[] SETT_LABEL = {"MARSHINTINE", "HUNTING", "HEATHER", "LOPAN ISLES", "PEAT MOSS", "ROWAN", "MISTY VEIL", "CATHEDRAL", "SEA SHALE", "GORSE", "BLUEBELL", "STORM"};
+    static int settX(int sx, int i) { return sx + 14 + (i % 4) * 70; }
+    static int settY(int sy, int i) { return sy + 34 + (i / 4) * 82; }
+    static final Map<Integer, Integer> SWATCHES = new HashMap<>();
+    /** A swatch texture of a sett, woven at full size. */
+    static int swatchTexture(int sett) {
+        return SWATCHES.computeIfAbsent(sett, k -> MarshintineLeatherArt.upload(MarshintineColour.face(MarshintineColour.tartanTile(k), 64), 64, 64, 0));
+    }
+    static void swatch(int x, int y, int size, int sett) {
+        if (sett < 0) return;
+        glEnable(GL_TEXTURE_2D); glBindTexture(GL_TEXTURE_2D, swatchTexture(sett)); glColor3f(1f, 1f, 1f);
+        quad(x, y, size, size);
+        glDisable(GL_TEXTURE_2D); BetaMenuSystem.strokeRect(x, y, size, size, 0.52f, 0.40f, 0.26f);
+    }
+    static void drawSetts(BetaMenuSystem m, int sx, int sy) {
+        String hover = null;
+        for (int i = 0; i < MarshintineColour.ALL_SETTS; i++) {
+            int cx = settX(sx, i), cy = settY(sy, i);
+            boolean sel = i == selected, hov = hit(m.mouseX, m.mouseY, cx, cy, SETT_CELL, SETT_CELL);
+            glDisable(GL_TEXTURE_2D);
+            glColor3f(sel ? 0.40f : hov ? 0.24f : 0.14f, sel ? 0.30f : hov ? 0.18f : 0.11f, sel ? 0.16f : 0.09f); BetaMenuSystem.fillRect(cx - 3, cy - 3, SETT_CELL + 6, SETT_CELL + 6);
+            swatch(cx, cy, SETT_CELL, i);
+            if (sel) BetaMenuSystem.strokeRect(cx - 3, cy - 3, SETT_CELL + 6, SETT_CELL + 6, 0.98f, 0.86f, 0.46f);
+            String shortName = SETT_LABEL[i];
+            m.drawText(cx + SETT_CELL / 2 - shortName.length() * 3, cy + SETT_CELL + 6, shortName, 0.9f, sel ? 0.98f : 0.80f, sel ? 0.90f : 0.72f, sel ? 0.62f : 0.56f);
+            if (hov) hover = MarshintineColour.SETT_NAME[i] + (i < MarshintineColour.SETTS ? "" : "  (LOOM ONLY)");
+        }
+        int by = sy + PANEL_H - 24;
+        m.drawText(sx + 8, by + 5, hover != null ? hover : "TWO WOOL AND ONE DYE MAKE FOUR", 0.95f, 0.98f, 0.90f, 0.70f);
+    }
+
     // ---- clicks ----------------------------------------------------------------------------------------------------
     public static boolean click(BetaMenuSystem m, double mx, double my, int w, int h, boolean right) {
         int px0 = w / 2 - 190, py0 = h / 2 - 145, sx = sideX(px0);
@@ -180,10 +230,15 @@ public final class MarshintineLoom {
             return true;
         }
         if (hit(mx, my, px0 + OUT_X, py0 + OUT_Y, 40, 40)) { take(m); return true; }
-        if (hit(mx, my, sx + 8, py0 + 6, 92, 18)) { if (page != 0) { page = 0; scroll = 0; selected = -1; } SoundEngine.playUiClick(); return true; }
-        if (hit(mx, my, sx + 104, py0 + 6, 92, 18)) { if (page != 1) { page = 1; scroll = 0; selected = -1; } SoundEngine.playUiClick(); return true; }
-        if (hit(mx, my, sx + 200, py0 + 6, 92, 18)) { if (page != 2) { page = 2; selected = -1; } SoundEngine.playUiClick(); return true; }
+        if (hit(mx, my, sx + 8, py0 + 6, 68, 18)) { if (page != 0) { page = 0; scroll = 0; selected = -1; } SoundEngine.playUiClick(); return true; }
+        if (hit(mx, my, sx + 80, py0 + 6, 68, 18)) { if (page != 1) { page = 1; scroll = 0; selected = -1; } SoundEngine.playUiClick(); return true; }
+        if (hit(mx, my, sx + 152, py0 + 6, 68, 18)) { if (page != 2) { page = 2; selected = -1; } SoundEngine.playUiClick(); return true; }
+        if (hit(mx, my, sx + 224, py0 + 6, 68, 18)) { if (page != 3) { page = 3; selected = -1; } SoundEngine.playUiClick(); return true; }
         int gy = py0 + 32;
+        if (page == 3) {   /* v0.1.183 choose a sett */
+            for (int i = 0; i < MarshintineColour.ALL_SETTS; i++) if (hit(mx, my, settX(sx, i), settY(py0, i), SETT_CELL, SETT_CELL)) { selected = i; SoundEngine.playUiClick(); return true; }
+            return m.clickInventoryRows(mx, my, w, h, right);
+        }
         if (page == 2) { if (clickEditor(m, mx, my, sx, py0, right)) return true; return m.clickInventoryRows(mx, my, w, h, right); }
         if (page == 1) {
             for (int c = 0; c < MarshintineFlags.CATEGORIES.length; c++) if (hit(mx, my, sx + 8 + c * 71, gy, 68, 18)) { flagCategory = c; scroll = 0; selected = -1; SoundEngine.playUiClick(); return true; }
@@ -296,7 +351,7 @@ public final class MarshintineLoom {
     /** What may go in each loom slot. */
     static boolean fits(int slot, int id) {
         int i = id & 0xFFFF;
-        return switch (slot) { case 0 -> i == MarshintineBanners.BANNER; case 1 -> MarshintineDyes.rgb(i) >= 0; default -> i == MarshintineBanners.PATTERN_SCROLL; };
+        return switch (slot) { case 0 -> i == MarshintineBanners.BANNER || MarshintineColour.isWool(i); case 1 -> MarshintineDyes.rgb(i) >= 0; default -> i == MarshintineBanners.PATTERN_SCROLL; };   /* v0.1.183 wool for tartan */
     }
     static void slot(BetaMenuSystem m, int s, boolean right) {
         int[] ids = m.loomIds, cnt = m.loomCounts, tg = m.loomTags;
@@ -308,7 +363,7 @@ public final class MarshintineLoom {
             SoundEngine.playPop(); return;
         }
         if (!fits(s, m.cursorId)) { SoundEngine.playUiClick(); return; }
-        int max = (s == 1) ? BetaMenuSystem.cap(m.cursorId) : 1;   // one banner and one scroll at a time; a stack of dye
+        int max = (s == 1 || (s == 0 && MarshintineColour.isWool(m.cursorId & 0xFFFF))) ? BetaMenuSystem.cap(m.cursorId) : 1;   // one banner and one scroll at a time; a stack of dye (or of wool, v0.1.183)
         if (ids[s] == 0) {
             int put = right ? 1 : Math.min(max, m.cursorCount);
             ids[s] = m.cursorId; cnt[s] = put; tg[s] = m.cursorTag; m.cursorCount -= put;
@@ -326,6 +381,14 @@ public final class MarshintineLoom {
     static void take(BetaMenuSystem m) {
         int[] r = result(m);
         if (r == null) { SoundEngine.playUiClick(); return; }
+        if (page == 3) {   /* v0.1.183 four tartan from two wool and a dye */
+            if (m.cursorId != 0 && !(m.cursorId == r[0] && m.cursorTag == 0 && m.cursorCount + TARTAN_MADE <= BetaMenuSystem.cap(r[0]))) { SoundEngine.playUiClick(); return; }
+            if (m.cursorId == 0) { m.cursorId = r[0]; m.cursorCount = TARTAN_MADE; m.cursorTag = 0; } else m.cursorCount += TARTAN_MADE;
+            m.loomCounts[0] -= r[1]; if (m.loomCounts[0] <= 0) { m.loomIds[0] = 0; m.loomCounts[0] = 0; m.loomTags[0] = 0; }
+            m.loomCounts[1] -= r[2]; if (m.loomCounts[1] <= 0) { m.loomIds[1] = 0; m.loomCounts[1] = 0; m.loomTags[1] = 0; }
+            MarshintineScripting.fire("tartan_woven", java.util.Map.of("sett", MarshintineColour.SETT_KEY[selected]));
+            SoundEngine.playPop(); return;
+        }
         if (m.cursorId != 0 && !(m.cursorId == MarshintineBanners.BANNER && m.cursorTag == r[0] && m.cursorCount < 16)) { SoundEngine.playUiClick(); return; }
         if (m.cursorId == 0) { m.cursorId = MarshintineBanners.BANNER; m.cursorCount = 1; m.cursorTag = r[0]; } else m.cursorCount++;
         m.loomCounts[0]--; if (m.loomCounts[0] <= 0) { m.loomIds[0] = 0; m.loomCounts[0] = 0; m.loomTags[0] = 0; }
