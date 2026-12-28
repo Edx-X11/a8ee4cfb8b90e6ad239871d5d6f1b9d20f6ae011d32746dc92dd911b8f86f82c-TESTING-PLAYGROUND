@@ -387,9 +387,12 @@ public final class MarshintineTerrainGen {
         if (MarshintineOverhangs.on(s)) MarshintineOverhangs.shape(c, seed, s, col, slopes);   // v0.1.56: classic 3D overhangs on wild high ground
 
         // 2. Carvers
+        if (MarshintineCaves186.on(s)) MarshintineCaves186.carve(c, seed, s, col);   /* v0.1.186 the Caves Overhaul: tunnels, noodles, caverns with pillars, flooded caves, ravines, cave life */
+        else {
         if (s.useCaves) carveCaves(c, seed, s, col);
         if (MarshintineCaves158.on(s)) MarshintineCaves158.carve(c, seed, s, col);   // v0.1.58 winding tunnels, rooms, pillar halls
         if (s.useRavines) carveRavines(c, seed, s, col);
+        }
 
         // 3. Ores and underground blobs
         placeOres(c, seed, s);

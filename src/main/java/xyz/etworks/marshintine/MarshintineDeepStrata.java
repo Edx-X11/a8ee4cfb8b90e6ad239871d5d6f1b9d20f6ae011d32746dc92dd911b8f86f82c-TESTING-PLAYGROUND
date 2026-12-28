@@ -56,6 +56,9 @@ public final class MarshintineDeepStrata {
         return switch (t) { case 1 -> "THE UNDERCROFT"; case 2 -> "THE BASALT DEEPS"; case 3 -> "THE EMBER ABYSS"; case 4 -> "THE CRYSTAL HALLS"; case 5 -> "THE HUSHED DEEP"; case 6 -> "THE ROOT FIRE"; default -> ""; };
     }
 
+    /** v0.1.186: whether the realm being made has the Caves Overhaul. */
+    static boolean caves186() { return MarshintineCaves186.on(MarshintineTerrainGen.active); }
+
     public static boolean isDeepSection(int si) { return si >= 0 && si < TOP_SECTION; }
 
     // ------------------------------------------------------------------------------------------------ streaming
@@ -152,7 +155,7 @@ public final class MarshintineDeepStrata {
                 if (y <= floor + (int) (hash(seed ^ 0x4245L, wx, wz) & 3)) { out[i] = BEDROCK; continue; }
                 double a = sample(tunA, lx, ly, lz), b = sample(tunB, lx, ly, lz), cv = sample(cav, lx, ly, lz), rk = sample(rock, lx, ly, lz);
                 boolean tunnel = Math.abs(a) < (t == 1 ? 0.075 : 0.055) && Math.abs(b) < (t == 1 ? 0.075 : 0.055);
-                boolean cavern = t >= 2 && cv > (t == 3 ? 0.30 : 0.40);
+                boolean cavern = t >= 2 && cv > (t == 3 ? 0.30 : caves186() && t == 2 ? 0.56 : 0.40);   /* v0.1.186: the Basalt Deeps' caverns are smaller, and cave country runs between them */
                 boolean nearFloor = y <= floor + 6;
                 if ((tunnel || cavern) && !nearFloor && y < InfiniteChunkWorld.BASE_MIN_Y - 3) {
                     if (t == 1 && y <= waterTable(seed, wx, wz)) out[i] = WATER;                  // aquifer
@@ -175,6 +178,7 @@ public final class MarshintineDeepStrata {
                 if (state != 0) { if (meta == null) meta = new byte[4096]; meta[i] = (byte) state; }
             }
         }
+        if (caves186()) meta = MarshintineCaves186.deepSection(seed, cx, cz, baseY, out, meta, floor);   /* v0.1.186 cave country in the deep */
         if (MarshintineWorldStart.structures(MarshintineTerrainGen.active)) {   // v0.1.69: STRUCTURES: OFF leaves the deep bare
             meta = MarshintineShatteredEcho.fill(seed, cx, cz, baseY, out, meta);   // v0.1.61 the Shattered Echo
             meta = MarshintineDeepSpheres.fill(seed, cx, cz, baseY, out, meta);     // v0.1.63 the Kept Gardens
@@ -190,6 +194,7 @@ public final class MarshintineDeepStrata {
         byte[][] meta = {null};
         int bx = cx * 16, bz = cz * 16;
         for (int ly = 0; ly < 16; ly++) { int y = baseY + ly; if (y >= floor) generateDeeperRow(seed, bx, bz, y, ly, out, floor, meta); }
+        if (caves186()) meta[0] = MarshintineCaves186.deepSection(seed, cx, cz, baseY, out, meta[0], floor);   /* v0.1.186 cave country in the deep */
         return meta[0];
     }
 
@@ -223,7 +228,7 @@ public final class MarshintineDeepStrata {
             } else if (t == 5) {   // the Hushed Deep: vast voids round slate pillars
                 double hush = noise3(seed ^ S_HUSH, wx / 150.0, y / 110.0, wz / 150.0);
                 double pillar = noise2(seed ^ S_HUSH ^ 0x50L, wx / 22.0, wz / 22.0);
-                if (hush > 0.05 && pillar < 0.55 && !nearFloor && y > TIER6_Y + 8) { out[i] = AIR; continue; }
+                if (!caves186() && hush > 0.05 && pillar < 0.55 && !nearFloor && y > TIER6_Y + 8) { out[i] = AIR; continue; }   /* v0.1.186: no more single giant voids; the cave country is carved after */
                 id = SLATE;
                 if (pillar >= 0.55 && pillar < 0.575 && hush > 0.05 && (hash(seed ^ S_HUSH, wx, y >> 2, wz) & 7) == 0) { out[i] = MAGMA; continue; }   // ember seams glow faintly in the pillars' skins
                 if (roll < 2) { id = COBALT; }

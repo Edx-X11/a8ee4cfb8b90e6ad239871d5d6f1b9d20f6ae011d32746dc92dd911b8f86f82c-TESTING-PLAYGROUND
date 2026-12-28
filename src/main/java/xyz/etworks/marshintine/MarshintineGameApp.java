@@ -463,7 +463,7 @@ public final class MarshintineGameApp {
         glfwShowWindow(window);
         double lastTime = glfwGetTime();
         while (!glfwWindowShouldClose(window)) {
-            double now = glfwGetTime(); float dt = ModernFixEngine.clampDeltaTime((float) (now - lastTime)); lastFrameDt = dt; lastTime = now;
+            double now = glfwGetTime(); float dt = ModernFixEngine.clampDeltaTime((float) (now - lastTime)); lastFrameDt = dt; lastTime = now; MarshintineLarder.animateFire(terrainTexId, MarshintineBetterLight.terrainW, now);   /* v0.1.186 the campfire's flames play */
             frameCounter++; fpsTimer += dt;
             if (MarshintineShowcase.ON) MarshintineShowcase.beforeFrame(this, window);   // developer screenshot tool (off for players)
             if (fpsTimer >= 0.5) { currentFps = (int) Math.round(frameCounter / fpsTimer); frameCounter = 0; fpsTimer = 0.0; }

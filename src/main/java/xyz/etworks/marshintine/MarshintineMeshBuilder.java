@@ -2067,8 +2067,9 @@ public final class MarshintineMeshBuilder {
     /** v0.1.181: a model given as parts (box in sixteenths, tile, tint, wrap), turned to its facing. */
     private void emitParts(int wx, int y, int wz, int flat, int meta) {
         int f = (MarshintineSmokeworks.facing(meta) - 2) & 3;
+        float drop = flat == MarshintineLarder.POT && snap.getLocal(wx - snap.baseWx, y - 1, wz - snap.baseWz) == CAMPFIRE ? MarshintineLarder.ON_FIRE_DROP : 0f;   /* v0.1.186 a pot set on a campfire sits down on its logs */
         for (float[] p : flat == MarshintineDrying.RACK ? MarshintineDrying.parts(wx, y, wz) : MarshintineLarder.isModel(flat) ? MarshintineLarder.parts(flat, meta, MarshintineStorage.chestKey(wx, y, wz)) : MarshintineBottles.parts(flat, meta, wx, y, wz)) {
-            float[] bx = turn16(f, p[0], p[1], p[2], p[3], p[4], p[5]);
+            float[] bx = turn16(f, p[0], p[1] - drop, p[2], p[3], p[4] - drop, p[5]);
             int[] t = MarshintineAtlasExt.tile((int) p[6]);
             if (p[10] > 0) emitBoxWrap(wx, y, wz, bx, t[0] * T16, t[1] * T16, t[0] * T16, t[1] * T16, p[7], p[8], p[9]);
             else emitBoxTint(wx, y, wz, bx, t[0] * T16, t[1] * T16, p[7], p[8], p[9]);
@@ -2611,6 +2612,15 @@ public final class MarshintineMeshBuilder {
         }
     }
 
+    /** v0.1.185: two more flame planes, square to the block, set in from its sides by inset and h tall. */
+    private void hashFire(int x, float y0, int z, float inset, float h, int tx, int ty) {
+        float u0 = tx * T16, v0 = ty * T16, u1 = u0 + T16 * 0.999f, v1 = v0 + T16 * 0.999f, y1 = y0 + h, a = inset, b = 1 - inset;
+        v(x + 0.5f, y0, z + a, u0, v1); v(x + 0.5f, y0, z + b, u1, v1); v(x + 0.5f, y1, z + b, u1, v0); v(x + 0.5f, y1, z + a, u0, v0);
+        v(x + 0.5f, y0, z + b, u0, v1); v(x + 0.5f, y0, z + a, u1, v1); v(x + 0.5f, y1, z + a, u1, v0); v(x + 0.5f, y1, z + b, u0, v0);
+        v(x + a, y0, z + 0.5f, u0, v1); v(x + b, y0, z + 0.5f, u1, v1); v(x + b, y1, z + 0.5f, u1, v0); v(x + a, y1, z + 0.5f, u0, v0);
+        v(x + b, y0, z + 0.5f, u0, v1); v(x + a, y0, z + 0.5f, u1, v1); v(x + a, y1, z + 0.5f, u1, v0); v(x + b, y1, z + 0.5f, u0, v0);
+    }
+
     private void crossSprite(float cx, float y0, float cz, float hw, float h, int tx, int ty) {
         float u0 = tx * T16, v0 = ty * T16, u1 = u0 + T16 * 0.999f, v1 = v0 + T16 * 0.999f;
         float y1 = y0 + h;
@@ -2809,7 +2819,8 @@ public final class MarshintineMeshBuilder {
                 emitBoxTint(wx, y, wz, new float[]{x - 0.06f, 0.18f, 0.1f, x + 0.06f, 0.3f, 0.12f}, end[0] / 16f, end[1] / 16f, 0.95f, 0.88f, 0.78f);
                 emitBoxTint(wx, y, wz, new float[]{x - 0.06f, 0.18f, 0.88f, x + 0.06f, 0.3f, 0.9f}, end[0] / 16f, end[1] / 16f, 0.95f, 0.88f, 0.78f);
             }
-            for (float[] p : MarshintineLarder.flames(wx * 31 + wz)) { int[] pt = MarshintineAtlasExt.tile((int) p[6]); emitBoxTint(wx, y, wz, new float[]{p[0] / 16f, p[1] / 16f, p[2] / 16f, p[3] / 16f, p[4] / 16f, p[5] / 16f}, pt[0] * T16, pt[1] * T16, p[7], p[8], p[9]); }   // the flames, licking up through the logs
+            int[] fire = MarshintineAtlasExt.tile(MarshintineLarder.T_FIRE);   // the flames: soft licking tongues on crossed planes, turned so they look full from every side
+            col(1f, 1f, 1f); crossSprite(wx + 0.5f, y + 0.06f, wz + 0.5f, 0.34f, 1.0f, fire[0], fire[1]);   // two crossed planes of flame, as the classic campfire
             return;
         }
         if (b == LADDER || b == WOODEN_LADDER) {   // v0.1.5: one quad 0.05 off the wall that holds it, seen from both sides

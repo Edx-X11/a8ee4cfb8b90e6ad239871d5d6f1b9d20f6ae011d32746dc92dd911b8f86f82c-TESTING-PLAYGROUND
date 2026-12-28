@@ -123,7 +123,8 @@ public class V01185LarderTest {
         check("taking it off", MarshintineLarder.unserve("p") == 1192 && MarshintineLarder.unserve("p") == 0);
         check("crops are built in 3D, bigger as they grow", MarshintineLarder.cropModel(1177, 1).size() > MarshintineLarder.cropModel(1174, 1).size() && MarshintineLarder.cropModel(1169, 1).size() > 40 && MarshintineLarder.cropModel(1173, 1).size() > 20);
         check("a field isn't stamped", !Arrays.deepEquals(MarshintineLarder.cropModel(1169, 1).toArray(), MarshintineLarder.cropModel(1169, 2).toArray()));
-        check("the campfire's flames are built up in layers", MarshintineLarder.flames(0).size() >= 25);
+        int[] fl = MarshintineLarder.face(MarshintineLarder.T_FIRE, 64); int lit = 0; for (int q : fl) if ((q >>> 24) != 0) lit++;
+        check("the campfire's flames are a soft picture of licking tongues", lit > 600 && lit < 3000);
 
         // crafting through the workbench
         check("a cooking pot", Arrays.equals(craft(new int[]{0, 12, 0, 85, 0, 85, 85, 85, 85}), new int[]{MarshintineLarder.POT, 1}));
@@ -153,6 +154,7 @@ public class V01185LarderTest {
         check("bowls come back, Glowbells glow", app.contains("if (MarshintineLarder.inBowl(id)) menu.giveOrDrop(150, 1);") && app.contains("MarshintineLarder.GLOW_SECONDS"));
         check("crops drop their harvest; seeds from ferns and lichen", app.contains("MarshintineLarder.drops(flatWas") && app.contains("MarshintineLarder.fernSeed(") && app.contains("MarshintineLarder.lichenBulb("));
         check("drawn as models and crops", mesh.contains("MarshintineLarder.isModel(s.extLocal(lx, y, lz))") && mesh.contains("MarshintineLarder.isModel(snap.extLocal(lx, y, lz))) return false") && mesh.contains("MarshintineLarder.isModel(snap.extLocal(lx, y, lz))) return true") && mesh.contains("MarshintineLarder.cropModel(d.id()"));
+        check("a pot on a campfire sits down on its logs", mesh.contains("MarshintineLarder.ON_FIRE_DROP") && MarshintineLarder.ON_FIRE_DROP > 8 && MarshintineLarder.ON_FIRE_DROP < 13);
         check("the campfire is a model now", mesh.contains("a real campfire: a ring of fieldstones") && !mesh.contains("float pad = (b == CAMPFIRE) ? 0.08f : 0.42f"));
         check("saved with the realm, spilled when broken", life.contains("MarshintineLarder.save()") && life.contains("MarshintineLarder.open(dir)") && glue.contains("MarshintineLarder.broken("));
 

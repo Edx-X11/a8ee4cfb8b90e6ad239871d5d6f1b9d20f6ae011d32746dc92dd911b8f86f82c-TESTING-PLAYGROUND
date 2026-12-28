@@ -96,7 +96,7 @@ public class V01181BottlesTest {
         MarshintineBottles.open(null);
 
         // shores
-        check("generation 175", MarshintineWorld114.GEN_VERSION == 175 && MarshintineBottles.GEN_VERSION == 175);
+        check("generation 175 (or later)", MarshintineWorld114.GEN_VERSION >= 175 && MarshintineBottles.GEN_VERSION == 175);
         InfiniteChunkWorld.Chunk c = new InfiniteChunkWorld.Chunk(0, 0);
         int laid = 0;
         for (int wx = 0; wx < 400 && laid == 0; wx++) {

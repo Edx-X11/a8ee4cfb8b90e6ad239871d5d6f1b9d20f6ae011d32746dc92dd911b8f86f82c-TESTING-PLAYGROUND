@@ -45,8 +45,8 @@ public final class MarshintineLarder {
     public static final String[] STAGE_NAME = {"SPROUTING", "YOUNG", "GROWN", "RIPE"};
 
     /** Terrain extension tiles (after the Loom's tartans, 429). */
-    public static final int T_CROP0 = 430, T_STEW = 446, T_BOWL = 447, T_CRUST = 448, T_OATMEAL = 449, T_PLATE = 450, T_HAGGIS = 451, T_LEAF = 452, T_STRAW = 453, T_FLAME = 454;
-    public static final int TILE_FIRST = 430, TILE_LAST = 454;
+    public static final int T_CROP0 = 430, T_STEW = 446, T_BOWL = 447, T_CRUST = 448, T_OATMEAL = 449, T_PLATE = 450, T_HAGGIS = 451, T_LEAF = 452, T_STRAW = 453, T_FLAME = 454, T_FIRE = 455;
+    public static final int TILE_FIRST = 430, TILE_LAST = 455;
 
     public static final int LICHEN_ID = 95;
     static final int FLOWER = 9, LICHEN = 95, CARRIER = 195, STICK = 12, BOWL = 150, WHEAT = 155, BERRIES = 102, SUGAR = 145, CLAY = 168, COBALT = 85,
@@ -211,6 +211,8 @@ public final class MarshintineLarder {
 
     // ---- the cooking pot ---------------------------------------------------------------------------------------------------
     public static final int POT_SLOTS = 6;
+    /** Sixteenths a pot sinks when it stands on a campfire, so its legs rest on the logs over the flames. */
+    public static final float ON_FIRE_DROP = 10.5f;
     public static final float COOK_SECONDS = 30f;
     static final int[] MEAT = {RAW_BEEF, RAW_MUTTON, ROAST_BEEF, ROAST_MUTTON}, SMOKED = {SMOKED_FISH, KIPPER, SMOKED_SALMON};
     /** One pot recipe: what goes in (each slot one of a set) and what comes out. */
@@ -549,14 +551,14 @@ public final class MarshintineLarder {
         if (!isCrop(crop)) return l;
         int k = cropKind(crop), st = stage(crop);
         Random r = new Random(seed * 7919L + crop);
-        float[][] spots = {{4, 4}, {12, 12}, {4.5f, 11.5f}, {11.5f, 4.5f}};
+        float[][] spots = {{3.2f, 3.4f}, {8.2f, 2.8f}, {12.8f, 3.6f}, {3.0f, 8.4f}, {8.0f, 8.0f}, {13.0f, 8.6f}, {3.6f, 12.8f}, {8.4f, 13.2f}, {12.6f, 12.6f}};   // a 3 x 3 stand, so a crop fills its block
         switch (k) {
             case OAT -> {
                 float h = new float[]{3.5f, 7f, 11f, 13.5f}[st];
                 float[] green = rgbOf(0x6E9A48), straw = rgbOf(0xD2BC72), grain = rgbOf(st == 3 ? 0xE6D290 : 0x9AB866);
                 float[] stem = st == 3 ? straw : green;
-                for (float[] sp : spots) for (int i = 0; i < 3; i++) {
-                    float x = sp[0] + (i - 1) * 1.6f + (r.nextFloat() - 0.5f), z = sp[1] + (i == 1 ? 1.2f : -0.6f) + (r.nextFloat() - 0.5f), hh = h * (0.85f + 0.15f * r.nextFloat());
+                for (float[] sp : spots) for (int i = 0; i < 2; i++) {
+                    float x = sp[0] + (i - 0.5f) * 1.4f + (r.nextFloat() - 0.5f), z = sp[1] + (i == 1 ? 1.2f : -0.6f) + (r.nextFloat() - 0.5f), hh = h * (0.85f + 0.15f * r.nextFloat());
                     l.add(p(x - 0.25f, 0, z - 0.25f, x + 0.25f, hh, z + 0.25f, T_STRAW, stem, 0.95f + 0.1f * r.nextFloat()));   // the stem
                     if (st < 3) { boolean ax = r.nextBoolean(); float ly = hh * 0.35f, len = 1.5f + st;   // a blade leaf, bending out
                         l.add(ax ? p(x, ly, z - 0.2f, x + len, ly + 0.35f, z + 0.2f, T_LEAF, green, 1.05f) : p(x - 0.2f, ly, z, x + 0.2f, ly + 0.35f, z + len, T_LEAF, green, 1.05f));
@@ -571,11 +573,11 @@ public final class MarshintineLarder {
                 }
             }
             case KAIL_K -> {   // one plant in the middle: a stalk, leaves curling out in steps, frilled at the edges, a tight heart
-                float sz = new float[]{0.45f, 0.7f, 0.9f, 1.05f}[st];
+                float sz = new float[]{0.55f, 0.85f, 1.1f, 1.3f}[st];
                 float[] dark = rgbOf(0x2E5640), mid = rgbOf(0x3E6A4E), light = rgbOf(0x5A8A62), stalk = rgbOf(0x8AA27A);
                 float stalkH = st >= 2 ? 2.5f + 1.5f * st : 0.6f;
                 l.add(p(7.2f, 0, 7.2f, 8.8f, stalkH, 8.8f, T_STRAW, stalk, 1f));
-                int leaves = st == 0 ? 3 : 4 + st;
+                int leaves = st == 0 ? 4 : 6 + st * 2;
                 for (int i = 0; i < leaves; i++) {
                     double a = i * Math.PI * 2 / leaves + r.nextFloat() * 0.4;
                     float dx = (float) Math.cos(a), dz = (float) Math.sin(a), base = st == 0 ? 0.3f : stalkH * (0.35f + 0.6f * (i % 3) / 2f);
@@ -598,7 +600,7 @@ public final class MarshintineLarder {
             }
             case LEEK_K -> {   // white shanks with blue-green blades fanning up in a flat V, the tips folding over
                 float[] shank = rgbOf(0xEEF0DE), pale = rgbOf(0xB8D0A0), blade = rgbOf(0x4E7E5E), root = rgbOf(0xD8D8C0);
-                float sh = 1.2f + 1.6f * st, w = 0.35f + 0.22f * st, top = new float[]{4f, 7f, 10f, 12.5f}[st];
+                float sh = 1.2f + 1.6f * st, w = 0.3f + 0.17f * st, top = new float[]{4f, 7f, 10f, 12.5f}[st];
                 for (float[] sp : spots) {
                     float x = sp[0] + (r.nextFloat() - 0.5f) * 0.8f, z = sp[1] + (r.nextFloat() - 0.5f) * 0.8f;
                     boolean ax = r.nextBoolean();
@@ -624,7 +626,7 @@ public final class MarshintineLarder {
             default -> {   // Glowbells: slender stems arching over, bells hanging along them, lit when ripe
                 float[] stem = rgbOf(0x3E5A3A), leaf = rgbOf(0x4E7A46), bud = rgbOf(0x7AA86E), bell = rgbOf(0xB8F4E6), mouth = rgbOf(0xFFF0A8);
                 float h = new float[]{3f, 6.5f, 10f, 12f}[st];
-                for (int i = 0; i < 3; i++) {
+                for (int i = 0; i < spots.length; i += (st == 3 ? 1 : 2)) {
                     float[] sp = spots[i];
                     float x = sp[0] + (r.nextFloat() - 0.5f), z = sp[1] + (r.nextFloat() - 0.5f), hh = h * (0.85f + 0.15f * r.nextFloat());
                     boolean ax = r.nextBoolean(); float dir = r.nextBoolean() ? 1 : -1;
@@ -650,25 +652,6 @@ public final class MarshintineLarder {
                     }
                 }
             }
-        }
-        return l;
-    }
-
-    /** The campfire's flames, built of stacked boxes (in sixteenths): deep orange at the root, yellow at the tips, white-hot inside. */
-    public static List<float[]> flames(int seed) {
-        List<float[]> l = new ArrayList<>();
-        Random r = new Random(seed * 31L + 72);
-        float[] deep = rgbOf(0xE0501A), orange = rgbOf(0xF88A22), yellow = rgbOf(0xFFD24A), core = rgbOf(0xFFF6C8);
-        float[][] tongues = {{8f, 8f, 12.5f, 2.0f}, {6.4f, 7.2f, 8.5f, 1.5f}, {9.7f, 9.1f, 9.5f, 1.5f}, {7.4f, 9.9f, 7.0f, 1.2f}, {9.3f, 6.3f, 7.5f, 1.3f}, {8.6f, 8.9f, 10.5f, 1.0f}};
-        for (float[] t : tongues) {
-            float x = t[0] + (r.nextFloat() - 0.5f) * 0.6f, z = t[1] + (r.nextFloat() - 0.5f) * 0.6f, h = t[2] * (0.9f + 0.2f * r.nextFloat()), w = t[3];
-            int n = 7;
-            for (int i = 0; i < n; i++) {   // each layer narrower, leaning a touch, hotter colours toward the tip
-                float k = i / (float) n, ww = w * (1f - 0.85f * k * k) * (i == 0 ? 1.15f : 1f), y0 = 2.0f + h * k, y1 = 2.0f + h * (i + 1) / n, lean = (float) Math.sin(i * 1.3 + seed) * 0.35f * k;
-                float[] c = k < 0.25f ? deep : k < 0.6f ? orange : yellow;
-                l.add(p(x - ww + lean, y0, z - ww + lean * 0.6f, x + ww + lean, y1, z + ww + lean * 0.6f, T_FLAME, c, 1f));
-            }
-            l.add(p(x - w * 0.35f, 2.0f, z - w * 0.35f, x + w * 0.35f, 2.0f + h * 0.45f, z + w * 0.35f, T_FLAME, core, 1f));   // the white heart
         }
         return l;
     }
@@ -803,7 +786,71 @@ public final class MarshintineLarder {
         return o;
     }
 
+    /**
+     * The campfire's flames, the classic way: a 16 x 20 grid of heat that rises and cools a step at a time, fed with
+     * random heat along the bottom, and coloured from dull red through orange to yellow-white as it gets hotter
+     * (anything too cool is left clear). FIRE_FRAMES frames of it play round and round on the campfire's crossed
+     * planes, drawn chunky like the rest of the world.
+     */
+    public static final int FIRE_FRAMES = 32;
+    static int[][] fireGrid;
+    static synchronized int[][] fireGrids() {
+        if (fireGrid != null) return fireGrid;
+        int W = 16, H = 20;
+        float[] cur = new float[W * H], nxt = new float[W * H];
+        Random r = new Random(9407);
+        int[][] frames = new int[FIRE_FRAMES][];
+        for (int step = 0; step < 40 + FIRE_FRAMES; step++) {
+            for (int y = 0; y < H; y++) for (int x = 0; x < W; x++) {
+                int n = 18; float f = cur[x + ((y + 1) % H) * W] * n;
+                for (int i = x - 1; i <= x + 1; i++) for (int j = y; j <= y + 1; j++) if (i >= 0 && j >= 0 && i < W && j < H) { f += cur[i + j * W]; n++; }
+                nxt[x + y * W] = f / (n * 1.06f);
+                if (y >= H - 1) nxt[x + y * W] = (float) (r.nextDouble() * r.nextDouble() * r.nextDouble() * 4 + r.nextDouble() * 0.1 + 0.2);
+            }
+            float[] t = cur; cur = nxt; nxt = t;
+            if (step >= 40) {
+                int[] px = new int[16 * 16];
+                for (int y = 0; y < 16; y++) for (int x = 0; x < 16; x++) {
+                    float f = Math.min(1f, cur[x + (y + 4) * W] * 1.8f);   // the bottom 16 rows, where the flames are
+                    // the flames gather toward the middle and thin at the sides, the way a campfire's do
+                    f *= 1f - 0.8f * (float) Math.pow(Math.abs(x - 7.5f) / 8f, 1.8f);
+                    if (f < 0.5f) continue;
+                    int rr = (int) (f * 155 + 100), gg = (int) (f * f * 255), bb = (int) (Math.pow(f, 10) * 255);
+                    px[y * 16 + x] = 0xFF000000 | (Math.min(255, rr) << 16) | (Math.min(255, gg) << 8) | Math.min(255, bb);
+                }
+                frames[step - 40] = px;
+            }
+        }
+        return fireGrid = frames;
+    }
+    /** One frame of the flames at S pixels (each of the sixteen grid cells drawn as a block of pixels). */
+    public static int[] fireFrame(int frame, int S) {
+        int[] g = fireGrids()[Math.floorMod(frame, FIRE_FRAMES)], t = new int[S * S];
+        for (int y = 0; y < S; y++) for (int x = 0; x < S; x++) t[y * S + x] = g[(y * 16 / S) * 16 + x * 16 / S];
+        return t;
+    }
+    static int[] fire(int S) { return fireFrame(0, S); }
+
+    static int fireShown = -1;
+    static java.nio.ByteBuffer fireBuf;
+    /** Plays the flames: copies the frame for this moment over the campfire's tile in the terrain texture (call while drawing). */
+    public static void animateFire(int terrainTex, int sheetW, double time) {
+        if (terrainTex == 0 || sheetW <= 0) return;
+        int frame = (int) Math.floor(time * 14) % FIRE_FRAMES;
+        if (frame == fireShown) return;
+        fireShown = frame;
+        int cell = sheetW / 16;
+        int[] px = fireFrame(frame, cell), at = MarshintineAtlasExt.tile(T_FIRE);
+        if (fireBuf == null || fireBuf.capacity() < cell * cell * 4) fireBuf = org.lwjgl.BufferUtils.createByteBuffer(cell * cell * 4);
+        fireBuf.clear();
+        for (int v : px) fireBuf.put((byte) (v >> 16)).put((byte) (v >> 8)).put((byte) v).put((byte) (v >>> 24));
+        fireBuf.flip();
+        org.lwjgl.opengl.GL11.glBindTexture(org.lwjgl.opengl.GL11.GL_TEXTURE_2D, terrainTex);
+        org.lwjgl.opengl.GL11.glTexSubImage2D(org.lwjgl.opengl.GL11.GL_TEXTURE_2D, 0, at[0] * cell, at[1] * cell, cell, cell, org.lwjgl.opengl.GL11.GL_RGBA, org.lwjgl.opengl.GL11.GL_UNSIGNED_BYTE, fireBuf);
+    }
+
     public static int[] face(int tile, int S) {
+        if (tile == T_FIRE) return fire(S);
         if (tile >= T_CROP0 && tile < T_CROP0 + CROPS * STAGES) return shade(cropTile((tile - T_CROP0) / STAGES, (tile - T_CROP0) % STAGES, S), S, 0.3f);
         int[] t = new int[S * S];
         for (int y = 0; y < S; y++) for (int x = 0; x < S; x++) {

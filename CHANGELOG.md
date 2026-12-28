@@ -18,6 +18,19 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.186: the Caves Overhaul
+
+- **New caves, top to bottom** (in new worlds). Long winding tunnels that swell and pinch and break out on hillsides. Thin noodle passages twisting off everywhere. Caverns tens of blocks across, held up by stone pillars, with ledges and shelves, instead of giant hollow spaces. They're more cave-like at every depth.
+- **Flooded caves.** In about a quarter of the country the caves below a local water level are full of water, held in by a skin of rock. Lava pools lie in the floors of the deepest caves.
+- **Ravines.** Deep, narrow, winding canyons with jagged ledged walls. Some open to the sky, and some have a stream or a lava river along the bottom.
+- **Caves come alive.** Stalactites and stalagmites, glowing lichen on damp roofs and walls, lush moss and toadstools on damp floors, gravel slides in dry caves.
+- **The deep tiers are cave country too.** The Hushed Deep is no longer kilometres of empty dark: it's caves among patches of calcite, basalt and granite, lit by lichen, with corundum on the floors. The Undercroft has layered flooded stretches, and the Basalt Deeps' caverns are smaller.
+- **Campfire flames are classic animated fire** now: rising, flickering pixel flames on crossed planes over the logs.
+- **Crops are denser**: each block holds a full three-by-three stand of plants.
+- **A Cooking Pot set on a campfire sits down on its logs**, over the flames, instead of floating a block above.
+- Older worlds keep their caves. 23 new checks.
+- Removed Attam.
+
 ## Alpha v0.1.185: the Highland Larder
 
 - **Four new crops: oats, kail, leeks and Glowbells.** In the world each is a small 3D plant. Wild oats, kail seeds and leeks turn up when you cut heather fern, and Glowbell Bulbs come away with glowing cave lichen. Kail and leeks shrug off the winter. Pick kail and Glowbells by hand and they grow on. Glowbells need no light at all and do best out of the sun, and ripe ones glow.

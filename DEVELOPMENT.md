@@ -80,10 +80,10 @@ section per fix (what broke, where, what must stay). Read the newest ones before
 - v0.1.183 Weaving at the Loom: a tartan page on the Loom (two wool and a dye make four), and six Loom-only tartans with their carpets.
 - v0.1.184 the Controller Overhaul: a Controller options page, layouts and rebinding, pad-family button names, analog walking, round dead zone and aim curves, and button prompts.
 - v0.1.185 the Highland Larder: oats, kail, leeks and Glowbells as 3D crops, the Cooking Pot and its twelve dishes, oatcakes and tarts, food you can set down on plates or tables, pickled greens, and the 3D campfire.
-- Next: v0.1.186 the Caves Overhaul for the taller world: winding tunnels and noodle passages, cheese caverns with pillars and ledges instead of giant hollows, flooded caves and aquifers, ravines, dripstone and lush life, carving and features scaled to the full height, structures placed in real caves.
+- v0.1.186 the Caves Overhaul: tunnels, noodles, pillared caverns, flooded caves, ravines and cave life from the surface to the Hushed Deep; classic animated campfire flames; denser crops.
+- Next: v0.1.187 Feats (achievements).
 - Then:
-  Feats
-  (achievements), brewing and the copper still, pack sync and Server Textures for servers.
+  brewing and the copper still, pack sync and Server Textures for servers.
 - Before release: **Profiles and Stores**. Store builds for Steam (Steamworks), Epic (Epic Online Services), GOG
   (DRM-free, optional Galaxy) and itch.io; single player works offline everywhere; a profile is linked once to a
   store purchase, and a small licence service lets online play, official servers and friends check ownership (the

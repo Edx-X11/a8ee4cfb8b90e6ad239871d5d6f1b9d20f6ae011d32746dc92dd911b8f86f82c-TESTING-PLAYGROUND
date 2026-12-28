@@ -4,7 +4,7 @@
 
 ## Four new crops
 
-Sow them on farmland, just like barley, neeps and tatties. Each crop has four stages. In the world they're little 3D plants: solid stems, curling leaves and hanging heads, with fine detail drawn around them.
+Sow them on farmland, just like barley, neeps and tatties. Each crop has four stages. In the world they're little 3D plants, set in a dense three-by-three stand (since v0.1.186): solid stems, curling leaves and hanging heads, with fine detail drawn around them.
 
 | Crop | Sown from | Where the first seeds come from | What it gives when ripe | Special |
 |---|---|---|---|---|
@@ -19,7 +19,7 @@ Rich (composted) soil gives one more of everything. Bone meal pushes a crop on a
 
 *Craft: a Stick (the bail) over five Cobalt Ingots in a U.*
 
-Set the pot on a **campfire, magma, lava or a lit Rose Kiln**. Then use it with up to six ingredients, one at a time. When they make a dish, the pot names it and simmers it for 30 seconds, then serves two or three helpings. With no fire under it, nothing cooks. An empty hand takes back the last ingredient you put in.
+Set the pot on a **campfire, magma, lava or a lit Rose Kiln**. On a campfire it sits down on the logs, over the flames. Then use it with up to six ingredients, one at a time. When they make a dish, the pot names it and simmers it for 30 seconds, then serves two or three helpings. With no fire under it, nothing cooks. An empty hand takes back the last ingredient you put in.
 
 - **Broths** are ladled out with a **Bowl**. When you've eaten one, you get the bowl back.
 - **Haggis**, porridge and the Stew Pot's dishes come out by hand.
@@ -64,7 +64,7 @@ Kail, leeks, Glowbells, haggis and oatcakes all have pickled kinds now (ids 1200
 
 ## The campfire
 
-The campfire is a real model now. It has a ring of fieldstones, a bed of glowing embers, two pairs of logs laid crosswise with charred middles and cut ends, and flames built up in layers: deep orange at the root, yellow at the tips, white-hot at the heart.
+The campfire is a real model. It has a ring of fieldstones, a bed of glowing embers, and two pairs of logs laid crosswise with charred middles and cut ends. Since v0.1.186 its flames are classic animated fire on crossed planes: heat rises and cools frame by frame, from dull red through orange to yellow-white, drawn chunky like the rest of the world.
 
 ## Saved data
 

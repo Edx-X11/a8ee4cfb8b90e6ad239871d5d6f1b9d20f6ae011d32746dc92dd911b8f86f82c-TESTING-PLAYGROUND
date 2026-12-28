@@ -37,6 +37,7 @@ Marshintine is a voxel sandbox set in a stylised Scottish Highlands, written in 
 | [Highland Woods](Highland-Woods.md) | Scots pine, rowan and alder: logs, planks, leaves, saplings; Stonecrust Logs (v0.1.178) |
 | [World of Colour](World-of-Colour.md) | Wool in sixteen dyes and four fleeces, carpets, twelve original tartans (six woven only at the Loom, v0.1.183), harling and Paint Pots (v0.1.179) |
 | [The Highland Larder](Highland-Larder.md) | oats, kail, leeks and Glowbells, the Cooking Pot and twelve pot dishes, oatcakes and tarts, food you can set down, the 3D campfire (v0.1.185) |
+| [Caves](Caves.md) | the Caves Overhaul: tunnels, noodle passages, caverns with pillars, flooded caves, ravines, cave life, and cave country in the deep (v0.1.186) |
 | [Pottery](Pottery.md) | Pots, jugs, urns and flower pots: shaping, firing, eight glazes, five carved designs, planting (v0.1.180) |
 | [Bottles and Pickling](Bottles-and-Pickling.md) | Sea Shale and its glass, the Press, bottles, jars and crocks, a pickled kind of every food (v0.1.181) |
 | [Drying Rack](Drying-Rack.md) | Jerky, dried salmon and stockfish, leather from hides, Monster Jerky from monster flesh (v0.1.182) |
@@ -48,5 +49,5 @@ Marshintine is a voxel sandbox set in a stylised Scottish Highlands, written in 
 | [Screenshots](Screenshots.md) | the world, the Hollow and the menus |
 | [Version History](Version-History.md) | a short history from v0.1.0 to today |
 
-**Current version:** Alpha v0.1.185. Ids and save formats are append-only: see
+**Current version:** Alpha v0.1.186. Ids and save formats are append-only: see
 [IDS.md](../../IDS.md).
