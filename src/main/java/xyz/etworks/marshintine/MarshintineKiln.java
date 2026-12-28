@@ -58,6 +58,9 @@ public final class MarshintineKiln {
             new Recipe("marshintine:blank_runestone", 48, 1, 0, 0, 197, 1, 100),
             new Recipe("marshintine:diving_helm", 194, 3, 48, 2, 204, 1, 200),
             new Recipe("marshintine:beeswax", MarshintineBees.HONEYCOMB, 1, 0, 0, MarshintineBees.BEESWAX, 1, 80),   /* v0.1.150 */
+            new Recipe("marshintine:charcoal_scots_pine", MarshintineWoods.PINE_LOG, 1, 0, 0, 27, 1, 60),   /* v0.1.178 */
+            new Recipe("marshintine:charcoal_rowan", MarshintineWoods.ROWAN_LOG, 1, 0, 0, 27, 1, 60),
+            new Recipe("marshintine:charcoal_alder", MarshintineWoods.ALDER_LOG, 1, 0, 0, 27, 1, 60),
             new Recipe("marshintine:iron_from_bloom", MarshintineSmokeworks.IRON_BLOOM, 1, 0, 0, MarshintineSmokeworks.COBALT, 1, 100));   /* v0.1.177 */
 
     static volatile List<Recipe> recipes = BUILTIN;
@@ -111,6 +114,7 @@ public final class MarshintineKiln {
         MarshintineItemRegistry.ItemDef d = MarshintineItemRegistry.get(id);
         // registry fuel is in classic furnace ticks (200 ticks = one item); one kiln item takes about 3 s
         if (d != null && d.fuelTicks > 0) return d.fuelTicks * 0.015f;
+        if (MarshintineWoods.fuelSeconds(id) > 0f) return MarshintineWoods.fuelSeconds(id);   /* v0.1.178 the woods burn like timber */
         return switch (id) {
             case 4, 10 -> 4.5f; case 12 -> 1.5f; case 7, 27, 169 -> 24f;
             default -> 0f;

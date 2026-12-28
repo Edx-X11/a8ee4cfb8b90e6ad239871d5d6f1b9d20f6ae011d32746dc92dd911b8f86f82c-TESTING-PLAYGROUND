@@ -1069,6 +1069,8 @@ public final class MarshintineTerrainGen {
             if (b == BiomeProvider.Biome.SNOWY_WOODLAND && noise2(seed ^ S_CLEARING, (bx + lx) / 38.0, (bz + lz) / 38.0) > 0.38) rarity = 0; // clearings
             int margin = b == BiomeProvider.Biome.OLD_GROWTH_WOODLAND ? 3 : b == BiomeProvider.Biome.MOSSY_TANGLEWOOD ? 4 : 2;
             if (rarity > 0 && lx >= margin && lx <= 15 - margin && lz >= margin && lz <= 15 - margin && rng.nextInt(rarity) == 0) {
+                int wood = s.genVersion >= MarshintineWoods.GEN_VERSION ? MarshintineWoods.speciesFor(b, ci.river, rng) : -1;   /* v0.1.178 Highland Woods (generation 174 on) */
+                if (wood >= 0) { MarshintineWoods.inChunk(c, wood, lx, surf, lz, rng); continue; }
                 biomeTree(c, b, lx, surf, lz, rng);
                 MarshintineBees.maybeNest(c, seed, s, b, lx, surf, lz);   /* v0.1.150 bee nests on meadow trees (generation 170) */
                 continue;

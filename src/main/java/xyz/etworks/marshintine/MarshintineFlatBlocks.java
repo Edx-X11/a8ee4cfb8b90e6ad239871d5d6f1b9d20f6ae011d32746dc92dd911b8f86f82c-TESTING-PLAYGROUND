@@ -38,9 +38,12 @@ public final class MarshintineFlatBlocks {
     public static final int TILE_FIRST = 256, TILE_LAST = 263;
 
     /** Shapes a flattened block can take (v0.1.171). */
-    public static final int SHAPE_CUBE = 0, SHAPE_PANE = 1, SHAPE_SLAB = 2, SHAPE_BARS = 3, SHAPE_DOOR = 4, SHAPE_TRAPDOOR = 5;   /* v0.1.172 doors and trapdoors */
+    public static final int SHAPE_CUBE = 0, SHAPE_PANE = 1, SHAPE_SLAB = 2, SHAPE_BARS = 3, SHAPE_DOOR = 4, SHAPE_TRAPDOOR = 5,
+            SHAPE_LOG = 6, SHAPE_SPRITE = 7;   /* v0.1.178: a log lying along its axis (top = cut end, side = bark, bottom = bark turned); a crossed sprite (saplings) */   /* v0.1.172 doors and trapdoors */
     /** Def flags (v0.1.172): opens by hand (doors and trapdoors; without it only a Marshdust signal moves it). */
     public static final int FLAG_HAND_OPEN = 1;
+    /** v0.1.178: drawn in its own colours (leaves that aren't tinted by the biome). */
+    public static final int FLAG_OWN_COLOUR = 2;
 
     /**
      * One flattened block: its key (named marshintine:key), display name, carrier, tiles for top, sides and bottom, and
@@ -56,6 +59,7 @@ public final class MarshintineFlatBlocks {
             this(id, key, name, carrier, top, side, bottom, about, shape, translucent, mineAs, soundAs, 0);
         }
         public boolean handOpen() { return (flags & FLAG_HAND_OPEN) != 0; }
+        public boolean ownColour() { return (flags & FLAG_OWN_COLOUR) != 0; }
     }
 
     /** v0.1.172: which terrain extension tiles belong in the translucent pass (set as see-through blocks are defined). */
@@ -90,6 +94,8 @@ public final class MarshintineFlatBlocks {
         MarshintineGlassworks.register();   // v0.1.171 Glassworks: glass, panes, slabs and bars
         MarshintineGlassworks2.register();   // v0.1.172 Glassworks II: copper, copper glass, doors, trapdoors and more bars
         MarshintineSmokeworks.register();   /* v0.1.177 the Smokehouse and the Bloomery */
+        MarshintineWoods.register();   /* v0.1.178 Highland Woods: Scots pine, rowan and alder */
+        MarshintineWoods.registerStonecrust();
     }
 
     public static boolean isFlat(int id) { return id >= FIRST && BY_ID.containsKey(id); }
@@ -105,6 +111,22 @@ public final class MarshintineFlatBlocks {
     /** v0.1.171: the legacy block a flattened block sounds like. */
     public static int soundAs(int id) { Def d = BY_ID.get(id); return d == null ? carrier(id) : d.soundAs(); }
     public static int shape(int id) { Def d = BY_ID.get(id); return d == null ? SHAPE_CUBE : d.shape(); }
+    /** v0.1.178: true for a flattened block drawn in its own colours. */
+    public static boolean ownColour(int id) { Def d = BY_ID.get(id); return d != null && d.ownColour(); }
+    /**
+     * v0.1.178: a log's face tile {column, row} for its state (axis in bits 0..1, as the timber log's) and face direction
+     * (the mesher's: 0 up, 1 down, 2/3 the z faces, 4/5 the x faces): the cut end where the log's axis comes out, the
+     * bark elsewhere, turned where the grain runs across the face.
+     */
+    public static int[] logTile(int id, int meta, int dir) {
+        Def d = BY_ID.get(id);
+        if (d == null) return null;
+        int axis = meta & 3;
+        boolean end = (axis == 0 && dir <= 1) || (axis == 1 && dir >= 4) || (axis == 2 && (dir == 2 || dir == 3));
+        if (end) return MarshintineAtlasExt.tile(d.top());
+        boolean turned = axis == 1 || (axis == 2 && dir >= 4);
+        return MarshintineAtlasExt.tile(turned ? d.bottom() : d.side());
+    }
     /** v0.1.171: true for a tile whose see-through faces belong in the translucent pass (tinted and textured glass). */
     public static boolean translucentTile(int col, int row) {
         int i = (row - 16) * 16 + col;
@@ -176,7 +198,9 @@ public final class MarshintineFlatBlocks {
         int[] g1 = MarshintineGlassworks.recipe(p, h, w);
         if (g1 != null) return g1;
         int[] g2 = MarshintineGlassworks2.recipe(p, h, w);
-        return g2 != null ? g2 : MarshintineSmokeworks.recipe(p, h, w);   /* v0.1.177 */
+        if (g2 != null) return g2;
+        int[] g3 = MarshintineWoods.recipe(p, h, w);   /* v0.1.178 */
+        return g3 != null ? g3 : MarshintineSmokeworks.recipe(p, h, w);   /* v0.1.177 */
     }
     private static boolean all4(int[] p, int id) { return p[0] == id && p[1] == id && p[2] == id && p[3] == id; }
 
@@ -189,6 +213,7 @@ public final class MarshintineFlatBlocks {
         MarshintineGlassworks.paintTerrain(sheet, w, cell);   /* v0.1.171 */
         MarshintineGlassworks2.paintTerrain(sheet, w, cell);   /* v0.1.172 */
         MarshintineSmokeworks.paintTerrain(sheet, w, cell);   /* v0.1.177 */
+        MarshintineWoods.paintTerrain(sheet, w, cell);   /* v0.1.178 */
     }
 
     /** The item picture of a flattened block: a little cube of its own faces. */
@@ -198,6 +223,7 @@ public final class MarshintineFlatBlocks {
         if (MarshintineGlassworks.owns(id)) return MarshintineGlassworks.icon16(d);   /* v0.1.171 */
         if (MarshintineGlassworks2.owns(id)) return MarshintineGlassworks2.icon16(d);   /* v0.1.172 */
         if (MarshintineSmokeworks.owns(id)) return MarshintineSmokeworks.icon16(id);   /* v0.1.177 */
+        if (MarshintineWoods.owns(id)) return MarshintineWoods.icon16(id);   /* v0.1.178 */
         int[] t = new int[256];
         MarshintineAtlasExt.cube(t, face16(d.top()), face16(d.side()));
         return t;

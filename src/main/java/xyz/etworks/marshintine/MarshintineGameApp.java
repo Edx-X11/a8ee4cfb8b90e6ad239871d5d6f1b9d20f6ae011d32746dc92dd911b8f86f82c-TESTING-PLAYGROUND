@@ -326,10 +326,17 @@ public final class MarshintineGameApp {
         public boolean loaded(int x, int z) { return chunkWorld.chunks.containsKey(InfiniteChunkWorld.key(Math.floorDiv(x, 16), Math.floorDiv(z, 16))); }
         public void setMeta(int x, int y, int z, int m) { chunkWorld.setMeta(x, y, z, m); }
     };
+    /** v0.1.178 where a sapling of the woods grows its tree. */
+    final MarshintineWoods.Put woodsPut = new MarshintineWoods.Put() {
+        public int get(int x, int y, int z) { return y < InfiniteChunkWorld.MIN_Y || y >= InfiniteChunkWorld.MAX_Y ? 1 : chunkWorld.identityIfLoaded(x, y, z); }
+        public void set(int x, int y, int z, int id, int meta) { if (y > InfiniteChunkWorld.MIN_Y && y < InfiniteChunkWorld.MAX_Y) chunkWorld.setBlock(x, y, z, id, meta); }
+    };
     /** v0.1.177 the smokehouses' and bloomeries' view of the world. */
     final MarshintineSmokeworks.World smokeWorld = new MarshintineSmokeworks.World() {
         public int flat(int x, int y, int z) { return chunkWorld.getFlatIfLoaded(x, y, z); }
         public boolean loaded(int x, int z) { return chunkWorld.chunks.containsKey(InfiniteChunkWorld.key(Math.floorDiv(x, 16), Math.floorDiv(z, 16))); }
+        public int meta(int x, int y, int z) { return chunkWorld.getMeta(x, y, z); }
+        public void setMeta(int x, int y, int z, int m) { chunkWorld.setMeta(x, y, z, m); }
     };
     /** v0.1.165 the chests' view of the world. */
     final MarshintineChests.Cells chestCells = new MarshintineChests.Cells() {
@@ -696,6 +703,7 @@ public final class MarshintineGameApp {
                     if (y + 1 < InfiniteChunkWorld.MAX_Y && isSolid(chunkWorld.getBlock(x, y + 1, z)) && !MarshintineNaturalSlabs.keepsGrass(chunkWorld.getBlock(x, y + 1, z), chunkWorld.getMeta(x, y + 1, z))) chunkWorld.setBlock(x, y, z, DIRT);   /* v0.1.155 grass under a natural slab stays grass */
                     else { int nx = x + worldRng.nextInt(3) - 1, ny = y + worldRng.nextInt(5) - 3, nz = z + worldRng.nextInt(3) - 1; if (ny >= InfiniteChunkWorld.MIN_Y && ny < InfiniteChunkWorld.MAX_Y && chunkWorld.getBlock(nx, ny, nz) == DIRT && (ny + 1 == 128 || !isSolid(chunkWorld.getBlock(nx, ny + 1, nz)))) chunkWorld.setBlock(nx, ny, nz, GRASS); }
                 } else if (b == LEAVES && !hasNearbyLog(x, y, z)) { chunkWorld.setBlock(x, y, z, AIR); spawnLeafDrop(x, y, z); }
+                else if (b == SAPLING && MarshintineWoods.isSapling(chunkWorld.getFlatIfLoaded(x, y, z))) { if (worldRng.nextInt(18) == 0) MarshintineWoods.grow(woodsPut, chunkWorld.getFlatIfLoaded(x, y, z), x, y, z, worldRng); }   /* v0.1.178 */
                 else if (b == SAPLING && worldRng.nextInt(18) == 0) { int h = 4 + worldRng.nextInt(3); for (int ty = 0; ty != h + 1; ty++) chunkWorld.setBlock(x, y + ty, z, LOG); for (int lx = -2; lx != 3; lx++) for (int lz = -2; lz != 3; lz++) for (int ly = h - 1; ly != h + 2; ly++) if (Math.abs(lx) + Math.abs(lz) + Math.abs(ly - h) != 4 && chunkWorld.getBlock(x + lx, y + ly, z + lz) == AIR) chunkWorld.setBlock(x + lx, y + ly, z + lz, LEAVES); }
             }
         }
@@ -914,6 +922,8 @@ public final class MarshintineGameApp {
     }
 
     private void spawnLeafDrop(int x, int y, int z) {
+        int wl = MarshintineFlatBlocks.takeReplaced(x, y, z, LEAVES);   /* v0.1.178 a fallen leaf of the woods drops its own */
+        if (MarshintineWoods.isLeaves(wl)) { for (int[] d : MarshintineWoods.leafDrops(wl, worldRng)) dropItem(x, y, z, d[0], d[1]); return; }
         int r = worldRng.nextInt(100);
         if (r != 0 && r <= 5) drops.add(new ItemDrop(SAPLING, x + 0.5, y + 0.4, z + 0.5));
         else if (r >= 6 && r <= 13) drops.add(new ItemDrop((byte) 12, x + 0.5, y + 0.4, z + 0.5));
@@ -1894,7 +1904,7 @@ public final class MarshintineGameApp {
         int flatPlace = 0;   /* v0.1.172: a flattened door or trapdoor places as its carrier does (facing, two halves), then keeps its own id */
         if (MarshintineFlatBlocks.isFlat(block)) {
             int fs = MarshintineFlatBlocks.shape(block);
-            if (fs != MarshintineFlatBlocks.SHAPE_DOOR && fs != MarshintineFlatBlocks.SHAPE_TRAPDOOR) return false;   /* v0.1.170 other flattened blocks place as plain blocks (their low byte must never pass for a legacy id) */
+            if (fs != MarshintineFlatBlocks.SHAPE_DOOR && fs != MarshintineFlatBlocks.SHAPE_TRAPDOOR && !MarshintineSmokeworks.isWorkshop(block)) return false;   /* v0.1.177 workshops turn to you */   /* v0.1.170 other flattened blocks place as plain blocks (their low byte must never pass for a legacy id) */
             flatPlace = block; block = MarshintineFlatBlocks.carrier(block);
         }
         int bx = placeBlock[0], by = placeBlock[1], bz = placeBlock[2];
@@ -1930,6 +1940,7 @@ public final class MarshintineGameApp {
                 meta = def.placeMeta != 0 ? MarshintineDecor.placeState(block, def.placeMeta, facing, dx, dy, dz) : worldRng.nextInt(4);   // v0.1.13 frames and racks
             }
             default -> {
+                if (flatPlace != 0 && MarshintineSmokeworks.isWorkshop(flatPlace)) { meta = MarshintineKilns.placeMeta(yaw); break; }   /* v0.1.177 its front turns to you */
                 if ((block & 0xFF) == MarshintineKilns.KILN) { meta = MarshintineKilns.placeMeta(yaw); break; }
                 if ((block & 0xFF) == MarshintineChests.CHEST) { meta = MarshintineChests.place(chestCells, bx, by, bz, yaw); break; }   /* v0.1.165 front to you; joins a chest beside it */   /* v0.1.164 the kiln's mouth turns to you */
                 if (block == MarshintineStates114.STONE_HOST && (def.placeMeta == MarshintinePumpkins.S_CARVED || def.placeMeta == MarshintinePumpkins.S_JACK)) { meta = MarshintinePumpkins.placeState(def.placeMeta, yaw); break; }   // v0.1.71: the face turns to you
@@ -2512,6 +2523,11 @@ public final class MarshintineGameApp {
         if (flatWas != 0) id = MarshintineFlatBlocks.mineAs(flatWas);   /* v0.1.171: the harvest rule of the block it digs like */
         if (creative) { if (MarshintineSigns.isSign(id)) signs.remove(x, y, z); return; }   // Creative breaking drops nothing
         if (breakingTool >= 0 && !MarshintineTools121.canHarvest(breakingTool, id, lastBrokenMeta)) { breakingTool = -1; return; }   // v0.1.21 harvest tiers
+        if (flatWas != 0 && MarshintineWoods.isLeaves(flatWas) && menu.invIds[selectedSlot] != 79) {   /* v0.1.178 the woods' leaves drop saplings, sticks and berries (shears keep the leaves) */
+            breakingTool = -1;
+            for (int[] d : MarshintineWoods.leafDrops(flatWas, worldRng)) dropItem(x, y, z, d[0], d[1]);
+            return;
+        }
         if (flatWas != 0) { breakingTool = -1; drops.add(new ItemDrop(flatWas, x + 0.5, y + 0.4, z + 0.5)); return; }
         int digTool = breakingTool;   // v0.1.76: a hot garnet tool smelts what it digs
         breakingTool = -1;

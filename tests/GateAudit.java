@@ -118,6 +118,8 @@ public class GateAudit {
           for (MarshintineDyes.Dye d : MarshintineDyes.ALL) { int[] o = d.source() == 563 ? MarshintineDyes.recipe(new int[]{563, 563}, 1, 2) : MarshintineDyes.recipe(new int[]{d.source()}, 1, 1); if (o != null) outputs.add(o[0]); } }
         { int[] sh = {10, 10, 10, 10, 232, 10, 10, 10, 10}, bl = {195, 195, 195, 195, 27, 195, 195, 195, 195};   /* v0.1.177 the Smokehouse and the Bloomery */
           for (int[] g : new int[][]{sh, bl}) { int[] o = MarshintineSmokeworks.recipe(g, 3, 3); if (o != null) outputs.add(o[0]); } }
+        for (int[] g : new int[][]{{920}, {924}, {928}}) { int[] o = MarshintineWoods.recipe(g, 1, 1); if (o != null) outputs.add(o[0]); }   /* v0.1.178 the woods */
+        { int[] o = MarshintineWoods.recipe(new int[]{920, 172}, 1, 2); if (o != null) outputs.add(o[0]); }
         List<String> noRecipe = new ArrayList<>();
         for (int id = 245; id <= last; id++) {
             var d = MarshintineItemRegistry.get(id);

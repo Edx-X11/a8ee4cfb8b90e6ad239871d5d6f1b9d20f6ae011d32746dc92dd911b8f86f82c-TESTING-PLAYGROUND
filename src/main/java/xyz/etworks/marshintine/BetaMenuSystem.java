@@ -388,6 +388,7 @@ public final class BetaMenuSystem {
         int h = maxR - minR + 1, w = maxC - minC + 1;
         int[] p = new int[h * w];
         for (int r = 0; r != h; r++) for (int c = 0; c != w; c++) p[r * w + c] = g[(minR + r) * 3 + (minC + c)];
+        { int[] wood = MarshintineWoods.recipe(p, h, w); if (wood != null) return wood; MarshintineWoods.asTimber(p); }   /* v0.1.178 the woods' logs make their planks; otherwise they work as timber */
         if (h == 1 && w == 1 && p[0] == 4) return new int[]{10, 4};
         if (h == 2 && w == 1) { if (p[0] == 10 && p[1] == 10) return new int[]{12, 4}; if ((p[0] == 7 || p[0] == 27) && p[1] == 12) return new int[]{13, 4}; }
         if (h == 2 && w == 2 && p[0] == 10 && p[1] == 10 && p[2] == 10 && p[3] == 10) return new int[]{11, 1};

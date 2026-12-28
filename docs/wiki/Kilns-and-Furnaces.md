@@ -21,7 +21,9 @@ The Rose Kiln cooks and fires things: stone to smooth stone, sand to glass, logs
 
 ## The Smokehouse (v0.1.177)
 
-A slatted shed of tarred timber that smokes meat and fish slowly, with no screen to watch.
+A slatted shed of tarred timber that smokes meat and fish slowly, with no screen to watch. Since v0.1.178 it is a
+model like the kiln: a timber shed on a fieldstone footing with corner posts, overhanging eaves, a stepped roof with a
+smoke vent along its ridge and a strapped hatch, its front turned to you when you place it.
 
 - **Load it** by using it with raw meat or fish in hand: up to 16 pieces of one kind at a time.
 - **Keep it smouldering** with peat (4 min), charcoal (90 s), timber logs (60 s) or planks (15 s). Peat burns lowest and longest, as a peat reek should. Fuel only burns while something is smoking.
@@ -43,7 +45,9 @@ Craft: eight Timber Planks round a Peat.
 
 ## The Bloomery (v0.1.177)
 
-A squat clay furnace for winning iron from the bogs, without going deep for cobalt.
+A squat clay furnace for winning iron from the bogs, without going deep for cobalt. Since v0.1.178 it is a model: a
+clay shaft tapering up from a ring of fieldstones, with a rim round its throat, a clay tuyere pipe and a tapping arch
+at the front, all glowing while it burns.
 
 - **Bog Iron** comes up with the peat: one turf in five you dig gives a rusty lump as well.
 - **Load the bloomery** with Bog Iron (up to 16) and **feed it charcoal** (30 s a piece). It burns nothing else: peat is too cool to win iron.

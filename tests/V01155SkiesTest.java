@@ -75,7 +75,8 @@ public class V01155SkiesTest {
         check("generation is the same every time", diffs == 0);
         int extra = 0, changed = 0;
         InfiniteChunkWorld.Chunk n1 = new InfiniteChunkWorld.Chunk(10, -10), o1 = new InfiniteChunkWorld.Chunk(10, -10);
-        MarshintineTerrainGen.generate(n1, seed, null, s, 0); MarshintineTerrainGen.generate(o1, seed, null, old, 0);
+        MarshintineWorldgenSettings s172 = MarshintineWorldgenSettings.defaults(); s172.genVersion = 172;   /* v0.1.178: later generations change more (the woods); this check is about 172's slabs */
+        MarshintineTerrainGen.generate(n1, seed, null, s172, 0); MarshintineTerrainGen.generate(o1, seed, null, old, 0);
         for (int x = 0; x < 16; x++) for (int z = 0; z < 16; z++) for (int y = -100; y < 400; y++) {
             if (n1.get(x, y, z) == o1.get(x, y, z)) continue;
             if (slab(n1, x, y, z)) extra++; else if (n1.get(x, y, z) == 0 && slab(n1, x, y - 1, z)) extra++; else changed++;

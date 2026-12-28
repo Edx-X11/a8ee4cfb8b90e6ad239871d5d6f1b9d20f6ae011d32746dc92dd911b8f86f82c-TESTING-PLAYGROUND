@@ -46,6 +46,13 @@ public final class MarshintineSmokeworks {
     public static final float SMOKE_SECONDS = 60f, BLOOM_SECONDS = 40f, MAX_FUEL = 1800f;
 
     public static boolean owns(int id) { return id >= FIRST && id <= LAST; }
+
+    /** Block state (v0.1.177 models): the way the front looks in bits 0..1 (as a kiln's mouth), working in bit 2. */
+    public static final int LIT = 4;
+    public static int facing(int meta) { return meta & 3; }
+    public static boolean lit(int meta) { return (meta & LIT) != 0; }
+    /** Highland Bricks: a solid block with no states of its own, so the workshop's state is free for its facing. */
+    public static final int CARRIER = 195;
     public static boolean isWorkshop(int flat) { return flat == SMOKEHOUSE || flat == BLOOMERY; }
 
     /** What the Smokehouse makes of a raw food, or 0 when it can't be smoked. */
@@ -78,10 +85,10 @@ public final class MarshintineSmokeworks {
 
     // ---- registration ---------------------------------------------------------------------------------------------------
     static void register() {
-        MarshintineFlatBlocks.def(new MarshintineFlatBlocks.Def(SMOKEHOUSE, "smokehouse", "SMOKEHOUSE", PLANKS, T_SMOKE_TOP, T_SMOKE_SIDE, T_SMOKE_BOTTOM,
+        MarshintineFlatBlocks.def(new MarshintineFlatBlocks.Def(SMOKEHOUSE, "smokehouse", "SMOKEHOUSE", CARRIER, T_SMOKE_TOP, T_SMOKE_SIDE, T_SMOKE_BOTTOM,
                 "Craft: eight Timber Planks round a Peat. Use it with raw meat or fish to hang up to 16 of one kind, and with peat, charcoal, logs or planks to keep it smouldering. Smoked food keeps you full far longer than a roast",
                 MarshintineFlatBlocks.SHAPE_CUBE, false, PLANKS, PLANKS, 0));
-        MarshintineFlatBlocks.def(new MarshintineFlatBlocks.Def(BLOOMERY, "bloomery", "BLOOMERY", MarshintineFlatBlocks.STONE_CARRIER, T_BLOOM_TOP, T_BLOOM_SIDE, T_BLOOM_BOTTOM,
+        MarshintineFlatBlocks.def(new MarshintineFlatBlocks.Def(BLOOMERY, "bloomery", "BLOOMERY", CARRIER, T_BLOOM_TOP, T_BLOOM_SIDE, T_BLOOM_BOTTOM,
                 "Craft: eight Highland Bricks round a Charcoal. A clay furnace: load it with Bog Iron and feed it charcoal; four lumps make an Iron Bloom",
                 MarshintineFlatBlocks.SHAPE_CUBE, false, MarshintineFlatBlocks.STONE_CARRIER, MarshintineFlatBlocks.STONE_CARRIER, 0));
     }
@@ -191,7 +198,11 @@ public final class MarshintineSmokeworks {
 
     // ---- every frame ----------------------------------------------------------------------------------------------------
     /** The world as the workshops see it. */
-    public interface World { int flat(int x, int y, int z); boolean loaded(int x, int z); }
+    public interface World {
+        int flat(int x, int y, int z); boolean loaded(int x, int z);
+        default int meta(int x, int y, int z) { return 0; }
+        default void setMeta(int x, int y, int z, int m) { }
+    }
 
     /** Works every workshop of this world whose land is loaded; forgets the ones that are gone. */
     public static void tick(World w, float dt) {
@@ -203,6 +214,9 @@ public final class MarshintineSmokeworks {
             int f = w.flat(p[0], p[1], p[2]);
             if (!isWorkshop(f)) { it.remove(); continue; }
             step(f, e.getValue(), dt);
+            boolean on = working(f, e.getValue());
+            int m = w.meta(p[0], p[1], p[2]);
+            if (on != lit(m)) w.setMeta(p[0], p[1], p[2], on ? m | LIT : m & ~LIT);   /* the model glows while it works */
         }
     }
 
@@ -280,146 +294,25 @@ public final class MarshintineSmokeworks {
         try { MarshintineRegionStorage.writeAtomic(file, lines); } catch (Exception ex) { System.err.println("[SMOKEWORKS] " + ex); }
     }
 
-    // ---- pictures -------------------------------------------------------------------------------------------------------
-    static int h(int x, int y, int s) { return MarshintineAtlasExt.hash(x, y, s); }
-    static int shade(int c, float k) { return MarshintineAtlasExt.shade(c, k); }
-    static int mix(int a, int b, float t) { return MarshintineAtlasExt.mix(a, b, t); }
-    static float n(int x, int y, int s) { return ((h(x, y, s) >>> 8) & 255) / 255f; }
-
+    // ---- pictures (drawn at the atlas's own resolution by MarshintineSmokeworksArt) ----------------------------------
     public static void paintTerrain(int[] sheet, int w, int cell) {
         for (int t = TILE_FIRST; t <= TILE_LAST; t++) {
             int[] at = MarshintineAtlasExt.tile(t);
-            MarshintineAtlasExt.paint(sheet, w, at[0] * cell, at[1] * cell, cell, face16(t));
+            MarshintineSmokeworksArt.put(sheet, w, at[0] * cell, at[1] * cell, cell, MarshintineSmokeworksArt.face(t, cell));
         }
     }
 
-    /** The faces: tarred boards with smoke-gaps, a slatted vent, daubed clay with its tuyere, a clay rim round embers. */
-    public static int[] face16(int tile) {
-        int[] t = new int[256];
-        int tar = 0xFF3A2C22, tarL = 0xFF54402F, gap = 0xFF1A1410, glow = 0xFF6A3A1E;
-        int clay = 0xFFB0683E, clayL = 0xFFC8804E, clayD = 0xFF8A4E2E, straw = 0xFFD8B46A;
-        for (int y = 0; y < 16; y++) for (int x = 0; x < 16; x++) {
-            int i = y * 16 + x, c;
-            float r = n(x, y, tile * 31 + 7);
-            switch (tile) {
-                case T_SMOKE_SIDE -> {   // upright tarred boards, two smoke gaps, a hatch
-                    boolean seam = x % 4 == 3;
-                    c = mix(tar, tarL, r * 0.6f + ((x % 4 == 0) ? 0.25f : 0f));
-                    if (seam) c = shade(tar, 0.7f);
-                    if (y == 4 || y == 11) c = (x % 4 == 3) ? gap : mix(gap, glow, 0.35f + r * 0.3f);
-                    if (y == 0 || y == 15) c = shade(tarL, 0.8f);
-                    if (x >= 5 && x <= 10 && y >= 6 && y <= 9) c = (x == 5 || x == 10 || y == 6 || y == 9) ? 0xFF2A1E16 : mix(0xFF4A3426, tarL, r * 0.5f);
-                    if (x == 9 && y == 8) c = 0xFF8A7A5A;   // the latch
-                }
-                case T_SMOKE_TOP -> {   // a sloped slat vent over a dark gap
-                    c = (y % 3 == 2) ? mix(gap, glow, 0.2f + r * 0.2f) : mix(tar, tarL, r * 0.7f);
-                    if (x == 0 || x == 15 || y == 0 || y == 15) c = shade(tarL, 0.85f);
-                }
-                case T_SMOKE_BOTTOM -> {
-                    c = mix(shade(tar, 0.9f), tarL, r * 0.5f);
-                    if (y % 4 == 3) c = shade(tar, 0.65f);
-                }
-                case T_BLOOM_SIDE -> {   // daubed clay with straw, a ring of brick at the foot, the tuyere
-                    c = mix(clayD, clayL, r);
-                    if (r > 0.93f) c = straw;
-                    if (y >= 13) c = ((x + (y == 14 ? 2 : 0)) % 4 == 0 || y == 13) ? shade(clayD, 0.75f) : mix(0xFF9A4A30, 0xFFB05A38, r);
-                    int dx = x - 8, dy = y - 10;
-                    if (dx * dx + dy * dy <= 4) c = dx * dx + dy * dy <= 1 ? 0xFFFFB050 : 0xFF2A1810;   // the tuyere's glowing mouth
-                    if (y < 2) c = shade(clayL, 1.05f);
-                }
-                case T_BLOOM_TOP -> {   // a clay rim round a throat of charcoal and embers
-                    int dx = x * 2 - 15, dy = y * 2 - 15, d = dx * dx + dy * dy;
-                    if (d > 13 * 13) c = mix(clayD, clayL, r);
-                    else if (d > 9 * 9) c = shade(clay, 0.75f + r * 0.2f);
-                    else c = r > 0.72f ? mix(0xFFFF9A3A, 0xFFFFD070, r) : r > 0.45f ? 0xFF3A2A24 : 0xFF1E1816;
-                }
-                default -> {   // T_BLOOM_BOTTOM: fired clay
-                    c = mix(clayD, clay, r);
-                    if ((x + y * 3) % 7 == 0) c = shade(clayD, 0.85f);
-                }
-            }
-            t[i] = c;
-        }
-        return t;
-    }
-
-    /** Item pictures: the workshops as cubes; lumps, a bloom and the smoked foods. */
-    public static int[] icon16(int id) {
-        if (id == SMOKEHOUSE || id == BLOOMERY) {
-            int[] t = new int[256];
-            MarshintineAtlasExt.cube(t, face16(id == SMOKEHOUSE ? T_SMOKE_TOP : T_BLOOM_TOP), face16(id == SMOKEHOUSE ? T_SMOKE_SIDE : T_BLOOM_SIDE));
-            return t;
-        }
-        int[] t = new int[256];
-        switch (id) {
-            case BOG_IRON -> lump(t, 0xFF8A4A24, 0xFFC0703A, 0xFF5A2E18, 3, 4, 12, 12, 41);
-            case IRON_BLOOM -> {
-                lump(t, 0xFF4A4A4E, 0xFF7A7A80, 0xFF2A2A2E, 2, 3, 13, 13, 59);
-                for (int k = 0; k < 9; k++) { int x = 4 + (h(k, 1, 77) & 7), y = 5 + (h(k, 2, 77) & 7); if (t[y * 16 + x] != 0) t[y * 16 + x] = k % 3 == 0 ? 0xFFE88A3A : 0xFF1E1E22; }
-            }
-            case SMOKED_MUTTON -> strip(t, 0xFF8A3A2A, 0xFFB86A50, 0xFF3A1A12, 0xFFE8D8C0);
-            case SMOKED_BEEF -> strip(t, 0xFF6E2418, 0xFF9A4632, 0xFF2E120C, 0xFFD8C8B0);
-            case SMOKED_VENISON -> strip(t, 0xFF5A2420, 0xFF84403A, 0xFF22100C, 0xFFC8B8A0);
-            case SMOKED_POULTRY -> drumstick(t);
-            case SMOKED_SALMON -> fillet(t, 0xFFE07A4A, 0xFFF4A070, 0xFF6A3A22);
-            default -> fish(t);   // SMOKED_FISH
-        }
-        return t;
-    }
-
-    static void lump(int[] t, int base, int light, int dark, int x0, int y0, int x1, int y1, int s) {
-        float cx = (x0 + x1) / 2f, cy = (y0 + y1) / 2f, rx = (x1 - x0) / 2f, ry = (y1 - y0) / 2f;
-        for (int y = 0; y < 16; y++) for (int x = 0; x < 16; x++) {
-            float dx = (x - cx) / rx, dy = (y - cy) / ry, wob = 0.18f * (n(x, y, s) - 0.5f);
-            float d = dx * dx + dy * dy + wob;
-            if (d > 1f) continue;
-            float r = n(x, y, s + 1);
-            int c = d > 0.8f ? dark : mix(base, light, Math.max(0f, 0.6f - dx * 0.4f - dy * 0.5f) * r + 0.1f);
-            t[y * 16 + x] = c;
+    /** The items' pictures at full size, over the small ones (called after the item sheet is extended). */
+    public static void paintItems(int[] sheet, int w, int cell) {
+        for (int id = FIRST; id <= LAST; id++) {
+            int[] s = MarshintineAtlasMap.itemSlot(id);
+            MarshintineSmokeworksArt.put(sheet, w, s[0] * cell, s[1] * cell, cell, MarshintineSmokeworksArt.icon(id, cell));
         }
     }
 
-    /** A strip of smoked meat: dark bark, a red-brown cut face and a fat line. */
-    static void strip(int[] t, int meat, int light, int bark, int fat) {
-        for (int y = 0; y < 16; y++) for (int x = 0; x < 16; x++) {
-            float u = x + y * 0.55f;
-            if (u < 5.5f || u > 19.5f || y < 2 || y > 13) continue;
-            float edge = Math.min(u - 5.5f, 19.5f - u);
-            int c = edge < 1.2f || y == 2 || y == 13 ? bark : mix(meat, light, n(x, y, 91) * 0.6f);
-            if (Math.abs(u - 12.5f) < 0.6f && edge >= 1.2f) c = fat;
-            t[y * 16 + x] = c;
-        }
-    }
+    /** A face at 16 x 16 (averaged down from the full picture). */
+    public static int[] face16(int tile) { return MarshintineSmokeworksArt.down16(MarshintineSmokeworksArt.face(tile, 64), 64); }
 
-    static void drumstick(int[] t) {
-        for (int y = 0; y < 16; y++) for (int x = 0; x < 16; x++) {
-            float dx = x - 6.5f, dy = y - 6.5f;
-            if (dx * dx / 22f + dy * dy / 16f <= 1f) t[y * 16 + x] = mix(0xFF7A3A1A, 0xFFB06A34, n(x, y, 13) * 0.8f);
-        }
-        for (int k = 0; k < 5; k++) { int x = 10 + k / 2 + (k > 2 ? 1 : 0), y = 10 + k; if (y < 16 && x < 16) { t[y * 16 + x] = 0xFFEADCC4; if (x + 1 < 16) t[y * 16 + x + 1] = 0xFFD8C8B0; } }
-        t[15 * 16 + 14] = 0xFFF4ECDC; t[14 * 16 + 15] = 0xFFF4ECDC;
-    }
-
-    static void fillet(int[] t, int flesh, int light, int skin) {
-        for (int y = 0; y < 16; y++) for (int x = 0; x < 16; x++) {
-            float dx = (x - 7.5f) / 7f, dy = (y - 8f) / 4.2f;
-            if (dx * dx + dy * dy > 1f) continue;
-            int c = dy > 0.62f ? skin : mix(flesh, light, n(x, y, 17) * 0.5f);
-            if ((x + y) % 4 == 0 && dy <= 0.62f) c = shade(light, 1.08f);   // the white lines of the flake
-            t[y * 16 + x] = c;
-        }
-    }
-
-    static void fish(int[] t) {
-        int gold = 0xFFB87A34, light = 0xFFE0A858, dark = 0xFF5A3618;
-        for (int y = 0; y < 16; y++) for (int x = 0; x < 16; x++) {
-            float dx = (x - 6.5f) / 6f, dy = (y - 8f) / 3.4f;
-            boolean body = dx * dx + dy * dy <= 1f, tail = x >= 12 && Math.abs(y - 8) <= (x - 11);
-            if (!body && !(tail && x <= 15)) continue;
-            int c = body ? mix(gold, light, Math.max(0f, -dy) * 0.6f + n(x, y, 23) * 0.3f) : dark;
-            if (body && dx * dx + dy * dy > 0.82f) c = dark;
-            t[y * 16 + x] = c;
-        }
-        t[7 * 16 + 3] = 0xFF101010;   // the eye
-    }
+    /** An item picture at 16 x 16. */
+    public static int[] icon16(int id) { return MarshintineSmokeworksArt.down16(MarshintineSmokeworksArt.icon(id, 64), 64); }
 }

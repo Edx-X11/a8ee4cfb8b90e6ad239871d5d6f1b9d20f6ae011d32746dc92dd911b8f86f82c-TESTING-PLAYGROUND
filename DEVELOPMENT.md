@@ -72,9 +72,10 @@ section per fix (what broke, where, what must stay). Read the newest ones before
 - v0.1.175 The Taller World: Y -8196 .. 8187; three new deep tiers (Crystal Halls, Hushed Deep, Root Fire) down to bedrock at -8180 in new realms; older realms unchanged; tall columns meshed in bands.
 - v0.1.176 Streaming Chunks: saved chunks are read from their region when asked for and changed far chunks are saved and let go (MarshintineChunkStream); nothing is lost between eviction and the write; servers stream too.
 - v0.1.177 Smokehouse and Bloomery: smoked food that keeps you full longest, peat as the smoking fuel; bog iron from peat, the bloomery and iron blooms reheated into cobalt ingots.
-- Next: v0.1.178 **Highland woods and Stonecrust Logs** (new trees and their timber, logs grown over with stone in the
-  old forests).
-- Then: the paint pot and harling, wool, tartan and carpets,
+- v0.1.178 Highland Woods: Scots pine, rowan and alder (log, planks, leaves, sapling), rowan berries, Stonecrust Logs (generation 174); the smokehouse and bloomery as 3D models with 64 px art.
+- Next: v0.1.179 **World of Colour** (wool in sixteen dyes and the natural fleeces, carpets, original tartan setts woven
+  at the Loom, harling and limewash, the Paint Pot).
+- Then:
   the Controller Overhaul, the Highland Larder (crops, cooking, food you can set down, Glowbells), Feats
   (achievements), brewing and the copper still, pack sync and Server Textures for servers.
 - Before release: **Profiles and Stores**. Store builds for Steam (Steamworks), Epic (Epic Online Services), GOG

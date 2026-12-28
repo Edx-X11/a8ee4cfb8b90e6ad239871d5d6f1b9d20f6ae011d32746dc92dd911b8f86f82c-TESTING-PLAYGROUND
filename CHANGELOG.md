@@ -18,6 +18,25 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.178: Highland Woods
+
+- **Three native Highland trees**, each with its own log, planks, leaves and sapling:
+  - **Scots Pine**: tall and bare-trunked, with a flat, ragged crown of blue-green needles high up and bark that flakes orange. The old pinewoods are mostly pine now.
+  - **Rowan**: a small, silvery-barked tree with feathery leaves hung with scarlet berries, in the glens, glades, meadows and crags.
+  - **Alder**: a waterside tree by the burns and lochs, in bogs and tanglewood, whose cut wood is orange.
+- **Logs lie along the face you place them on**, showing their cut end. One log makes four planks, and the new planks and logs work anywhere Timber Planks and Timber Logs do: sticks, workbenches, chests, the Smokehouse, charcoal.
+- **Leaves keep their own colours** and drop their own saplings. Rowan leaves also drop **Rowan Berries**, and shears keep the leaves themselves. **Saplings** grow into their own tree.
+- **Stonecrust Logs**: old pines fallen so long ago that stone and lichen have grown over them, lying in the ancient woods. You can also craft one from a Scots Pine Log and Mossy Cobblestone.
+- The new trees and stonecrust logs grow in realms made from this version on. **Older realms keep their land**, and you can still plant the saplings there.
+- **The Smokehouse and the Bloomery are now 3D models**, like the kiln:
+  - The smokehouse is a timber shed on a stone footing, with eaves, a stepped roof with a smoke vent and a strapped hatch.
+  - The bloomery is a tapering clay shaft on a ring of fieldstones, with a tuyere pipe and a tapping arch that glow while it burns.
+  - Both turn their front to you when placed.
+- **Their textures and item pictures are repainted at full detail** (64 px, the same as the game's own textures), as are all the new woods.
+- **Fixed:** the Smokehouse was listed as needing a pickaxe; it's an axe job.
+- 57 new checks.
+- Removed Attam.
+
 ## Alpha v0.1.177: Smokehouse and Bloomery
 
 - **The Smokehouse.** A slatted shed of tarred timber (eight planks round a peat). Hang up to 16 pieces of one kind of raw meat or fish in it, keep it smouldering with peat, charcoal or wood, and a minute later they come out smoked. Smoke streams from its roof and seeps out between its boards while it works.

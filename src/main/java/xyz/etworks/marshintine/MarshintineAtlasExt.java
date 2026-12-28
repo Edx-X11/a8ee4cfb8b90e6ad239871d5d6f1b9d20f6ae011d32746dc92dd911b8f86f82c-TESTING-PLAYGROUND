@@ -93,6 +93,8 @@ public final class MarshintineAtlasExt {
         MarshintineArmourArt.paintItems(out, w, cell);   /* v0.1.153 every other armour set, to match its worn look */
         MarshintineAtlasExt2.fixItems(out, w, cell);   // v0.1.14 texture audit: icons that used to repeat another item's
         MarshintineSeas.paintRods(out, w, cell);   /* v0.1.116: the new rods from the Fishing Rod's own texture, recoloured */
+        MarshintineSmokeworks.paintItems(out, w, cell);   /* v0.1.177 the smokeworks at full size */
+        MarshintineWoods.paintItems(out, w, cell);   /* v0.1.178 the woods at full size */
         return out;
     }
 

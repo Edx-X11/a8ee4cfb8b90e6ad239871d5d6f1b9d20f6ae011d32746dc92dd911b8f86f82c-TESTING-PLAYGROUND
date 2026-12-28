@@ -34,7 +34,7 @@ public class V01177SmokeworksTest {
         final int SH = MarshintineSmokeworks.SMOKEHOUSE, BL = MarshintineSmokeworks.BLOOMERY;
 
         // ids and registry
-        check("last id is 919", MarshintineItemRegistry.LAST_EXTRA == 919 && MarshintineItemRegistry.lastId() == 919);
+        check("last id is 919 or later", MarshintineItemRegistry.LAST_EXTRA >= 919 && MarshintineItemRegistry.lastId() == MarshintineItemRegistry.LAST_EXTRA);
         for (int id = 910; id <= 919; id++) check("item " + id + " registered", MarshintineItemRegistry.get(id) != null);
         check("names", "SMOKEHOUSE".equals(MarshintineItemRegistry.get(SH).displayName) && "BLOOMERY".equals(MarshintineItemRegistry.get(BL).displayName)
                 && "bog_iron".equals(MarshintineItemRegistry.get(912).key) && "smoked_venison".equals(MarshintineItemRegistry.get(916).key));
@@ -173,9 +173,18 @@ public class V01177SmokeworksTest {
         for (int t = MarshintineSmokeworks.TILE_FIRST; t <= MarshintineSmokeworks.TILE_LAST; t++) { int[] fc = MarshintineSmokeworks.face16(t); for (int c : fc) if ((c >>> 24) != 255) faces = false; seen.add(Arrays.hashCode(fc)); }
         check("faces opaque and all different", faces && seen.size() == 6);
         int[] sheet = MarshintineAtlasExt.extendTerrain(new int[256 * 256], 256, 256);
-        int[] at = MarshintineAtlasExt.tile(MarshintineSmokeworks.T_BLOOM_SIDE), face = MarshintineSmokeworks.face16(MarshintineSmokeworks.T_BLOOM_SIDE);
+        int[] at = MarshintineAtlasExt.tile(MarshintineSmokeworks.T_BLOOM_SIDE), face = MarshintineSmokeworksArt.face(MarshintineSmokeworks.T_BLOOM_SIDE, 16);
         boolean painted = true; for (int y = 0; y < 16; y++) for (int x = 0; x < 16; x++) if (sheet[(at[1] * 16 + y) * 256 + at[0] * 16 + x] != face[y * 16 + x]) painted = false;
         check("bloomery face on the terrain sheet", painted);
+        int[] big = MarshintineAtlasExt.extendTerrain(new int[1024 * 1024], 1024, 1024), f64 = MarshintineSmokeworksArt.face(MarshintineSmokeworks.T_SMOKE_SIDE, 64);
+        int[] at2 = MarshintineAtlasExt.tile(MarshintineSmokeworks.T_SMOKE_SIDE); boolean full = true;
+        for (int y = 0; y < 64; y++) for (int x = 0; x < 64; x++) if (big[(at2[1] * 64 + y) * 1024 + at2[0] * 64 + x] != f64[y * 64 + x]) full = false;
+        check("faces painted at the atlas's own 64 px, not blown up", full);
+        int distinct = 0; { Set<Integer> cs = new HashSet<>(); for (int c : f64) cs.add(c); distinct = cs.size(); }
+        check("a 64 px face has real detail", distinct > 400);
+        int[] items = MarshintineAtlasExt.extendItems(new int[1024 * 1024], 1024, 1024), ic64 = MarshintineSmokeworksArt.icon(MarshintineSmokeworks.SMOKED_SALMON, 64), sl = MarshintineAtlasMap.itemSlot(MarshintineSmokeworks.SMOKED_SALMON);
+        boolean itemFull = true; for (int y = 0; y < 64; y++) for (int x = 0; x < 64; x++) if (items[(sl[1] * 64 + y) * 1024 + sl[0] * 64 + x] != ic64[y * 64 + x]) itemFull = false;
+        check("item pictures at full size too", itemFull);
         int[] tiles = MarshintineFlatBlocks.tile(SH, 1);
         check("smokehouse sides use its tile", tiles != null && tiles[0] == (MarshintineSmokeworks.T_SMOKE_SIDE & 15) && tiles[1] == 16 + (MarshintineSmokeworks.T_SMOKE_SIDE >> 4));
 
@@ -187,6 +196,26 @@ public class V01177SmokeworksTest {
         check("peat gives bog iron", app.contains("(id & 0xFF) == 232 && worldRng.nextInt(5) == 0") && app.contains("MarshintineSmokeworks.BOG_IRON"));
         check("broken ones spill", glue.contains("MarshintineSmokeworks.broken(MarshintineStorage.chestKey(x, y, z))"));
         check("opened and saved with the realm", life.contains("MarshintineSmokeworks.open(dir)") && life.contains("MarshintineSmokeworks.save();"));
+        // models (v0.1.178 art pass)
+        check("carrier has no states of its own", MarshintineFlatBlocks.carrier(SH) == 195 && MarshintineFlatBlocks.carrier(BL) == 195);
+        check("facing and lit bits", MarshintineSmokeworks.facing(6) == 2 && MarshintineSmokeworks.lit(6) && !MarshintineSmokeworks.lit(2));
+        { int[] mm = {0};
+          MarshintineSmokeworks.World lw = new MarshintineSmokeworks.World() {
+              public int flat(int x, int y, int z) { return SH; } public boolean loaded(int x, int z) { return true; }
+              public int meta(int x, int y, int z) { return mm[0]; } public void setMeta(int x, int y, int z, int m) { mm[0] = m; } };
+          MarshintineSmokeworks.BOXES.clear(); mm[0] = 3;
+          MarshintineSmokeworks.Box lb = MarshintineSmokeworks.box("1,1,1"); lb.kind = 182; lb.in = 2; lb.fuel = 100f;
+          MarshintineSmokeworks.tick(lw, 1f);
+          check("lit while working, facing kept", mm[0] == (3 | MarshintineSmokeworks.LIT));
+          lb.fuel = 0f; MarshintineSmokeworks.tick(lw, 1f);
+          check("goes dark when the fire dies", mm[0] == 3);
+          MarshintineSmokeworks.BOXES.clear(); }
+        String mesh = src("MarshintineMeshBuilder.java");
+        check("drawn as models", mesh.contains("emitWorkshop(s.baseWx + lx, y, s.baseWz + lz") && mesh.contains("MarshintineSmokeworks.isWorkshop(snap.extLocal(lx, y, lz))) return false;")
+                && mesh.contains("MarshintineSmokeworks.isWorkshop(snap.extLocal(lx, y, lz))) return true;"));
+        check("placed facing the player", app.contains("!MarshintineSmokeworks.isWorkshop(block)) return false;") && app.contains("MarshintineSmokeworks.isWorkshop(flatPlace)) { meta = MarshintineKilns.placeMeta(yaw)"));
+
+
     }
 
     static int findCraft(int[] grid) {

@@ -538,6 +538,9 @@ public final class MarshintineMeshBuilder {
                     } else if (b == (byte) MarshintineStates114.STONE_HOST && s.metaLocal(lx, y, lz) == MarshintineBees.S_HONEY) {   /* v0.1.151 the honey block: a clear skin round a darker core */
                         lightCell(opaque, lx, y, lz, specialSkyLight(lx, y, lz), sampleLightAtLocal(lx, y, lz));
                         emitHoney(lx, y, lz);
+                    } else if (s.ext != null && MarshintineSmokeworks.isWorkshop(s.extLocal(lx, y, lz))) {   /* v0.1.177 the smokehouse's and bloomery's models */
+                        lightCell(opaque, lx, y, lz, specialSkyLight(lx, y, lz), sampleLightAtLocal(lx, y, lz));
+                        emitWorkshop(s.baseWx + lx, y, s.baseWz + lz, s.extLocal(lx, y, lz), s.metaLocal(lx, y, lz));
                     } else if (b == (byte) MarshintineStates114.STONE_HOST && MarshintineLibrary.lectern(s.metaLocal(lx, y, lz))) {   /* v0.1.142 the lectern's model */
                         lightCell(opaque, lx, y, lz, specialSkyLight(lx, y, lz), sampleLightAtLocal(lx, y, lz));
                         emitLectern(lx, y, lz, s.metaLocal(lx, y, lz));
@@ -1120,6 +1123,7 @@ public final class MarshintineMeshBuilder {
         if (b == WATER) return lavaFace(lx, y, lz, dir, out);   // v0.1.60
         if (!isGenericCube(b)) return false;
         if (b == (byte) MarshintineStates114.STONE_HOST && MarshintineLibrary.lectern(snap.metaLocal(lx, y, lz))) return false;   /* v0.1.142 drawn as a model */
+        if (snap.ext != null && MarshintineSmokeworks.isWorkshop(snap.extLocal(lx, y, lz))) return false;   /* v0.1.177 drawn as a model */
         if (b == (byte) MarshintineStates114.STONE_HOST && MarshintineWaystations.isState(snap.metaLocal(lx, y, lz))) return false;   /* v0.1.146 drawn as a model */
         if (b == (byte) MarshintineStates114.STONE_HOST && snap.metaLocal(lx, y, lz) == MarshintineBees.S_HONEY) return false;   /* v0.1.151 drawn see-through (emitHoney) */
         if (b == (byte) 38) return false;   /* v0.1.147 the rune altar is drawn as a model */
@@ -1130,7 +1134,7 @@ public final class MarshintineMeshBuilder {
 
         int[] uv = tileUv(b, dir == 0 ? 0 : (dir == 1 ? 2 : 1));
         int flatId = snap.ext == null ? 0 : snap.extLocal(lx, y, lz);   /* v0.1.170 a flattened block wears its own faces over its carrier */
-        if (flatId != 0) { int[] ft = MarshintineFlatBlocks.tile(flatId, dir == 0 ? 0 : (dir == 1 ? 2 : 1)); if (ft != null) uv = ft; }
+        if (flatId != 0) { int[] ft = MarshintineFlatBlocks.shape(flatId) == MarshintineFlatBlocks.SHAPE_LOG ? MarshintineFlatBlocks.logTile(flatId, snap.metaLocal(lx, y, lz), dir) : MarshintineFlatBlocks.tile(flatId, dir == 0 ? 0 : (dir == 1 ? 2 : 1)); if (ft != null) uv = ft; }   /* v0.1.178 logs lie along their axis */
         int decorMeta = flatId != 0 ? 0 : (b == 25 || b == PLANKS || b == ROSE_GLASS_B || b == LOG || b == 2) ? snap.metaLocal(lx, y, lz) : 0;   /* v0.1.71: farmland is dirt with a state */   // v0.1.13 host cube states (v0.1.14: logs)
         int[] t114 = decorMeta != 0 ? MarshintineStates114.cubeTile(b, decorMeta, dir) : null;   // v0.1.14 basalt, granite, calcite, bricks, budding crystal, sideways and birch logs
         if (t114 != null) { uv = t114; decorMeta = 0; }
@@ -1189,7 +1193,7 @@ public final class MarshintineMeshBuilder {
             baseR = (adjSnow ? 0.86f : grassR[ci]) * lit * rTint * m;
             baseG = (adjSnow ? 0.90f : grassG[ci]) * lit * gTint * m;
             baseB = (adjSnow ? 0.96f : grassB[ci]) * lit * bTint * m;
-        } else if (b == LEAVES) {
+        } else if (b == LEAVES && (flatId == 0 || !MarshintineFlatBlocks.ownColour(flatId))) {   /* v0.1.178 the woods' leaves keep their own colours */
             baseR = leafR[ci] * shade * lit * rTint;
             baseG = leafG[ci] * shade * lit * gTint;
             baseB = leafB[ci] * shade * lit * bTint;
@@ -1582,6 +1586,7 @@ public final class MarshintineMeshBuilder {
         if (n == WATER || WATERLOGGED[n & 0xFF]) return s != WATER;
         if (OPEN[n & 0xFF]) return true;
         if (n == (byte) MarshintineStates114.STONE_HOST && MarshintineLibrary.lectern(snap.metaLocal(lx, y, lz))) return true;   /* v0.1.142: a lectern hides nothing behind it */
+        if (snap.ext != null && MarshintineSmokeworks.isWorkshop(snap.extLocal(lx, y, lz))) return true;   /* v0.1.177: nor does a smokehouse or bloomery */
         if (n == (byte) MarshintineStates114.STONE_HOST && MarshintineWaystations.isState(snap.metaLocal(lx, y, lz))) return true;   /* v0.1.146: nor does a waystation */
         if (n == (byte) MarshintineStates114.STONE_HOST && snap.metaLocal(lx, y, lz) == MarshintineBees.S_HONEY) return true;   /* v0.1.151: honey is see-through */
         if (n == (byte) 38) return true;   /* v0.1.147: nor the rune altar */
@@ -2011,6 +2016,50 @@ public final class MarshintineMeshBuilder {
         } else {
             emitBoxTint(wx, y, wz, turn16(f, 5.2f, 4, 8.9f, 10.8f, 10, 9.1f), su, sv, 0.16f, 0.14f, 0.14f);   // a cold dark hollow
             emitBoxTint(wx, y, wz, turn16(f, 5.6f, 4, 9.2f, 10.4f, 4.8f, 12.5f), su, sv, 0.22f, 0.20f, 0.19f);   // old ash
+        }
+    }
+
+    /**
+     * v0.1.177 the workshops in the round. The Smokehouse: a tarred timber shed on a fieldstone footing, corner posts,
+     * a pitched slatted roof with a smoke vent along its ridge and a hatch on its front. The Bloomery: a squat clay shaft
+     * tapering up from a ring of fieldstones, a rim round its throat, a clay tuyere pipe and a tapping arch at the front;
+     * while it burns the throat, the pipe and the arch glow.
+     */
+    private void emitWorkshop(int wx, int y, int wz, int flat, int meta) {
+        int f = (MarshintineSmokeworks.facing(meta) - 2) & 3;   // the model's front is its south side
+        boolean lit = MarshintineSmokeworks.lit(meta);
+        int[] stone = MarshintineAtlasExt.tile(MarshintineSmokeworks.T_BLOOM_BOTTOM);
+        float su = stone[0] * T16, sv = stone[1] * T16;
+        if (flat == MarshintineSmokeworks.SMOKEHOUSE) {
+            int[] wall = MarshintineAtlasExt.tile(MarshintineSmokeworks.T_SMOKE_SIDE), roof = MarshintineAtlasExt.tile(MarshintineSmokeworks.T_SMOKE_TOP), bd = MarshintineAtlasExt.tile(MarshintineSmokeworks.T_SMOKE_BOTTOM);
+            float wu = wall[0] * T16, wv = wall[1] * T16, ru = roof[0] * T16, rv = roof[1] * T16, bu = bd[0] * T16, bv = bd[1] * T16;
+            emitBoxTint(wx, y, wz, turn16(f, 0, 0, 0, 16, 2, 16), su, sv, 0.78f, 0.76f, 0.74f);          // the fieldstone footing
+            emitBoxTint(wx, y, wz, turn16(f, 1.5f, 2, 1.5f, 14.5f, 12, 14.5f), wu, wv, 1f, 1f, 1f);         // the tarred board walls
+            for (float[] c : new float[][]{{0.5f, 0.5f}, {13.5f, 0.5f}, {0.5f, 13.5f}, {13.5f, 13.5f}})
+                emitBoxTint(wx, y, wz, turn16(f, c[0], 2, c[1], c[0] + 2, 12.5f, c[1] + 2), bu, bv, 0.78f, 0.74f, 0.70f);   // corner posts
+            emitBoxTint(wx, y, wz, turn16(f, 0, 12, 0, 16, 13.2f, 16), ru, rv, 0.92f, 0.90f, 0.88f);       // the eaves, overhanging the walls
+            emitBoxTint(wx, y, wz, turn16(f, 1.5f, 13.2f, 0, 14.5f, 14.4f, 16), ru, rv, 0.96f, 0.94f, 0.92f);   // the pitch, stepping in
+            emitBoxTint(wx, y, wz, turn16(f, 3.5f, 14.4f, 0, 12.5f, 15.4f, 16), ru, rv, 1f, 1f, 1f);
+            emitBoxTint(wx, y, wz, turn16(f, 5.5f, 15.4f, 0, 6.8f, 16.4f, 16), bu, bv, 0.80f, 0.76f, 0.72f);   // the vent's two capping boards
+            emitBoxTint(wx, y, wz, turn16(f, 9.2f, 15.4f, 0, 10.5f, 16.4f, 16), bu, bv, 0.80f, 0.76f, 0.72f);
+            emitBoxTint(wx, y, wz, turn16(f, 6.8f, 15.0f, 0.5f, 9.2f, 15.6f, 15.5f), bu, bv, lit ? 0.55f : 0.20f, lit ? 0.30f : 0.17f, lit ? 0.14f : 0.15f);   // the dark vent between them
+            emitBoxTint(wx, y, wz, turn16(f, 5, 3.5f, 14.5f, 11, 10.5f, 15.4f), bd[0] * T16, bd[1] * T16, 0.90f, 0.82f, 0.74f);   // the hatch
+            emitBoxTint(wx, y, wz, turn16(f, 5, 5, 15.4f, 8.5f, 5.8f, 15.7f), su, sv, 0.45f, 0.45f, 0.48f);   // its iron straps
+            emitBoxTint(wx, y, wz, turn16(f, 5, 8.6f, 15.4f, 8.5f, 9.4f, 15.7f), su, sv, 0.45f, 0.45f, 0.48f);
+            emitBoxTint(wx, y, wz, turn16(f, 9.4f, 6.4f, 15.4f, 10.2f, 7.6f, 15.8f), su, sv, 0.62f, 0.60f, 0.56f);   // the latch ring
+        } else {
+            int[] clay = MarshintineAtlasExt.tile(MarshintineSmokeworks.T_BLOOM_SIDE), top = MarshintineAtlasExt.tile(MarshintineSmokeworks.T_BLOOM_TOP);
+            float cu = clay[0] * T16, cv = clay[1] * T16, tu = top[0] * T16, tv = top[1] * T16;
+            emitBoxTint(wx, y, wz, turn16(f, 0.5f, 0, 0.5f, 15.5f, 3, 15.5f), su, sv, 0.78f, 0.76f, 0.74f);   // the ring of fieldstones
+            emitBoxTint(wx, y, wz, turn16(f, 1.5f, 3, 1.5f, 14.5f, 7, 14.5f), cu, cv, 1f, 1f, 1f);           // the clay shaft, tapering
+            emitBoxTint(wx, y, wz, turn16(f, 2.5f, 7, 2.5f, 13.5f, 11, 13.5f), cu, cv, 0.97f, 0.96f, 0.95f);
+            emitBoxTint(wx, y, wz, turn16(f, 3.5f, 11, 3.5f, 12.5f, 14, 12.5f), cu, cv, 0.93f, 0.90f, 0.88f);
+            emitBoxTint(wx, y, wz, turn16(f, 3, 14, 3, 13, 15.2f, 13), cu, cv, 1.06f, 1.02f, 0.98f);          // the rim
+            if (lit) emitBoxTint(wx, y, wz, turn16(f, 4.5f, 15.0f, 4.5f, 11.5f, 15.25f, 11.5f), tu, tv, 1.1f, 1.0f, 0.9f);   // the throat, fire within
+            else emitBoxTint(wx, y, wz, turn16(f, 4.5f, 15.0f, 4.5f, 11.5f, 15.25f, 11.5f), tu, tv, 0.30f, 0.26f, 0.24f);   // charcoal gone cold
+            emitBoxTint(wx, y, wz, turn16(f, 6.8f, 4.6f, 13.5f, 9.2f, 6.8f, 16), cu, cv, 1.08f, 1.02f, 0.96f);   // the tuyere pipe
+            emitBoxTint(wx, y, wz, turn16(f, 7.4f, 5.2f, 15.95f, 8.6f, 6.2f, 16.05f), cu, cv, lit ? 1.6f : 0.18f, lit ? 0.85f : 0.14f, lit ? 0.30f : 0.12f);   // its mouth
+            emitBoxTint(wx, y, wz, turn16(f, 5.5f, 3, 14.45f, 10.5f, 5.2f, 14.7f), su, sv, lit ? 1.3f : 0.2f, lit ? 0.55f : 0.17f, lit ? 0.2f : 0.15f);   // the tapping arch
         }
     }
 
@@ -3022,8 +3071,9 @@ public final class MarshintineMeshBuilder {
         int id = snap.extLocal(lx, y, lz);
         if (id == 0) return false;
         MarshintineFlatBlocks.Def d = MarshintineFlatBlocks.get(id);
-        if (d == null || d.shape() == MarshintineFlatBlocks.SHAPE_CUBE) return false;
+        if (d == null || d.shape() == MarshintineFlatBlocks.SHAPE_CUBE || d.shape() == MarshintineFlatBlocks.SHAPE_LOG) return false;
         int[] t = MarshintineAtlasExt.tile(d.side());
+        if (d.shape() == MarshintineFlatBlocks.SHAPE_SPRITE) { col(1f, 1f, 1f); crossSprite(wx + 0.5f, y, wz + 0.5f, 0.42f, 0.92f, t[0], t[1]); return true; }   /* v0.1.178 saplings */
         float tu = t[0] * T16, tv = t[1] * T16;
         if (d.translucent()) { translucent.light(opaque.lSky, opaque.lBlk, opaque.lR, opaque.lG, opaque.lB); seeThrough = true; }
         try {

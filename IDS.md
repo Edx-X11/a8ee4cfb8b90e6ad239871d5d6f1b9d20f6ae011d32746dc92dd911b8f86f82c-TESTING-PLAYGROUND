@@ -547,6 +547,20 @@ Creature kinds 23 (Storm Sentinel) and 24 (Sky Wisp) are the citadel guardians (
 | 917 | smoked_poultry | Smoked Poultry | food (v0.1.177) |
 | 918 | smoked_salmon | Smoked Salmon | food (v0.1.177) |
 | 919 | smoked_fish | Smoked Fish | food (v0.1.177) |
+| 920 | scots_pine_log | Scots Pine Log | flattened log, lies along its axis (carrier Timber Log 4) (v0.1.178) |
+| 921 | scots_pine_planks | Scots Pine Planks | flattened planks (carrier Timber Planks 10), works as timber planks (v0.1.178) |
+| 922 | scots_pine_needles | Scots Pine Needles | flattened leaves, own colours (carrier Valley Leaves 5) (v0.1.178) |
+| 923 | scots_pine_sapling | Scots Pine Sapling | flattened sapling, a crossed sprite (carrier Valley Sapling 23) (v0.1.178) |
+| 924 | rowan_log | Rowan Log | flattened log, lies along its axis (carrier Timber Log 4) (v0.1.178) |
+| 925 | rowan_planks | Rowan Planks | flattened planks (carrier Timber Planks 10), works as timber planks (v0.1.178) |
+| 926 | rowan_leaves | Rowan Leaves | flattened leaves, own colours (carrier Valley Leaves 5) (v0.1.178) |
+| 927 | rowan_sapling | Rowan Sapling | flattened sapling, a crossed sprite (carrier Valley Sapling 23) (v0.1.178) |
+| 928 | alder_log | Alder Log | flattened log, lies along its axis (carrier Timber Log 4) (v0.1.178) |
+| 929 | alder_planks | Alder Planks | flattened planks (carrier Timber Planks 10), works as timber planks (v0.1.178) |
+| 930 | alder_leaves | Alder Leaves | flattened leaves, own colours (carrier Valley Leaves 5) (v0.1.178) |
+| 931 | alder_sapling | Alder Sapling | flattened sapling, a crossed sprite (carrier Valley Sapling 23) (v0.1.178) |
+| 932 | rowan_berries | Rowan Berries | food (v0.1.178) |
+| 933 | stonecrust_log | Stonecrust Log | flattened log, lies along its axis (carrier Timber Log 4) (v0.1.178) |
 
 **The Flattening (v0.1.170).** Block ids are no longer limited to one byte. A chunk keeps a second, 16-bit layer for ids
 above 255; a cell holding such a *flattened block* keeps its carrier (a legacy block that behaves the same) in the byte.
@@ -554,7 +568,7 @@ A flattened block's id is also its item id, from 772 up to 65,535, append-only l
 name (`marshintine:<item key>`; states without an item take brackets, `marshintine:timber_stairs[129]`), and each realm
 keeps `blocks.palette` (id and name per line) so ids that ever move are converted after a backup. New blocks from now on
 are flattened blocks, not states. Terrain extension tiles 256..263 are the first flattened blocks' faces. Next free:
-item and block 920, stone state 162, standing-stone meta 45, cluster-host meta 200, tile 333 (mob tile 148, mob kind 41). v0.1.177 Smokehouse and Bloomery: 910..911 flattened workshops, 912..919 items, tiles 327..332. v0.1.172 Glassworks II: items and blocks 853..909 (copper families of 4 stages + 4 waxed: blocks, cut copper, copper glass, panes, doors, trapdoors; four bars; glass doors and trapdoors), tiles 291..326; shaped items of a flattened material set tag bit 0x40000000 with the id in the low 16 bits. v0.1.171 Glassworks: items and blocks 778..852 (22 glasses as blocks, panes and slabs; wrought iron bars; copper bars in four weathering stages and waxed), terrain extension tiles 264..290; the atlases are 64 rows tall (items to 1096).
+item and block 934, stone state 162, standing-stone meta 45, cluster-host meta 200, tile 354 (mob tile 148, mob kind 41). v0.1.178 Highland Woods: 920..931 Scots pine, rowan and alder (log, planks, leaves, sapling), 932 Rowan Berries, 933 Stonecrust Log, tiles 333..353; flattened shapes SHAPE_LOG 6 and SHAPE_SPRITE 7, flag FLAG_OWN_COLOUR 2. v0.1.177 Smokehouse and Bloomery: 910..911 flattened workshops, 912..919 items, tiles 327..332. v0.1.172 Glassworks II: items and blocks 853..909 (copper families of 4 stages + 4 waxed: blocks, cut copper, copper glass, panes, doors, trapdoors; four bars; glass doors and trapdoors), tiles 291..326; shaped items of a flattened material set tag bit 0x40000000 with the id in the low 16 bits. v0.1.171 Glassworks: items and blocks 778..852 (22 glasses as blocks, panes and slabs; wrought iron bars; copper bars in four weathering stages and waxed), terrain extension tiles 264..290; the atlases are 64 rows tall (items to 1096).
 
 Undercity machinery (v0.1.137), Smooth Stone states with no item and no drop: 117 empty Starcradle (tile 210), 118 dead
 portal (211), 119 breaker open (tile 212), 120 breaker closed (213, glows), 121 lit Starcradle (214, glows), 122 live

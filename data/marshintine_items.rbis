@@ -793,4 +793,18 @@ game.register_items([
     { id: 917, key: "smoked_poultry", name: "SMOKED POULTRY", icon: [12, 52], stack: 64, category: :food, food: 7, saturation: 1.0 },
     { id: 918, key: "smoked_salmon", name: "SMOKED SALMON", icon: [13, 52], stack: 64, category: :food, food: 8, saturation: 1.1 },
     { id: 919, key: "smoked_fish", name: "SMOKED FISH", icon: [14, 52], stack: 64, category: :food, food: 7, saturation: 1.0 },
+    { id: 920, key: "scots_pine_log", name: "SCOTS PINE LOG", icon: [15, 52], stack: 64, category: :building_materials },   // v0.1.178 Highland Woods
+    { id: 921, key: "scots_pine_planks", name: "SCOTS PINE PLANKS", icon: [0, 53], stack: 64, category: :building_materials },
+    { id: 922, key: "scots_pine_needles", name: "SCOTS PINE NEEDLES", icon: [1, 53], stack: 64, category: :natural_resources },
+    { id: 923, key: "scots_pine_sapling", name: "SCOTS PINE SAPLING", icon: [2, 53], stack: 64, category: :natural_resources },
+    { id: 924, key: "rowan_log", name: "ROWAN LOG", icon: [3, 53], stack: 64, category: :building_materials },
+    { id: 925, key: "rowan_planks", name: "ROWAN PLANKS", icon: [4, 53], stack: 64, category: :building_materials },
+    { id: 926, key: "rowan_leaves", name: "ROWAN LEAVES", icon: [5, 53], stack: 64, category: :natural_resources },
+    { id: 927, key: "rowan_sapling", name: "ROWAN SAPLING", icon: [6, 53], stack: 64, category: :natural_resources },
+    { id: 928, key: "alder_log", name: "ALDER LOG", icon: [7, 53], stack: 64, category: :building_materials },
+    { id: 929, key: "alder_planks", name: "ALDER PLANKS", icon: [8, 53], stack: 64, category: :building_materials },
+    { id: 930, key: "alder_leaves", name: "ALDER LEAVES", icon: [9, 53], stack: 64, category: :natural_resources },
+    { id: 931, key: "alder_sapling", name: "ALDER SAPLING", icon: [10, 53], stack: 64, category: :natural_resources },
+    { id: 932, key: "rowan_berries", name: "ROWAN BERRIES", icon: [11, 53], stack: 64, category: :food, food: 1, saturation: 0.1 },
+    { id: 933, key: "stonecrust_log", name: "STONECRUST LOG", icon: [12, 53], stack: 64, category: :building_materials },
 ])

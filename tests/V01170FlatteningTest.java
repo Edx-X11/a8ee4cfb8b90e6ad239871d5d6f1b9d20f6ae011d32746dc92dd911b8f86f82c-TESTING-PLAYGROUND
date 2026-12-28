@@ -198,7 +198,7 @@ public class V01170FlatteningTest {
         check("and draws it", md.opaqueVertices > 0);
         String mesh = src("MarshintineMeshBuilder.java");
         check("its faces are its own", mesh.contains("MarshintineFlatBlocks.tile(flatId"));
-        check("it places as a plain block, never through the byte-id checks", src("MarshintineInputHandler.java").contains("if (MarshintineFlatBlocks.isFlat(id)) return true;") && (gsrc.contains("if (MarshintineFlatBlocks.isFlat(block)) return false;") || gsrc.contains("if (fs != MarshintineFlatBlocks.SHAPE_DOOR && fs != MarshintineFlatBlocks.SHAPE_TRAPDOOR) return false;")));
+        check("it places as a plain block, never through the byte-id checks", src("MarshintineInputHandler.java").contains("if (MarshintineFlatBlocks.isFlat(id)) return true;") && (gsrc.contains("if (MarshintineFlatBlocks.isFlat(block)) return false;") || gsrc.contains("if (fs != MarshintineFlatBlocks.SHAPE_DOOR && fs != MarshintineFlatBlocks.SHAPE_TRAPDOOR) return false;") || gsrc.contains("if (fs != MarshintineFlatBlocks.SHAPE_DOOR && fs != MarshintineFlatBlocks.SHAPE_TRAPDOOR && !MarshintineSmokeworks.isWorkshop(block)) return false;")));   /* v0.1.178 workshops turn to you */
         check("middle click picks it", src("MarshintineInputHandler.java").contains("getFlatIfLoaded(app.targetBlock[0]"));
         check("pistons move it whole", src("MarshintineMechanisms.java").contains("getBlockIdIfLoaded(sx, sy, sz)"));
         check("it sounds like its carrier and never waterlogs", !MarshintineWaterlogging.isWaterloggable(772) && (src("SoundEngine.java").contains("MarshintineFlatBlocks.carrier(blockId)") || src("SoundEngine.java").contains("MarshintineFlatBlocks.soundAs(blockId)")));
