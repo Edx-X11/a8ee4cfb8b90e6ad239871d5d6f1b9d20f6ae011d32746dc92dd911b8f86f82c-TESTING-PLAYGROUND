@@ -65,21 +65,39 @@ public class MarshintineRegionStorage {
         return copy;
     }
 
-    /** v0.1.9: the dimension whose regions are read and written (null = the Old Valley; else dimensions/<name>). */
+    /** v0.1.9: the dimension whose regions are read and written (null = the Highlands; v0.1.174: worlds/<name>, see {@link MarshintineRealmLayout}). */
     public static volatile String dimension;
 
+    /** v0.1.174: the current world's folder, worlds/&lt;name&gt;/, with its regions/, entities/, structures/ and stats/. */
     public static Path initWorldDirectories(String realmName, long seed) {
         Path root = MarshintineRealmStorage.getRealmFolder(realmName, seed);
-        String dim = dimension;
-        if (dim != null) root = root.resolve("dimensions").resolve(dim);
+        Path world = MarshintineRealmLayout.world(root, dimension);
         try {
-            Files.createDirectories(root.resolve("region"));
-            Files.createDirectories(root.resolve("playerdata"));
-            Files.createDirectories(root.resolve("data"));
-            Files.createDirectories(root.resolve("entities"));
-            Files.createDirectories(root.resolve("stats"));
+            Files.createDirectories(MarshintineRealmLayout.regions(world));
+            Files.createDirectories(world.resolve("structures"));
+            Files.createDirectories(world.resolve("entities"));
+            Files.createDirectories(world.resolve("stats"));
         } catch (Exception ignored) {}
-        return root;
+        return world;
+    }
+
+    /** v0.1.174: realm.rbinbt, the realm's label (what was level.rbinbt). */
+    static List<String> labelLines(String realmName, long seed, long savedAt) {
+        List<String> l = new ArrayList<>(Arrays.asList(
+            LEVEL_FORMAT_LINE,
+            "layout=" + MarshintineRealmLayout.LAYOUT,
+            "saveFormat=" + SAVE_FORMAT_VERSION,
+            "gameVersion=" + MarshintineVersion.NUMBER,
+            "realmName=" + (realmName == null ? "Highland Realm" : realmName),
+            "seed=" + seed,
+            "minY=" + InfiniteChunkWorld.MIN_Y,
+            "maxY=" + InfiniteChunkWorld.MAX_Y,
+            "seaLevel=" + InfiniteChunkWorld.SEA_LEVEL,
+            "generator=HIGHLAND_VALLEY",
+            "regionFormat=" + MarshintineRegionXli.EXT.substring(1),
+            "renderDistance=" + SodiumRendererOpt.renderDistance));
+        if (savedAt > 0) l.add("lastPlayed=" + savedAt);
+        return l;
     }
 
     /**
@@ -118,27 +136,17 @@ public class MarshintineRegionStorage {
             double px, double py, double pz, float yaw, float pitch, int health, int food,
             int[] invIds, int[] invCounts, int pipes, int villagers, int boats, int recipes, long savedAt) {
         try {
+            Path realmRoot = MarshintineRealmStorage.getRealmFolder(realmName, seed);
+            if (MarshintineRealmLayout.needsUpgrade(realmRoot)) { System.err.println("[REGION] " + realmRoot.getFileName() + " has not been moved to the v0.1.174 layout yet; not saving over it"); return; }
             Path root = initWorldDirectories(realmName, seed);
 
-            // 1. level.rbinbt
-            writeAtomic(root.resolve("level.rbinbt"), Arrays.asList(
-                LEVEL_FORMAT_LINE,
-                "saveFormat=" + SAVE_FORMAT_VERSION,
-                "gameVersion=" + MarshintineVersion.NUMBER,
-                "realmName=" + (realmName == null ? "Highland Realm" : realmName),
-                "seed=" + seed,
-                "minY=" + InfiniteChunkWorld.MIN_Y,
-                "maxY=" + InfiniteChunkWorld.MAX_Y,
-                "seaLevel=" + InfiniteChunkWorld.SEA_LEVEL,
-                "generator=HIGHLAND_VALLEY",
-                "renderDistance=" + SodiumRendererOpt.renderDistance,
-                "lastPlayed=" + savedAt
-            ));
+            // 1. realm.rbinbt (v0.1.174; was level.rbinbt)
+            writeAtomic(MarshintineRealmLayout.label(realmRoot), labelLines(realmName, seed, savedAt));
 
             // 2. Player state is written separately to player.dat (MarshintinePlayerData)
 
             // 3. data/world_structures.rbinbt
-            writeAtomic(root.resolve("data").resolve("world_structures.rbinbt"), Arrays.asList(
+            writeAtomic(root.resolve("structures").resolve("world_structures.rbinbt"), Arrays.asList(
                 "format=RBINBT_DATA_V2",
                 "landmarks=mossy_cobble_dungeon,ruined_shrine,solitary_monolith",
                 "pipes=" + pipes
@@ -157,7 +165,7 @@ public class MarshintineRegionStorage {
                 "unlockedRecipes=" + recipes
             ));
 
-            // 6. region/r.<rx>.<rz>.rbiregionxlav (v0.1.18: palettes, absolute-Y sections, CRC32, atomic; see MarshintineRegionXlav)
+            // 6. regions/r.<rx>.<rz>.rbiregionxli (v0.1.174: chunks indexed, a checksum each, only changed regions written; see MarshintineRegionXli)
             if (!chunks.isEmpty()) {
                 Map<String, List<ChunkSnapshot>> byRegion = new HashMap<>();
                 for (ChunkSnapshot c : chunks) {
@@ -166,7 +174,7 @@ public class MarshintineRegionStorage {
                     byRegion.computeIfAbsent("r." + rx + "." + rz, k -> new ArrayList<>()).add(c);
                 }
                 for (Map.Entry<String, List<ChunkSnapshot>> e : byRegion.entrySet()) {
-                    MarshintineRegionXlav.write(root.resolve("region").resolve(e.getKey() + MarshintineRegionXlav.EXT), e.getValue());   // v0.1.18
+                    MarshintineRegionXli.save(MarshintineRealmLayout.regions(root).resolve(e.getKey() + MarshintineRegionXli.EXT), e.getValue());   // v0.1.174
                 }
             }
         } catch (Exception ex) {
@@ -177,13 +185,16 @@ public class MarshintineRegionStorage {
     public static void loadRegionsIntoWorld(String realmName, long seed, InfiniteChunkWorld world) {
         if (world == null) return;
         try {
-            Path regDir = initWorldDirectories(realmName, seed).resolve("region");
+            Path regDir = MarshintineRealmLayout.regions(initWorldDirectories(realmName, seed));
             if (!Files.exists(regDir)) return;
-            // v0.1.18: .rbiregionxlav regions load first; an older .rbiregionsxla loads only where no .rbiregionxlav exists
-            // for that region yet (migration: the next save writes the new format; the old file is left untouched).
+            // v0.1.174: .rbiregionxli regions; an older file that somehow sits beside them loads only where no newer one exists
+            // (the next save writes it as .rbiregionxli). Realms are converted as a whole by MarshintineRealmLayout.upgrade.
             Set<String> done = new HashSet<>();
+            try (DirectoryStream<Path> stream = Files.newDirectoryStream(regDir, "r.*.*" + MarshintineRegionXli.EXT)) {
+                for (Path p : stream) if (MarshintineRegionXli.read(p, world) >= 0) { String n = p.getFileName().toString(); done.add(n.substring(0, n.length() - MarshintineRegionXli.EXT.length())); }
+            }
             try (DirectoryStream<Path> stream = Files.newDirectoryStream(regDir, "r.*.*" + MarshintineRegionXlav.EXT)) {
-                for (Path p : stream) if (MarshintineRegionXlav.read(p, world) >= 0) { String n = p.getFileName().toString(); done.add(n.substring(0, n.length() - MarshintineRegionXlav.EXT.length())); }
+                for (Path p : stream) { String n = p.getFileName().toString(), b = n.substring(0, n.length() - MarshintineRegionXlav.EXT.length()); if (!done.contains(b) && MarshintineRegionXlav.read(p, world) >= 0) done.add(b); }
             }
             try (DirectoryStream<Path> stream = Files.newDirectoryStream(regDir, "r.*.*" + XLA_EXT)) {
                 for (Path p : stream) { String n = p.getFileName().toString(); if (!done.contains(n.substring(0, n.length() - XLA_EXT.length()))) readXlaRegion(p, world); }
@@ -204,13 +215,24 @@ public class MarshintineRegionStorage {
     public static final int SAVE_FORMAT_VERSION = 3;
     public static final String LEVEL_FORMAT_LINE = "format=RBINBT_LEVEL_V3";
 
-    /** Marks a world folder as current-format right away (before its first full save). */
-    public static void ensureLevelFile(String realmName, long seed) {
+    /**
+     * Marks a world folder as current-format right away (before its first full save). v0.1.174: an older realm is
+     * first moved to the new layout ({@link MarshintineRealmLayout#upgrade}, after a full backup). Returns the
+     * upgrade's log line, or null.
+     */
+    public static String ensureLevelFile(String realmName, long seed) {
+        String note = null;
         try {
-            Path level = MarshintineRealmStorage.getRealmFolder(realmName, seed).resolve("level.rbinbt");
-            if (!Files.exists(level)) writeAtomic(level, Arrays.asList(LEVEL_FORMAT_LINE, "saveFormat=" + SAVE_FORMAT_VERSION,
-                    "gameVersion=" + MarshintineVersion.NUMBER, "realmName=" + realmName, "seed=" + seed));
-        } catch (Exception ignored) {}
+            Path root = MarshintineRealmStorage.getRealmFolder(realmName, seed);
+            MarshintineRealmLayout.Report r = MarshintineRealmLayout.upgrade(root);
+            if (r != null) { note = r.line(); System.out.println("[REALMS] " + realmName + ": " + note); }
+            Path label = MarshintineRealmLayout.label(root);
+            if (!Files.exists(label)) writeAtomic(label, labelLines(realmName, seed, 0));
+        } catch (Exception e) {
+            note = "could not move the realm to the new layout (" + e.getMessage() + "); it was left as it was";
+            System.err.println("[REALMS] " + realmName + ": " + note);
+        }
+        return note;
     }
 
     /**
@@ -241,22 +263,24 @@ public class MarshintineRegionStorage {
     /** True when the realm's region folder holds region files in today's format (v0.1.18 and later). */
     static boolean hasModernRegions(Path root) {
         Path reg = root.resolve("region");
-        if (!Files.isDirectory(reg)) return false;
-        try (DirectoryStream<Path> st = Files.newDirectoryStream(reg, "*" + MarshintineRegionXlav.EXT)) { return st.iterator().hasNext(); }
-        catch (Exception e) { return false; }
+        if (Files.isDirectory(reg)) try (DirectoryStream<Path> st = Files.newDirectoryStream(reg, "*" + MarshintineRegionXlav.EXT)) { if (st.iterator().hasNext()) return true; } catch (Exception ignored) { }
+        Path now = MarshintineRealmLayout.regions(MarshintineRealmLayout.world(root, null));   /* v0.1.174 */
+        if (Files.isDirectory(now)) try (DirectoryStream<Path> st = Files.newDirectoryStream(now, "*" + MarshintineRegionXli.EXT)) { if (st.iterator().hasNext()) return true; } catch (Exception ignored) { }
+        return false;
     }
 
     public static boolean isLegacyRealm(String realmName, long seed) {
         try {
             Path root = MarshintineRealmStorage.getRealmFolder(realmName, seed);
-            Path level = root.resolve("level.rbinbt");
+            Path level = Files.isRegularFile(MarshintineRealmLayout.label(root)) ? MarshintineRealmLayout.label(root) : root.resolve(MarshintineRealmLayout.OLD_LABEL);   /* v0.1.174 realm.rbinbt */
             if (Files.isRegularFile(level)) {
                 for (String line : Files.readAllLines(level, StandardCharsets.UTF_8)) if (line.trim().equals(LEVEL_FORMAT_LINE)) return false;
                 // v0.1.32: a damaged or empty level file next to modern regions is a current realm with a broken label:
                 // repair the label instead of locking the player out of their world
                 if (hasModernRegions(root)) {
                     System.out.println("[REALMS] level.rbinbt of " + realmName + " was damaged; rewriting it");
-                    writeAtomic(level, Arrays.asList(LEVEL_FORMAT_LINE, "saveFormat=" + SAVE_FORMAT_VERSION, "gameVersion=" + MarshintineVersion.NUMBER, "realmName=" + realmName, "seed=" + seed));
+                    if (level.getFileName().toString().equals(MarshintineRealmLayout.LABEL)) writeAtomic(level, labelLines(realmName, seed, 0));
+                    else writeAtomic(level, Arrays.asList(LEVEL_FORMAT_LINE, "saveFormat=" + SAVE_FORMAT_VERSION, "gameVersion=" + MarshintineVersion.NUMBER, "realmName=" + realmName, "seed=" + seed));
                     return false;
                 }
                 return true;

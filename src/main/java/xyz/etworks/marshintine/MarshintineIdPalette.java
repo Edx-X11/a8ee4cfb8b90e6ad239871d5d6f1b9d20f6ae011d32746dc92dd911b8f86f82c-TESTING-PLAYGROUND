@@ -118,9 +118,12 @@ public final class MarshintineIdPalette {
         return n;
     }
 
+    /** v0.1.174: the realm's item palette, data/id_palette.dat. */
+    public static Path file(Path realmDir) { return MarshintinePlayerData.inData(realmDir, FILE); }
+
     /** Opens a realm's palette: reconcile with this session, then save this session's palette. Returns the remap. */
     public static Map<Integer, Integer> open(Path realmDir) {
-        Path f = realmDir.resolve(FILE);
+        Path f = file(realmDir);
         Map<Integer, Integer> remap = reconcile(read(f));
         try { write(f, current()); } catch (IOException e) { System.err.println("[IDS] could not write " + f + ": " + e.getMessage()); }
         return remap;

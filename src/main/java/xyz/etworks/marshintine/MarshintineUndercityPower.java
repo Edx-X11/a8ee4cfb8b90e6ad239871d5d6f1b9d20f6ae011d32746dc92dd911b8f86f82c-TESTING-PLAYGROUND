@@ -42,7 +42,7 @@ public final class MarshintineUndercityPower {
     public static boolean powered(MarshintineUndercity.Station st) { return st != null && state(st)[1] != 0; }
 
     // ---- saving ----
-    public static Path file(Path realmFolder) { return realmFolder.resolve("undercity.txt"); }
+    public static Path file(Path realmFolder) { return MarshintineRealmLayout.dataDir(realmFolder).resolve("undercity.txt"); }   /* v0.1.174 data/ */
     public static void load(Path f) {
         STATE.clear(); FLICKER.clear();
         if (f == null || !Files.isRegularFile(f)) return;

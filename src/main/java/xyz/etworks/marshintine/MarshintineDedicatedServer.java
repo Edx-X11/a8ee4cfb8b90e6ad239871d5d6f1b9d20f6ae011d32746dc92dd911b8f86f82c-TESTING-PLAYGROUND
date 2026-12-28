@@ -156,6 +156,7 @@ public final class MarshintineDedicatedServer {
         this.realmName = o.realm();
         this.seed = proj.resolvedSeed();
         if (MarshintineRegionStorage.isLegacyRealm(realmName, seed)) throw new IOException("realm '" + realmName + "' uses an old save format; open it in the game first");
+        { String moved = MarshintineRegionStorage.ensureLevelFile(realmName, seed); if (moved != null) say(moved); }   /* v0.1.174: an older realm moves to the new layout (after a backup) before anything reads it */
         world.strictAsync = false;
         world.init(proj);
         Path dir = realmDir();
@@ -167,7 +168,6 @@ public final class MarshintineDedicatedServer {
         world.settings().preset = saved != null ? saved.preset : props.worldType;
         MarshintinePresets.applyTo(world.settings());
         MarshintineTerrainGen.active = world.settings();
-        MarshintineRegionStorage.ensureLevelFile(realmName, seed);
         MarshintineRegionStorage.loadRegionsIntoWorld(realmName, seed, world);
         java.util.Map<Integer, Integer> remap = MarshintineIdPalette.open(dir);   // v0.1.17 item ids
         if (saved != null && !remap.isEmpty()) {
@@ -431,7 +431,7 @@ public final class MarshintineDedicatedServer {
         for (Map.Entry<String, int[]> e : display.entrySet()) w.display.put(e.getKey(), e.getValue().clone());
         final Path dir = realmDir();
         final Map<Integer, String> palette = MarshintineIdPalette.current();
-        MarshintineSaveManager.submit(() -> { try { MarshintineIdPalette.write(dir.resolve(MarshintineIdPalette.FILE), palette); MarshintinePlayerData.writeWorld(dir, w); } catch (Exception e) { System.err.println("[SERVER] could not write world.dat: " + e.getMessage()); } });
+        MarshintineSaveManager.submit(() -> { try { MarshintineIdPalette.write(MarshintineIdPalette.file(dir), palette); MarshintinePlayerData.writeWorld(dir, w); } catch (Exception e) { System.err.println("[SERVER] could not write world.dat: " + e.getMessage()); } });
         saveBans();
         MarshintineSaveManager.flush();
         lastSaveMs = System.currentTimeMillis();
@@ -630,6 +630,7 @@ public final class MarshintineDedicatedServer {
                  java.util.stream.Stream<Path> files = Files.walk(src)) {
                 for (Path f : (Iterable<Path>) files.filter(Files::isRegularFile).sorted()::iterator) {
                     if (f.getFileName().toString().endsWith(".tmp")) continue;
+                    if (src.relativize(f).getName(0).toString().equals(MarshintineRealmLayout.BACKUPS)) continue;   /* v0.1.174: the realm's own upgrade copies stay out of the zip */
                     out.putNextEntry(new java.util.zip.ZipEntry(src.getFileName() + "/" + src.relativize(f).toString().replace('\\', '/')));
                     Files.copy(f, out);
                     out.closeEntry();

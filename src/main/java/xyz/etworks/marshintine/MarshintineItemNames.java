@@ -104,7 +104,7 @@ public final class MarshintineItemNames {
 
     public static void open(Path realmFolder) {
         reset();
-        file = realmFolder == null ? null : realmFolder.resolve("item_names.txt");
+        file = realmFolder == null ? null : MarshintineRealmLayout.dataDir(realmFolder).resolve("item_names.txt");   /* v0.1.174 */
         if (file == null || !Files.isRegularFile(file)) return;
         try {
             for (String l : Files.readAllLines(file, StandardCharsets.UTF_8)) { NAMES.add(l); INDEX.putIfAbsent(l, NAMES.size() - 1); }

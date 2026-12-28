@@ -45,7 +45,7 @@ public class V01146WaystationsTest {
         check(n4.id > b2.id, "new waystations never reuse an id");
         MarshintineWaystations.remove(0, 99, 70, 99);
         check(MarshintineWaystations.at(0, 99, 70, 99) == null, "a broken waystation leaves the network");
-        Files.writeString(realm.resolve("waystations.txt"), "garbage\n3|0|x|1|2|1|1|0|Bad\n" + Files.readString(realm.resolve("waystations.txt")) + "1|0|0|0|0|1|1|0|Duplicate id\n");
+        Files.writeString(MarshintineRealmLayout.dataDir(realm).resolve("waystations.txt"), "garbage\n3|0|x|1|2|1|1|0|Bad\n" + Files.readString(MarshintineRealmLayout.dataDir(realm).resolve("waystations.txt")) + "1|0|0|0|0|1|1|0|Duplicate id\n");
         MarshintineWaystations.open(realm);
         check(MarshintineWaystations.STATIONS.size() == 3, "a damaged line or a repeated id is skipped, not a crash");
         // names

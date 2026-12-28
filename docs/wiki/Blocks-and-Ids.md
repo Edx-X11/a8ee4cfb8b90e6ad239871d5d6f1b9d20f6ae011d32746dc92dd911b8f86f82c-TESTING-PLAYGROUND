@@ -100,6 +100,9 @@ change. A flattened block is saved as its own id, and its carrier byte is never 
 blocks saves exactly as before. Builds older than v0.1.170 refuse a region that contains an id above 255 (they log
 "needs a newer build") rather than misreading it.
 
+Since v0.1.174 regions are `.rbiregionxli` (see [Saves and Formats](Saves-and-Formats.md)): every block is saved by its own
+id, so an unstated block is saved as itself (349 for Basalt) with its own state, not as its host.
+
 ## Co-op and LAN
 
 The co-op protocol went to **3**: block changes carry a 16-bit id, and a chunk sent to a guest carries its flattened

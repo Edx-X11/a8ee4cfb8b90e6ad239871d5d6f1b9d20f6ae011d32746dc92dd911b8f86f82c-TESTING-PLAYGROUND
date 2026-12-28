@@ -152,8 +152,18 @@ public final class MarshintinePlayerData {
         MarshintineSession s = MarshintineSession.current;
         return s == null ? legacyPlayerFile(worldDir) : MarshintineSession.playerFile(worldDir, s.uuid());
     }
-    public static Path legacyPlayerFile(Path worldDir) { return worldDir.resolve("player.dat"); }
-    public static Path worldFile(Path worldDir) { return worldDir.resolve("world.dat"); }
+    /** The pre-v0.1.8 player file: data/player.dat since v0.1.174 (a realm not yet moved keeps it beside the label). */
+    public static Path legacyPlayerFile(Path worldDir) { return inData(worldDir, "player.dat"); }
+    /** world.dat (time, containers, signs ...): data/world.dat since v0.1.174 (a realm not yet moved keeps it in the realm folder). */
+    public static Path worldFile(Path worldDir) { return inData(worldDir, "world.dat"); }
+    /** True when the realm has a world.dat (it has been played). */
+    public static boolean hasWorld(Path worldDir) { return worldDir != null && Files.exists(worldFile(worldDir)); }
+
+    /** v0.1.174: a realm file kept in data/, or where an older realm still has it until it is moved. */
+    static Path inData(Path root, String name) {
+        Path now = MarshintineRealmLayout.data(root).resolve(name), old = root.resolve(name);
+        return !Files.exists(now) && Files.exists(old) && MarshintineRealmLayout.needsUpgrade(root) ? old : now;
+    }
 
     // ------------------------------------------------------------------------------------------
 

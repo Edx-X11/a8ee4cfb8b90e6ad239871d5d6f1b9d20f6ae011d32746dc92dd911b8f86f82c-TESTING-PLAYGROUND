@@ -72,7 +72,7 @@ public class V015CTest {
         Path realm = Files.createTempDirectory("v015books");
         MarshintineBooks.open(realm);
         MarshintineBooks.Book b = MarshintineBooks.create();
-        check(b.id == 1 && Files.isRegularFile(realm.resolve("books/book_1.dat")), "a new Book & Quill gets id 1 and books/book_1.dat");
+        check(b.id == 1 && Files.isRegularFile(MarshintineRealmLayout.dataDir(realm).resolve("books/book_1.dat"))   /* v0.1.174 data/books */, "a new Book & Quill gets id 1 and books/book_1.dat");
         check(MarshintineBooks.create().id == 2, "ids count up");
         MarshintineBookScreen sc = new MarshintineBookScreen();
         sc.open(b, 0);
@@ -157,7 +157,7 @@ public class V015CTest {
         check(md.togglePin(coast[0], coast[1]) && md.pins.size() == 1 && !md.togglePin(coast[0] + 2, coast[1] - 1) && md.pins.isEmpty(), "Sneak + use with the map drops a pin; again near it removes it");
         md.togglePin(5, 6);
         md.save();
-        long files = Files.list(realm.resolve("maps")).filter(p -> p.getFileName().toString().startsWith("region_")).count();
+        long files = Files.list(MarshintineRealmLayout.dataDir(realm).resolve("maps"))   /* v0.1.174 data/maps */.filter(p -> p.getFileName().toString().startsWith("region_")).count();
         MarshintineMapData again = new MarshintineMapData(); again.open(realm, SEED);
         check(files > 0 && again.get(coast[0], coast[1]) == md.get(coast[0], coast[1]) && again.get(coast[0], coast[1]) != 0 && again.pins.size() == 1,
                 "charted columns and pins are saved per world under realms/<name>_<seed>/maps/ (" + files + " region files)");

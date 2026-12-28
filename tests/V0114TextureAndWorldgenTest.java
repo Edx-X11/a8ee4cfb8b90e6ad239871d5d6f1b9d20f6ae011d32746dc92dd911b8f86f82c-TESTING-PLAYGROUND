@@ -403,13 +403,13 @@ public class V0114TextureAndWorldgenTest {
         check(MarshintinePlayerData.readWorld(dir).genVersion == MarshintineWorld114.LEGACY_VERSION, "the GENV tag saves and loads the realm's generator");
         w.genVersion = 114; MarshintinePlayerData.writeWorld(dir, w);
         // a world.dat from before v0.1.14 ends without the GENV tag: rebuild the file without it (gzip body + CRC32)
-        byte[] all; try (var in = new java.util.zip.GZIPInputStream(Files.newInputStream(dir.resolve("world.dat")))) { all = in.readAllBytes(); }
+        byte[] all; try (var in = new java.util.zip.GZIPInputStream(Files.newInputStream(MarshintinePlayerData.worldFile(dir)))) { all = in.readAllBytes(); }
         byte[] body = Arrays.copyOf(all, all.length - 8);
         java.nio.ByteBuffer tail = java.nio.ByteBuffer.wrap(body, body.length - 8, 8);
         boolean lastIsTag = tail.getInt() == MarshintinePlayerData.GENV_TAG;
         byte[] old = Arrays.copyOf(body, body.length - 8);
         java.util.zip.CRC32 crc = new java.util.zip.CRC32(); crc.update(old);
-        try (var out = new java.io.DataOutputStream(new java.util.zip.GZIPOutputStream(Files.newOutputStream(dir.resolve("world.dat"))))) { out.write(old); out.writeLong(crc.getValue()); }
+        try (var out = new java.io.DataOutputStream(new java.util.zip.GZIPOutputStream(Files.newOutputStream(MarshintinePlayerData.worldFile(dir))))) { out.write(old); out.writeLong(crc.getValue()); }
         MarshintinePlayerData.World r = MarshintinePlayerData.readWorld(dir);
         boolean legacyRead = lastIsTag && r != null && r.genVersion == MarshintineWorld114.LEGACY_VERSION;
         check(legacyRead, "a world.dat from v0.1.13 or earlier reads as the old generator");

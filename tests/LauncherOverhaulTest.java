@@ -415,7 +415,7 @@ public class LauncherOverhaulTest {
             srv.shutdown();
             loop.join(3000);
             Path realm = MarshintineRealmStorage.getRealmFolder("Glen Server", 4242L);
-            check(Files.exists(realm.resolve("world.dat")) && Files.isDirectory(realm.resolve("region")), "stopping saves world.dat and the regions");
+            check(Files.exists(MarshintinePlayerData.worldFile(realm)) && Files.isDirectory(realm.resolve("worlds/highlands/regions")), "stopping saves world.dat and the regions (data/ and worlds/highlands/regions since v0.1.174)");
 
             MarshintineDedicatedServer again = new MarshintineDedicatedServer(ROOT, new MarshintineDedicatedServer.Options("Glen Server", "4242", 0, 0, false, false, false), hs);
             check((again.world.getBlock(3, y, 3) & 0xFF) == 1 && again.chestIds.containsKey("3," + (y + 1) + ",3") && again.coop.banned.contains(gs.uuid()), "after a restart the block, the container and the ban are still there");

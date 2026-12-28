@@ -631,7 +631,7 @@ host (9) with state 64 + kind * 8 + age (kinds 0 barley, 1 neeps, 2 tatties, 3 p
 | 395 | hollow_shard | Hollow Shard | Hollow Warden drop |
 | 396 | hollow_blade | Hollow Blade | tier 6 sword, 10 damage |
 
-- Creature kind 25 is the Hollow Warden (160 HP). Dimension 2 is the Hollow, saved in `dimensions/the_hollow/region`.
+- Creature kind 25 is the Hollow Warden (160 HP). Dimension 2 is the Hollow, saved in `dimensions/the_hollow/region` (since v0.1.174 `worlds/hollow/regions`).
 - Terrain extension tiles 62..66 (keep brick, gate side, gate top, gate top with eye, hollowstone); hostile tiles 58, 59.
 - Generator version 120: Old Keeps appear in realms made with v0.1.22 or later.
 
@@ -651,7 +651,7 @@ host (9) with state 64 + kind * 8 + age (kinds 0 barley, 1 neeps, 2 tatties, 3 p
 - Highland Magma (39) now gives light level 10, in the new magma colour of the RGB block light.
 - Biome ordinals 34..39 are new (Alpine Cloud-Peaks, Crimson & Gold Autumn Highlands, Petrified Sea-Arch Coast,
   Luminous Moss Grotto, Obsidian Ashlands, Skyward Archipelago); they appear only in realms of generator version 118.
-- Regions are saved as `.rbiregionxlav` with a block palette per section whose entries are ints, ready for dynamic
+- Regions are saved as `.rbiregionxlav` (since v0.1.174 `.rbiregionxli`) with a block palette per section whose entries are ints, ready for dynamic
   block ids; blocks in the world are still one byte each in this version.
 
 ## Alpha v0.1.17: dynamic ids (no new built-in ids)

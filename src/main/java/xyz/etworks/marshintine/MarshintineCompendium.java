@@ -196,7 +196,7 @@ public final class MarshintineCompendium {
     }
 
     // ---- saving -------------------------------------------------------------------------------------------------------
-    public static Path file(Path realmFolder, UUID player) { return realmFolder.resolve("compendium").resolve(player + ".txt"); }
+    public static Path file(Path realmFolder, UUID player) { return MarshintineRealmLayout.players(realmFolder).resolve("compendium").resolve(player + ".txt"); }   /* v0.1.174 players/compendium/ */
 
     public void save(Path f) {
         try {

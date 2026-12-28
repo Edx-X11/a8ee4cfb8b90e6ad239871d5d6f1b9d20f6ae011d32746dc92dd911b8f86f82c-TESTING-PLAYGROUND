@@ -94,7 +94,7 @@ public class V01151LampsTest {
         MarshintineLamps.PLACED.put(MarshintineLamps.key(0, 5, 70, -3), 0x7F00FF); MarshintineLamps.save();
         MarshintineLamps.open(null, null); MarshintineLamps.open(null, tmp);
         check(MarshintineLamps.placedRgb(5, 70, -3) == 0x7F00FF && MarshintineLamps.placedRgb(5, 71, -3) == 0xFFFFFF, "placed Dyeable Candles keep their colour across saves (candles.txt)");
-        check(Files.readString(tmp.resolve("candles.txt")).contains("#7F00FF"), "stored as a hex code");
+        check(Files.readString(MarshintineRealmLayout.dataDir(tmp).resolve("candles.txt")).contains("#7F00FF"), "stored as a hex code");
         MarshintineLamps.open(null, null);
 
         // ---- the model and the mesh

@@ -273,7 +273,7 @@ public final class MarshintineFarTerrain {
     public static void open(java.nio.file.Path realmFolder) {
         save();
         CAP.clear(); CAP_REV.clear(); LOADED_REGIONS.clear(); DIRTY_REGIONS.clear(); STALE.clear();
-        farDir = realmFolder == null ? null : realmFolder.resolve("far_lod");
+        farDir = realmFolder == null ? null : MarshintineRealmLayout.dataDir(realmFolder).resolve("far_lod");   /* v0.1.174 data/far_lod */
         reset();
     }
 

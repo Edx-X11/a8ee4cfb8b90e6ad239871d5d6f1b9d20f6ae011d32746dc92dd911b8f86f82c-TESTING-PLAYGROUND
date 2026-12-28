@@ -90,7 +90,7 @@ public class V0118RegionLightingAndVerticalityTest {
         MarshintineRegionXlav.write(reg.resolve("r.0.0" + MarshintineRegionXlav.EXT), List.of(snap));
         check(Arrays.equals(before, Files.readAllBytes(reg.resolve("r.0.0" + MarshintineRegionStorage.XLA_EXT))), "the old file is left untouched beside the new one");
         String rs = src("MarshintineRegionStorage.java");
-        check(rs.contains("MarshintineRegionXlav.write(root.resolve(\"region\")") && rs.contains("done.contains("), "saves write .rbiregionxlav; loads prefer it over the old file");
+        check((rs.contains("MarshintineRegionXlav.write(root.resolve(\"region\")") || rs.contains("MarshintineRegionXli.save(")) && rs.contains("done.contains("), "saves write .rbiregionxlav (since v0.1.174 .rbiregionxli); loads prefer it over the old file");
     }
 
     static void strata() {

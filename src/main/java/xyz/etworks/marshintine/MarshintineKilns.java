@@ -139,7 +139,7 @@ public final class MarshintineKilns {
 
     public static void open(Path realmFolder) {
         BOXES.clear(); openKey = null;
-        file = realmFolder == null ? null : realmFolder.resolve("kilns.txt");
+        file = realmFolder == null ? null : MarshintineRealmLayout.dataDir(realmFolder).resolve("kilns.txt");   /* v0.1.174 */
         if (file == null || !Files.isRegularFile(file)) return;
         try {
             for (String l : Files.readAllLines(file)) {

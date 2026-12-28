@@ -41,7 +41,7 @@ public final class MarshintineBooks {
     static Path dir;
 
     /** The books folder of the open world ({@code null} = none). */
-    public static void open(Path realmDir) { dir = realmDir == null ? null : realmDir.resolve("books"); }
+    public static void open(Path realmDir) { dir = realmDir == null ? null : MarshintineRealmLayout.dataDir(realmDir).resolve("books"); }   /* v0.1.174 data/books */
 
     public static Path file(int id) { return dir == null ? null : dir.resolve("book_" + id + ".dat"); }
 

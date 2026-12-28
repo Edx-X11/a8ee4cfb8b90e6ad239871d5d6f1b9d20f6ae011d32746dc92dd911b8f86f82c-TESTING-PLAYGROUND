@@ -2,6 +2,7 @@
 
 | Version | Headline |
 |---|---|
+| 0.1.174 | XLI Regions and the Realm Layout |
 | 0.1.173 | The Great Unstating |
 | 0.1.172 | Glassworks II |
 | 0.1.171 | Glassworks |

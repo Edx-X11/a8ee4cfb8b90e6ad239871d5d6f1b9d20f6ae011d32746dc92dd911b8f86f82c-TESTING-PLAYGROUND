@@ -116,7 +116,7 @@ public class V01162HammerTest {
         check("no name field leaves the anvil as it was", MarshintineItemNames.rename(base, 20, 1, tag, null) == base);
 
         // the realm keeps its names
-        Path f = tmp.resolve("item_names.txt");
+        Path f = MarshintineRealmLayout.dataDir(tmp).resolve("item_names.txt");
         check("names are written to item_names.txt", Files.isRegularFile(f) && Files.readAllLines(f).contains("Old Morag"));
         int[] save = MarshintineEnchants.save();
         MarshintineItemNames.open(null); MarshintineEnchants.resetRealm();

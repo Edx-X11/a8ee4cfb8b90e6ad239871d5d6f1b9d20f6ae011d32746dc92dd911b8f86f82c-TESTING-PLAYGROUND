@@ -149,8 +149,8 @@ public class V01160MasonryTest {
         check("each world's carvings are its own", MarshintineMasonry.get(5, 64, 5).count() == 3072 && MarshintineMasonry.size() == 3);
         check("chunks count their carvings", MarshintineMasonry.inChunk(5, 5) == 1 && MarshintineMasonry.roomAt(5, 5));
         MarshintineMasonry.save();
-        long files; try (var st = Files.list(realm.resolve("masonry"))) { files = st.filter(f -> f.toString().endsWith(".mas")).count(); }
-        boolean noTmp; try (var st = Files.list(realm.resolve("masonry"))) { noTmp = st.noneMatch(f -> f.toString().endsWith(".tmp")); }
+        long files; try (var st = Files.list(MarshintineRealmLayout.dataDir(realm).resolve("masonry"))) { files = st.filter(f -> f.toString().endsWith(".mas")).count(); }
+        boolean noTmp; try (var st = Files.list(MarshintineRealmLayout.dataDir(realm).resolve("masonry"))) { noTmp = st.noneMatch(f -> f.toString().endsWith(".tmp")); }
         check("saved, one file per world region", files == 3 && noTmp);
         int tt = MarshintineMasonry.remember(cut);
         MarshintineMasonry.openRealm(null);
@@ -162,7 +162,7 @@ public class V01160MasonryTest {
         MarshintineMasonry.Carve rem = MarshintineMasonry.remembered(tt);
         check("templates remember shapes across a reload", rem != null && rem.count() == cut.count());
         MarshintineMasonry.put(600, 70, -9, null); MarshintineMasonry.save();
-        long files2; try (var st = Files.list(realm.resolve("masonry"))) { files2 = st.filter(f -> f.toString().endsWith(".mas")).count(); }
+        long files2; try (var st = Files.list(MarshintineRealmLayout.dataDir(realm).resolve("masonry"))) { files2 = st.filter(f -> f.toString().endsWith(".mas")).count(); }
         check("a region with nothing left loses its file", files2 == 2);
 
         // ---- co-op records ----

@@ -18,6 +18,31 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.174: XLI Regions and the Realm Layout
+
+- **Tidier realm folders.** Each realm now keeps its parts apart:
+  - `realm.rbinbt`, `gamerules.rbis`, `blocks.palette`
+  - `datapacks/`
+  - `players/` (one file per player, plus their Compendium)
+  - `worlds/`, with a folder each for the Highlands, the Misty Veil, the Hollow, the Sky and the Nexus
+  - `data/`, for everything else the realm remembers: time, chests, maps, books, carved blocks, kilns, hives, beds, banners, waystations, airships and more
+  - `backups/`
+- **Your realms move over by themselves.** The first time you open an older realm, the whole realm is copied to its `backups/` folder first, then every file is moved to its new place and every region converted. Chat tells you it happened. If the copy can't be made, nothing is touched. This works for co-op copies and the server too.
+- **New region files, `.rbiregionxli`:**
+  - **Every chunk has its own checksum.** A damaged chunk is skipped and reported, and the rest of its region still loads. Before, one bad byte lost all 1,024 chunks of the region.
+  - **Saving writes only what changed.** A region whose chunks haven't changed isn't written at all, and unchanged chunks are copied across as they are.
+  - **Blocks are stored by their own ids**, including Basalt and the other blocks that got their own numbers in v0.1.173.
+  - **An index says where each chunk is**, ready for chunks streaming in and out later.
+
+### For developers
+
+- **New classes:** `MarshintineRegionXli` holds the region format. `MarshintineRealmLayout` holds the paths (`world`, `regions`, `data`, `dataDir`, `players`, `label`) and does the upgrade.
+- **When the upgrade runs:** whenever anything opens a realm (`initRealm`, the dedicated server), before anything reads it.
+- **Saving guard:** an old realm is never saved over before it has moved.
+- **Plugins:** the server's backup zip leaves out the realm's own `backups/` folder.
+- **Tests:** V01174RealmLayoutTest runs 33 checks. I also converted a real realm made by v0.1.173: 19 chunks, every block and state the same.
+- Removed Attam.
+
 ## Alpha v0.1.173: The Great Unstating
 
 - **Every block now has a number of its own.** Before the Flattening, 171 blocks were squeezed into the states of other blocks: Basalt was "Smooth Stone, state 3", every coloured torch was a Rose Torch in disguise. Now each has its own id, and it's simply the id of its item: Basalt is 349, the Wooden Barrel 345, the Gold Torch 756.

@@ -23,11 +23,11 @@ public class V0132SaveAuditTest {
     static void level(Path tmp) throws Exception {
         long seed = 4711L;
         MarshintineRegionStorage.ensureLevelFile("Glen Tilt", seed);
-        Path root = MarshintineRealmStorage.getRealmFolder("Glen Tilt", seed), level = root.resolve("level.rbinbt");
+        Path root = MarshintineRealmStorage.getRealmFolder("Glen Tilt", seed), level = MarshintineRealmLayout.label(root);   /* v0.1.174 realm.rbinbt */
         check(!MarshintineRegionStorage.isLegacyRealm("Glen Tilt", seed), "a new realm is current");
         // the crash case: the level file is cut to nothing while the realm has modern regions
-        Files.createDirectories(root.resolve("region"));
-        Files.write(root.resolve("region").resolve("r.0.0" + MarshintineRegionXlav.EXT), new byte[]{1, 2, 3});
+        Files.createDirectories(root.resolve("worlds/highlands/regions"));
+        Files.write(root.resolve("worlds/highlands/regions").resolve("r.0.0" + MarshintineRegionXli.EXT), new byte[]{1, 2, 3});
         Files.write(level, new byte[0]);
         boolean legacy = MarshintineRegionStorage.isLegacyRealm("Glen Tilt", seed);
         String repaired = Files.readString(level, StandardCharsets.UTF_8);
@@ -48,7 +48,7 @@ public class V0132SaveAuditTest {
         check(Files.readAllLines(f).equals(List.of("a=3")) && !Files.exists(f.resolveSibling("x.rbinbt.tmp")), "writeAtomic replaces the whole file and leaves no temp file behind");
         String rs = src("MarshintineRegionStorage.java");
         int direct = 0; for (String l : rs.split("\n")) if (l.contains("Files.write(root.resolve(") || l.contains("Files.write(level,")) direct++;
-        check(direct == 0 && rs.contains("writeAtomic(root.resolve(\"level.rbinbt\")"), "level, structure, entity and stats files are all written atomically");
+        check(direct == 0 && (rs.contains("writeAtomic(root.resolve(\"level.rbinbt\")") || rs.contains("writeAtomic(MarshintineRealmLayout.label(realmRoot)")), "level, structure, entity and stats files are all written atomically");
         Path ships = tmp.resolve("ships").resolve("airships.dat");
         Files.createDirectories(ships.getParent());
         MarshintineAirships.save(ships, List.of(new MarshintineAirships.Ship(1, 2, 3, 45f, 1, 7)));

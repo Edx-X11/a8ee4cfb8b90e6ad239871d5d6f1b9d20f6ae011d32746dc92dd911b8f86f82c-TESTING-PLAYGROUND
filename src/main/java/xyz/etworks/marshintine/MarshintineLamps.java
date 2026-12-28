@@ -136,7 +136,7 @@ public final class MarshintineLamps {
     /** The colour of a Dyeable Candle group at a place in this dimension (white when unknown). */
     public static int placedRgb(int x, int y, int z) { Integer c = PLACED.get(key(dim(), x, y, z)); return c == null ? WHITE : c; }
     public static void open(MarshintineGameApp a, java.nio.file.Path realmDir) {
-        app = a; PLACED.clear(); dir = realmDir;
+        app = a; PLACED.clear(); dir = MarshintineRealmLayout.dataDir(realmDir);   /* v0.1.174 data/ */
         if (dir == null) return;
         java.nio.file.Path f = dir.resolve("candles.txt");
         if (!java.nio.file.Files.isRegularFile(f)) return;

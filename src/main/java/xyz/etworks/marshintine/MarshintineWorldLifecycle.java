@@ -25,6 +25,7 @@ public final class MarshintineWorldLifecycle {
 
     /** Resets the chunk world for the given project, loading the active-realm save or picking a spawn. */
     public void initRealm(RbiContentLoader.LoadedProject proj) {
+        if (app.activeRealmName != null) MarshintineRegionStorage.ensureLevelFile(app.activeRealmName, app.activeRealmSeed);   /* v0.1.174: whatever opens a realm (the menu, co-op, the showcase), an older one is moved to the new layout before anything reads it */
         InfiniteChunkWorld chunkWorld = app.chunkWorld;
         chunkWorld.strictAsync = false; // realm setup (spawn search, landmarks) is allowed to generate synchronously
         resetSessionState();
@@ -147,11 +148,11 @@ public final class MarshintineWorldLifecycle {
         w.pendingLoot.putAll(MarshintineLootEngine.PENDING_CHEST_LOOT);   // visual polish: unopened structure chests survive a save
         for (Map.Entry<String, int[]> e : app.display.data.entrySet()) w.display.put(e.getKey(), e.getValue().clone());   // v0.1.13
         app.mapData.save();   // discovered map pixels and pins (v0.1.5)
-        MarshintineScripting.saveState(dir.resolve("scripts_state.properties"));   // quest progress and game.store_* (v0.1.4)
+        MarshintineScripting.saveState(MarshintinePlayerData.inData(dir, "scripts_state.properties"));   /* v0.1.174 data/ */   // quest progress and game.store_* (v0.1.4)
         final java.util.Map<Integer, String> palette = MarshintineIdPalette.current();   // v0.1.17
         MarshintineSaveManager.submit(() -> {
             try {
-                MarshintineIdPalette.write(dir.resolve(MarshintineIdPalette.FILE), palette);
+                MarshintineIdPalette.write(MarshintineIdPalette.file(dir), palette);
                 MarshintinePlayerData.writePlayer(dir, p);
                 MarshintinePlayerData.writeWorld(dir, w);
             } catch (Exception e) {
@@ -163,7 +164,7 @@ public final class MarshintineWorldLifecycle {
     /** Loads player.dat and world.dat for the active world. Returns false when this world has no player yet. */
     private boolean loadActiveRealm() {
         java.nio.file.Path dir = MarshintineRealmStorage.getRealmFolder(app.activeRealmName, app.activeRealmSeed);
-        MarshintineScripting.loadState(dir.resolve("scripts_state.properties"));
+        MarshintineScripting.loadState(MarshintinePlayerData.inData(dir, "scripts_state.properties"));
         MarshintineBooks.open(dir);                          // v0.1.5: books/book_<id>.dat
         MarshintineFarTerrain.open(dir);                     /* v0.1.158 far_lod/: the land seen, for the far view */
         MarshintineMasonry.openRealm(dir);                   /* v0.1.160 masonry/: carved blocks and the template book */
@@ -278,7 +279,7 @@ public final class MarshintineWorldLifecycle {
     void openRulesAndPacks() {
         if (app.activeRealmName == null) return;
         java.nio.file.Path dir = MarshintineRealmStorage.getRealmFolder(app.activeRealmName, app.activeRealmSeed);
-        boolean newRealm = !java.nio.file.Files.exists(dir.resolve("world.dat"));
+        boolean newRealm = !MarshintinePlayerData.hasWorld(dir);   /* v0.1.174 data/world.dat */
         java.nio.file.Path packs = dir.resolve(MarshintineDataPacks.DIR);
         if (newRealm) MarshintineWorldStart.takePendingPacks(packs);
         java.util.List<MarshintineDataPacks.Pack> all = MarshintineDataPacks.activate(packs);
@@ -365,7 +366,7 @@ public final class MarshintineWorldLifecycle {
             return;
         }
         app.menu.realmNotice = null;
-        MarshintineRegionStorage.ensureLevelFile(realm.name, realm.numericSeed);
+        String moved = MarshintineRegionStorage.ensureLevelFile(realm.name, realm.numericSeed);   /* v0.1.174: an older realm moves to the new layout first (after a backup) */
         app.activeRealmName = realm.name; app.activeRealmSeed = realm.numericSeed;
         RbiContentLoader.LoadedProject lp = projectForSeed(app.baseProject, realm.numericSeed);
         MarshintineSaveManager.flush();
@@ -373,6 +374,7 @@ public final class MarshintineWorldLifecycle {
         MarshintineRegionStorage.loadRegionsIntoWorld(app.activeRealmName, app.activeRealmSeed, app.chunkWorld);
         settleLoadedWater();
         saveActiveRealm();
+        if (moved != null) app.chat.addMessage(moved.startsWith("realm moved") ? "THIS REALM WAS MOVED TO THE NEW FOLDER LAYOUT. A COPY OF THE OLD ONE IS IN ITS BACKUPS FOLDER." : "THE REALM COULD NOT BE MOVED TO THE NEW LAYOUT AND WAS LEFT AS IT WAS: " + moved.toUpperCase());
         MarshintineLoadingScreen.startForSpawn(Math.floorDiv((int) Math.floor(app.px), 16), Math.floorDiv((int) Math.floor(app.pz), 16), 1);
         app.menu.returnAllGridItems(); app.menu.screen = BetaMenuSystem.Screen.IN_GAME;
         app.cursorLocked = true; app.firstMouse = true;
@@ -394,6 +396,7 @@ public final class MarshintineWorldLifecycle {
             return;
         }
         if (app.net.joinHost(ip)) {
+            MarshintineRegionStorage.ensureLevelFile(realmName, seed);   /* v0.1.174: the local copy moves to the new layout too */
             app.activeRealmName = realmName; app.activeRealmSeed = seed;
             RbiContentLoader.LoadedProject lp = projectForSeed(app.baseProject, seed);
             MarshintineSaveManager.flush();

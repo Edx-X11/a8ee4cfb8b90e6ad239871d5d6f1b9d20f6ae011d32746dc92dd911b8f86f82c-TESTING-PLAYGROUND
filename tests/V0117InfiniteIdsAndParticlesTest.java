@@ -114,7 +114,7 @@ public class V0117InfiniteIdsAndParticlesTest {
         check(disp.get("f:1,2,3")[0] == 77777 && disp.get("f:1,2,3")[1] == 2 && disp.get("s:4,5,6")[2] == 77777 && disp.get("s:4,5,6")[5] == 90 && fires.get("k")[0] == 77777f && fires.get("k")[1] == 3f && fires.get("k")[4] == 29f,
                 "frames, stands and campfires are renumbered, their other numbers untouched");
         String life = Files.readString(ROOT.resolve("src/main/java/xyz/etworks/marshintine/MarshintineWorldLifecycle.java"));
-        check(life.contains("MarshintineIdPalette.open(dir)") && life.contains("MarshintineIdPalette.apply(remap, app.menu.invIds)") && life.contains("MarshintineIdPalette.write(dir.resolve(MarshintineIdPalette.FILE), palette)"),
+        check(life.contains("MarshintineIdPalette.open(dir)") && life.contains("MarshintineIdPalette.apply(remap, app.menu.invIds)") && (life.contains("MarshintineIdPalette.write(dir.resolve(MarshintineIdPalette.FILE), palette)") || life.contains("MarshintineIdPalette.write(MarshintineIdPalette.file(dir), palette)")),
                 "opening a realm reconciles its palette (inventories, chests, coffer, display, fires, ground items) and saving writes it");
         MarshintineItemRegistry.resetDynamicForTests();
     }

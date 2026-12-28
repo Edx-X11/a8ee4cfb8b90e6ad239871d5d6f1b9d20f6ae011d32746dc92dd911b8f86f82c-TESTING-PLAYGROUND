@@ -43,9 +43,9 @@ public class V01158FarLandTest {
         check("unseen land is left to the generator", MarshintineFarTerrain.captured(5000, 5000, 4) == null);
         check("a seen chunk marks its tiles for rebuilding", !MarshintineFarTerrain.STALE.isEmpty());
         MarshintineFarTerrain.save();
-        boolean file = Files.isRegularFile(dir.resolve("far_lod").resolve("r.0.-1.lod"));
+        boolean file = Files.isRegularFile(MarshintineRealmLayout.dataDir(dir).resolve("far_lod").resolve("r.0.-1.lod"));
         check("the far land is saved with the realm", file);
-        check("no temp file is left behind", !Files.exists(dir.resolve("far_lod").resolve("r.0.-1.lod.tmp")));
+        check("no temp file is left behind", !Files.exists(MarshintineRealmLayout.dataDir(dir).resolve("far_lod").resolve("r.0.-1.lod.tmp")));
         MarshintineFarTerrain.open(null);
         check("closing forgets it", MarshintineFarTerrain.captured(3 * 16 + 5, -2 * 16 + 5, 1) == null);
         MarshintineFarTerrain.open(dir);

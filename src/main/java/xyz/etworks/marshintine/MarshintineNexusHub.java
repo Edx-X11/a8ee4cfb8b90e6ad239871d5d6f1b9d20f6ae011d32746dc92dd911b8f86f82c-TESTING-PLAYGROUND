@@ -368,7 +368,7 @@ public final class MarshintineNexusHub {
     // ---- the way there and back ----
     /** Where the player stood in the Highlands before crossing (saved with the realm), or null. */
     public static double[] returnPos = null;
-    public static Path file(Path realmFolder) { return realmFolder.resolve("nexus.txt"); }
+    public static Path file(Path realmFolder) { return MarshintineRealmLayout.dataDir(realmFolder).resolve("nexus.txt"); }   /* v0.1.174 data/ */
     public static void load(Path f) {
         returnPos = null;
         if (f == null || !Files.isRegularFile(f)) return;

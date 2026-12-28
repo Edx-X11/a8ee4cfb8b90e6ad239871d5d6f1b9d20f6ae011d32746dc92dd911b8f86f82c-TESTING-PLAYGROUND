@@ -118,7 +118,7 @@ public final class MarshintineBlockPalette {
                 System.err.println("[PALETTE] could not convert " + realmDir.getFileName() + ": " + e.getMessage());
                 return "conversion failed (" + e.getMessage() + "); the realm was left as it was";
             }
-        } else if (saved == null && Files.exists(realmDir.resolve("world.dat"))) note = "palette written for an older realm (no blocks needed moving)";
+        } else if (saved == null && MarshintinePlayerData.hasWorld(realmDir)) note = "palette written for an older realm (no blocks needed moving)";
         try { write(realmDir); } catch (IOException e) { System.err.println("[PALETTE] could not write " + FILE + ": " + e.getMessage()); }
         return note;
     }
@@ -127,7 +127,7 @@ public final class MarshintineBlockPalette {
         List<Path> out = new ArrayList<>();
         if (!Files.isDirectory(realmDir)) return out;
         try (Stream<Path> s = Files.walk(realmDir)) {
-            s.filter(p -> p.getFileName().toString().endsWith(MarshintineRegionXlav.EXT))
+            s.filter(p -> p.getFileName().toString().endsWith(MarshintineRegionXli.EXT))   /* v0.1.174 */
              .filter(p -> !realmDir.relativize(p).toString().replace('\\', '/').startsWith("backups/"))
              .forEach(out::add);
         }
@@ -156,15 +156,11 @@ public final class MarshintineBlockPalette {
         remap = Map.copyOf(moves);
         try {
             for (Path r : regions(realmDir)) {
-                List<InfiniteChunkWorld.Chunk> chunks = MarshintineRegionXlav.parse(r);
+                List<InfiniteChunkWorld.Chunk> chunks = MarshintineRegionXli.parse(r);
                 if (chunks == null) continue;
                 List<MarshintineRegionStorage.ChunkSnapshot> out = new ArrayList<>();
-                for (InfiniteChunkWorld.Chunk c : chunks) {
-                    MarshintineRegionStorage.ChunkSnapshot cs = new MarshintineRegionStorage.ChunkSnapshot(c.cx, c.cz, c.sections, c.meta);
-                    cs.ext = c.ext;
-                    out.add(cs);
-                }
-                MarshintineRegionXlav.write(r, out);
+                for (InfiniteChunkWorld.Chunk c : chunks) out.add(MarshintineRegionXli.snapshotOf(c));
+                MarshintineRegionXli.writeAll(r, out);
                 done++;
             }
         } finally { remap = Map.of(); }

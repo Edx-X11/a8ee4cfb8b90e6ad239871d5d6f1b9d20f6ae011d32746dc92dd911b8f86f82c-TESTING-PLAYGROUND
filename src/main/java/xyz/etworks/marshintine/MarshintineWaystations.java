@@ -56,7 +56,7 @@ public final class MarshintineWaystations {
 
     /** Loads a realm's waystations (null closes). */
     public static void open(Path realmDir) {
-        STATIONS.clear(); SCROLLS.clear(); nextId = 1; nextScroll = 1; dir = realmDir;
+        STATIONS.clear(); SCROLLS.clear(); nextId = 1; nextScroll = 1; dir = MarshintineRealmLayout.dataDir(realmDir);   /* v0.1.174 data/ */
         if (dir == null) return;
         try {
             Path f = dir.resolve("waystations.txt");

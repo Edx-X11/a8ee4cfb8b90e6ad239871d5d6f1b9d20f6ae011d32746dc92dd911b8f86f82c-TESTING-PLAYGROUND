@@ -96,7 +96,7 @@ public class V0139LoreBooksTest {
         try {
             int lore = MarshintineLoreGen.loreNumber("cathedral", 9, 10, 70, 10, 2);
             MarshintineBooks.Book b = MarshintineBooks.resolve(MarshintineLoreGen.tagFor(lore), 9, 0, 0, null);
-            check(b.id > 0 && b.pages.equals(MarshintineLoreGen.generate(lore).pages) && Files.exists(dir.resolve("books").resolve("book_" + b.id + ".dat")), "opening one makes it a real book of the world, saved");
+            check(b.id > 0 && b.pages.equals(MarshintineLoreGen.generate(lore).pages) && Files.exists(MarshintineRealmLayout.dataDir(dir).resolve("books").resolve("book_" + b.id + ".dat")), "opening one makes it a real book of the world, saved");
             MarshintineBooks.Book again = MarshintineBooks.load(b.id);
             check(again != null && again.pages.equals(b.pages) && again.title.equals(b.title), "and it reads back the same");
             MarshintineWorldgenSettings on = MarshintineWorldgenSettings.defaults(); on.genVersion = MarshintineWorld114.GEN_VERSION; MarshintineTerrainGen.active = on;

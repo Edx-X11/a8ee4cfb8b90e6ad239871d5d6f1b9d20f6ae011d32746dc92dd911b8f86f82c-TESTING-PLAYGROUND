@@ -310,7 +310,7 @@ public final class MarshintineMasonry {
     /** Opens a realm's carvings (null forgets them). */
     public static void open(Path realmFolder) {
         CARVES.clear(); PER_CHUNK.clear(); DIRTY.clear();
-        dir = realmFolder == null ? null : realmFolder.resolve("masonry");
+        dir = realmFolder == null ? null : MarshintineRealmLayout.dataDir(realmFolder).resolve("masonry");   /* v0.1.174 data/masonry */
         if (dir == null || !Files.isDirectory(dir)) return;
         try (var st = Files.list(dir)) {
             for (Path f : (Iterable<Path>) st::iterator) {

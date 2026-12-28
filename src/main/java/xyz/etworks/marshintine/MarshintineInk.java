@@ -222,7 +222,7 @@ public final class MarshintineInk {
 
     public static void open(Path realmFolder) {
         FLAGS.clear();
-        file = realmFolder == null ? null : realmFolder.resolve("signs_ink.txt");
+        file = realmFolder == null ? null : MarshintineRealmLayout.dataDir(realmFolder).resolve("signs_ink.txt");   /* v0.1.174 */
         if (file == null || !Files.isRegularFile(file)) return;
         try {
             for (String l : Files.readAllLines(file)) {

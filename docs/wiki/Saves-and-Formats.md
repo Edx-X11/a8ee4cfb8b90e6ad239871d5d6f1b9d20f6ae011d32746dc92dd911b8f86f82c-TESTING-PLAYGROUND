@@ -2,37 +2,94 @@
 
 Realms live in the per-OS data folder (or next to the program in portable mode).
 
+## A realm's folder (v0.1.174)
+
+```
+<realm>/
+  realm.rbinbt          the realm's label: format, layout, name, seed, version, height, last played
+  gamerules.rbis        its game rules (RBIScript, one rule per line; edit it or use /gamerule)
+  blocks.palette        every block id and its name when the realm was last opened
+  datapacks/            its data packs
+  players/              <uuid>.dat, one per player profile, and compendium/<uuid>.txt
+  worlds/
+    highlands/          regions/ (r.X.Z.rbiregionxli), entities/, structures/, stats/
+    misty_veil/  hollow/  sky/  nexus/
+  data/                 world.dat and the rest of the realm's state: maps/, books/, masonry/, far_lod/,
+                        bees.txt, beds.txt, banners.txt, candles.txt, kilns.txt, waystations.txt, nexus.txt,
+                        voidnet.dat, airships.dat, id_palette.dat, scripts_state.properties ...
+  backups/              copies made before any upgrade
+```
+
+Before v0.1.174 the Highlands *were* the realm folder, the other worlds sat inside it under `dimensions/`, and
+around twenty files of realm state lay loose beside them. The first time an older realm is opened (in the game, by
+a joining player's local copy, or by the server), it is moved:
+
+1. **The whole realm is copied** to `backups/pre_layout_<time>/`, file for file. If the copy fails, nothing is
+   touched and the realm opens as it was.
+2. Every region is converted to `.rbiregionxli` and put in its world's `regions/` folder. A region that can't be
+   read is reported and stays in the backup.
+3. `level.rbinbt` becomes `realm.rbinbt` (with `layout=2`), the Compendium joins `players/`, and every other file
+   of realm state goes to `data/`.
+
+The game says in chat that the realm was moved and where the copy is. A realm that has been moved is never moved
+again, and an old realm is never saved over in the new layout before it has been moved. Code finds its files
+through `MarshintineRealmLayout` (`world`, `regions`, `data`, `dataDir`, `players`, `label`).
+
+## Region files: .rbiregionxli (v0.1.174)
+
+```
+file    = header | index | payload | int crc32(header | index)
+header  = "RBIXLI01" | int version (1) | int minY | int maxY | int chunkCount
+index   = chunkCount x { short slot | int offset | int length | int crc32(blob) | long savedAt }
+payload = one raw-deflated blob per chunk
+```
+
+A chunk blob holds its sections as palettes of **block ids** (a flattened block's id, an unstated block's own id such
+as Basalt's 349, or a legacy id) and its state sections (an unstated block's state is its state within the block).
+Compared with `.rbiregionxlav`:
+
+- **A checksum per chunk.** A damaged chunk is skipped and reported; the rest of the region loads. Before, one
+  bad byte lost all 1,024 chunks.
+- **Saves write only what changed.** Each chunk is encoded and compared with the copy on disk; a region whose
+  chunks are unchanged is not written at all, and unchanged chunks are copied across without being decoded.
+- **Chunks can be found by the index alone**, which is what streaming chunks in and out will need.
+
+Sections still carry their absolute Y, so a realm saved at one height loads into another.
+
+| Older file | Read |
+|---|---|
+| `*.rbiregionxlav` (v0.1.18..v0.1.173) | converted to `.rbiregionxli` by the layout upgrade |
+| `*.rbiregionsxla` (v0.1.2..v0.1.17) | converted the same way where no `.rbiregionxlav` existed |
+
 | File | Format |
 |---|---|
-| `region/*.rbiregionxlav` | magic `RBIXLAV1`, paletted sections with absolute Y, CRC32, atomic write (v0.1.18) |
-| `blocks.palette` | every block id and its name when the realm was last opened; moved ids are converted after a backup (v0.1.170, see [Blocks, Names and Ids](Blocks-and-Ids.md)) |
-| `region/*.rbiregionsxla` | older regions; read and migrated |
-| `world.dat` | spawn, time, chests and tagged trailing sections (`BOAT`, `CART`, `GENV`, `DROP`, `PRST`, ...) |
+| `data/world.dat` | spawn, time, chests and tagged trailing sections (`BOAT`, `CART`, `GENV`, `DROP`, `PRST`, ...) |
 | `players/<uuid>.dat` | one per player profile; `MarshintinePlayerData.VERSION` = 3 |
-| `compendium/<uuid>.txt` | advancements, kills, biomes visited (v0.1.20) |
+| `players/compendium/<uuid>.txt` | advancements, kills, biomes visited (v0.1.20) |
+| `blocks.palette` | see [Blocks, Names and Ids](Blocks-and-Ids.md) |
 
 Rules: formats grow by **appending** tagged sections; readers stop harmlessly at an unknown tag; ids are
-append-only; saved realms are never overwritten by migrations (old files are kept).
+append-only; saved realms are never overwritten by migrations (a full copy is made first).
 
 Wind Skiffs are stored as boats with a tagged heading (yaw + 3600), so the boat record did not change.
 
 ## Writing safely (v0.1.32)
 Every save file is written whole to a `.tmp` beside it and then moved over the old one (atomically where the file
 system allows): region files, `player.dat`, `world.dat`, `voidnet.dat`, `airships.dat`, the Compendium, the friends
-list, `options.properties` and the realm's text files (`level.rbinbt`, `data/world_structures.rbinbt`,
-`entities/entities.rbinbt`, `stats/advancements.rbinbt`, via `MarshintineRegionStorage.writeAtomic`). A crash
+list, `options.properties` and the realm's text files (`realm.rbinbt`, each world's `structures/world_structures.rbinbt`,
+`entities/entities.rbinbt` and `stats/advancements.rbinbt`, via `MarshintineRegionStorage.writeAtomic`). A crash
 mid-save leaves the previous file whole.
 
-`isLegacyRealm` decides whether a realm predates the current format by the `LEVEL_FORMAT_LINE` in `level.rbinbt`.
-If that line is missing but the realm's `region/` folder holds `.rbiregionxlav` files, the level file is treated
-as damaged and rewritten, and the realm opens normally.
+`isLegacyRealm` decides whether a realm predates the current format by the `LEVEL_FORMAT_LINE` in `realm.rbinbt`
+(or `level.rbinbt` in a realm not yet moved). If that line is missing but the realm has current regions, the label is
+treated as damaged and rewritten, and the realm opens normally.
 
 Loading refuses bad data rather than crashing: magic numbers and CRC32 checks, bounded counts, non-finite positions
 rejected, and inventory slots with a count outside 1..9999 emptied.
 
 ## Books, scrolls and signs (v0.1.143)
 
-Books and journals are saved one per file under the realm's `books/` folder. Since v0.1.143 a book can carry three
+Books and journals are saved one per file under the realm's `data/books/` folder (`books/` before v0.1.174). Since v0.1.143 a book can carry three
 optional trailing fields, written only when they differ from a plain book:
 
 - `kind=1` marks a scroll (one tall page per side, drawn between wooden rods).

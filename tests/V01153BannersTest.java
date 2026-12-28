@@ -32,7 +32,7 @@ public class V01153BannersTest {
         check("tag 0 is a plain white banner", MarshintineBanners.designOf(0).layers() == 0 && MarshintineBanners.designOf(0).base() == MarshintineBanners.WHITE);
         int t1 = MarshintineBanners.tagOf(d), t2 = MarshintineBanners.tagOf(MarshintineBanners.Design.parse(d.line()));
         check("the same design keeps one tag", t1 == t2 && t1 > 0);
-        check("banners.txt written", Files.readString(realm.resolve("banners.txt")).contains("saltire_4:#F4F1E8"));
+        check("banners.txt written", Files.readString(MarshintineRealmLayout.dataDir(realm).resolve("banners.txt")).contains("saltire_4:#F4F1E8"));
         MarshintineBanners.open(realm);
         check("designs reload with their tags", MarshintineBanners.designOf(t1).equals(d));
         MarshintineBanners.Design full = MarshintineBanners.plain(0);

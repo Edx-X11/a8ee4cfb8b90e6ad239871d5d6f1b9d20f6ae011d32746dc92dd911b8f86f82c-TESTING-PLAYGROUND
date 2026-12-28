@@ -70,7 +70,7 @@ public final class MarshintineBeds {
     static String key(int x, int y, int z) { return MarshintineStorage.dimension + ":" + x + "," + y + "," + z; }
 
     public static void open(Path realmDir) {
-        PLACED.clear(); dir = realmDir;
+        PLACED.clear(); dir = MarshintineRealmLayout.dataDir(realmDir);   /* v0.1.174 data/ */
         if (dir == null) return;
         Path f = dir.resolve("beds.txt");
         if (!Files.isRegularFile(f)) return;

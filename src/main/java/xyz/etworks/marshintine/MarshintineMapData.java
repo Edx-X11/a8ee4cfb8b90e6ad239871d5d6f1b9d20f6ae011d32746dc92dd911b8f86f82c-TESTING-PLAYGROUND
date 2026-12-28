@@ -43,7 +43,7 @@ public final class MarshintineMapData {
     public void open(Path realmDir, long worldSeed) {
         save();
         regions.clear(); dirty.clear(); pins.clear(); missing.clear();
-        dir = realmDir == null ? null : realmDir.resolve("maps");
+        dir = realmDir == null ? null : MarshintineRealmLayout.dataDir(realmDir).resolve("maps");   /* v0.1.174 data/maps */
         seed = worldSeed; scanRing = 0; lastCx = lastCz = Integer.MIN_VALUE; revision++;
         loadPins();
     }

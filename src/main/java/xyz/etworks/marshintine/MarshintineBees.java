@@ -108,7 +108,7 @@ public final class MarshintineBees {
     /** Loads a realm's hives (null closes, saving first). */
     public static void open(Path realmDir) {
         if (dirty) save();
-        HIVES.clear(); STATE.clear(); GONE.clear(); DIED.clear(); dirty = false; dir = realmDir;
+        HIVES.clear(); STATE.clear(); GONE.clear(); DIED.clear(); dirty = false; dir = MarshintineRealmLayout.dataDir(realmDir);   /* v0.1.174 data/ */
         if (dir == null) return;
         Path f = dir.resolve("bees.txt");
         if (!Files.isRegularFile(f)) return;

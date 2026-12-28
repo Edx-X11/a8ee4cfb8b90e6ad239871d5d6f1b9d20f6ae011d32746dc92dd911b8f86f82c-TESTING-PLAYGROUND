@@ -160,7 +160,7 @@ public class V018Test {
         check(read != null && read.x == 12, "a realm from before v0.1.8 still loads its player.dat");
         pl.x = 99; MarshintinePlayerData.writePlayer(realm, pl);
         check(Files.exists(realm.resolve("players").resolve(p.uuid() + ".dat")) && MarshintinePlayerData.readPlayer(realm).x == 99
-                && Files.size(realm.resolve("player.dat")) > 0, "saving writes players/<uuid>.dat and leaves player.dat alone");
+                && Files.size(MarshintinePlayerData.legacyPlayerFile(realm))   /* v0.1.174 data/player.dat */ > 0, "saving writes players/<uuid>.dat and leaves player.dat alone");
         MarshintineSession.current = null;
     }
 

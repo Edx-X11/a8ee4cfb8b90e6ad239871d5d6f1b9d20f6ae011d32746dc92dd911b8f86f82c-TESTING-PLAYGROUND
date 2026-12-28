@@ -48,7 +48,8 @@ public class MarshintineRealmStorage {
     private static void saveRealmStateNow(String realmName, long seed, double px, double py, double pz, float yaw, float pitch, int health, int hunger, int dayCounter, long savedAt) {
         try {
             Path dir = getRealmFolder(realmName, seed);
-            Path meta = dir.resolve("realm.dat");
+            Path meta = MarshintinePlayerData.inData(dir, "realm.dat");   /* v0.1.174 data/realm.dat */
+            Files.createDirectories(meta.getParent());
             List<String> lines = Arrays.asList(
                 "name=" + (realmName == null ? "Highland Realm" : realmName),
                 "seed=" + seed,
@@ -72,7 +73,7 @@ public class MarshintineRealmStorage {
     public static Map<String, String> loadRealmState(String realmName, long seed) {
         Map<String, String> out = new HashMap<>();
         try {
-            Path meta = getRealmFolder(realmName, seed).resolve("realm.dat");
+            Path meta = MarshintinePlayerData.inData(getRealmFolder(realmName, seed), "realm.dat");   /* v0.1.174 */
             if (!Files.exists(meta)) return out;
             for (String raw : Files.readAllLines(meta, StandardCharsets.UTF_8)) {
                 int eq = raw.indexOf('=');

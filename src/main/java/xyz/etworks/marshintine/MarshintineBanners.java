@@ -315,7 +315,7 @@ public final class MarshintineBanners {
     static final Map<Design, Integer> DESIGN_IDS = new HashMap<>();
     static Path dir;
     public static synchronized void open(Path realmDir) {
-        DESIGNS.clear(); DESIGN_IDS.clear(); TEX.clear(); dir = realmDir;
+        DESIGNS.clear(); DESIGN_IDS.clear(); TEX.clear(); dir = MarshintineRealmLayout.dataDir(realmDir);   /* v0.1.174 data/ */
         if (dir == null) return;
         Path f = dir.resolve("banners.txt");
         if (!Files.isRegularFile(f)) return;

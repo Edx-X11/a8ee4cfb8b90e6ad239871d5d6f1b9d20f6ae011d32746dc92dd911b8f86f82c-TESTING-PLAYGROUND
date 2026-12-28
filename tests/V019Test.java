@@ -86,7 +86,7 @@ public class V019Test {
         MarshintineRegionStorage.dimension = MarshintineMistyVeil.DIR;
         Path root = MarshintineRegionStorage.initWorldDirectories("v019test", 1L);
         MarshintineRegionStorage.dimension = old;
-        check(root.toString().replace('\\', '/').endsWith("dimensions/misty_veil") && Files.isDirectory(root.resolve("region")), "Veil regions are saved under the realm's dimensions/misty_veil");
+        check(root.toString().replace('\\', '/').endsWith("worlds/misty_veil") && Files.isDirectory(root.resolve("regions")), "Veil regions are saved under the realm's worlds/misty_veil (dimensions/misty_veil before v0.1.174)");
         try { Path realm = MarshintineRealmStorage.getRealmFolder("v019test", 1L); try (var s = Files.walk(realm)) { s.sorted(Comparator.reverseOrder()).forEach(p -> p.toFile().delete()); } } catch (Exception ignored) { }
     }
 

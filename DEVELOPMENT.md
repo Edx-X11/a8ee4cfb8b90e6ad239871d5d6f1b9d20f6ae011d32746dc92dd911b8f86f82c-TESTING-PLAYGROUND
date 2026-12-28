@@ -62,10 +62,14 @@ section per fix (what broke, where, what must stay). Read the newest ones before
 - Done in v0.1.173: The Great Unstating (171 blocks that lived in a host block's states have their own ids, their
   items'; names, commands, the palette, structures, scripts and F3 use them; saves unchanged).
 - v0.1.173 The Great Unstating: 171 blocks that lived in other blocks' states get their own ids (their items'); names, commands, palette, structures, scripts and F3 use them; saves unchanged.
-- Next: v0.1.174 **XLI regions, the taller world and the new realm layout** (`.rbiregionxli`: chunks indexed inside the
-  region, native 16-bit palettes that store unstated and flattened ids directly, a checksum per chunk, worlds much
-  taller, e.g. Y -8192..8191; realms laid out as `realm.rbinbt`, `gamerules.config`, `blocks.palette`, `datapacks/`,
-  `players/`, `worlds/<highlands|sky|hollow|misty_veil|nexus>/`, `backups/`; old realms converted once after a backup).
+- Done in v0.1.174: XLI regions and the new realm layout (`.rbiregionxli`: an index, a checksum per chunk, only
+  changed regions written, blocks stored by their own ids; realms laid out as `realm.rbinbt`, `gamerules.rbis`,
+  `blocks.palette`, `datapacks/`, `players/`, `worlds/<highlands|misty_veil|hollow|sky|nexus>/`, `data/`, `backups/`;
+  older realms moved once after a full backup).
+- v0.1.174 XLI regions and the realm layout: per-chunk checksums, saves that write only what changed, blocks stored by their own ids; realms laid out as worlds/, data/, players/, realm.rbinbt; older realms moved once after a full backup.
+- Next: v0.1.175 **The Taller World** (worlds much taller, e.g. Y -8192..8191; the regions already address sections by
+  absolute Y), then **streaming chunks** (load chunks from their region when needed and let far ones go, using the
+  XLI index, so memory no longer grows with everything ever built).
 - Then: Smokehouse and Bloomery, Highland woods and Stonecrust Logs, the paint pot and harling, wool, tartan and carpets,
   the Controller Overhaul, the Highland Larder (crops, cooking, food you can set down, Glowbells), Feats
   (achievements), brewing and the copper still, pack sync and Server Textures for servers.

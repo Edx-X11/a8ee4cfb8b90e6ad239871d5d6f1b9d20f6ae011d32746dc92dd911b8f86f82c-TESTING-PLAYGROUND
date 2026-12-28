@@ -93,7 +93,7 @@ public final class MarshintineVoidNet {
         } catch (IOException | RuntimeException e) { System.out.println("[VOIDNET] unreadable, starting empty: " + e); }
         return s;
     }
-    public static Path file(Path realmFolder) { return realmFolder.resolve("voidnet.dat"); }
+    public static Path file(Path realmFolder) { return MarshintineRealmLayout.dataDir(realmFolder).resolve("voidnet.dat"); }   /* v0.1.174 data/ */
 
     // ---- networks ---------------------------------------------------------------------------------------------------
     /** A network found from one of its parts: its drives (positions), whether a core powers it, and its size. */
