@@ -58,7 +58,9 @@ public class XlaTest {
         MarshintinePlayerData.Player r = MarshintinePlayerData.readPlayer(worldA);
         check(r != null && r.x == 10.5 && r.y == -42.0 && r.health == 14 && r.hunger == 17, "player.dat restores position (also below Y 0), health and hunger");
         check(r.invIds[0] == 143 && r.invIds[8] == 161 && r.invCounts[8] == 64 && r.backpackIds[3] == 156, "inventory and backpack keep item ids above 127 (Paper 143, Ripe Barley 161, Sea Ice 156)");
-        check(Files.exists(worldA.resolve("player.dat")) && MarshintinePlayerData.readPlayer(worldB) == null, "player.dat lives in its own world folder; another world has none");
+        // v0.1.174 realm layout: a new realm keeps player.dat in its data/ folder, never loose beside the label
+        check(Files.exists(MarshintineRealmLayout.data(worldA).resolve("player.dat")) && !Files.exists(worldA.resolve("player.dat"))
+                && MarshintinePlayerData.readPlayer(worldB) == null, "player.dat lives in its own world's data folder; another world has none");
         MarshintinePlayerData.World wd = new MarshintinePlayerData.World();
         wd.spawnX = 1; wd.spawnY = 70; wd.spawnZ = 2; wd.worldTime = 0.3f; wd.chestIds.put("1,2,3", new int[27]); wd.chestIds.get("1,2,3")[4] = 165; wd.chestCounts.put("1,2,3", new int[27]);
         MarshintinePlayerData.writeWorld(worldA, wd);

@@ -14,7 +14,7 @@ public class MaintenanceTest {
     static String src(String f) throws Exception { return Files.readString(ROOT.resolve("src/main/java/xyz/etworks/marshintine/" + f), StandardCharsets.UTF_8); }
 
     public static void main(String[] a) throws Exception {
-        inventory(); terminal(); voidNetAudit(); airshipAudit(); marshdustAudit(); nightlyRelease(); machinesAudit(); nexusAudit(); beesAudit(); ciJdkFallback(); joining(); scrolling(); smallWindows();
+        inventory(); terminal(); voidNetAudit(); airshipAudit(); marshdustAudit(); nightlyRelease(); machinesAudit(); nexusAudit(); beesAudit(); regionSaveAudit(); ciJdkFallback(); joining(); scrolling(); smallWindows();
         System.out.println(fails == 0 ? "ALL MAINTENANCE CHECKS PASSED" : fails + " CHECK(S) FAILED");
         System.exit(fails > 0 ? 1 : 0);
     }
@@ -381,6 +381,54 @@ public class MaintenanceTest {
         check(dm > 0 && rm > dm && kl > rm && kl - rm < 120, "a bee killed in damageMob is marked killed, so it is not sent back to its hive");
         check(bees.contains("boolean silk = byHand(g, x, y, z) && g.heldEnch(MarshintineEnchants.SILK_TOUCH) > 0;"), "a blast never keeps a colony in the item because of the Silk Touch tool in the player's hand");
         check(bees.contains("Hive h = HIVES.get(key(b.hd, b.hx, b.hy, b.hz));") && bees.contains("b.hd == h.dim && b.hx == h.x"), "a bee's home is looked up in the world its hive is in");
+    }
+
+    /** Maintenance 2026-12-28: v0.1.174 .rbiregionxli saves never write over a region they could not read; layout moves keep every .old. */
+    static InfiniteChunkWorld.Chunk chunkWith(int cx, int cz, int id) {
+        InfiniteChunkWorld.Chunk c = new InfiniteChunkWorld.Chunk(cx, cz);
+        int s = InfiniteChunkWorld.sectionOf(64); c.sections[s] = new byte[4096]; Arrays.fill(c.sections[s], (byte) id);
+        return c;
+    }
+    static void regionSaveAudit() throws Exception {
+        Path dir = Files.createTempDirectory("xlisave");
+        Path rf = dir.resolve("r.0.0" + MarshintineRegionXli.EXT);
+        MarshintineRegionXli.save(rf, List.of(MarshintineRegionXli.snapshotOf(chunkWith(1, 1, 3)), MarshintineRegionXli.snapshotOf(chunkWith(2, 1, 4))));
+        byte[] good = Files.readAllBytes(rf);
+        // a region written by a newer version: refused, left byte for byte
+        byte[] newer = good.clone(); newer[11] = 2; Files.write(rf, newer);
+        boolean refused = false;
+        try { MarshintineRegionXli.save(rf, List.of(MarshintineRegionXli.snapshotOf(chunkWith(3, 1, 5)))); } catch (MarshintineRegionXli.NewerRegionException e) { refused = true; }
+        check(refused && Arrays.equals(newer, Files.readAllBytes(rf)), "a region saved by a newer version is never written over (its other chunks used to be wiped)");
+        // a region that can't be read right now (here: a folder in its place): the save throws, nothing is touched
+        Path locked = dir.resolve("r.5.5" + MarshintineRegionXli.EXT); Files.createDirectories(locked);
+        boolean threw = false;
+        try { MarshintineRegionXli.save(locked, List.of(MarshintineRegionXli.snapshotOf(chunkWith(160, 160, 5)))); } catch (java.io.IOException e) { threw = true; }
+        check(threw && Files.isDirectory(locked), "a region that can't be read is skipped this save, not replaced by the changed chunks alone");
+        // a damaged region: kept beside it as .damaged before the save replaces it
+        byte[] bad = good.clone(); bad[bad.length - 1] ^= 0x5A; Files.write(rf, bad);
+        boolean wrote = MarshintineRegionXli.save(rf, List.of(MarshintineRegionXli.snapshotOf(chunkWith(3, 1, 5))));
+        Path aside = dir.resolve(rf.getFileName() + ".damaged");
+        check(wrote && Files.exists(aside) && Arrays.equals(bad, Files.readAllBytes(aside)) && MarshintineRegionXli.readIndex(rf) != null,
+                "a damaged region is kept as .damaged (byte for byte) before the save writes a new one");
+        Files.write(rf, bad);
+        MarshintineRegionXli.save(rf, List.of(MarshintineRegionXli.snapshotOf(chunkWith(3, 1, 6))));
+        check(Files.exists(dir.resolve(rf.getFileName() + ".damaged2")) && Arrays.equals(bad, Files.readAllBytes(aside)), "a second damaged copy never replaces the first (.damaged2)");
+        // the normal path is unchanged: chunks not given are kept
+        Path rg = dir.resolve("r.1.0" + MarshintineRegionXli.EXT);
+        MarshintineRegionXli.save(rg, List.of(MarshintineRegionXli.snapshotOf(chunkWith(33, 1, 3)), MarshintineRegionXli.snapshotOf(chunkWith(34, 1, 4))));
+        MarshintineRegionXli.save(rg, List.of(MarshintineRegionXli.snapshotOf(chunkWith(34, 1, 7))));
+        check(MarshintineRegionXli.readIndex(rg).size() == 2 && !Files.exists(dir.resolve(rg.getFileName() + ".damaged")), "a readable region keeps the chunks a save doesn't give, and nothing is set aside");
+        // one bad region never stops the others in a save
+        String rs = src("MarshintineRegionStorage.java");
+        int at = rs.indexOf("MarshintineRegionXli.save(MarshintineRealmLayout.regions(root)");
+        check(at > 0 && rs.substring(Math.max(0, at - 12), at).contains("try {") && rs.substring(at, at + 400).contains("catch (Exception one)"), "saveFullRealmSnapshot saves each region in its own try");
+        check(src("MarshintineRegionXli.java").contains("Map<Integer, Entry> have = existing(path);"), "MarshintineRegionXli.save reads the old region through existing(), not readIndex()");
+        // the layout move keeps both files, and never an earlier .old
+        Path from = dir.resolve("from.txt"), to = dir.resolve("moved").resolve("world.dat");
+        Files.createDirectories(to.getParent()); Files.writeString(to, "now"); Files.writeString(to.resolveSibling("world.dat.old"), "first"); Files.writeString(from, "second");
+        MarshintineRealmLayout.moveIfThere(from, to);
+        check(Files.readString(to).equals("now") && Files.readString(to.resolveSibling("world.dat.old")).equals("first") && Files.readString(to.resolveSibling("world.dat.old2")).equals("second"),
+                "the v0.1.174 layout move keeps the file there, an earlier .old, and the moved one (.old2)");
     }
 
     static void ciJdkFallback() throws Exception {

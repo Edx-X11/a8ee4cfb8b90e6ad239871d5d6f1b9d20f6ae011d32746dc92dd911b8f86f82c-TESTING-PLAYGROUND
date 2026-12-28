@@ -200,9 +200,10 @@ public final class MarshintineRealmLayout {
             return n;
         }
         Files.createDirectories(to.getParent());
-        if (Files.exists(to)) {   // never overwrite: keep both
+        if (Files.exists(to)) {   // never overwrite: keep both (maintenance 2026-12-28: nor an earlier .old)
             Path alt = to.resolveSibling(to.getFileName() + ".old");
-            Files.move(from, alt, StandardCopyOption.REPLACE_EXISTING);
+            for (int i = 2; Files.exists(alt); i++) alt = to.resolveSibling(to.getFileName() + ".old" + i);
+            Files.move(from, alt);
         } else Files.move(from, to);
         return 1;
     }

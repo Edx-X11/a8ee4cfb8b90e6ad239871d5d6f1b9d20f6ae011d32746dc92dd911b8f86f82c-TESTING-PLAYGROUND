@@ -191,12 +191,30 @@ public final class MarshintineRegionXli {
     public static Map<Integer, Entry> readIndex(Path path) {
         if (path == null || !Files.isRegularFile(path)) return null;
         try {
-            byte[] all = Files.readAllBytes(path);
+            return indexOf(Files.readAllBytes(path), path, new int[1]);
+        } catch (Exception e) {
+            System.err.println("[REGION] skipped damaged region " + path.getFileName() + ": " + e.getMessage());
+            return null;
+        }
+    }
+
+    /** Maintenance 2026-12-28: a region written by a newer version. Never written over. */
+    public static final class NewerRegionException extends IOException {
+        NewerRegionException(String m) { super(m); }
+    }
+
+    /**
+     * The entries of a region file's bytes by slot. Throws {@link NewerRegionException} for a newer format and
+     * IOException for a damaged file; {@code skipped[0]} counts entries that pointed outside the file.
+     */
+    static Map<Integer, Entry> indexOf(byte[] all, Path path, int[] skipped) throws IOException {
+        {
             DataInputStream in = new DataInputStream(new ByteArrayInputStream(all));
             byte[] magic = new byte[8]; in.readFully(magic);
             if (!Arrays.equals(magic, MAGIC)) throw new IOException("not an RBIXLI01 region");
             int version = in.readInt();
-            if (version != VERSION) throw new IOException("region format v" + version + " is newer than Alpha " + MarshintineVersion.NUMBER);
+            if (version > VERSION) throw new NewerRegionException("region format v" + version + " is newer than Alpha " + MarshintineVersion.NUMBER);
+            if (version != VERSION) throw new IOException("bad region format v" + version);
             in.readInt(); in.readInt();
             int count = in.readInt();
             if (count < 0 || count > SLOTS) throw new IOException("bad chunk count " + count);
@@ -210,15 +228,39 @@ public final class MarshintineRegionXli {
             for (int i = 0; i < count; i++) {
                 int slot = in.readUnsignedShort(), off = in.readInt(), len = in.readInt(), c = in.readInt();
                 long at = in.readLong();
-                if (slot >= SLOTS || off < 0 || len < 0 || payloadStart + (long) off + len > payloadEnd) { damagedChunks++; System.err.println("[REGION] " + path.getFileName() + ": chunk slot " + slot + " points outside the file"); continue; }
+                if (slot >= SLOTS || off < 0 || len < 0 || payloadStart + (long) off + len > payloadEnd) { damagedChunks++; skipped[0]++; System.err.println("[REGION] " + path.getFileName() + ": chunk slot " + slot + " points outside the file"); continue; }
                 byte[] blob = Arrays.copyOfRange(all, payloadStart + off, payloadStart + off + len);
                 out.put(slot, new Entry(slot, blob, c, at));
             }
             return out;
-        } catch (Exception e) {
-            System.err.println("[REGION] skipped damaged region " + path.getFileName() + ": " + e.getMessage());
-            return null;
         }
+    }
+
+    /**
+     * Maintenance 2026-12-28: the region already on disk, for {@link #save}. Null when there is none. A file that
+     * can't be read right now (locked by a sync tool or antivirus) or was written by a newer version throws, so
+     * nothing is written over it. A damaged file is kept beside the region as {@code .damaged} (a copy, if only some
+     * entries were lost) before the save replaces it.
+     */
+    static Map<Integer, Entry> existing(Path path) throws IOException {
+        if (!Files.exists(path)) return null;
+        byte[] all = Files.readAllBytes(path);   // an I/O error propagates: this save skips the region, the next one retries
+        int[] skipped = new int[1];
+        Map<Integer, Entry> have;
+        try { have = indexOf(all, path, skipped); }
+        catch (NewerRegionException e) { throw new NewerRegionException(path.getFileName() + ": " + e.getMessage() + "; not writing over it"); }
+        catch (IOException | RuntimeException damaged) { keepAside(path, all, damaged.getMessage()); return null; }
+        if (skipped[0] > 0) keepAside(path, all, skipped[0] + " chunk entries outside the file");
+        return have;
+    }
+
+    /** Copies a region's bytes to a free {@code <name>.damaged[N]} beside it. */
+    static Path keepAside(Path path, byte[] all, String why) throws IOException {
+        Path aside = path.resolveSibling(path.getFileName() + ".damaged");
+        for (int i = 2; Files.exists(aside); i++) aside = path.resolveSibling(path.getFileName() + ".damaged" + i);
+        Files.write(aside, all, StandardOpenOption.CREATE_NEW);
+        System.err.println("[REGION] " + path.getFileName() + " was damaged (" + why + "); kept as " + aside.getFileName() + " before saving");
+        return aside;
     }
 
     /** Every chunk of a region that reads back whole; a damaged chunk is reported and skipped. Null if the file is unusable. */
@@ -249,7 +291,7 @@ public final class MarshintineRegionXli {
      * the file was written.
      */
     public static synchronized boolean save(Path path, List<MarshintineRegionStorage.ChunkSnapshot> chunks) throws IOException {
-        Map<Integer, Entry> have = readIndex(path);
+        Map<Integer, Entry> have = existing(path);   /* maintenance 2026-12-28: never readIndex here (null for a locked, newer or damaged file wiped the region's other chunks) */
         Map<Integer, Entry> next = have == null ? new TreeMap<>() : new TreeMap<>(have);
         boolean changed = have == null && !chunks.isEmpty();
         long now = System.currentTimeMillis();

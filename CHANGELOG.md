@@ -43,6 +43,19 @@
 - **Tests:** V01174RealmLayoutTest runs 33 checks. I also converted a real realm made by v0.1.173: 19 chunks, every block and state the same.
 - Removed Attam.
 
+Maintenance fixes made on 28 December (in v0.1.174's files):
+- **A region the game can't read is never saved over.** When a region file couldn't be read at save time, the save
+  wrote a fresh file holding only the chunks changed this session, and every other chunk in those 32 x 32 chunks was
+  lost. That could happen when a sync tool such as OneDrive or an antivirus held the file for a moment, when the
+  realm had been opened in a newer version, or when the file was damaged. Now a locked file is left alone and saved
+  at the next autosave, a newer version's file is never written over, and a damaged file is kept beside it as
+  `.damaged` before a new one is written. One region that can't be saved no longer stops the others.
+- **The layout move keeps every copy.** If a file was moved onto a name that was already taken, it went to `.old`,
+  replacing any `.old` already there. It now takes the next free name (`.old2`, `.old3` ...).
+- **CI is green again.** XlaTest still looked for `player.dat` loose in the realm folder; since v0.1.174 a new realm
+  keeps it in `data/`, so the check now looks there.
+- Tests: MaintenanceTest (regionSaveAudit, 8 new checks); XlaTest updated.
+
 ## Alpha v0.1.173: The Great Unstating
 
 - **Every block now has a number of its own.** Before the Flattening, 171 blocks were squeezed into the states of other blocks: Basalt was "Smooth Stone, state 3", every coloured torch was a Rose Torch in disguise. Now each has its own id, and it's simply the id of its item: Basalt is 349, the Wooden Barrel 345, the Gold Torch 756.

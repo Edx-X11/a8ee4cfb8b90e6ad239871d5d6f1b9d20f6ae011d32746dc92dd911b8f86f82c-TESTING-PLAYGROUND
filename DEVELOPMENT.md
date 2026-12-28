@@ -409,6 +409,8 @@ and adventure mod, a sky dimension, a giant-creature mod); everything we make is
   wired into the game (dead code): nothing to audit until they are. FarmingEngine was audited in v0.1.134.
 - Done 2026-12-27 (`MaintenanceTest.beesAudit`): bees (bees lost on a change of world, `Bee.hd`, `settleRemoved`,
   `killed`; a blast kept a colony with Silk Touch in hand). Not yet audited: banners/beds files, waystations.
+- Done 2026-12-28 (`MaintenanceTest.regionSaveAudit`): v0.1.174 realm layout and XLI regions (a save never writes
+  over a region it couldn't read: locked, newer or damaged; layout moves keep every `.old`).
 - Parallel runs: fetch and rebase on `origin/main` right before committing; never commit whole files from an older
   checkout (the v0.1.87 commit silently undid the 2026-12-23 fixes that way).
 

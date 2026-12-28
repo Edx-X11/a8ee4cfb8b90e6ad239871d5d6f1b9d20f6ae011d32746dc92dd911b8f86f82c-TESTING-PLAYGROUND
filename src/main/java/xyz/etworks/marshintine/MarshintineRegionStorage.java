@@ -174,7 +174,8 @@ public class MarshintineRegionStorage {
                     byRegion.computeIfAbsent("r." + rx + "." + rz, k -> new ArrayList<>()).add(c);
                 }
                 for (Map.Entry<String, List<ChunkSnapshot>> e : byRegion.entrySet()) {
-                    MarshintineRegionXli.save(MarshintineRealmLayout.regions(root).resolve(e.getKey() + MarshintineRegionXli.EXT), e.getValue());   // v0.1.174
+                    try { MarshintineRegionXli.save(MarshintineRealmLayout.regions(root).resolve(e.getKey() + MarshintineRegionXli.EXT), e.getValue()); }   // v0.1.174
+                    catch (Exception one) { System.err.println("[REGION] " + e.getKey() + " not saved this time: " + one.getMessage()); }   /* maintenance 2026-12-28: one region that can't be written (locked, newer) never stops the others */
                 }
             }
         } catch (Exception ex) {
