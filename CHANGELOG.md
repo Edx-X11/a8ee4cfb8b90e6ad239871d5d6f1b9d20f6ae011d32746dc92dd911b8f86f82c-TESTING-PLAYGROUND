@@ -18,6 +18,22 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.179: World of Colour
+
+- **Wool in sixteen colours**: Heather Wool and any dye make the wool nearest that dye's colour. There are more than forty dyes, and every one of them now has a use on wool.
+- **Four natural fleeces**, the undyed colours of the old island sheep: **Cream** (wool and a bone), **Fawn** (wool and wheat), **Moorit** brown (wool and peat) and **Hebridean Grey** (wool and slate).
+- **A dye used on placed wool or a carpet dyes it** where it stands.
+- **Carpets**: two wool side by side make three. A carpet lies a sixteenth of a block thick.
+- **Six original tartans**: Marshintine, Old Valley Hunting, Heather Dress, Lopan Isles, Peat Moss and Rowan. Each is woven thread by thread in a real 2/2 twill, so the colours mix where the threads cross. Four wool of a tartan's colours in a square make four, and tartan makes carpets too. For now you craft tartan at the workbench; weaving it at the Loom is still to come.
+- **Harling**: the rough-cast lime render on Highland houses, with its pebbles standing out of the lime. Calcite and Gravisand over two gravel make four White Harling.
+- **Paint Pots** of limewash in six colours: White, Ochre, Castle Pink, Duck-Egg, Sage and Heather. Make one from a bowl, calcite and a dye, then use it on harling to wash it. A pot lasts 24 walls, then you get the bowl back.
+- **Better leaves and bark for the Highland woods**:
+  - The bark is redrawn with deep furrows and raised plates. Pine bark flakes orange, rowan bark is smooth with pale pores, and alder bark is finely furrowed.
+  - Leaves are drawn in two layers, front and back, with each leaf shaded on its own and gaps of sky through the crown.
+- Everything is painted at full 64 px detail.
+- 42 new checks.
+- Removed Attam.
+
 ## Alpha v0.1.178: Highland Woods
 
 - **Three native Highland trees**, each with its own log, planks, leaves and sapling:

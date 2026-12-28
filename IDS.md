@@ -561,6 +561,70 @@ Creature kinds 23 (Storm Sentinel) and 24 (Sky Wisp) are the citadel guardians (
 | 931 | alder_sapling | Alder Sapling | flattened sapling, a crossed sprite (carrier Valley Sapling 23) (v0.1.178) |
 | 932 | rowan_berries | Rowan Berries | food (v0.1.178) |
 | 933 | stonecrust_log | Stonecrust Log | flattened log, lies along its axis (carrier Timber Log 4) (v0.1.178) |
+| 934 | white_wool | White Wool | flattened wool cube (carrier Heather Wool 30) (v0.1.179) |
+| 935 | orange_wool | Orange Wool | flattened wool cube (carrier Heather Wool 30) (v0.1.179) |
+| 936 | magenta_wool | Magenta Wool | flattened wool cube (carrier Heather Wool 30) (v0.1.179) |
+| 937 | light_blue_wool | Light Blue Wool | flattened wool cube (carrier Heather Wool 30) (v0.1.179) |
+| 938 | yellow_wool | Yellow Wool | flattened wool cube (carrier Heather Wool 30) (v0.1.179) |
+| 939 | lime_wool | Lime Wool | flattened wool cube (carrier Heather Wool 30) (v0.1.179) |
+| 940 | pink_wool | Pink Wool | flattened wool cube (carrier Heather Wool 30) (v0.1.179) |
+| 941 | grey_wool | Grey Wool | flattened wool cube (carrier Heather Wool 30) (v0.1.179) |
+| 942 | light_grey_wool | Light Grey Wool | flattened wool cube (carrier Heather Wool 30) (v0.1.179) |
+| 943 | cyan_wool | Cyan Wool | flattened wool cube (carrier Heather Wool 30) (v0.1.179) |
+| 944 | purple_wool | Purple Wool | flattened wool cube (carrier Heather Wool 30) (v0.1.179) |
+| 945 | blue_wool | Blue Wool | flattened wool cube (carrier Heather Wool 30) (v0.1.179) |
+| 946 | brown_wool | Brown Wool | flattened wool cube (carrier Heather Wool 30) (v0.1.179) |
+| 947 | green_wool | Green Wool | flattened wool cube (carrier Heather Wool 30) (v0.1.179) |
+| 948 | red_wool | Red Wool | flattened wool cube (carrier Heather Wool 30) (v0.1.179) |
+| 949 | black_wool | Black Wool | flattened wool cube (carrier Heather Wool 30) (v0.1.179) |
+| 950 | cream_fleece | Cream Fleece | flattened wool cube (carrier Heather Wool 30) (v0.1.179) |
+| 951 | fawn_fleece | Fawn Fleece | flattened wool cube (carrier Heather Wool 30) (v0.1.179) |
+| 952 | moorit_fleece | Moorit Fleece | flattened wool cube (carrier Heather Wool 30) (v0.1.179) |
+| 953 | hebridean_grey_fleece | Hebridean Grey Fleece | flattened wool cube (carrier Heather Wool 30) (v0.1.179) |
+| 954 | white_carpet | White Carpet | flattened carpet, 1/16 thick (carrier Lily Pad 230) (v0.1.179) |
+| 955 | orange_carpet | Orange Carpet | flattened carpet, 1/16 thick (carrier Lily Pad 230) (v0.1.179) |
+| 956 | magenta_carpet | Magenta Carpet | flattened carpet, 1/16 thick (carrier Lily Pad 230) (v0.1.179) |
+| 957 | light_blue_carpet | Light Blue Carpet | flattened carpet, 1/16 thick (carrier Lily Pad 230) (v0.1.179) |
+| 958 | yellow_carpet | Yellow Carpet | flattened carpet, 1/16 thick (carrier Lily Pad 230) (v0.1.179) |
+| 959 | lime_carpet | Lime Carpet | flattened carpet, 1/16 thick (carrier Lily Pad 230) (v0.1.179) |
+| 960 | pink_carpet | Pink Carpet | flattened carpet, 1/16 thick (carrier Lily Pad 230) (v0.1.179) |
+| 961 | grey_carpet | Grey Carpet | flattened carpet, 1/16 thick (carrier Lily Pad 230) (v0.1.179) |
+| 962 | light_grey_carpet | Light Grey Carpet | flattened carpet, 1/16 thick (carrier Lily Pad 230) (v0.1.179) |
+| 963 | cyan_carpet | Cyan Carpet | flattened carpet, 1/16 thick (carrier Lily Pad 230) (v0.1.179) |
+| 964 | purple_carpet | Purple Carpet | flattened carpet, 1/16 thick (carrier Lily Pad 230) (v0.1.179) |
+| 965 | blue_carpet | Blue Carpet | flattened carpet, 1/16 thick (carrier Lily Pad 230) (v0.1.179) |
+| 966 | brown_carpet | Brown Carpet | flattened carpet, 1/16 thick (carrier Lily Pad 230) (v0.1.179) |
+| 967 | green_carpet | Green Carpet | flattened carpet, 1/16 thick (carrier Lily Pad 230) (v0.1.179) |
+| 968 | red_carpet | Red Carpet | flattened carpet, 1/16 thick (carrier Lily Pad 230) (v0.1.179) |
+| 969 | black_carpet | Black Carpet | flattened carpet, 1/16 thick (carrier Lily Pad 230) (v0.1.179) |
+| 970 | cream_fleece_carpet | Cream Fleece Carpet | flattened carpet, 1/16 thick (carrier Lily Pad 230) (v0.1.179) |
+| 971 | fawn_fleece_carpet | Fawn Fleece Carpet | flattened carpet, 1/16 thick (carrier Lily Pad 230) (v0.1.179) |
+| 972 | moorit_fleece_carpet | Moorit Fleece Carpet | flattened carpet, 1/16 thick (carrier Lily Pad 230) (v0.1.179) |
+| 973 | hebridean_grey_fleece_carpet | Hebridean Grey Fleece Carpet | flattened carpet, 1/16 thick (carrier Lily Pad 230) (v0.1.179) |
+| 974 | marshintine_tartan | Marshintine Tartan | flattened tartan cube (v0.1.179) |
+| 975 | old_valley_hunting_tartan | Old Valley Hunting Tartan | flattened tartan cube (v0.1.179) |
+| 976 | heather_dress_tartan | Heather Dress Tartan | flattened tartan cube (v0.1.179) |
+| 977 | lopan_isles_tartan | Lopan Isles Tartan | flattened tartan cube (v0.1.179) |
+| 978 | peat_moss_tartan | Peat Moss Tartan | flattened tartan cube (v0.1.179) |
+| 979 | rowan_tartan | Rowan Tartan | flattened tartan cube (v0.1.179) |
+| 980 | marshintine_tartan_carpet | Marshintine Tartan Carpet | flattened carpet (v0.1.179) |
+| 981 | old_valley_hunting_tartan_carpet | Old Valley Hunting Tartan Carpet | flattened carpet (v0.1.179) |
+| 982 | heather_dress_tartan_carpet | Heather Dress Tartan Carpet | flattened carpet (v0.1.179) |
+| 983 | lopan_isles_tartan_carpet | Lopan Isles Tartan Carpet | flattened carpet (v0.1.179) |
+| 984 | peat_moss_tartan_carpet | Peat Moss Tartan Carpet | flattened carpet (v0.1.179) |
+| 985 | rowan_tartan_carpet | Rowan Tartan Carpet | flattened carpet (v0.1.179) |
+| 986 | white_harling | White Harling | flattened harling cube (carrier stone host) (v0.1.179) |
+| 987 | ochre_harling | Ochre Harling | flattened harling cube (carrier stone host) (v0.1.179) |
+| 988 | castle_pink_harling | Castle Pink Harling | flattened harling cube (carrier stone host) (v0.1.179) |
+| 989 | duck_egg_harling | Duck Egg Harling | flattened harling cube (carrier stone host) (v0.1.179) |
+| 990 | sage_harling | Sage Harling | flattened harling cube (carrier stone host) (v0.1.179) |
+| 991 | heather_harling | Heather Harling | flattened harling cube (carrier stone host) (v0.1.179) |
+| 992 | white_paint_pot | White Paint Pot | item, 24 uses, then a bowl (v0.1.179) |
+| 993 | ochre_paint_pot | Ochre Paint Pot | item, 24 uses, then a bowl (v0.1.179) |
+| 994 | castle_pink_paint_pot | Castle Pink Paint Pot | item, 24 uses, then a bowl (v0.1.179) |
+| 995 | duck_egg_paint_pot | Duck Egg Paint Pot | item, 24 uses, then a bowl (v0.1.179) |
+| 996 | sage_paint_pot | Sage Paint Pot | item, 24 uses, then a bowl (v0.1.179) |
+| 997 | heather_paint_pot | Heather Paint Pot | item, 24 uses, then a bowl (v0.1.179) |
 
 **The Flattening (v0.1.170).** Block ids are no longer limited to one byte. A chunk keeps a second, 16-bit layer for ids
 above 255; a cell holding such a *flattened block* keeps its carrier (a legacy block that behaves the same) in the byte.
@@ -568,7 +632,7 @@ A flattened block's id is also its item id, from 772 up to 65,535, append-only l
 name (`marshintine:<item key>`; states without an item take brackets, `marshintine:timber_stairs[129]`), and each realm
 keeps `blocks.palette` (id and name per line) so ids that ever move are converted after a backup. New blocks from now on
 are flattened blocks, not states. Terrain extension tiles 256..263 are the first flattened blocks' faces. Next free:
-item and block 934, stone state 162, standing-stone meta 45, cluster-host meta 200, tile 354 (mob tile 148, mob kind 41). v0.1.178 Highland Woods: 920..931 Scots pine, rowan and alder (log, planks, leaves, sapling), 932 Rowan Berries, 933 Stonecrust Log, tiles 333..353; flattened shapes SHAPE_LOG 6 and SHAPE_SPRITE 7, flag FLAG_OWN_COLOUR 2. v0.1.177 Smokehouse and Bloomery: 910..911 flattened workshops, 912..919 items, tiles 327..332. v0.1.172 Glassworks II: items and blocks 853..909 (copper families of 4 stages + 4 waxed: blocks, cut copper, copper glass, panes, doors, trapdoors; four bars; glass doors and trapdoors), tiles 291..326; shaped items of a flattened material set tag bit 0x40000000 with the id in the low 16 bits. v0.1.171 Glassworks: items and blocks 778..852 (22 glasses as blocks, panes and slabs; wrought iron bars; copper bars in four weathering stages and waxed), terrain extension tiles 264..290; the atlases are 64 rows tall (items to 1096).
+item and block 998, stone state 162, standing-stone meta 45, cluster-host meta 200, tile 386 (mob tile 148, mob kind 41). v0.1.179 World of Colour: 934..953 wool (16 dyes, then cream, fawn, moorit and Hebridean grey fleece), 954..973 carpets, 974..979 tartans, 980..985 tartan carpets, 986..991 harling, 992..997 Paint Pots (items); tiles 354..385; flattened shape SHAPE_CARPET 8 (carrier Lily Pad 230). v0.1.178 Highland Woods: 920..931 Scots pine, rowan and alder (log, planks, leaves, sapling), 932 Rowan Berries, 933 Stonecrust Log, tiles 333..353; flattened shapes SHAPE_LOG 6 and SHAPE_SPRITE 7, flag FLAG_OWN_COLOUR 2. v0.1.177 Smokehouse and Bloomery: 910..911 flattened workshops, 912..919 items, tiles 327..332. v0.1.172 Glassworks II: items and blocks 853..909 (copper families of 4 stages + 4 waxed: blocks, cut copper, copper glass, panes, doors, trapdoors; four bars; glass doors and trapdoors), tiles 291..326; shaped items of a flattened material set tag bit 0x40000000 with the id in the low 16 bits. v0.1.171 Glassworks: items and blocks 778..852 (22 glasses as blocks, panes and slabs; wrought iron bars; copper bars in four weathering stages and waxed), terrain extension tiles 264..290; the atlases are 64 rows tall (items to 1096).
 
 Undercity machinery (v0.1.137), Smooth Stone states with no item and no drop: 117 empty Starcradle (tile 210), 118 dead
 portal (211), 119 breaker open (tile 212), 120 breaker closed (213, glows), 121 lit Starcradle (214, glows), 122 live

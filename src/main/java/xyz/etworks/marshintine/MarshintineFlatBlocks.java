@@ -39,7 +39,7 @@ public final class MarshintineFlatBlocks {
 
     /** Shapes a flattened block can take (v0.1.171). */
     public static final int SHAPE_CUBE = 0, SHAPE_PANE = 1, SHAPE_SLAB = 2, SHAPE_BARS = 3, SHAPE_DOOR = 4, SHAPE_TRAPDOOR = 5,
-            SHAPE_LOG = 6, SHAPE_SPRITE = 7;   /* v0.1.178: a log lying along its axis (top = cut end, side = bark, bottom = bark turned); a crossed sprite (saplings) */   /* v0.1.172 doors and trapdoors */
+            SHAPE_LOG = 6, SHAPE_SPRITE = 7, SHAPE_CARPET = 8;   /* v0.1.179 a carpet a sixteenth of a block thick */   /* v0.1.178: a log lying along its axis (top = cut end, side = bark, bottom = bark turned); a crossed sprite (saplings) */   /* v0.1.172 doors and trapdoors */
     /** Def flags (v0.1.172): opens by hand (doors and trapdoors; without it only a Marshdust signal moves it). */
     public static final int FLAG_HAND_OPEN = 1;
     /** v0.1.178: drawn in its own colours (leaves that aren't tinted by the biome). */
@@ -96,6 +96,7 @@ public final class MarshintineFlatBlocks {
         MarshintineSmokeworks.register();   /* v0.1.177 the Smokehouse and the Bloomery */
         MarshintineWoods.register();   /* v0.1.178 Highland Woods: Scots pine, rowan and alder */
         MarshintineWoods.registerStonecrust();
+        MarshintineColour.register();   /* v0.1.179 World of Colour: wool, carpets, tartan, harling */
     }
 
     public static boolean isFlat(int id) { return id >= FIRST && BY_ID.containsKey(id); }
@@ -200,6 +201,7 @@ public final class MarshintineFlatBlocks {
         int[] g2 = MarshintineGlassworks2.recipe(p, h, w);
         if (g2 != null) return g2;
         int[] g3 = MarshintineWoods.recipe(p, h, w);   /* v0.1.178 */
+        if (g3 == null) g3 = MarshintineColour.recipe(p, h, w);   /* v0.1.179 */
         return g3 != null ? g3 : MarshintineSmokeworks.recipe(p, h, w);   /* v0.1.177 */
     }
     private static boolean all4(int[] p, int id) { return p[0] == id && p[1] == id && p[2] == id && p[3] == id; }
@@ -214,6 +216,7 @@ public final class MarshintineFlatBlocks {
         MarshintineGlassworks2.paintTerrain(sheet, w, cell);   /* v0.1.172 */
         MarshintineSmokeworks.paintTerrain(sheet, w, cell);   /* v0.1.177 */
         MarshintineWoods.paintTerrain(sheet, w, cell);   /* v0.1.178 */
+        MarshintineColour.paintTerrain(sheet, w, cell);   /* v0.1.179 */
     }
 
     /** The item picture of a flattened block: a little cube of its own faces. */
@@ -224,6 +227,7 @@ public final class MarshintineFlatBlocks {
         if (MarshintineGlassworks2.owns(id)) return MarshintineGlassworks2.icon16(d);   /* v0.1.172 */
         if (MarshintineSmokeworks.owns(id)) return MarshintineSmokeworks.icon16(id);   /* v0.1.177 */
         if (MarshintineWoods.owns(id)) return MarshintineWoods.icon16(id);   /* v0.1.178 */
+        if (MarshintineColour.owns(id)) return MarshintineColour.icon16(id);   /* v0.1.179 */
         int[] t = new int[256];
         MarshintineAtlasExt.cube(t, face16(d.top()), face16(d.side()));
         return t;

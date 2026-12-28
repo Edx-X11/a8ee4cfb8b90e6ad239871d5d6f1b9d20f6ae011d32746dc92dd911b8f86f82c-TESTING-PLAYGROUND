@@ -18,7 +18,7 @@ public class V01178HighlandWoodsTest {
     public static void main(String[] args) throws Exception {
         final int W = MarshintineWoods.PINE;
         // ids
-        check("ids 920..933", MarshintineItemRegistry.LAST_EXTRA == 933 && MarshintineWoods.FIRST == 920 && MarshintineWoods.LAST == 933);
+        check("ids 920..933", MarshintineItemRegistry.LAST_EXTRA >= 933 && MarshintineWoods.FIRST == 920 && MarshintineWoods.LAST == 933);
         boolean all = true; for (int id = 920; id <= 933; id++) if (MarshintineItemRegistry.get(id) == null) all = false;
         check("all registered", all);
         check("names", "SCOTS PINE LOG".equals(MarshintineItemRegistry.get(920).displayName) && "ROWAN BERRIES".equals(MarshintineItemRegistry.get(932).displayName)

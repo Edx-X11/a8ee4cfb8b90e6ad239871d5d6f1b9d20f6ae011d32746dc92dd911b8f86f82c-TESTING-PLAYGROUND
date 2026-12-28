@@ -120,6 +120,16 @@ public class GateAudit {
           for (int[] g : new int[][]{sh, bl}) { int[] o = MarshintineSmokeworks.recipe(g, 3, 3); if (o != null) outputs.add(o[0]); } }
         for (int[] g : new int[][]{{920}, {924}, {928}}) { int[] o = MarshintineWoods.recipe(g, 1, 1); if (o != null) outputs.add(o[0]); }   /* v0.1.178 the woods */
         { int[] o = MarshintineWoods.recipe(new int[]{920, 172}, 1, 2); if (o != null) outputs.add(o[0]); }
+        java.util.List<Integer> colourProbe = new java.util.ArrayList<>(java.util.List.of(27, 215, 155, 232, 3));
+        for (MarshintineDyes.Dye dy : MarshintineDyes.ALL) colourProbe.add(dy.id());
+        for (int d : colourProbe) {   /* v0.1.179 World of Colour: every dye on wool, harling and a pot */
+            int[] o = MarshintineColour.recipe(new int[]{30, d}, 1, 2); if (o != null) outputs.add(o[0]);
+            o = MarshintineColour.recipe(new int[]{986, d}, 1, 2); if (o != null) outputs.add(o[0]);
+            o = MarshintineColour.recipe(new int[]{150, 351, d}, 1, 3); if (o != null) outputs.add(o[0]);
+        }
+        for (int i = 0; i < 20; i++) { int[] o = MarshintineColour.recipe(new int[]{934 + i, 934 + i}, 1, 2); if (o != null) outputs.add(o[0]); }
+        for (int i = 0; i < 6; i++) { int[] q = MarshintineColour.SETT_RECIPE[i]; int[] o = MarshintineColour.recipe(new int[]{934 + q[0], 934 + q[1], 934 + q[2], 934 + q[3]}, 2, 2); if (o != null) outputs.add(o[0]); o = MarshintineColour.recipe(new int[]{974 + i, 974 + i}, 1, 2); if (o != null) outputs.add(o[0]); }
+        { int[] o = MarshintineColour.recipe(new int[]{351, 57, 98, 98}, 2, 2); if (o != null) outputs.add(o[0]); }
         List<String> noRecipe = new ArrayList<>();
         for (int id = 245; id <= last; id++) {
             var d = MarshintineItemRegistry.get(id);

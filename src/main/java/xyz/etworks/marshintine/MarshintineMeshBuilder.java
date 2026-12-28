@@ -3074,6 +3074,7 @@ public final class MarshintineMeshBuilder {
         if (d == null || d.shape() == MarshintineFlatBlocks.SHAPE_CUBE || d.shape() == MarshintineFlatBlocks.SHAPE_LOG) return false;
         int[] t = MarshintineAtlasExt.tile(d.side());
         if (d.shape() == MarshintineFlatBlocks.SHAPE_SPRITE) { col(1f, 1f, 1f); crossSprite(wx + 0.5f, y, wz + 0.5f, 0.42f, 0.92f, t[0], t[1]); return true; }   /* v0.1.178 saplings */
+        if (d.shape() == MarshintineFlatBlocks.SHAPE_CARPET) { emitBoxTint(wx, y, wz, new float[]{0, 0, 0, 1, 1 / 16f, 1}, t[0] * T16, t[1] * T16, 1f, 1f, 1f); return true; }   /* v0.1.179 carpets */
         float tu = t[0] * T16, tv = t[1] * T16;
         if (d.translucent()) { translucent.light(opaque.lSky, opaque.lBlk, opaque.lR, opaque.lG, opaque.lB); seeThrough = true; }
         try {

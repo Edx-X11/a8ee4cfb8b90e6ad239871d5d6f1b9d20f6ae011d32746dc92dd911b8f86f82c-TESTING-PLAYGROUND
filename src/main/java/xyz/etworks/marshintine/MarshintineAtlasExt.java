@@ -95,6 +95,7 @@ public final class MarshintineAtlasExt {
         MarshintineSeas.paintRods(out, w, cell);   /* v0.1.116: the new rods from the Fishing Rod's own texture, recoloured */
         MarshintineSmokeworks.paintItems(out, w, cell);   /* v0.1.177 the smokeworks at full size */
         MarshintineWoods.paintItems(out, w, cell);   /* v0.1.178 the woods at full size */
+        MarshintineColour.paintItems(out, w, cell);   /* v0.1.179 World of Colour at full size */
         return out;
     }
 

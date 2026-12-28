@@ -1857,6 +1857,16 @@ public final class MarshintineGameApp {
         if (id == MarshintineNewBlocks.MARSHDUST_REPEATER) { logic().cycleRepeater(x, y, z); SoundEngine.playBlock(STONE, false); return true; }
         int flatHere = chunkWorld.getFlatIfLoaded(x, y, z);   /* v0.1.172 glass and copper doors and trapdoors */
         MarshintineFlatBlocks.Def flatDef = flatHere != 0 ? MarshintineFlatBlocks.get(flatHere) : null;
+        int recol = flatHere != 0 ? MarshintineColour.recolour(flatHere, menu.invIds[selectedSlot]) : 0;   /* v0.1.179 a dye on wool or a carpet, a Paint Pot on harling */
+        if (recol != 0) {
+            chunkWorld.setBlock(x, y, z, recol, chunkWorld.getMeta(x, y, z)); net.sendBlock(x, y, z, recol);
+            if (!creative) {
+                int held = menu.invIds[selectedSlot];
+                if (MarshintineColour.isPot(held)) { if (MarshintineToolWear.use(selectedSlot, 1) || MarshintineToolWear.isBroken(held, menu.invTags[selectedSlot])) { menu.invIds[selectedSlot] = 150; menu.invTags[selectedSlot] = 0; menu.invCounts[selectedSlot] = 1; chat.addMessage("THE PAINT POT IS EMPTY"); } }
+                else { menu.invCounts[selectedSlot]--; if (menu.invCounts[selectedSlot] <= 0) { menu.invCounts[selectedSlot] = 0; menu.invIds[selectedSlot] = 0; menu.invTags[selectedSlot] = 0; } }
+            }
+            SoundEngine.playBlock(30, false); swingTimer = 1f; return true;
+        }
         if (MarshintineSmokeworks.isWorkshop(flatHere)) {   /* v0.1.177 load, feed or empty a smokehouse or bloomery */
             MarshintineSmokeworks.use(flatHere, MarshintineStorage.chestKey(x, y, z), new MarshintineSmokeworks.Hand() {
                 public int held() { return menu.invIds[selectedSlot]; }

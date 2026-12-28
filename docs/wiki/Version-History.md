@@ -2,6 +2,7 @@
 
 | Version | Headline |
 |---|---|
+| 0.1.179 | World of Colour |
 | 0.1.178 | Highland Woods |
 | 0.1.177 | Smokehouse and Bloomery |
 | 0.1.176 | Streaming Chunks |

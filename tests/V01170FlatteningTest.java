@@ -128,7 +128,7 @@ public class V01170FlatteningTest {
         check("a second opening is quiet", MarshintineBlockPalette.open(realm) == null);
         // a realm saved by a build where Drystane had id 900 and Granite Setts 901
         InfiniteChunkWorld.Chunk oc = new InfiniteChunkWorld.Chunk(0, 0);
-        oc.set(0, 64, 0, (byte) 3); oc.setFlat(1, 64, 0, 900, 25); oc.setFlat(2, 64, 0, 901, 25); oc.setFlat(3, 64, 0, 950, 25);
+        oc.set(0, 64, 0, (byte) 3); oc.setFlat(1, 64, 0, 900, 25); oc.setFlat(2, 64, 0, 901, 25); oc.setFlat(3, 64, 0, 60950, 25);
         MarshintineRegionStorage.ChunkSnapshot os = new MarshintineRegionStorage.ChunkSnapshot(0, 0, MarshintineRegionStorage.copyChunkBlocks(oc), null);
         os.ext = MarshintineRegionStorage.copyChunkExt(oc, os.sections);
         /* v0.1.174: regions are .rbiregionxli in worlds/<name>/regions (the layout upgrade has already run when the palette opens) */
@@ -136,14 +136,14 @@ public class V01170FlatteningTest {
         MarshintineRegionXli.writeAll(oreg, List.of(os));
         Path dreg = realm.resolve("worlds/veil/regions/r.0.0" + MarshintineRegionXli.EXT);
         MarshintineRegionXli.writeAll(dreg, List.of(os));
-        Files.writeString(realm.resolve(MarshintineBlockPalette.FILE), "format 1\n3 marshintine:highland_slate\n900 marshintine:drystane\n901 marshintine:granite_setts\n950 othermod:mystery\n", StandardCharsets.UTF_8);
+        Files.writeString(realm.resolve(MarshintineBlockPalette.FILE), "format 1\n3 marshintine:highland_slate\n900 marshintine:drystane\n901 marshintine:granite_setts\n60950 othermod:mystery\n", StandardCharsets.UTF_8);
         Map<Integer, Integer> plan = MarshintineBlockPalette.plan(MarshintineBlockPalette.read(realm));
         check("the plan moves renumbered blocks and keeps unknown ones", plan.equals(Map.of(900, 772, 901, 774)));
         String note = MarshintineBlockPalette.open(realm);
         check("opening it converts every region", note != null && note.contains("moved 2 block id(s) in 2 region file(s)"));
         InfiniteChunkWorld.Chunk cv = MarshintineRegionXli.parse(oreg).get(0), cd = MarshintineRegionXli.parse(dreg).get(0);
         check("the blocks now carry their new ids, in every dimension", cv.id(1, 64, 0) == 772 && cv.id(2, 64, 0) == 774 && cd.id(1, 64, 0) == 772 && cd.id(2, 64, 0) == 774);
-        check("an unknown block from elsewhere is kept as it was", cv.id(3, 64, 0) == 950 && cv.get(3, 64, 0) == 25 && cv.id(0, 64, 0) == 3);
+        check("an unknown block from elsewhere is kept as it was", cv.id(3, 64, 0) == 60950 && cv.get(3, 64, 0) == 25 && cv.id(0, 64, 0) == 3);
         Path backups = realm.resolve("backups");
         Path bdir = Files.isDirectory(backups) ? Files.list(backups).filter(p -> p.getFileName().toString().startsWith("pre_palette_")).findFirst().orElse(null) : null;
         check("the old regions were backed up first, untouched", bdir != null && Files.exists(bdir.resolve("worlds/highlands/regions/r.0.0" + MarshintineRegionXli.EXT)) && Files.exists(bdir.resolve("worlds/veil/regions/r.0.0" + MarshintineRegionXli.EXT))
