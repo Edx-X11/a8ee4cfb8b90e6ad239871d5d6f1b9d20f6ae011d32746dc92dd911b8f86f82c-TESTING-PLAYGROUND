@@ -45,6 +45,7 @@ public final class MarshintineFood {
             if (d != null && d.foodRestore > 0f) { DEFAULT_HUNGER[id] = Math.round(d.foodRestore); DEFAULT_SAT[id] = 0.3f; }
         }
         for (int[] r : TABLE) { DEFAULT_HUNGER[r[0]] = r[1]; DEFAULT_SAT[r[0]] = r[2] / 100f; }
+        for (int[] r : MarshintineSmokeworks.FOOD) { DEFAULT_HUNGER[r[0]] = r[1]; DEFAULT_SAT[r[0]] = r[2] / 100f; }   /* v0.1.177 smoked food */
         reset();
     }
 

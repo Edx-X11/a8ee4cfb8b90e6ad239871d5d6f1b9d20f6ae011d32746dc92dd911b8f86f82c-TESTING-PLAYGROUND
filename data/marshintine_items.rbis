@@ -783,4 +783,14 @@ game.register_items([
     { id: 907, key: "iron_glass_door", name: "IRON GLASS DOOR", icon: [2, 52], stack: 64, category: :decoration },
     { id: 908, key: "timber_glass_trapdoor", name: "TIMBER GLASS TRAPDOOR", icon: [3, 52], stack: 64, category: :decoration },
     { id: 909, key: "iron_glass_trapdoor", name: "IRON GLASS TRAPDOOR", icon: [4, 52], stack: 64, category: :decoration },
+    { id: 910, key: "smokehouse", name: "SMOKEHOUSE", icon: [5, 52], stack: 64, category: :building_materials },   // v0.1.177 Smokehouse and Bloomery
+    { id: 911, key: "bloomery", name: "BLOOMERY", icon: [6, 52], stack: 64, category: :building_materials },
+    { id: 912, key: "bog_iron", name: "BOG IRON", icon: [7, 52], stack: 64, category: :natural_resources },
+    { id: 913, key: "iron_bloom", name: "IRON BLOOM", icon: [8, 52], stack: 64, category: :natural_resources },
+    { id: 914, key: "smoked_mutton", name: "SMOKED MUTTON", icon: [9, 52], stack: 64, category: :food, food: 7, saturation: 1.1 },
+    { id: 915, key: "smoked_beef", name: "SMOKED BEEF", icon: [10, 52], stack: 64, category: :food, food: 9, saturation: 1.1 },
+    { id: 916, key: "smoked_venison", name: "SMOKED VENISON", icon: [11, 52], stack: 64, category: :food, food: 9, saturation: 1.2 },
+    { id: 917, key: "smoked_poultry", name: "SMOKED POULTRY", icon: [12, 52], stack: 64, category: :food, food: 7, saturation: 1.0 },
+    { id: 918, key: "smoked_salmon", name: "SMOKED SALMON", icon: [13, 52], stack: 64, category: :food, food: 8, saturation: 1.1 },
+    { id: 919, key: "smoked_fish", name: "SMOKED FISH", icon: [14, 52], stack: 64, category: :food, food: 7, saturation: 1.0 },
 ])

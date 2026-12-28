@@ -537,6 +537,16 @@ Creature kinds 23 (Storm Sentinel) and 24 (Sky Wisp) are the citadel guardians (
 | 907 | iron_glass_door | Iron Glass Door | flattened glass door (carrier Heavy Slate Door 242) (v0.1.172) |
 | 908 | timber_glass_trapdoor | Timber Glass Trapdoor | flattened glass trapdoor (carrier Trapdoor 243) (v0.1.172) |
 | 909 | iron_glass_trapdoor | Iron Glass Trapdoor | flattened glass trapdoor (carrier Trapdoor 243) (v0.1.172) |
+| 910 | smokehouse | Smokehouse | flattened block (carrier Timber Planks 10) (v0.1.177) |
+| 911 | bloomery | Bloomery | flattened block (carrier Smooth Stone) (v0.1.177) |
+| 912 | bog_iron | Bog Iron | item (v0.1.177) |
+| 913 | iron_bloom | Iron Bloom | item (v0.1.177) |
+| 914 | smoked_mutton | Smoked Mutton | food (v0.1.177) |
+| 915 | smoked_beef | Smoked Beef | food (v0.1.177) |
+| 916 | smoked_venison | Smoked Venison | food (v0.1.177) |
+| 917 | smoked_poultry | Smoked Poultry | food (v0.1.177) |
+| 918 | smoked_salmon | Smoked Salmon | food (v0.1.177) |
+| 919 | smoked_fish | Smoked Fish | food (v0.1.177) |
 
 **The Flattening (v0.1.170).** Block ids are no longer limited to one byte. A chunk keeps a second, 16-bit layer for ids
 above 255; a cell holding such a *flattened block* keeps its carrier (a legacy block that behaves the same) in the byte.
@@ -544,7 +554,7 @@ A flattened block's id is also its item id, from 772 up to 65,535, append-only l
 name (`marshintine:<item key>`; states without an item take brackets, `marshintine:timber_stairs[129]`), and each realm
 keeps `blocks.palette` (id and name per line) so ids that ever move are converted after a backup. New blocks from now on
 are flattened blocks, not states. Terrain extension tiles 256..263 are the first flattened blocks' faces. Next free:
-item and block 910, stone state 162, standing-stone meta 45, cluster-host meta 200, tile 327 (mob tile 148, mob kind 41). v0.1.172 Glassworks II: items and blocks 853..909 (copper families of 4 stages + 4 waxed: blocks, cut copper, copper glass, panes, doors, trapdoors; four bars; glass doors and trapdoors), tiles 291..326; shaped items of a flattened material set tag bit 0x40000000 with the id in the low 16 bits. v0.1.171 Glassworks: items and blocks 778..852 (22 glasses as blocks, panes and slabs; wrought iron bars; copper bars in four weathering stages and waxed), terrain extension tiles 264..290; the atlases are 64 rows tall (items to 1096).
+item and block 920, stone state 162, standing-stone meta 45, cluster-host meta 200, tile 333 (mob tile 148, mob kind 41). v0.1.177 Smokehouse and Bloomery: 910..911 flattened workshops, 912..919 items, tiles 327..332. v0.1.172 Glassworks II: items and blocks 853..909 (copper families of 4 stages + 4 waxed: blocks, cut copper, copper glass, panes, doors, trapdoors; four bars; glass doors and trapdoors), tiles 291..326; shaped items of a flattened material set tag bit 0x40000000 with the id in the low 16 bits. v0.1.171 Glassworks: items and blocks 778..852 (22 glasses as blocks, panes and slabs; wrought iron bars; copper bars in four weathering stages and waxed), terrain extension tiles 264..290; the atlases are 64 rows tall (items to 1096).
 
 Undercity machinery (v0.1.137), Smooth Stone states with no item and no drop: 117 empty Starcradle (tile 210), 118 dead
 portal (211), 119 breaker open (tile 212), 120 breaker closed (213, glows), 121 lit Starcradle (214, glows), 122 live

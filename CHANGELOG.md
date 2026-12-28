@@ -18,6 +18,19 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.177: Smokehouse and Bloomery
+
+- **The Smokehouse.** A slatted shed of tarred timber (eight planks round a peat). Hang up to 16 pieces of one kind of raw meat or fish in it, keep it smouldering with peat, charcoal or wood, and a minute later they come out smoked. Smoke streams from its roof and seeps out between its boards while it works.
+- **Smoked food keeps you full far longer than a roast:** Smoked Mutton, Beef, Venison, Poultry and Salmon, and Smoked Fish for everything else you can catch. Herring comes out as Kippers and Voidling Eel as Smoked Eel.
+- **Peat is the smoking fuel.** One turf smoulders for four minutes, far longer than charcoal or logs, and fuel only burns while something is smoking.
+- **The Bloomery.** A squat clay furnace (eight Highland Bricks round a charcoal) for winning iron from the bogs. Feed it Bog Iron and charcoal, and every four lumps make an Iron Bloom. Flame and sparks leap from its throat while it works.
+- **Bog Iron** turns up in one turf of peat in five.
+- **A Rose Kiln reheats an Iron Bloom into a Cobalt Ingot,** so you can win iron-tier metal from the bogs without going deep.
+- Neither workshop has a screen. Use one with what it wants in hand to load it, and with anything else to take out what's ready or see how it's getting on. Both keep working while you're away, as long as their land is loaded, and spill what they hold when broken.
+- Raw meat used on a smokehouse goes into the smokehouse, not your mouth.
+- 67 new checks.
+- Removed Attam.
+
 ## Alpha v0.1.176: Streaming Chunks
 
 - **Realms open faster and stay light.** A realm no longer reads every chunk you've ever saved when it opens. Each saved chunk is read from its region file the moment you come near it.

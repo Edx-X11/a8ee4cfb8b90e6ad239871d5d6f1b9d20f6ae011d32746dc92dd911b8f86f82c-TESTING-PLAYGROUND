@@ -89,6 +89,7 @@ public final class MarshintineFlatBlocks {
                 "Craft: Drystane and Lush Cave Moss side by side. An old dyke the moss has taken"));
         MarshintineGlassworks.register();   // v0.1.171 Glassworks: glass, panes, slabs and bars
         MarshintineGlassworks2.register();   // v0.1.172 Glassworks II: copper, copper glass, doors, trapdoors and more bars
+        MarshintineSmokeworks.register();   /* v0.1.177 the Smokehouse and the Bloomery */
     }
 
     public static boolean isFlat(int id) { return id >= FIRST && BY_ID.containsKey(id); }
@@ -173,7 +174,9 @@ public final class MarshintineFlatBlocks {
             return new int[]{WHINSTONE_ASHLAR, 4};   // four basalt alone already make Dark Slate Bricks
         if (h == 2 && w == 2 && all4(p, sandstone)) return new int[]{SANDSTONE_ASHLAR, 4};
         int[] g1 = MarshintineGlassworks.recipe(p, h, w);
-        return g1 != null ? g1 : MarshintineGlassworks2.recipe(p, h, w);
+        if (g1 != null) return g1;
+        int[] g2 = MarshintineGlassworks2.recipe(p, h, w);
+        return g2 != null ? g2 : MarshintineSmokeworks.recipe(p, h, w);   /* v0.1.177 */
     }
     private static boolean all4(int[] p, int id) { return p[0] == id && p[1] == id && p[2] == id && p[3] == id; }
 
@@ -185,6 +188,7 @@ public final class MarshintineFlatBlocks {
         }
         MarshintineGlassworks.paintTerrain(sheet, w, cell);   /* v0.1.171 */
         MarshintineGlassworks2.paintTerrain(sheet, w, cell);   /* v0.1.172 */
+        MarshintineSmokeworks.paintTerrain(sheet, w, cell);   /* v0.1.177 */
     }
 
     /** The item picture of a flattened block: a little cube of its own faces. */
@@ -193,6 +197,7 @@ public final class MarshintineFlatBlocks {
         if (d == null) return null;
         if (MarshintineGlassworks.owns(id)) return MarshintineGlassworks.icon16(d);   /* v0.1.171 */
         if (MarshintineGlassworks2.owns(id)) return MarshintineGlassworks2.icon16(d);   /* v0.1.172 */
+        if (MarshintineSmokeworks.owns(id)) return MarshintineSmokeworks.icon16(id);   /* v0.1.177 */
         int[] t = new int[256];
         MarshintineAtlasExt.cube(t, face16(d.top()), face16(d.side()));
         return t;

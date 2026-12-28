@@ -21,7 +21,7 @@ public class V01172GlassworksTwoTest {
 
     public static void main(String[] a) throws Exception {
         // ---------------- the blocks ----------------
-        check("57 new blocks, ids 853..909", MarshintineGlassworks2.FIRST == 853 && MarshintineGlassworks2.LAST == 909 && MarshintineItemRegistry.LAST_EXTRA == 909 && MarshintineFlatBlocks.count() == 6 + 75 + 57);
+        check("57 new blocks, ids 853..909", MarshintineGlassworks2.FIRST == 853 && MarshintineGlassworks2.LAST == 909 && MarshintineItemRegistry.LAST_EXTRA >= 909 && MarshintineFlatBlocks.count() >= 6 + 75 + 57);
         boolean all = true;
         for (int id = 853; id <= 909; id++) { var d = MarshintineFlatBlocks.get(id); var it = MarshintineItemRegistry.get(id); all &= d != null && it != null && it.block && it.placeableBlockId == id && it.key.equals(d.key()); }
         check("each is its own item", all);

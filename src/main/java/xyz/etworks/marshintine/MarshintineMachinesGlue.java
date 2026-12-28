@@ -329,6 +329,7 @@ final class MarshintineMachinesGlue {
             for (int pg = 1; pg < 4; pg++) spill(MarshintineChests.pageKey(base, pg), x + 0.5, y + 0.4, z + 0.5);
             if (!app.creative) for (int b : MarshintineChests.refund(meta)) app.drops.add(new MarshintineGameApp.ItemDrop(b, x + 0.5, y + 0.4, z + 0.5));
         }
+        for (int[] d : MarshintineSmokeworks.broken(MarshintineStorage.chestKey(x, y, z))) for (int k = 0; k < d[1]; k++) app.drops.add(new MarshintineGameApp.ItemDrop(d[0], x + 0.5, y + 0.4, z + 0.5));   /* v0.1.177 a smokehouse or bloomery spills what it held */
         if (MarshintineKilns.isKiln(id)) for (int[] d : MarshintineKilns.broken(app.menu, MarshintineStorage.chestKey(x, y, z))) for (int k = 0; k < d[1]; k++) app.drops.add(new MarshintineGameApp.ItemDrop(d[0], x + 0.5, y + 0.4, z + 0.5));   /* v0.1.164 a kiln spills what it held */
         if (MarshintineWaystations.isWay(id, meta)) MarshintineWaystations.broken(app, meta, x, y, z);   /* v0.1.146 both halves go; it leaves the network */
         // v0.1.13: frames, racks and armor stands let their items fall; barrels and crates spill like chests

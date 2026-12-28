@@ -226,6 +226,7 @@ public final class MarshintineAtlasExt2 {
     /** Icon of a v0.1.14 item (349..364) or a v0.1.16 disc (365..370), or null. */
     static int[] icon16(int id) {
         if (MarshintineFlatBlocks.isFlat(id)) return MarshintineFlatBlocks.icon16(id);   /* v0.1.170 */
+        if (id >= MarshintineSmokeworks.FIRST_ITEM && id <= MarshintineSmokeworks.LAST) return MarshintineSmokeworks.icon16(id);   /* v0.1.177 bog iron, the bloom, smoked food */
         if (id >= 365 && id <= 370) return disc(DISC_LABELS[id - 365]);
         if (id >= MarshintineMusic.FIRST_HOLLOW_DISC && id < MarshintineMusic.FIRST_HOLLOW_DISC + MarshintineMusic.HOLLOW_DISC_COUNT) return disc(HOLLOW_DISC_LABELS[id - MarshintineMusic.FIRST_HOLLOW_DISC]);   // v0.1.52
         if (id == MarshintineNeroStone.NEROSTONE) return MarshintineNeroStone.icon16();   // v0.1.62

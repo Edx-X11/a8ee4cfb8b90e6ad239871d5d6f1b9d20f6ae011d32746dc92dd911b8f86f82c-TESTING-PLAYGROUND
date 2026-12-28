@@ -259,6 +259,8 @@ public final class MarshintineInputHandler {
                     if (app.phaseCRightClick(win)) return;   // v0.1.5: throw eggs, read books, pin the map, eat or place cake
                     // v0.1.5: food fills the hunger bar (values from data/marshintine_items.rbis); berries still plant on a block
                     if (app.useCanister()) return;   /* v0.1.112 heart canisters */
+                    if (app.targetBlock != null && MarshintineSmokeworks.isWorkshop(app.chunkWorld.getFlatIfLoaded(app.targetBlock[0], app.targetBlock[1], app.targetBlock[2]))
+                            && app.logicRightClick(0, app.targetBlock[0], app.targetBlock[1], app.targetBlock[2])) return;   /* v0.1.177 raw meat goes into the smokehouse, not your mouth */
                     if (MarshintineFood.isFood(heldItem) && !(heldItem == 102 && app.targetBlock != null) && app.eatHeld()) return;
                     // SUBSYSTEMS: fishing and animal husbandry (no target block needed)
                     if (MarshintineUndercityPower.rightClick(app)) { app.swingTimer = 1.0f; return; }

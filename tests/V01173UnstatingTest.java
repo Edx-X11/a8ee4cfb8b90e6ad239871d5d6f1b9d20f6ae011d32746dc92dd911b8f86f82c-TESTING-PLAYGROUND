@@ -46,7 +46,7 @@ public class V01173UnstatingTest {
         check("silver birch logs keep their axis (4..7); roofs and the barrel are their own blocks",
                 MarshintineUnstated.idOf(4, 6) == 361 && MarshintineUnstated.idOf(4, 2) == 0 && MarshintineUnstated.idOf(53, 130) == 324 && MarshintineUnstated.idOf(53, 127) == 0 && MarshintineUnstated.idOf(10, 1) == 345);
         check("beds and the old trapdoor item stay as they were (their state is not their kind)", MarshintineUnstated.get(728) == null && MarshintineUnstated.get(151) == null);
-        check("exists(): unstated ids are blocks now, unknown ids still aren't", MarshintineBlockData.exists(349) && MarshintineBlockData.exists(756) && !MarshintineBlockData.exists(910) && !MarshintineBlockData.exists(500 + 1000));
+        check("exists(): unstated ids are blocks now, unknown ids still aren't", MarshintineBlockData.exists(349) && MarshintineBlockData.exists(756) && !MarshintineBlockData.exists(60000) && !MarshintineBlockData.exists(500 + 1000));
         check("resolve: the state within the block, a full owned state, or the default",
                 Arrays.equals(MarshintineUnstated.resolve(454, 2), new int[]{25, 57}) && Arrays.equals(MarshintineUnstated.resolve(454, 58), new int[]{25, 58})
                 && Arrays.equals(MarshintineUnstated.resolve(454, 200), new int[]{25, 55}) && Arrays.equals(MarshintineUnstated.resolve(25, 7), new int[]{25, 7}));

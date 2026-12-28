@@ -15,7 +15,7 @@ Realms live in the per-OS data folder (or next to the program in portable mode).
     highlands/          regions/ (r.X.Z.rbiregionxli), entities/, structures/, stats/
     misty_veil/  hollow/  sky/  nexus/
   data/                 world.dat and the rest of the realm's state: maps/, books/, masonry/, far_lod/,
-                        bees.txt, beds.txt, banners.txt, candles.txt, kilns.txt, waystations.txt, nexus.txt,
+                        bees.txt, beds.txt, banners.txt, candles.txt, kilns.txt, smokeworks.txt, waystations.txt, nexus.txt,
                         voidnet.dat, airships.dat, id_palette.dat, scripts_state.properties ...
   backups/              copies made before any upgrade
 ```

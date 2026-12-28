@@ -27,6 +27,7 @@ public final class MarshintineShowcase {
     static final List<Shot> SHOTS = new ArrayList<>();
     static final List<String[]> MASONS = new ArrayList<>();   /* v0.1.160 shaped x y z shape facing mat meta flip | runecut x y z rune faces mat meta */
     static boolean PLACE_ONCE;
+    static final List<int[]> WORKSHOPS = new ArrayList<>();
     static final List<int[]> KIT = new ArrayList<>(), PLACES = new ArrayList<>(), CANDLE_COLS = new ArrayList<>(), STANDS = new ArrayList<>();
     static final List<String[]> BANNERS = new ArrayList<>(), BEDS = new ArrayList<>();   /* v0.1.153 */
     static int XP_LEVEL = -1;
@@ -91,6 +92,7 @@ public final class MarshintineShowcase {
                     case "fill" -> { int x0 = Integer.parseInt(p[1]), x1 = Integer.parseInt(p[4]), z0 = Integer.parseInt(p[3]), z1 = Integer.parseInt(p[6]);   /* v0.1.163 fill x0 y0 z0 x1 y1 z1 id [meta] */
                         int y0 = anchorY(p[2]), y1 = anchorY(p[5]), id = Integer.parseInt(p[7]), mt = p.length > 8 ? Integer.parseInt(p[8]) : 0;
                         for (int x = Math.min(x0, x1); x <= Math.max(x0, x1); x++) for (int z = Math.min(z0, z1); z <= Math.max(z0, z1); z++) for (int y = Math.min(y0, y1); y <= Math.max(y0, y1); y++) PLACES.add(new int[]{x, y, z, id, mt}); }
+                    case "workshop" -> WORKSHOPS.add(new int[]{Integer.parseInt(p[1]), Integer.parseInt(p[2]), Integer.parseInt(p[3]), Integer.parseInt(p[4]), Integer.parseInt(p[5])});   /* v0.1.177 a working smokehouse or bloomery: x y z kind count (always fuelled) */
                     case "placeonce" -> PLACE_ONCE = true;   /* v0.1.176: placed blocks are set once, never put back (they must come back from disk) */
                     case "clean" -> CLEAN = true;   /* v0.1.163 beauty shots: no HUD, no titles, no chat or toasts */
                     case "hold" -> HOLD = Integer.parseInt(p[1]);   /* v0.1.147 an item in hand (the Wayfinder) */
@@ -249,6 +251,7 @@ public final class MarshintineShowcase {
             g.display.data.put(MarshintineDisplay.key('s', st[0], st[1], st[2]), sv);
         }
         for (int[] cc : CANDLE_COLS) MarshintineLamps.PLACED.put(MarshintineLamps.key(0, cc[0], cc[1], cc[2]), cc[3] & 0xFFFFFF);   /* v0.1.151 */
+        for (int[] ws : WORKSHOPS) { MarshintineSmokeworks.Box wb = MarshintineSmokeworks.box(MarshintineStorage.chestKey(ws[0], resolveY(anchorY(String.valueOf(ws[1]))), ws[2])); wb.kind = ws[3]; wb.in = ws[4]; wb.fuel = 600f; wb.cook = 1f; }   /* v0.1.177 kept working for the shot */
         boolean anchored = anchorReady(g);
         for (Iterator<int[]> pit = PLACES.iterator(); pit.hasNext(); ) { int[] pl = pit.next(); if (anchored && g.chunkWorld.chunks.containsKey(InfiniteChunkWorld.key(Math.floorDiv(pl[0], 16), Math.floorDiv(pl[2], 16)))) {   // v0.1.92
             if (PLACE_ONCE) pit.remove();

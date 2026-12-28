@@ -57,7 +57,8 @@ public final class MarshintineKiln {
             new Recipe("marshintine:sulfur_crystal", 96, 1, 0, 0, 196, 2, 60),
             new Recipe("marshintine:blank_runestone", 48, 1, 0, 0, 197, 1, 100),
             new Recipe("marshintine:diving_helm", 194, 3, 48, 2, 204, 1, 200),
-            new Recipe("marshintine:beeswax", MarshintineBees.HONEYCOMB, 1, 0, 0, MarshintineBees.BEESWAX, 1, 80));   /* v0.1.150 */
+            new Recipe("marshintine:beeswax", MarshintineBees.HONEYCOMB, 1, 0, 0, MarshintineBees.BEESWAX, 1, 80),   /* v0.1.150 */
+            new Recipe("marshintine:iron_from_bloom", MarshintineSmokeworks.IRON_BLOOM, 1, 0, 0, MarshintineSmokeworks.COBALT, 1, 100));   /* v0.1.177 */
 
     static volatile List<Recipe> recipes = BUILTIN;
 
