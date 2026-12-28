@@ -36,7 +36,7 @@ public final class BetterF3Overlay {
         ui.drawText(rx + 8, 16, "[SYSTEM & CHUNKS]", 1.6f, 0.98f, 0.75f, 0.35f);
         ui.drawText(rx + 8, 35, "JAVA: " + System.getProperty("java.version") + " (64-BIT)", 1.4f, 0.99f, 0.97f, 0.98f);
         ui.drawText(rx + 8, 52, "MEM: " + usedMb + "MB / " + maxMb + "MB (" + (usedMb * 100 / Math.max(1, maxMb)) + "%)", 1.4f, 0.99f, 0.88f, 0.68f);
-        ui.drawText(rx + 8, 69, "ACTIVE CHUNKS: " + loadedChunks + "  BORDERS (F3+G): " + (chunkBorders ? "ON" : "OFF"), 1.3f, 0.72f, 0.65f, 0.77f);
+        ui.drawText(rx + 8, 69, "CHUNKS: " + loadedChunks + " IN " + MarshintineChunkStream.loaded + " OUT " + MarshintineChunkStream.evicted + "  F3+G: " + (chunkBorders ? "ON" : "OFF"), 1.3f, 0.72f, 0.65f, 0.77f);
 
         if (targetBlock != null && targetId != 0) {
             drawCard(rx, 96, 325, 79, 0.96f, 0.45f, 0.71f);

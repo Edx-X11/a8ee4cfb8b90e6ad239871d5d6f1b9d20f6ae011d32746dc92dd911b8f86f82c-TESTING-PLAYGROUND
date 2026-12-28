@@ -200,6 +200,8 @@ public final class InfiniteChunkWorld {
     public final java.util.concurrent.ConcurrentHashMap<Long, Chunk> chunks = new java.util.concurrent.ConcurrentHashMap<>();
     /** Marshdust signal logic for this world (v0.1.6); created by the game loop, dropped when a new world starts. */
     public volatile MarshintineMarshdust logic;
+    /** v0.1.176: where this world's saved chunks come back from when they are asked for (null = nothing saved, e.g. tests). */
+    public volatile MarshintineChunkStream stream;
     private RbiContentLoader.LoadedProject project;
     private MarshintineWorldgenSettings settings = MarshintineWorldgenSettings.defaults();
 
@@ -463,6 +465,11 @@ public final class InfiniteChunkWorld {
         long k = key(cx, cz);
         Chunk c = chunks.get(k);
         if (c != null) return c;
+        MarshintineChunkStream st = stream;
+        if (st != null) {   /* v0.1.176: a chunk with a saved copy is read back, never generated fresh */
+            Chunk saved = st.load(cx, cz);
+            if (saved != null) { Chunk prev = chunks.putIfAbsent(k, saved); st.pending.remove(k); return prev != null ? prev : saved; }   /* back in the world: an older snapshot must never be written over its new edits */
+        }
         c = new Chunk(cx, cz);
         if (dimension == MarshintineMistyVeil.VEIL) { MarshintineMistyVeil.generate(c, seed()); MarshintineLoreScrolls.buildCists(c, seed(), settings); }   // v0.1.9; v0.1.144 the scribes' cists
         else if (dimension == MarshintineOldKeeps.HOLLOW) MarshintineOldKeeps.generateHollow(c, seed());   // v0.1.22

@@ -81,8 +81,19 @@ public final class MarshintineFluidEngine {
         }
     }
 
+    /** v0.1.176: chunks read back from disk since the last tick get their saved water woken, as a realm's did at open. */
+    public static int wakeStreamed(InfiniteChunkWorld w) {
+        MarshintineChunkStream st = w.stream;
+        if (st == null) return 0;
+        int n = 0;
+        for (InfiniteChunkWorld.Chunk c; n < 64 && (c = st.justLoaded.poll()) != null; n++)
+            if (w.chunks.get(InfiniteChunkWorld.key(c.cx, c.cz)) == c) settleLoadedChunk(w, c);
+        return n;
+    }
+
     public static void tick(InfiniteChunkWorld w, float dt) {
         if (!enabled || w == null) return;
+        wakeStreamed(w);
         accumulator = Math.min(accumulator + dt, TICK_SECONDS * 4);
         while (accumulator >= TICK_SECONDS) {
             accumulator -= TICK_SECONDS;

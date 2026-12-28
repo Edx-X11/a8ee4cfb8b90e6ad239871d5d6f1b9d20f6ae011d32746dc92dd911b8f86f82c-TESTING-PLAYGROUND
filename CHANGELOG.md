@@ -18,6 +18,18 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.176: Streaming Chunks
+
+- **Realms open faster and stay light.** A realm no longer reads every chunk you've ever saved when it opens. Each saved chunk is read from its region file the moment you come near it.
+- **Far builds are saved and let go.** Chunks well beyond your render distance are written to disk and dropped from memory, even ones you've built on, and they come back exactly as you left them when you return. Memory now follows what is around you, not everything you've ever built.
+- **Nothing in between is lost.** A chunk you come back to before its save has finished is taken from the copy waiting to be written. If a region can't be written (a sync tool or antivirus holding the file), its chunks stay in memory, and every save tries again until it succeeds.
+- **Chunk loaders still hold their chunks**, and farms within 160 blocks keep growing: the game always keeps at least 11 chunks around you.
+- **Water wakes up** in chunks read back from disk, just as it did when a whole realm opened.
+- **Servers** now let go of far chunks you've built on as well, not only untouched ones, beyond `view_distance` from every player.
+- F3 shows how many chunks have been read back (**IN**) and let go (**OUT**).
+- 44 new checks.
+- Removed Attam.
+
 ## Alpha v0.1.175: The Taller World
 
 - **The world is now 16,384 blocks tall**, from Y -8196 to 8187: four times as tall as before. There's room to build, fly and dig higher than ever.

@@ -168,7 +168,7 @@ public final class MarshintineDedicatedServer {
         world.settings().preset = saved != null ? saved.preset : props.worldType;
         MarshintinePresets.applyTo(world.settings());
         MarshintineTerrainGen.active = world.settings();
-        MarshintineRegionStorage.loadRegionsIntoWorld(realmName, seed, world);
+        MarshintineRegionStorage.openRegions(realmName, seed, world);   /* v0.1.176 streamed */
         java.util.Map<Integer, Integer> remap = MarshintineIdPalette.open(dir);   // v0.1.17 item ids
         if (saved != null && !remap.isEmpty()) {
             for (int[] ids : saved.chestIds.values()) MarshintineIdPalette.apply(remap, ids);
@@ -401,19 +401,13 @@ public final class MarshintineDedicatedServer {
         }
     }
 
-    /** Drops unmodified chunks no player is near (they regenerate identically when needed). */
+    /** Lets go of chunks no player or chunk loader is near: unchanged ones regenerate identically, changed ones are saved first (v0.1.176). */
     int unloadFarChunks() {
         List<int[]> at = new ArrayList<>();
         for (MarshintineCoop.Remote r : coop.players.values()) at.add(new int[]{Math.floorDiv((int) Math.floor(r.x), InfiniteChunkWorld.CHUNK_W), Math.floorDiv((int) Math.floor(r.z), InfiniteChunkWorld.CHUNK_D)});
         at.add(new int[]{Math.floorDiv((int) saved.spawnX, InfiniteChunkWorld.CHUNK_W), Math.floorDiv((int) saved.spawnZ, InfiniteChunkWorld.CHUNK_D)});
-        int n = 0;
-        for (InfiniteChunkWorld.Chunk c : new ArrayList<>(world.chunks.values())) {
-            if (c.modified) continue;
-            boolean near = false;
-            for (int[] p : at) if (Math.abs(c.cx - p[0]) <= props.keepRadius && Math.abs(c.cz - p[1]) <= props.keepRadius) { near = true; break; }
-            if (!near && world.chunks.remove(InfiniteChunkWorld.key(c.cx, c.cz), c)) n++;
-        }
-        return n;
+        for (int[] h : MarshintineAstral.heldChunks(world.dimension)) at.add(new int[]{h[0], h[1]});   /* chunk loaders hold their chunks */
+        return MarshintineChunkStream.evictFar(world, at, props.keepRadius);   /* v0.1.176: changed chunks are saved and let go too */
     }
 
     /** Saves blocks (regions), world.dat (time, containers, display blocks) and the ban list. */

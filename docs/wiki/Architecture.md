@@ -22,7 +22,8 @@
 |---|---|
 | main | GL, input, simulation, rendering |
 | async mesher | builds chunk meshes from immutable snapshots (`MarshintineAsyncMesher`) |
-| chunk generation | terrain for chunks the player approaches |
+| chunk generation | terrain for chunks the player approaches, or their saved copy (`MarshintineChunkStream`, v0.1.176) |
+| save | region and data files (`MarshintineSaveManager`), including chunks streamed out |
 | co-op | one reader per connection; results are queued back to the main thread |
 | chat mesh | UDP peer-to-peer IRC-style chat |
 | LAN beacon / scan | UDP 48321 while open to LAN or while the Multiplayer screen is open |
@@ -39,7 +40,7 @@ or `getBlockIfLoaded`.
 | Creatures | `MarshintinePassiveMobs`, `MarshintineHostiles`, `MarshintineBosses`, `MarshintineWildlife` |
 | Systems | `MarshintineMarshdust` (signals), `MarshintineStratosphere` (v0.1.19), `MarshintineCompendium` (v0.1.20) |
 | Social | `MarshintineCoop`, `MarshintineIrcMesh`, `MarshintineSocialGlue`, `MarshintineMultiplayer`, `MarshintineDedicatedServer` |
-| Saves | `MarshintineRegionXlav`, `MarshintineRegionStorage`, `MarshintinePlayerData`, `MarshintineWorldLifecycle` |
+| Saves | `MarshintineRegionXli`, `MarshintineChunkStream` (v0.1.176), `MarshintineRegionStorage`, `MarshintinePlayerData`, `MarshintineWorldLifecycle` |
 | Audio | `MarshintineAudioMixer` (the one output, v0.1.28), `SoundEngine`, `MarshintineMusicDirector`, `MarshintineSoundtrack`, `MarshintineRainAudio`, `MarshintineWindAudio` |
 | Input | `MarshintineInputHandler` (GLFW callbacks), `MarshintineControls` (bindings, touchpad helpers, v0.1.27), `MarshintineGamepad`, `GameOptions` |
 | Scripting | `MarshintineScripting`, `MarshintineRbisHost` (bindings for `rbis.jar`) |

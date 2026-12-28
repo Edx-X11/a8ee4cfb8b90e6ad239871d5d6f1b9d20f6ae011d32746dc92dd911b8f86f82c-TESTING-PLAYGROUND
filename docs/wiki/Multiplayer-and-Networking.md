@@ -73,7 +73,7 @@ strings, numbers, booleans, `:on`/`:yes`, string lists, trailing commas).
 | `motd` | `"Welcome to the Highlands!"` | ≤120 chars; sent once per player (`greeted` set) via `MarshintineCoop.tell` |
 | `open` | false | visitors allowed (`coop.openToLan`) |
 | `whitelist`, `whitelisted` | false, `[]` | names `[A-Za-z0-9_]{1,16}`, stored lower-case |
-| `view_distance` (`keep_radius`) | 12 | 4..32 chunks kept round players |
+| `view_distance` (`keep_radius`) | 12 | 4..32 chunks kept round players; farther ones are saved and let go (v0.1.176: changed ones too) |
 | `autosave_minutes` | 5 | 1..120 |
 | `panel`, `panel_port`, `panel_public` | true, 25580, false | HTTPS (self-signed); a clash with `port` moves the panel up one |
 | `world_type` | `"default"` | a `MarshintinePresets.IDS` entry (or menu name); new realms only (v0.1.34) |

@@ -371,7 +371,7 @@ public final class MarshintineWorldLifecycle {
         RbiContentLoader.LoadedProject lp = projectForSeed(app.baseProject, realm.numericSeed);
         MarshintineSaveManager.flush();
         initRealm(lp);
-        MarshintineRegionStorage.loadRegionsIntoWorld(app.activeRealmName, app.activeRealmSeed, app.chunkWorld);
+        MarshintineRegionStorage.openRegions(app.activeRealmName, app.activeRealmSeed, app.chunkWorld);   /* v0.1.176 streamed */
         settleLoadedWater();
         saveActiveRealm();
         if (moved != null) app.chat.addMessage(moved.startsWith("realm moved") ? "THIS REALM WAS MOVED TO THE NEW FOLDER LAYOUT. A COPY OF THE OLD ONE IS IN ITS BACKUPS FOLDER." : "THE REALM COULD NOT BE MOVED TO THE NEW LAYOUT AND WAS LEFT AS IT WAS: " + moved.toUpperCase());
@@ -401,7 +401,7 @@ public final class MarshintineWorldLifecycle {
             RbiContentLoader.LoadedProject lp = projectForSeed(app.baseProject, seed);
             MarshintineSaveManager.flush();
             initRealm(lp);
-            MarshintineRegionStorage.loadRegionsIntoWorld(app.activeRealmName, app.activeRealmSeed, app.chunkWorld);
+            MarshintineRegionStorage.openRegions(app.activeRealmName, app.activeRealmSeed, app.chunkWorld);   /* v0.1.176 streamed */
             settleLoadedWater();
             saveActiveRealm();
             MarshintineLoadingScreen.startForSpawn(Math.floorDiv((int) Math.floor(app.px), 16), Math.floorDiv((int) Math.floor(app.pz), 16), 1);

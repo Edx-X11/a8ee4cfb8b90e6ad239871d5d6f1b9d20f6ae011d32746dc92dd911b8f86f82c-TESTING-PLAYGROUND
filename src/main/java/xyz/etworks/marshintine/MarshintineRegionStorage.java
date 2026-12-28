@@ -127,6 +127,8 @@ public class MarshintineRegionStorage {
                 { byte[][] blk = copyChunkBlocks(c); ChunkSnapshot cs = new ChunkSnapshot(c.cx, c.cz, blk, copyChunkMeta(c)); cs.ext = copyChunkExt(c, blk); chunks.add(cs); }   // v0.1.170 + flattened ids
             }
         }
+        if (world != null && world.stream != null)   /* v0.1.176: chunks that left the world and are still waiting for their write */
+            for (ChunkSnapshot p : world.stream.pendingSnapshots()) if (!world.chunks.containsKey(InfiniteChunkWorld.key(p.cx, p.cz))) chunks.add(p);
         MarshintineSaveManager.submit(() -> saveFullRealmSnapshot(rn, seed, chunks, px, py, pz, yaw, pitch, health, food,
                 invIdsCopy, invCountsCopy, pipes, villagers, boats, recipes, savedAt));
     }
@@ -174,7 +176,7 @@ public class MarshintineRegionStorage {
                     byRegion.computeIfAbsent("r." + rx + "." + rz, k -> new ArrayList<>()).add(c);
                 }
                 for (Map.Entry<String, List<ChunkSnapshot>> e : byRegion.entrySet()) {
-                    try { MarshintineRegionXli.save(MarshintineRealmLayout.regions(root).resolve(e.getKey() + MarshintineRegionXli.EXT), e.getValue()); }   // v0.1.174
+                    try { MarshintineRegionXli.save(MarshintineRealmLayout.regions(root).resolve(e.getKey() + MarshintineRegionXli.EXT), e.getValue()); MarshintineChunkStream.written(e.getValue()); }   // v0.1.174; v0.1.176 written snapshots leave the stream's pending list
                     catch (Exception one) { System.err.println("[REGION] " + e.getKey() + " not saved this time: " + one.getMessage()); }   /* maintenance 2026-12-28: one region that can't be written (locked, newer) never stops the others */
                 }
             }
@@ -183,6 +185,33 @@ public class MarshintineRegionStorage {
         }
     }
 
+    /**
+     * v0.1.176: opens a world's saved chunks for streaming. Nothing is read up front: a chunk is read from its
+     * .rbiregionxli file when it is first asked for. Older region files left beside them (.rbiregionxlav / .rbiregionsxla,
+     * which the layout upgrade normally converts) are still read whole, as before.
+     */
+    public static MarshintineChunkStream openRegions(String realmName, long seed, InfiniteChunkWorld world) {
+        if (world == null) return null;
+        Path regDir = MarshintineRealmLayout.regions(initWorldDirectories(realmName, seed));
+        MarshintineChunkStream s = MarshintineChunkStream.attach(world, regDir);
+        try {
+            Set<String> modern = new HashSet<>();
+            try (DirectoryStream<Path> stream = Files.newDirectoryStream(regDir, "r.*.*" + MarshintineRegionXli.EXT)) {
+                for (Path p : stream) { String n = p.getFileName().toString(); modern.add(n.substring(0, n.length() - MarshintineRegionXli.EXT.length())); }
+            }
+            try (DirectoryStream<Path> stream = Files.newDirectoryStream(regDir, "r.*.*" + MarshintineRegionXlav.EXT)) {
+                for (Path p : stream) { String n = p.getFileName().toString(), b = n.substring(0, n.length() - MarshintineRegionXlav.EXT.length()); if (!modern.contains(b) && MarshintineRegionXlav.read(p, world) >= 0) modern.add(b); }
+            }
+            try (DirectoryStream<Path> stream = Files.newDirectoryStream(regDir, "r.*.*" + XLA_EXT)) {
+                for (Path p : stream) { String n = p.getFileName().toString(); if (!modern.contains(n.substring(0, n.length() - XLA_EXT.length()))) readXlaRegion(p, world); }
+            }
+        } catch (Exception e) {
+            System.err.println("[REGION] opening regions: " + e);
+        }
+        return s;
+    }
+
+    /** Reads every saved chunk of a world at once (tools, tests and conversions; the game streams with {@link #openRegions}). */
     public static void loadRegionsIntoWorld(String realmName, long seed, InfiniteChunkWorld world) {
         if (world == null) return;
         try {

@@ -52,7 +52,7 @@ Compared with `.rbiregionxlav`:
   bad byte lost all 1,024 chunks.
 - **Saves write only what changed.** Each chunk is encoded and compared with the copy on disk; a region whose
   chunks are unchanged is not written at all, and unchanged chunks are copied across without being decoded.
-- **Chunks can be found by the index alone**, which is what streaming chunks in and out will need.
+- **Chunks can be found by the index alone**, which is what streaming uses (below).
 
 Sections still carry their absolute Y, so a realm saved at one height loads into another.
 
@@ -72,6 +72,33 @@ Rules: formats grow by **appending** tagged sections; readers stop harmlessly at
 append-only; saved realms are never overwritten by migrations (a full copy is made first).
 
 Wind Skiffs are stored as boats with a tagged heading (yaw + 3600), so the boat record did not change.
+
+## Streaming chunks (v0.1.176)
+
+A realm no longer reads every saved chunk when it opens. `MarshintineRegionStorage.openRegions` gives the world a
+`MarshintineChunkStream`, and a saved chunk is read from its region file the first time something asks for it
+(walking up to it, a chunk loader, a co-op player, a command). Changed chunks that are far from you are saved and let
+go, so memory follows what is around you rather than everything ever built.
+
+- **Asking for a chunk.** `InfiniteChunkWorld.getOrCreateChunk` asks the stream before it generates anything, so a
+  chunk with a saved copy is never generated fresh. The stream keeps the indexes of the last 12 regions it read
+  (compressed blobs only) and checks each chunk's checksum; a damaged chunk is reported and generated again, as it
+  was when realms were read whole.
+- **Letting a chunk go.** Every 3 seconds the client lets go of chunks more than *render distance + 4* chunks away
+  (never closer than 11 chunks, past the 160 blocks farms reach). An unchanged chunk simply leaves. A changed one is
+  copied into the stream's *pending* list first, then saved on the save thread through `MarshintineRegionXli.save`.
+  The dedicated server does the same beyond `keep_radius` from every player and the spawn. Chunks a chunk loader
+  holds always stay.
+- **Nothing in between is lost.** A chunk asked for while its write is still queued comes back from the pending
+  copy. A write that fails (a locked file, a newer region) keeps the copy in memory; every full save writes it again,
+  and opening the same world again takes it over. A region file that can't be read right now is not cached, so the
+  next request tries again.
+- **Water.** Flowing water is saved as air, so a chunk read back has its saved sources woken on the next fluid tick,
+  as a whole realm's were when it opened.
+
+`.rbiregionxlav` and `.rbiregionsxla` files still lying beside the new ones (the layout upgrade normally converts
+them) are read whole when the realm opens, as before. Tools and tests that want every chunk at once use
+`loadRegionsIntoWorld`.
 
 ## Writing safely (v0.1.32)
 Every save file is written whole to a `.tmp` beside it and then moved over the old one (atomically where the file

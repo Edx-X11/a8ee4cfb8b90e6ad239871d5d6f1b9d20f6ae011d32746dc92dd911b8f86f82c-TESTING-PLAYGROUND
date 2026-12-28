@@ -26,6 +26,7 @@ public final class MarshintineShowcase {
     record Shot(String name, double x, double z, String height, float yaw, float pitch, float time, String weather, boolean hud, String page) { }
     static final List<Shot> SHOTS = new ArrayList<>();
     static final List<String[]> MASONS = new ArrayList<>();   /* v0.1.160 shaped x y z shape facing mat meta flip | runecut x y z rune faces mat meta */
+    static boolean PLACE_ONCE;
     static final List<int[]> KIT = new ArrayList<>(), PLACES = new ArrayList<>(), CANDLE_COLS = new ArrayList<>(), STANDS = new ArrayList<>();
     static final List<String[]> BANNERS = new ArrayList<>(), BEDS = new ArrayList<>();   /* v0.1.153 */
     static int XP_LEVEL = -1;
@@ -90,6 +91,7 @@ public final class MarshintineShowcase {
                     case "fill" -> { int x0 = Integer.parseInt(p[1]), x1 = Integer.parseInt(p[4]), z0 = Integer.parseInt(p[3]), z1 = Integer.parseInt(p[6]);   /* v0.1.163 fill x0 y0 z0 x1 y1 z1 id [meta] */
                         int y0 = anchorY(p[2]), y1 = anchorY(p[5]), id = Integer.parseInt(p[7]), mt = p.length > 8 ? Integer.parseInt(p[8]) : 0;
                         for (int x = Math.min(x0, x1); x <= Math.max(x0, x1); x++) for (int z = Math.min(z0, z1); z <= Math.max(z0, z1); z++) for (int y = Math.min(y0, y1); y <= Math.max(y0, y1); y++) PLACES.add(new int[]{x, y, z, id, mt}); }
+                    case "placeonce" -> PLACE_ONCE = true;   /* v0.1.176: placed blocks are set once, never put back (they must come back from disk) */
                     case "clean" -> CLEAN = true;   /* v0.1.163 beauty shots: no HUD, no titles, no chat or toasts */
                     case "hold" -> HOLD = Integer.parseInt(p[1]);   /* v0.1.147 an item in hand (the Wayfinder) */
                     case "ucpower" -> UC_POWER = true;   /* v0.1.137: the Undercity Station in the shots is woken */
@@ -116,6 +118,7 @@ public final class MarshintineShowcase {
             System.out.println("[SHOWCASE] " + SHOTS.size() + " shots, seed " + seed + " -> " + out.toAbsolutePath());
             g.activeRealmName = "showcase_" + seed; g.activeRealmSeed = seed;
             g.worldLifecycle.initRealm(g.worldLifecycle.projectFor(seed));
+            MarshintineRegionStorage.openRegions(g.activeRealmName, g.activeRealmSeed, g.chunkWorld);   /* v0.1.176: shots stream their chunks like the game */
             g.menu.screen = BetaMenuSystem.Screen.IN_GAME;
             if (dimension != g.veil.dimension) g.veil.switchDimension(dimension);   /* v0.1.125: a script with no world set starts in the Highlands, whatever the last run saved */
             for (double[] s : SHIPS) g.airships.add(new MarshintineAirships.Ship(s[1], s[2], s[3], (float) s[4], (int) s[0], g.nextShipId++));
@@ -247,11 +250,12 @@ public final class MarshintineShowcase {
         }
         for (int[] cc : CANDLE_COLS) MarshintineLamps.PLACED.put(MarshintineLamps.key(0, cc[0], cc[1], cc[2]), cc[3] & 0xFFFFFF);   /* v0.1.151 */
         boolean anchored = anchorReady(g);
-        for (int[] pl : PLACES) if (anchored && g.chunkWorld.chunks.containsKey(InfiniteChunkWorld.key(Math.floorDiv(pl[0], 16), Math.floorDiv(pl[2], 16)))) {   // v0.1.92
+        for (Iterator<int[]> pit = PLACES.iterator(); pit.hasNext(); ) { int[] pl = pit.next(); if (anchored && g.chunkWorld.chunks.containsKey(InfiniteChunkWorld.key(Math.floorDiv(pl[0], 16), Math.floorDiv(pl[2], 16)))) {   // v0.1.92
+            if (PLACE_ONCE) pit.remove();
             int py = resolveY(pl[1]); pl[1] = py;
             if (py < Integer.MIN_VALUE + 1000) { int off = py - Integer.MIN_VALUE; py = 0; for (int yy = 400; yy > 0; yy--) { int b = g.chunkWorld.getBlockIfLoaded(pl[0], yy, pl[2]) & 0xFF; if (b != 0 && b != 5 && b != 97 && !(b == MarshintineStates114.STONE_HOST && yy > 0 && false)) { py = yy + off; break; } } pl[1] = py; System.out.println("[SHOWCASE] placed at y " + py); }
             g.chunkWorld.setBlock(pl[0], py, pl[2], pl[3], pl[4]);
-        }
+        } }
         for (String[] q : MASONS) {   /* v0.1.160 carved blocks for the masonry shots */
             if (!anchored) break;
             int x = Integer.parseInt(q[1]), y = resolveY(anchorY(q[2])), z = Integer.parseInt(q[3]);
@@ -701,7 +705,7 @@ public final class MarshintineShowcase {
             }
             Path f = out.resolve(SHOTS.get(index).name() + ".png");
             ImageIO.write(img, "PNG", f.toFile());
-            System.out.println("[SHOWCASE] saved " + f + " after " + frames + " frames");
+            System.out.println("[SHOWCASE] saved " + f + " after " + frames + " frames; chunks " + g.chunkWorld.chunks.size() + " in memory, " + MarshintineChunkStream.loaded + " read back, " + MarshintineChunkStream.evicted + " saved out");   /* v0.1.176 */
         } catch (Exception e) { System.out.println("[SHOWCASE] capture failed: " + e); }
         next(g, window);
     }

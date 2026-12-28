@@ -348,6 +348,7 @@ public final class MarshintineRegionXli {
         }
         try { Files.move(tmp, path, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE); }
         catch (AtomicMoveNotSupportedException e) { Files.move(tmp, path, StandardCopyOption.REPLACE_EXISTING); }
+        MarshintineChunkStream.regionWritten(path);   /* v0.1.176: streamed worlds read the new file next time */
     }
 
     /** A chunk as a snapshot, for re-saving chunks read from another file (conversions). */

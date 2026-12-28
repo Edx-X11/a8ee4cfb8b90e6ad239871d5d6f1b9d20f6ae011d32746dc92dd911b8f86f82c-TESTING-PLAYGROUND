@@ -70,9 +70,10 @@ section per fix (what broke, where, what must stay). Read the newest ones before
 - Done in v0.1.175: The Taller World (Y -8196 .. 8187; new realms have three more deep tiers down to the bedrock at
   -8180; older realms keep their floor and deep strata; tall columns are meshed in bands).
 - v0.1.175 The Taller World: Y -8196 .. 8187; three new deep tiers (Crystal Halls, Hushed Deep, Root Fire) down to bedrock at -8180 in new realms; older realms unchanged; tall columns meshed in bands.
-- Next: v0.1.176 **Streaming chunks** (chunks load from their region when needed and far ones are let go, through the XLI
-  index and `MarshintineRegionXli.save`, so memory no longer grows with everything ever built).
-- Then: Smokehouse and Bloomery, Highland woods and Stonecrust Logs, the paint pot and harling, wool, tartan and carpets,
+- v0.1.176 Streaming Chunks: saved chunks are read from their region when asked for and changed far chunks are saved and let go (MarshintineChunkStream); nothing is lost between eviction and the write; servers stream too.
+- Next: v0.1.177 **Smokehouse and Bloomery** (smoked fish and meat that keep; iron smelted from bog ore in a clay
+  bloomery, worked into wrought iron).
+- Then: Highland woods and Stonecrust Logs, the paint pot and harling, wool, tartan and carpets,
   the Controller Overhaul, the Highland Larder (crops, cooking, food you can set down, Glowbells), Feats
   (achievements), brewing and the copper still, pack sync and Server Textures for servers.
 - Before release: **Profiles and Stores**. Store builds for Steam (Steamworks), Epic (Epic Online Services), GOG

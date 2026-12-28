@@ -7,6 +7,8 @@ import static org.lwjgl.opengl.GL15.*;
 public final class FerriteChunkPool {
     private static float pruneTimer = 0f;
     public static int prunedChunksTotal = 0;
+    /** v0.1.176: chunks always kept around the player (11 x 16 = 176 blocks, past the 160 blocks farms and fluids reach). */
+    public static final int KEEP_MIN = 11;
 
     // FerriteCore-inspired memory manager: frees OpenGL VBOs/display lists & unmodified chunks far beyond render distance
     public static void tickPrune(InfiniteChunkWorld world, double px, double pz, float dt) {
@@ -16,7 +18,7 @@ public final class FerriteChunkPool {
         pruneTimer = 0f;
 
         int pcx = Math.floorDiv((int) Math.floor(px), 16), pcz = Math.floorDiv((int) Math.floor(pz), 16);
-        int keepRadius = SodiumRendererOpt.renderDistance + 4;
+        int keepRadius = Math.max(SodiumRendererOpt.renderDistance + 4, KEEP_MIN);   /* v0.1.176: never closer than the farms' 160-block reach */
         Iterator<Map.Entry<Long, InfiniteChunkWorld.Chunk>> it = world.chunks.entrySet().iterator();
         while (it.hasNext()) {
             InfiniteChunkWorld.Chunk c = it.next().getValue();
@@ -55,9 +57,10 @@ public final class FerriteChunkPool {
                     c.meshRevision++;
                     c.dirty = true;
                 }
-                if (!c.modified) {
+                /* v0.1.176: changed chunks leave too: saved first and read back when you return (MarshintineChunkStream).
+                   A chunk a chunk loader holds stays. */
+                if (!MarshintineAstral.covers(world.dimension, c.cx * 16 + 8, c.cz * 16 + 8) && MarshintineChunkStream.evict(world, c)) {
                     StarlightNibbleEngine.invalidateChunk(c.cx, c.cz);
-                    it.remove();
                     prunedChunksTotal++;
                 }
             }
