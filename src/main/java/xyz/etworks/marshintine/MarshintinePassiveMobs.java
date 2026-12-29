@@ -343,6 +343,11 @@ public final class MarshintinePassiveMobs {
             Random rt = new Random(9000 + t);
             for (int y = 0; y < 16; y++) for (int x = 0; x < 16; x++) px[(oy + y) * S + ox + x] = MarshintineSkyCreatures.texel(t, x, y, rt.nextDouble());
         }
+        for (int t = MarshintineLeads.M_FIRST; t <= MarshintineLeads.M_LAST; t++) {   /* v0.1.201 the garron */
+            int ox = (t % 8) * 16, oy = (t / 8) * 16;
+            Random rt = new Random(9300 + t);
+            for (int y = 0; y < 16; y++) for (int x = 0; x < 16; x++) px[(oy + y) * S + ox + x] = MarshintineLeads.texel(t, x, y, rt.nextDouble());
+        }
         for (int t = MarshintineBees.M_FIRST; t <= MarshintineBees.M_LAST; t++) {   /* v0.1.150 the bee */
             int ox = (t % 8) * 16, oy = (t / 8) * 16;
             Random rt = new Random(9200 + t);
@@ -413,6 +418,7 @@ public final class MarshintinePassiveMobs {
                 case MarshintineWildlife.PUFFIN -> drawPuffin(m);
                 case MarshintineWildlife.SEAL -> drawSeal(m);
                 case MarshintineWildlife.JELLYFISH -> drawJelly(m);
+                case MarshintineLeads.GARRON -> MarshintineLeads.drawGarron(m);   /* v0.1.201 */
                 case WISP -> drawWisp(m);
                 default -> { if (MarshintineBosses.isBoss(m.kind)) MarshintineBosses.draw(m, (float) (System.nanoTime() / 1e9)); else if (MarshintineHostiles.isHostile(m.kind)) MarshintineHostiles.draw(m); else drawBaa(m); }
             }

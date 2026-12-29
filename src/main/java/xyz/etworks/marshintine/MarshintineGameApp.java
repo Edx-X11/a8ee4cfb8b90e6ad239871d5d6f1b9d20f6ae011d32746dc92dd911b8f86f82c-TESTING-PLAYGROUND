@@ -154,6 +154,7 @@ public final class MarshintineGameApp {
         float yaw, timer, bodyYaw, headYaw, graze, walkPhase, walkAmount, stateTimer, growTimer;
         float smoulder;              // v0.1.76: seconds left burning after a garnet sword's blow
         float headPitch, swingAnim, pathTimer; int[][] path; int pathIdx; boolean pathDrop, pathActive;   // v0.1.67 monsters: head tilt, strike, route
+        int leash, kx, ky, kz, coat, pack, gid, temper; boolean bond, saddled;   /* v0.1.201 leads (0 none, 1 the player, 2 a knot at kx ky kz) and garrons */
         /** Legacy constructor: a wisp, or a random Baa / Coo. */
         MobEntity(boolean isWisp, double x, double y, double z) { this(isWisp ? MarshintinePassiveMobs.WISP : (java.util.concurrent.ThreadLocalRandom.current().nextInt(10) < 6 ? MarshintinePassiveMobs.BAA : MarshintinePassiveMobs.COO), x, y, z); }
         MobEntity(int kind, double x, double y, double z) {
@@ -302,7 +303,7 @@ public final class MarshintineGameApp {
     /** One coo spawn in this many becomes an Ultra Elder Coo (v0.1.5). */
     static final int ELDER_COO_RARITY = 40;
     /** v0.1.5 Wooden Currachs in the world, and the one being ridden (or null). */
-    final MarshintineCurrach currachs = new MarshintineCurrach(); MarshintineCurrach.Boat riding = null;
+    final MarshintineCurrach currachs = new MarshintineCurrach(); MarshintineCurrach.Boat riding = null; MobEntity mount;   /* v0.1.201 the garron ridden */
     final java.util.List<MarshintineAirships.Ship> airships = new java.util.ArrayList<>(); MarshintineAirships.Ship piloting; int nextShipId = 1;   // v0.1.26
     /** v0.1.5 hydrothermal vents near the player: {x, topY, z, columnHeight}; rescanned twice a second. */
     final java.util.List<int[]> nearVents = new java.util.ArrayList<>(); float ventScanTimer = 0f;
@@ -799,6 +800,7 @@ public final class MarshintineGameApp {
         ventScanTimer -= dt; if (ventScanTimer <= 0f) { ventScanTimer = 0.5f; scanVents(); }
         for (int[] v : nearVents) if (Math.abs(px - (v[0] + 0.5)) < 0.7 && Math.abs(pz - (v[2] + 0.5)) < 0.7 && py >= v[1] && py < v[1] + v[3]) { vy = Math.min(vy + 14.0 * dt, 3.5); }   // vent updraft
         if (riding != null || piloting != null) { onGround = true; vx = vy = vz = 0; peakFallY = py; wasAirborne = false; }
+        if (mount != null && (snk || !mobs.contains(mount) || riding != null || piloting != null || spectator)) MarshintineLeads.dismount(this);   /* v0.1.201 sneak to get down */
         double mf = (fwd ? 1 : 0) - (bck ? 1 : 0), ms = (rgt ? 1 : 0) - (lft ? 1 : 0), len = Math.hypot(mf, ms);
         double padScale = 1.0;
         if (len == 0) { double[] pad = MarshintineGamepad.move(); if (pad != null) { mf = pad[0]; ms = pad[1]; len = Math.hypot(mf, ms); padScale = Math.min(1.0, len); } }   /* v0.1.184 analog walking: tilt a little to creep */
@@ -826,6 +828,7 @@ public final class MarshintineGameApp {
         if (swimming) spd *= gear.swimFactor();
         if (flying) spd = spr ? 21.0 : 10.9;                     // v0.1.6 creative flight
         else if (blocking) spd = Math.min(spd, 1.8);             // a raised shield slows you to a walk
+        if (mount != null) { spd = MarshintineLeads.rideSpeed(spr) * (swimming ? 0.45 : 1.0); peakFallY = py; }   /* v0.1.201 on a garron: walk on or gallop; it takes the falls */
         vx = (mf * sin + ms * cos) * spd; vz = (-mf * cos + ms * sin) * spd;
         if (grappleTime > 0f) { grappleTime -= dt; vx += grappleVx; vz += grappleVz; grappleVx *= Math.max(0.0, 1.0 - dt * 1.6); grappleVz *= Math.max(0.0, 1.0 - dt * 1.6); peakFallY = py; }   // v0.1.18 grappling hook
         if (swimming) {
@@ -836,7 +839,7 @@ public final class MarshintineGameApp {
             vy = jmp ? 8.0 : (snk ? -8.0 : 0.0);
             if (snk && onGround) flying = false;   // land
         } else {
-            if (jmp && onGround) { vy = MarshintineStratosphere.jumpVy(8.4 * MarshintineBaubles.jumpScale(), py);   /* v0.1.112 the Hare's-foot Charm */ onGround = false; hungerState.addExhaustion(spr ? MarshintineHunger.EX_SPRINT_JUMP : MarshintineHunger.EX_JUMP); }
+            if (jmp && onGround) { vy = MarshintineStratosphere.jumpVy(8.4 * MarshintineBaubles.jumpScale(), py) * (mount != null ? MarshintineLeads.JUMP_SCALE : 1.0);   /* v0.1.201 a garron jumps higher */   /* v0.1.112 the Hare's-foot Charm */ onGround = false; hungerState.addExhaustion(spr ? MarshintineHunger.EX_SPRINT_JUMP : MarshintineHunger.EX_JUMP); }
             vy -= 28.0 * dt;
         }
         if (spr && len != 0 && !swimming) hungerState.addExhaustion(MarshintineHunger.EX_SPRINT_BLOCK * (float) spd * dt);
@@ -879,14 +882,17 @@ public final class MarshintineGameApp {
         double ny = py + vy * dt; if (riding != null || piloting != null) { /* seated: the boat carries the player */ } else if (!collidesBox(px, ny, pz)) { py = ny; onGround = false; } else { double bounce = 0; if (vy < 0 && !spectator) { int fx = (int) Math.floor(px), fy = (int) Math.floor(ny - 0.05), fz = (int) Math.floor(pz); if (MarshintineAerclouds.spring(chunkWorld.getBlock(fx, fy, fz), chunkWorld.getMeta(fx, fy, fz))) bounce = MarshintineAerclouds.bounceVy(vy, snk); }   /* v0.1.102 a Springcloud throws you back up */
             if (bounce > 0) { vy = bounce; onGround = false; peakFallY = py; wasAirborne = false; } else { if (vy < 0) onGround = true; vy = 0; } }
         if (specPos != null) { px = specPos[0]; py = specPos[1]; pz = specPos[2]; vx = specVel[0]; vy = specVel[1]; vz = specVel[2]; onGround = false; peakFallY = py; grappleTime = 0f; }
+        if (mount != null) MarshintineLeads.carry(this, dt);   /* v0.1.201 */
 
         int heldForMobs = spectator ? 0 : menu.invIds[selectedSlot] & 0xFFFF;   // v0.1.70: animals don't follow a spectator's wheat
         MarshintinePassiveMobs.worldMobs = mobs;
         for (MobEntity m : mobs) {
+            if (m == mount) continue;   /* v0.1.201 the rider moves it */
             if (!chunkWorld.isAreaLoaded((int) Math.floor(m.x), (int) Math.floor(m.z), 1)) continue; // freeze mobs near unloaded chunks
             float mdt = MarshintineFastLane.mobStep(m, Math.max(Math.abs(m.x - px), Math.abs(m.z - pz)), m.tamed || MarshintineBosses.isBoss(m.kind), dt);   /* v0.1.193 Fast Lane: far animals think less often */
             if (mdt > 0f) { long _pf = MarshintineProfiler.start(); MarshintinePassiveMobs.tick(m, chunkWorld, worldRng, px, py, pz, heldForMobs, mdt); MarshintineProfiler.end("tick/creatures/passive animals", _pf); }
         }
+        { long _pf = MarshintineProfiler.start(); MarshintineLeads.tick(this, dt); MarshintineProfiler.end("tick/creatures/leads", _pf); }   /* v0.1.201 */
         // v0.1.5 wildlife: wolf bites on other mobs, and who hurt the player (tamed wolves answer)
         for (MobEntity[] bite : new java.util.ArrayList<>(MarshintineWildlife.pendingBites)) if (mobs.contains(bite[1])) { SoundEngine.playMobCall(MarshintineWildlife.WOLF, Math.hypot(bite[0].x - px, bite[0].z - pz)); damageMob(bite[1], MarshintineWildlife.WOLF_BITE_MOB, false); }
         MarshintineWildlife.pendingBites.clear();
@@ -913,7 +919,7 @@ public final class MarshintineGameApp {
         }
         // Wisps fade away at dawn; everything far from the player despawns
         boolean daytime = Math.cos(worldTime * Math.PI * 2.0) > -0.2;
-        mobs.removeIf(m -> !m.tamed && ((m.isWisp && daytime && worldRng.nextInt(400) == 0) || Math.hypot(m.x - px, m.z - pz) > 96));
+        mobs.removeIf(m -> !m.tamed && !MarshintineLeads.keeps(m) && ((m.isWisp && daytime && worldRng.nextInt(400) == 0) || Math.hypot(m.x - px, m.z - pz) > 96));
         hearts.removeIf(hp -> (hp[3] += dt) > 1.2);
         { int got = MarshintineExperience.tick(dt, px, py, pz); if (got > 0 && !spectator) gainXp(got);   // v0.1.92 experience motes drift in
           orbSpark += dt; if (orbSpark > 0.06f) { orbSpark = 0f; for (double[] o : MarshintineExperience.ORBS) if (Math.abs(o[0] - px) < 48 && Math.abs(o[2] - pz) < 48) MarshintineParticles.WORLD.spawn(MarshintineParticles.Kind.SPARKLE, o[0], o[1], o[2], 0, 0.2, 0, o[3] >= 10 ? 0xFFE86A : o[3] >= 3 ? 0xC8F05A : 0x8CE85A, 0.22f, o[3] >= 10 ? 2.4f : o[3] >= 3 ? 1.8f : 1.3f); } }
@@ -1126,7 +1132,7 @@ public final class MarshintineGameApp {
         glPopAttrib();
         glColor3f(1f, 1f, 1f);
         glDisable(GL_TEXTURE_2D);
-        { long _pf = MarshintineProfiler.start(); MarshintinePassiveMobs.render(mobs, chunkWorld, px, pz, day); MarshintineProfiler.end("render/entities and effects/animals", _pf); }
+        { long _pf = MarshintineProfiler.start(); MarshintinePassiveMobs.render(mobs, chunkWorld, px, pz, day); MarshintineLeads.render(this); MarshintineProfiler.end("render/entities and effects/animals", _pf); }
         { long _pf = MarshintineProfiler.start(); renderBoats(); MarshintineProfiler.end("render/entities and effects/boats", _pf); }
         { long _pf = MarshintineProfiler.start(); renderAirships(); MarshintineProfiler.end("render/entities and effects/airships", _pf); }   // v0.1.26
         { long _pf = MarshintineProfiler.start(); machines.render(MarshintineRenderTuning.renderDistance * 16 + 8); MarshintineProfiler.end("render/entities and effects/machines and carts", _pf); }   // v0.1.7 carts, charges, cages, sparks
@@ -1424,6 +1430,7 @@ public final class MarshintineGameApp {
     double eyeHeight() {
         if (sleepingTimer != 0f) return 0.62;
         if (seated()) return 1.62 - SEAT_DROP + MarshintineMovementFeel.getCameraYOffset();
+        if (mount != null) return 1.62 + MarshintineLeads.SADDLE_LIFT + MarshintineMovementFeel.getCameraYOffset();   /* v0.1.201 in the saddle */
         return 1.62 + MarshintineMovementFeel.getCameraYOffset();
     }
 
@@ -1765,6 +1772,7 @@ public final class MarshintineGameApp {
         if (m.hp > 0) return;
         mobs.remove(m);
         if (m.kind == MarshintineBees.BEE) MarshintineBees.killed(m);   // maintenance 2026-12-27: a dead bee is not sent back to its hive
+        MarshintineLeads.died(this, m);   /* v0.1.201 its lead, saddle and saddlebags fall where it fell */
         String name = MarshintineMobTuning.name(m.kind);
         if (MarshintineBosses.isBoss(m.kind)) veil.bossDefeated(m.kind);   // v0.1.9
         if (m.kind == MarshintineOldKeeps.WARDEN) veil.wardenDefeated();   // v0.1.22
@@ -2351,7 +2359,7 @@ public final class MarshintineGameApp {
         for (MobEntity m : new java.util.ArrayList<>(mobs)) {
             if (!MarshintineHostiles.isHostile(m.kind)) continue;
             double d = Math.hypot(m.x - px, m.z - pz);
-            if (d > 80 && m.name == null) { if (m.kind == MarshintineBees.BEE) MarshintineBees.sendHome(m); mobs.remove(m); continue; }     // wandered off: gone (named ones stay; v0.1.150 a bee goes back into its hive)
+            if (d > 80 && m.name == null && !MarshintineLeads.keeps(m)) { if (m.kind == MarshintineBees.BEE) MarshintineBees.sendHome(m); mobs.remove(m); continue; }     // wandered off: gone (named ones stay; v0.1.150 a bee goes back into its hive)
             if (!burnTick) continue;
             boolean sky = MarshintineHostiles.skyAbove(chunkWorld, m.x, m.y, m.z);
             boolean wet = MarshintinePassiveMobs.wetAt(chunkWorld, m.x, m.y + 0.5, m.z);
@@ -3181,6 +3189,7 @@ public final class MarshintineGameApp {
             for (int k = 0; k < n; k++) { MobEntity d = addOnGround(MarshintineWildlife.DEER, sx + worldRng.nextDouble() * 5 - 2.5, sz + worldRng.nextDouble() * 5 - 2.5, surf, false); if (d != null && k == 0) d.stag = true; }
             return;
         }
+        if (MarshintineLeads.grazes(b) && worldRng.nextInt(3) == 0) MarshintineLeads.spawnHerd(this, sx, sz, surf);   /* v0.1.201 garrons on the meadows, moors and lowlands */
     }
 
     float wolfPackTimer = 0f;

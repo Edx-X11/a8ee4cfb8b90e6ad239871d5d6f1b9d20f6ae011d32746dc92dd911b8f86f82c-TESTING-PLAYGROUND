@@ -18,6 +18,19 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.201: Leads and Garrons
+
+- **Leads:** craft a Lead from rope coils and a cobalt ingot (makes two). Use it on any creature, passive or hostile (never a boss), and it follows you. Past four blocks the lead pulls it along; much further and the lead snaps.
+- **Hitching:** use a fence, wall or timber post while you lead creatures to tie them all there with a knot. Use the post (or the creature) again to take them back, or an empty hand to let one go. Break the post and the knot comes undone.
+- **Kept safe:** creatures on a lead or hitched never wander off or despawn. Led creatures come with you through gates; hitched ones wait where you tied them.
+- **Highland garrons:** stocky hill ponies with feathered legs and a thick mane, in dun, bay or dappled grey. Herds graze the Highland Meadows, the moors and the Lowlands, sometimes with a foal.
+- **Win one over** with apples, oats or wheat. A garron that trusts you stays for good.
+- **Saddles and riding:** craft a Saddle from leather and a cobalt ingot. Walk on, sprint to gallop, jump about two blocks, and sneak to get down. The garron takes the falls.
+- **Saddlebags:** strap a Storage Chest or a Wooden Barrel on your garron, then sneak-use it to open the bags.
+- **Five new feats:** On a Lead, Hitched, A Pony of the Hills, In the Saddle and Packhorse.
+- New wiki page: Garrons and Leads.
+- Removed Attam.
+
 ## Alpha v0.1.200: Feats
 
 - **Feats:** the Highland Compendium's achievements are now called feats. When you earn one, a FEAT EARNED! toast slides in.

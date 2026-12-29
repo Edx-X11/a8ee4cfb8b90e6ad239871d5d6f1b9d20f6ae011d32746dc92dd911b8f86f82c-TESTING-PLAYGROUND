@@ -244,6 +244,7 @@ public final class MarshintineInputHandler {
                         String petMsg = MarshintineCompanionEngine.tryTameOrCommandCompanion(app.px, app.py, app.pz, app.menu, app.selectedSlot);
                         if (petMsg != null) { SoundEngine.playPop(); app.chat.addMessage(petMsg); app.swingTimer = 1.0f; return; }
                     }
+                    if (MarshintineLeads.rightClick(app, glfwGetKey(win, GLFW_KEY_LEFT_SHIFT) == GLFW_PRESS)) return;   /* v0.1.201 leads, knots and garrons */
                     if (app.wolfRightClick()) return;   // v0.1.5: tame, sit, feed or dye a wolf's collar
                     if (app.airshipRightClick()) return;   // v0.1.26 airships: helm, hold, launch
                     if (app.boatRightClick()) return;   // v0.1.5: place, board or leave a currach

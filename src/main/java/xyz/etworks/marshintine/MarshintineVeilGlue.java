@@ -593,10 +593,12 @@ final class MarshintineVeilGlue {
         app.chunkWorld.dimension = to;
         MarshintineRegionStorage.dimension = to == MarshintineMistyVeil.VEIL ? MarshintineMistyVeil.DIR : to == MarshintineOldKeeps.HOLLOW ? MarshintineOldKeeps.DIR : to == MarshintineSky.SKY ? MarshintineSky.DIR : to == MarshintineNexusHub.NEXUS ? MarshintineNexusHub.DIR : null;   // v0.1.94 the Sky
         gates.clear(); inGate = 0;   // v0.1.22
+        java.util.List<MarshintineGameApp.MobEntity> led = MarshintineLeads.leaving(app, from, to);   /* v0.1.201 led creatures come along; hitched ones wait */
         for (MarshintineGameApp.MobEntity m : app.mobs) if (m.tamed && m.sitting && from != to) parkedWolves.computeIfAbsent(from, k -> new java.util.ArrayList<>()).add(m);
         if (from != to) app.mobs.removeIf(m -> !m.tamed || m.sitting); else app.mobs.removeIf(m -> !m.tamed);   /* v0.1.119: sitting wolves stay where they sit */
         java.util.List<MarshintineGameApp.MobEntity> back = from != to ? parkedWolves.remove(to) : null;
         if (back != null) app.mobs.addAll(back);
+        for (MarshintineGameApp.MobEntity m : led) if (!app.mobs.contains(m)) app.mobs.add(m);
         companionsPending = from != to;
         app.drops.clear();
         app.machines.carts.clear();

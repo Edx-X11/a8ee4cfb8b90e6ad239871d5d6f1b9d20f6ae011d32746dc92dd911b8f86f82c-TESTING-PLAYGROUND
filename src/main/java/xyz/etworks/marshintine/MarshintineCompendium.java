@@ -127,7 +127,12 @@ public final class MarshintineCompendium {
             new Adv("snug", Tab.HEARTH, "Snug as a Bug", "Hear the rain on your own roof.", "event:rain_on_roof"),
             new Adv("after_the_rain", Tab.HEARTH, "After the Rain", "See a rainbow.", "event:rainbow_seen"),
             new Adv("dawn_chorus", Tab.HEARTH, "Dawn Chorus", "Be up to hear the birds sing the sun up.", "event:dawn_chorus"),
-            new Adv("summer_glimmers", Tab.HEARTH, "Summer Glimmers", "Stand among a dozen glimmers on a summer night.", "event:glimmers_seen"));
+            new Adv("summer_glimmers", Tab.HEARTH, "Summer Glimmers", "Stand among a dozen glimmers on a summer night.", "event:glimmers_seen"),
+            new Adv("on_a_lead", Tab.HIGHLANDS, "On a Lead", "Put a creature on a lead.", "event:lead_tied"),   /* v0.1.201 */
+            new Adv("hitched", Tab.HIGHLANDS, "Hitched", "Tie a creature to a fence.", "event:hitched"),
+            new Adv("hill_pony", Tab.HIGHLANDS, "A Pony of the Hills", "Win a garron over with apples, oats or wheat.", "event:garron_bonded"),
+            new Adv("in_the_saddle", Tab.HIGHLANDS, "In the Saddle", "Ride a garron.", "event:garron_ridden"),
+            new Adv("packhorse", Tab.HIGHLANDS, "Packhorse", "Strap a chest or a barrel on a garron.", "event:garron_packed"));
 
     static final Set<String> HOSTILE_NAMES = Set.of("paleskeer", "drovi", "dreek", "skeleton_swordsman", "bog_slime", "crag_spider", "draggs",
             "lost_miner", "pale_miner", "gaunt_miner", "storm_sentinel", "sky_wisp", "cairn_colossus", "loch_leviathan");
