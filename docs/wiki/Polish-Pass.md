@@ -1,0 +1,34 @@
+# Polish Pass (v0.1.206)
+
+*Added in Alpha v0.1.206.* This is the first of the polish releases, aimed at making the game look and sound consistent.
+
+![Before and after: the 16-pixel faces smoothed](../screenshots/smoothed-faces.png)
+
+## One look for every block
+
+The terrain sheet's own pictures are painted at 64 pixels a side. But about 330 block faces added since v0.1.13 (the newer stones, copper, glass, crystals, workshop blocks and many more) are drawn by the game at 16 pixels and were simply blown up, so they showed hard square steps next to the finer art.
+
+Now, when the game loads its textures, every face made only of those blown-up squares is redrawn:
+
+- **Scale2x, twice:** the diagonals and curves are rounded off, keeping every colour and every hard edge, so nothing goes blurry.
+- **A soft grain:** a fine and a coarser noise, a few percent each way, so flat surfaces get some texture.
+
+Faces that already have real detail aren't touched. Neither are pictures from resource packs, which go on afterwards. Cut-out edges (leaves, flowers, bars) stay crisp, and see-through pixels stay see-through. To get the old look back, set `video.hdTiles=false` in `options.properties`.
+
+## Softer sounds
+
+All the game's sounds are synthesized as it plays. Many mixed raw white noise into the tone, and most played with no filtering at all, so they sounded hissy or crunchy and could clip. Now every synthesized sound:
+
+- has its noise **coloured**, filtered near the pitch of the sound instead of full-band hiss;
+- goes through a **gentle low-pass** (about 3.5 kHz in the open, darker when the sound is muffled by walls);
+- is **softly limited**, so loud sounds round off instead of clipping.
+
+The breathy water sounds were fixed in v0.1.205.
+
+## Lava makes new sources
+
+Like water, a gap between two lava sources now fills in as a new source. Before, lava never made new sources.
+
+## Still to come
+
+This pass fixes the blocky look everywhere at once. The next polish steps repaint the weakest faces by hand at full detail, starting with the ones you see most. Tell us which blocks or sounds still feel off.

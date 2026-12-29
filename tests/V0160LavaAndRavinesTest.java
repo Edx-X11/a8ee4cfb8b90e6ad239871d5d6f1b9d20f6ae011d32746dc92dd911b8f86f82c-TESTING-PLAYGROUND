@@ -27,12 +27,12 @@ public class V0160LavaAndRavinesTest {
             check(MarshintineFluidEngine.pendingCount() == 0, "and settles");
             int cells = 0; for (int x = -6; x <= 6; x++) for (int z = -6; z <= 6; z++) if (lava(x, 101, z)) cells++;
             check(cells == 25, "25 lava cells in its diamond (" + cells + ")");
-            // two lava sources never make a third
+            // two lava sources make a third (v0.1.206)
             w.setBlock(0, 101, 0, (byte) 0); run(60);
             for (int x = -4; x <= 4; x++) for (int z = -2; z <= 2; z++) w.setBlock(x, 101, z, (byte) 3);
             for (int x = -1; x <= 1; x++) w.setBlock(x, 101, 0, (byte) 0);
             MarshintineLava.set(w, -1, 101, 0, 0); MarshintineLava.set(w, 1, 101, 0, 0); run(30);
-            check(lava(0, 101, 0) && w.getFluidLevel(0, 101, 0) != 0, "two lava sources never make a third (no endless lava)");
+            check(lava(0, 101, 0) && w.getFluidLevel(0, 101, 0) == 0, "two lava sources make a third, like water (v0.1.206)");
             for (int x = -4; x <= 4; x++) for (int z = -2; z <= 2; z++) w.setBlock(x, 101, z, (byte) 0);
             run(60);
             // lava meets water

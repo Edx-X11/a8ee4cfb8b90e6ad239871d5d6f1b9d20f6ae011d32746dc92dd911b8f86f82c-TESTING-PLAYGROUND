@@ -572,8 +572,11 @@ public final class SoundEngine {
                 int delaySamples = useReverb ? (int) (rate * (envState.reverbDelay / 1000.0)) : 0;
                 int totalSamples = baseSamples + (useReverb && envState.reverbGain > 0.15f ? delaySamples * 2 : 0);
                 double[] raw = new double[totalSamples];
-                double phase = 0.0, lp = 0.0;
-                double alpha = Math.max(0.08, 1.0 - envState.occlusion * 0.88);
+                double phase = 0.0, lp = 0.0, lp2 = 0.0, n1 = 0.0, n2 = 0.0;
+                /* v0.1.206 polish: every synthesized sound gets a gentle low-pass (about 3.5 kHz in the open, darker
+                   when muffled) and its noise is coloured, filtered near the tone, rather than raw white hiss */
+                double alpha = Math.max(0.08, 0.62 - envState.occlusion * 0.54);
+                double fc = Math.min(4200.0, Math.max(700.0, Math.max(f0, f1) * 3.0)), na = 1.0 - Math.exp(-2.0 * Math.PI * fc / rate);
                 double atten = vol * masterVolume * (1.0 - envState.occlusion * 0.55);
 
                 for (int i = 0; i != baseSamples; i++) {
@@ -581,15 +584,16 @@ public final class SoundEngine {
                     phase += (2.0 * Math.PI * (f0 + (f1 - f0) * t)) / rate;
                     double env = Math.min(1.0, t * 14.0) * Math.pow(1.0 - t, 1.4);
                     double tone = triangle ? (2.0 * Math.abs(2.0 * ((phase / (2.0 * Math.PI)) % 1.0) - 1.0) - 1.0) : Math.sin(phase);
-                    double sample = (tone * (1.0 - noiseMix) + (RNG.nextDouble() * 2.0 - 1.0) * noiseMix) * env * atten;
-                    lp += alpha * (sample - lp);
-                    raw[i] = lp;
+                    n1 += na * ((RNG.nextDouble() * 2.0 - 1.0) - n1); n2 += na * (n1 - n2);
+                    double sample = (tone * (1.0 - noiseMix) + n2 * 2.2 * noiseMix) * env * atten;
+                    lp += alpha * (sample - lp); lp2 += alpha * (lp - lp2);
+                    raw[i] = lp2;
                 }
                 if (useReverb && envState.reverbGain > 0.15f && delaySamples > 0) {
                     for (int i = delaySamples; i < totalSamples; i++) raw[i] += raw[i - delaySamples] * envState.reverbGain;
                 }
                 float[] buf = new float[totalSamples];
-                for (int i = 0; i < totalSamples; i++) buf[i] = (float) Math.max(-1, Math.min(1, raw[i]));
+                for (int i = 0; i < totalSamples; i++) buf[i] = (float) Math.tanh(raw[i]);   /* v0.1.206 soft limit, never a hard clip */
                 playBuffer(rate, buf);
             } catch (Exception ignored) {}
         });

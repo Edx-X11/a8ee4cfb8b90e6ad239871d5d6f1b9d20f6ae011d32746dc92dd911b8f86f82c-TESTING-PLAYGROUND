@@ -7,7 +7,7 @@ package xyz.etworks.marshintine;
  * <ul>
  *   <li>it draws as an opaque, self-lit molten block (terrain tile {@link #T_LAVA}) and lights the caves round it;</li>
  *   <li>it moves slowly (one fluid step in {@link #SLOW}) and runs only {@link #MAX_FLOW} blocks from a source, and
- *       two lava sources never make a third;</li>
+ *       (v0.1.206) like water, a gap between two lava sources fills in as a new source;</li>
  *   <li>lava and water never mix: lava touching water sets into obsidian (a source) or cobblestone (flowing);</li>
  *   <li>it burns: 2 health every half second while in it, and you keep smouldering for 3 seconds after;</li>
  *   <li>a bucket cannot scoop it (the bucket would melt).</li>

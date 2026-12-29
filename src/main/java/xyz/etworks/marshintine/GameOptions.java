@@ -92,6 +92,7 @@ public final class GameOptions {
     public static boolean littleLives = true;
     public static boolean fancyWater = true, bloom = true, seaHaar = true, viewBobbing = true, itemSway = true;
     public static boolean mipmaps = true;   /* v0.1.204 */
+    public static boolean hdTiles = true;   /* v0.1.206 smooth the 16-pixel faces (MarshintineHdTiles) */
     public static boolean subtitles = false, gamepad = true;
     // ---- v0.1.17: menu, HUD and subtitle options ------------------------------------------------
     /** The moving Highland panorama behind the title screen, and how fast it turns (0.25..2). */
@@ -226,6 +227,7 @@ public final class GameOptions {
             seaHaar = bool(p, "fx.seaHaar", seaHaar);
             viewBobbing = bool(p, "fx.viewBobbing", viewBobbing);
             mipmaps = bool(p, "video.mipmaps", mipmaps);
+            hdTiles = bool(p, "video.hdTiles", hdTiles);
             itemSway = bool(p, "fx.itemSway", itemSway);
             subtitles = bool(p, "access.subtitles", subtitles);
             subtitleScale = floatIn(p, "access.subtitleScale", subtitleScale, 0.8f, 1.6f);
@@ -315,6 +317,7 @@ public final class GameOptions {
         p.setProperty("fx.seaHaar", Boolean.toString(seaHaar));
         p.setProperty("fx.viewBobbing", Boolean.toString(viewBobbing));
         p.setProperty("video.mipmaps", Boolean.toString(mipmaps));
+        p.setProperty("video.hdTiles", Boolean.toString(hdTiles));
         p.setProperty("fx.itemSway", Boolean.toString(itemSway));
         p.setProperty("access.subtitles", Boolean.toString(subtitles));
         p.setProperty("access.subtitleScale", fmt(subtitleScale));

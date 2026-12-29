@@ -18,6 +18,13 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.206: Polish Pass
+
+- **One look for every block:** about 330 newer block faces were drawn at a quarter of the detail of the rest, so they looked blocky beside them. They're now smoothed and given a fine grain, so they sit with the other textures. Detailed faces and resource packs are untouched.
+- **Softer sounds:** every synthesized sound is gently filtered, its noise is shaped instead of raw hiss, and loud sounds round off instead of clipping.
+- **Lava makes new sources**, like water: fill a gap between two lava sources and it becomes one.
+- Removed Attam.
+
 ## Alpha v0.1.205: Playtest Fixes
 
 - **Lava flows like water now.** It's shaped by how far it has run, slopes smoothly down, and has a new molten face. Before, it was drawn as solid blocks.

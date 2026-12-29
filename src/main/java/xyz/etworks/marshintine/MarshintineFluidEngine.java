@@ -180,7 +180,7 @@ public final class MarshintineFluidEngine {
                 }
                 int below = blockAt(w, x, y - 1, z);
                 boolean supported = !(below >= 0 && wet(below)) ? !replaceable(below) : levelOfKind(w, x, y - 1, z, below, lava) == SOURCE;
-                if (sources >= 2 && supported && !lava) desired = SOURCE;   // lava never makes new sources
+                if (sources >= 2 && supported) desired = SOURCE;   /* v0.1.206 lava too: a gap between two sources of the same fluid becomes a source */
                 else { desired = best; dry = best > maxFlow; } // a computed 8 means "too weak", never "falling"
             }
             if (dry) { // no supply: dry up
