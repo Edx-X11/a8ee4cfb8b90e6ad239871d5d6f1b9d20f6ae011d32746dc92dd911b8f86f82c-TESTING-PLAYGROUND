@@ -87,7 +87,7 @@ public class V01215TwoFactorTest {
         again.disableTwoFactor(u);
         check("turning it off removes it", !again.twoFactor(u) && again.verified(u));
         /* wiring */
-        String app = Files.readString(Paths.get("../launcher/src/main/java/xyz/etworks/marshlauncher/MarshLauncherApp.java"));
+        String app = Files.readString(Paths.get(TestPaths.p("/home/claude/work/launcher/src/main/java/xyz/etworks/marshlauncher/MarshLauncherApp.java")));   /* mapped onto MarshLauncher/ on other machines */
         check("Play, export and delete ask for the code", app.contains("if (!askSecondFactor(u, \"play as \"") && app.contains("if (!askSecondFactor(u, \"export a backup") && app.contains("if (!askSecondFactor(u, \"delete this profile\")) return;"));
         check("the Profile page has the setup button", app.contains("button(\"Two-factor sign-in...\", this::twoFactorSetup)"));
         System.out.println("V01215TwoFactorTest: " + pass + " passed, " + fail + " failed");
