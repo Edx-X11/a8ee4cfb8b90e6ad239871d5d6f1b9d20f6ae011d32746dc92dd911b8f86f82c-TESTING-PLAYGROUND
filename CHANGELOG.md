@@ -18,6 +18,16 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.199: Marshintine Development Art
+
+- **Marshintine Development Art,** the game's whole look as a resource pack: about 2,000 pictures, each its own PNG and named after what it is (peat.png, alder_log_side.png, iron_lantern.png), including all the art the game paints for itself.
+- Get it from **art/Marshintine-Development-Art.zip**, or type **/artpack export** in game for a fresh copy of the version you're playing.
+- **Resource packs can now replace any block or item picture,** not just the big sheets. Put NAME.png in marshintine/textures/blocks or marshintine/textures/items. Paint at any size (16, 32, 64 or more) and the game fits it. Folders and zips both work, and a later pack wins.
+- Packs change pictures in memory only: the game's own art is never touched, so taking a pack out always brings the original back.
+- **A new wiki page, Making Art,** to get started: the pack's layout, sizes, the Highland look (palette, light, noise, tiling, biome-tinted leaves), trying a pack in the game, and sending your art in.
+- 15 new checks.
+- Removed Attam.
+
 ## Alpha v0.1.198: Skin Workshop
 
 - **The Skin Workshop** replaces the old wardrobe grid (title screen, Skins). Paint straight onto a turning 3D figure or onto the flat sheet beside it. The pixel under your mouse lights up on both.

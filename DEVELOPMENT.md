@@ -93,7 +93,8 @@ section per fix (what broke, where, what must stay). Read the newest ones before
 - v0.1.196 Field Notes and RBIFlickers pages: a four-page F3 with the frame wheel profiler; RBIFlickers split into Visuals, World, Performance and Tools.
 - v0.1.197 Command Cores and the full frame wheel: Command, Looping and Linked Cores with a 32,000-character editor, RBIScript mode and /summonitem; the profiler tree behind the frame wheel with F3+digit drill-down.
 - v0.1.198 Skin Workshop: 3D and flat skin painting with mirror, shading, fill, undo and a Highland palette; a web version.
-- Next: v0.1.199 the Default Resource Pack ("Marshintine Development Art": every texture, including the ones painted in code, as named PNGs, and a resource pack override for any tile) and the art wiki; v0.1.200 Feats. Then leads and horses with saddlebags, carpentry frames, Highland Minds (senses, memory, needs, moods and personalities for every mob) with the wildlife, and the industry machines. Vulkan approved (LWJGL Vulkan + MoltenVK), after the Fast Lane renderer work.
+- v0.1.199 Marshintine Development Art: every picture as a named PNG, resource packs replacing any block or item picture at any size, /artpack export, and the Making Art wiki.
+- Next: v0.1.200 Feats (our own achievements, with toasts and a Feats book). Then leads and horses with saddlebags, carpentry frames, Highland Minds (senses, memory, needs, moods and personalities for every mob) with the wildlife, and the industry machines. Vulkan approved (LWJGL Vulkan + MoltenVK), after the Fast Lane renderer work.
 - Then:
   brewing and the copper still, pack sync and Server Textures for servers.
 - Before release: **Profiles and Stores**. Store builds for Steam (Steamworks), Epic (Epic Online Services), GOG

@@ -37,3 +37,6 @@ my_pack/
 Each rule needs an `item`, a `texture`, and at least one of `name` or `enchanted`. Pictures must be square, from 16 to 128 pixels, so packs can be 16× up to 64× and more. The first rule that fits wins, and packs are read in name order. A rule whose picture is missing is skipped, and the log says so. Pictures must stay inside the pack's `wares/` folder.
 
 The picture shows in your inventory, in chests and on the hotbar.
+
+
+For block and item pictures in general (not by name), see [Making Art](Making-Art.md).

@@ -4,7 +4,7 @@
 the old floor of the world into the deep strata, and find what was left behind: empty villages, buried halls and
 citadels floating in the high air. Build, farm, sail, fight, and share a realm with friends.
 
-*Alpha v0.1.198. Proprietary software, see [LICENSE](LICENSE) and the [EULA](EULA.md).*
+*Alpha v0.1.199. Proprietary software, see [LICENSE](LICENSE) and the [EULA](EULA.md).*
 
 ![Highland meadows](docs/screenshots/highland-meadows.jpg)
 
@@ -43,6 +43,7 @@ JavaScript (RbiJS), keep themselves up to date and have game rules, operators an
 - Performance and tools: RBIFlickers tuning in four pages (Visuals, World, Performance, Tools) and Field Notes, a four-page F3 screen with a frame-wheel profiler that shows where each frame's time goes.
 - Command Cores (creative only): Command, Looping and Linked Cores run commands or whole RBIScript programs, up to 32,000 characters each, in chains, on Marshdust power or always. /summonitem gives named, enchanted items.
 - Skin Workshop: paint your skin on a turning 3D figure or the flat sheet, with mirror painting, shading and speckle brushes, undo and redo, and a Highland palette. There is also a web version in docs/skin-workshop.
+- Resource packs: "Marshintine Development Art", the game's whole look as about 2,000 named PNGs (art/Marshintine-Development-Art.zip, or /artpack export in game). A pack can replace any block or item picture at any size. See the Making Art wiki page.
 - Glassworks: six kinds of glass (rippled, frosted, crown, diamond-leaded, reinforced, old) and sixteen tints as blocks, panes and slabs; copper blocks, cut copper, copper glass, doors and trapdoors that weather to verdigris unless you wax them; glass doors; bars in six metals; and stairs and slabs of all of them at the Mason's Bench.
 - Room for every block to come: since the Flattening, every block has a name like `marshintine:drystane`, new blocks get real ids up to 65,535, and `/setblock` and `/fill` take names. Since the Great Unstating, the blocks that used to be states of other blocks (Basalt, barrels, coloured torches and the rest, 171 in all) have their own ids too. Each realm keeps a tidy folder (its worlds, players and data apart), and region files checksum every chunk on its own. Start with Highland stonework: drystane dykes and coping, granite setts and dressed ashlar.
 - Single Life, a permadeath mode: one life on Hard with no cheats, and when you fall you wander on as an Explorer.

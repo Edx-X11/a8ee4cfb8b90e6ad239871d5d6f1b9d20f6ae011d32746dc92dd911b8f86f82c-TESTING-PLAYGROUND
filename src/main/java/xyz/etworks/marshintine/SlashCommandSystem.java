@@ -144,6 +144,12 @@ public final class SlashCommandSystem {
                     if (r == null) { String rr = host.remoteCommand(raw); addMessage(rr == null ? "NO REALM IS OPEN" : rr.isEmpty() ? "SENT TO THE SERVER" : rr); }
                     else for (String part : r.split("(?<=\\G.{60})")) addMessage(part);
                 }
+                case "artpack" -> {   /* v0.1.199 /artpack export: the game's own look as a resource pack to paint over */
+                    if (p.length < 2 || !p[1].equalsIgnoreCase("export")) { addMessage("USE: /ARTPACK EXPORT (WRITES RESOURCEPACKS/" + MarshintineArtPack.PACK_DIR.toUpperCase() + ")"); return; }
+                    java.nio.file.Path root = java.nio.file.Paths.get("").toAbsolutePath(), out = root.resolve("resourcepacks").resolve(MarshintineArtPack.PACK_DIR + "_export");
+                    try { int n = MarshintineArtPack.export(root, out); addMessage("WROTE " + n + " PICTURES TO RESOURCEPACKS/" + MarshintineArtPack.PACK_DIR.toUpperCase() + "_EXPORT"); addMessage("PAINT OVER THEM, KEEP ONLY WHAT YOU CHANGE, AND RESTART"); }
+                    catch (Exception e) { addMessage("COULD NOT WRITE THE PACK: " + e.getMessage()); }
+                }
                 case "summonitem", "item" -> addMessage(summonItem(raw, host));   /* v0.1.197 a detailed item: name, enchantments, count */
                 case "attribute" -> {
                     int val = p.length >= 2 ? Integer.parseInt(p[1]) : 40;
