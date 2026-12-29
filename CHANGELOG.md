@@ -18,6 +18,12 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.214: Softer Sounds
+
+- **A cleaner voice for every synthesized sound.** The animal calls, monster cries, chests, doors and machines use a new band-limited voice: high calls like the Paleskeer's shriek, hens, ducks and clinks lose the harsh, buzzy edge they had, while low calls like the coos' moo keep their shape. Loudness is unchanged.
+- **Long calls waver a little,** like a real throat: moos, bellows and groans sound less like a machine.
+- Removed Attam.
+
 ## Alpha v0.1.213: Metalwork and Doors
 
 - **38 faces remastered at full detail**, each keeping its own design: wrought iron, copper, rose-gold, heartsteel, voidsilver and rusted bars; copper glass, copper doors and trapdoors in all four weathering stages; the timber, leaded and iron glass doors and trapdoors; the timber door; and the drystane coping.

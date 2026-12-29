@@ -583,24 +583,7 @@ public final class SoundEngine {
                 int baseSamples = (int) (rate * (ms / 1000.0));
                 int delaySamples = useReverb ? (int) (rate * (envState.reverbDelay / 1000.0)) : 0;
                 int totalSamples = baseSamples + (useReverb && envState.reverbGain > 0.15f ? delaySamples * 2 : 0);
-                double[] raw = new double[totalSamples];
-                double phase = 0.0, lp = 0.0, lp2 = 0.0, n1 = 0.0, n2 = 0.0;
-                /* v0.1.206 polish: every synthesized sound gets a gentle low-pass (about 3.5 kHz in the open, darker
-                   when muffled) and its noise is coloured, filtered near the tone, rather than raw white hiss */
-                double alpha = Math.max(0.08, 0.62 - envState.occlusion * 0.54);
-                double fc = Math.min(4200.0, Math.max(700.0, Math.max(f0, f1) * 3.0)), na = 1.0 - Math.exp(-2.0 * Math.PI * fc / rate);
-                double atten = vol * masterVolume * (1.0 - envState.occlusion * 0.55);
-
-                for (int i = 0; i != baseSamples; i++) {
-                    double t = (double) i / baseSamples;
-                    phase += (2.0 * Math.PI * (f0 + (f1 - f0) * t)) / rate;
-                    double env = Math.min(1.0, t * 14.0) * Math.pow(1.0 - t, 1.4);
-                    double tone = triangle ? (2.0 * Math.abs(2.0 * ((phase / (2.0 * Math.PI)) % 1.0) - 1.0) - 1.0) : Math.sin(phase);
-                    n1 += na * ((RNG.nextDouble() * 2.0 - 1.0) - n1); n2 += na * (n1 - n2);
-                    double sample = (tone * (1.0 - noiseMix) + n2 * 2.2 * noiseMix) * env * atten;
-                    lp += alpha * (sample - lp); lp2 += alpha * (lp - lp2);
-                    raw[i] = lp2;
-                }
+                double[] raw = synthRaw(f0, f1, baseSamples, totalSamples, vol * masterVolume, noiseMix, triangle, rate, envState.occlusion, RNG);
                 if (useReverb && envState.reverbGain > 0.15f && delaySamples > 0) {
                     for (int i = delaySamples; i < totalSamples; i++) raw[i] += raw[i - delaySamples] * envState.reverbGain;
                 }
@@ -610,6 +593,46 @@ public final class SoundEngine {
             } catch (Exception ignored) {}
         });
     }
+
+    /**
+     * The dry samples of one synthesized sound (before its echo and soft limit). v0.1.214: the triangle voice is
+     * band-limited (odd harmonics only up to 45% of the sample rate, so high calls no longer alias into a harsh buzz),
+     * and a long voiced call wavers a little (0.6% at 5.2 Hz) like a real throat.
+     */
+    static double[] synthRaw(double f0, double f1, int baseSamples, int totalSamples, double gain, double noiseMix, boolean triangle, float rate, double occlusion, java.util.Random RNG) {
+        double[] raw = new double[totalSamples];
+        double phase = 0.0, lp = 0.0, lp2 = 0.0, n1 = 0.0, n2 = 0.0;
+        /* v0.1.206 polish: every synthesized sound gets a gentle low-pass (about 3.5 kHz in the open, darker
+           when muffled) and its noise is coloured, filtered near the tone, rather than raw white hiss */
+        double alpha = Math.max(0.08, 0.62 - occlusion * 0.54);
+        double fc = Math.min(4200.0, Math.max(700.0, Math.max(f0, f1) * 3.0)), na = 1.0 - Math.exp(-2.0 * Math.PI * fc / rate);
+        double atten = gain * (1.0 - occlusion * 0.55);
+        boolean waver = triangle && baseSamples > rate * 0.25;
+        for (int i = 0; i != baseSamples; i++) {
+            double t = (double) i / baseSamples;
+            double f = f0 + (f1 - f0) * t;
+            if (waver) f *= 1.0 + 0.006 * Math.sin(2.0 * Math.PI * 5.2 * i / rate);
+            phase += (2.0 * Math.PI * f) / rate;
+            double env = Math.min(1.0, t * 14.0) * Math.pow(1.0 - t, 1.4);
+            double tone = triangle ? softTriangle(phase, f, rate) : Math.sin(phase);
+            n1 += na * ((RNG.nextDouble() * 2.0 - 1.0) - n1); n2 += na * (n1 - n2);
+            double sample = (tone * (1.0 - noiseMix) + n2 * 2.2 * noiseMix) * env * atten;
+            lp += alpha * (sample - lp); lp2 += alpha * (lp - lp2);
+            raw[i] = lp2;
+        }
+        return raw;
+    }
+    /** v0.1.214 a band-limited triangle: its odd harmonics (1, 1/9, 1/25 ...) only while they stay well under the Nyquist limit. */
+    static double softTriangle(double phase, double f, float rate) {
+        double s = 0; int sign = 1;
+        for (int k = 1; k <= 11; k += 2) {
+            if (k * f > rate * 0.45) break;
+            s += sign * Math.sin(k * phase) / (k * k); sign = -sign;
+        }
+        return s * 0.8105694691;
+    }
+    /** v0.1.214 the naive triangle the synthesizer used before (kept for the comparison in the audio tests). */
+    static double naiveTriangle(double phase) { return 2.0 * Math.abs(2.0 * ((phase / (2.0 * Math.PI)) % 1.0) - 1.0) - 1.0; }
 
     /**
      * v0.1.28: hands a finished sound to the shared mixer. It used to open an 8-bit line per sound and wait for it to
