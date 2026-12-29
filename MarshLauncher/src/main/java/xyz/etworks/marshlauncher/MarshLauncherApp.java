@@ -500,6 +500,7 @@ public final class MarshLauncherApp {
         actions.add(button("Export .rbicrate backup...", this::exportBackup));
         actions.add(button("Import .rbicrate backup...", this::importBackup));
         actions.add(button("Auto-sync folder...", this::chooseSync));
+        actions.add(button("Two-factor sign-in...", this::twoFactorSetup));   /* v0.1.215 */
         actions.add(button("Delete profile...", this::deleteProfile));
 
         JPanel body = new JPanel(new BorderLayout(0, 18)); body.setOpaque(false);
@@ -1031,6 +1032,7 @@ public final class MarshLauncherApp {
 
     void exportBackup() {
         UUID u = current(); if (u == null) return;
+        if (!askSecondFactor(u, "export a backup of this profile")) return;   /* v0.1.215 */
         JFileChooser fc = new JFileChooser(); fc.setSelectedFile(new File(profileBox.getSelectedItem().toString().replace('#', '-') + "-backup.rbicrate"));
         if (fc.showSaveDialog(frame) != JFileChooser.APPROVE_OPTION) return;
         char[] pass = newPassphrase(); if (pass == null) return;
@@ -1054,8 +1056,81 @@ public final class MarshLauncherApp {
         try { profiles.saveList(); for (UUID u : profiles.order) profiles.sync(u); log("[SYNC] Backups now go to " + profiles.syncFolder); } catch (IOException e) { error(e.getMessage()); }
     }
 
+    // ------------------------------------------------------------------------------------------
+    // Two-factor sign-in (v0.1.215)
+    // ------------------------------------------------------------------------------------------
+
+    /** Asks for the profile's second factor when it has one: true when a good code was given (or none is needed). */
+    boolean askSecondFactor(UUID u, String why) {
+        if (!profiles.twoFactor(u) || profiles.verified(u)) return true;
+        for (int tries = 0; tries < 3; tries++) {
+            long lock = profiles.lockedFor(u);
+            if (lock > 0) { error("Too many wrong codes. Try again in " + ((lock + 999) / 1000) + " seconds."); return false; }
+            String c = JOptionPane.showInputDialog(frame, "<html>Enter the 6-digit code from your authenticator app<br>(or one of your backup codes) to " + why + ".</html>", "Two-factor sign-in", JOptionPane.QUESTION_MESSAGE);
+            if (c == null) return false;
+            try {
+                if (profiles.checkCode(u, c)) {
+                    int left = profiles.backupsLeft(u);
+                    if (left <= 2) toast(left == 0 ? "No backup codes left: make new ones under Two-factor sign-in." : left + " backup codes left.");
+                    return true;
+                }
+            } catch (IOException e) { error(e.getMessage()); return false; }
+            error("That code didn't work. Codes change every 30 seconds, and each one works once.");
+        }
+        return false;
+    }
+
+    void twoFactorSetup() {
+        UUID u = current(); if (u == null) return;
+        String who = String.valueOf(profileBox.getSelectedItem());
+        if (profiles.twoFactor(u)) {
+            String[] opts = {"New backup codes", "Turn off two-factor", "Close"};
+            int ch = JOptionPane.showOptionDialog(frame, "<html>Two-factor sign-in is on for <b>" + who + "</b>.<br>" + profiles.backupsLeft(u) + " backup codes left.</html>",
+                    "Two-factor sign-in", JOptionPane.DEFAULT_OPTION, JOptionPane.INFORMATION_MESSAGE, null, opts, opts[2]);
+            if (ch == 0 && askSecondFactor(u, "make new backup codes")) {
+                try { showBackupCodes(profiles.renewBackupCodes(u)); } catch (IOException e) { error(e.getMessage()); }
+            } else if (ch == 1 && askSecondFactor(u, "turn off two-factor sign-in")) {
+                try { profiles.disableTwoFactor(u); toast("Two-factor sign-in is off."); log("[PROFILE] Two-factor sign-in turned off for " + who + "."); } catch (IOException e) { error(e.getMessage()); }
+            }
+            return;
+        }
+        byte[] secret = MarshintineTotp.newSecret();
+        String link = MarshintineTotp.otpauth(who.replace('#', '-'), secret);
+        JLabel qr = new JLabel(new ImageIcon(MarshintineQr.image(MarshintineQr.encode(link), 5, 0x1E1622, 0xFFFFFF)));
+        JTextField key = new JTextField(MarshintineTotp.grouped(secret)); key.setEditable(false); key.setFont(new Font(Font.MONOSPACED, Font.BOLD, 15));
+        JTextField code = new JTextField(8); code.setFont(new Font(Font.MONOSPACED, Font.BOLD, 18));
+        JPanel p = new JPanel(); p.setLayout(new BoxLayout(p, BoxLayout.Y_AXIS));
+        p.add(new JLabel("<html><b>1.</b> Scan this with an authenticator app on your phone.</html>")); p.add(qr);
+        p.add(new JLabel("<html><b>2.</b> Or type this key into the app instead:</html>")); p.add(key);
+        p.add(Box.createVerticalStrut(8));
+        p.add(new JLabel("<html><b>3.</b> Enter the 6-digit code the app shows:</html>")); p.add(code);
+        for (Component c : p.getComponents()) if (c instanceof JComponent j) j.setAlignmentX(0f);
+        for (int tries = 0; tries < 3; tries++) {
+            code.setText("");
+            if (JOptionPane.showConfirmDialog(frame, p, "Turn on two-factor sign-in for " + who, JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE) != JOptionPane.OK_OPTION) return;
+            if (MarshintineTotp.match(secret, code.getText(), System.currentTimeMillis(), -1) >= 0) {
+                List<String> backups = MarshintineTotp.newBackupCodes();
+                try { profiles.enableTwoFactor(u, secret, backups); } catch (IOException e) { error(e.getMessage()); return; }
+                log("[PROFILE] Two-factor sign-in turned on for " + who + ".");
+                showBackupCodes(backups);
+                return;
+            }
+            error("That code didn't match. Check the phone's clock is right and try the newest code.");
+        }
+    }
+
+    void showBackupCodes(List<String> codes) {
+        JTextArea t = new JTextArea(String.join("\n", codes)); t.setEditable(false); t.setFont(new Font(Font.MONOSPACED, Font.BOLD, 16)); t.setRows(codes.size());
+        JPanel p = new JPanel(new BorderLayout(0, 10));
+        p.add(new JLabel("<html><b>Your backup codes.</b> Keep them somewhere safe, away from your phone.<br>If you lose the phone, each code lets you in once. They won't be shown again.</html>"), BorderLayout.NORTH);
+        p.add(t, BorderLayout.CENTER);
+        String[] opts = {"Copy them", "I've saved them"};
+        if (JOptionPane.showOptionDialog(frame, p, "Backup codes", JOptionPane.DEFAULT_OPTION, JOptionPane.INFORMATION_MESSAGE, null, opts, opts[1]) == 0) copy(String.join("\n", codes), "Backup codes copied.");
+    }
+
     void deleteProfile() {
         UUID u = current(); if (u == null) return;
+        if (!askSecondFactor(u, "delete this profile")) return;   /* v0.1.215 */
         if (JOptionPane.showConfirmDialog(frame, "Delete " + profileBox.getSelectedItem() + " from this computer? Without a backup the key is gone for good.", "Delete profile", JOptionPane.YES_NO_OPTION) != JOptionPane.YES_OPTION) return;
         try { profiles.delete(u); refreshProfiles(); refreshIdentity(); refreshFriends(); } catch (IOException e) { error(e.getMessage()); }
     }
@@ -1068,6 +1143,7 @@ public final class MarshLauncherApp {
         UUID u = current();
         if (u == null) { error("Make a profile first."); return; }
         if (game != null && game.isAlive()) { error("Marshintine is already running."); return; }
+        if (!askSecondFactor(u, "play as " + profileBox.getSelectedItem())) return;   /* v0.1.215 */
         LauncherProfiles.Launch l;
         try { l = profiles.launch(u, seedField.getText()); } catch (Exception e) { error("Could not start a session: " + e.getMessage()); return; }
         List<String> a = LauncherContent.playArgs(l.args(), seedField.getText(), (LauncherContent.Preset) presetModel.getSelectedItem());
