@@ -18,6 +18,19 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.198: Skin Workshop
+
+- **The Skin Workshop** replaces the old wardrobe grid (title screen, Skins). Paint straight onto a turning 3D figure or onto the flat sheet beside it. The pixel under your mouse lights up on both.
+- **Tools:** pen, eraser, fill (stays on one face), colour picker, lighten, darken, and a speckle brush for wool, stone and tweed. Keys 1 to 7 pick them.
+- **Mirror painting** (M) paints the left and right sides together.
+- **Outer layer** on or off (O), and hide the head, body, arms or legs to reach what's behind.
+- **Colours:** a colour square with a hue bar, a Highland palette and your recent colours.
+- **Undo and redo** (Ctrl+Z, Ctrl+Y), 64 steps. Classic or slim arms, a new blank skin to start from, import a PNG, and save a copy.
+- **A web Skin Workshop** with the same tools, for phones and computers, is in docs/skin-workshop. A new sample skin, the Crofter, comes in the skins folder.
+- Wiki pictures from the last few versions were missing on GitHub (only JPEGs were copied). They're all there now.
+- 23 new checks.
+- Removed Attam.
+
 ## Alpha v0.1.197: Command Cores and the Full Frame Wheel
 
 - **Command Cores (creative only):** three new blocks that run commands or RBIScript for you.

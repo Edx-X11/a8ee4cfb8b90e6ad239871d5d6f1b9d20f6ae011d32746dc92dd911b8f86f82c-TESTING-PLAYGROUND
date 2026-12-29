@@ -6,6 +6,7 @@ import java.util.*;
 import static org.lwjgl.opengl.GL11.*;
 
 public final class BetaMenuSystem {
+    public final MarshintineSkinWorkshop workshop = new MarshintineSkinWorkshop();   /* v0.1.198 */
     public MarshintineCommandCores.Editor coreEditor; public boolean coreRunRequested;   /* v0.1.197 the Command Core editor */
     public enum Screen { TITLE, SELECT_REALM, CREATE_REALM, IN_GAME, PAUSED, INVENTORY, CRAFTING_TABLE, CHEST_UI, KILN_UI, SKIN_WARDROBE, MULTIPLAYER, ENCHANT_UI, TINKER_UI, BOOK_UI, SIGN_UI, CATALOG, MODS, VOID_TERMINAL, ANVIL_UI, WAYSTONE_UI, LOOM_UI, SMITH_UI, MASON_UI, GAME_RULES, CORE_UI } public final int[] tinkerSlots = new int[3]; public final int[] tinkerCounts = new int[3]; public final int[] enchantSlots = new int[3]; public final int[] enchantCounts = new int[3]; public int enchantSeed = 101, enchantPower = 0; public final int[] backpackIds = new int[18]; public final int[] backpackCounts = new int[18]; public String directIpInput = "127.0.0.1"; public LanMultiplayer net;
     public final int[] invIds = new int[36];
@@ -618,17 +619,9 @@ public final class BetaMenuSystem {
             return MarshintineMultiplayer.click(this, mx, my, w, h);
         } else if (screen == Screen.MODS) {
             return MarshintineModManager.click(this, mx, my, w, h);
-        } else if (screen == Screen.SKIN_WARDROBE) {
-            int gridX = cx - 40, gridY = 86, cell = 5;
-            if (hit(mx, my, gridX, gridY, 64 * cell, 64 * cell) && skinImg != null) { int px = (int) ((mx - gridX) / cell), py = (int) ((my - gridY) / cell); if (px >= 0 && px != 64 && py >= 0 && py != 64) { skinImg.setRGB(px, py, activeColor); saveSkinSheet(); } return true; }
-            int[] pal = { 0xFFF472B6, 0xFFB91C1C, 0xFFE2E8F0, 0xFF334155, 0xFF1E1B2E, 0x00000000 };
-            for (int i = 0; i != pal.length; i++) if (hit(mx, my, cx - 40 + i * 44, 420, 36, 28)) { activeColor = pal[i]; return true; }
-            if (hit(mx, my, cx - 260, 336, 86, 30)) { cycleSkin(-1); return true; }
-            if (hit(mx, my, cx - 166, 336, 86, 30)) { cycleSkin(1); return true; }
-            if (hit(mx, my, cx - 260, 372, 180, 30)) { slimArms = !slimArms; return true; }
-            if (hit(mx, my, cx - 260, 408, 180, 30)) { importSkinPng(); return true; }
-            if (hit(mx, my, cx - 260, 444, 180, 30)) { saveSkinCopy(); return true; }
-            if (hit(mx, my, cx - 160, h - 54, 320, 34)) { saveSkinSheet(); screen = Screen.TITLE; return true; }
+        } else if (screen == Screen.SKIN_WARDROBE) {   /* v0.1.198 the Skin Workshop */
+            if (workshop.click(this, mx, my, w, h, rightClick)) screen = Screen.TITLE;
+            return true;
         } else if (screen == Screen.SELECT_REALM) {
             int listTop = 90, rowH = 44;
             for (int i = 0; i != Math.min(6, realms.size()); i++) {
@@ -819,9 +812,11 @@ return true;
         return true;
     }
 
-    public void resetDrag() { lastDragSlot = -1; if (split != null || pressIds != null) { split = null; splitSeed = null; pressIds = null; } }
+    public void resetDrag() { if (screen == Screen.SKIN_WARDROBE) workshop.release(this);   /* v0.1.198 */
+        lastDragSlot = -1; if (split != null || pressIds != null) { split = null; splitSeed = null; pressIds = null; } }
 
     public void handleDrag(double mx, double my, int w, int h, boolean rightButton) {
+        if (screen == Screen.SKIN_WARDROBE) { workshop.drag(this, mx, my, w, h, rightButton); return; }   /* v0.1.198 */
         if (screen == Screen.LOOM_UI) { MarshintineLoom.drag(this, mx, my, w, h, rightButton); return; }   /* v0.1.153 painting a pattern */
         if (screen != Screen.INVENTORY && screen != Screen.CRAFTING_TABLE && screen != Screen.CHEST_UI) return;
         int cx = w / 2, px0 = cx - 190, py0 = h / 2 - 145;
@@ -1156,28 +1151,9 @@ return true;
             MarshintineMultiplayer.render(this, w, h);
         } else if (screen == Screen.MODS) {
             MarshintineModManager.render(this, w, h);
-        } else if (screen == Screen.SKIN_WARDROBE) {
-            drawCentered(cx, 34, "SKIN WARDROBE & PIXEL EDITOR", 2.4f, 0.99f, 0.97f, 0.98f);
-            String fname = skinFile != null ? skinFile.getFileName().toString().toUpperCase() : "DEFAULT_SKIN.PNG";
-            drawCentered(cx - 170, 62, fname + " (" + (selectedSkinIdx + 1) + "/" + Math.max(1, skinList.size()) + ")", 1.4f, 0.96f, 0.45f, 0.71f);
-            glColor3f(0.14f, 0.11f, 0.17f); fillRect(cx - 260, 82, 180, 246); strokeRect(cx - 260, 82, 180, 246, 0.96f, 0.45f, 0.71f);
-            draw2DSkinPreview(cx - 234, 94, 7);
-            drawButton(cx - 260, 336, 86, 30, "PREV", true);
-            drawButton(cx - 166, 336, 86, 30, "NEXT", true);
-            drawButton(cx - 260, 372, 180, 30, slimArms ? "ARMS: SLIM 3PX" : "ARMS: CLASSIC 4PX", true);
-            drawButton(cx - 260, 408, 180, 30, "IMPORT PNG", true);
-            drawButton(cx - 260, 444, 180, 30, "SAVE COPY", true);
-            int gridX = cx - 40, gridY = 86, cell = 5;
-            glColor3f(0.07f, 0.06f, 0.09f); fillRect(gridX - 2, gridY - 2, 64 * cell + 4, 64 * cell + 4);
-            strokeRect(gridX - 2, gridY - 2, 64 * cell + 4, 64 * cell + 4, 0.96f, 0.45f, 0.71f);
-            if (skinImg != null) drawSkinRegion(gridX, gridY, 0, 0, 64, 64, cell);
-            int[] pal = { 0xFFF472B6, 0xFFB91C1C, 0xFFE2E8F0, 0xFF334155, 0xFF1E1B2E, 0x00000000 };
-            for (int i = 0; i != pal.length; i++) {
-                int c = pal[i]; glColor3f(((c >>> 16) & 0xFF) / 255f, ((c >>> 8) & 0xFF) / 255f, (c & 0xFF) / 255f);
-                fillRect(cx - 40 + i * 44, 420, 36, 28);
-                strokeRect(cx - 40 + i * 44, 420, 36, 28, activeColor == c ? 0.96f : 0.35f, activeColor == c ? 0.45f : 0.25f, activeColor == c ? 0.71f : 0.42f);
-            }
-            drawButton(cx - 160, h - 54, 320, 34, "SAVE & DONE", true);
+        } else if (screen == Screen.SKIN_WARDROBE) {   /* v0.1.198 the Skin Workshop */
+            workshop.hover(this, mouseX, mouseY, w, h);
+            workshop.render(this, w, h);
         }        else if (screen == Screen.SELECT_REALM) {
             drawCentered(cx, 38, "SELECT REALM (CLICK STAR TO FAVORITE)", 2.4f, 0.99f, 0.97f, 0.98f);
             for (int i = 0; i != Math.min(6, realms.size()); i++) {

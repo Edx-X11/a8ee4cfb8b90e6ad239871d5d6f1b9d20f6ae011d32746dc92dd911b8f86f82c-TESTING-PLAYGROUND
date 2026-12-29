@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Marshintine Skin Workshop</title>
+<meta name="claude:search" content="A web skin editor for the voxel game Marshintine. Paint a 64 by 64 character skin on a turning 3D figure or on the flat sheet, with pen, eraser, fill, colour picker, shading and mirror painting, then import or save the PNG. Dark heather-coloured workshop with a Highland palette; works with the usual 64x64 skin layout.">
+<style>
+:root{color-scheme:dark;--bg:#16121c;--panel:#211a2a;--ink:#f3eef5;--dim:#a99bb3;--line:#4a3a58;--acc:#f472b6;--gold:#e8b84a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;600;800&display=swap" rel="stylesheet">
+</head>
+<body>
+<style>
+header{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px;padding:14px 18px 6px;max-width:1400px;margin:auto}
+h1{font-size:clamp(26px,4vw,40px);line-height:1.05;margin:0;font-weight:800}
+header p{margin:0;color:var(--dim)}
+main{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;padding:8px 18px 24px;max-width:1400px;margin:auto}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px}
+#view{width:100%;aspect-ratio:4/5;max-height:72vh;display:block;border-radius:8px;background:radial-gradient(circle at 50% 40%,#2c2238,#120e18);touch-action:none;cursor:crosshair}
+#sheet{width:100%;max-width:512px;aspect-ratio:1;image-rendering:pixelated;display:block;margin:auto;border-radius:6px;touch-action:none;cursor:crosshair;background:#0e0b12}
+.row{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;align-items:center}
+.btn{min-height:40px;padding:6px 12px;border-radius:8px;border:1px solid var(--line);background:#2b2236;cursor:pointer}
+.btn:hover{border-color:var(--acc)}.btn:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.btn.on{background:var(--acc);color:#1b0f17;border-color:var(--acc);font-weight:600}
+.sw{width:30px;height:30px;border-radius:6px;border:2px solid transparent;cursor:pointer;padding:0}
+.sw.on{border-color:#fff}
+.hint{color:var(--dim);font-size:13px;margin:8px 0 0}
+#cur{width:44px;height:44px;border-radius:8px;border:2px solid var(--line);padding:0;background:none}
+#out{display:none;margin-top:10px}#out img{width:128px;image-rendering:pixelated;background:#0e0b12;border-radius:6px}
+</style>
+<header><h1>Skin Workshop</h1><p>Paint your Marshintine character on the turning figure or the flat sheet. The same tool is in the game, under Skins.</p></header>
+<main>
+<section class="card">
+  <canvas id="view" aria-label="3D figure: drag to paint, right-drag or drag the background to turn"></canvas>
+  <div class="row">
+    <button class="btn" id="b-mirror">Mirror: off</button>
+    <button class="btn" id="b-outer">Outer layer: shown</button>
+    <button class="btn" id="b-slim">Arms: classic</button>
+    <button class="btn on" data-part="0">Head</button><button class="btn on" data-part="1">Body</button><button class="btn on" data-part="2">Arms</button><button class="btn on" data-part="3">Legs</button>
+  </div>
+  <p class="hint">Drag on the figure to paint. Right-drag, or drag the background, to turn it. Use the wheel or pinch to zoom.</p>
+</section>
+<section class="card">
+  <canvas id="sheet" width="512" height="512" aria-label="the flat 64 by 64 skin sheet"></canvas>
+  <div class="row" id="tools"></div>
+  <div class="row"><input type="color" id="cur" value="#6b4a3a" aria-label="colour"><div id="pal" class="row" style="margin:0"></div></div>
+  <div class="row">
+    <button class="btn" id="b-undo">Undo</button><button class="btn" id="b-redo">Redo</button>
+    <button class="btn" id="b-new">New blank</button><button class="btn" id="b-sample">Sample crofter</button>
+    <label class="btn" for="file">Import PNG</label><input type="file" id="file" accept="image/png" hidden>
+    <button class="btn" id="b-save">Save PNG</button>
+  </div>
+  <div id="out"><p class="hint">Saving files isn't allowed here. Right-click the picture and choose Save image as, then put it in your game's skins folder.</p><img id="outimg" alt="your skin as a PNG"></div>
+  <p class="hint">Keys: Ctrl+Z undo, Ctrl+Y redo, M mirror, O outer layer, 1 to 7 tools. Skins use the usual 64x64 layout, so skins from other editors work too.</p>
+</section>
+</main>
+<script>
+{
+const SAMPLE="data:image/png;base64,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";
+const sk=document.createElement('canvas');sk.width=sk.height=64;const sx=sk.getContext('2d',{willReadFrequently:true});
+let px=sx.createImageData(64,64);
+const S={tool:0,col:[107,74,58,255],mirror:false,outer:true,slim:false,parts:[1,1,1,1],yaw:-28,pitch:14,zoom:1,hover:-1};
+const TOOLS=['Pen','Erase','Fill','Pick','Lighten','Darken','Speckle'];
+const PAL=['#2b1d16','#5a3a28','#8a5a3c','#c08a62','#e8c2a0','#f4dcc8','#7a4e8c','#b07ac0','#2f4a2a','#557a3a','#8eaa5c','#3a4048','#6c7480','#b8bec6','#f2eee6','#101014','#8c1c24','#c8343c','#1c3c6c','#3c78b4','#2c5c3c','#d8a838','#f4d060','#e07aa8'];
+const PARTS=['HEAD','BODY','ARMS','LEGS'];
+function boxes(slim){const aw=slim?3:4,b=[];for(const o of[0,1]){b.push(['HEAD',o,-4,24,-4,8,8,8,o?32:0,0]);b.push(['BODY',o,-4,12,-2,8,12,4,16,o?32:16]);b.push(['ARMS',o,-4-aw,12,-2,aw,12,4,40,o?32:16]);b.push(['ARMS',o,4,12,-2,aw,12,4,o?48:32,48]);b.push(['LEGS',o,-4,0,-2,4,12,4,0,o?32:16]);b.push(['LEGS',o,0,0,-2,4,12,4,o?0:16,48]);}return b}
+function face(b,f){const[,, , , ,w,h,d,u,v]=b;return [[u,v+d,d,h],[u+d,v+d,w,h],[u+d+w,v+d,d,h],[u+d+w+d,v+d,w,h],[u+d,v,w,d],[u+d+w,v,w,d]][f]}
+function corner(b,f,s,t){let[,o,x0,y0,z0,w,h,d]=b;const k=o?.5:0;x0-=k;y0-=k;z0-=k;w+=2*k;h+=2*k;d+=2*k;const r=face(b,f),fs=s/r[2],ft=t/r[3];
+ switch(f){case 1:return[x0+w*fs,y0+h*(1-ft),z0];case 3:return[x0+w*(1-fs),y0+h*(1-ft),z0+d];case 0:return[x0,y0+h*(1-ft),z0+d*(1-fs)];case 2:return[x0+w,y0+h*(1-ft),z0+d*fs];case 4:return[x0+w*fs,y0+h,z0+d*(1-ft)];default:return[x0+w*fs,y0,z0+d*ft]}}
+const NORM=[[-1,0,0],[0,0,-1],[1,0,0],[0,0,1],[0,1,0],[0,-1,0]];
+let OWN=[];function owners(){OWN=new Array(4096).fill(null);boxes(S.slim).forEach((b,bi)=>{for(let f=0;f<6;f++){const r=face(b,f);for(let t=0;t<r[3];t++)for(let s=0;s<r[2];s++)OWN[(r[1]+t)*64+r[0]+s]=[bi,f,s,t]}})}
+function mirrorOf(p){const o=OWN[p];if(!o)return -1;const bs=boxes(S.slim),b=bs[o[0]];let pair=o[0];bs.forEach((c,i)=>{if(i!==o[0]&&c[0]===b[0]&&c[1]===b[1]&&c[2]===-b[2]-b[5])pair=i});const f=o[1]===0?2:o[1]===2?0:o[1];const r=face(bs[pair],f);return (r[1]+o[3])*64+r[0]+(r[2]-1-o[2])}
+const get=p=>[px.data[p*4],px.data[p*4+1],px.data[p*4+2],px.data[p*4+3]];
+const set=(p,c)=>{px.data.set(c,p*4)};
+const undo=[],redo=[];let stroke=false;
+function begin(){if(stroke)return;undo.push(new Uint8ClampedArray(px.data));if(undo.length>64)undo.shift();redo.length=0;stroke=true}
+function shade(c,k){return c[3]?[Math.min(255,c[0]*k),Math.min(255,c[1]*k),Math.min(255,c[2]*k),c[3]]:c}
+function paint(p){const c=get(p);let o;switch(S.tool){case 1:o=[0,0,0,0];break;case 4:o=shade(c,1.08);break;case 5:o=shade(c,.92);break;case 6:o=shade(S.col,.86+Math.random()*.28);break;default:o=S.col}set(p,o)}
+function fill(p){const o=OWN[p];if(!o)return;const r=face(boxes(S.slim)[o[0]],o[1]);const tg=get(p).join();if(tg===S.col.join())return;const q=[p],seen=new Set;while(q.length){const c=q.pop();if(seen.has(c))continue;seen.add(c);const x=c%64,y=c/64|0;if(x<r[0]||x>=r[0]+r[2]||y<r[1]||y>=r[1]+r[3]||get(c).join()!==tg)continue;set(c,S.col);q.push(c+1,c-1,c+64,c-64)}}
+function apply(p){if(p<0)return;if(S.tool===3){const c=get(p);if(c[3]){S.col=c;cur.value=hex(c);S.tool=0;tools()}return}begin();const fn=S.tool===2?fill:paint;fn(p);if(S.mirror){const m=mirrorOf(p);if(m>=0&&m!==p)fn(m)}draw()}
+const hex=c=>'#'+c.slice(0,3).map(v=>Math.round(v).toString(16).padStart(2,'0')).join('');
+// ---- the figure
+const view=document.getElementById('view'),vx=view.getContext('2d');let quads=[];
+function project(){const W=view.width,H=view.height,cx=W/2,cy=H/2,sc=Math.min(W,H)/44*S.zoom;const cy0=Math.cos(S.yaw*Math.PI/180),sy0=Math.sin(S.yaw*Math.PI/180),cp=Math.cos(S.pitch*Math.PI/180),sp=Math.sin(S.pitch*Math.PI/180);const out=[];
+ boxes(S.slim).forEach(b=>{if(b[1]&&!S.outer)return;if(!S.parts[PARTS.indexOf(b[0])])return;for(let f=0;f<6;f++){const n=NORM[f];const nz0=-n[0]*sy0+n[2]*cy0,ny=n[1]*cp-nz0*sp,nz=n[1]*sp+nz0*cp;if(nz>.02&&!b[1])continue;const L=.62+.38*Math.max(0,-nz*.7+ny*.3);const r=face(b,f);
+  for(let t=0;t<r[3];t++)for(let s=0;s<r[2];s++){const p=(r[1]+t)*64+r[0]+s;if(b[1]&&!px.data[p*4+3])continue;const pts=[[s,t],[s+1,t],[s+1,t+1],[s,t+1]].map(([a,c])=>{const q=corner(b,f,a,c);const x=q[0],y=q[1]-16,z=q[2];const x1=x*cy0+z*sy0,z1=-x*sy0+z*cy0,y1=y*cp-z1*sp,z2=y*sp+z1*cp;return[cx+x1*sc,cy-y1*sc,z2]});
+   out.push({p,pts,d:pts.reduce((a,q)=>a+q[2],0)/4+(b[1]&&nz>.02?1000:0),L})}}});out.sort((a,b)=>b.d-a.d);return out}
+function inside(pts,x,y){let i=false;for(let a=0,b=3;a<4;b=a++)if((pts[a][1]>y)!==(pts[b][1]>y)&&x<(pts[b][0]-pts[a][0])*(y-pts[a][1])/(pts[b][1]-pts[a][1])+pts[a][0])i=!i;return i}
+function pick(x,y){for(let i=quads.length-1;i>=0;i--)if(inside(quads[i].pts,x,y))return quads[i].p;return -1}
+function drawView(){const W=view.width,H=view.height;vx.clearRect(0,0,W,H);const sc=Math.min(W,H)/44*S.zoom;const g=vx.createRadialGradient(W/2,H/2+16*sc,0,W/2,H/2+16*sc,90*S.zoom*devicePixelRatio);g.addColorStop(0,'rgba(0,0,0,.4)');g.addColorStop(1,'rgba(0,0,0,0)');vx.fillStyle=g;vx.beginPath();vx.ellipse(W/2,H/2+16*sc,95*S.zoom*devicePixelRatio,24*S.zoom*devicePixelRatio,0,0,7);vx.fill();
+ quads=project();for(const q of quads){const c=get(q.p);const k=q.p===S.hover?1.25:q.L;vx.fillStyle=`rgba(${Math.min(255,c[0]*k)|0},${Math.min(255,c[1]*k)|0},${Math.min(255,c[2]*k)|0},${c[3]/255})`;vx.beginPath();vx.moveTo(q.pts[0][0],q.pts[0][1]);for(let i=1;i<4;i++)vx.lineTo(q.pts[i][0],q.pts[i][1]);vx.closePath();vx.fill();vx.strokeStyle=vx.fillStyle;vx.lineWidth=.6;vx.stroke()}}
+// ---- the sheet
+const sheet=document.getElementById('sheet'),shx=sheet.getContext('2d');
+function drawSheet(){sx.putImageData(px,0,0);shx.imageSmoothingEnabled=false;const c=8;for(let y=0;y<64;y++)for(let x=0;x<64;x++){shx.fillStyle=OWN[y*64+x]?((x+y)&1?'#2a2232':'#342a3e'):'#0e0b12';shx.fillRect(x*c,y*c,c,c)}shx.drawImage(sk,0,0,512,512);
+ shx.strokeStyle='rgba(180,150,200,.35)';shx.lineWidth=1;boxes(S.slim).forEach(b=>{for(let f=0;f<6;f++){const r=face(b,f);shx.strokeRect(r[0]*c+.5,r[1]*c+.5,r[2]*c-1,r[3]*c-1)}});
+ if(S.hover>=0){shx.strokeStyle='#fff';shx.strokeRect((S.hover%64)*c,(S.hover/64|0)*c,c,c)}}
+function draw(){drawView();drawSheet()}
+function size(){const r=view.getBoundingClientRect();view.width=r.width*devicePixelRatio;view.height=r.height*devicePixelRatio;draw()}
+new ResizeObserver(size).observe(view);
+// ---- input
+let mode=null,lx=0,ly=0;const pts=new Map();
+view.addEventListener('contextmenu',e=>e.preventDefault());
+view.addEventListener('pointerdown',e=>{view.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);const r=view.getBoundingClientRect();const x=(e.clientX-r.left)*devicePixelRatio,y=(e.clientY-r.top)*devicePixelRatio;lx=e.clientX;ly=e.clientY;stroke=false;if(pts.size>1){mode='pinch';return}const p=e.button===2?-1:pick(x,y);if(p>=0){mode='paint';apply(p)}else mode='turn'});
+view.addEventListener('pointermove',e=>{const r=view.getBoundingClientRect();const x=(e.clientX-r.left)*devicePixelRatio,y=(e.clientY-r.top)*devicePixelRatio;
+ if(mode==='pinch'&&pts.size>1){const old=[...pts.values()];pts.set(e.pointerId,[e.clientX,e.clientY]);const nw=[...pts.values()];const d0=Math.hypot(old[0][0]-old[1][0],old[0][1]-old[1][1]),d1=Math.hypot(nw[0][0]-nw[1][0],nw[0][1]-nw[1][1]);if(d0>0)S.zoom=Math.max(.5,Math.min(3,S.zoom*d1/d0));draw();return}
+ pts.set(e.pointerId,[e.clientX,e.clientY]);
+ if(mode==='turn'){S.yaw+=(e.clientX-lx)*.8;S.pitch=Math.max(-80,Math.min(80,S.pitch+(e.clientY-ly)*.6));lx=e.clientX;ly=e.clientY;draw();return}
+ const p=pick(x,y);if(mode==='paint'&&S.tool!==2&&S.tool!==3)apply(p);if(p!==S.hover){S.hover=p;draw()}});
+const up=e=>{pts.delete(e.pointerId);if(!pts.size){mode=null;stroke=false;keep()}};view.addEventListener('pointerup',up);view.addEventListener('pointercancel',up);
+view.addEventListener('wheel',e=>{e.preventDefault();S.zoom=Math.max(.5,Math.min(3,S.zoom*(e.deltaY<0?1.1:1/1.1)));draw()},{passive:false});
+let sMode=null;const spx=e=>{const r=sheet.getBoundingClientRect();const x=Math.floor((e.clientX-r.left)/r.width*64),y=Math.floor((e.clientY-r.top)/r.height*64);return x>=0&&x<64&&y>=0&&y<64?y*64+x:-1};
+sheet.addEventListener('pointerdown',e=>{sheet.setPointerCapture(e.pointerId);stroke=false;sMode=1;apply(spx(e))});
+sheet.addEventListener('pointermove',e=>{const p=spx(e);if(sMode&&S.tool!==2&&S.tool!==3)apply(p);if(p!==S.hover){S.hover=p;draw()}});
+sheet.addEventListener('pointerup',()=>{sMode=null;stroke=false;keep()});
+// ---- controls
+const toolsEl=document.getElementById('tools');function tools(){toolsEl.innerHTML=TOOLS.map((t,i)=>`<button class="btn${i===S.tool?' on':''}" data-t="${i}">${t}</button>`).join('')}
+toolsEl.addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){S.tool=+b.dataset.t;tools()}});tools();
+const cur=document.getElementById('cur');const pal=document.getElementById('pal');pal.innerHTML=PAL.map(c=>`<button class="sw" style="background:${c}" data-c="${c}" aria-label="colour ${c}"></button>`).join('');
+const rgb=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16),255];
+pal.addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;S.col=rgb(b.dataset.c);cur.value=b.dataset.c;if(S.tool===1||S.tool===3){S.tool=0;tools()}});
+cur.addEventListener('input',()=>{S.col=rgb(cur.value)});
+const $=id=>document.getElementById(id);
+$('b-mirror').onclick=()=>{S.mirror=!S.mirror;$('b-mirror').textContent='Mirror: '+(S.mirror?'on':'off');$('b-mirror').classList.toggle('on',S.mirror)};
+$('b-outer').onclick=()=>{S.outer=!S.outer;$('b-outer').textContent='Outer layer: '+(S.outer?'shown':'hidden');draw()};
+$('b-slim').onclick=()=>{S.slim=!S.slim;$('b-slim').textContent='Arms: '+(S.slim?'slim':'classic');owners();draw()};
+document.querySelectorAll('[data-part]').forEach(b=>b.onclick=()=>{const i=+b.dataset.part;S.parts[i]=S.parts[i]?0:1;b.classList.toggle('on',!!S.parts[i]);draw()});
+function doUndo(){if(!undo.length)return;redo.push(new Uint8ClampedArray(px.data));px.data.set(undo.pop());draw();keep()}
+function doRedo(){if(!redo.length)return;undo.push(new Uint8ClampedArray(px.data));px.data.set(redo.pop());draw();keep()}
+$('b-undo').onclick=doUndo;$('b-redo').onclick=doRedo;
+function blank(){begin();stroke=false;px.data.fill(0);boxes(S.slim).forEach(b=>{if(b[1])return;const base={HEAD:[224,180,148],BODY:[44,92,60],ARMS:[224,180,148],LEGS:[58,64,72]}[b[0]];for(let f=0;f<6;f++){const r=face(b,f);for(let t=0;t<r[3];t++)for(let s=0;s<r[2];s++){const k=.94+((s*7+t*13)%5)*.03;set((r[1]+t)*64+r[0]+s,[base[0]*k,base[1]*k,base[2]*k,255])}}});draw();keep()}
+function loadImg(src,quiet){const im=new Image();im.onload=()=>{if(!quiet){begin();stroke=false}sx.clearRect(0,0,64,64);sx.drawImage(im,0,0,64,im.height>=64?64:32);px=sx.getImageData(0,0,64,64);draw();keep()};im.src=src}
+$('b-new').onclick=blank;$('b-sample').onclick=()=>loadImg(SAMPLE);
+$('file').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>loadImg(r.result);r.readAsDataURL(f);e.target.value=''};
+$('b-save').onclick=async()=>{sx.putImageData(px,0,0);const url=sk.toDataURL('image/png');let done=false;
+ try{const dl=window.claude?await window.claude.use('downloads'):null;if(dl){const blob=await (await fetch(url)).blob();await dl.save({filename:'my_skin.png',data:blob});done=true}}catch(e){}
+ if(!done){try{const a=document.createElement('a');a.href=url;a.download='my_skin.png';document.body.appendChild(a);a.click();a.remove()}catch(e){} $('outimg').src=url;$('out').style.display='block'}};
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;const c=e.ctrlKey||e.metaKey;if(c&&e.key.toLowerCase()==='z'){e.preventDefault();doUndo()}else if(c&&e.key.toLowerCase()==='y'){e.preventDefault();doRedo()}else if(e.key==='m'||e.key==='M')$('b-mirror').click();else if(e.key==='o'||e.key==='O')$('b-outer').click();else if(e.key>='1'&&e.key<='7'){S.tool=+e.key-1;tools()}});
+// keep the skin in this browser between visits
+function keep(){try{sx.putImageData(px,0,0);localStorage.setItem('marshintine-skin',sk.toDataURL('image/png'))}catch(e){}}
+owners();let saved=null;try{saved=localStorage.getItem('marshintine-skin')}catch(e){}
+loadImg(saved||SAMPLE,true);
+}
+</script>
+</body>
+</html>
