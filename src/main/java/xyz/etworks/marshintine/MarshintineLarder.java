@@ -59,7 +59,7 @@ public final class MarshintineLarder {
     public static int stage(int id) { return (id - CROP0) % STAGES; }
     public static int crop(int kind, int stage) { return CROP0 + kind * STAGES + Math.max(0, Math.min(STAGES - 1, stage)); }
     public static boolean ripe(int id) { return isCrop(id) && stage(id) == STAGES - 1; }
-    public static boolean isModel(int id) { return id == POT || id == PLATE; }
+    public static boolean isModel(int id) { return id == POT || id == PLATE || MarshintineCozy.isModel(id); }   /* v0.1.188 the kettle and the stove */
     public static boolean isDish(int id) { return id >= KAIL_BROTH && id <= GLOWBELL_TART; }
     /** Dishes served in a bowl (the bowl comes back when one is eaten). */
     public static boolean inBowl(int id) { return id >= KAIL_BROTH && id <= KAIL_BROSE; }
@@ -98,9 +98,11 @@ public final class MarshintineLarder {
         MarshintineFlatBlocks.def(new MarshintineFlatBlocks.Def(PLATE, "earthenware_plate", "EARTHENWARE PLATE", CARRIER, T_PLATE, T_PLATE, T_PLATE,
                 "Craft: two Sea Clay side by side, for two. Set one out and put a dish on it; dishes can also be set straight on a table (sneak and use)",
                 MarshintineFlatBlocks.SHAPE_CUBE, false, CLAY, CLAY, 0));
+        MarshintineCozy.register();   /* v0.1.188 */
     }
 
     public static int[] recipe(int[] p, int h, int w) {
+        { int[] cz = MarshintineCozy.recipe(p, h, w); if (cz != null) return cz; }   /* v0.1.188 */
         Map<Integer, Integer> c = new HashMap<>(); int n = 0;
         for (int v : p) if (v != 0) { c.merge(v, 1, Integer::sum); n++; }
         if (h == 3 && w == 3 && Arrays.equals(p, new int[]{0, STICK, 0, COBALT, 0, COBALT, COBALT, COBALT, COBALT})) return new int[]{POT, 1};
@@ -299,11 +301,17 @@ public final class MarshintineLarder {
     static String left(Pot p) { return p.servings <= 0 ? "THAT'S THE LAST OF IT" : p.servings + " MORE IN THE POT"; }
 
     public interface Heat { boolean at(String key); }
+    /** v0.1.188: whether the block under (x, y, z) heats a pot or kettle: heats() or a Croft Stove. */
+    public static boolean heatsBelow(InfiniteChunkWorld w, int x, int y, int z) {
+        int b = w.getBlockIfLoaded(x, y - 1, z) & 0xFF;
+        return heats(b, w.getMeta(x, y - 1, z), MarshintineLava.isLava(w, x, y - 1, z)) || w.getFlatIfLoaded(x, y - 1, z) == MarshintineCozy.STOVE;
+    }
     /** Whether a block below a pot heats it: a campfire, magma, lava or a burning Rose Kiln. */
     public static boolean heats(int id, int meta, boolean lava) { return id == CAMPFIRE || id == MAGMA || lava || (id == KILN && MarshintineKilns.lit(meta)); }
 
     /** Simmers every pot with a dish in it and a fire under it; the keys of pots that finished go to CHANGED. */
     public static void tick(float dt, Heat heat) {
+        MarshintineCozy.tick(dt, heat);   /* v0.1.188 kettles brew */
         if (!(dt > 0) || dt > 5) return;
         for (Map.Entry<String, Pot> e : POTS.entrySet()) {
             Pot p = e.getValue();
@@ -322,6 +330,7 @@ public final class MarshintineLarder {
         if (p != null) { for (int i : p.in) h = h * 31 + i; h = h * 31 + p.result * 7 + p.servings; }
         Served s = SERVED.get(key);
         if (s != null) h = h * 31 + s.item;
+        h = h * 31 + MarshintineCozy.stateHash(key);   /* v0.1.188 */
         return h == 0 ? 0 : ((h & 0x1F) | 1) << 2;
     }
 
@@ -344,6 +353,7 @@ public final class MarshintineLarder {
         if (p != null) { for (int i : p.in) if (i != 0) o.add(new int[]{i, 1}); if (p.servings > 0 && !inBowl(p.result)) o.add(new int[]{p.result, p.servings}); }
         Served s = SERVED.remove(key);
         if (s != null && s.item != 0) o.add(new int[]{s.item, 1});
+        o.addAll(MarshintineCozy.broken(key));   /* v0.1.188 */
         return o;
     }
 
@@ -352,7 +362,7 @@ public final class MarshintineLarder {
 
     // ---- saving --------------------------------------------------------------------------------------------------------------
     public static void open(Path realmFolder) {
-        POTS.clear(); SERVED.clear(); CHANGED.clear();
+        POTS.clear(); SERVED.clear(); CHANGED.clear(); MarshintineCozy.clear();
         file = realmFolder == null ? null : MarshintineRealmLayout.dataDir(realmFolder).resolve("larder.txt");
         if (file == null || !Files.isRegularFile(file)) return;
         try {
@@ -368,6 +378,7 @@ public final class MarshintineLarder {
                         boolean known = false; for (Dish d : DISHES) if (d.result == r) known = true;
                         if (known && n > 0) { pt.result = r; pt.servings = Math.min(3, n); }
                         if (!pt.empty()) POTS.put(p[1], pt);
+                    } else if (p[0].equals("K")) { MarshintineCozy.readLine(p);   /* v0.1.188 kettles */
                     } else if (p.length >= 3 && p[0].equals("D")) {
                         int it = Integer.parseInt(p[2]);
                         if (servable(it)) SERVED.put(p[1], new Served(it));
@@ -386,6 +397,7 @@ public final class MarshintineLarder {
             lines.add(b.toString());
         }
         for (Map.Entry<String, Served> e : new TreeMap<>(SERVED).entrySet()) lines.add("D " + e.getKey() + " " + e.getValue().item);
+        MarshintineCozy.writeLines(lines);   /* v0.1.188 */
         try { MarshintineRegionStorage.writeAtomic(file, lines); } catch (Exception ex) { System.err.println("[LARDER] " + ex); }
     }
 
@@ -656,7 +668,7 @@ public final class MarshintineLarder {
         return l;
     }
 
-    public static List<float[]> parts(int flat, int meta, String key) { return flat == POT ? potParts(key) : plateParts(key, meta); }
+    public static List<float[]> parts(int flat, int meta, String key) { return MarshintineCozy.isModel(flat) ? MarshintineCozy.parts(flat, meta, key) : flat == POT ? potParts(key) : plateParts(key, meta); }
 
     // ---- pictures ------------------------------------------------------------------------------------------------------------
     /** A canvas for the plant sprites, with antialias-free lines and blobs in 0..1 coordinates (v down). */
@@ -871,6 +883,7 @@ public final class MarshintineLarder {
     }
     public static void paintTerrain(int[] sheet, int w, int cell) {
         for (int t = TILE_FIRST; t <= TILE_LAST; t++) { int[] at = MarshintineAtlasExt.tile(t); put(sheet, w, at[0] * cell, at[1] * cell, cell, face(t, cell)); }
+        MarshintineCozy.paintTerrain(sheet, w, cell);   /* v0.1.188 */
     }
     /** The picture a crop is drawn with in the world. */
     public static int tileOf(int crop) { return T_CROP0 + cropKind(crop) * STAGES + stage(crop); }

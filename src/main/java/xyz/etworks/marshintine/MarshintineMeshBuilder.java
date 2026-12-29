@@ -2067,7 +2067,7 @@ public final class MarshintineMeshBuilder {
     /** v0.1.181: a model given as parts (box in sixteenths, tile, tint, wrap), turned to its facing. */
     private void emitParts(int wx, int y, int wz, int flat, int meta) {
         int f = (MarshintineSmokeworks.facing(meta) - 2) & 3;
-        float drop = flat == MarshintineLarder.POT && snap.getLocal(wx - snap.baseWx, y - 1, wz - snap.baseWz) == CAMPFIRE ? MarshintineLarder.ON_FIRE_DROP : 0f;   /* v0.1.186 a pot set on a campfire sits down on its logs */
+        float drop = (flat == MarshintineLarder.POT || flat == MarshintineCozy.KETTLE) && snap.getLocal(wx - snap.baseWx, y - 1, wz - snap.baseWz) == CAMPFIRE ? MarshintineLarder.ON_FIRE_DROP : 0f;   /* v0.1.186 a pot set on a campfire sits down on its logs */
         for (float[] p : flat == MarshintineDrying.RACK ? MarshintineDrying.parts(wx, y, wz) : MarshintineLarder.isModel(flat) ? MarshintineLarder.parts(flat, meta, MarshintineStorage.chestKey(wx, y, wz)) : MarshintineBottles.parts(flat, meta, wx, y, wz)) {
             float[] bx = turn16(f, p[0], p[1] - drop, p[2], p[3], p[4] - drop, p[5]);
             int[] t = MarshintineAtlasExt.tile((int) p[6]);

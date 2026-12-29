@@ -2,6 +2,7 @@
 
 | Version | Headline |
 |---|---|
+| 0.1.188 | Cozy I: Warm Little Things |
 | 0.1.187 | Cave Lakes |
 | 0.1.186 | the Caves Overhaul |
 | 0.1.185 | the Highland Larder |

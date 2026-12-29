@@ -47,7 +47,8 @@ public final class MarshintineFood {
         for (int[] r : TABLE) { DEFAULT_HUNGER[r[0]] = r[1]; DEFAULT_SAT[r[0]] = r[2] / 100f; }
         for (int[] r : MarshintineSmokeworks.FOOD) { DEFAULT_HUNGER[r[0]] = r[1]; DEFAULT_SAT[r[0]] = r[2] / 100f; }   /* v0.1.177 smoked food */
         for (int[] r : MarshintineDrying.FOOD) { DEFAULT_HUNGER[r[0]] = r[1]; DEFAULT_SAT[r[0]] = r[2] / 100f; }   /* v0.1.182 jerky, dried fish, Monster Flesh */
-        for (int[] r : MarshintineLarder.FOOD) { DEFAULT_HUNGER[r[0]] = r[1]; DEFAULT_SAT[r[0]] = r[2] / 100f; }   /* v0.1.185 the Larder's greens and dishes */
+        for (int[] r : MarshintineLarder.FOOD) { DEFAULT_HUNGER[r[0]] = r[1]; DEFAULT_SAT[r[0]] = r[2] / 100f; }
+        for (int[] r : MarshintineCozy.FOOD) { DEFAULT_HUNGER[r[0]] = r[1]; DEFAULT_SAT[r[0]] = r[2] / 100f; }   /* v0.1.188 teas */   /* v0.1.185 the Larder's greens and dishes */
         for (int i = 0; i < MarshintineBottles.pickleCount(); i++) { int pk = MarshintineBottles.pickledAt(i); DEFAULT_HUNGER[pk] = MarshintineBottles.pickledHunger(i); DEFAULT_SAT[pk] = MarshintineBottles.pickledSaturation(i); }   /* v0.1.181 every food pickled */
         reset();
     }

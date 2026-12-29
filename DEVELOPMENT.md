@@ -82,7 +82,8 @@ section per fix (what broke, where, what must stay). Read the newest ones before
 - v0.1.185 the Highland Larder: oats, kail, leeks and Glowbells as 3D crops, the Cooking Pot and its twelve dishes, oatcakes and tarts, food you can set down on plates or tables, pickled greens, and the 3D campfire.
 - v0.1.186 the Caves Overhaul: tunnels, noodles, pillared caverns, flooded caves, ravines and cave life from the surface to the Hushed Deep; classic animated campfire flames; denser crops.
 - v0.1.187 Cave Lakes: flooded caves as lakes with ragged rock plugs at their ends, in bigger stretches (generation 177).
-- Next: v0.1.188 Feats (achievements).
+- v0.1.188 Cozy I: the Copper Kettle and five teas, the Croft Stove, smoke columns, fire crackle, light halos, optional depth of field and colour grade.
+- Next: v0.1.189 Cozy II, a gentle living world (butterflies, fireflies, birdsong, blossom groves, petals); then Cozy III calm sound and softer clouds, Cozy IV homes worth building, Grassy Braes and palette styles with HD packs and Named Wares, Fast Lane (renderer, memory, worldgen and structure speed, renames), Hearth Light shader packs and the OptiFine-format layer, then Feats.
 - Then:
   brewing and the copper still, pack sync and Server Textures for servers.
 - Before release: **Profiles and Stores**. Store builds for Steam (Steamworks), Epic (Epic Online Services), GOG

@@ -18,6 +18,20 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.188: Cozy I, Warm Little Things
+
+The first of the cozy updates.
+
+- **Copper Kettle.** Craft it from a Stick and three Copper Coins. Fill it from a Loch Water Bucket, put in a sprig and set it over a fire. After a little while it whistles, with four cups ready to pour.
+- **Five teas:** Heather, Roseberry, Honey, Apple and Glowbell. Drink them whenever you like, even when you're full, and the cup comes back. Every tea keeps the cold off for four minutes. Honey tea mends a little, apple tea fills you a little more, and Glowbell tea sharpens your eyes in the dark.
+- **Teacups:** two Sea Clay, one above the other, make four.
+- **Croft Stove.** A cast-iron stove with the fire glowing through its door. It lights and warms the room, smokes from its pipe, and heats a pot or kettle set on its hob.
+- **Fires feel alive.** Campfires and stove pipes send up tall, soft smoke that drifts on the breeze. Fires crackle when you're near, and the kettle whistles (both with subtitles).
+- **Light halos.** Fires, stoves, torches, candles and kilns now glow softly, more so at night. Switch it in Options, Effects.
+- **New picture options, off by default:** Depth of Field (Soft or Strong) and Colour Grade (Warm or Film).
+- A pot or kettle set on a campfire sits down into the flames. 67 new checks.
+- Removed Attam.
+
 ## Alpha v0.1.187: Cave Lakes
 
 - **Flooded caves look natural now** (in new worlds). Their water levels sit lower, so you mostly come on them as still cave lakes with air and rock above, not tunnels drowned to the roof.

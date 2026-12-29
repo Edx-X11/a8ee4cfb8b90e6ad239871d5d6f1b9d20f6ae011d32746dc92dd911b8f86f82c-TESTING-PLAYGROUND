@@ -206,6 +206,11 @@ public class MarshintineSettingsScreen {
                 y += ROW;
                 out.add(button(left, y, BW, "SEASONS: " + onOff(GameOptions.seasons), () -> { GameOptions.seasons = !GameOptions.seasons; GameOptions.apply(); }));   // v0.1.19
                 out.add(button(right, y, BW, "LIGHT FLICKER: " + onOff(GameOptions.lightFlicker), () -> { GameOptions.lightFlicker = !GameOptions.lightFlicker; GameOptions.apply(); }));   // v0.1.21
+                y += ROW;
+                out.add(button(left, y, BW, "DEPTH OF FIELD: " + MarshintinePostFx.DOF_NAMES[GameOptions.depthOfField], () -> { GameOptions.depthOfField = (GameOptions.depthOfField + 1) % 3; GameOptions.apply(); }));   /* v0.1.188 */
+                out.add(button(right, y, BW, "COLOUR GRADE: " + MarshintinePostFx.GRADE_NAMES[GameOptions.colourGrade], () -> { GameOptions.colourGrade = (GameOptions.colourGrade + 1) % 3; GameOptions.apply(); }));
+                y += ROW;
+                out.add(button(left, y, BW, "LIGHT HALOS: " + onOff(GameOptions.lightHalos), () -> { GameOptions.lightHalos = !GameOptions.lightHalos; GameOptions.apply(); }));   /* v0.1.188 */
                 y += ROW + 24;
                 out.add(button(cx - BW / 2, y, BW, "DONE", MarshintineSettingsScreen::done));
             }

@@ -337,7 +337,8 @@ public final class MarshintineGameApp {
         MarshintineBottles.tick(dt);
         MarshintineDrying.tick(dt, this::rainOnRack);   /* v0.1.182 racks dry in the open, not in the rain */   // maintenance 2026-12-29: rain asked per rack
         for (String k : MarshintineDrying.takeChanged()) { int[] at = keyHere(k); if (at != null && chunkWorld.getFlatIfLoaded(at[0], at[1], at[2]) == MarshintineDrying.RACK) chunkWorld.setMeta(at[0], at[1], at[2], (chunkWorld.getMeta(at[0], at[1], at[2]) & 3) | MarshintineDrying.stateBits(k)); }
-        MarshintineLarder.tick(dt, k -> { int[] at = keyHere(k); if (at == null || !chunkWorld.isAreaLoaded(at[0], at[2], 0)) return false; int b = chunkWorld.getBlockIfLoaded(at[0], at[1] - 1, at[2]) & 0xFF; return MarshintineLarder.heats(b, chunkWorld.getMeta(at[0], at[1] - 1, at[2]), MarshintineLava.isLava(chunkWorld, at[0], at[1] - 1, at[2])); });   /* v0.1.185 pots simmer over a fire */
+        MarshintineLarder.tick(dt, k -> { int[] at = keyHere(k); if (at == null || !chunkWorld.isAreaLoaded(at[0], at[2], 0)) return false; return MarshintineLarder.heatsBelow(chunkWorld, at[0], at[1], at[2]); });   /* v0.1.185 pots simmer over a fire (v0.1.188 kettles brew, and a Croft Stove heats too) */
+        for (String k : MarshintineCozy.takeWhistles()) { int[] at = keyHere(k); if (at != null && Math.abs(at[0] - px) < 24 && Math.abs(at[2] - pz) < 24) SoundEngine.playKettleWhistle(); }   /* v0.1.188 */
         for (String k : MarshintineLarder.takeChanged()) { int[] at = keyHere(k); if (at != null && MarshintineLarder.isModel(chunkWorld.getFlatIfLoaded(at[0], at[1], at[2]))) chunkWorld.setMeta(at[0], at[1], at[2], (chunkWorld.getMeta(at[0], at[1], at[2]) & 0x83) | MarshintineLarder.stateBits(k)); }
         for (String k : MarshintineBottles.takeRipened()) {
             String pos = k;
@@ -1067,7 +1068,7 @@ public final class MarshintineGameApp {
         } else glDisable(GL_FOG);
         glMatrixMode(GL_PROJECTION); glLoadIdentity();
         boolean optiZoom = (menu.screen == BetaMenuSystem.Screen.IN_GAME && !chat.isOpen() && MarshintineControls.rawDown(window, GameOptions.Key.ZOOM.code)); smoothZoomFov += ((optiZoom ? 23.0f : 0f) - smoothZoomFov) * Math.min(1f, lastFrameDt * 12f); boolean zooming = optiZoom || (menu.screen == BetaMenuSystem.Screen.IN_GAME && menu.invIds[selectedSlot] == SPYGLASS && MarshintineControls.useHeld(window)); double aspect = (double) Math.max(1, w[0]) / Math.max(1, h[0]), top = Math.tan(Math.toRadians(Math.max(9.5, (zooming && !optiZoom ? 11.5 : (MarshintineLuantiPolishEngine.baseFov * 0.5 + sprintFov - smoothZoomFov))))) * 0.08;
-        double farPlane = Math.max(320.0, SodiumRendererOpt.renderDistance * 16 * 1.6 + Math.abs(InfiniteChunkWorld.CLOUD_HEIGHT - py) + 120.0); boolean farLand = veil.dimension == MarshintineMistyVeil.OVERWORLD && MarshintineFarTerrain.far(GameOptions.renderDistance); if (farLand) farPlane = Math.max(farPlane, GameOptions.renderDistance * 16 * 1.45 + 200.0);   /* v0.1.157 far terrain */ if (MarshintineSettingsScreen.renderClouds && MarshintineVolumetricClouds.active()) farPlane = Math.max(farPlane, MarshintineVolumetricClouds.FAR_PLANE);   /* v0.1.155 the cloud sheets reach far */ cloudFar = Math.min(farLand ? 2600.0 : 1400.0, farPlane); glFrustum(-top * aspect, top * aspect, -top, top, farLand ? 0.1 : 0.08, Math.min(farLand ? 2600.0 : 1400.0, farPlane));
+        double farPlane = Math.max(320.0, SodiumRendererOpt.renderDistance * 16 * 1.6 + Math.abs(InfiniteChunkWorld.CLOUD_HEIGHT - py) + 120.0); boolean farLand = veil.dimension == MarshintineMistyVeil.OVERWORLD && MarshintineFarTerrain.far(GameOptions.renderDistance); if (farLand) farPlane = Math.max(farPlane, GameOptions.renderDistance * 16 * 1.45 + 200.0);   /* v0.1.157 far terrain */ if (MarshintineSettingsScreen.renderClouds && MarshintineVolumetricClouds.active()) farPlane = Math.max(farPlane, MarshintineVolumetricClouds.FAR_PLANE);   /* v0.1.155 the cloud sheets reach far */ cloudFar = Math.min(farLand ? 2600.0 : 1400.0, farPlane); glFrustum(-top * aspect, top * aspect, -top, top, farLand ? 0.1 : 0.08, Math.min(farLand ? 2600.0 : 1400.0, farPlane)); MarshintinePostFx.near = farLand ? 0.1f : 0.08f; MarshintinePostFx.far = (float) Math.min(farLand ? 2600.0 : 1400.0, farPlane);   /* v0.1.188 for the depth of field */
         glMatrixMode(GL_MODELVIEW); glLoadIdentity();
         boolean snk = GameOptions.isDown(window, GameOptions.Key.SNEAK);
         boolean sleeping = sleepingTimer != 0f;
@@ -1187,6 +1188,7 @@ public final class MarshintineGameApp {
             glEnd();
             MarshintineMasonryPlay.drawPreview(this);   /* v0.1.162 exactly what a chisel, the hammer or the pouch will do */
         }
+        MarshintineCozy.renderHalos(px, py + eyeHeight(), pz, (float) Math.max(0, Math.min(1, -Math.cos(worldTime * Math.PI * 2.0) * 1.6 + 0.3)));   /* v0.1.188 soft glows round lights */
         postFx.end(); long stEnt = System.nanoTime(); if (menu.screen == BetaMenuSystem.Screen.IN_GAME) { if (!thirdPerson && !sleeping && !hideHud && !spectator && GameOptions.showHand) drawHand(); drawHud(w[0], h[0]); if (sleeping) drawSleepFade(w[0], h[0]); if (!MarshintineShowcase.CLEAN) chat.render(menu, w[0], h[0]); social.renderNameTags(menu, w[0], h[0], py + eyeHeight(), GameOptions.fov); veil.renderHud(menu, w[0], h[0]); MarshintineSubtitles.render(menu, w[0], h[0]); if (!hideHud) MarshintineCompendium.renderToast(menu, w[0], lastFrameDt);   /* v0.1.30: F1 hides toasts too; they wait */ if (org.lwjgl.glfw.GLFW.glfwGetKey(window, org.lwjgl.glfw.GLFW.GLFW_KEY_TAB) == org.lwjgl.glfw.GLFW.GLFW_PRESS && !chat.isOpen()) social.renderTabList(menu, w[0], h[0]); if (MarshintineCompendium.open) MarshintineCompendium.render(menu, w[0], h[0]); MarshintineAccessibility.renderHud(this, menu, w[0], h[0]); MarshintineBaa.renderHud(this, menu, w[0], h[0]); social.render(menu, w[0], h[0]); InfernalChampionSystem.renderBossBar(menu, w[0], px, pz); if (!menu.showF3 && !MarshintineShowcase.CLEAN) RecipeUnlockJournal.renderHud(menu, w[0], h[0]); if (BetterStatsTracker.statsOpen) BetterStatsTracker.render(menu, w[0], h[0], playerName); } if (ReesesOptionsScreen.open) ReesesOptionsScreen.render(menu, w[0], h[0]);
         menu.renderOverlay(w[0], h[0], currentFps, px, py, pz, yaw, activeRealmSeed, activeRealmName); if (MarshintineLoadingScreen.active) MarshintineLoadingScreen.stepAndRender(chunkWorld, menu, px, py, pz, this::rebuildChunk, w[0], h[0]); if (MarshintineSettingsScreen.open) MarshintineSettingsScreen.render(menu, w[0], h[0]); if (menu.screen == BetaMenuSystem.Screen.PAUSED) MarshintineSubtitles.render(menu, w[0], h[0]); if (social.open && menu.screen != BetaMenuSystem.Screen.IN_GAME) social.render(menu, w[0], h[0]); if (menu.screen == BetaMenuSystem.Screen.IN_GAME && (frameCounter % 30 == 0)) { long stEnd = System.nanoTime(); System.out.println("[STAGE-MS] total=" + ((stEnd - st0)/1_000_000L) + "ms (terrain=" + ((stTerrain - st0)/1_000_000L) + "ms water=" + ((stWater - stTerrain)/1_000_000L) + "ms ent=" + ((stEnt - stWater)/1_000_000L) + "ms hud=" + ((stEnd - stEnt)/1_000_000L) + "ms) | fps=" + currentFps); }
         
@@ -2640,9 +2642,18 @@ public final class MarshintineGameApp {
         int flat = chunkWorld.getFlatIfLoaded(x, y, z), held = menu.invCounts[selectedSlot] > 0 ? menu.invIds[selectedSlot] & 0xFFFF : 0;
         boolean sneak = windowHandle != 0 && GameOptions.isDown(windowHandle, GameOptions.Key.SNEAK);
         String key = MarshintineStorage.chestKey(x, y, z);
+        if (flat == MarshintineCozy.KETTLE) {   /* v0.1.188 the Copper Kettle */
+            boolean heated = MarshintineLarder.heatsBelow(chunkWorld, x, y, z);
+            int[] got = new int[1]; String[] msg = new String[1];
+            int r = MarshintineCozy.use(key, held, heated, got, msg);
+            if ((r & 1) != 0) consumeHeld();
+            if ((r & 2) != 0 && got[0] != 0) menu.giveOrDrop(got[0], 1);
+            if (msg[0] != null) chat.addMessage(msg[0]);
+            if (r != 0) { chunkWorld.setMeta(x, y, z, (chunkWorld.getMeta(x, y, z) & 3) | MarshintineLarder.stateBits(key)); SoundEngine.playBlock(WATER, false); swingTimer = 1f; }
+            return r != 0 || held == 0 || msg[0] != null;
+        }
         if (flat == MarshintineLarder.POT) {
-            int b = chunkWorld.getBlockIfLoaded(x, y - 1, z) & 0xFF;
-            boolean heated = MarshintineLarder.heats(b, chunkWorld.getMeta(x, y - 1, z), MarshintineLava.isLava(chunkWorld, x, y - 1, z));
+            boolean heated = MarshintineLarder.heatsBelow(chunkWorld, x, y, z);
             int[] got = new int[1]; String[] msg = new String[1];
             int r = MarshintineLarder.usePot(key, held, heated, got, msg);
             if (r == 1 || r == 3) consumeHeld();
@@ -2835,7 +2846,7 @@ public final class MarshintineGameApp {
         }
         MarshintineDynamicLights.pick(lights, px, py, pz, MarshintineTerrainRenderer.FIRES, MarshintineTerrainRenderer.FIRE_RGB);
         boolean night = Math.cos(worldTime * Math.PI * 2.0) < -0.2;
-        boolean warm = MarshintineShrines.blessed(MarshintineShrines.AODH);   // v0.1.75: Aodh of the Hearth
+        boolean warm = MarshintineShrines.blessed(MarshintineShrines.AODH) || MarshintineCozy.warmLeft > 0;   // v0.1.75: Aodh of the Hearth (v0.1.188: or a cup of tea)
         for (int[] f : nearFires) if (Math.hypot(f[0] + 0.5 - px, f[2] + 0.5 - pz) <= MarshintineCampfires.WARM_RADIUS && Math.abs(f[1] - py) < 4) warm = true;
         chilled = !warm && veil.dimension == MarshintineMistyVeil.OVERWORLD && skyExposure > 0.25f && currentBiome != null && MarshintineCampfires.chilly(currentBiome, night, weather.current == WeatherSystem.Weather.SNOW) && !wet(chunkWorld.getBlock((int) Math.floor(px), (int) Math.floor(py + 0.5), (int) Math.floor(pz)));   // v0.1.29: overworld only (the Veil and the Hollow had its frost); v0.1.30: and only with some open sky (not deep in a cave)
         if (chilled) hungerState.addExhaustion(MarshintineCampfires.CHILL_EXHAUSTION_PER_S * dt);
@@ -2897,6 +2908,34 @@ public final class MarshintineGameApp {
     float particleScanTimer = 0f;
     int[] atlasPixels; int atlasW, atlasH; final int[] debrisColors = new int[256];
 
+    /** v0.1.188 Cozy I: tall smoke from fires and stove pipes, a crackle when one is near, halos round lights, steam off kettles. */
+    void cozyTick(MarshintineParticles P, float dt) {
+        MarshintineCozy.HALOS.clear();
+        double nearest = 99, wx = Math.sin(worldTime * 7.0) * 0.6, wz = Math.cos(worldTime * 5.0) * 0.4;
+        for (int[] f : nearFires) {
+            boolean stove = f.length >= 4;
+            if (GameOptions.ambientParticles) MarshintineCozy.smoke(P, f[0], f[1], f[2], stove, dt, wx, wz);
+            nearest = Math.min(nearest, Math.sqrt(Math.pow(f[0] + 0.5 - px, 2) + Math.pow(f[1] + 0.5 - py, 2) + Math.pow(f[2] + 0.5 - pz, 2)));
+            MarshintineCozy.halo(f[0] + 0.5, f[1] + (stove ? 0.4 : 0.55), f[2] + 0.5, stove ? 1.5f : 2.0f, 0xFF9A48, 0.62f);
+        }
+        MarshintineCozy.crackle(nearest, dt);
+        for (int[] s : particleSources) {
+            if (s[0] == 0) { int b = chunkWorld.getBlockIfLoaded(s[1], s[2], s[3]) & 0xFF; double[] tp = b == MarshintineTorches.TORCH ? MarshintineTorches.tip(chunkWorld.getMeta(s[1], s[2], s[3])) : new double[]{0.5, 0.75, 0.5};
+                MarshintineCozy.halo(s[1] + tp[0], s[2] + tp[1], s[3] + tp[2], 0.9f, b == MarshintineNewBlocks.MARSHDUST_TORCH ? 0xFF5A40 : 0xFFB070, 0.45f); }
+            else if (s[0] == 8) { int cm = chunkWorld.getMeta(s[1], s[2], s[3]); if (MarshintineLamps.isCandleMeta(cm) && MarshintineLamps.lit(cm)) for (double[] f : MarshintineLamps.flames(cm)) MarshintineCozy.halo(s[1] + f[0], s[2] + f[1] + 0.04, s[3] + f[2], 0.5f, 0xFFC080, 0.42f); }
+            else if (s[0] == 1) MarshintineCozy.halo(s[1] + 0.5, s[2] + 0.5, s[3] + 0.5, 1.1f, 0xFF8A40, 0.22f);
+        }
+        for (String k : MarshintineCozy.keys()) {   // kettles: a wisp while it brews, a steady plume when ready
+            MarshintineCozy.Kettle kt = MarshintineCozy.kettle(k); int[] at = keyHere(k);
+            if (kt == null || at == null || Math.abs(at[0] - px) > 24 || Math.abs(at[2] - pz) > 24 || !GameOptions.ambientParticles) continue;
+            boolean hot = MarshintineLarder.heatsBelow(chunkWorld, at[0], at[1], at[2]);
+            float rate = kt.cups > 0 ? (hot ? 5f : 1.2f) : kt.water && kt.herb != 0 && hot ? 1.5f + 3f * kt.time / MarshintineCozy.BREW_SECONDS : 0f;
+            if (rate > 0 && worldRng.nextFloat() < dt * rate) { double[] sp = MarshintineCozy.spoutTip(chunkWorld.getMeta(at[0], at[1], at[2]));
+                double sink = (chunkWorld.getBlockIfLoaded(at[0], at[1] - 1, at[2]) & 0xFF) == 72 ? MarshintineLarder.ON_FIRE_DROP / 16.0 : 0;   /* sat down in a campfire */
+                P.spawn(MarshintineParticles.Kind.SMOKE, at[0] + sp[0], at[1] + sp[1] - sink, at[2] + sp[2], sp[3] * 0.5 + (worldRng.nextFloat() - 0.5) * 0.1, 0.6, sp[4] * 0.5 + (worldRng.nextFloat() - 0.5) * 0.1, 0xF2F4F6, 0.55f, 1.4f); }
+        }
+    }
+
     /** Moves the particles on, lets nearby torches, kilns, altars, crystals, campfires, portals and the weather emit. */
     void particleTick(float dt) {
         MarshintineParticles P = MarshintineParticles.WORLD;
@@ -2930,7 +2969,8 @@ public final class MarshintineGameApp {
             case 5 -> P.steam(s[1], s[2], s[3], dt);   // v0.1.73 a hot spring steams
             default -> P.crystal(s[1], s[2], s[3], dt, 0xFFB8EE);
         }
-        for (int[] f : nearFires) P.campfire(f[0], f[1], f[2], dt);
+        for (int[] f : nearFires) if (f.length < 4) P.campfire(f[0], f[1], f[2], dt);
+        cozyTick(P, dt);   /* v0.1.188 smoke columns, crackle, halos, kettle steam */
         MarshintineParticleFx.sync();   /* v0.1.147 data-driven styles and effects */
         if (GameOptions.ambientParticles) {   /* v0.1.147: the portals' own particles, and leaves falling */
             for (MarshintineMistyVeil.Portal p : veil.portals) {
@@ -3511,7 +3551,7 @@ public final class MarshintineGameApp {
         nearFires.clear();   // campfires for flickering light, smoke and warmth (v0.1.5)
         for (int x = cx - 14; x <= cx + 14 && nearFires.size() < 8; x++) for (int z = cz - 14; z <= cz + 14 && nearFires.size() < 8; z++)
             for (int y = Math.max(InfiniteChunkWorld.MIN_Y, cy - 8); y <= Math.min(InfiniteChunkWorld.MAX_Y - 1, cy + 8); y++)
-                if ((chunkWorld.getBlockIfLoaded(x, y, z) & 0xFF) == 72) { nearFires.add(new int[]{x, y, z}); break; }
+                { int fb = chunkWorld.getBlockIfLoaded(x, y, z) & 0xFF; if (fb == 72) { nearFires.add(new int[]{x, y, z}); break; } if (fb == 58 && chunkWorld.getFlatIfLoaded(x, y, z) == MarshintineCozy.STOVE) { nearFires.add(new int[]{x, y, z, 1}); break; } }   /* v0.1.188 a Croft Stove warms and flickers like a campfire */
         if (cy > InfiniteChunkWorld.SEA_LEVEL + 8) return;
         for (int x = cx - 16; x <= cx + 16 && nearVents.size() < 32; x++) for (int z = cz - 16; z <= cz + 16; z++) {
             for (int y = Math.max(InfiniteChunkWorld.MIN_Y + 1, cy - 28); y <= Math.min(InfiniteChunkWorld.SEA_LEVEL, cy + 12); y++) {
@@ -3747,6 +3787,17 @@ public final class MarshintineGameApp {
     /** Eats the held food if the hunger bar has room (v0.1.5). */
     boolean eatHeld() {
         int id = menu.invIds[selectedSlot] & 0xFFFF;
+        if (MarshintineCozy.isTea(id) && menu.invCounts[selectedSlot] > 0) {   /* v0.1.188 tea: drunk whenever you like, and the cup comes back */
+            hungerState.eat(MarshintineFood.hunger(id), MarshintineFood.saturation(id)); playerHunger = hungerState.hunger;
+            float mend = MarshintineCozy.drink(id);
+            if (mend > 0) playerHealth = Math.min(ToolAttributeSystem.maxPlayerHealth, playerHealth + Math.round(mend));
+            if (id == MarshintineCozy.GLOWBELL_TEA) veil.alchemy.active.merge(0, MarshintineCozy.GLOW_SECONDS, Math::max);
+            menu.invCounts[selectedSlot]--; if (menu.invCounts[selectedSlot] == 0) menu.invIds[selectedSlot] = 0;
+            menu.giveOrDrop(MarshintineCozy.CUP, 1);
+            chat.addMessage("WARM THROUGH");
+            SoundEngine.playBlock(WATER, false); swingTimer = 1.0f;
+            return true;
+        }
         if (!MarshintineFood.isFood(id) || menu.invCounts[selectedSlot] == 0 || !hungerState.wantsFood()) return false;
         hungerState.eat(MarshintineFood.hunger(id), MarshintineFood.saturation(id));
         playerHunger = hungerState.hunger;

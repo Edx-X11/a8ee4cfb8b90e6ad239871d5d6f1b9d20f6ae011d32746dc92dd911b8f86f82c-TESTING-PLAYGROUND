@@ -1079,4 +1079,12 @@ game.register_items([
     { id: 1202, key: "pickled_glowbell", name: "PICKLED GLOWBELL", icon: [9, 65542], stack: 64, category: :food, food: 2, saturation: 0.4 },
     { id: 1203, key: "pickled_haggis", name: "PICKLED HAGGIS", icon: [10, 65542], stack: 64, category: :food, food: 10, saturation: 1.2 },
     { id: 1204, key: "pickled_oatcakes", name: "PICKLED OATCAKES", icon: [11, 65542], stack: 64, category: :food, food: 4, saturation: 0.9 },
+    { id: 1205, key: "copper_kettle", name: "COPPER KETTLE", icon: [12, 65542], stack: 64, category: :building_materials },
+    { id: 1206, key: "teacup", name: "TEACUP", icon: [13, 65542], stack: 16, category: :food },
+    { id: 1207, key: "heather_tea", name: "HEATHER TEA", icon: [14, 65542], stack: 16, category: :food, food: 1, saturation: 0.3 },
+    { id: 1208, key: "roseberry_tea", name: "ROSEBERRY TEA", icon: [15, 65542], stack: 16, category: :food, food: 1, saturation: 0.4 },
+    { id: 1209, key: "honey_tea", name: "HONEY TEA", icon: [0, 65543], stack: 16, category: :food, food: 1, saturation: 0.4 },
+    { id: 1210, key: "apple_tea", name: "APPLE TEA", icon: [1, 65543], stack: 16, category: :food, food: 2, saturation: 0.4 },
+    { id: 1211, key: "glowbell_tea", name: "GLOWBELL TEA", icon: [2, 65543], stack: 16, category: :food, food: 1, saturation: 0.3 },
+    { id: 1212, key: "croft_stove", name: "CROFT STOVE", icon: [3, 65543], stack: 64, category: :building_materials },
 ])

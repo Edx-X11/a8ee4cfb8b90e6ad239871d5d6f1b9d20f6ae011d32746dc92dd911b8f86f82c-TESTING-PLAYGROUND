@@ -314,6 +314,26 @@ public final class SoundEngine {
     }
 
     // ---- v0.1.23 The Hollow Awakens: the Hollow's own ambience ----------------------------------------------------------
+    /** v0.1.188: a hearth's crackle up close: soft, sparse pops (volume 0..1, from how near the fire is). */
+    public static void playFireCrackle(double volume) {
+        final double gain = masterVolume * GameOptions.blockVolume * Math.max(0, Math.min(1, volume)) * 0.6;
+        if (gain <= 0.004) return;
+        MarshintineSubtitles.add("Fire crackles", 0);
+        final long seed = RNG.nextLong();
+        POOL.submit(() -> { try { playBuffer(22050f, crackleFloat(22050f, 0.9, 0.28, gain, seed)); } catch (Exception ignored) {} });
+    }
+    /** v0.1.188: a kettle coming to the boil: a rising, breathy whistle. */
+    public static void playKettleWhistle() {
+        final double gain = masterVolume * GameOptions.blockVolume * 0.32;
+        if (gain <= 0.004) return;
+        MarshintineSubtitles.add("Kettle whistles", 0);
+        final long seed = RNG.nextLong();
+        POOL.submit(() -> { try {
+            int n = (int) (22050 * 1.6); float[] b = new float[n]; java.util.Random r = new java.util.Random(seed); double ph = 0;
+            for (int i = 0; i < n; i++) { double t = i / 22050.0, env = Math.min(1, t / 0.5) * Math.min(1, (1.6 - t) / 0.25), f = 1500 + 700 * Math.min(1, t / 0.9);
+                ph += 2 * Math.PI * (f + 12 * Math.sin(t * 31)) / 22050.0; b[i] = (float) (gain * env * (0.75 * Math.sin(ph) + 0.18 * Math.sin(ph * 2) + 0.22 * (r.nextDouble() - 0.5))); }
+            playBuffer(22050f, b); } catch (Exception ignored) {} });
+    }
     /** A radiative crackle: sparse, sharp clicks over a thin hiss, now and then in a quick burst (density 0..1). */
     public static void playHollowCrackle(double density) { MarshintineSubtitles.add("The Hollow crackles", 0);
         final double gain = masterVolume * GameOptions.blockVolume;
