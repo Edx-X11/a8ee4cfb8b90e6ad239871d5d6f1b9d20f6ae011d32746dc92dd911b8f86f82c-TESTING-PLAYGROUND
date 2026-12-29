@@ -18,6 +18,20 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.205: Playtest Fixes
+
+- **Lava flows like water now.** It's shaped by how far it has run, slopes smoothly down, and has a new molten face. Before, it was drawn as solid blocks.
+- **The Highland Bed is fixed:** tartan on both halves, with a real sheet and pillow at the head (its pillow used to be printed at the foot).
+- **The coloured beds can be placed.**
+- **The Timber Door looks like timber**, with oak boards, a window and iron hinges. It used to wear the slate door's iron.
+- **Slabs give half a block:** a stone slab gives a cobblestone slab, and two of any other slab give one block.
+- **The Wayfinder Compass works:** hold it to see a dial pointing home, to your mark or to where you fell. Use it to switch between them, and sneak and use it to set your mark.
+- **Purple Hills granite:** no more great granite blobs on new moorland. The boulders are smaller and mossy, and the tors are rarer.
+- **Old lanterns in structures** now look like the new Iron Lantern, and the hanging ones swing.
+- **Dropped blocks are little 3D cubes**, including the newer blocks.
+- **Softer water sounds:** gentle lapping at the shore and quieter swimming, without the breathy hiss.
+- Removed Attam.
+
 ## Alpha v0.1.204: Ropes and Lights
 
 - **A proper rope:** leads and ropes are a twisted cord of light and dark turns now, sagging between their ends, instead of a flat line.

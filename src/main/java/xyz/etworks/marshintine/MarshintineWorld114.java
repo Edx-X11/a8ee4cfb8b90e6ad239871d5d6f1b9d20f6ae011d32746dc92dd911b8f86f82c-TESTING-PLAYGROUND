@@ -27,7 +27,10 @@ public final class MarshintineWorld114 {
     private MarshintineWorld114() {}
 
     /** The newest generator (v0.1.15 adds abandoned villages on top of the v0.1.14 terrain) and the one before v0.1.14. */
-    public static final int GEN_VERSION = 177, LEGACY_VERSION = 113;   /* 177: flooded caves as lakes, held by ragged rock plugs (MarshintineCaves186.LAKES_VERSION) */   /* 176: the Caves Overhaul (MarshintineCaves186) */   /* 175: Sea Shale along the shores (MarshintineBottles) */   /* 174: Highland Woods: Scots pine, rowan and alder in the woods and by the water (MarshintineWoods) */   // 173: the Taller World's deeper strata, tiers IV .. VI down to the bedrock at -8180 (MarshintineDeepStrata.DEEPER_VERSION); 172: natural terrain slabs where the land steps up by one (MarshintineNaturalSlabs); 171: sea lamps in the sea temples, old torches in the mineshafts, wild nests in the moors and woods (MarshintineLamps, MarshintineBees); 170: bee nests on meadow, lowland and birch trees (MarshintineBees); 169: waystation towers (MarshintineWaystations); 168: the scribes' cists in the Misty Veil (MarshintineLoreScrolls); 167: the Undercity wakes (breakers, security hall, dark billboards); 166: the Undercity Stations (MarshintineUndercity); 165: the Grand Gateway and the ruined Fortress of Yemora; 164: the Fortress of Yemora and the Crypt of Eons (MarshintineYemoraFortress); 163: the Eloyion statues and the Crown's Sky Forge (MarshintineEloyion); 162: the Sky Gardens' farmsteads and glowvines (MarshintineSkyFarm); 161: the Shattered Tower of Marshintine (MarshintineShatteredTower); 160: the Sky Crypts (MarshintineSkyCrypts); 159: the FluxPlains (MarshintineFluxPlains); 158: the Crokelin fields (MarshintineCrokelins); 157: Springcloud and Driftcloud banks (MarshintineAerclouds); 156: the Battle Towers (MarshintineBattleTowers); 155: biosphere rings and Sky Outposts (MarshintineSkyDomes); 154: the Temples of Eon (MarshintineEonTemples); 153: meteor-struck sky isles (MarshintineStarfall); 152: ruined Sky Gates in the Highlands (v0.1.94); 151: the spires' roots; 150: the Climbers' Rests in the spires; 149: the Abyssal Spires (MarshintineAbyss); 148: the Underhangs below the Hollow (MarshintineHollowBelow); 147: the Ember Forges and ember garnets (MarshintineEmberForge); 146: shrines to the ten gods (MarshintineShrines); 145: the Badlands and the Stone Spires (MarshintineBiomes174); 144: the Lopan Isles (MarshintineLopan); 143: the BurTINAIN Delta (MarshintineDelta); 142: wild pumpkin patches, neeps and tatties (MarshintineFarm.WILD_VERSION); 141: rugged Lowlands, knolls and boulders (MarshintineBiomes168.RUGGED_VERSION); 140: the Lowlands (MarshintineBiomes168); 139: level water in every biosphere (MarshintineHollowSpheres.LEVEL_WATER_VERSION); 138: the Kept Gardens (MarshintineDeepSpheres); 137: the Shattered Echo (MarshintineShatteredEcho); 136: lava, and the Great Ravines (MarshintineLava, MarshintineRavines160); 135: Frostvaults, Mushroom Grottos, The Old Bones (MarshintineCaveBiomes159); 134: classic winding tunnels, rooms and pillar halls (MarshintineCaves158); 133: Snowy Spruce Forest, Mountain Forest Edge, Extreme Hills (MarshintineBiomes157); 132: classic 3D overhangs (MarshintineOverhangs); 131: the Thorns (MarshintineHollowThorns); 130: the Void Strands (MarshintineHollowHelix); 129: capital chests, throne and treasury (MarshintineCapital.LOOT_VERSION); 128: the Drowned Capital (MarshintineCapital); 127: the Great Gate (MarshintineGreatGate); 126: biosphere lantern posts (MarshintineHollowSpheres.LIFE_VERSION); 125: ore orbs (MarshintineOreOrbs); 124: Hollow biospheres (MarshintineHollowSpheres); 123: Hollow rope bridges (MarshintineHollowBridges); 122: the Hollow Cathedral (MarshintineHollowCathedral); 121: cave biomes (MarshintineCaveBiomes); 118: the v0.1.18 biomes (MarshintineBiomes118); 119: Sky Citadels (MarshintineStratosphere); 120: Old Keeps (MarshintineOldKeeps)
+    public static final int GEN_VERSION = 178, LEGACY_VERSION = 113;   /* 178: weathered moorland granite (MOOR_VERSION) */
+    public static final int MOOR_VERSION = 178;
+    static boolean moor178(MarshintineWorldgenSettings s) { return s != null && s.genVersion >= MOOR_VERSION; }
+    static final int UNUSED_178 = 0;   /* 177: flooded caves as lakes, held by ragged rock plugs (MarshintineCaves186.LAKES_VERSION) */   /* 176: the Caves Overhaul (MarshintineCaves186) */   /* 175: Sea Shale along the shores (MarshintineBottles) */   /* 174: Highland Woods: Scots pine, rowan and alder in the woods and by the water (MarshintineWoods) */   // 173: the Taller World's deeper strata, tiers IV .. VI down to the bedrock at -8180 (MarshintineDeepStrata.DEEPER_VERSION); 172: natural terrain slabs where the land steps up by one (MarshintineNaturalSlabs); 171: sea lamps in the sea temples, old torches in the mineshafts, wild nests in the moors and woods (MarshintineLamps, MarshintineBees); 170: bee nests on meadow, lowland and birch trees (MarshintineBees); 169: waystation towers (MarshintineWaystations); 168: the scribes' cists in the Misty Veil (MarshintineLoreScrolls); 167: the Undercity wakes (breakers, security hall, dark billboards); 166: the Undercity Stations (MarshintineUndercity); 165: the Grand Gateway and the ruined Fortress of Yemora; 164: the Fortress of Yemora and the Crypt of Eons (MarshintineYemoraFortress); 163: the Eloyion statues and the Crown's Sky Forge (MarshintineEloyion); 162: the Sky Gardens' farmsteads and glowvines (MarshintineSkyFarm); 161: the Shattered Tower of Marshintine (MarshintineShatteredTower); 160: the Sky Crypts (MarshintineSkyCrypts); 159: the FluxPlains (MarshintineFluxPlains); 158: the Crokelin fields (MarshintineCrokelins); 157: Springcloud and Driftcloud banks (MarshintineAerclouds); 156: the Battle Towers (MarshintineBattleTowers); 155: biosphere rings and Sky Outposts (MarshintineSkyDomes); 154: the Temples of Eon (MarshintineEonTemples); 153: meteor-struck sky isles (MarshintineStarfall); 152: ruined Sky Gates in the Highlands (v0.1.94); 151: the spires' roots; 150: the Climbers' Rests in the spires; 149: the Abyssal Spires (MarshintineAbyss); 148: the Underhangs below the Hollow (MarshintineHollowBelow); 147: the Ember Forges and ember garnets (MarshintineEmberForge); 146: shrines to the ten gods (MarshintineShrines); 145: the Badlands and the Stone Spires (MarshintineBiomes174); 144: the Lopan Isles (MarshintineLopan); 143: the BurTINAIN Delta (MarshintineDelta); 142: wild pumpkin patches, neeps and tatties (MarshintineFarm.WILD_VERSION); 141: rugged Lowlands, knolls and boulders (MarshintineBiomes168.RUGGED_VERSION); 140: the Lowlands (MarshintineBiomes168); 139: level water in every biosphere (MarshintineHollowSpheres.LEVEL_WATER_VERSION); 138: the Kept Gardens (MarshintineDeepSpheres); 137: the Shattered Echo (MarshintineShatteredEcho); 136: lava, and the Great Ravines (MarshintineLava, MarshintineRavines160); 135: Frostvaults, Mushroom Grottos, The Old Bones (MarshintineCaveBiomes159); 134: classic winding tunnels, rooms and pillar halls (MarshintineCaves158); 133: Snowy Spruce Forest, Mountain Forest Edge, Extreme Hills (MarshintineBiomes157); 132: classic 3D overhangs (MarshintineOverhangs); 131: the Thorns (MarshintineHollowThorns); 130: the Void Strands (MarshintineHollowHelix); 129: capital chests, throne and treasury (MarshintineCapital.LOOT_VERSION); 128: the Drowned Capital (MarshintineCapital); 127: the Great Gate (MarshintineGreatGate); 126: biosphere lantern posts (MarshintineHollowSpheres.LIFE_VERSION); 125: ore orbs (MarshintineOreOrbs); 124: Hollow biospheres (MarshintineHollowSpheres); 123: Hollow rope bridges (MarshintineHollowBridges); 122: the Hollow Cathedral (MarshintineHollowCathedral); 121: cave biomes (MarshintineCaveBiomes); 118: the v0.1.18 biomes (MarshintineBiomes118); 119: Sky Citadels (MarshintineStratosphere); 120: Old Keeps (MarshintineOldKeeps)
     public static final int SPLINE_VERSION = 114;
 
     static final long S_PV = 0x50565631L, S_TERR = 0x54455252L, S_SPRING = 0x5350524EL, S_BASALT = 0x4241534CL,
@@ -267,7 +270,7 @@ public final class MarshintineWorld114 {
             case HEATHER_MOORLAND -> {
                 if (ci.ocean) return;
                 for (int y = surf - 3; y < surf; y++) if (c.get(lx, y, lz) == DIRT) plain(c, lx, y, lz, PEAT);   // peaty soil
-                if (slope >= 3 && surf > SEA_LEVEL + 4) stone(c, lx, surf, lz, MarshintineStates114.S_GRANITE);   // bare granite on steep ground
+                if (slope >= (moor178(s) ? 4 : 3) && surf > SEA_LEVEL + 4) stone(c, lx, surf, lz, MarshintineStates114.S_GRANITE);   // bare granite on steep ground (v0.1.205: only the steepest)
                 else if ((hash(seed ^ S_MOOR, wx, wz) & 31) == 0) plain(c, lx, surf, lz, PEAT);
             }
             case SULFUR_SPRINGS -> {
@@ -341,8 +344,8 @@ public final class MarshintineWorld114 {
         // ---- per chunk: trees and larger features
         if (mid.biome == BiomeProvider.Biome.SILVER_BIRCH_GLADE) glade(c, col, r);
         fallenLog(c, col, r, s);
-        boulder(c, col, r);
-        if (mid.biome == BiomeProvider.Biome.HEATHER_MOORLAND && r.nextInt(3) == 0) tor(c, col, r);
+        boulder(c, col, r, s);
+        if (mid.biome == BiomeProvider.Biome.HEATHER_MOORLAND && r.nextInt(moor178(s) ? 8 : 3) == 0) tor(c, col, r, s);   /* v0.1.205 tors far rarer */
         seaStack(c, seed, s, col, r);
         if (mid.biome == BiomeProvider.Biome.DEEP_KELP_FOREST && r.nextInt(5) == 0) sunkenBarrels(c, col, r);
         MarshintineBiomes118.decorate(c, seed, col);   // v0.1.18 islets, sea arches and stacks, cloud wisps, sinkholes
@@ -442,7 +445,7 @@ public final class MarshintineWorld114 {
     }
 
     /** A boulder outcrop half sunk into meadows, valleys and moorland. */
-    static void boulder(Chunk c, MarshintineTerrainGen.ColumnInfo[] col, Random r) {
+    static void boulder(Chunk c, MarshintineTerrainGen.ColumnInfo[] col, Random r, MarshintineWorldgenSettings s) {
         if (r.nextInt(6) != 0) return;
         int lx = 4 + r.nextInt(8), lz = 4 + r.nextInt(8);
         MarshintineTerrainGen.ColumnInfo ci = col[(lx + 1) * 18 + (lz + 1)];
@@ -450,24 +453,28 @@ public final class MarshintineWorld114 {
         if (ci.ocean || !(b == BiomeProvider.Biome.HIGHLAND_MEADOWS || b == BiomeProvider.Biome.SLEEPY_VALLEY || b == BiomeProvider.Biome.HEATHER_MOORLAND
                 || b == BiomeProvider.Biome.WINDSWEPT_CRAGS || b == BiomeProvider.Biome.MISTY_LOCHS)) return;
         boolean granite = b == BiomeProvider.Biome.HEATHER_MOORLAND;
-        double rad = 1.5 + r.nextDouble() * 1.2;
+        boolean weathered = granite && moor178(s);   /* v0.1.205 moorland boulders: fewer, smaller, sunk and mossy, not great granite blobs */
+        if (weathered && r.nextInt(2) == 0) return;
+        double rad = weathered ? 1.0 + r.nextDouble() * 0.8 : 1.5 + r.nextDouble() * 1.2;
         int surf = ci.surface;
         for (int dx = -3; dx <= 3; dx++) for (int dz = -3; dz <= 3; dz++) for (int dy = -2; dy <= 3; dy++) {
             int x = lx + dx, z = lz + dz, y = surf + dy;
             if (Math.sqrt(dx * dx + dz * dz + dy * dy * 1.4) > rad || y >= MAX_Y) continue;
-            if (granite) stone(c, x, y, z, MarshintineStates114.S_GRANITE);
+            if (weathered) { if (dy > 1) continue; int k = r.nextInt(6); if (k == 0) plain(c, x, y, z, MOSSY_COBBLE); else if (k == 1) plain(c, x, y, z, STONE); else stone(c, x, y, z, MarshintineStates114.S_GRANITE); }
+            else if (granite) stone(c, x, y, z, MarshintineStates114.S_GRANITE);
             else plain(c, x, y, z, r.nextInt(3) == 0 ? MOSSY_COBBLE : STONE);
         }
     }
 
     /** A granite tor: stacked, rounded slabs on a moorland swell. */
-    static void tor(Chunk c, MarshintineTerrainGen.ColumnInfo[] col, Random r) {
+    static void tor(Chunk c, MarshintineTerrainGen.ColumnInfo[] col, Random r, MarshintineWorldgenSettings s) {
         int lx = 5 + r.nextInt(6), lz = 5 + r.nextInt(6);
         MarshintineTerrainGen.ColumnInfo ci = col[(lx + 1) * 18 + (lz + 1)];
         if (ci.ocean || ci.biome != BiomeProvider.Biome.HEATHER_MOORLAND) return;
-        int y = ci.surface, slabs = 3 + r.nextInt(4);
-        for (int s = 0; s < slabs && y + 2 < MAX_Y; s++) {
-            int rad = Math.max(1, 3 - s / 2 - r.nextInt(2)), h = 1 + r.nextInt(2);
+        boolean small = moor178(s);   /* v0.1.205 a smaller, rougher tor */
+        int y = ci.surface, slabs = small ? 2 + r.nextInt(3) : 3 + r.nextInt(4);
+        for (int sl = 0; sl < slabs && y + 2 < MAX_Y; sl++) {
+            int rad = Math.max(1, (small ? 2 : 3) - sl / 2 - r.nextInt(2)), h = 1 + r.nextInt(2);
             int ox = r.nextInt(3) - 1, oz = r.nextInt(3) - 1;
             for (int dy = 0; dy < h; dy++, y++) for (int dx = -rad; dx <= rad; dx++) for (int dz = -rad; dz <= rad; dz++) {
                 if (dx * dx + dz * dz > rad * rad + 1) continue;

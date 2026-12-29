@@ -140,11 +140,11 @@ public final class MarshintineAtlasMap {
             case 23: return xy(15, 0);             // VALLEY SAPLING sprite
             case 25: return xy(6, 0);              // SMOOTH STONE
             case 26: return xy(1, 3);              // CLEAR GLASS
-            case 29: return faceKind == 0 ? xy(7, 8) : xy(7, 9); // BED foot top / side
+            case 29: return faceKind == 0 ? xy(6, 8) : xy(6, 9); // BED foot top / side (v0.1.205: the blanket half; foot and head were swapped)
             case 30: return xy(0, 4);              // HEATHER WOOL
-            case 31: return faceKind == 0 ? xy(6, 8) : xy(6, 9); // BED head top / side
+            case 31: return faceKind == 0 ? xy(7, 8) : xy(7, 9); // BED head top / side (v0.1.205: the pillow half)
             case 32: return xy(2, 4);              // HIGHLAND SNOW (was the untinted grey grass-top tile)
-            case 33, 36: return xy(2, 5);          // TIMBER DOOR closed/open
+            case 33, 36: return MarshintineAtlasExt.tile(MarshintineDoorArt.T_TOP);   // TIMBER DOOR closed/open (v0.1.205 timber)
             case 34, 37: return xy(4, 0);          // LEVER base (planks)
             case 35: return xy(4, 0);              // ROSE DUST base (planks)
             case 38: return faceKind == 0 ? xy(6, 10) : xy(6, 11); // ENCHANT TABLE top / side

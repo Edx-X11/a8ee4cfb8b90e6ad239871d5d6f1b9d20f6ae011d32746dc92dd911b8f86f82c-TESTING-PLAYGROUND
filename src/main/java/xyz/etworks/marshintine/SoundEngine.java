@@ -120,7 +120,7 @@ public final class SoundEngine {
 
     /** A swimming stroke (visual polish): a slow, dark swoosh of moving water with a few rising bubbles. */
     public static void playSwimStroke() { MarshintineSubtitles.add("Swimming", 0);
-        double vol = 0.11 * GameOptions.blockVolume;
+        double vol = 0.075 * GameOptions.blockVolume;   /* v0.1.205 quieter */
         if (vol <= 0.0005) return;
         water(true, vol);
     }
@@ -146,14 +146,15 @@ public final class SoundEngine {
         float rate = 22050f;
         int n = (int) (rate * (stroke ? 0.42 : 0.24));
         double[] raw = new double[n];
-        double lp1 = 0, lp2 = 0, a = stroke ? 0.035 : 0.07;
+        double lp1 = 0, lp2 = 0, a = stroke ? 0.045 : 0.08;
         for (int i = 0; i < n; i++) {
-            double t = (double) i / n;
-            double env = Math.pow(Math.sin(Math.PI * Math.min(1.0, t * (stroke ? 1.0 : 1.3))), stroke ? 1.6 : 2.2);
-            double sweep = a * (1.0 + 0.8 * Math.sin(Math.PI * t));   // the wash brightens mid-stroke and darkens again
+            double t = (double) i / n, ts = i / rate;
+            /* v0.1.205 water, not breath: the push comes in fast and drains away (it used to swell up and down like a breath) */
+            double env = (1 - Math.exp(-ts / 0.025)) * Math.exp(-ts / (stroke ? 0.15 : 0.07));
+            double sweep = a * (1.0 + 0.6 * Math.exp(-ts / 0.05));   /* brightest at the push, then darker as it drains */
             lp1 += sweep * ((r.nextDouble() * 2 - 1) - lp1);
             lp2 += sweep * (lp1 - lp2);
-            raw[i] = lp2 * 9.0 * env;
+            raw[i] = lp2 * 11.0 * env;
         }
         int bubbles = 2 + r.nextInt(2);
         for (int b = 0; b < bubbles; b++) {

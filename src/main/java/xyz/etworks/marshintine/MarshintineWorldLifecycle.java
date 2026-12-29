@@ -103,6 +103,7 @@ public final class MarshintineWorldLifecycle {
         MarshintineCommandCores.save();   /* v0.1.197 cores.txt */
         MarshintineLeads.save(app);   /* v0.1.201 garrons.txt */
         MarshintineRopes.save();   /* v0.1.204 spans.txt */
+        MarshintineWayfinderCompass.save();   /* v0.1.205 compass.txt */
         try { MarshintineAirships.save(MarshintineAirships.file(dir), app.airships); } catch (java.io.IOException e) { System.out.println("[AIRSHIPS] save failed: " + e); }   // v0.1.26
         final MarshintinePlayerData.Player p = new MarshintinePlayerData.Player();
         p.x = app.px; p.y = app.py; p.z = app.pz; p.yaw = app.yaw; p.pitch = app.pitch;
@@ -186,6 +187,7 @@ public final class MarshintineWorldLifecycle {
         MarshintineCommandCores.open(dir);                   /* v0.1.197 cores.txt: Command Cores */
         MarshintineLeads.open(dir);                          /* v0.1.201 garrons.txt: led, hitched and won-over creatures */
         MarshintineRopes.open(dir);                          /* v0.1.204 spans.txt: rope and chain fences, string lights */
+        MarshintineWayfinderCompass.open(dir);               /* v0.1.205 compass.txt: your mark and where you fell */
         MarshintineDrying.open(dir);                         /* v0.1.182 drying.txt: what hangs on each rack */
         MarshintineWaystations.open(dir);
         MarshintineBees.open(dir);

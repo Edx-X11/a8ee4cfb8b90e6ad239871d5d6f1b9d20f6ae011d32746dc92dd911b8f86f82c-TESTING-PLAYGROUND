@@ -310,8 +310,7 @@ public class V013Test {
             if (q[4] - q[1] > 0.4f) { sides++; sideV0 = Math.min(sideV0, q[10]); sideV1 = Math.max(sideV1, q[11]); }
             else if (q[1] == q[4]) { caps++; capOk &= q[10] >= (10 + 4.4f / 16f) / 16f && q[11] <= (10 + 11.8f / 16f) / 16f; }
         }
-        check(sides == 4 && sideV0 >= (10 + 4.4f / 16f) / 16f && sideV1 <= (10 + 11.8f / 16f) / 16f, "lantern sides sample only the cage, below the striped header");
-        check(caps == 2 && capOk, "lantern lid and base sample the square cap region");
+        check(sides == 0 && caps == 0, "the old lantern is drawn as the new Iron Lantern, not from the old lantern tile (v0.1.205)");
     }
 
     // ---------------------------------------------------------------------------------------------

@@ -23,6 +23,7 @@ public final class MarshintineInputHandler {
     static boolean berryGround(int id) { return id == GRASS || id == DIRT || id == LUSH_MOSS; }
 
     static boolean placesAsBlock(int id) {
+        if (MarshintineBeds.isBed(id)) return true;   /* v0.1.205 the coloured beds (728 and up) could not be placed */
         if (MarshintineFlatBlocks.isFlat(id)) return true;   // v0.1.170 the Flattening: a flattened block is placed as itself
         if (id <= 0 || id > 255) return false;
         if (id == 35 || id == 102) return true;
@@ -247,6 +248,7 @@ public final class MarshintineInputHandler {
                     if (MarshintineBreeding.rightClick(app)) return;   /* v0.1.203 feed an animal its food: grow the young, ready the grown to breed */
                     if (MarshintineFauna.rightClick(app)) return;   /* v0.1.203 win a wildcat over with fish; sit or stand */
                     if (MarshintineLeads.rightClick(app, glfwGetKey(win, GLFW_KEY_LEFT_SHIFT) == GLFW_PRESS)) return;   /* v0.1.201 leads, knots and garrons */
+                    if (MarshintineWayfinderCompass.rightClick(app, glfwGetKey(win, GLFW_KEY_LEFT_SHIFT) == GLFW_PRESS)) return;   /* v0.1.205 turn the needle; sneak to set your mark */
                     if (MarshintineRopes.rightClick(app, glfwGetKey(win, GLFW_KEY_LEFT_SHIFT) == GLFW_PRESS)) return;   /* v0.1.204 spans: rope and chain fences, string lights */
                     if (app.wolfRightClick()) return;   // v0.1.5: tame, sit, feed or dye a wolf's collar
                     if (app.airshipRightClick()) return;   // v0.1.26 airships: helm, hold, launch

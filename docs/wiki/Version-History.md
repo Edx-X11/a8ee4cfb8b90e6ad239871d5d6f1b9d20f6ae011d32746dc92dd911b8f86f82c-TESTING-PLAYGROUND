@@ -2,6 +2,7 @@
 
 | Version | Headline |
 |---|---|
+| 0.1.205 | Playtest Fixes |
 | 0.1.204 | Ropes and Lights |
 | 0.1.203 | Highland Herds: breeding, finer wolves, five new animals and the starbells |
 | 0.1.202 | Garrons II: coats, armour and the undead steeds |

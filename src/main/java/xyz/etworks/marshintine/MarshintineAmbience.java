@@ -102,6 +102,9 @@ public final class MarshintineAmbience {
         double brown = 0, lp = 0, lp2 = 0, hp = 0, prevW = 0, bp1 = 0, bp2 = 0;
         double bf = 2 * Math.sin(Math.PI * bandHz(b) / RATE), q = 0.25;
         double hum = 0;
+        double sw1 = 0, sw2 = 0;   /* v0.1.205 a soft two-pole low-pass for the water beds */
+        double[] laps = new double[64]; int lapCount = 0;   /* v0.1.205 when each wave laps at the shore, unevenly */
+        if (b == Bed.WATER) for (double tl = 0.2; tl < raw.length / RATE && lapCount < laps.length; tl += 1.6 + rng.nextDouble() * 1.6) laps[lapCount++] = tl;
         for (int i = 0; i < raw.length; i++) {
             double t = i / RATE, w = rng.nextDouble() * 2 - 1;
             brown = (brown + 0.02 * w) / 1.02;
@@ -109,17 +112,19 @@ public final class MarshintineAmbience {
             lp2 += 0.25 * (w - lp2);
             hp = 0.9 * (hp + w - prevW); prevW = w;
             bp1 += bf * bp2; double h = w - bp1 - q * bp2; bp2 += bf * h;
+            sw1 += 0.10 * (w - sw1); sw2 += 0.10 * (sw1 - sw2);
             double v;
             switch (b) {
                 case MOOR: {   // low wind that breathes in and out
                     double g = 0.6 + 0.4 * Math.sin(t * 2 * Math.PI / LOOP_SECONDS * 2 + Math.sin(t * 0.9));
                     v = lp * g; break; }
-                case WATER: {   // small waves lapping at the shore: band noise in short swells
-                    double s = Math.pow(Math.max(0, Math.sin(t * 2 * Math.PI * 0.6 + Math.sin(t * 0.7) * 1.5)), 3);
-                    v = bp2 * 0.7 * (0.15 + s) + lp * 0.25; break; }
+                case WATER: {   /* v0.1.205 small waves lapping at the shore: a soft, low wash that comes in quickly and drains away, at uneven times (it used to breathe in and out as bright hiss) */
+                    double env = 0;
+                    for (int k = 0; k < lapCount; k++) { double d = t - laps[k]; if (d < 0 || d > 3.5) continue; env += (1 - Math.exp(-d / 0.09)) * Math.exp(-d / 0.65) * (0.65 + 0.35 * Math.sin(k * 2.3)); }
+                    v = sw2 * 1.5 * (0.08 + env) + lp * 0.16; break; }
                 case SEA: {   // long rolling surf
                     double s = Math.pow(Math.max(0, Math.sin(t * 2 * Math.PI / LOOP_SECONDS * 1)), 2) + 0.5 * Math.pow(Math.max(0, Math.sin(t * 2 * Math.PI / LOOP_SECONDS * 2 + 1)), 4);
-                    v = (lp2 * 0.6 + lp * 0.4) * (0.2 + s); break; }
+                    v = (sw2 * 0.9 + lp * 0.45) * (0.2 + s); break; }   /* v0.1.205 softer: low wash, no bright hiss */
                 case FOREST: {   // leaves: bright noise that flutters with the breeze
                     double flutter = 0.5 + 0.5 * Math.sin(t * 2 * Math.PI * 3.1 + Math.sin(t * 1.7) * 2);
                     double breeze = 0.4 + 0.6 * Math.pow(Math.max(0, Math.sin(t * 2 * Math.PI / LOOP_SECONDS * 2)), 2);

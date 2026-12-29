@@ -74,6 +74,9 @@ public final class MarshintineAtlasExt {
         MarshintineBees.paintTerrain(out, w, cell);   /* v0.1.150 */
         MarshintineLamps.paintTerrain(out, w, cell);   /* v0.1.151 */
         MarshintineBeds.paintTerrain(out, w, cell);   /* v0.1.153 the quilted blanket of the coloured beds */
+        MarshintineDoorArt.paintTerrain(out, w, cell);   /* v0.1.205 the timber door's boards */
+        MarshintineLavaArt.paintTerrain(out, w, cell);   /* v0.1.205 molten lava, not the old zig-zags */
+        MarshintineBedArt.paintTerrain(out, w, cell);   /* v0.1.205 the Highland Bed's tartan */
         MarshintineFlatBlocks.paintTerrain(out, w, cell);   /* v0.1.170 the first flattened blocks (tiles 256 and up) */
         return out;
     }

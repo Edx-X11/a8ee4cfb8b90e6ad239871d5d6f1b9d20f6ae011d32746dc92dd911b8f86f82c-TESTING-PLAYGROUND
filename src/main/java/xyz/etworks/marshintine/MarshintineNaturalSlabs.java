@@ -48,8 +48,14 @@ public final class MarshintineNaturalSlabs {
     /** What breaking one gives: what the full block gives (grass gives dirt, stone gives cobblestone). */
     public static int drop(int meta) {
         int m = material(meta);
-        return m == 1 ? 2 : m == 3 ? 171 : m;
+        if (m == 3) return COBBLE_SLAB;   /* v0.1.205 a stone slab gives a cobblestone slab */
+        HALVES[m & 255]++;                /* v0.1.205 two half blocks make one: every other slab of a kind drops nothing */
+        if ((HALVES[m & 255] & 1) == 0) return 0;
+        return m == 1 ? 2 : m;
     }
+    /** v0.1.205 how many natural slabs of each material the player has broken (two give one block). */
+    static final int[] HALVES = new int[256];
+    static final int COBBLE_SLAB = 179;
     /** Footstep and dig sounds come from the material. */
     public static int soundAs(int id, int meta) { return is(id, meta) ? material(meta) : id & 0xFF; }
     /** Height of the solid part of a cell: 0.5 for a slab, else 1 (for drops and mobs landing on it). */

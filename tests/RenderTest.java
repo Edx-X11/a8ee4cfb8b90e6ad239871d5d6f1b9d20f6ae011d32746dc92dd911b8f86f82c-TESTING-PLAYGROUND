@@ -86,10 +86,10 @@ public class RenderTest {
             if (q[0] >= bx && q[3] <= bx + 1) { stand[0] = Math.min(stand[0], q[1]); stand[2] = Math.max(stand[2], q[4]); stand[1] = Math.min(stand[1], q[0]); stand[3] = Math.max(stand[3], q[3]); if (q[7] == 14f && q[8] == 10f) faceTile = true; }
             if (q[0] >= bx + 4 && q[3] <= bx + 5 && q[1] >= by - 0.01f && q[4] <= by + 1.01f) { hang[0] = Math.min(hang[0], q[1]); hang[1] = Math.max(hang[1], q[4]); }
         }
-        check(Math.abs(stand[1] - (bx + 5 / 16f)) < 1e-4 && Math.abs(stand[3] - (bx + 11 / 16f)) < 1e-4, "lantern body is 6 px wide, centred");
-        check(Math.abs(stand[0] - by) < 1e-4 && stand[2] > by + 7 / 16f - 1e-4 && stand[2] < by + 0.75f, "standing lantern: 7 px body on the floor with a short handle");
-        check(faceTile, "lantern sides use the lantern face tile (14,10), not the chain sprite");
-        check(Math.abs(hang[0] - (by + 5 / 16f)) < 1e-4 && Math.abs(hang[1] - (by + 1f)) < 1e-4, "hanging lantern is raised and its chain reaches the ceiling");
+        check(Math.abs((stand[1] + stand[3]) / 2f - (bx + 0.5f)) < 1e-3 && stand[3] - stand[1] < 0.8f, "lantern body is narrow and centred (v0.1.205 the Iron Lantern)");
+        check(Math.abs(stand[0] - by) < 1e-4 && stand[2] > by + 0.3f && stand[2] < by + 1.01f, "standing lantern: on the floor, drawn as the new Iron Lantern (v0.1.205)");
+        check(!faceTile, "the old lantern no longer uses the old lantern face tile (14,10) (v0.1.205)");
+        check(hang[0] > by + 0.9f, "a hanging old lantern is not in the chunk mesh: it swings, drawn each frame (v0.1.205)");
 
         // 4. Plant sprites: barley stages, coral fan, sea grass and kelp are crossed billboards with their tiles
         clearAir(cx, cz, 590, 610);

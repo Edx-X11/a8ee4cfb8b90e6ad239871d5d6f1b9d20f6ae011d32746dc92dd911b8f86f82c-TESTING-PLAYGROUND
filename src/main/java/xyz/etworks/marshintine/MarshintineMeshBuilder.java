@@ -529,7 +529,8 @@ public final class MarshintineMeshBuilder {
                 for (int lz = 0; lz < 16; lz++) {
                     if (skipDeep && y + 1 <= deepCut) continue;
                     byte b = s.getLocal(lx, y, lz);
-                    if (b == AIR || b == WATER) continue;
+                    if (b == WATER) { if (s.metaLocal(lx, y, lz) == MarshintineLava.META) emitLava(lx, y, lz); continue; }   /* v0.1.205 lava is shaped by its level, like water */
+                    if (b == AIR) continue;
                     if (isSpecial(b) && !(s.ext != null && (MarshintineHome.owns(s.extLocal(lx, y, lz)) || MarshintineLanterns.owns(s.extLocal(lx, y, lz)) || MarshintineCommandCores.owns(s.extLocal(lx, y, lz))))) {   /* v0.1.195 lanterns and chains too */   /* v0.1.191 a rug or bunting on a thin carrier is drawn as its model below */
                         lightCell(opaque, lx, y, lz, specialSkyLight(lx, y, lz), isLightEmitter(b) && MarshintineBlockStates.emitsLight(b & 0xFF, s.metaLocal(lx, y, lz)) && !MarshintineLamps.isCandle(b, s.metaLocal(lx, y, lz)) ? MarshintineLightColours.pack(1f, MarshintineLightColours.of(b)) : MarshintineLamps.isCandle(b, s.metaLocal(lx, y, lz)) ? softWax(sampleLightAtLocal(lx, y, lz)) : sampleLightAtLocal(lx, y, lz));   /* v0.1.151 burnt-out torches and candles take the light round them */
                         emitSpecial(lx, y, lz, (byte) MarshintineWaterlogging.dryOf(b));
@@ -1138,6 +1139,66 @@ public final class MarshintineMeshBuilder {
         return true;
     }
 
+    /** v0.1.205: lava in this snapshot. */
+    private boolean lavaLocal(int lx, int y, int lz) {
+        if (y < snap.yBase || y >= snap.yTop()) return false;
+        return snap.getLocal(lx, y, lz) == WATER && snap.metaLocal(lx, y, lz) == MarshintineLava.META;
+    }
+
+    /** v0.1.205: how high lava stands in its cell: a source 0.9, each step of flow lower, lava under lava full. */
+    float lavaHeight(int lx, int y, int lz) {
+        if (lavaLocal(lx, y + 1, lz)) return 1.0f;
+        int level = snap.fluidLocal(lx, y, lz);
+        if (level == 0 || level >= 8) return 0.90f;
+        return Math.max(0.16f, 0.90f - level * 0.22f);
+    }
+
+    /**
+     * v0.1.205 a lava cell shaped like water: its top at the height its level gives, steps down to weaker flow and
+     * sides only where open. Unshaded and self-lit, so it glows the same in the dark.
+     */
+    private void emitLava(int lx, int y, int lz) {
+        lightCell(opaque, lx, y, lz, skyLight(lx, y + 1, lz), MarshintineLightColours.pack(1.0f, MarshintineLightColours.of(MAGMA_LIGHT)));
+        int[] t = MarshintineAtlasExt.tile(MarshintineLava.T_LAVA);
+        float u0 = t[0] * T16 + 0.0002f, v0 = t[1] * T16 + 0.0002f, sz = T16 * 0.996f;
+        float x0 = snap.baseWx + lx, z0 = snap.baseWz + lz, x1 = x0 + 1, z1 = z0 + 1, yb = y;
+        float u1 = u0 + sz, v1 = v0 + sz;
+        /* the surface slopes like water's: each corner stands at the mean of the cells round it, so flows run down smoothly */
+        float h00 = lavaCorner(lx, y, lz), h10 = lavaCorner(lx + 1, y, lz), h01 = lavaCorner(lx, y, lz + 1), h11 = lavaCorner(lx + 1, y, lz + 1);
+        boolean full = h00 >= 0.999f && h10 >= 0.999f && h01 >= 0.999f && h11 >= 0.999f;
+        if (!lavaLocal(lx, y + 1, lz) && (!full || openLocal(WATER, lx, y + 1, lz))) {
+            col(1f, 1f, 1f);
+            v(x0, yb + h00, z0, u0, v0); v(x0, yb + h01, z1, u0, v1); v(x1, yb + h11, z1, u1, v1); v(x1, yb + h10, z0, u1, v0);
+        }
+        if (!lavaLocal(lx, y - 1, lz) && openLocal(WATER, lx, y - 1, lz)) {
+            col(0.72f, 0.72f, 0.72f);
+            v(x0, yb, z1, u0, v1); v(x0, yb, z0, u0, v0); v(x1, yb, z0, u1, v0); v(x1, yb, z1, u1, v1);
+        }
+        for (int d = 0; d < 4; d++) {
+            int nx = lx + (d == 0 ? 1 : d == 1 ? -1 : 0), nz = lz + (d == 2 ? 1 : d == 3 ? -1 : 0);
+            if (lavaLocal(nx, y, nz) || !openLocal(WATER, nx, y, nz)) continue;   /* lava beside lava shares its corners: no wall */
+            float c = d < 2 ? 0.88f : 0.80f;
+            col(c, c, c);
+            if (d == 0) { v(x1, yb, z1, u0, v1); v(x1, yb, z0, u1, v1); v(x1, yb + h10, z0, u1, v1 - h10 * sz); v(x1, yb + h11, z1, u0, v1 - h11 * sz); }
+            else if (d == 1) { v(x0, yb, z0, u0, v1); v(x0, yb, z1, u1, v1); v(x0, yb + h01, z1, u1, v1 - h01 * sz); v(x0, yb + h00, z0, u0, v1 - h00 * sz); }
+            else if (d == 2) { v(x0, yb, z1, u0, v1); v(x1, yb, z1, u1, v1); v(x1, yb + h11, z1, u1, v1 - h11 * sz); v(x0, yb + h01, z1, u0, v1 - h01 * sz); }
+            else { v(x1, yb, z0, u0, v1); v(x0, yb, z0, u1, v1); v(x0, yb + h00, z0, u1, v1 - h00 * sz); v(x1, yb + h10, z0, u0, v1 - h10 * sz); }
+        }
+    }
+
+    /** v0.1.205: the height of the lava surface at a cell corner: the mean of the lava cells that meet there (full if any has lava over it). */
+    private float lavaCorner(int cx, int y, int cz) {
+        float sum = 0f; int n = 0;
+        for (int dx = -1; dx <= 0; dx++) for (int dz = -1; dz <= 0; dz++) {
+            int x = cx + dx, z = cz + dz;
+            if (lavaLocal(x, y, z)) {
+                if (lavaLocal(x, y + 1, z)) return 1.0f;
+                sum += lavaHeight(x, y, z); n++;
+            } else if (openLocal(WATER, x, y, z)) { sum += 0.08f; n++; }   /* open ground beside it pulls the edge down a little */
+        }
+        return n == 0 ? 0.9f : Math.min(1f, sum / n);
+    }
+
     /** v0.1.171: the flattened id of the cube whose face is being worked out (0 for a legacy block). */
     private int curFlat = 0;
 
@@ -1146,7 +1207,7 @@ public final class MarshintineMeshBuilder {
         curFlat = snap.ext == null ? 0 : snap.extLocal(lx, y, lz);
         if (skipDeep && y + 1 <= deepCut) return false;
         byte b = snap.getLocal(lx, y, lz);
-        if (b == WATER) return lavaFace(lx, y, lz, dir, out);   // v0.1.60
+        if (b == WATER) return false;   /* v0.1.205 lava is drawn by emitLava (lavaFace is kept for reference) */
         if (!isGenericCube(b)) return false;
         if (b == (byte) MarshintineStates114.STONE_HOST && MarshintineLibrary.lectern(snap.metaLocal(lx, y, lz))) return false;   /* v0.1.142 drawn as a model */
         if (snap.ext != null && MarshintineSmokeworks.isWorkshop(snap.extLocal(lx, y, lz))) return false;   /* v0.1.177 drawn as a model */
@@ -2717,11 +2778,11 @@ public final class MarshintineMeshBuilder {
             if (dx == 0 && dz == 0) dz = -1;
             int rot = (dx == -1) ? 0 : (dz == -1 ? 1 : (dx == 1 ? 2 : 3));
             int[] uT = tileUv(b, 0), uS = tileUv(b, 1);
-            float br = 1f, bg = 1f, bb = 1f;
+            float br = 1f, bg = 1f, bb = 1f; boolean tartan = false;
             if (MarshintineBeds.hasEntry(wx, y, wz)) {   /* v0.1.153 a coloured bed: its blanket is wool in its own colour */
                 int bc = MarshintineBeds.blanketAt(wx, y, wz); br = (bc >> 16 & 255) / 255f; bg = (bc >> 8 & 255) / 255f; bb = (bc & 255) / 255f;
                 uT = MarshintineAtlasExt.tile(MarshintineBeds.T_BLANKET); uS = uT;   // the quilted blanket, in the bed's colour
-            }
+            } else { uT = MarshintineAtlasExt.tile(MarshintineBedArt.T_TARTAN); uS = uT; tartan = true; }   /* v0.1.205 the Highland Bed: tartan on both halves, a real sheet and pillow */
             float u0 = uT[0]/16f, v0 = uT[1]/16f, u1 = u0+1/16f, v1 = v0+1/16f;
             float[][] tc = {{u0,v0},{u0,v1},{u1,v1},{u1,v0}};
             float su0 = uS[0]/16f, sv0 = uS[1]/16f + 0.44f/16f, su1 = su0+1/16f, sv1 = uS[1]/16f + 1/16f;
@@ -2757,7 +2818,7 @@ public final class MarshintineMeshBuilder {
                 v(lx1,y,lz1,wu0,wv1); v(lx1,y,lz0,wu1,wv1); v(lx1,by0,lz0,wu1,wv0); v(lx1,by0,lz1,wu0,wv0);
                 v(lx0,y,lz0,wu0,wv1); v(lx0,y,lz1,wu1,wv1); v(lx0,by0,lz1,wu1,wv0); v(lx0,by0,lz0,wu0,wv0);
             }
-            if (isHead && br + bg + bb < 2.999f) {   /* v0.1.153 a coloured bed: the white sheet turned down over the blanket below the pillow */
+            if (isHead && (br + bg + bb < 2.999f || tartan)) {   /* v0.1.153 a coloured bed: the white sheet turned down over the blanket below the pillow */
                 int[] wt = tileUv(WOOL, 0);
                 float[] fb = dx == 1 ? new float[]{8 / 16f, 0.5625f, 0, 10 / 16f, 0.59f, 1}
                         : dx == -1 ? new float[]{6 / 16f, 0.5625f, 0, 8 / 16f, 0.59f, 1}
@@ -2786,7 +2847,7 @@ public final class MarshintineMeshBuilder {
             return;
         }
         if (b == DOOR_CLOSED || b == DOOR_OPEN) {
-            byte belowDoor = (y > 0) ? snap.getLocal(lx, y - 1, lz) : AIR; int[] duv = (belowDoor == DOOR_CLOSED || belowDoor == DOOR_OPEN) ? new int[]{2, 5} : new int[]{2, 6};
+            byte belowDoor = (y > 0) ? snap.getLocal(lx, y - 1, lz) : AIR; int[] duv = MarshintineAtlasExt.tile((belowDoor == DOOR_CLOSED || belowDoor == DOOR_OPEN) ? MarshintineDoorArt.T_TOP : MarshintineDoorArt.T_BOTTOM);   /* v0.1.205 timber boards, not the slate door's iron */
             float u0 = duv[0]/16f, v0 = duv[1]/16f, u1 = u0 + 1f/16f, v1 = v0 + 1f/16f;
             float x0 = wx, x1 = b == DOOR_CLOSED ? wx + 1f : wx + 0.18f, z0 = wz, z1 = b == DOOR_CLOSED ? wz + 0.18f : wz + 1f;
             col(0.95f, 0.90f, 0.85f);
@@ -2831,8 +2892,11 @@ public final class MarshintineMeshBuilder {
             v(wx+p0,y,wz+p0,u0,v1); v(wx+p0,y,wz+p1,u1,v1); v(wx+p0,y+1,wz+p1,u1,v0); v(wx+p0,y+1,wz+p0,u0,v0);
             return;
         }
-        if (b == LANTERN) {
-            emitLantern(lx, y, lz, wx, wz);
+        if (b == LANTERN) {   /* v0.1.205 the old lantern (in every structure) is drawn as the new Iron Lantern, and swings where it hangs */
+            byte belowL = snap.getLocal(lx, y - 1, lz);
+            boolean hanging = OCCLUDER[snap.getLocal(lx, y + 1, lz) & 0xFF] && (belowL == AIR || belowL == WATER);
+            if (hanging) { MarshintineSwingLanterns.found(wx, y, wz, MarshintineLanterns.IRON_LANTERN, MarshintineLanterns.HANGING); return; }
+            emitParts(wx, y, wz, MarshintineLanterns.IRON_LANTERN, 0);
             return;
         }
         if (b == SIGNPOST || MarshintineSigns.isWallSign(b)) {   // v0.1.5: a board (on a post, or against its wall)

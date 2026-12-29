@@ -1126,7 +1126,10 @@ public final class MarshintineGameApp {
                 d.light = MarshintineEntityLight.emissive(d.blockId) ? 1f : MarshintineEntityLight.sample(chunkWorld, d.x, d.y, d.z, px, py, pz, heldNow, time);
             }
             glPushMatrix(); glTranslated(d.x, d.y + Math.sin(time * 3.5 + d.age * 2.0) * 0.08, d.z); glRotatef((time * 90f + d.age * 120f) % 360f, 0, 1, 0);
-            if (MarshintineAtlasMap.isFlatItem(d.blockId >= MarshintineAtlasMap.FIRST_EXTRA ? d.blockId : d.blockId & 0xFF)) {
+            if (heldAsCube(d.blockId & 0xFFFF)) {   /* v0.1.205 a dropped block is a little cube (the newer blocks were flat cut-outs) */
+                glScalef(0.26f, 0.26f, 0.26f); glTranslatef(-0.5f, -0.5f, -0.5f);
+                drawLitCube(d.blockId & 0xFFFF, d.light, d.x, d.z);
+            } else if (MarshintineAtlasMap.isFlatItem(d.blockId >= MarshintineAtlasMap.FIRST_EXTRA ? d.blockId : d.blockId & 0xFF)) {
                 glScalef(0.42f, 0.42f, 0.42f); int[] duv = MarshintineAtlasMap.itemSlot(d.blockId); ExtrudedItemMesh.drawExtrudedItem(itemsTexId, duv[0], duv[1], d.light);
             } else {
                 glScalef(0.26f, 0.26f, 0.26f); glTranslatef(-0.5f, -0.5f, -0.5f);
@@ -1279,6 +1282,8 @@ public final class MarshintineGameApp {
         return MarshintineLeads.undead(m.kind) && !m.bond;
     }
     /** v0.1.204: a flattened block drawn as a full cube in the hand (not a model, a pane, a slab, a door or the like). */
+    /** v0.1.205 a flattened block's face tile (0 top, 1 side, 2 bottom), the side standing in for a missing one. */
+    static int[] flatFace(int id, int k) { int[] t = MarshintineFlatBlocks.tile(id, k); return t != null ? t : MarshintineFlatBlocks.tile(id, 1); }
     static boolean heldAsCube(int id) {
         if (!MarshintineFlatBlocks.isFlat(id) || MarshintineFlatBlocks.shape(id) != MarshintineFlatBlocks.SHAPE_CUBE) return false;
         if (MarshintineLarder.isModel(id) || MarshintinePottery.isModel(id) || MarshintineBottles.isModel(id) || id == MarshintineDrying.RACK) return false;
@@ -1529,6 +1534,7 @@ public final class MarshintineGameApp {
         glDisable(GL_DEPTH_TEST); glDisable(GL_FOG); glMatrixMode(GL_PROJECTION); glLoadIdentity(); glOrtho(0, w, h, 0, -1, 1); glMatrixMode(GL_MODELVIEW); glLoadIdentity();
         drawBuriedOverlay(w, h);
         drawHeldMap(w, h);
+        MarshintineWayfinderCompass.render(this, menu, w, h, lastFrameDt);   /* v0.1.205 the compass dial */
         if (GameOptions.showCoordinates && !menu.showF3) {   // v0.1.17 option
             String[] dirs = {"NORTH", "EAST", "SOUTH", "WEST"};   // yaw 0 looks along -Z (see lookDir)
             String facing = dirs[Math.floorMod(Math.round(yaw / 90f), 4)];
@@ -1699,7 +1705,7 @@ public final class MarshintineGameApp {
         glEnable(GL_TEXTURE_2D); glBindTexture(GL_TEXTURE_2D, terrainTexId);
         glBegin(GL_QUADS);
         for (int f = 0; f < 6; f++) {
-            int[] uv = tileUv(id, f == 0 ? 0 : (f == 1 ? 2 : 1));
+            int[] uv = id > 255 ? flatFace(id, f == 0 ? 0 : (f == 1 ? 2 : 1)) : tileUv(id, f == 0 ? 0 : (f == 1 ? 2 : 1));   /* v0.1.205 flattened blocks too */
             float u0 = uv[0] / 16f, v0 = MarshintineAtlasMap.tv(uv[1]), u1 = u0 + 1 / 16f, v1 = v0 + MarshintineAtlasMap.ROW_V;
             float shade = f == 0 ? MarshintineEntityLight.SHADE_TOP : f == 1 ? MarshintineEntityLight.SHADE_BOTTOM : (f <= 3 ? MarshintineEntityLight.SHADE_Z : MarshintineEntityLight.SHADE_X);
             float r = light * shade, g = r, b = r;
@@ -3877,6 +3883,7 @@ public final class MarshintineGameApp {
             return;
         }
         if (playerHealth == 0) {
+            MarshintineWayfinderCompass.died(px, pz);   /* v0.1.205 the compass can lead back */
             if (MarshintineGameRules.current.is("deathCoordinates")) chat.addMessage("YOU DIED AT " + (int) Math.floor(px) + " " + (int) Math.floor(py) + " " + (int) Math.floor(pz));   /* v0.1.169 */
             int vanishedFirst = MarshintineCurses.died(menu);   /* v0.1.152 bindings let go; the Curse of Vanishing takes its things (v0.1.168: before the cairn) */
             String cairn = MarshintineGameRules.current.is("keepInventory") ? null : MarshintineDeathCairn.build(this, px, py, pz, spawnX, spawnY, spawnZ);   /* v0.1.168 */
