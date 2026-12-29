@@ -2,6 +2,7 @@
 
 | Version | Headline |
 |---|---|
+| 0.1.207 | Full-Detail Faces |
 | 0.1.206 | Polish Pass |
 | 0.1.205 | Playtest Fixes |
 | 0.1.204 | Ropes and Lights |

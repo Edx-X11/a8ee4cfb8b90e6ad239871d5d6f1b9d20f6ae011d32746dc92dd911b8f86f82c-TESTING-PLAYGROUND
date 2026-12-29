@@ -101,6 +101,7 @@ section per fix (what broke, where, what must stay). Read the newest ones before
 - v0.1.204 Ropes and Lights: twisted ropes, rope and chain fences, string lights, swinging lanterns, the skin gallery, cubes in hand, gentler bobbing, mipmaps, soft leaves and the Peaceful fix.
 - v0.1.205 Playtest Fixes: flowing lava, beds, the timber door, slabs, the Wayfinder Compass, moorland granite, lanterns in structures, dropped cubes and softer water sounds.
 - v0.1.206 Polish Pass: the blocky 16-pixel faces smoothed to match the rest, softer synthesized sounds, lava that makes new sources.
+- v0.1.207 Full-Detail Faces: granite, basalt, copper, drystane, gravel, ice, bricks, birch, logs and roofs repainted at full detail.
 - Next: more polish (hand-repaint the weakest faces at full detail, starting with the most seen; tune the individual sounds), then mountain goats with drinking-horn flasks and 27 horns and the Tower Golem remade bigger with something to do, then authenticator 2FA with our own QR drawer; then carpentry frames (shaping tiers from wood to the highest tools), Highland Minds (senses, memory, needs, moods and personalities for every mob) with the wildlife, and the industry machines. Vulkan approved (LWJGL Vulkan + MoltenVK), after the Fast Lane renderer work. Marshintine Development Art is updated whenever new art is added.
 - Then:
   brewing and the copper still, pack sync and Server Textures for servers.

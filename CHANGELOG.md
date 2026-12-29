@@ -18,6 +18,12 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.207: Full-Detail Faces
+
+- **The blocks you see most, repainted at full detail** in the same Highland style as the rest: granite, calcite, basalt, obsidian, ash, copper (all four ages, plain and cut), drystane, granite setts, whinstone and sandstone ashlar, gravel, ice, highland bricks, birch, the sideways and mossy logs, and the slate and thatch roofs.
+- **Sideways logs match upright ones:** they now use the same full-detail bark, turned, instead of a low-detail copy.
+- Removed Attam.
+
 ## Alpha v0.1.206: Polish Pass
 
 - **One look for every block:** about 330 newer block faces were drawn at a quarter of the detail of the rest, so they looked blocky beside them. They're now smoothed and given a fine grain, so they sit with the other textures. Detailed faces and resource packs are untouched.

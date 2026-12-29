@@ -32,3 +32,29 @@ Like water, a gap between two lava sources now fills in as a new source. Before,
 ## Still to come
 
 This pass fixes the blocky look everywhere at once. The next polish steps repaint the weakest faces by hand at full detail, starting with the ones you see most. Tell us which blocks or sounds still feel off.
+
+## v0.1.207: Full-detail repaints
+
+![The repainted blocks](../screenshots/full-detail-blocks.png)
+
+The faces you see most were repainted at full 64-pixel detail, in the same painterly Highland style as the rest of the sheet:
+
+| Block | What changed |
+|---|---|
+| Granite | interlocking grains of pinkish grey with black mica, white quartz and salmon feldspar |
+| Calcite | chalky white with soft grey banding and faint veins |
+| Basalt | dark columns with lit and shaded edges and gas pits; hexagonal column ends with a worn rim |
+| Obsidian | near-black glass with violet flow bands and a few glints |
+| Highland Ash | soft grey drifts with cinders and pale flecks |
+| Copper (all four ages, block and cut) | mottled, gently brushed metal; the green patina creeps in as it ages |
+| Drystane and Mossy Drystane | flat field stones laid dry, dark gaps, moss on the mossy one |
+| Granite Setts | squared granite cobbles in rows |
+| Whinstone and Sandstone Ashlar | cut blocks in running bond with fine joints and bedding |
+| Gravel | rounded pebbles in greys and browns |
+| Ice | see-through pale blue with white fracture lines and trapped bubbles |
+| Highland Bricks | fired clay in running bond, each brick its own shade, pale mortar |
+| Birch | chalk-white bark with dark lenticels and black scars; pale log ends |
+| Sideways and mossy timber logs | now the sheet's own full-detail bark, turned (they were 16-pixel copies) |
+| Slate, Mossy Slate and Thatch roofs | overlapping slates with shadowed laps; combed straw in bound courses |
+
+All of them tile seamlessly. The smoother from v0.1.206 leaves them alone, because they already have full detail.

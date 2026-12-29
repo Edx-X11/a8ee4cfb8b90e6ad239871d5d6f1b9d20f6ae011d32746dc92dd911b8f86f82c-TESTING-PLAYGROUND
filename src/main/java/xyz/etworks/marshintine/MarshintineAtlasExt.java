@@ -78,6 +78,7 @@ public final class MarshintineAtlasExt {
         MarshintineLavaArt.paintTerrain(out, w, cell);   /* v0.1.205 molten lava, not the old zig-zags */
         MarshintineBedArt.paintTerrain(out, w, cell);   /* v0.1.205 the Highland Bed's tartan */
         MarshintineFlatBlocks.paintTerrain(out, w, cell);   /* v0.1.170 the first flattened blocks (tiles 256 and up) */
+        MarshintineHdArt.paintTerrain(out, w, cell);   /* v0.1.207 full-detail repaints of the most-seen faces (last, so they win) */
         return out;
     }
 
