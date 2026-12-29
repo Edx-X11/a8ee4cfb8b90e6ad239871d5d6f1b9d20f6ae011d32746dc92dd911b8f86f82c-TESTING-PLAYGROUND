@@ -15,7 +15,7 @@ public final class SlashCommandSystem {
         void setWeather(WeatherSystem.Weather w);
         void teleport(double x, double y, double z);
         void giveItem(byte id, int count);
-        void healFull(); void buildStructure(String type); void rbiChunkCmd(String action, int val); void setMaxHealth(int val); String resolvePlaceholders(String raw); String runModernFix(); void spawnInfernal(); String reloadTextures();
+        void healFull(); void buildStructure(String type); void rbiChunkCmd(String action, int val); void setMaxHealth(int val); String resolvePlaceholders(String raw); String runFrameSteady(); void spawnInfernal(); String reloadTextures();
         /** /gamemode (v0.1.6): switches the player between survival and creative. */
         default String setGameMode(String mode) { return "GAME MODES ARE NOT AVAILABLE HERE"; }
         /** /give for any item id, including those above 255 (v0.1.6). */
@@ -111,7 +111,7 @@ public final class SlashCommandSystem {
                     host.teleport(x, y, z);
                     addMessage(String.format("TELEPORTED TO %.1f, %.1f, %.1f", x, y, z));
                 }
-                case "heal" -> { host.healFull(); addMessage("HEALTH RESTORED TO FULL"); } case "rbifix" -> addMessage(host.runModernFix()); case "infernal" -> { host.spawnInfernal(); addMessage("SUMMONED INFERNAL CHAMPION NEARBY!"); } case "reloadtex" -> addMessage(host.reloadTextures()); case "placeholders" -> addMessage(host.resolvePlaceholders("%player:name% | %world:biome% | %player:pos% | FPS:%server:fps% | MINED:%stats:mined%")); case "build" -> { String t = p.length >= 2 ? p[1].toLowerCase() : "cottage"; host.buildStructure(t); addMessage("BUILT " + t.toUpperCase() + " NEARBY"); }
+                case "heal" -> { host.healFull(); addMessage("HEALTH RESTORED TO FULL"); } case "rbifix" -> addMessage(host.runFrameSteady()); case "infernal" -> { host.spawnInfernal(); addMessage("SUMMONED INFERNAL CHAMPION NEARBY!"); } case "reloadtex" -> addMessage(host.reloadTextures()); case "placeholders" -> addMessage(host.resolvePlaceholders("%player:name% | %world:biome% | %player:pos% | FPS:%server:fps% | MINED:%stats:mined%")); case "build" -> { String t = p.length >= 2 ? p[1].toLowerCase() : "cottage"; host.buildStructure(t); addMessage("BUILT " + t.toUpperCase() + " NEARBY"); }
                 case "rbichunk" -> {
                     String sub = p.length >= 2 ? p[1].toLowerCase() : "start";
                     int val = p.length >= 3 ? Integer.parseInt(p[2]) : 8;

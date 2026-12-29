@@ -143,7 +143,7 @@ final class MarshintineSocialGlue {
         boolean sendTime = poseTimer >= 1f;
         if (coop.hosting()) coop.hostTick(app.px, app.py, app.pz, app.yaw, app.pitch, sendTime);
         if (coop.connected()) {
-            coop.guestTick(app.px, app.py, app.pz, app.yaw, app.pitch, Math.min(8, SodiumRendererOpt.renderDistance));
+            coop.guestTick(app.px, app.py, app.pz, app.yaw, app.pitch, Math.min(8, MarshintineRenderTuning.renderDistance));
             stateTimer += dt;
             if (stateTimer > 10) { stateTimer = 0; byte[] st = playerBytes(); if (st != null) coop.sendState(st); }
         }

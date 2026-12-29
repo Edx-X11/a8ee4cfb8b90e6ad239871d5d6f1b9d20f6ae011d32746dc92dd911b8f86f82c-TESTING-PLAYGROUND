@@ -15,9 +15,9 @@ public class MarshintineEngineSuite {
         boolean fDown = GLFW.glfwGetKey(window, GLFW.GLFW_KEY_F) == GLFW.GLFW_PRESS
                      && GLFW.glfwGetKey(window, GLFW.GLFW_KEY_F3) != GLFW.GLFW_PRESS;
         if (fDown && !prevFKey) {
-            int next = SodiumRendererOpt.renderDistance + 2;
+            int next = MarshintineRenderTuning.renderDistance + 2;
             if (next > 10) next = 4;
-            SodiumRendererOpt.renderDistance = next;
+            MarshintineRenderTuning.renderDistance = next;
             MarshintineLuantiPolishEngine.saveConfig();
             prevFKey = true;
             return "[VIEW DISTANCE] CYCLED RENDER RADIUS -> " + next + " CHUNKS (LOD " + MarshintineDistantHorizonLod.lodChunkRadius + ")";
@@ -40,31 +40,31 @@ public class MarshintineEngineSuite {
         switch (p) {
             case "LOW":
                 activePreset = "LOW";
-                SodiumRendererOpt.renderDistance = 4;
+                MarshintineRenderTuning.renderDistance = 4;
                 MarshintineDistantHorizonLod.setLodChunks(256);
                 MarshintineHdrToneMapping.hdrPreset = 0;
                 break;
             case "HIGH":
                 activePreset = "HIGH";
-                SodiumRendererOpt.renderDistance = 8;
+                MarshintineRenderTuning.renderDistance = 8;
                 MarshintineDistantHorizonLod.setLodChunks(1024);
                 MarshintineHdrToneMapping.hdrPreset = 1;
                 break;
             case "ULTRA":
                 activePreset = "ULTRA";
-                SodiumRendererOpt.renderDistance = 10;
+                MarshintineRenderTuning.renderDistance = 10;
                 MarshintineDistantHorizonLod.setLodChunks(1536);
                 MarshintineHdrToneMapping.hdrPreset = 2;
                 break;
             default:
                 activePreset = "BALANCED";
-                SodiumRendererOpt.renderDistance = 6;
+                MarshintineRenderTuning.renderDistance = 6;
                 MarshintineDistantHorizonLod.setLodChunks(1024);
                 MarshintineHdrToneMapping.hdrPreset = 0;
                 break;
         }
         MarshintineLuantiPolishEngine.saveConfig();
-        return "[PRESET] APPLIED " + activePreset + " (CHUNKS=" + SodiumRendererOpt.renderDistance
+        return "[PRESET] APPLIED " + activePreset + " (CHUNKS=" + MarshintineRenderTuning.renderDistance
              + ", LOD=" + MarshintineDistantHorizonLod.lodChunkRadius
              + ", HDR=" + MarshintineHdrToneMapping.getPresetName() + ")";
     }
@@ -80,7 +80,7 @@ public class MarshintineEngineSuite {
 
     public static String getClientDiagnostics() {
         return "[CLIENT] Preset=" + activePreset
-             + " | Chunks=" + SodiumRendererOpt.renderDistance
+             + " | Chunks=" + MarshintineRenderTuning.renderDistance
              + " | LOD=" + MarshintineDistantHorizonLod.lodChunkRadius
              + " | VSync=" + (vsyncEnabled ? "ON" : "OFF")
              + " | Villagers=" + MarshintineVillagerEntity.VILLAGERS.size()

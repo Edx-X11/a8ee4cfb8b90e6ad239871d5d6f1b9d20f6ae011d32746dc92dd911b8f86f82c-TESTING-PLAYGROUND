@@ -29,7 +29,7 @@ public class MarshintineLuantiPolishEngine {
                 String v = kv[1].trim();
                 switch (k) {
                     case "viewing_range":
-                        SodiumRendererOpt.renderDistance = Math.max(3, Math.min(10, Integer.parseInt(v)));
+                        MarshintineRenderTuning.renderDistance = Math.max(3, Math.min(10, Integer.parseInt(v)));
                         break;
                     case "lod_chunks":
                         MarshintineDistantHorizonLod.setLodChunks(Integer.parseInt(v));
@@ -53,7 +53,7 @@ public class MarshintineLuantiPolishEngine {
         try {
             String content =
                 "# Marshintine Engine Configuration (Luanti-style .conf)\n" +
-                "viewing_range = " + SodiumRendererOpt.renderDistance + "\n" +
+                "viewing_range = " + MarshintineRenderTuning.renderDistance + "\n" +
                 "lod_chunks = " + MarshintineDistantHorizonLod.lodChunkRadius + "\n" +
                 "fov = " + baseFov + "\n" +
                 "enable_fog = " + fogEnabled + "\n" +
@@ -77,14 +77,14 @@ public class MarshintineLuantiPolishEngine {
                          || GLFW.glfwGetKey(window, GLFW.GLFW_KEY_KP_SUBTRACT) == GLFW.GLFW_PRESS;
 
         if (plusDown && !prevPlus) {
-            SodiumRendererOpt.renderDistance = Math.min(10, SodiumRendererOpt.renderDistance + 1);
+            MarshintineRenderTuning.renderDistance = Math.min(10, MarshintineRenderTuning.renderDistance + 1);
             saveConfig();
-            return "[VIEW RANGE] CHUNK RADIUS -> " + SodiumRendererOpt.renderDistance;
+            return "[VIEW RANGE] CHUNK RADIUS -> " + MarshintineRenderTuning.renderDistance;
         }
         if (minusDown && !prevMinus) {
-            SodiumRendererOpt.renderDistance = Math.max(3, SodiumRendererOpt.renderDistance - 1);
+            MarshintineRenderTuning.renderDistance = Math.max(3, MarshintineRenderTuning.renderDistance - 1);
             saveConfig();
-            return "[VIEW RANGE] CHUNK RADIUS -> " + SodiumRendererOpt.renderDistance;
+            return "[VIEW RANGE] CHUNK RADIUS -> " + MarshintineRenderTuning.renderDistance;
         }
         prevPlus = plusDown;
         prevMinus = minusDown;

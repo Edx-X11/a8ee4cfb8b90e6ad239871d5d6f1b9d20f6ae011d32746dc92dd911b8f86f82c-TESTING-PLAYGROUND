@@ -390,7 +390,7 @@ public final class MarshintinePassiveMobs {
         glBindTexture(GL_TEXTURE_2D, tex);
         glEnable(GL_ALPHA_TEST); glAlphaFunc(GL_GREATER, 0.1f);
         for (MarshintineGameApp.MobEntity m : mobs) {
-            if (Math.hypot(m.x - camX, m.z - camZ) > SodiumRendererOpt.renderDistance * 16 + 8) continue;
+            if (Math.hypot(m.x - camX, m.z - camZ) > MarshintineRenderTuning.renderDistance * 16 + 8) continue;
             float depth = m.y < 56 ? Math.max(0.25f, (float) (m.y - 16) / 40f) : 1f;
             light = Math.max(0.2f, Math.min(day, depth));
             if (m.kind == MarshintineWildlife.JELLYFISH) light = 0.85f + 0.15f * (float) Math.sin(m.walkPhase);   // glows in the dark

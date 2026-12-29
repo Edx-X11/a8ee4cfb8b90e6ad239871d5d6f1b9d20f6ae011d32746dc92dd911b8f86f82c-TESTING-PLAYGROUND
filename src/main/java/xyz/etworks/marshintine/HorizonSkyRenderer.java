@@ -98,6 +98,6 @@ public final class HorizonSkyRenderer {
         // (clouds are drawn by MarshintineCloudRenderer as a 3D layer)
 
         glDepthMask(true);
-        if (SodiumRendererOpt.fogEnabled) glEnable(GL_FOG);
+        if (MarshintineRenderTuning.fogEnabled) glEnable(GL_FOG);
     }
 }

@@ -265,7 +265,7 @@ public final class MarshintineUndercity {
             // low in the vault the haze is a dim, smoky blue-grey, so the far halls at the garden's edge sink into murk
             // instead of shining like open sky; it brightens to the false sky's blue as the air clears higher up
             float t = vaultHazeLift(y);
-            return new float[]{(0.24f + 0.28f * t) * d, (0.28f + 0.38f * t) * d, (0.36f + 0.50f * t) * d, vaultFogScale(y, SodiumRendererOpt.renderDistance)};
+            return new float[]{(0.24f + 0.28f * t) * d, (0.28f + 0.38f * t) * d, (0.36f + 0.50f * t) * d, vaultFogScale(y, MarshintineRenderTuning.renderDistance)};
         }
         return powered ? new float[]{0.24f, 0.19f, 0.14f, 1.9f} : new float[]{0.10f, 0.09f, 0.08f, 1.4f};
     }

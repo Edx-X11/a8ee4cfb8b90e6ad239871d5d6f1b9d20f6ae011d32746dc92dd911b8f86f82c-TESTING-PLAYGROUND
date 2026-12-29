@@ -323,8 +323,8 @@ public final class MarshintineTerrainRenderer {
         float[] s = sunDirection(sunPhase);
         GL20.glUniform3f(wSun, s[0], s[1], s[2]);
         GL20.glUniform3f(wSky, fogR * 0.5f + 0.21f * daylight, fogG * 0.5f + 0.32f * daylight, fogB * 0.5f + 0.48f * daylight);
-        if (SodiumRendererOpt.fogEnabled) {
-            float fogEnd = (MarshintineFarTerrain.fogBlocks > 0f ? MarshintineFarTerrain.fogBlocks : SodiumRendererOpt.renderDistance * 15.5f) * fogScale;   /* v0.1.157 the far land's haze when it is drawn */
+        if (MarshintineRenderTuning.fogEnabled) {
+            float fogEnd = (MarshintineFarTerrain.fogBlocks > 0f ? MarshintineFarTerrain.fogBlocks : MarshintineRenderTuning.renderDistance * 15.5f) * fogScale;   /* v0.1.157 the far land's haze when it is drawn */
             GL20.glUniform2f(wFogRange, fogEnd * MarshintineFarTerrain.fogStart(), fogEnd); GL20.glUniform1f(wFogEnabled, 1f);
         } else GL20.glUniform1f(wFogEnabled, 0f);
     }
@@ -375,8 +375,8 @@ public final class MarshintineTerrainRenderer {
         if (uSunDir >= 0) GL20.glUniform3f(uSunDir, sunX, sunY, sunZ);
         if (uTimeMain >= 0) GL20.glUniform1f(uTimeMain, (float) (System.nanoTime() % 3_600_000_000_000L / 1e9));
         if (uFlicker >= 0) GL20.glUniform1f(uFlicker, GameOptions.lightFlicker ? 1f : 0f);
-        if (SodiumRendererOpt.fogEnabled) {
-            float fogEnd = (MarshintineFarTerrain.fogBlocks > 0f ? MarshintineFarTerrain.fogBlocks : SodiumRendererOpt.renderDistance * 15.5f) * fogScale;   /* v0.1.157 the far land's haze when it is drawn */
+        if (MarshintineRenderTuning.fogEnabled) {
+            float fogEnd = (MarshintineFarTerrain.fogBlocks > 0f ? MarshintineFarTerrain.fogBlocks : MarshintineRenderTuning.renderDistance * 15.5f) * fogScale;   /* v0.1.157 the far land's haze when it is drawn */
             GL20.glUniform2f(terrainFogRangeUniform, fogEnd * MarshintineFarTerrain.fogStart(), fogEnd);
             GL20.glUniform1f(terrainFogEnabledUniform, 1f);
         } else {
@@ -531,7 +531,7 @@ public final class MarshintineTerrainRenderer {
 
     /** Chunk radius actually streamed, meshed and drawn (follows the render-distance setting). */
     public static int activeRadius() {
-        return Math.max(2, Math.min(12, SodiumRendererOpt.renderDistance));
+        return Math.max(2, Math.min(12, MarshintineRenderTuning.renderDistance));
     }
 
     /** Cave geometry is always built AND drawn for every chunk within this Chebyshev radius of the player. */
@@ -552,7 +552,7 @@ public final class MarshintineTerrainRenderer {
         int r = activeRadius(), built = 0;
         // Stream one ring further than we draw so every drawn chunk can be meshed against real neighbours.
         MarshintineAsyncChunkWorker.queueSpiralAround(world, pcx, pcz, r + 1);
-        SodiumRendererOpt.culledChunksThisFrame = 0;
+        MarshintineRenderTuning.culledChunksThisFrame = 0;
         MarshintineAsyncMesher.drainCompleted(world);
         // Cave walls are built and drawn for every chunk within DEEP_RADIUS, so any opening the player makes
         // (mining into a hillside, digging a shaft, a natural cave mouth) never shows missing faces nearby.
@@ -562,8 +562,8 @@ public final class MarshintineTerrainRenderer {
         for (int[] off : MarshintineChunkOptimizer.getSpiralOffsets(r)) {
             int dx = off[0], dz = off[1];
             int cheb = Math.max(Math.abs(dx), Math.abs(dz));
-            boolean visible = SodiumRendererOpt.isChunkVisible(pcx + dx, pcz + dz, px, pz, yaw);
-            if (!visible) SodiumRendererOpt.culledChunksThisFrame++;
+            boolean visible = MarshintineRenderTuning.isChunkVisible(pcx + dx, pcz + dz, px, pz, yaw);
+            if (!visible) MarshintineRenderTuning.culledChunksThisFrame++;
             if (!visible && cheb > deepRadius) continue; // far chunks behind the camera wait until looked at
             InfiniteChunkWorld.Chunk c = world.chunks.get(InfiniteChunkWorld.key(pcx + dx, pcz + dz));
             if (c == null) continue;

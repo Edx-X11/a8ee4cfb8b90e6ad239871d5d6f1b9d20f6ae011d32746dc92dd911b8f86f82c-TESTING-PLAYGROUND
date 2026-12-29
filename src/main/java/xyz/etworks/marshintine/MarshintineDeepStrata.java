@@ -75,7 +75,7 @@ public final class MarshintineDeepStrata {
         if (any) c.sections[si] = blocks;
         if (meta != null) { if (c.meta == null) c.meta = new byte[InfiniteChunkWorld.SECTIONS][]; c.meta[si] = meta; }
         c.dirty = true;
-        StarlightNibbleEngine.invalidateChunk(c.cx, c.cz);
+        MarshintineLightWeave.invalidateChunk(c.cx, c.cz);
         return true;
     }
 

@@ -95,7 +95,7 @@ public class MarshintineRegionStorage {
             "seaLevel=" + InfiniteChunkWorld.SEA_LEVEL,
             "generator=HIGHLAND_VALLEY",
             "regionFormat=" + MarshintineRegionXli.EXT.substring(1),
-            "renderDistance=" + SodiumRendererOpt.renderDistance));
+            "renderDistance=" + MarshintineRenderTuning.renderDistance));
         if (savedAt > 0) l.add("lastPlayed=" + savedAt);
         return l;
     }

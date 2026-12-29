@@ -18,6 +18,15 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.193: Fast Lane I
+
+- **Fast GPU** (Options, RBIFlickers, on by default). On Windows laptops with two graphics cards, the game asks Windows to use the high-performance card for its own Java, from the next start. The button shows which card you're on.
+- **Far animals think less often**, about ten times a second when more than 64 blocks away, so busy worlds run smoother. Tamed animals and bosses still run every frame.
+- **The log file is written in the background**, so a burst of log lines never makes a frame wait for the disk. Nothing is lost on a crash.
+- **Our own names** for the parts of the game that took ideas from other projects. The video options page is now Fast Lane Video Options.
+- 17 new checks.
+- Removed Attam.
+
 ## Alpha v0.1.192: Grassy Braes, Bushy Leaves
 
 - **Bushy leaves.** The outside of every tree now has soft crossed sprigs of leaves poking past the block edges, each turned and shaded a little differently, so trees look full instead of boxy. Blossom stays pink and the woods keep their own colours.

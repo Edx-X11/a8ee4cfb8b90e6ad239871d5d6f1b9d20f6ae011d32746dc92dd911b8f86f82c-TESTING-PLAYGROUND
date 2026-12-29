@@ -64,7 +64,7 @@ public final class MarshintineInputHandler {
                     return;
                 }
                 // v0.1.27: keys bound to attack / use / pick act like those mouse buttons; toggle sneak and sprint
-                boolean play = app.menu.screen == BetaMenuSystem.Screen.IN_GAME && app.cursorLocked && !MarshintineSettingsScreen.open && !ReesesOptionsScreen.open && !BetterStatsTracker.statsOpen;
+                boolean play = app.menu.screen == BetaMenuSystem.Screen.IN_GAME && app.cursorLocked && !MarshintineSettingsScreen.open && !MarshintineVideoOptions.open && !BetterStatsTracker.statsOpen;
                 if (play) MarshintineControls.toggleHook(key, action);
                 if (MarshintineControls.keyAction(play, win, key, action, mods)) return;
                 if (action == GLFW_PRESS || action == GLFW_REPEAT) {
@@ -96,7 +96,7 @@ public final class MarshintineInputHandler {
                 }
                 if (action == GLFW_PRESS && (app.menu.screen == BetaMenuSystem.Screen.INVENTORY || app.menu.screen == BetaMenuSystem.Screen.CRAFTING_TABLE) && !app.menu.jei.searchFocused && app.menu.handleCraftingTweaksKey(key, app.selectedSlot)) return;
                 // INVENTORY_KEY: E opens the backpack in-game and closes any open container screen.
-                if (key == GameOptions.Key.INVENTORY.code && action == GLFW_PRESS && !MarshintineSettingsScreen.open && !ReesesOptionsScreen.open && !MarshintineLoadingScreen.active) {
+                if (key == GameOptions.Key.INVENTORY.code && action == GLFW_PRESS && !MarshintineSettingsScreen.open && !MarshintineVideoOptions.open && !MarshintineLoadingScreen.active) {
                     BetaMenuSystem.Screen sc = app.menu.screen;
                     if (sc == BetaMenuSystem.Screen.IN_GAME) {
                         if (app.spectator) return;   // v0.1.70: no inventory or catalog while spectating
@@ -117,7 +117,7 @@ public final class MarshintineInputHandler {
                     }
                 }
                 if (key == GLFW_KEY_ESCAPE && action == GLFW_PRESS) {
-                    if (MarshintineSettingsScreen.open) { MarshintineSettingsScreen.back(); return; } if (ReesesOptionsScreen.open) { ReesesOptionsScreen.open = false; return; }
+                    if (MarshintineSettingsScreen.open) { MarshintineSettingsScreen.back(); return; } if (MarshintineVideoOptions.open) { MarshintineVideoOptions.open = false; return; }
                     if (RecipeUnlockJournal.journalOpen) { RecipeUnlockJournal.journalOpen = false; return; }
                     if (MarshintineCompendium.open) { MarshintineCompendium.open = false; return; }   // v0.1.20
                     if (app.menu.screen == BetaMenuSystem.Screen.MULTIPLAYER) { MarshintineMultiplayer.close(); app.menu.screen = BetaMenuSystem.Screen.TITLE; return; }
@@ -179,7 +179,7 @@ public final class MarshintineInputHandler {
                     }
                 }
                 BetaMenuSystem.Screen prevScr = app.menu.screen;
-                if (ReesesOptionsScreen.open) { if (button == GLFW_MOUSE_BUTTON_LEFT && action == GLFW_PRESS) { double[] cx = new double[1], cy = new double[1]; int[] ww = new int[1], wh = new int[1]; glfwGetCursorPos(win, cx, cy); glfwGetWindowSize(win, ww, wh); MarshintineHiDpi.inUi(cx, cy, ww, wh); ReesesOptionsScreen.handleClick(cx[0], cy[0], ww[0], wh[0], () -> { for (var ch : app.chunkWorld.chunks.values()) ch.dirty = true; }); } return; } if (app.menu.screen != BetaMenuSystem.Screen.IN_GAME) {
+                if (MarshintineVideoOptions.open) { if (button == GLFW_MOUSE_BUTTON_LEFT && action == GLFW_PRESS) { double[] cx = new double[1], cy = new double[1]; int[] ww = new int[1], wh = new int[1]; glfwGetCursorPos(win, cx, cy); glfwGetWindowSize(win, ww, wh); MarshintineHiDpi.inUi(cx, cy, ww, wh); MarshintineVideoOptions.handleClick(cx[0], cy[0], ww[0], wh[0], () -> { for (var ch : app.chunkWorld.chunks.values()) ch.dirty = true; }); } return; } if (app.menu.screen != BetaMenuSystem.Screen.IN_GAME) {
                     if ((button == GLFW_MOUSE_BUTTON_LEFT || button == GLFW_MOUSE_BUTTON_RIGHT) && action == GLFW_RELEASE) app.menu.resetDrag();   /* v0.1.153 a drag ends when the button comes up */
                     if ((button == GLFW_MOUSE_BUTTON_LEFT || button == GLFW_MOUSE_BUTTON_RIGHT) && action == GLFW_PRESS) {
                         double[] cx = new double[1], cy = new double[1]; int[] ww = new int[1], wh = new int[1];
@@ -544,7 +544,7 @@ public final class MarshintineInputHandler {
             // v0.1.27: the GLFW callback turns in-game mouse buttons into actions (attack / use / pick) first
             MarshintineControls.inner = mouseInner::invoke;
             glfwSetMouseButtonCallback(window, (win, button, action, mods) -> {
-                boolean play = app.menu.screen == BetaMenuSystem.Screen.IN_GAME && app.cursorLocked && !MarshintineSettingsScreen.open && !ReesesOptionsScreen.open && !app.social.open && !BetterStatsTracker.statsOpen;
+                boolean play = app.menu.screen == BetaMenuSystem.Screen.IN_GAME && app.cursorLocked && !MarshintineSettingsScreen.open && !MarshintineVideoOptions.open && !app.social.open && !BetterStatsTracker.statsOpen;
                 if (play) MarshintineControls.toggleHook(button, action);
                 MarshintineControls.mouseEvent(play, win, button, action, mods);
             });

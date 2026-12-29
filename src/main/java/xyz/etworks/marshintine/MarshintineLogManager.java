@@ -27,7 +27,7 @@ public class MarshintineLogManager {
 
             String stamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd_HH-mm-ss"));
             Path sessionLog = logDir.resolve("marshintine_" + stamp + ".log");
-            fileStream = new PrintStream(new FileOutputStream(sessionLog.toFile(), true), true, StandardCharsets.UTF_8);
+            fileStream = new PrintStream(new MarshintineQuietLog(new BufferedOutputStream(new FileOutputStream(sessionLog.toFile(), true), 1 << 16)), true, StandardCharsets.UTF_8);   /* v0.1.193 Fast Lane: written off the game thread */
 
             PrintStream origOut = System.out;
             PrintStream origErr = System.err;
@@ -36,6 +36,7 @@ public class MarshintineLogManager {
             System.setErr(new PrintStream(new TeeOutputStream(origErr, fileStream), true, StandardCharsets.UTF_8));
 
             Thread.setDefaultUncaughtExceptionHandler((thread, throwable) -> {
+                MarshintineQuietLog.flushCurrent();   /* v0.1.193 everything logged so far reaches the file first */
                 writeCrashReport(thread.getName(), throwable);
             });
 

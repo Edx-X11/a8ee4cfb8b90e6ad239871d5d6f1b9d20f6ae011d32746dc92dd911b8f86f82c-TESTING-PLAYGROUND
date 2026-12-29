@@ -12,7 +12,7 @@ public final class FallingLeavesSystem {
     private static float spawnTimer = 0f;
 
     public static void tickAndRender(InfiniteChunkWorld world, double px, double py, double pz, BiomeProvider.Biome biome, float dt, float time) {
-        if (world == null || !SodiumRendererOpt.weatherParticles) return;
+        if (world == null || !MarshintineRenderTuning.weatherParticles) return;
         spawnTimer += dt;
         if (spawnTimer >= 0.14f && LEAVES.size() < 95) {
             spawnTimer = 0f;

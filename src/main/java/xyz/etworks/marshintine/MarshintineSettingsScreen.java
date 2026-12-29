@@ -59,7 +59,7 @@ public class MarshintineSettingsScreen {
 
     /** Opens the options at the main page (call from the title screen or the game menu). */
     public static void openMain() {
-        if (GameOptions.renderDistance <= MarshintineFarTerrain.NEAR_CAP) GameOptions.renderDistance = SodiumRendererOpt.renderDistance; // keep in step with the +/- hotkeys (v0.1.157: not past the full chunks)
+        if (GameOptions.renderDistance <= MarshintineFarTerrain.NEAR_CAP) GameOptions.renderDistance = MarshintineRenderTuning.renderDistance; // keep in step with the +/- hotkeys (v0.1.157: not past the full chunks)
         GameOptions.fov = Math.round(MarshintineLuantiPolishEngine.baseFov);
         page = Page.MAIN; awaitingKey = null; dragSlider = -1; lastSaveNote = "";
         open = true;
@@ -80,7 +80,7 @@ public class MarshintineSettingsScreen {
         if (page == Page.RBIFLICKERS || page == Page.EFFECTS) page = Page.VIDEO;
         else if (page == Page.KEYBINDS || page == Page.GAMEPAD) page = Page.CONTROLS;   // v0.1.27 (v0.1.184 and the controller page)
         else if (page != Page.MAIN) page = Page.MAIN;
-        else { open = false; ReesesOptionsScreen.open = false; }
+        else { open = false; MarshintineVideoOptions.open = false; }
     }
 
     /** Key callback hook: completes a rebind. Returns true when the key press was consumed. */
@@ -268,6 +268,8 @@ public class MarshintineSettingsScreen {
                 y += ROW;
                 out.add(button(left, y, BW, "FPS BADGE: " + onOff(GameOptions.fpsHud), () -> { GameOptions.fpsHud = !GameOptions.fpsHud; GameOptions.apply(); }));
                 out.add(button(right, y, BW, "LEAVES: " + (GameOptions.bushyLeaves ? "BUSHY" : "FLAT"), () -> { GameOptions.bushyLeaves = !GameOptions.bushyLeaves; GameOptions.apply(); remeshRequested = true; }));   /* v0.1.192 Grassy Braes */
+                y += ROW;
+                out.add(button(left, y, BW, "FAST GPU: " + onOff(GameOptions.preferFastGpu) + (MarshintineFastLane.gpuName.isEmpty() ? "" : " (" + shortGpu(MarshintineFastLane.gpuName) + ")"), () -> { GameOptions.preferFastGpu = !GameOptions.preferFastGpu; GameOptions.apply(); if (GameOptions.preferFastGpu) MarshintineFastLane.preferFastGpu(); }));   /* v0.1.193 Fast Lane */
                 y += ROW + 24;
                 out.add(button(cx - BW / 2, y, BW, "DONE", MarshintineSettingsScreen::done));
             }
@@ -525,4 +527,7 @@ public class MarshintineSettingsScreen {
 
     /** True while the options are open and a slider is held (the game skips other drag handling). */
     public static boolean dragging() { return open && dragSlider >= 0; }
+    /** v0.1.193: a graphics card's name short enough for a button. */
+    static String shortGpu(String g) { String t = g.replaceAll("(?i)\\(R\\)|\\(TM\\)", "").replaceAll("\\s*\\(.*$", "").replaceAll("(?i)/PCIe/SSE2|Graphics|Corporation|NVIDIA |AMD |Intel ", "").replaceAll("\\s+", " ").trim(); return t.length() > 18 ? t.substring(0, 18) : t; }
+
 }

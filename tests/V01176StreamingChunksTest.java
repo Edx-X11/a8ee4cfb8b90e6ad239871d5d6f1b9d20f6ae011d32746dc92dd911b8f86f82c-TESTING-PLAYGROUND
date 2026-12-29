@@ -175,7 +175,7 @@ public class V01176StreamingChunksTest {
 
         // 12. full saves carry pending snapshots; the game streams; the pool and server let changed chunks go
         String rs = src("MarshintineRegionStorage.java"), lc = src("MarshintineWorldLifecycle.java"), vg = src("MarshintineVeilGlue.java"),
-               ds = src("MarshintineDedicatedServer.java"), fp = src("FerriteChunkPool.java"), xl = src("MarshintineRegionXli.java"), cw = src("InfiniteChunkWorld.java");
+               ds = src("MarshintineDedicatedServer.java"), fp = src("MarshintineChunkPool.java"), xl = src("MarshintineRegionXli.java"), cw = src("InfiniteChunkWorld.java");
         check("full save includes pending", rs.contains("world.stream.pendingSnapshots()") && rs.contains("MarshintineChunkStream.written(e.getValue())"));
         check("game opens realms streamed", lc.contains("openRegions(") && !lc.contains("loadRegionsIntoWorld(") && vg.contains("openRegions(") && ds.contains("openRegions("));
         check("pool streams changed chunks, not a loader's", fp.contains("MarshintineChunkStream.evict(world, c)") && fp.contains("MarshintineAstral.covers("));

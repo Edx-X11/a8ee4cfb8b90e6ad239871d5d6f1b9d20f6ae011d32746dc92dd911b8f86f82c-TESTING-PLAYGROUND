@@ -17,9 +17,9 @@ public class V01157FarHorizonsTest {
         check("elsewhere it stops at the full chunks", MarshintineFarTerrain.viewBlocks(100, false) == 192f);
         int rd0 = GameOptions.renderDistance;
         GameOptions.renderDistance = 64; GameOptions.apply();
-        check("the full chunks follow the setting, capped", SodiumRendererOpt.renderDistance == 12);
+        check("the full chunks follow the setting, capped", MarshintineRenderTuning.renderDistance == 12);
         GameOptions.renderDistance = 7; GameOptions.apply();
-        check("a short distance is all full chunks", SodiumRendererOpt.renderDistance == 7);
+        check("a short distance is all full chunks", MarshintineRenderTuning.renderDistance == 7);
         GameOptions.renderDistance = rd0; GameOptions.apply();
 
         // ---- tiles ----
