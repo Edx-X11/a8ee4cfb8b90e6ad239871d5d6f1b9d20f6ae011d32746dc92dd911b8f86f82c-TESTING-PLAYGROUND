@@ -948,7 +948,8 @@ public final class MarshintineGameApp {
             if (MarshintineCommandCores.owns(tflat) && !MarshintineCommandCores.mayUse(creative)) { mult = 0f; if (breakProgress == 0f) chat.addMessage("ONLY A CREATIVE PLAYER WITH CHEATS ON CAN BREAK A COMMAND CORE"); breakProgress = 0.001f; }   /* v0.1.197 */
             if (guardedDrive) { mult = 0f; if (breakProgress == 0f) chat.addMessage("EMPTY THE VOID DRIVE FIRST (TAKE ITS ITEMS OUT AT A TERMINAL)"); breakProgress = 0.001f; }   // v0.1.25
             breakProgress += dt * mult;
-            if (creative && MarshintineBlockData.hardness(tid & 0xFF) >= 0 && !guardedDrive && !(MarshintineCommandCores.owns(tflat) && !MarshintineCommandCores.mayUse(true))) breakProgress = 1.0f;   // v0.1.6: instant breaking (maintenance 2026-12-22: never a drive holding items, which lost them all)
+            if (creative && MarshintineBlockData.hardness(tid & 0xFF) >= 0 && !guardedDrive) breakProgress = 1.0f;   // v0.1.6: instant breaking (maintenance 2026-12-22: never a drive holding items, which lost them all)
+            if (MarshintineCommandCores.owns(tflat) && !MarshintineCommandCores.mayUse(creative)) breakProgress = Math.min(breakProgress, 0.001f);   /* v0.1.197 a Command Core needs creative with cheats on, even for creative's instant breaking */
             if (breakProgress >= 1.0f && isOre(tid & 0xFF)) { MarshintineHostiles.oreX = targetBlock[0]; MarshintineHostiles.oreY = targetBlock[1]; MarshintineHostiles.oreZ = targetBlock[2]; MarshintineHostiles.oreTime = MarshintineHostiles.now; }
             if (breakProgress >= 1.0f) { MarshintineHollowRuins.heardAt = MarshintineHostiles.now; hungerState.addExhaustion(MarshintineHunger.EX_MINE); lastBrokenMeta = chunkWorld.getMeta(targetBlock[0], targetBlock[1], targetBlock[2]);
                 abyssTunnel(tool, tid & 0xFF, lastBrokenMeta, targetBlock);   // v0.1.82
