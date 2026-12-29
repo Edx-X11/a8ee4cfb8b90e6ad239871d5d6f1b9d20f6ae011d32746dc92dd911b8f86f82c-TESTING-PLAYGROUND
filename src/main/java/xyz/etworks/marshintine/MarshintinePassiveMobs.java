@@ -53,6 +53,7 @@ public final class MarshintinePassiveMobs {
         double wildSpeed = 1.0;
         MarshintineBreeding.held = heldItem;
         if (MarshintineLeads.undead(m.kind) && !m.bond) wildSpeed = MarshintineLeads.steer(m, px, py, pz);   /* v0.1.202 a ridden steed hunts you */
+        else if (m.kind == MarshintineGoats.GOAT) wildSpeed = MarshintineGoats.steer(m, w, rng, px, py, pz, dt);   /* v0.1.210 feral goats */
         else if (MarshintineFauna.owns(m.kind)) { wildSpeed = MarshintineFauna.steer(m, w, rng, px, py, pz, dt); if (wildSpeed < 0) return; }   /* v0.1.203 */
         else if (MarshintineWildlife.isWild(m.kind)) {
             wildSpeed = MarshintineWildlife.steer(m, w, rng, worldMobs, px, py, pz, dt);
@@ -66,7 +67,7 @@ public final class MarshintinePassiveMobs {
         } else m.driven = false;
         // Tempted by wheat (155 in the registry), heather (100) or apples (24) within 8 blocks
         double dpx = px - m.x, dpz = pz - m.z, dist = Math.hypot(dpx, dpz);
-        boolean tempting = !MarshintineHostiles.isHostile(m.kind) && MarshintineBreeding.tempts(m, heldItem) && dist < 8 && Math.abs(py - m.y) < 3;   /* v0.1.203 each animal follows its own foods */
+        boolean tempting = !MarshintineHostiles.isHostile(m.kind) && (MarshintineBreeding.tempts(m, heldItem) && dist < 8 && Math.abs(py - m.y) < 3 || MarshintineGoats.called(m));   /* v0.1.210 or a horn called it */   /* v0.1.203 each animal follows its own foods */
         // The Ultra Elder Coo is calm until struck; then it charges for a while and butts the player (v0.1.5)
         if (m.kind == ELDER_COO) {
             if (m.timer > 0) m.timer = Math.max(0f, m.timer - dt);
@@ -281,8 +282,21 @@ public final class MarshintinePassiveMobs {
 
     static int ensureTexture() {
         if (texId != 0) return texId;
-        int S = 128, H = S * ROWS / 8;   // v0.1.67: 8 x 16 tiles (the monsters' detailed tiles are 64..127)
+        int S = 128, H = S * ROWS / 8;
+        int[] px = sheetPixels();
         ByteBuffer buf = BufferUtils.createByteBuffer(S * H * 4);
+        for (int p : px) { buf.put((byte) (p >> 16)); buf.put((byte) (p >> 8)); buf.put((byte) p); buf.put((byte) (p >>> 24)); }
+        buf.flip();
+        texId = glGenTextures();
+        glBindTexture(GL_TEXTURE_2D, texId);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, S, H, 0, GL_RGBA, GL_UNSIGNED_BYTE, buf);
+        return texId;
+    }
+    /** v0.1.210 the creature sheet's pixels (ARGB, 128 wide, 8 x 32 tiles of 16 px), painted without GL so it can be saved. */
+    public static int[] sheetPixels() {
+        int S = 128, H = S * ROWS / 8;   // v0.1.67: 8 x 16 tiles (the monsters' detailed tiles are 64..127)
         int[] px = new int[S * H];
         Random r = new Random(7331);
         for (int t = 0; t < 32; t++) {
@@ -346,6 +360,11 @@ public final class MarshintinePassiveMobs {
             Random rt = new Random(9000 + t);
             for (int y = 0; y < 16; y++) for (int x = 0; x < 16; x++) px[(oy + y) * S + ox + x] = MarshintineSkyCreatures.texel(t, x, y, rt.nextDouble());
         }
+        for (int t = MarshintineGoats.M_FIRST; t <= MarshintineGoats.M_LAST; t++) {   /* v0.1.210 the feral goat */
+            int ox = (t % 8) * 16, oy = (t / 8) * 16;
+            Random rt = new Random(9500 + t);
+            for (int y = 0; y < 16; y++) for (int x = 0; x < 16; x++) px[(oy + y) * S + ox + x] = MarshintineGoats.texel(t, x, y, rt.nextDouble());
+        }
         for (int t = MarshintineFauna.M_FIRST; t <= MarshintineFauna.M_LAST; t++) {   /* v0.1.203 the new animals, the starbell, the finer wolf */
             int ox = (t % 8) * 16, oy = (t / 8) * 16;
             Random rt = new Random(9400 + t);
@@ -371,14 +390,7 @@ public final class MarshintinePassiveMobs {
             Random rt = new Random(9000 + t);
             for (int y = 0; y < 16; y++) for (int x = 0; x < 16; x++) px[(oy + y) * S + ox + x] = MarshintineHostileModels.texel(t, x, y, rt.nextDouble());
         }
-        for (int p : px) { buf.put((byte) (p >> 16)); buf.put((byte) (p >> 8)); buf.put((byte) p); buf.put((byte) (p >>> 24)); }
-        buf.flip();
-        texId = glGenTextures();
-        glBindTexture(GL_TEXTURE_2D, texId);
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
-        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, S, H, 0, GL_RGBA, GL_UNSIGNED_BYTE, buf);
-        return texId;
+        return px;
     }
 
     private static int rgb(int r, int g, int b) { return argb(255, r, g, b); }
@@ -424,6 +436,7 @@ public final class MarshintinePassiveMobs {
                 case DUCK -> drawDuck(m);
                 case MarshintineWildlife.WOLF -> MarshintineFauna.drawWolf(m, m.collar == MarshintineWildlife.COLLAR_PURPLE ? T_COLLAR_PURPLE : m.collar == MarshintineWildlife.COLLAR_YELLOW ? T_COLLAR_YELLOW : T_COLLAR_RED);   /* v0.1.203 the finer wolf */
                 case MarshintineFauna.FOX, MarshintineFauna.HARE, MarshintineFauna.WILDCAT, MarshintineFauna.BADGER, MarshintineFauna.SQUIRREL, MarshintineFauna.STARBELL -> MarshintineFauna.draw(m);   /* v0.1.203 */
+                case MarshintineGoats.GOAT -> MarshintineGoats.draw(m);   /* v0.1.210 */
                 case MarshintineWildlife.DEER -> drawDeer(m);
                 case MarshintineWildlife.PUFFIN -> drawPuffin(m);
                 case MarshintineWildlife.SEAL -> drawSeal(m);

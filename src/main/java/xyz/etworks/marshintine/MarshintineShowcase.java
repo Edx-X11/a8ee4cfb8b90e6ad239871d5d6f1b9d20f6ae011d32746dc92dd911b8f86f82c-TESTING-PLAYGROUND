@@ -698,6 +698,7 @@ public final class MarshintineShowcase {
                 mob.yaw = mob.bodyYaw = (float) (g.yaw + 180);   // facing the camera
                 if (s.name().contains("_side")) mob.yaw = mob.bodyYaw = mob.yaw + 65f;   /* v0.1.202 a three-quarter view */
                 if (mob.kind == MarshintineFauna.STARBELL) { mob.y = g.py + 10; mob.hover = mob.y; }   /* v0.1.203 a starbell hangs in the sky */
+                if (mob.kind == MarshintineGoats.GOAT) mob.coat = (i == 0 ? MarshintineGoats.BILLY : 0) | ((i * 3 + 1) % 4);   /* v0.1.210 a mixed herd led by a billy */
                 g.mobs.add(mob); POSED.add(new double[]{x, z, mob.yaw}); POSED_MOBS.add(mob);
                 if (MarshintineLeads.undead(mob.kind) && s.name().contains("_hunt")) {   /* v0.1.202 an undead steed with its rider */
                     MarshintineGameApp.MobEntity rd = MarshintineLeads.mountRider(g.mobs, mob, new java.util.Random(5));

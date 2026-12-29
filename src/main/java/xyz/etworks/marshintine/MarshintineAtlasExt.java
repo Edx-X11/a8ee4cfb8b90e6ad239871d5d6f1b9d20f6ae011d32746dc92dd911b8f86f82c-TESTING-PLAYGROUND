@@ -103,6 +103,7 @@ public final class MarshintineAtlasExt {
         if (MarshintineCozy.owns(id)) return MarshintineCozy.iconAt(id, S);   /* v0.1.188 */
         if (MarshintineLeads.owns(id)) return MarshintineLeads.iconAt(id, S);   /* v0.1.201 */
         if (MarshintineRopes.owns(id)) return MarshintineRopes.iconAt(id, S);   /* v0.1.204 */
+        if (MarshintineGoats.owns(id)) return MarshintineGoats.iconAt(id, S);   /* v0.1.210 */
         if (MarshintineColour.owns(id)) return MarshintineColour.iconAt(id, S);   /* v0.1.183 the Loom's setts */
         int[] small = icon16(id);
         if (small == null) return null;

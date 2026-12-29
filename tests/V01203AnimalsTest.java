@@ -13,7 +13,7 @@ public class V01203AnimalsTest {
     public static void main(String[] args) throws Exception {
         String[] names = {"red_fox", "mountain_hare", "wildcat", "badger", "red_squirrel", "starbell"};
         boolean ok = true; for (int i = 0; i < names.length; i++) ok &= MarshintineMobTuning.name(44 + i).equals(names[i]);
-        check("six new kinds 44..49, appended", ok && MarshintineMobTuning.NAMES.length == 50 && MarshintineMobTuning.DEF_HP.length == 50 && MarshintineMobTuning.DEF_SPEED.length == 50);
+        check("six new kinds 44..49, appended", ok && MarshintineMobTuning.NAMES.length >= 50 && MarshintineMobTuning.DEF_HP.length == MarshintineMobTuning.NAMES.length && MarshintineMobTuning.DEF_SPEED.length == MarshintineMobTuning.NAMES.length);
         check("their tiles follow the garron's, inside the sheet", MarshintineFauna.M_FIRST == MarshintineLeads.M_LAST + 1 && MarshintineFauna.M_LAST < MarshintinePassiveMobs.ROWS * 8);
         boolean solid = true, seeThrough = false;
         for (int t = MarshintineFauna.M_FIRST; t <= MarshintineFauna.M_LAST; t++) for (int y = 0; y < 16; y++) for (int x = 0; x < 16; x++) {

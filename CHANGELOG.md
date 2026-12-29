@@ -18,6 +18,16 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.210: Mountain Goats
+
+- **Feral goats** roam the crags, peaks and high moors in small herds: shaggy white, black, brown and piebald coats, beards, golden eyes and swept-back horns. They leap up ledges and keep their distance; crowd a billy and he'll charge (no damage on Peaceful). Breed them with wheat, oats or kail.
+- **Goat horns** are shed on the rocks now and then, and a fallen goat may leave one.
+- **Drinking horns:** a goat horn and Coo Leather. Fill one at the crafting table with heather ale (wheat), mead (sugar), whisky (wheat and charcoal) or any potion, then drink: ale feeds you, mead heals, whisky warms, a potion works as itself.
+- **27 horns to blow:** craft a goat horn with one ingredient. Each has its own note and its own effect: calling your herds, wolves, garrons, pets or a starbell, scaring off monsters, warmth, healing or a potion's effect.
+- Three new feats: Shed on the Crags, Sound the Horn and Slainte.
+- The creature sheet can now be saved as a picture, for artists.
+- Removed Attam.
+
 ## Alpha v0.1.209: Glass at Full Detail
 
 - **All 22 glasses repainted at full detail** (rippled, frosted, crown, diamond-leaded, reinforced, old and the sixteen tints), keeping the game's own glass frame and streaks.

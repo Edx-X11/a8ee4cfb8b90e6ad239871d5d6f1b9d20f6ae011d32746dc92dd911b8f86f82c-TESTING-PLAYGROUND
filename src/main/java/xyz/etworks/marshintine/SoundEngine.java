@@ -118,6 +118,18 @@ public final class SoundEngine {
         synth(f * 2.76, f * 2.74, 620, vol * 0.32, 0.0, false, true);
     }
 
+    /**
+     * v0.1.210 a blown horn: a warm brassy note at its own pitch with its fifth and octave, swelling in and dying
+     * away with a little echo off the hills.
+     */
+    public static void playHorn(double hz) { MarshintineSubtitles.add("A horn sounds", 0);
+        double vol = 0.16 * GameOptions.blockVolume;
+        if (vol <= 0.0005) return;
+        synth(hz, hz * 1.01, 1300, vol, 0.03, true, true);
+        synth(hz * 1.5, hz * 1.505, 1100, vol * 0.35, 0.0, false, true);
+        synth(hz * 2.0, hz * 2.01, 900, vol * 0.25, 0.0, true, true);
+    }
+
     /** A swimming stroke (visual polish): a slow, dark swoosh of moving water with a few rising bubbles. */
     public static void playSwimStroke() { MarshintineSubtitles.add("Swimming", 0);
         double vol = 0.075 * GameOptions.blockVolume;   /* v0.1.205 quieter */

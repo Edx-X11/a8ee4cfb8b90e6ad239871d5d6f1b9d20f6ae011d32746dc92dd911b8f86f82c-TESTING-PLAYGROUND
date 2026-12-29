@@ -142,6 +142,8 @@ public class GateAudit {
         for (int[][] g : new int[][][]{{{371, 371, 0, 371, 85, 0, 0, 0, 371}, {3, 3}}, {{184, 184, 184, 184, 85, 184}, {2, 3}}, {{184, 0, 0, 184, 184, 184, 184, 0, 184}, {3, 3}}, {{85, 0, 0, 85, 85, 85, 85, 0, 85}, {3, 3}}, {{539, 0, 0, 539, 539, 539, 539, 0, 539}, {3, 3}}, {{13, 371, 13}, {1, 3}}}) {   /* v0.1.201 the lead and the saddle; v0.1.202 garron armour */
             int[] o = MarshintineLarder.recipe(g[0], g[1][0], g[1][1]); if (o != null) outputs.add(o[0]); }
         for (int d : colourProbe) for (int s = 0; s < 4; s++) { int[] o = MarshintinePottery.recipe(new int[]{1002 + s, d}, 1, 2); if (o != null) outputs.add(o[0]); }
+        { int[] o = MarshintineLarder.recipe(new int[]{1234, 184}, 1, 2); if (o != null) outputs.add(o[0]); }   /* v0.1.210 the drinking horn and the 27 horns */
+        for (int i = 0; i < MarshintineGoats.HORNS.length; i++) { int[] o = MarshintineLarder.recipe(new int[]{1234, MarshintineGoats.ingredient(i)}, 1, 2); if (o != null) outputs.add(o[0]); }
         List<String> noRecipe = new ArrayList<>();
         for (int id = 245; id <= last; id++) {
             var d = MarshintineItemRegistry.get(id);

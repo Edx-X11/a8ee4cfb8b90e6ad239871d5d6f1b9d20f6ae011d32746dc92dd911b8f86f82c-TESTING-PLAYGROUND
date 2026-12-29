@@ -895,7 +895,7 @@ public final class MarshintineGameApp {
             if (mdt > 0f) { long _pf = MarshintineProfiler.start(); MarshintinePassiveMobs.tick(m, chunkWorld, worldRng, px, py, pz, heldForMobs, mdt); MarshintineProfiler.end("tick/creatures/passive animals", _pf); }
         }
         { long _pf = MarshintineProfiler.start(); MarshintineLeads.tick(this, dt); MarshintineProfiler.end("tick/creatures/leads", _pf); }   /* v0.1.201 */
-        { long _pf = MarshintineProfiler.start(); MarshintineFauna.styleWolves(this); MarshintineBreeding.tick(this, dt); MarshintineFauna.skyTick(this, dt); MarshintineProfiler.end("tick/creatures/breeding and starbells", _pf); }   /* v0.1.203 */
+        { long _pf = MarshintineProfiler.start(); MarshintineFauna.styleWolves(this); MarshintineBreeding.tick(this, dt); MarshintineFauna.skyTick(this, dt); MarshintineGoats.tick(this, dt); MarshintineProfiler.end("tick/creatures/breeding and starbells", _pf); }   /* v0.1.203 */
         { long _pf = MarshintineProfiler.start(); MarshintineRopes.tick(this, dt); MarshintineSwingLanterns.tick(this, dt); MarshintineProfiler.end("tick/ropes and lanterns", _pf); }   /* v0.1.204 */
         if (GameOptions.effectiveDifficulty() == 0) mobs.removeIf(MarshintineGameApp::peacefulRemoves);   /* v0.1.204 fix: on Peaceful no monster stays, whatever spawned it (structures, rifts, spawners, riders) */
         // v0.1.5 wildlife: wolf bites on other mobs, and who hurt the player (tamed wolves answer)
@@ -1802,6 +1802,7 @@ public final class MarshintineGameApp {
         if (m.kind == MarshintineBees.BEE) MarshintineBees.killed(m);   // maintenance 2026-12-27: a dead bee is not sent back to its hive
         MarshintineLeads.died(this, m);   /* v0.1.201 its lead, saddle and saddlebags fall where it fell */
         MarshintineFauna.died(this, m);   /* v0.1.203 a starbell leaves glimmer dust */
+        MarshintineGoats.died(this, m);   /* v0.1.210 a goat leaves a horn */
         String name = MarshintineMobTuning.name(m.kind);
         if (MarshintineBosses.isBoss(m.kind)) veil.bossDefeated(m.kind);   // v0.1.9
         if (m.kind == MarshintineOldKeeps.WARDEN) veil.wardenDefeated();   // v0.1.22
@@ -3219,6 +3220,7 @@ public final class MarshintineGameApp {
             return;
         }
         if (MarshintineLeads.spawnSteeds(this, sx, sz, surf, b, Math.cos(worldTime * Math.PI * 2.0) > -0.2, weather.current == WeatherSystem.Weather.RAIN)) return;   /* v0.1.202 rare: skeleton and bog garrons, most with a rider */
+        if (MarshintineGoats.spawn(this, sx, sz, surf, b)) return;   /* v0.1.210 feral goats on the crags and peaks */
         if (MarshintineFauna.spawn(this, sx, sz, surf, b, Math.cos(worldTime * Math.PI * 2.0) > -0.2)) return;   /* v0.1.203 foxes, hares, wildcats, badgers and red squirrels */
         if (MarshintineLeads.grazes(b) && worldRng.nextInt(3) == 0) MarshintineLeads.spawnHerd(this, sx, sz, surf);   /* v0.1.201 garrons on the meadows, moors and lowlands */
     }

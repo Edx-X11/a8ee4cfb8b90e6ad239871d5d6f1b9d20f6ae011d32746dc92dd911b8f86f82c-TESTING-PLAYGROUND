@@ -51,6 +51,7 @@ Marshintine is a voxel sandbox set in a stylised Scottish Highlands, written in 
 | [Ropes and Lights](Ropes-and-Lights.md) | twisted ropes, spans (rope and chain fences, string lights), swinging lanterns, the skin gallery, cubes in hand, mipmaps and the Peaceful fix (v0.1.204) |
 | [Playtest Fixes 0.1.205](Playtest-Fixes-0.1.205.md) | flowing lava, beds, the timber door, slabs, the Wayfinder Compass, moorland granite, lanterns in structures, dropped cubes and softer water sounds (v0.1.205) |
 | [Polish Pass](Polish-Pass.md) | the 16-pixel faces smoothed to match the rest, softer synthesized sounds, lava that makes new sources (v0.1.206); full-detail repaints of granite, basalt, copper, drystane, birch, roofs and more (v0.1.207); no more flicker on leaves, stalagmites and toadstools (v0.1.208); the glass family at full detail (v0.1.209) |
+| [Mountain Goats](Mountain-Goats.md) | feral goats on the crags and high moors, shed goat horns, drinking horns filled with ale, mead, whisky or a potion, and 27 horns to blow, each with its own note and effect (v0.1.210) |
 | [Pottery](Pottery.md) | Pots, jugs, urns and flower pots: shaping, firing, eight glazes, five carved designs, planting (v0.1.180) |
 | [Bottles and Pickling](Bottles-and-Pickling.md) | Sea Shale and its glass, the Press, bottles, jars and crocks, a pickled kind of every food (v0.1.181) |
 | [Drying Rack](Drying-Rack.md) | Jerky, dried salmon and stockfish, leather from hides, Monster Jerky from monster flesh (v0.1.182) |
@@ -62,5 +63,5 @@ Marshintine is a voxel sandbox set in a stylised Scottish Highlands, written in 
 | [Screenshots](Screenshots.md) | the world, the Hollow and the menus |
 | [Version History](Version-History.md) | a short history from v0.1.0 to today |
 
-**Current version:** Alpha v0.1.209. Ids and save formats are append-only: see
+**Current version:** Alpha v0.1.210. Ids and save formats are append-only: see
 [IDS.md](../../IDS.md).

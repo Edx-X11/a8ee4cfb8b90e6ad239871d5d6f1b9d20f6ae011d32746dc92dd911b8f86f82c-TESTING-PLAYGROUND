@@ -44,6 +44,7 @@ public final class MarshintineBreeding {
             case MarshintineFauna.BADGER -> in(id, APPLE, MarshintineWoods.ROWAN_BERRIES) || MarshintineWildlife.isMeat(id);
             case MarshintineFauna.SQUIRREL -> in(id, MarshintineWoods.ROWAN_BERRIES, APPLE, MarshintineLarder.OATS);
             case MarshintineFauna.STARBELL -> id == GLIMMER_DUST;
+            case MarshintineGoats.GOAT -> in(id, WHEAT, MarshintineLarder.OATS, MarshintineLarder.KAIL);   /* v0.1.210 */
             default -> false;
         };
     }
@@ -59,7 +60,7 @@ public final class MarshintineBreeding {
     public static boolean breeds(int kind) {
         return kind == MarshintinePassiveMobs.BAA || kind == MarshintinePassiveMobs.COO || kind == MarshintinePassiveMobs.CHICKEN || kind == MarshintinePassiveMobs.DUCK
                 || kind == MarshintineWildlife.DEER || kind == MarshintineWildlife.WOLF || kind == MarshintineWildlife.PUFFIN || kind == MarshintineWildlife.SEAL
-                || kind == MarshintineLeads.GARRON || MarshintineFauna.owns(kind);
+                || kind == MarshintineLeads.GARRON || MarshintineFauna.owns(kind) || kind == MarshintineGoats.GOAT;
     }
     /** Ready to be put in the mood: grown, rested, and (for wolves, garrons and wildcats) yours. */
     public static boolean canBreed(MarshintineGameApp.MobEntity m) {

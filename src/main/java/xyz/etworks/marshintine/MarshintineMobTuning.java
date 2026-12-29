@@ -32,9 +32,10 @@ public final class MarshintineMobTuning {
             "bee",                                  /* v0.1.150 (kind 40) */
             "garron",                               /* v0.1.201 (kind 41) */
             "skeleton_garron", "bog_garron",        /* v0.1.202 (kinds 42, 43) */
-            "red_fox", "mountain_hare", "wildcat", "badger", "red_squirrel", "starbell"};   /* v0.1.203 (kinds 44..49) */
-    static final double[] DEF_HP = {8, 10, 6, 60, 4, 4, 8, 10, 4, 10, 3, 40, 20, 20, 20, 16, 16, 20, 20, 24, 40, 300, 350, 40, 8, 160, 14, 10, 220, 300, 12, 10, 240, 16, 4, 300, 10, 14, 18, 400, 10, 22, 20, 28, 10, 6, 12, 16, 4, 24},
-            DEF_SPEED = {1, 1, 1, 0.7, 1, 1, 1.1, 1.2, 1, 1, 1, 1, 0.9, 1, 1.05, 1, 1.1, 1, 1, 1, 0.8, 0.6, 1.3, 0.7, 1.6, 0.9, 1.25, 1.1, 0.85, 0.8, 1.0, 1.2, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 0.8, 1.0, 1.15, 1.3, 1.1, 1.25, 1.45, 1.2, 0.8, 1.35, 0.5};
+            "red_fox", "mountain_hare", "wildcat", "badger", "red_squirrel", "starbell",   /* v0.1.203 (kinds 44..49) */
+            "feral_goat"};   /* v0.1.210 (kind 50) */
+    static final double[] DEF_HP = {8, 10, 6, 60, 4, 4, 8, 10, 4, 10, 3, 40, 20, 20, 20, 16, 16, 20, 20, 24, 40, 300, 350, 40, 8, 160, 14, 10, 220, 300, 12, 10, 240, 16, 4, 300, 10, 14, 18, 400, 10, 22, 20, 28, 10, 6, 12, 16, 4, 24, 14},
+            DEF_SPEED = {1, 1, 1, 0.7, 1, 1, 1.1, 1.2, 1, 1, 1, 1, 0.9, 1, 1.05, 1, 1.1, 1, 1, 1, 0.8, 0.6, 1.3, 0.7, 1.6, 0.9, 1.25, 1.1, 0.85, 0.8, 1.0, 1.2, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 0.8, 1.0, 1.15, 1.3, 1.1, 1.25, 1.45, 1.2, 0.8, 1.35, 0.5, 1.15};
     static final double[] maxHp = DEF_HP.clone(), baseSpeed = DEF_SPEED.clone(), speedMult = new double[NAMES.length];
     static { java.util.Arrays.fill(speedMult, 1); }
 

@@ -10,7 +10,7 @@ public class V01204RopesTest {
     static String src(String f) throws Exception { return Files.readString(Paths.get("src/main/java/xyz/etworks/marshintine/" + f)); }
 
     public static void main(String[] args) throws Exception {
-        check("festoon lights are item 1233", MarshintineItemRegistry.get(1233) != null && MarshintineItemRegistry.get(1233).key.equals("festoon_lights") && MarshintineItemRegistry.LAST_EXTRA == 1233);
+        check("festoon lights are item 1233", MarshintineItemRegistry.get(1233) != null && MarshintineItemRegistry.get(1233).key.equals("festoon_lights") && MarshintineItemRegistry.LAST_EXTRA >= 1233);
         int[] f = MarshintineCozy.recipe(new int[]{13, 371, 13}, 1, 3);
         check("rose torch, rope coil, rose torch: two festoons", f != null && f[0] == 1233 && f[1] == 2);
         check("lead, rope, chains and festoons each make a span", MarshintineRopes.styleFor(MarshintineLeads.LEAD) == 0 && MarshintineRopes.styleFor(371) == 1 && MarshintineRopes.styleFor(1223) == 2 && MarshintineRopes.styleFor(1224) == 3 && MarshintineRopes.styleFor(1233) == 4 && MarshintineRopes.styleFor(1) < 0);

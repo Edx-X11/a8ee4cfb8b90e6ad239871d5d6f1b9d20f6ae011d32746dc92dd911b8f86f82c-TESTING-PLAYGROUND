@@ -217,6 +217,7 @@ public final class BetaMenuSystem {
         int[] r = MarshintineBanners.dyeCraft(grid, tags); if (r != null) return r;
         r = MarshintineTrims.copyCraft(grid, tags); if (r != null) return r;   /* v0.1.154 a template copied */
         r = MarshintineBeds.dyeCraft(grid, tags); if (r != null) return r;
+        r = MarshintineGoats.craft(grid, tags); if (r != null) return r;   /* v0.1.210 a drinking horn filled */
         return MarshintineBeds.recolour(grid);
     }
     public int[] getTableResult() {
