@@ -18,6 +18,11 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.209: Glass at Full Detail
+
+- **All 22 glasses repainted at full detail** (rippled, frosted, crown, diamond-leaded, reinforced, old and the sixteen tints), keeping the game's own glass frame and streaks.
+- Removed Attam.
+
 ## Alpha v0.1.208: No More Flicker
 
 - **Fixed:** leaves, stalagmites and toadstools flickered as you moved. Their pictures were being drawn twice in exactly the same place, and the two fought over which showed. Now each is drawn once and is seen from both sides.

@@ -66,3 +66,9 @@ Leaves, stalagmites and toadstools flickered as you moved. Each of these sprites
 Now any picture that exactly repeats another (same corners, same texture) is drawn only once, because one picture already shows from both sides. A different picture on the same plane, such as an overlay, is still kept. The same fix removes the hidden doubled faces where wall sections meet, and the twin ladder face.
 
 This release also repaints three more faces at full detail: **dark slate bricks** (long, tightly jointed Dwarven bricks), **standing stones** (weathered grey with green and gold lichen and a worn spiral carving), and **gravisand** (fine grey-violet sand with dark heavy grains).
+
+## v0.1.209: Glass at full detail
+
+![The glass family](../screenshots/glass-family.png)
+
+All 22 glasses (rippled, frosted, crown, diamond-leaded, reinforced, old and the sixteen tints) are now painted at full detail over the sheet's own glass picture: its wooden frame, iron corners and light streaks. Before, they were built from a 16-pixel copy of it. Each keeps its own character: rippled bands of light, milky frost, the crown's bullseye, small diamond panes in lead, a cast wire grid, old green glass full of bubbles, and colour stained right through.

@@ -103,6 +103,7 @@ section per fix (what broke, where, what must stay). Read the newest ones before
 - v0.1.206 Polish Pass: the blocky 16-pixel faces smoothed to match the rest, softer synthesized sounds, lava that makes new sources.
 - v0.1.207 Full-Detail Faces: granite, basalt, copper, drystane, gravel, ice, bricks, birch, logs and roofs repainted at full detail.
 - v0.1.208 No More Flicker: sprite and two-sided quads are drawn once (leaves, stalagmites and toadstools stopped flickering); dark bricks, standing stones and gravisand repainted.
+- v0.1.209 Glass at Full Detail: the whole glass family repainted over the sheet's own glass.
 - Next: more polish (hand-repaint the weakest faces at full detail, starting with the most seen; tune the individual sounds), then mountain goats with drinking-horn flasks and 27 horns and the Tower Golem remade bigger with something to do, then authenticator 2FA with our own QR drawer; then carpentry frames (shaping tiers from wood to the highest tools), Highland Minds (senses, memory, needs, moods and personalities for every mob) with the wildlife, and the industry machines. Vulkan approved (LWJGL Vulkan + MoltenVK), after the Fast Lane renderer work. Marshintine Development Art is updated whenever new art is added.
 - Then:
   brewing and the copper still, pack sync and Server Textures for servers.

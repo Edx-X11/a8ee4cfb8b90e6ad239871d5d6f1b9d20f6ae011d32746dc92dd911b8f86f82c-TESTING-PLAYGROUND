@@ -2,6 +2,7 @@
 
 | Version | Headline |
 |---|---|
+| 0.1.209 | Glass at Full Detail |
 | 0.1.208 | No More Flicker |
 | 0.1.207 | Full-Detail Faces |
 | 0.1.206 | Polish Pass |

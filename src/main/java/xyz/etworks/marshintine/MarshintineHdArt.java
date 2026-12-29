@@ -49,6 +49,77 @@ public final class MarshintineHdArt {
         put(sheet, w, cell, MarshintineAtlasExt2.T_DARK_BRICKS, darkBricks());   /* v0.1.208 */
         put(sheet, w, cell, MarshintineAtlasExt2.T_MEGALITH, megalith());
         put(sheet, w, cell, MarshintineAtlasExt2.T_GRAVISAND, gravisand());
+        if (cell == N) {   /* v0.1.209 the glass family at full detail, from the sheet's own 64-pixel glass (its frame and streaks) */
+            int[] gt = MarshintineAtlasMap.terrainTile(MarshintineGlassworks.GLASS, 1);
+            if (gt != null && gt[1] < 16) {
+                int[] base = new int[N * N]; int seen = 0;
+                for (int y = 0; y < N; y++) for (int x = 0; x < N; x++) { int c = sheet[(gt[1] * cell + y) * w + gt[0] * cell + x]; base[y * N + x] = c; if ((c >>> 24) != 0) seen++; }
+                if (seen > 64) for (int g = 0; g < MarshintineGlassworks.GLASSES; g++) put(sheet, w, cell, MarshintineGlassworks.TILE_FIRST + g, glass(g, base));
+            }
+        }
+    }
+
+    static int argb(int a, double r, double g, double b) { return (Math.max(0, Math.min(255, a)) << 24) | (c(r) << 16) | (c(g) << 8) | c(b); }
+    static int mixc(int a, int b, double t) {
+        return 0xFF000000 | (c(((a >> 16) & 255) * (1 - t) + ((b >> 16) & 255) * t) << 16) | (c(((a >> 8) & 255) * (1 - t) + ((b >> 8) & 255) * t) << 8) | c((a & 255) * (1 - t) + (b & 255) * t);
+    }
+
+    /**
+     * v0.1.209 one glass at 64 pixels: the same kinds as MarshintineGlassworks.face16 (rippled, frosted, crown,
+     * diamond-leaded, reinforced, old, then the tints), drawn over the sheet's own glass frame and streaks.
+     */
+    static int[] glass(int g, int[] base) {
+        int[] t = new int[N * N];
+        for (int y = 0; y < N; y++) for (int x = 0; x < N; x++) {
+            int c = base[y * N + x], al = c >>> 24;
+            boolean fr = al >= 200, streak = !fr && al > 40;
+            double fx = x / 4.0, fy = y / 4.0;
+            int out;
+            switch (g) {
+                case 0 -> {   /* rippled: soft wandering bands of light */
+                    double band = ((fy * 3 + 2.2 * Math.sin(fx * 0.9)) % 5 + 5) % 5;
+                    double lit = Math.max(0, 1 - Math.abs(band - 0.5) / 1.2);
+                    out = fr ? c : argb(34 + (int) (lit * 130), 207 + lit * 37, 228 + lit * 23, 236 + lit * 19);
+                }
+                case 1 -> {   /* frosted: milky and finely grained */
+                    double n = lattice(x, y, N, 301) * 0.6 + vnoise(x, y, 16, 302) * 0.4;
+                    out = fr ? c : argb(172 + (int) (n * 30), 233 + n * 22, 240 + n * 15, 242 + n * 13);
+                }
+                case 2 -> {   /* crown: a bullseye knot with rings round it */
+                    double r = Math.hypot(fx - 7.9, fy - 7.9);
+                    if (fr) out = c;
+                    else if (r < 1.8) out = argb(224, 156, 200, 180);
+                    else if (r < 2.6) out = argb(176, 200, 228, 216);
+                    else { double ring = Math.sin(r * Math.PI * 1.4) * 0.5 + 0.5; out = argb(48 + (int) (ring * 56), 216 + ring * 12, 236 + ring * 6, 240 + ring * 4); }
+                    if (!fr && streak) out = argb(184, 255, 255, 255);
+                }
+                case 3 -> {   /* diamond-leaded: small quarries in dark lead cames */
+                    double u = ((fx + fy) % 6 + 6) % 6, v = ((fx - fy) % 6 + 6) % 6;
+                    boolean came = u < 0.55 || v < 0.55;
+                    double shine = Math.max(0, 1 - Math.abs(u - 1.4) / 0.8) * (v > 2.5 ? 1 : 0);
+                    out = fr ? 0xFF3A3D42 : came ? (u < 0.25 || v < 0.25 ? 0xFF3E4248 : 0xFF2A2D32) : argb(56 + (int) (shine * 100), 214 + shine * 28, 232 + shine * 18, 238 + shine * 17);
+                }
+                case 4 -> {   /* reinforced: a fine square wire grid cast in */
+                    boolean wire = Math.abs((fx % 4) - 2.25) < 0.3 || Math.abs((fy % 4) - 2.25) < 0.3;
+                    out = fr ? c : wire ? 0xFF6E747C : streak ? argb(160, 255, 255, 255) : argb(64, 216, 230, 236);
+                }
+                case 5 -> {   /* old: green, wavy, full of seed bubbles */
+                    boolean seedb = lattice(x, y, N, 311) > 0.985;
+                    double wave = Math.sin((fy + fx * 0.4) * 0.8) * 1.5;
+                    double band = Math.max(0, 1 - Math.abs(((fx + wave) % 5 + 5) % 5 - 0.5) / 0.7);
+                    out = fr ? mixc(c | 0xFF000000, 0xFF8FB89A, 0.45) : seedb ? argb(216, 242, 255, 244) : argb(88 + (int) (band * 56), 136 + band * 32, 184 + band * 26, 152 + band * 24);
+                }
+                default -> {  /* a tint: stained right through, the frame and highlights kept */
+                    int rgb = MarshintineGlassworks.TINT_RGB[g - MarshintineGlassworks.KINDS];
+                    double var = (vnoise(x, y, 8, 321) - 0.5) * 0.12;
+                    if (fr) out = mixc(c | 0xFF000000, 0xFF000000 | rgb, 0.45);
+                    else if (streak) { int m = mixc(0xFFFFFFFF, 0xFF000000 | rgb, 0.35); out = (200 << 24) | (m & 0xFFFFFF); }
+                    else out = argb(132, ((rgb >> 16) & 255) * (1 + var), ((rgb >> 8) & 255) * (1 + var), (rgb & 255) * (1 + var));
+                }
+            }
+            t[y * N + x] = out;
+        }
+        return t;
     }
 
     /** A picture turned a quarter, as MarshintineAtlasExt2.turned turns the 16-pixel ones. */
