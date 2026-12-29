@@ -89,7 +89,7 @@ public final class MarshintineShowcase {
                     case "banner", "wallbanner", "fenceflag", "bed" -> (p[0].equals("bed") ? BEDS : BANNERS).add(p);   /* v0.1.154 fenceflag x y z flag deg */   /* v0.1.153 banner x y z flag deg | wallbanner x y z flag deg | bed x y z colour dir flag|- */
                     case "stand" -> STANDS.add(new int[]{Integer.parseInt(p[1]), Integer.parseInt(p[2]), Integer.parseInt(p[3]), Integer.parseInt(p[4]), Integer.parseInt(p[5]), p[6].equals("-") ? -1 : p[6].startsWith("@") ? -2 - Integer.parseInt(p[6].substring(1)) : Integer.parseInt(p[6].replace("#", ""), 16)});   /* v0.1.153 @id: a set of four armour ids from id (helmet, chest, legs, boots) */   /* v0.1.152 an armour stand in a dyed leather set: x y z facing pose RRGGBB (- for plain) */
                     case "candlecol" -> CANDLE_COLS.add(new int[]{Integer.parseInt(p[1]), Integer.parseInt(p[2]), Integer.parseInt(p[3]), Integer.parseInt(p[4].replace("#", ""), 16)});   /* v0.1.151 a Dyeable Candle's colour: x y z RRGGBB */
-                    case "garronstyle" -> { int[] q = new int[8]; for (int i = 1; i < p.length && i <= 8; i++) q[i - 1] = p[i].startsWith("a") ? anchorY(p[i]) : Integer.parseInt(p[i]); GARRON_STYLES.add(q); }   /* v0.1.201 coat saddled pack leash kx ky kz baby, for each posed garron in turn */
+                    case "garronstyle" -> { int[] q = new int[9]; for (int i = 1; i < p.length && i <= 9; i++) q[i - 1] = p[i].startsWith("a") ? anchorY(p[i]) : Integer.parseInt(p[i]); GARRON_STYLES.add(q); }   /* v0.1.201 coat saddled pack leash kx ky kz baby, for each posed garron in turn */
                     case "bee" -> BEES.add(new double[]{Double.parseDouble(p[1]), Double.parseDouble(p[2]), Double.parseDouble(p[3]), Double.parseDouble(p[4]), p.length > 5 ? Double.parseDouble(p[5]) : 0});   /* v0.1.150 a bee hovering for a close-up: x y z yaw flags (1 pollen, 2 angry, 4 baby) */
                     case "anchor" -> ANCHOR = new int[]{Integer.parseInt(p[1]), Integer.parseInt(p[2])};   /* v0.1.163 heights written a<N> are N above the ground at this column */
                     case "fill" -> { int x0 = Integer.parseInt(p[1]), x1 = Integer.parseInt(p[4]), z0 = Integer.parseInt(p[3]), z1 = Integer.parseInt(p[6]);   /* v0.1.163 fill x0 y0 z0 x1 y1 z1 id [meta] */
@@ -692,10 +692,16 @@ public final class MarshintineShowcase {
                 double x = g.px + Math.sin(yr) * ahead + Math.cos(yr) * side, z = g.pz - Math.cos(yr) * ahead + Math.sin(yr) * side;
                 MarshintineGameApp.MobEntity mob = MarshintineHostiles.create(kinds.get(i), x, g.py, z, new java.util.Random(1));
                 mob.yaw = mob.bodyYaw = (float) (g.yaw + 180);   // facing the camera
+                if (s.name().contains("_side")) mob.yaw = mob.bodyYaw = mob.yaw + 65f;   /* v0.1.202 a three-quarter view */
                 g.mobs.add(mob); POSED.add(new double[]{x, z, mob.yaw}); POSED_MOBS.add(mob);
+                if (MarshintineLeads.undead(mob.kind) && s.name().contains("_hunt")) {   /* v0.1.202 an undead steed with its rider */
+                    MarshintineGameApp.MobEntity rd = MarshintineLeads.mountRider(g.mobs, mob, new java.util.Random(5));
+                    POSED.add(new double[]{x, z, mob.yaw}); POSED_MOBS.add(rd);
+                }
                 if (mob.kind == MarshintineLeads.GARRON) {   /* v0.1.201 its coat, tack and lead */
                     int seen = garronsPosed++;   /* (styles are taken in order, across all the shots) */
-                    int[] st = seen < GARRON_STYLES.size() ? GARRON_STYLES.get(seen) : new int[8];
+                    int[] st = seen < GARRON_STYLES.size() ? GARRON_STYLES.get(seen) : new int[9];
+                    mob.armour = st[8];   /* v0.1.202 */
                     mob.coat = st[0]; mob.saddled = st[1] != 0; mob.pack = st[2]; mob.leash = st[3]; mob.kx = st[4]; mob.ky = st[5]; mob.kz = st[6]; mob.baby = st[7] != 0; mob.bond = true; mob.gid = 1 + (int) seen;
                 }
             }

@@ -231,20 +231,24 @@ public final class MarshintineHostileModels {
         float bob = (float) Math.abs(Math.sin(ph)) * 0.04f * walk;
         float flinch = MarshintinePassiveMobs.hurt * 14f;
         float hit = strike(m);
-        glPushMatrix(); glTranslatef(0, bob, 0);
+        boolean seated = m.steed != null;   /* v0.1.202 a rider sits astride its steed: the hips sit where the creature stands */
+        if (seated) { swing = 0f; bob = 0f; }
+        glPushMatrix(); glTranslatef(0, seated ? -legLen : bob, 0);
         // legs: thigh swings at the hip, shin bends back at the knee as the leg trails
         for (int side = -1; side <= 1; side += 2) {
             float a = swing * side, knee = Math.max(0f, -(float) Math.sin(ph + (side < 0 ? 0 : Math.PI))) * 48f * walk + 4f;
-            glPushMatrix(); glTranslatef(side * half * 0.48f, legLen, 0f); glRotatef(a, 1, 0, 0);
+            glPushMatrix(); glTranslatef(side * half * 0.48f, legLen, 0f);
+            if (seated) { glRotatef(side * 32f, 0, 0, 1); glRotatef(62f, 1, 0, 0); knee = 78f; }   /* astride: thighs forward and apart, shins down the flanks */
+            else glRotatef(a, 1, 0, 0);
             box(-b.leg() / 2, -thighLen, -b.leg() / 2, b.leg() / 2, 0f, b.leg() / 2, b.thigh());
-            glTranslatef(0, -thighLen, 0); glRotatef(knee, 1, 0, 0);
+            glTranslatef(0, -thighLen, 0); glRotatef(-knee, 1, 0, 0);   /* v0.1.202 fix: the knee bends the shin back, not forward */
             box(-b.leg() / 2 * 0.92f, -shinLen, -b.leg() / 2 * 0.92f, b.leg() / 2 * 0.92f, 0f, b.leg() / 2 * 0.92f, b.shin());
             box(-b.leg() / 2 * 1.05f, -shinLen, -b.leg() / 2 - 0.07f, b.leg() / 2 * 1.05f, -shinLen + 0.07f, b.leg() / 2 * 1.02f, b.foot());   // foot
             glPopMatrix();
         }
         // pelvis and body, leaning forward by the hunch (and back when hurt)
         glTranslatef(0, legLen, 0);
-        glRotatef(b.hunch() - flinch, 1, 0, 0);
+        glRotatef(-b.hunch() + flinch, 1, 0, 0);   /* v0.1.202 fix: a hunch leans forward (it leaned back), a flinch leans back */
         if (b.skeletal()) {
             box(-half * 0.7f, -0.02f, -0.07f, half * 0.7f, 0.12f, 0.07f, T_BONE);                        // pelvis
             box(-0.045f, 0.08f, -0.04f, 0.045f, torsoLen, 0.04f, T_SPINE);                              // spine
@@ -260,7 +264,7 @@ public final class MarshintineHostileModels {
         float armLen = (b.longArms() ? 1.0f : 0.7f) * k, upper = armLen * 0.52f, lower = armLen * 0.48f;
         for (int side = -1; side <= 1; side += 2) {
             glPushMatrix(); glTranslatef(side * (half + b.arm() / 2), torsoLen - 0.06f, 0f);
-            float reach = b.reach() ? -78f + (float) Math.sin(t * 1.7 + side) * 6f : 0f;
+            float reach = b.reach() ? 78f + (float) Math.sin(t * 1.7 + side) * 6f : 0f;   /* v0.1.202 fix: reaching arms point ahead (they pointed backwards) */
             float raise = side == 1 ? -hit * 150f : -hit * 40f;
             glRotatef(reach + (b.reach() ? swing * 0.3f : -swing * side) + raise, 1, 0, 0);
             glRotatef(side * (4f + (b.reach() ? 6f : 0f)), 0, 0, 1);
@@ -277,7 +281,7 @@ public final class MarshintineHostileModels {
         float hs = 0.25f * Math.min(1.1f, Math.max(0.82f, k * 0.85f));
         glTranslatef(0, torsoLen, 0);
         glRotatef(-MarshintinePassiveMobs.clampAngle(m.headYaw, 70f), 0, 1, 0);
-        glRotatef(MarshintinePassiveMobs.clampAngle(m.headPitch, 40f) - b.hunch() * 0.6f, 1, 0, 0);
+        glRotatef(MarshintinePassiveMobs.clampAngle(m.headPitch, 40f) + b.hunch() * 0.6f, 1, 0, 0);   /* (lifts the face back up from the hunch) */
         if (b.skeletal()) box(-0.05f, 0f, -0.05f, 0.05f, 0.08f, 0.05f, T_SPINE);   // neck
         face(-hs, 0.06f, -hs, hs, 0.06f + hs * 2, hs, b.headFront(), b.headSide(), b.headTop());
         if (onHead != null) { glPushMatrix(); glTranslatef(0, 0.06f, 0); onHead.run(); glPopMatrix(); }

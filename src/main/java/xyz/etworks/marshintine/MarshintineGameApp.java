@@ -155,6 +155,7 @@ public final class MarshintineGameApp {
         float smoulder;              // v0.1.76: seconds left burning after a garnet sword's blow
         float headPitch, swingAnim, pathTimer; int[][] path; int pathIdx; boolean pathDrop, pathActive;   // v0.1.67 monsters: head tilt, strike, route
         int leash, kx, ky, kz, coat, pack, gid, temper; boolean bond, saddled;   /* v0.1.201 leads (0 none, 1 the player, 2 a knot at kx ky kz) and garrons */
+        int armour; MobEntity steed, rider;   /* v0.1.202 garron armour (0 none, 1 leather, 2 cobalt, 3 astral); what a monster rides, and who rides it */
         /** Legacy constructor: a wisp, or a random Baa / Coo. */
         MobEntity(boolean isWisp, double x, double y, double z) { this(isWisp ? MarshintinePassiveMobs.WISP : (java.util.concurrent.ThreadLocalRandom.current().nextInt(10) < 6 ? MarshintinePassiveMobs.BAA : MarshintinePassiveMobs.COO), x, y, z); }
         MobEntity(int kind, double x, double y, double z) {
@@ -1762,6 +1763,7 @@ public final class MarshintineGameApp {
     void damageMob(MobEntity m, float dmg, boolean byPlayer) {
         if (MarshintineBosses.isBoss(m.kind) && !MarshintineBosses.vulnerable(m)) return;   // v0.1.9: the Leviathan is out of reach while it dives
         if (m.hp < 0) m.hp = (float) MarshintineWildlife.maxHp(m) * (m.baby ? 0.5f : 1f);
+        dmg = MarshintineLeads.armourDamage(m, dmg);   /* v0.1.202 barding */
         m.hp -= dmg; m.hurtTimer = 0.35f;
         if (m.kind == MarshintineBees.BEE && byPlayer) MarshintineBees.struck(this, m);   /* v0.1.150 strike one, and they all come */
         double sx = byPlayer ? px : m.x - 0.01, sz = byPlayer ? pz : m.z;
@@ -3189,6 +3191,7 @@ public final class MarshintineGameApp {
             for (int k = 0; k < n; k++) { MobEntity d = addOnGround(MarshintineWildlife.DEER, sx + worldRng.nextDouble() * 5 - 2.5, sz + worldRng.nextDouble() * 5 - 2.5, surf, false); if (d != null && k == 0) d.stag = true; }
             return;
         }
+        if (MarshintineLeads.spawnSteeds(this, sx, sz, surf, b, Math.cos(worldTime * Math.PI * 2.0) > -0.2, weather.current == WeatherSystem.Weather.RAIN)) return;   /* v0.1.202 rare: skeleton and bog garrons, most with a rider */
         if (MarshintineLeads.grazes(b) && worldRng.nextInt(3) == 0) MarshintineLeads.spawnHerd(this, sx, sz, surf);   /* v0.1.201 garrons on the meadows, moors and lowlands */
     }
 

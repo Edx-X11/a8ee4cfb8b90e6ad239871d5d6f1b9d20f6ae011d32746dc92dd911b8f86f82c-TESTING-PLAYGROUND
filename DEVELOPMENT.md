@@ -96,7 +96,8 @@ section per fix (what broke, where, what must stay). Read the newest ones before
 - v0.1.199 Marshintine Development Art: every picture as a named PNG, resource packs replacing any block or item picture at any size, /artpack export, and the Making Art wiki.
 - v0.1.200 Feats: the Compendium's Hearth & Home page with sixteen feats, FEAT EARNED! toasts, and the moments sent to scripts.
 - v0.1.201 Leads and Garrons: leads on any creature, knots on fences, and rideable Highland garrons with saddles and saddlebags.
-- Next: carpentry frames (v0.1.202+, shaping tiers from wood to the highest tools), Highland Minds (senses, memory, needs, moods and personalities for every mob) with the wildlife, and the industry machines. Vulkan approved (LWJGL Vulkan + MoltenVK), after the Fast Lane renderer work. Marshintine Development Art is updated whenever new art is added.
+- v0.1.202 Garrons II: a jointed, finer garron model, eleven coats with markings, three tiers of garron armour, and rare skeleton and bog garrons whose riders hunt you.
+- Next: carpentry frames (v0.1.203+, shaping tiers from wood to the highest tools), Highland Minds (senses, memory, needs, moods and personalities for every mob) with the wildlife, and the industry machines. Vulkan approved (LWJGL Vulkan + MoltenVK), after the Fast Lane renderer work. Marshintine Development Art is updated whenever new art is added.
 - Then:
   brewing and the copper still, pack sync and Server Textures for servers.
 - Before release: **Profiles and Stores**. Store builds for Steam (Steamworks), Epic (Epic Online Services), GOG

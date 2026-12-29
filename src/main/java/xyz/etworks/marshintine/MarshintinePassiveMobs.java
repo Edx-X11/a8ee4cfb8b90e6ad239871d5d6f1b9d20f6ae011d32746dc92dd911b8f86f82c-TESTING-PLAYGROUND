@@ -51,7 +51,8 @@ public final class MarshintinePassiveMobs {
 
         // Wildlife (v0.1.5) steers itself; jellyfish move entirely on their own
         double wildSpeed = 1.0;
-        if (MarshintineWildlife.isWild(m.kind)) {
+        if (MarshintineLeads.undead(m.kind) && !m.bond) wildSpeed = MarshintineLeads.steer(m, px, py, pz);   /* v0.1.202 a ridden steed hunts you */
+        else if (MarshintineWildlife.isWild(m.kind)) {
             wildSpeed = MarshintineWildlife.steer(m, w, rng, worldMobs, px, py, pz, dt);
             if (wildSpeed < 0) return;
         } else if (MarshintineBosses.isBoss(m.kind)) {        // v0.1.9 bosses of the Misty Veil
@@ -418,7 +419,7 @@ public final class MarshintinePassiveMobs {
                 case MarshintineWildlife.PUFFIN -> drawPuffin(m);
                 case MarshintineWildlife.SEAL -> drawSeal(m);
                 case MarshintineWildlife.JELLYFISH -> drawJelly(m);
-                case MarshintineLeads.GARRON -> MarshintineLeads.drawGarron(m);   /* v0.1.201 */
+                case MarshintineLeads.GARRON, MarshintineLeads.SKELETON_GARRON, MarshintineLeads.BOG_GARRON -> MarshintineLeads.drawGarron(m);   /* v0.1.201; v0.1.202 the undead steeds */
                 case WISP -> drawWisp(m);
                 default -> { if (MarshintineBosses.isBoss(m.kind)) MarshintineBosses.draw(m, (float) (System.nanoTime() / 1e9)); else if (MarshintineHostiles.isHostile(m.kind)) MarshintineHostiles.draw(m); else drawBaa(m); }
             }

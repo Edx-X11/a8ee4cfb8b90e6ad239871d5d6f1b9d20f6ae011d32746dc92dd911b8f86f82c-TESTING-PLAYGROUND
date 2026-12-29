@@ -139,7 +139,7 @@ public class GateAudit {
             int[] o = MarshintineLarder.recipe(g[0], g[1][0], g[1][1]); if (o != null) outputs.add(o[0]); }
         for (int[][] g : new int[][][]{{{0, 85, 0, 85, 13, 85, 0, 85, 0}, {3, 3}}, {{0, 472, 0, 472, 13, 472, 0, 472, 0}, {3, 3}}, {{85, 12, 85}, {3, 1}}, {{472, 12, 472}, {3, 1}}}) {   /* v0.1.195 lanterns and chains */
             int[] o = MarshintineLarder.recipe(g[0], g[1][0], g[1][1]); if (o != null) outputs.add(o[0]); }
-        for (int[][] g : new int[][][]{{{371, 371, 0, 371, 85, 0, 0, 0, 371}, {3, 3}}, {{184, 184, 184, 184, 85, 184}, {2, 3}}}) {   /* v0.1.201 the lead and the saddle */
+        for (int[][] g : new int[][][]{{{371, 371, 0, 371, 85, 0, 0, 0, 371}, {3, 3}}, {{184, 184, 184, 184, 85, 184}, {2, 3}}, {{184, 0, 0, 184, 184, 184, 184, 0, 184}, {3, 3}}, {{85, 0, 0, 85, 85, 85, 85, 0, 85}, {3, 3}}, {{539, 0, 0, 539, 539, 539, 539, 0, 539}, {3, 3}}}) {   /* v0.1.201 the lead and the saddle; v0.1.202 garron armour */
             int[] o = MarshintineLarder.recipe(g[0], g[1][0], g[1][1]); if (o != null) outputs.add(o[0]); }
         for (int d : colourProbe) for (int s = 0; s < 4; s++) { int[] o = MarshintinePottery.recipe(new int[]{1002 + s, d}, 1, 2); if (o != null) outputs.add(o[0]); }
         List<String> noRecipe = new ArrayList<>();

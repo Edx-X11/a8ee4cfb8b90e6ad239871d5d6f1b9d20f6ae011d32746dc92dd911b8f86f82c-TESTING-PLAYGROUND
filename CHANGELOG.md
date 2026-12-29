@@ -18,6 +18,19 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.202: Garrons II
+
+- **A finer garron:** jointed legs that bend at the knee and hock as it trots, a rounded body with shoulders, withers and a sloping croup, a heavy mane falling to one side, a shaped head with a soft muzzle, nostrils and eyes under the brow, ears that turn and flick, and a tail that swings in three lengths. The saddle has a tartan cloth, flaps and stirrup irons.
+- **Eleven coats:** dun, bay, dappled grey, chestnut, black, palomino, cream, silver dapple, blue roan, piebald and skewbald, each with its own mane and legs. About half have a star, a blaze, white socks, or a blaze and socks.
+- **Garron armour:** leather, cobalt and astral barding, crafted in a garron's shape. It turns aside a quarter, nearly half or two thirds of every blow. Sneak and use your garron with an empty hand to take the armour or the saddle off.
+- **Skeleton garrons** walk the meadows and moors by night, and **bog garrons** come out of the peat bogs by night or in the rain. Both are rare. Most carry a rider, a skeleton swordsman or a drovi, and they hunt you on horseback.
+- **Claim one:** bring the rider down, then put a saddle on the steed and it's yours to ride.
+- **Two new feats:** Barded and The Bone Rider.
+- **Riders sit astride:** monsters on a steed now sit in the saddle with their legs down its flanks, instead of standing inside it.
+- **Undead steeds in finer detail:** the skeleton garron has knobbed joints, old iron shoes, tall spines over the withers, ribs that curve out and back in, shoulder blades, hip points, a skull with teeth and a jaw that clacks, embers in its eye sockets, and rags of hide. The bog garron has a rotted flank with its ribs showing, mud and moss on its back, and weed hanging long from its mane.
+- **Fixed:** reaching monsters (drovi, dreek) held their arms out behind them, hunched ones leaned backwards, and knees bent the wrong way. They now reach ahead, lean forward and bend at the knee properly. The garron's knees and hocks now bend the right way too.
+- Removed Attam.
+
 ## Alpha v0.1.201: Leads and Garrons
 
 - **Leads:** craft a Lead from rope coils and a cobalt ingot (makes two). Use it on any creature, passive or hostile (never a boss), and it follows you. Past four blocks the lead pulls it along; much further and the lead snaps.

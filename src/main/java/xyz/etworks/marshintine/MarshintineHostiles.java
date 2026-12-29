@@ -632,7 +632,7 @@ public final class MarshintineHostiles {
         float armLen = (longArms ? 1.0f : 0.68f) * k;
         for (int side = -1; side <= 1; side += 2) {
             glPushMatrix(); glTranslatef(side * (half + limb / 2), bodyTop - 0.06f, 0f);
-            glRotatef(-swing * side - (side == 1 ? armRaise : armRaise * 0.6f), 1, 0, 0);
+            glRotatef(-swing * side + (side == 1 ? armRaise : armRaise * 0.6f), 1, 0, 0);   /* v0.1.202 fix: raised arms come up in front, not behind */
             box(-limb / 2, -armLen, -limb / 2, limb / 2, 0f, limb / 2, skin);
             if (side == 1 && tool >= 0) toolInHand(tool, armLen);
             glPopMatrix();

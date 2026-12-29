@@ -132,7 +132,9 @@ public final class MarshintineCompendium {
             new Adv("hitched", Tab.HIGHLANDS, "Hitched", "Tie a creature to a fence.", "event:hitched"),
             new Adv("hill_pony", Tab.HIGHLANDS, "A Pony of the Hills", "Win a garron over with apples, oats or wheat.", "event:garron_bonded"),
             new Adv("in_the_saddle", Tab.HIGHLANDS, "In the Saddle", "Ride a garron.", "event:garron_ridden"),
-            new Adv("packhorse", Tab.HIGHLANDS, "Packhorse", "Strap a chest or a barrel on a garron.", "event:garron_packed"));
+            new Adv("packhorse", Tab.HIGHLANDS, "Packhorse", "Strap a chest or a barrel on a garron.", "event:garron_packed"),
+            new Adv("barded", Tab.BATTLE, "Barded", "Put armour on your garron.", "event:garron_armoured"),   /* v0.1.202 */
+            new Adv("bone_rider", Tab.BATTLE, "The Bone Rider", "Saddle a skeleton or bog garron once its rider has fallen.", "event:undead_steed"));
 
     static final Set<String> HOSTILE_NAMES = Set.of("paleskeer", "drovi", "dreek", "skeleton_swordsman", "bog_slime", "crag_spider", "draggs",
             "lost_miner", "pale_miner", "gaunt_miner", "storm_sentinel", "sky_wisp", "cairn_colossus", "loch_leviathan");
