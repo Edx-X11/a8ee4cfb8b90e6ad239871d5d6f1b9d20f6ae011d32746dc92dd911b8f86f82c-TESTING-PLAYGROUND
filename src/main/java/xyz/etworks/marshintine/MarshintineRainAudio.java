@@ -18,6 +18,8 @@ public final class MarshintineRainAudio {
     public static final float LOOP_SECONDS = 5.0f, CROSSFADE_SECONDS = 0.4f;
 
     private static volatile boolean raining = false, muffled = false;
+    /** v0.1.190 Cozy III: 0..1, how close a roof is over your head while it rains (set by the game): the patter on the roof and the drips from the eaves. */
+    public static volatile float roof;
     private static volatile Object worker;   // v0.1.28: the live stream, or null
     private static float[] loop;
 
@@ -79,21 +81,48 @@ public final class MarshintineRainAudio {
         MarshintineAudioMixer.addStream(r);   // v0.1.28: mixed into the shared output, no line of its own
     }
 
+    /**
+     * v0.1.190: rain on a roof. Each drop taps one of two resonances (slates and boards), a few dozen a second, and
+     * every second or three a heavier drip falls from the eaves with a little falling "plink". next() gives one sample.
+     */
+    public static final class Patter {
+        final Random rng; double y1, y2, z1, z2, dripPh, dripT = -1, dripF, nextDrip;
+        static final double R1 = 0.985, R2 = 0.991, W1 = 2 * Math.PI * 2350 / RATE, W2 = 2 * Math.PI * 930 / RATE;
+        public Patter(Random r) { rng = r; nextDrip = RATE * (0.5 + r.nextDouble()); }
+        public float next(double level) {
+            if (level <= 1e-5) { y1 *= 0.9; y2 *= 0.9; z1 *= 0.9; z2 *= 0.9; return 0f; }
+            double a = 0, b = 0;
+            if (rng.nextDouble() < 46.0 / RATE) { double k = 0.5 + rng.nextDouble(); if (rng.nextBoolean()) a = k; else b = k; }
+            double y = a + 2 * R1 * Math.cos(W1) * y1 - R1 * R1 * y2; y2 = y1; y1 = y;
+            double z = b + 2 * R2 * Math.cos(W2) * z1 - R2 * R2 * z2; z2 = z1; z1 = z;
+            double d = 0;
+            if (--nextDrip <= 0) { dripT = 0; dripF = 1500 + rng.nextDouble() * 600; nextDrip = RATE * (1.2 + rng.nextDouble() * 2.6); }
+            if (dripT >= 0) { double t = dripT / RATE; dripPh += 2 * Math.PI * dripF * (1 - 0.35 * Math.min(1, t / 0.06)) / RATE; d = Math.sin(dripPh) * Math.exp(-t * 38); if ((dripT += 1) > RATE * 0.25) dripT = -1; }
+            return (float) ((y * 0.05 + z * 0.06 + d * 0.11) * level);
+        }
+    }
+    /** The patter as a buffer (pure; for tests). */
+    public static float[] patter(Random r, double seconds, double level) { Patter p = new Patter(r); float[] o = new float[(int) (RATE * seconds)]; for (int i = 0; i < o.length; i++) o[i] = p.next(level); return o; }
+
     /** The rain loop as a mixer stream: smoothed gain and cover low-pass, ends itself after a stretch of silence. */
     static final class RainStream implements MarshintineAudioMixer.Stream {
         final float[] l = loop();
-        double gain = 0, lpState = 0, alpha = 0.6;
+        double gain = 0, lpState = 0, alpha = 0.6, roofGain = 0;
+        final Patter patter = new Patter(new Random(0x524F4F46L));
         int pos = 0, silentFrames = 0;
         @Override public boolean add(float[] outL, float[] outR, int n) {
             double target = raining ? GameOptions.weatherVolume * SoundEngine.masterVolume * (muffled ? 0.45 : 1.0) * 0.32 : 0.0;
             double targetAlpha = muffled ? 0.08 : 0.6;    // muffled: a much lower cutoff
+            double targetRoof = raining ? roof * GameOptions.weatherVolume * SoundEngine.masterVolume : 0.0;
             for (int i = 0; i < n; i++) {
                 gain += (target - gain) * 0.00012;        // ~0.4 s fades
+                roofGain += (targetRoof - roofGain) * 0.00008;
                 alpha += (targetAlpha - alpha) * 0.00008;
                 lpState += alpha * (l[pos] - lpState);
                 pos = (pos + 1) % l.length;
                 float v = (float) (lpState * gain);
-                outL[i] += v; outR[i] += v;
+                float p = patter.next(roofGain);   /* v0.1.190 rain on the roof */
+                outL[i] += v + p * 1.04f; outR[i] += v + p * 0.96f;
             }
             if (!raining && gain < 0.0005) silentFrames += n; else silentFrames = 0;
             if (silentFrames > RATE / 2) { synchronized (MarshintineRainAudio.class) { if (worker == this) worker = null; } return false; }

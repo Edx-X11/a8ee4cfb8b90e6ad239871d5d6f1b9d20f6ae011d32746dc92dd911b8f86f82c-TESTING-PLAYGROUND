@@ -181,6 +181,8 @@ public final class MarshintineCozy {
                     windX * 0.25 + (jit() - 0.5) * 0.12, 0.9 + jit() * 0.4, windZ * 0.25 + (jit() - 0.5) * 0.12, (g << 16) | (g << 8) | (g - 6), 1.5f + (float) jit() * 0.6f, 6.5f + (float) jit() * 2.5f);
         }
     }
+    /** v0.1.190: how loud rain on a roof sounds with the roof d blocks over your eyes (1 right over you .. 0 past 10). */
+    public static float roofLevel(int d) { return d < 1 || d > 10 ? 0f : 1f - (d - 1) / 10f; }
     /** How loud a fire's crackle is from this far away (0 beyond 10 blocks). */
     public static double crackleVolume(double dist) { return dist >= 10 ? 0 : 0.55 * Math.pow(1 - dist / 10.0, 1.5); }
     /** Ticks the crackle: plays one now and then when a fire is near. */

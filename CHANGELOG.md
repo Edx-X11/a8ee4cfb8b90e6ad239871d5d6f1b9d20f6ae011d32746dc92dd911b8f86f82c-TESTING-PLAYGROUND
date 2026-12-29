@@ -18,6 +18,14 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.190: Cozy III, Rain on the Roof
+
+- **Rain on the roof.** Shelter under a roof in the rain and you hear it patter on the slates and boards over your head, with drips falling from the eaves. The nearer the roof, the louder.
+- **Crickets and frogs.** On warm, clear nights from spring to autumn, crickets chirp over the moors and woods and frogs croak by the water. Owls still call. Winter nights stay quiet.
+- **Rainbows.** When a shower ends while the sun is up, a soft rainbow stands opposite the sun for nearly two minutes, then fades, sitting behind the hills and trees where a real one would.
+- 25 new checks.
+- Removed Attam.
+
 ## Alpha v0.1.189: Cozy II, Little Lives
 
 - **Glimmers.** From dusk through the night, from spring to autumn and never in rain, glimmers rise out of the grass, heather, roses and reeds and drift above them, each blinking warm gold in its own slow rhythm. Summer nights have the most.

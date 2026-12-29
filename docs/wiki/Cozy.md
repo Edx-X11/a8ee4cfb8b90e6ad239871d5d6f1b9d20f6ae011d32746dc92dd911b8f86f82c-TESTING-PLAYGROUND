@@ -1,6 +1,6 @@
 # Cozy Living
 
-*Alpha v0.1.188 "Cozy I" and v0.1.189 "Cozy II".* Tea, a cast-iron stove, smoke drifting from chimneys, the crackle of a fire, and soft warm glows round your lights. More cozy updates follow: a gentler living world, calmer sound, and homes worth building.
+*Alpha v0.1.188 "Cozy I", v0.1.189 "Cozy II" and v0.1.190 "Cozy III".* Tea, a cast-iron stove, smoke drifting from chimneys, the crackle of a fire, and soft warm glows round your lights. More cozy updates follow: a gentler living world, calmer sound, and homes worth building.
 
 ![A croft at night: smoke rising from campfires and the stove pipe](../screenshots/cozy-croft-night.png)
 
@@ -64,6 +64,14 @@ The Highlands are never quite still now. None of these are mobs: you can't hit o
 - **Blossom.** Cherry blossom trees drop three times as many petals, a soft pink fall.
 
 Switch the glimmers, flutterbies and moths off with **Options → Effects → Little Lives**.
+
+## Rain on the roof, warm nights and rainbows (v0.1.190)
+
+![A rainbow over the Mossy Tanglewood after a shower](../screenshots/cozy-rainbow.png)
+
+- **Rain on the roof.** Shelter under a roof while it rains and you hear the rain patter on the slates and boards over your head, with a drip falling from the eaves every few seconds. The nearer the roof, the louder. It only happens under a real roof (the top of the world at that spot), not deep in a cave.
+- **Crickets and frogs.** On warm, clear nights from spring to autumn, crickets chirp over the moors and in the woods, and frogs croak by lochs and rivers. Owls still call now and then. Warm nights are livelier than before, with something to hear every few seconds. Winter nights stay quiet. Subtitles say "Crickets chirp" and "A frog croaks".
+- **Rainbows.** When a shower ends while the sun is up, a soft rainbow stands opposite the sun for nearly two minutes, then fades. It sits where a real one would (about 42 degrees from the point straight away from the sun), violet inside and red outside, behind the hills and trees.
 
 ## Optional picture effects
 

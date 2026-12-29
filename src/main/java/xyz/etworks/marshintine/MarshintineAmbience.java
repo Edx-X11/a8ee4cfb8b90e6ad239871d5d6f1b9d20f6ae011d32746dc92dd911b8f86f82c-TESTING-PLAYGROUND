@@ -22,7 +22,7 @@ public final class MarshintineAmbience {
     public enum Bed { NONE, MOOR, WATER, SEA, FOREST, SNOW, CAVE, HOLLOW, VEIL, SKY }
 
     /** The calls that can sound over a bed. */
-    public enum Call { CURLEW, SONGBIRD, OWL, GULL, DRIP }
+    public enum Call { CURLEW, SONGBIRD, OWL, GULL, DRIP, CRICKET, FROG }   /* v0.1.190 crickets and frogs on warm nights */
 
     /** Pure: the bed that fits these place tags (the same tags the music director builds). */
     public static Bed bedFor(Set<String> t) {
@@ -51,6 +51,12 @@ public final class MarshintineAmbience {
         }
         if (rain) return null;
         if (dawn > 0.5f && b != Bed.SEA) return Call.SONGBIRD;   /* v0.1.189 the dawn chorus, wherever there's land */
+        if (night && !winter) {   /* v0.1.190 Cozy III: warm nights sing */
+            int r = rng.nextInt(10);
+            if (b == Bed.WATER) return r < 5 ? Call.FROG : r < 8 ? Call.CRICKET : null;
+            if (b == Bed.FOREST || b == Bed.MOOR) return r < 6 ? Call.CRICKET : r < 8 ? Call.OWL : null;
+            return null;
+        }
         if (night) return (b == Bed.FOREST || b == Bed.MOOR) && rng.nextInt(2) == 0 ? Call.OWL : null;
         switch (b) {
             case SEA: return Call.GULL;
@@ -63,7 +69,9 @@ public final class MarshintineAmbience {
     /** v0.1.189: 1 while the sun comes up (set by the game): the dawn chorus. */
     public static volatile float dawn;
     /** Seconds until the next call: long and uneven, so the land never sounds like a loop (v0.1.189: much livelier at dawn). */
-    public static double nextCallDelay(Random rng) { return dawn > 0.5f ? 4 + rng.nextDouble() * 7 : 18 + rng.nextDouble() * 40; }
+    public static double nextCallDelay(Random rng) { return dawn > 0.5f ? 4 + rng.nextDouble() * 7 : warmNight ? 5 + rng.nextDouble() * 9 : 18 + rng.nextDouble() * 40; }
+    /** v0.1.190: set by the game: winter (no crickets or frogs), and whether it's a warm night out (calls come oftener). */
+    public static volatile boolean winter, warmNight;
 
     /** Subtitle text for a call. */
     public static String subtitle(Call c) {
@@ -73,6 +81,8 @@ public final class MarshintineAmbience {
             case OWL -> "Owl hoots";
             case GULL -> "Gull cries";
             case DRIP -> "Water drips";
+            case CRICKET -> "Crickets chirp";
+            case FROG -> "A frog croaks";
         };
     }
 
@@ -165,6 +175,8 @@ public final class MarshintineAmbience {
             case OWL -> owl(rng);
             case GULL -> gull(rng);
             case DRIP -> drip(rng);
+            case CRICKET -> cricket(rng);
+            case FROG -> frog(rng);
         };
     }
 
@@ -180,6 +192,33 @@ public final class MarshintineAmbience {
             ph += 2 * Math.PI * f / RATE;
             double env = Math.min(1, t / 0.15) * Math.min(1, (2.6 - t) / 0.5) * (t > 0.9 && t < 1.0 ? 0.6 : 1);
             s[i] = (float) (Math.sin(ph) * env * 0.5);
+        }
+        return s;
+    }
+
+    /** v0.1.190 a field cricket: two or three bursts of quick high pulses, soft and far off. */
+    static float[] cricket(Random rng) {
+        int bursts = 2 + rng.nextInt(3); double f = 4300 + rng.nextInt(700), gap = 0.32 + rng.nextDouble() * 0.2;
+        int n = (int) (RATE * (bursts * gap + 0.2)); float[] s = tone(n); double ph = 0;
+        for (int i = 0; i < n; i++) {
+            double t = i / RATE; int k = (int) (t / gap); double u = t - k * gap;
+            ph += 2 * Math.PI * f / RATE;
+            if (k >= bursts || u > 0.16) continue;
+            double pulse = Math.max(0, Math.sin(u * 2 * Math.PI * 28));   // 28 pulses a second, four or five in a burst
+            s[i] = (float) (Math.sin(ph) * pulse * pulse * Math.sin(Math.PI * u / 0.16) * 0.22);
+        }
+        return s;
+    }
+    /** v0.1.190 a frog by the loch: two low rolling croaks. */
+    static float[] frog(Random rng) {
+        int n = (int) (RATE * 1.1); float[] s = tone(n); double ph = 0, f0 = 170 + rng.nextInt(70);
+        for (int i = 0; i < n; i++) {
+            double t = i / RATE, c = t < 0.38 ? t / 0.38 : t > 0.55 && t < 0.95 ? (t - 0.55) / 0.4 : -1;
+            ph += 2 * Math.PI * (f0 * (1 - 0.12 * Math.max(0, c))) / RATE;
+            if (c < 0) continue;
+            double roll = 0.5 + 0.5 * Math.sin(t * 2 * Math.PI * 38), env = Math.sin(Math.PI * c);
+            double v = Math.sin(ph) + 0.45 * Math.sin(ph * 2) + 0.25 * Math.sin(ph * 3);
+            s[i] = (float) (v * roll * env * 0.24);
         }
         return s;
     }

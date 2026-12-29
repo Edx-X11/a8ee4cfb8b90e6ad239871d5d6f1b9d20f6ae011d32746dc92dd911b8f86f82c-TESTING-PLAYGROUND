@@ -4,7 +4,7 @@
 the old floor of the world into the deep strata, and find what was left behind: empty villages, buried halls and
 citadels floating in the high air. Build, farm, sail, fight, and share a realm with friends.
 
-*Alpha v0.1.189. Proprietary software, see [LICENSE](LICENSE) and the [EULA](EULA.md).*
+*Alpha v0.1.190. Proprietary software, see [LICENSE](LICENSE) and the [EULA](EULA.md).*
 
 ![Highland meadows](docs/screenshots/highland-meadows.jpg)
 
@@ -39,7 +39,7 @@ JavaScript (RbiJS), keep themselves up to date and have game rules, operators an
 
 ## What to expect
 
-- Cozy living: brew heather, roseberry, honey, apple or Glowbell tea in a copper kettle that whistles when it's ready, and drink it to keep the cold off. Warm the croft with a cast-iron Croft Stove. Smoke drifts up from chimneys, fires crackle when you're close, and lights wear a soft warm glow. Glimmers blink over the meadows on summer nights, flutterbies visit the flowers by day, moths circle your lamps, and the birds sing the sun up.
+- Cozy living: brew heather, roseberry, honey, apple or Glowbell tea in a copper kettle that whistles when it's ready, and drink it to keep the cold off. Warm the croft with a cast-iron Croft Stove. Smoke drifts up from chimneys, fires crackle when you're close, and lights wear a soft warm glow. Glimmers blink over the meadows on summer nights, flutterbies visit the flowers by day, moths circle your lamps, and the birds sing the sun up. Rain patters on your roof, crickets and frogs sing on warm nights, and a rainbow follows the shower.
 - Glassworks: six kinds of glass (rippled, frosted, crown, diamond-leaded, reinforced, old) and sixteen tints as blocks, panes and slabs; copper blocks, cut copper, copper glass, doors and trapdoors that weather to verdigris unless you wax them; glass doors; bars in six metals; and stairs and slabs of all of them at the Mason's Bench.
 - Room for every block to come: since the Flattening, every block has a name like `marshintine:drystane`, new blocks get real ids up to 65,535, and `/setblock` and `/fill` take names. Since the Great Unstating, the blocks that used to be states of other blocks (Basalt, barrels, coloured torches and the rest, 171 in all) have their own ids too. Each realm keeps a tidy folder (its worlds, players and data apart), and region files checksum every chunk on its own. Start with Highland stonework: drystane dykes and coping, granite setts and dressed ashlar.
 - Single Life, a permadeath mode: one life on Hard with no cheats, and when you fall you wander on as an Explorer.

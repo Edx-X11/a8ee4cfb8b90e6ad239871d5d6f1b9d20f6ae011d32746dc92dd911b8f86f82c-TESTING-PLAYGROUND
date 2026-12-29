@@ -84,7 +84,8 @@ section per fix (what broke, where, what must stay). Read the newest ones before
 - v0.1.187 Cave Lakes: flooded caves as lakes with ragged rock plugs at their ends, in bigger stretches (generation 177).
 - v0.1.188 Cozy I: the Copper Kettle and five teas, the Croft Stove, smoke columns, fire crackle, light halos, optional depth of field and colour grade.
 - v0.1.189 Cozy II: glimmers, flutterbies, lamp moths, the dawn chorus and heavier blossom petal falls.
-- Next: v0.1.190 Cozy III, calm sound and softer skies (rain on the roof when indoors, crickets and night ambience, gentler music, softer clouds tinted by the sky); then Cozy IV homes worth building, Grassy Braes and palette styles with HD packs and Named Wares, Fast Lane (renderer, memory, worldgen and structure speed, renames), Hearth Light shader packs and the OptiFine-format layer, then Feats.
+- v0.1.190 Cozy III: rain on the roof, crickets and frogs on warm nights, rainbows after showers.
+- Next: v0.1.191 Cozy IV, homes worth building (chairs and stools, tables, shelves, rugs, a stone fireplace, bunting and window boxes); then Grassy Braes and palette styles with HD packs and Named Wares, Fast Lane (renderer, memory, worldgen and structure speed, renames), Hearth Light shader packs and the OptiFine-format layer, then Feats.
 - Then:
   brewing and the copper still, pack sync and Server Textures for servers.
 - Before release: **Profiles and Stores**. Store builds for Steam (Steamworks), Epic (Epic Online Services), GOG
