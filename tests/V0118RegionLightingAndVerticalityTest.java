@@ -196,7 +196,7 @@ public class V0118RegionLightingAndVerticalityTest {
         GameOptions.aoMode = 2; GameOptions.lightingQuality = 0; GameOptions.apply();
         boolean enh = MarshintineMeshBuilder.aoEnhanced && MarshintineMeshBuilder.aoCurve(true, true, true) < 0.5f && MarshintineTerrainRenderer.rgbLight == 0f && MarshintineTerrainRenderer.sunShade == 0f;
         GameOptions.aoMode = 0; GameOptions.apply();
-        boolean off = !OptifineVisualEngine.smoothLighting;
+        boolean off = !MarshintineBraes.smoothLighting;
         GameOptions.aoMode = 1; GameOptions.lightingQuality = 2; GameOptions.apply();
         check(enh && off && !MarshintineMeshBuilder.aoEnhanced && MarshintineTerrainRenderer.rgbLight == 1f && MarshintineTerrainRenderer.sunShade == 1f, "smooth lighting OFF / CLASSIC / ENHANCED and lighting quality LOW / MEDIUM / HIGH");
         String set = src("MarshintineSettingsScreen.java");

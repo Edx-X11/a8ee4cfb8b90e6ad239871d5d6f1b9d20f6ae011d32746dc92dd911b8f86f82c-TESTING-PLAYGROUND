@@ -90,6 +90,13 @@ Eight pieces to make a house a home. Each turns to face you when you place it.
 | Bunting | Stick, Heather Wool, Stick in a row (makes four) | Little cloth flags along the top of a block; you walk under and through it |
 | Braided Rug | three Heather Wool with Sea Clay over the middle (makes two) | A round rag rug in heather, moss and oat rings, flat on the floor |
 
+## Grassy Braes and bushy leaves (v0.1.192)
+
+![Bushy leaves in the Mossy Tanglewood](../screenshots/braes-bushy-leaves.png)
+
+- **Bushy leaves.** Every leaf block on the outside of a tree now has two crossed planes of its own leaves poking a little past its edges, each turned and shaded slightly differently. Trees look full and soft instead of boxy. Cherry blossom stays pink and the woods' own leaves keep their colours. Switch back to flat leaves in **Options → RBIFlickers → Leaves**.
+- **Grassy Braes** is the new name for the setting that grows grass down over a block's side where the grass carries on below it (it was "Better Grass").
+
 ## Optional picture effects
 
 Two more switches in **Options → Effects**, both **off** by default:

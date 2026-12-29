@@ -546,7 +546,7 @@ public final class MarshintineGameApp {
             charmRegenTimer += dt;
             if (charmRegenTimer >= 3.5f) { charmRegenTimer = 0f; playerHealth++; }
         }
-        if (OptifineVisualEngine.getHeldLightBoost(menu.invIds[selectedSlot]) > 0f) {
+        if (MarshintineBraes.getHeldLightBoost(menu.invIds[selectedSlot]) > 0f) {
             dynLightTimer += dt;
             int cbx = (int) Math.floor(px), cbz = (int) Math.floor(pz);
             if (dynLightTimer >= 0.35f && (Math.abs(cbx - lastDynBx) >= 2 || Math.abs(cbz - lastDynBz) >= 2)) {
@@ -1606,7 +1606,7 @@ public final class MarshintineGameApp {
             ContinuityCtm.drawConnectedFace(chunkWorld, (byte) b, x, y, z, dir, shade, uv);
             return;
         }
-        boolean betterGrassSide = (x != 0 || z != 0) && OptifineVisualEngine.isBetterGrassSide(chunkWorld, (byte) b, x, y, z, dir); int[] effUv = betterGrassSide ? tileUv(GRASS, 0) : uv; float u0 = effUv[0] / 16f, v0 = MarshintineAtlasMap.tv(effUv[1]), u1 = u0 + 1 / 16f, v1 = v0 + MarshintineAtlasMap.ROW_V;
+        boolean betterGrassSide = (x != 0 || z != 0) && MarshintineBraes.isBetterGrassSide(chunkWorld, (byte) b, x, y, z, dir); int[] effUv = betterGrassSide ? tileUv(GRASS, 0) : uv; float u0 = effUv[0] / 16f, v0 = MarshintineAtlasMap.tv(effUv[1]), u1 = u0 + 1 / 16f, v1 = v0 + MarshintineAtlasMap.ROW_V;
         float daySky = (float) Math.max(0.18, Math.cos(worldTime * Math.PI * 2.0) * 0.5 + 0.5);
         float depthSky = y < 56 ? Math.max(0.14f, (y - 16) / 40.0f) : 1.0f;
         float sky = depthSky;
@@ -1622,7 +1622,7 @@ public final class MarshintineGameApp {
             float grR = preview ? previewGrass[0] : chunkGrassR[lx][lz];
             float grG = preview ? previewGrass[1] : chunkGrassG[lx][lz];
             float grB = preview ? previewGrass[2] : chunkGrassB[lx][lz];
-            boolean adjSnow = (x != 0 || z != 0) && OptifineVisualEngine.hasAdjacentSnow(chunkWorld, x, y, z);
+            boolean adjSnow = (x != 0 || z != 0) && MarshintineBraes.hasAdjacentSnow(chunkWorld, x, y, z);
             baseR = (adjSnow ? 0.86f : grR) * lit * rTint * (betterGrassSide ? shade : 1f);
             baseG = (adjSnow ? 0.90f : grG) * lit * gTint * (betterGrassSide ? shade : 1f);
             baseB = (adjSnow ? 0.96f : grB) * lit * bTint * (betterGrassSide ? shade : 1f);

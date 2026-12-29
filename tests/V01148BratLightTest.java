@@ -139,7 +139,7 @@ public class V01148BratLightTest {
         check(set.contains("BETTER LIGHT: ") && set.contains("GameOptions.betterLight = !GameOptions.betterLight"), "the option has a button");
 
         // --- a real mesh: a torch on a floor; the floor's top faces near it change light from corner to corner
-        OptifineVisualEngine.smoothLighting = true;
+        MarshintineBraes.smoothLighting = true;
         int[][] scene = {{8, 8, 13, 0, -4}};
         float[] smoothOn = cornerSpread(V0113Mesh.build(scene));
         MarshintineBetterLight.enabled = false;

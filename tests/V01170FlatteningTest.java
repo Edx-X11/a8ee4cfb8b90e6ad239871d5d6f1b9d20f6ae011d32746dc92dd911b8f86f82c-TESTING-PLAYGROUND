@@ -225,7 +225,7 @@ public class V01170FlatteningTest {
             InfiniteChunkWorld.Chunk lc = lw.chunks.get(InfiniteChunkWorld.key(0, 0));
             lv[v] = MarshintineMeshBuilder.build(MarshintineMeshBuilder.captureSnapshot(lw, lc, 1L, 0, 0, 0, 0, 0.5f), 1).opaqueVertices;
         }
-        check("the top of a block under leaves is still drawn (seen through the leaves' gaps)", lv[0] > lv[1] && mesh.contains("if (n == LEAVES || n == (byte) 97) return s != n || !OptifineVisualEngine.smartLeaves;"));
+        check("the top of a block under leaves is still drawn (seen through the leaves' gaps)", lv[0] > lv[1] && mesh.contains("if (n == LEAVES || n == (byte) 97) return s != n || !MarshintineBraes.smartLeaves;"));
 
         System.out.println("== V01170FlatteningTest: " + (fail == 0 ? "ALL " + pass + " CHECKS PASSED" : fail + " FAILED, " + pass + " passed"));
         if (fail > 0) System.exit(1);

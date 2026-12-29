@@ -556,6 +556,9 @@ public final class MarshintineMeshBuilder {
                     } else if (b == (byte) MarshintineStates114.STONE_HOST && MarshintineLibrary.lectern(s.metaLocal(lx, y, lz))) {   /* v0.1.142 the lectern's model */
                         lightCell(opaque, lx, y, lz, specialSkyLight(lx, y, lz), sampleLightAtLocal(lx, y, lz));
                         emitLectern(lx, y, lz, s.metaLocal(lx, y, lz));
+                    } else if ((b == LEAVES || b == (byte) 97) && MarshintineBraes.bushyLeaves && leafOutside(lx, y, lz)) {   /* v0.1.192 Grassy Braes: bushy leaves */
+                        lightCell(opaque, lx, y, lz, specialSkyLight(lx, y, lz), sampleLightAtLocal(lx, y, lz));
+                        emitBushy(lx, y, lz, b, s.ext != null ? s.extLocal(lx, y, lz) : 0);
                     }
                 }
             }
@@ -1189,7 +1192,7 @@ public final class MarshintineMeshBuilder {
         if (b == GRASS && dir >= 2 && y > 1) {
             int gx = lx + (dir == 4 ? 1 : (dir == 5 ? -1 : 0));
             int gz = lz + (dir == 2 ? 1 : (dir == 3 ? -1 : 0));
-            betterGrassSide = OptifineVisualEngine.betterGrass && snap.getLocal(gx, y - 1, gz) == GRASS;
+            betterGrassSide = MarshintineBraes.betterGrass && snap.getLocal(gx, y - 1, gz) == GRASS;
         }
         if (betterGrassSide) {
             uTile = 0; vTile = 0;
@@ -1202,7 +1205,7 @@ public final class MarshintineMeshBuilder {
         float baseR = shade * lit * rTint, baseG = shade * lit * gTint, baseB = shade * lit * bTint;
         int ci = lx * 16 + lz;
         if (b == GRASS && (dir == 0 || betterGrassSide)) {
-            boolean adjSnow = OptifineVisualEngine.betterSnow &&
+            boolean adjSnow = MarshintineBraes.betterSnow &&
                     (snap.getLocal(lx + 1, y, lz) == SNOW_BLOCK || snap.getLocal(lx - 1, y, lz) == SNOW_BLOCK
                     || snap.getLocal(lx, y, lz + 1) == SNOW_BLOCK || snap.getLocal(lx, y, lz - 1) == SNOW_BLOCK);
             float m = betterGrassSide ? shade : 1f;
@@ -1244,7 +1247,7 @@ public final class MarshintineMeshBuilder {
         out.smooth = false;
         int colour = MarshintineLightColours.colourOf(out.blk); float lvl = MarshintineLightColours.levelOf(out.blk);
         out.fr = lvl * MarshintineLightColours.PALETTE[colour * 3]; out.fg = lvl * MarshintineLightColours.PALETTE[colour * 3 + 1]; out.fb = lvl * MarshintineLightColours.PALETTE[colour * 3 + 2];
-        if (!MarshintineBetterLight.enabled || !OptifineVisualEngine.smoothLighting) return;
+        if (!MarshintineBetterLight.enabled || !MarshintineBraes.smoothLighting) return;
         byte self = snap.getLocal(lx, y, lz);
         if (isLightEmitter(self) && MarshintineBlockStates.emitsLight(self & 0xFF, snap.metaLocal(lx, y, lz))) {   // a light glows in its own colour, evenly
             float[] own = MarshintineBetterLight.emitterRgb(self & 0xFF);
@@ -1271,7 +1274,7 @@ public final class MarshintineMeshBuilder {
     }
 
     /** v0.1.148: Better Light blends light colours per vertex (the shader reads the r, g, b channel instead of the palette). */
-    static boolean blendLight() { return MarshintineBetterLight.enabled && OptifineVisualEngine.smoothLighting; }
+    static boolean blendLight() { return MarshintineBetterLight.enabled && MarshintineBraes.smoothLighting; }
     private static int q8(float v) { return Math.round(clamp01(v) * 255f); }
 
     /** Light for a whole special block (torch, plant, model): the level as before, and with Better Light the blended colour there. */
@@ -1540,7 +1543,7 @@ public final class MarshintineMeshBuilder {
 
     /** Mirrors HorizonVertexAo.sampleFaceAo but reads the immutable snapshot. */
     private void sampleFaceAo(int lx, int y, int lz, int dir, float[] out) {
-        if (!HorizonVertexAo.enabled || !OptifineVisualEngine.smoothLighting) {
+        if (!HorizonVertexAo.enabled || !MarshintineBraes.smoothLighting) {
             out[0] = out[1] = out[2] = out[3] = 1f;
             return;
         }
@@ -1597,7 +1600,7 @@ public final class MarshintineMeshBuilder {
         byte n = snap.getLocal(lx, y, lz);
         if (n == ICE) return s != ICE;                     // solid faces show through ice; ice-to-ice faces are culled
         if (n == ROSE_GLASS_B) return s != ROSE_GLASS_B;   // rose glass panes join seamlessly (v0.1.5)
-        if (n == LEAVES || n == (byte) 97) return s != n || !OptifineVisualEngine.smartLeaves;   /* v0.1.170 fix: leaves have holes, so what's behind them keeps its faces (the ground under fallen leaves showed the void); Smart Leaves still hides the faces between two leaf blocks */
+        if (n == LEAVES || n == (byte) 97) return s != n || !MarshintineBraes.smartLeaves;   /* v0.1.170 fix: leaves have holes, so what's behind them keeps its faces (the ground under fallen leaves showed the void); Smart Leaves still hides the faces between two leaf blocks */
         if (n == CLEAR_GLASS) return s != CLEAR_GLASS || curFlat != snap.extLocal(lx, y, lz);   /* v0.1.171: two kinds of glass show the face between them */     /* v0.1.170 fix: the faces next to clear glass were culled as if it were stone, so you saw through them into the void; glass-to-glass still joins */
         if (n == WATER || WATERLOGGED[n & 0xFF]) return s != WATER;
         if (OPEN[n & 0xFF]) return true;
@@ -1805,7 +1808,7 @@ public final class MarshintineMeshBuilder {
             int nx = lx + d[k][0], nz = lz + d[k][1];
             if (slabCovers(nx, y, nz) || slabNeighbour(nx, y, nz)) continue;
             float shade = k < 2 ? 0.8f : 0.6f;
-            boolean green = mat == GRASS && OptifineVisualEngine.betterGrass && (snap.getLocal(nx, y - 1, nz) == GRASS);
+            boolean green = mat == GRASS && MarshintineBraes.betterGrass && (snap.getLocal(nx, y - 1, nz) == GRASS);
             int[] tl = green ? top : side;
             float su = tl[0] / 16f, sv = tl[1] / 16f, su1 = su + t, svh = sv + t * h;
             if (green) col(clamp01(tr * shade), clamp01(tg * shade), clamp01(tb * shade)); else col(shade, shade, shade);
@@ -2621,6 +2624,25 @@ public final class MarshintineMeshBuilder {
         v(x + b, y0, z + 0.5f, u0, v1); v(x + a, y0, z + 0.5f, u1, v1); v(x + a, y1, z + 0.5f, u1, v0); v(x + b, y1, z + 0.5f, u0, v0);
     }
 
+    /** v0.1.192: whether a leaf block has open air on any side (only the outside of a tree gets bushy). */
+    private boolean leafOutside(int lx, int y, int lz) {
+        return snap.getLocal(lx + 1, y, lz) == AIR || snap.getLocal(lx - 1, y, lz) == AIR || snap.getLocal(lx, y + 1, lz) == AIR
+                || snap.getLocal(lx, y, lz + 1) == AIR || snap.getLocal(lx, y, lz - 1) == AIR || snap.getLocal(lx, y - 1, lz) == AIR;
+    }
+    /** v0.1.192: two crossed planes of the leaf texture, a little bigger than the block, so the tree's edge is soft and full. */
+    private void emitBushy(int lx, int y, int lz, byte b, int flatId) {
+        int ci = lx * 16 + lz;
+        float r, g, bl;
+        if (b == 97) { r = 0.98f; g = 0.66f; bl = 0.80f; }
+        else if (flatId != 0 && MarshintineFlatBlocks.ownColour(flatId)) { r = g = bl = 0.92f; }
+        else { r = leafR[ci]; g = leafG[ci]; bl = leafB[ci]; }
+        int h = (snap.baseWx + lx) * 73856093 ^ y * 19349663 ^ (snap.baseWz + lz) * 83492791;
+        float jx = ((h >>> 3) & 7) / 7f * 0.16f - 0.08f, jz = ((h >>> 7) & 7) / 7f * 0.16f - 0.08f, k = 0.86f + ((h >>> 11) & 3) * 0.04f;
+        col(r * k, g * k, bl * k);
+        MarshintineFlatBlocks.Def fd = flatId != 0 ? MarshintineFlatBlocks.get(flatId) : null;
+        int[] uv = fd != null ? MarshintineAtlasExt.tile(fd.side()) : tileUv(b, 0);
+        crossSprite(snap.baseWx + lx + 0.5f + jx, y - 0.11f, snap.baseWz + lz + 0.5f + jz, 0.62f, 1.22f, uv[0], uv[1]);
+    }
     private void crossSprite(float cx, float y0, float cz, float hw, float h, int tx, int ty) {
         float u0 = tx * T16, v0 = ty * T16, u1 = u0 + T16 * 0.999f, v1 = v0 + T16 * 0.999f;
         float y1 = y0 + h;

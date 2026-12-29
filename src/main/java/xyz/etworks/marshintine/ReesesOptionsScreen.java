@@ -20,19 +20,19 @@ public final class ReesesOptionsScreen {
             if (activeTab == 0) SodiumRendererOpt.renderDistance = (SodiumRendererOpt.renderDistance >= 10) ? 3 : SodiumRendererOpt.renderDistance + 1;
             else if (activeTab == 1) { ContinuityCtm.enabled = !ContinuityCtm.enabled; if (onRebuildAll != null) onRebuildAll.run(); }
             else if (activeTab == 2) SodiumRendererOpt.frustumCulling = !SodiumRendererOpt.frustumCulling;
-            else if (activeTab == 3) SodiumRendererOpt.showFpsHud = !SodiumRendererOpt.showFpsHud; else { OptifineVisualEngine.betterGrass = !OptifineVisualEngine.betterGrass; if (onRebuildAll != null) onRebuildAll.run(); }
+            else if (activeTab == 3) SodiumRendererOpt.showFpsHud = !SodiumRendererOpt.showFpsHud; else { MarshintineBraes.betterGrass = !MarshintineBraes.betterGrass; if (onRebuildAll != null) onRebuildAll.run(); }
             return true;
         }
         if (mx >= px0 + 20 && mx <= px0 + 440 && my >= py0 + 124 && my <= py0 + 158) {
             if (activeTab == 0) SodiumRendererOpt.fogEnabled = !SodiumRendererOpt.fogEnabled;
             else if (activeTab == 1) SodiumRendererOpt.weatherParticles = !SodiumRendererOpt.weatherParticles;
             else if (activeTab == 2) SmoothScrollMath.enabled = !SmoothScrollMath.enabled;
-            else if (activeTab == 3) BetterStatsTracker.statsOpen = !BetterStatsTracker.statsOpen; else { OptifineVisualEngine.betterSnow = !OptifineVisualEngine.betterSnow; OptifineVisualEngine.smartLeaves = !OptifineVisualEngine.smartLeaves; if (onRebuildAll != null) onRebuildAll.run(); }
+            else if (activeTab == 3) BetterStatsTracker.statsOpen = !BetterStatsTracker.statsOpen; else { MarshintineBraes.betterSnow = !MarshintineBraes.betterSnow; MarshintineBraes.smartLeaves = !MarshintineBraes.smartLeaves; if (onRebuildAll != null) onRebuildAll.run(); }
             return true;
         }
         if (mx >= px0 + 20 && mx <= px0 + 440 && my >= py0 + 168 && my <= py0 + 202) {
             if (activeTab == 0) SoundEngine.masterVolume = (SoundEngine.masterVolume >= 1.0f) ? 0.0f : Math.round((SoundEngine.masterVolume + 0.25f) * 100f) / 100f;
-            else if (activeTab == 4) { OptifineVisualEngine.emissiveTextures = !OptifineVisualEngine.emissiveTextures; OptifineLagometer.enabled = !OptifineLagometer.enabled; if (onRebuildAll != null) onRebuildAll.run(); } else mouseSensitivity = (mouseSensitivity >= 0.24f) ? 0.06f : Math.round((mouseSensitivity + 0.03f) * 100f) / 100f;
+            else if (activeTab == 4) { MarshintineBraes.emissiveTextures = !MarshintineBraes.emissiveTextures; OptifineLagometer.enabled = !OptifineLagometer.enabled; if (onRebuildAll != null) onRebuildAll.run(); } else mouseSensitivity = (mouseSensitivity >= 0.24f) ? 0.06f : Math.round((mouseSensitivity + 0.03f) * 100f) / 100f;
             return true;
         }
         // Done button
@@ -71,17 +71,17 @@ public final class ReesesOptionsScreen {
             case 0 -> "RENDER DISTANCE: " + SodiumRendererOpt.renderDistance + " CHUNKS";
             case 1 -> "CONTINUITY CONNECTED TEXTURES: " + (ContinuityCtm.enabled ? "ON" : "OFF");
             case 2 -> "SODIUM FRUSTUM CULLING: " + (SodiumRendererOpt.frustumCulling ? "ON" : "OFF");
-            case 3 -> "SODIUM EXTRA FPS HUD: " + (SodiumRendererOpt.showFpsHud ? "ON" : "OFF"); default -> "RBIFLICKERS BETTER GRASS: " + (OptifineVisualEngine.betterGrass ? "ON" : "OFF");
+            case 3 -> "SODIUM EXTRA FPS HUD: " + (SodiumRendererOpt.showFpsHud ? "ON" : "OFF"); default -> "RBIFLICKERS BETTER GRASS: " + (MarshintineBraes.betterGrass ? "ON" : "OFF");
         };
         String row2 = switch (activeTab) {
             case 0 -> "HIGHLAND ATMOSPHERIC FOG: " + (SodiumRendererOpt.fogEnabled ? "ON" : "OFF");
             case 1 -> "WEATHER RAIN & SNOW PARTICLES: " + (SodiumRendererOpt.weatherParticles ? "ON" : "OFF");
             case 2 -> "SMOOTH SCROLLING REFURBISHED: " + (SmoothScrollMath.enabled ? "ON" : "OFF");
-            case 3 -> "VIEW BETTERSTATS SUMMARY (L)"; default -> "BETTER SNOW & SMART LEAVES: " + (OptifineVisualEngine.betterSnow ? "ON" : "OFF");
+            case 3 -> "VIEW BETTERSTATS SUMMARY (L)"; default -> "BETTER SNOW & SMART LEAVES: " + (MarshintineBraes.betterSnow ? "ON" : "OFF");
         };
         drawOptionBar(ui, px0 + 20, py0 + 80, 420, 34, row1);
         drawOptionBar(ui, px0 + 20, py0 + 124, 420, 34, row2);
-                String row3 = (activeTab == 0) ? ("MASTER AUDIO VOLUME: " + Math.round(SoundEngine.masterVolume * 100) + "%") : (activeTab == 4 ? ("EMISSIVE ORES & LAGOMETER: " + (OptifineVisualEngine.emissiveTextures ? "ON" : "OFF")) : ("MOUSE SENSITIVITY: " + Math.round(mouseSensitivity * 1000) + "%"));
+                String row3 = (activeTab == 0) ? ("MASTER AUDIO VOLUME: " + Math.round(SoundEngine.masterVolume * 100) + "%") : (activeTab == 4 ? ("EMISSIVE ORES & LAGOMETER: " + (MarshintineBraes.emissiveTextures ? "ON" : "OFF")) : ("MOUSE SENSITIVITY: " + Math.round(mouseSensitivity * 1000) + "%"));
         drawOptionBar(ui, px0 + 20, py0 + 168, 420, 34, row3);
         ui.drawText(px0 + 24, py0 + 214, "CULLED CHUNKS THIS FRAME: " + SodiumRendererOpt.culledChunksThisFrame + "  [F1: HIDE HUD]", 1.3f, 0.52f, 0.92f, 0.72f);
 

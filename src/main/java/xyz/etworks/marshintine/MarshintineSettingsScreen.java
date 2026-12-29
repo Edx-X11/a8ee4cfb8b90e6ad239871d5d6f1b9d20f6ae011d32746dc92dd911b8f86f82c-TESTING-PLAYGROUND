@@ -257,7 +257,7 @@ public class MarshintineSettingsScreen {
             }
             case RBIFLICKERS -> {
                 int y = top;
-                out.add(button(left, y, BW, "BETTER GRASS: " + onOff(GameOptions.betterGrass), () -> { GameOptions.betterGrass = !GameOptions.betterGrass; GameOptions.apply(); remeshRequested = true; }));
+                out.add(button(left, y, BW, "GRASSY BRAES: " + onOff(GameOptions.betterGrass), () -> { GameOptions.betterGrass = !GameOptions.betterGrass; GameOptions.apply(); remeshRequested = true; }));
                 out.add(button(right, y, BW, "BETTER SNOW: " + onOff(GameOptions.betterSnow), () -> { GameOptions.betterSnow = !GameOptions.betterSnow; GameOptions.apply(); remeshRequested = true; }));
                 y += ROW;
                 out.add(button(left, y, BW, "SMART LEAVES: " + onOff(GameOptions.smartLeaves), () -> { GameOptions.smartLeaves = !GameOptions.smartLeaves; GameOptions.apply(); remeshRequested = true; }));
@@ -267,6 +267,7 @@ public class MarshintineSettingsScreen {
                 out.add(button(right, y, BW, "LAGOMETER: " + onOff(GameOptions.lagometer), () -> { GameOptions.lagometer = !GameOptions.lagometer; GameOptions.apply(); }));
                 y += ROW;
                 out.add(button(left, y, BW, "FPS BADGE: " + onOff(GameOptions.fpsHud), () -> { GameOptions.fpsHud = !GameOptions.fpsHud; GameOptions.apply(); }));
+                out.add(button(right, y, BW, "LEAVES: " + (GameOptions.bushyLeaves ? "BUSHY" : "FLAT"), () -> { GameOptions.bushyLeaves = !GameOptions.bushyLeaves; GameOptions.apply(); remeshRequested = true; }));   /* v0.1.192 Grassy Braes */
                 y += ROW + 24;
                 out.add(button(cx - BW / 2, y, BW, "DONE", MarshintineSettingsScreen::done));
             }

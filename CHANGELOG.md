@@ -18,6 +18,14 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.192: Grassy Braes, Bushy Leaves
+
+- **Bushy leaves.** The outside of every tree now has soft crossed sprigs of leaves poking past the block edges, each turned and shaded a little differently, so trees look full instead of boxy. Blossom stays pink and the woods keep their own colours.
+- Switch back to flat leaves in Options, RBIFlickers, Leaves.
+- **Better Grass is now called Grassy Braes.** Same setting: grass grows down over a block's side where the grass carries on below.
+- 10 new checks.
+- Removed Attam.
+
 ## Alpha v0.1.191: Cozy IV, Croft Furniture
 
 - **Croft Chair and Milking Stool.** Use one with an empty hand to sit down; sneak to get up.

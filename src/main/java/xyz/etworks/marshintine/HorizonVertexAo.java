@@ -22,7 +22,7 @@ public final class HorizonVertexAo {
 
     // Returns [v0, v1, v2, v3] corner multipliers matching the 4 vertices emitted in drawFace()
     public static float[] sampleFaceAo(InfiniteChunkWorld world, int x, int y, int z, int dir) {
-        if (!enabled || !OptifineVisualEngine.smoothLighting || world == null) return new float[]{1f, 1f, 1f, 1f};
+        if (!enabled || !MarshintineBraes.smoothLighting || world == null) return new float[]{1f, 1f, 1f, 1f};
         return switch (dir) {
             case 0 -> new float[]{ // Top (+Y): (x,y+1,z), (x,y+1,z+1), (x+1,y+1,z+1), (x+1,y+1,z)
                 curve(occludes(world, x - 1, y + 1, z), occludes(world, x, y + 1, z - 1), occludes(world, x - 1, y + 1, z - 1)),

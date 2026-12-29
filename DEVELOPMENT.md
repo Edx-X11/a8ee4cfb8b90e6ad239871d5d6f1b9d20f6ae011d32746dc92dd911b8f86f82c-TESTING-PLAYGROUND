@@ -86,7 +86,8 @@ section per fix (what broke, where, what must stay). Read the newest ones before
 - v0.1.189 Cozy II: glimmers, flutterbies, lamp moths, the dawn chorus and heavier blossom petal falls.
 - v0.1.190 Cozy III: rain on the roof, crickets and frogs on warm nights, rainbows after showers.
 - v0.1.191 Cozy IV: chairs and stools you sit on, tables, shelves, the stone fireplace, window boxes, bunting and rag rugs.
-- Next: v0.1.192 Grassy Braes (grass over hillside edges, smoother biome colour blending, snow that sits right round plants), fuller leaves and palette styles; then HD packs and Named Wares, Fast Lane (renderer, memory, worldgen and structure speed, renames), Hearth Light shader packs and the OptiFine-format layer, then Feats.
+- v0.1.192 Grassy Braes: bushy leaves, and the land-look switches renamed to our own names.
+- Next: v0.1.193 Fast Lane I (renames of borrowed names, memory sharing for block models and definitions, log writing off the game thread, cheaper far mob AI, discrete GPU preference); then Named Wares and HD packs, Hearth Light shader packs and the OptiFine-format layer, then Feats.
 - Then:
   brewing and the copper still, pack sync and Server Textures for servers.
 - Before release: **Profiles and Stores**. Store builds for Steam (Steamworks), Epic (Epic Online Services), GOG

@@ -71,7 +71,7 @@ public final class HorizonWildlifeSystem {
 
     public static void render(InfiniteChunkWorld world, int terrainTexId) {
         for (Critter c : CRITTERS) if (!c.isTrout) HorizonShadowRenderer.drawContactShadow(world, c.x, c.y, c.z, 0.50f);
-        for (Critter c : CRITTERS) { glPushMatrix(); glTranslated(c.x, c.y, c.z); glRotatef(180f - c.yaw, 0, 1, 0); if (c.isTrout) HorizonEntityRenderer.renderLochTrout(terrainTexId, c.phase); else HorizonEntityRenderer.renderHighlandCoo(terrainTexId, c.phase, OptifineVisualEngine.getEntityCoatTint(c.hashCode(), true)); glPopMatrix(); }
+        for (Critter c : CRITTERS) { glPushMatrix(); glTranslated(c.x, c.y, c.z); glRotatef(180f - c.yaw, 0, 1, 0); if (c.isTrout) HorizonEntityRenderer.renderLochTrout(terrainTexId, c.phase); else HorizonEntityRenderer.renderHighlandCoo(terrainTexId, c.phase, MarshintineBraes.getEntityCoatTint(c.hashCode(), true)); glPopMatrix(); }
     }
 
     private static void drawBox(float x0, float y0, float z0, float x1, float y1, float z1) {
