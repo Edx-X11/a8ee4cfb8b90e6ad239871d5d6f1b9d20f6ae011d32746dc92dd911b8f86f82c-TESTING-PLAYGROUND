@@ -2666,10 +2666,11 @@ public final class MarshintineGameApp {
         if (MarshintineLanterns.isLantern(flat) && held == 0) {   /* v0.1.195 a lantern: change its glow, or (sneaking) hang it up / stand it down */
             int m = chunkWorld.getMeta(x, y, z);
             m = sneak ? m ^ MarshintineLanterns.HANGING : MarshintineLanterns.withColour(m, MarshintineLanterns.colour(m) + 1);
+            feat(sneak ? (MarshintineLanterns.hanging(m) ? "lantern_hung" : "lantern_stood") : "lantern_recoloured");   /* v0.1.200 Feats */
             chunkWorld.setMeta(x, y, z, m); net.sendBlock(x, y, z, flat); SoundEngine.playBlock(PLANKS, false); swingTimer = 1f; return true;
         }
         if (MarshintineHome.seat(flat) && held == 0 && chairSeat == null && riding == null && piloting == null && !sneak) {   /* v0.1.191 sit down */
-            chairSeat = new int[]{x, y, z}; swingTimer = 0f; chat.addMessage("SNEAK TO STAND UP"); return true;
+            chairSeat = new int[]{x, y, z}; feat("sat_down"); swingTimer = 0f; chat.addMessage("SNEAK TO STAND UP"); return true;
         }
         if (flat == MarshintineCozy.KETTLE) {   /* v0.1.188 the Copper Kettle */
             boolean heated = MarshintineLarder.heatsBelow(chunkWorld, x, y, z);
@@ -2968,7 +2969,18 @@ public final class MarshintineGameApp {
     int[] atlasPixels; int atlasW, atlasH; final int[] debrisColors = new int[256];
 
     /** v0.1.188 Cozy I: tall smoke from fires and stove pipes, a crackle when one is near, halos round lights, steam off kettles. */
+    /** v0.1.200 Feats: a game event for the Compendium and for scripts (each one is told once a session). */
+    final java.util.Set<String> featsTold = new java.util.HashSet<>();
+    void feat(String event) { if (featsTold.add(event)) MarshintineScripting.fire(event, new java.util.LinkedHashMap<>()); }
+    float featTimer;
     void cozyTick(MarshintineParticles P, float dt) {
+        featTimer += dt;
+        if (featTimer >= 1f) { featTimer = 0f;   /* once a second: the moments the Hearth & Home feats are about */
+            if (MarshintineRainbow.strength() > 0.3f) feat("rainbow_seen");
+            if (MarshintineRainAudio.roof > 0.5f && weather.current == WeatherSystem.Weather.RAIN) feat("rain_on_roof");
+            if (MarshintineAmbience.dawn > 0.5f) feat("dawn_chorus");
+            if (MarshintineCritters.count(MarshintineCritters.Kind.GLIMMER) >= 12) feat("glimmers_seen");
+        }
         MarshintineCozy.HALOS.clear();
         double nearest = 99, wx = Math.sin(worldTime * 7.0) * 0.6, wz = Math.cos(worldTime * 5.0) * 0.4;
         for (int[] f : nearFires) {
@@ -3867,7 +3879,7 @@ public final class MarshintineGameApp {
         int id = menu.invIds[selectedSlot] & 0xFFFF;
         if (MarshintineCozy.isTea(id) && menu.invCounts[selectedSlot] > 0) {   /* v0.1.188 tea: drunk whenever you like, and the cup comes back */
             hungerState.eat(MarshintineFood.hunger(id), MarshintineFood.saturation(id)); playerHunger = hungerState.hunger;
-            float mend = MarshintineCozy.drink(id);
+            float mend = MarshintineCozy.drink(id); feat("tea_drunk");   /* v0.1.200 Feats */
             if (mend > 0) playerHealth = Math.min(ToolAttributeSystem.maxPlayerHealth, playerHealth + Math.round(mend));
             if (id == MarshintineCozy.GLOWBELL_TEA) veil.alchemy.active.merge(0, MarshintineCozy.GLOW_SECONDS, Math::max);
             menu.invCounts[selectedSlot]--; if (menu.invCounts[selectedSlot] == 0) menu.invIds[selectedSlot] = 0;

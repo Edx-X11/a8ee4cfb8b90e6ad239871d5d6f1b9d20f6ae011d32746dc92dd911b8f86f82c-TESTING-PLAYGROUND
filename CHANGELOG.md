@@ -18,6 +18,15 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.200: Feats
+
+- **Feats:** the Highland Compendium's achievements are now called feats. When you earn one, a FEAT EARNED! toast slides in.
+- **A new Hearth & Home page** with sixteen feats for the cozy side of life: put the kettle on, a wee cuppa, take a seat, lamplighter, a splash of colour, hung on a chain, what's in a name, snug as a bug (rain on your own roof), after the rain (a rainbow), the dawn chorus, summer glimmers and more.
+- Each of those moments is also sent to scripts as an event, so data packs can react to them.
+- **Audit:** resource packs in zips now stay open once instead of being opened again on every texture reload.
+- 11 new checks.
+- Removed Attam.
+
 ## Alpha v0.1.199: Marshintine Development Art
 
 - **Marshintine Development Art,** the game's whole look as a resource pack: about 2,000 pictures, each its own PNG and named after what it is (peat.png, alder_log_side.png, iron_lantern.png), including all the art the game paints for itself.

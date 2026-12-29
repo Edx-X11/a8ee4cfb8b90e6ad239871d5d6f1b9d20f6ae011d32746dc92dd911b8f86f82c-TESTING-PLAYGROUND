@@ -1440,6 +1440,7 @@ return true;
         MarshintineAnvil.Work wk = anvilWork();
         if (wk == null || cursorId != 0 || !MarshintineAnvil.pay(wk)) return false;
         cursorId = wk.id(); cursorCount = wk.count(); cursorTag = wk.tag();
+        if (MarshintineItemNames.of(wk.tag()) != null && !java.util.Objects.equals(MarshintineItemNames.of(wk.tag()), MarshintineItemNames.of(anvilTags[0]))) MarshintineScripting.fire("item_named", new java.util.LinkedHashMap<>());   /* v0.1.200 Feats */
         anvilCounts[0] -= wk.takeLeft(); if (anvilCounts[0] <= 0) { anvilIds[0] = 0; anvilCounts[0] = 0; anvilTags[0] = 0; }
         anvilCounts[1] -= wk.takeRight(); if (anvilCounts[1] <= 0) { anvilIds[1] = 0; anvilCounts[1] = 0; anvilTags[1] = 0; }
         SoundEngine.playBlock(MarshintineGameApp.STONE, false); SoundEngine.playChime(0.7, 0.6f);

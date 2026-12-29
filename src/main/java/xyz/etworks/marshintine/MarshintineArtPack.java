@@ -173,6 +173,7 @@ public final class MarshintineArtPack {
     }
 
     // ---- applying packs -------------------------------------------------------------------------------------------------
+    static final Map<Path, FileSystem> ZIPS = new HashMap<>();
     /** Each pack's picture folders, in name order (folders and zips). */
     static List<Path> packRoots(Path gameRoot) {
         List<Path> roots = new ArrayList<>();
@@ -182,7 +183,7 @@ public final class MarshintineArtPack {
             for (Path p : s.sorted().toList()) {
                 try {
                     if (Files.isDirectory(p)) roots.add(p);
-                    else if (p.toString().toLowerCase(Locale.ROOT).endsWith(".zip")) { FileSystem fs = FileSystems.newFileSystem(p); Path top = fs.getPath("/"); try (var t = Files.list(top)) { List<Path> kids = t.toList(); roots.add(kids.size() == 1 && Files.isDirectory(kids.get(0)) && !kids.get(0).getFileName().toString().startsWith("marshintine") ? kids.get(0) : top); } }
+                    else if (p.toString().toLowerCase(Locale.ROOT).endsWith(".zip")) { FileSystem fs = ZIPS.get(p); if (fs == null || !fs.isOpen()) { fs = FileSystems.newFileSystem(p); ZIPS.put(p, fs); }   /* one open zip per pack, reused (v0.1.200 audit: no handle leak on each reload) */ Path top = fs.getPath("/"); try (var t = Files.list(top)) { List<Path> kids = t.toList(); roots.add(kids.size() == 1 && Files.isDirectory(kids.get(0)) && !kids.get(0).getFileName().toString().startsWith("marshintine") ? kids.get(0) : top); } }
                 } catch (Exception ignored) { }
             }
         } catch (IOException ignored) { }

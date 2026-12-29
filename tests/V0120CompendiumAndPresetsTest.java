@@ -24,8 +24,8 @@ public class V0120CompendiumAndPresetsTest {
         Set<MarshintineCompendium.Tab> tabs = EnumSet.noneOf(MarshintineCompendium.Tab.class);
         Set<String> ids = new HashSet<>();
         for (MarshintineCompendium.Adv x : MarshintineCompendium.ALL) { tabs.add(x.tab()); ids.add(x.id()); }
-        check(tabs.size() == 5 && ids.size() == MarshintineCompendium.ALL.size() && MarshintineCompendium.ALL.size() >= 30, "the Compendium has " + MarshintineCompendium.ALL.size() + " advancements in 5 tabs, ids unique");
-        check(MarshintineCompendium.PAGES.length == 7 && MarshintineCompendium.PAGES[5].equals("BESTIARY") && MarshintineCompendium.PAGES[6].equals("ALMANAC"), "plus a bestiary and a biome almanac");
+        check(tabs.size() == MarshintineCompendium.Tab.values().length && tabs.size() >= 5 && ids.size() == MarshintineCompendium.ALL.size() && MarshintineCompendium.ALL.size() >= 30, "the Compendium has " + MarshintineCompendium.ALL.size() + " advancements in " + tabs.size() + " tabs, ids unique");
+        int nt = MarshintineCompendium.Tab.values().length; check(MarshintineCompendium.PAGES.length == nt + 2 && MarshintineCompendium.PAGES[nt].equals("BESTIARY") && MarshintineCompendium.PAGES[nt + 1].equals("ALMANAC"), "plus a bestiary and a biome almanac");
         // every trigger is well formed and every item / block / biome it names exists
         boolean ok = true; StringBuilder bad = new StringBuilder();
         Set<String> biomeIds = new HashSet<>(); for (BiomeProvider.Biome b : BiomeProvider.Biome.values()) biomeIds.add(MarshintineBiomeConfig.id(b).replace("marshintine:", ""));
@@ -65,8 +65,8 @@ public class V0120CompendiumAndPresetsTest {
         Files.writeString(f, "done first_steps\ndone hacked_id\nkill drovi -5\nkill baa notanumber\nplaced x\n");
         MarshintineCompendium junk = MarshintineCompendium.load(f);
         check(junk.done.equals(Set.of("first_steps")) && junk.kills.getOrDefault("drovi", 0) == 0, "a damaged file loads what it can and nothing invented");
-        List<String> almanac = back.pageLines(6, biomeIds.toArray(new String[0]));
-        List<String> best = back.pageLines(5, new String[0]);
+        List<String> almanac = back.pageLines(MarshintineCompendium.Tab.values().length + 1, biomeIds.toArray(new String[0]));
+        List<String> best = back.pageLines(MarshintineCompendium.Tab.values().length, new String[0]);
         check(almanac.get(0).startsWith("BIOMES VISITED: 5 OF ") && best.stream().anyMatch(l -> l.startsWith("STORM SENTINEL") && l.contains("DEFEATED 1")), "the almanac and bestiary pages show progress");
         String in = src("MarshintineInputHandler.java"), g = src("MarshintineGameApp.java");
         check((in.contains("GLFW_KEY_L && action == GLFW_PRESS && app.menu.screen == BetaMenuSystem.Screen.IN_GAME && !app.chat.isOpen()) { MarshintineCompendium.open") && in.contains("GLFW_KEY_K")) || (in.contains("GameOptions.Key.COMPENDIUM.code && action == GLFW_PRESS && app.menu.screen == BetaMenuSystem.Screen.IN_GAME && !app.chat.isOpen()) { MarshintineCompendium.open") && GameOptions.Key.COMPENDIUM.defaultCode == org.lwjgl.glfw.GLFW.GLFW_KEY_L && GameOptions.Key.STATS.defaultCode == org.lwjgl.glfw.GLFW.GLFW_KEY_K), "L opens the Compendium (statistics moved to K; rebindable from v0.1.27)");

@@ -16,8 +16,8 @@ import static org.lwjgl.opengl.GL11.*;
  */
 public final class MarshintineCompendium {
 
-    public enum Tab { HIGHLANDS, DEPTHS, SKIES, CRAFT, BATTLE }
-    public static final String[] PAGES = {"HIGHLANDS", "DEPTHS", "SKIES", "CRAFT & BUILD", "BATTLE", "BESTIARY", "ALMANAC"};
+    public enum Tab { HIGHLANDS, DEPTHS, SKIES, CRAFT, BATTLE, HEARTH }
+    public static final String[] PAGES = {"HIGHLANDS", "DEPTHS", "SKIES", "CRAFT & BUILD", "BATTLE", "HEARTH & HOME", "BESTIARY", "ALMANAC"};   /* v0.1.200 Feats: Hearth & Home */
 
     /** An advancement: it is earned when its trigger fires ({@code kind:arg}). */
     public record Adv(String id, Tab tab, String title, String desc, String trigger) { }
@@ -110,7 +110,24 @@ public final class MarshintineCompendium {
             new Adv("last_vespers", Tab.BATTLE, "Last Vespers", "Silence the Vesper Wraith in the cathedral's crypt.", "kill:vesper_wraith"),   // v0.1.38
             new Adv("last_decree", Tab.BATTLE, "The Last Decree", "Bring down the Drowned Regent on its throne in Ardcraig.", "kill:drowned_regent"),   // v0.1.51
             new Adv("crawler", Tab.BATTLE, "Mould Remover", "Defeat a Mould Crawler.", "kill:mould_crawler"),   // v0.1.23
-            new Adv("voidsilver_armour", Tab.BATTLE, "Clad in the Void", "Carry a Voidsilver Chestplate.", "have:voidsilver_chestplate"));   // v0.1.24
+            new Adv("voidsilver_armour", Tab.BATTLE, "Clad in the Void", "Carry a Voidsilver Chestplate.", "have:voidsilver_chestplate"),   // v0.1.24
+            /* v0.1.200 Feats: Hearth & Home, the cozy side of the Highlands */
+            new Adv("kettle_on", Tab.HEARTH, "Put the Kettle On", "Carry a Copper Kettle.", "have:copper_kettle"),
+            new Adv("wee_cuppa", Tab.HEARTH, "A Wee Cuppa", "Drink a cup of tea.", "event:tea_drunk"),
+            new Adv("fire_in_the_grate", Tab.HEARTH, "Fire in the Grate", "Carry a Croft Stove.", "have:croft_stove"),
+            new Adv("take_a_seat", Tab.HEARTH, "Take a Seat", "Sit down on a chair or stool.", "event:sat_down"),
+            new Adv("set_the_table", Tab.HEARTH, "Set the Table", "Carry an Earthenware Plate.", "have:earthenware_plate"),
+            new Adv("green_fingers", Tab.HEARTH, "Green Fingers", "Carry a Terracotta Flower Pot.", "have:terracotta_flower_pot"),
+            new Adv("weaver", Tab.HEARTH, "Weaver of the Glen", "Weave a Misty Veil tartan at the Loom.", "have:misty_veil_tartan"),
+            new Adv("lamplighter", Tab.HEARTH, "Lamplighter", "Carry an Iron Lantern.", "have:iron_lantern"),
+            new Adv("copper_glow", Tab.HEARTH, "Copper Glow", "Carry a Copper Lantern.", "have:copper_lantern"),
+            new Adv("splash_of_colour", Tab.HEARTH, "A Splash of Colour", "Change a lantern's glow.", "event:lantern_recoloured"),
+            new Adv("hung_up", Tab.HEARTH, "Hung on a Chain", "Hang a lantern up.", "event:lantern_hung"),
+            new Adv("whats_in_a_name", Tab.HEARTH, "What's in a Name", "Name something at the anvil.", "event:item_named"),
+            new Adv("snug", Tab.HEARTH, "Snug as a Bug", "Hear the rain on your own roof.", "event:rain_on_roof"),
+            new Adv("after_the_rain", Tab.HEARTH, "After the Rain", "See a rainbow.", "event:rainbow_seen"),
+            new Adv("dawn_chorus", Tab.HEARTH, "Dawn Chorus", "Be up to hear the birds sing the sun up.", "event:dawn_chorus"),
+            new Adv("summer_glimmers", Tab.HEARTH, "Summer Glimmers", "Stand among a dozen glimmers on a summer night.", "event:glimmers_seen"));
 
     static final Set<String> HOSTILE_NAMES = Set.of("paleskeer", "drovi", "dreek", "skeleton_swordsman", "bog_slime", "crag_spider", "draggs",
             "lost_miner", "pale_miner", "gaunt_miner", "storm_sentinel", "sky_wisp", "cairn_colossus", "loch_leviathan");
@@ -137,7 +154,7 @@ public final class MarshintineCompendium {
     public boolean grant(String id) {
         Adv a = find(id);
         if (a == null || !done.add(id)) return false;
-        toasts.add(new String[]{"ADVANCEMENT MADE!", a.title().toUpperCase(Locale.ROOT)});
+        toasts.add(new String[]{"FEAT EARNED!", a.title().toUpperCase(Locale.ROOT)});   /* v0.1.200 Feats */
         onEarned.accept(a);
         return true;
     }
@@ -250,10 +267,10 @@ public final class MarshintineCompendium {
     /** Lines for a page (used by the screen and the tests). */
     public List<String> pageLines(int p, String[] biomeIds) {
         List<String> out = new ArrayList<>();
-        if (p < 5) {
+        if (p < Tab.values().length) {   /* v0.1.200: as many feat pages as tabs, then the bestiary and the almanac */
             Tab t = Tab.values()[p];
             for (Adv a : ALL) if (a.tab() == t) out.add((done.contains(a.id()) ? "[X] " : "[ ] ") + a.title().toUpperCase(Locale.ROOT) + " - " + a.desc());
-        } else if (p == 5) {
+        } else if (p == Tab.values().length) {
             for (String n : MarshintineMobTuning.NAMES) {
                 int k = kills.getOrDefault(n, 0);
                 out.add(String.format(Locale.ROOT, "%-22s %s", n.replace('_', ' ').toUpperCase(Locale.ROOT), k > 0 ? "DEFEATED " + k : HOSTILE_NAMES.contains(n) ? "NOT YET MET" : "-"));
@@ -271,7 +288,7 @@ public final class MarshintineCompendium {
         float x0 = w * 0.12f, y0 = h * 0.1f, x1 = w * 0.88f, y1 = h * 0.9f;
         panel(x0, y0, x1, y1, 0.08f, 0.05f, 0.11f, 0.9f);
         panel(x0, y0, x1, y0 + 44, 0.36f, 0.16f, 0.34f, 0.95f);
-        txt(menu, x0 + 16, y0 + 12, "HIGHLAND COMPENDIUM   " + c.done.size() + " / " + ALL.size(), 2f, 1f, 0.86f, 0.95f);
+        txt(menu, x0 + 16, y0 + 12, "HIGHLAND COMPENDIUM   FEATS " + c.done.size() + " / " + ALL.size(), 2f, 1f, 0.86f, 0.95f);
         float tx = x0 + 16;
         for (int i = 0; i < PAGES.length; i++) {
             boolean sel = i == page;
