@@ -85,7 +85,8 @@ section per fix (what broke, where, what must stay). Read the newest ones before
 - v0.1.188 Cozy I: the Copper Kettle and five teas, the Croft Stove, smoke columns, fire crackle, light halos, optional depth of field and colour grade.
 - v0.1.189 Cozy II: glimmers, flutterbies, lamp moths, the dawn chorus and heavier blossom petal falls.
 - v0.1.190 Cozy III: rain on the roof, crickets and frogs on warm nights, rainbows after showers.
-- Next: v0.1.191 Cozy IV, homes worth building (chairs and stools, tables, shelves, rugs, a stone fireplace, bunting and window boxes); then Grassy Braes and palette styles with HD packs and Named Wares, Fast Lane (renderer, memory, worldgen and structure speed, renames), Hearth Light shader packs and the OptiFine-format layer, then Feats.
+- v0.1.191 Cozy IV: chairs and stools you sit on, tables, shelves, the stone fireplace, window boxes, bunting and rag rugs.
+- Next: v0.1.192 Grassy Braes (grass over hillside edges, smoother biome colour blending, snow that sits right round plants), fuller leaves and palette styles; then HD packs and Named Wares, Fast Lane (renderer, memory, worldgen and structure speed, renames), Hearth Light shader packs and the OptiFine-format layer, then Feats.
 - Then:
   brewing and the copper still, pack sync and Server Textures for servers.
 - Before release: **Profiles and Stores**. Store builds for Steam (Steamworks), Epic (Epic Online Services), GOG

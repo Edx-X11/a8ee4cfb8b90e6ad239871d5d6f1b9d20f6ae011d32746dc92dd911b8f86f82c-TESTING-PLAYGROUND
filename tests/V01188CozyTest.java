@@ -26,7 +26,7 @@ public class V01188CozyTest {
         check("ids under the dynamic range", MarshintineCozy.LAST < MarshintineItemRegistry.DYNAMIC_FIRST);
         String rbis = Files.readString(Paths.get("data/marshintine_items.rbis"));
         check("items.rbis rows with paged icons", rbis.contains("{ id: 1205, key: \"copper_kettle\"") && rbis.contains("icon: [12, 65542]") && rbis.contains("{ id: 1212, key: \"croft_stove\", name: \"CROFT STOVE\", icon: [3, 65543]"));
-        check("IDS.md updated", Files.readString(Paths.get("IDS.md")).contains("| 1212 | croft_stove |") && Files.readString(Paths.get("IDS.md")).contains("item and block 1213"));
+        check("IDS.md updated", Files.readString(Paths.get("IDS.md")).contains("| 1212 | croft_stove |") && Files.readString(Paths.get("IDS.md")).contains("| 1205 | copper_kettle |"));
         check("tiles in range, after the Larder's", MarshintineCozy.TILE_FIRST == MarshintineLarder.TILE_LAST + 1 && MarshintineCozy.TILE_LAST < 768);
 
         // recipes
@@ -141,7 +141,7 @@ public class V01188CozyTest {
         String app = src("MarshintineGameApp.java"), snd = src("SoundEngine.java"), lar = src("MarshintineLarder.java");
         check("kettle used by right-click", app.contains("MarshintineCozy.use(key, held, heated, got, msg)"));
         check("a stove heats pots and kettles", app.contains("MarshintineLarder.heatsBelow(chunkWorld, at[0], at[1], at[2])") && lar.contains("w.getFlatIfLoaded(x, y - 1, z) == MarshintineCozy.STOVE"));
-        check("a stove counts as a fire", app.contains("chunkWorld.getFlatIfLoaded(x, y, z) == MarshintineCozy.STOVE) { nearFires.add(new int[]{x, y, z, 1})"));
+        check("a stove counts as a fire", app.contains("chunkWorld.getFlatIfLoaded(x, y, z) == MarshintineCozy.STOVE") && app.contains("nearFires.add(new int[]{x, y, z, 1})"));
         check("tea keeps the cold off", app.contains("|| MarshintineCozy.warmLeft > 0"));
         check("tea drunk any time, cup back", app.contains("MarshintineCozy.isTea(id) && menu.invCounts[selectedSlot] > 0") && app.contains("menu.giveOrDrop(MarshintineCozy.CUP, 1)"));
         check("halos drawn before the post effects", app.indexOf("MarshintineCozy.renderHalos(") > 0 && app.indexOf("MarshintineCozy.renderHalos(") < app.indexOf("postFx.end(); long stEnt"));

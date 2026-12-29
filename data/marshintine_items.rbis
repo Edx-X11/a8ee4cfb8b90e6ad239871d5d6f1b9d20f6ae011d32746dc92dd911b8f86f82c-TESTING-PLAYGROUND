@@ -1087,4 +1087,12 @@ game.register_items([
     { id: 1210, key: "apple_tea", name: "APPLE TEA", icon: [1, 65543], stack: 16, category: :food, food: 2, saturation: 0.4 },
     { id: 1211, key: "glowbell_tea", name: "GLOWBELL TEA", icon: [2, 65543], stack: 16, category: :food, food: 1, saturation: 0.3 },
     { id: 1212, key: "croft_stove", name: "CROFT STOVE", icon: [3, 65543], stack: 64, category: :building_materials },
+    { id: 1213, key: "croft_chair", name: "CROFT CHAIR", icon: [4, 65543], stack: 64, category: :decoration },
+    { id: 1214, key: "milking_stool", name: "MILKING STOOL", icon: [5, 65543], stack: 64, category: :decoration },
+    { id: 1215, key: "croft_table", name: "CROFT TABLE", icon: [6, 65543], stack: 64, category: :decoration },
+    { id: 1216, key: "wall_shelf", name: "WALL SHELF", icon: [7, 65543], stack: 64, category: :decoration },
+    { id: 1217, key: "stone_fireplace", name: "STONE FIREPLACE", icon: [8, 65543], stack: 64, category: :decoration },
+    { id: 1218, key: "window_box", name: "WINDOW BOX", icon: [9, 65543], stack: 64, category: :decoration },
+    { id: 1219, key: "bunting", name: "BUNTING", icon: [10, 65543], stack: 64, category: :decoration },
+    { id: 1220, key: "braided_rug", name: "BRAIDED RUG", icon: [11, 65543], stack: 64, category: :decoration },
 ])

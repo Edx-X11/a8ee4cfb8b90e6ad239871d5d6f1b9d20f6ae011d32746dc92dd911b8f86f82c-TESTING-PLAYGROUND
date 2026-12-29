@@ -2,6 +2,7 @@
 
 | Version | Headline |
 |---|---|
+| 0.1.191 | Cozy IV: Croft Furniture |
 | 0.1.190 | Cozy III: Rain on the Roof |
 | 0.1.189 | Cozy II: Little Lives |
 | 0.1.188 | Cozy I: Warm Little Things |

@@ -1,6 +1,6 @@
 # Cozy Living
 
-*Alpha v0.1.188 "Cozy I", v0.1.189 "Cozy II" and v0.1.190 "Cozy III".* Tea, a cast-iron stove, smoke drifting from chimneys, the crackle of a fire, and soft warm glows round your lights. More cozy updates follow: a gentler living world, calmer sound, and homes worth building.
+*Alpha v0.1.188 "Cozy I", v0.1.189 "Cozy II", v0.1.190 "Cozy III" and v0.1.191 "Cozy IV".* Tea, a cast-iron stove, smoke drifting from chimneys, the crackle of a fire, and soft warm glows round your lights. More cozy updates follow: a gentler living world, calmer sound, and homes worth building.
 
 ![A croft at night: smoke rising from campfires and the stove pipe](../screenshots/cozy-croft-night.png)
 
@@ -72,6 +72,23 @@ Switch the glimmers, flutterbies and moths off with **Options → Effects → Li
 - **Rain on the roof.** Shelter under a roof while it rains and you hear the rain patter on the slates and boards over your head, with a drip falling from the eaves every few seconds. The nearer the roof, the louder. It only happens under a real roof (the top of the world at that spot), not deep in a cave.
 - **Crickets and frogs.** On warm, clear nights from spring to autumn, crickets chirp over the moors and in the woods, and frogs croak by lochs and rivers. Owls still call now and then. Warm nights are livelier than before, with something to hear every few seconds. Winter nights stay quiet. Subtitles say "Crickets chirp" and "A frog croaks".
 - **Rainbows.** When a shower ends while the sun is up, a soft rainbow stands opposite the sun for nearly two minutes, then fades. It sits where a real one would (about 42 degrees from the point straight away from the sun), violet inside and red outside, behind the hills and trees.
+
+## Croft furniture (v0.1.191)
+
+![A croft room: fireplace with a kettle, shelves, bunting, rugs, a table, chairs and a window box](../screenshots/cozy-croft-room.png)
+
+Eight pieces to make a house a home. Each turns to face you when you place it.
+
+| Piece | Craft | Notes |
+|---|---|---|
+| Croft Chair | Planks in an L (seat and back) with two Sticks for legs | Use it with an empty hand to **sit**; sneak to stand |
+| Milking Stool | three Planks over two Sticks | Sit on it too |
+| Croft Table | three Planks over two rows of Sticks | Plates, pots and kettles can stand on it |
+| Wall Shelf | Plank, Stick, Plank in a row (makes two) | Jars, a pot and books on brackets |
+| Stone Fireplace | eight Cobblestone round a Highland Campfire | Lights (15) and warms like the Croft Stove, smokes from the top, heats a pot or kettle stood on it |
+| Window Box | a Wild Rose and a Heather Fern over two Planks | A planter of roses and heather |
+| Bunting | Stick, Heather Wool, Stick in a row (makes four) | Little cloth flags along the top of a block; you walk under and through it |
+| Braided Rug | three Heather Wool with Sea Clay over the middle (makes two) | A round rag rug in heather, moss and oat rings, flat on the floor |
 
 ## Optional picture effects
 

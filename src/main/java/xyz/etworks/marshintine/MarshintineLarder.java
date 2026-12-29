@@ -304,7 +304,7 @@ public final class MarshintineLarder {
     /** v0.1.188: whether the block under (x, y, z) heats a pot or kettle: heats() or a Croft Stove. */
     public static boolean heatsBelow(InfiniteChunkWorld w, int x, int y, int z) {
         int b = w.getBlockIfLoaded(x, y - 1, z) & 0xFF;
-        return heats(b, w.getMeta(x, y - 1, z), MarshintineLava.isLava(w, x, y - 1, z)) || w.getFlatIfLoaded(x, y - 1, z) == MarshintineCozy.STOVE;
+        return heats(b, w.getMeta(x, y - 1, z), MarshintineLava.isLava(w, x, y - 1, z)) || w.getFlatIfLoaded(x, y - 1, z) == MarshintineCozy.STOVE || w.getFlatIfLoaded(x, y - 1, z) == MarshintineHome.FIREPLACE;   /* v0.1.191 a fireplace too */
     }
     /** Whether a block below a pot heats it: a campfire, magma, lava or a burning Rose Kiln. */
     public static boolean heats(int id, int meta, boolean lava) { return id == CAMPFIRE || id == MAGMA || lava || (id == KILN && MarshintineKilns.lit(meta)); }

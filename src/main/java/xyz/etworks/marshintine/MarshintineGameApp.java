@@ -840,6 +840,11 @@ public final class MarshintineGameApp {
         if (!creative && !spectator) { float ch = MarshintineCurses.hungerPerSecond(menu.armorIds, menu.armorTags); if (ch > 0) hungerState.addExhaustion(ch * dt); }   /* v0.1.152 the Curse of Hunger */
         if (!spectator) { double[] hv = MarshintineBees.honey(chunkWorld, px, py, pz, vx, vy, vz, onGround); vx = hv[0]; vy = hv[1]; vz = hv[2]; if (hv[3] > 0) peakFallY = py; }   /* v0.1.150 honey blocks */
         double[] specPos = null, specVel = null;   // v0.1.70: spectators fly through everything
+        if (chairSeat != null) {   /* v0.1.191 sitting on a chair or stool: sneak (or lose the chair) to stand */
+            int sf = chunkWorld.getFlatIfLoaded(chairSeat[0], chairSeat[1], chairSeat[2]);
+            if (snk || !MarshintineHome.seat(sf) || riding != null || piloting != null) { py = chairSeat[1] + 1.0; chairSeat = null; vy = 0; }
+            else { specPos = new double[]{chairSeat[0] + 0.5, chairSeat[1] + MarshintineHome.seatHeight(sf) - 0.75 + SEAT_DROP, chairSeat[2] + 0.5}; specVel = new double[3]; }
+        }
         if (spectator && riding == null && piloting == null) { specVel = MarshintineSpectator.velocity(mf, ms, jmp, snk, yaw, spectatorSpeed, GameOptions.isDown(window, GameOptions.Key.SPRINT)); specPos = MarshintineSpectator.move(px, py, pz, specVel, dt); if (explorer) { vx = specVel[0]; vy = specVel[1]; vz = specVel[2]; specPos = null; } }   /* v0.1.169 an Explorer flies but stays solid */
         double nx = px + vx * dt; boolean hitX = collidesBox(nx, py, pz); if (hitX && specPos == null) { double up = stepUp(nx, py, pz); if (up > 0) { py += up; stepEye -= (float) up; hitX = false; } }   /* v0.1.155 walk up half steps */ if (!hitX && (!snk || !onGround || hasSupport(nx, py, pz))) px = nx;
         double nz = pz + vz * dt; boolean hitZ = collidesBox(px, py, nz); if (hitZ && specPos == null) { double up = stepUp(px, py, nz); if (up > 0) { py += up; stepEye -= (float) up; hitZ = false; } } if (!hitZ && (!snk || !onGround || hasSupport(px, py, nz))) pz = nz;
@@ -1404,7 +1409,9 @@ public final class MarshintineGameApp {
     /** Eye height above the feet: smoothed sneak offset + eased view bob, or pillow height while asleep. */
     /** How far a seated player sits below standing height (visual polish). */
     static final double SEAT_DROP = 0.48;
-    boolean seated() { return riding != null || piloting != null || machines.ridingCart != null; }
+    boolean seated() { return riding != null || piloting != null || machines.ridingCart != null || chairSeat != null; }
+    /** v0.1.191 the chair or stool you're sitting on ({x, y, z}), or null. */
+    int[] chairSeat;
 
     double eyeHeight() {
         if (sleepingTimer != 0f) return 0.62;
@@ -2644,6 +2651,9 @@ public final class MarshintineGameApp {
         int flat = chunkWorld.getFlatIfLoaded(x, y, z), held = menu.invCounts[selectedSlot] > 0 ? menu.invIds[selectedSlot] & 0xFFFF : 0;
         boolean sneak = windowHandle != 0 && GameOptions.isDown(windowHandle, GameOptions.Key.SNEAK);
         String key = MarshintineStorage.chestKey(x, y, z);
+        if (MarshintineHome.seat(flat) && held == 0 && chairSeat == null && riding == null && piloting == null && !sneak) {   /* v0.1.191 sit down */
+            chairSeat = new int[]{x, y, z}; swingTimer = 0f; chat.addMessage("SNEAK TO STAND UP"); return true;
+        }
         if (flat == MarshintineCozy.KETTLE) {   /* v0.1.188 the Copper Kettle */
             boolean heated = MarshintineLarder.heatsBelow(chunkWorld, x, y, z);
             int[] got = new int[1]; String[] msg = new String[1];
@@ -3572,7 +3582,7 @@ public final class MarshintineGameApp {
         nearFires.clear();   // campfires for flickering light, smoke and warmth (v0.1.5)
         for (int x = cx - 14; x <= cx + 14 && nearFires.size() < 8; x++) for (int z = cz - 14; z <= cz + 14 && nearFires.size() < 8; z++)
             for (int y = Math.max(InfiniteChunkWorld.MIN_Y, cy - 8); y <= Math.min(InfiniteChunkWorld.MAX_Y - 1, cy + 8); y++)
-                { int fb = chunkWorld.getBlockIfLoaded(x, y, z) & 0xFF; if (fb == 72) { nearFires.add(new int[]{x, y, z}); break; } if (fb == 58 && chunkWorld.getFlatIfLoaded(x, y, z) == MarshintineCozy.STOVE) { nearFires.add(new int[]{x, y, z, 1}); break; } }   /* v0.1.188 a Croft Stove warms and flickers like a campfire */
+                { int fb = chunkWorld.getBlockIfLoaded(x, y, z) & 0xFF; if (fb == 72) { nearFires.add(new int[]{x, y, z}); break; } if (fb == 58 && (chunkWorld.getFlatIfLoaded(x, y, z) == MarshintineCozy.STOVE || chunkWorld.getFlatIfLoaded(x, y, z) == MarshintineHome.FIREPLACE)) { nearFires.add(new int[]{x, y, z, 1}); break; } }   /* v0.1.188 a Croft Stove warms and flickers like a campfire */
         if (cy > InfiniteChunkWorld.SEA_LEVEL + 8) return;
         for (int x = cx - 16; x <= cx + 16 && nearVents.size() < 32; x++) for (int z = cz - 16; z <= cz + 16; z++) {
             for (int y = Math.max(InfiniteChunkWorld.MIN_Y + 1, cy - 28); y <= Math.min(InfiniteChunkWorld.SEA_LEVEL, cy + 12); y++) {

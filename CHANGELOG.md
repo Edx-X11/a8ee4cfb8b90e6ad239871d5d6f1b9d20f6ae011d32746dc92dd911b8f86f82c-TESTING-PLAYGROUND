@@ -18,6 +18,15 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.191: Cozy IV, Croft Furniture
+
+- **Croft Chair and Milking Stool.** Use one with an empty hand to sit down; sneak to get up.
+- **Croft Table**, **Wall Shelf** (jars, a pot and books on brackets) and **Window Box** (roses and heather).
+- **Stone Fireplace.** A fieldstone hearth with a fire in it and a mantel shelf. It lights and warms the room like the Croft Stove, smokes from the top, and heats a pot or kettle stood on it.
+- **Bunting**, little cloth flags strung along the top of a block, and the **Braided Rug**, a round rag rug you walk over.
+- Every piece turns to face you when placed. 28 new checks.
+- Removed Attam.
+
 ## Alpha v0.1.190: Cozy III, Rain on the Roof
 
 - **Rain on the roof.** Shelter under a roof in the rain and you hear it patter on the slates and boards over your head, with drips falling from the eaves. The nearer the roof, the louder.
