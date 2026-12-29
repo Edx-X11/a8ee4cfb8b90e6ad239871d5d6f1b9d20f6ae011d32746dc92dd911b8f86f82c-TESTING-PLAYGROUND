@@ -162,6 +162,20 @@ public final class MarshintineMechanisms {
                 || b == 255;   /* v0.1.160 the shape host: carvings, banners and benches keep data by place, so they stay put */
     }
 
+    /**
+     * Maintenance 2026-12-29: blocks whose contents are kept by their place (a storage key), so a push would move the block
+     * and leave what it holds behind (lost, or given to the next block set there): smokehouses and bloomeries, drying
+     * racks, jars and crocks, Cooking Pots and plates, flower pots, shelves and lecterns, bee homes, waystations, barrels
+     * and crates, frames and wall racks, beds. Takes the full id (flattened blocks have no meaning in the low byte).
+     */
+    public static boolean keepsByPlace(int full, int meta) {
+        if (MarshintineSmokeworks.isWorkshop(full) || full == MarshintineDrying.RACK || MarshintineBottles.isJar(full)
+                || MarshintineLarder.isModel(full) || MarshintinePottery.isFlowerPot(full) || MarshintineBeds.isBed(full)) return true;
+        if (full == MarshintineStates114.STONE_HOST) return MarshintineLibrary.isState(meta) || MarshintineBees.isHome(meta) || MarshintineWaystations.isState(meta);
+        if (full == MarshintineDecor.WOOD_HOST) return meta == MarshintineDecor.WOOD_BARREL || meta == MarshintineDecor.WOOD_CRATE;
+        return full >= 0 && full <= 255 && MarshintineDecor.mountKind(full, meta) != 0;
+    }
+
     /** Things a push simply crushes (plants, wire, torches, buttons ...) - they pop off as items. */
     static boolean crushable(int id) {
         int b = id & 0xFF;
@@ -184,6 +198,7 @@ public final class MarshintineMechanisms {
             int b = md.w.getBlockIfLoaded(cx, cy, cz) & 0xFF;
             if (b == 0 || fluid(b) || crushable(b)) break;
             if (immovable(b) || (b == PISTON && (md.meta(cx, cy, cz) & MarshintineBlockStates.PISTON_EXTENDED) != 0)) return false;
+            if (keepsByPlace(md.w.getBlockIdIfLoaded(cx, cy, cz), md.meta(cx, cy, cz))) return false;   // maintenance 2026-12-29
             if (++n > PUSH_LIMIT) return false;
             cx += dx; cy += dy; cz += dz;
         }
@@ -213,7 +228,7 @@ public final class MarshintineMechanisms {
         if ((m & MarshintineBlockStates.PISTON_STICKY) != 0) {
             int fx = hx + dx, fy = hy + dy, fz = hz + dz;
             int b = md.w.getBlockIfLoaded(fx, fy, fz) & 0xFF;
-            if (b != 0 && !fluid(b) && !crushable(b) && !immovable(b) && b != PISTON) {
+            if (b != 0 && !fluid(b) && !crushable(b) && !immovable(b) && b != PISTON && !keepsByPlace(md.w.getBlockIdIfLoaded(fx, fy, fz), md.meta(fx, fy, fz))) {   // maintenance 2026-12-29
                 int mm = md.meta(fx, fy, fz);
                 int full = md.w.getBlockIdIfLoaded(fx, fy, fz);   // v0.1.170
                 md.w.setBlock(fx, fy, fz, 0);

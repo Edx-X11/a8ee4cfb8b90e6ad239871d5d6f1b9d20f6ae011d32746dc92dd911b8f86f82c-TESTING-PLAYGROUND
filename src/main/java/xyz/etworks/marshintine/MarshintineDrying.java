@@ -101,10 +101,18 @@ public final class MarshintineDrying {
     }
 
     /** Dries what hangs (not while it rains); pieces that turned go out as their dried kind and their rack's key to CHANGED. */
-    public static void tick(float dt, boolean raining) {
-        if (!(dt > 0) || dt > 5 || raining) return;
+    public static void tick(float dt, boolean raining) { tick(dt, k -> raining); }
+    /**
+     * Maintenance 2026-12-29: rain is asked per rack ({@code wet} gets the rack's key), so a rack under a roof, in the
+     * Hollow or in the Nexus keeps drying while it rains on the Highlands.
+     */
+    public static void tick(float dt, java.util.function.Predicate<String> wet) {
+        if (!(dt > 0) || dt > 5) return;
         for (Map.Entry<String, Rack> e : RACKS.entrySet()) {
             Rack r = e.getValue();
+            boolean hanging = false;
+            for (int i = 0; i < PEGS; i++) if (r.item[i] != 0 && !dried(r.item[i])) hanging = true;
+            if (!hanging || wet.test(e.getKey())) continue;
             for (int i = 0; i < PEGS; i++) {
                 if (r.item[i] == 0 || dried(r.item[i])) continue;
                 r.time[i] += dt;

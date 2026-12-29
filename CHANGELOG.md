@@ -25,6 +25,18 @@
 - Worlds made with v0.1.186 keep their caves exactly. 7 new checks.
 - Removed Attam.
 
+Maintenance fixes made on 29 December (in v0.1.187's files):
+- **Pistons no longer separate blocks from what they hold.** A piston pushed (or a sticky piston pulled) a smokehouse,
+  bloomery, drying rack, jar, crock, Cooking Pot, plate, flower pot, barrel, crate, bookshelf, lectern, bee home,
+  waystation, frame or bed, but what it held stayed behind at the old place: the moved block stood empty, and the
+  next block set in the old place got its contents. Like chests and kilns, these blocks now stay put.
+- **A finished rack, pot or jar redraws only itself.** When a piece dried, a pot finished cooking or a jar finished
+  pickling after its block had been replaced (by `/setblock`, `/fill`, or a piston until today), its state bits were
+  written over the new block's, which could turn one Smooth Stone kind into another or turn a piston head.
+- **Rain only stops racks out in the rain.** A rack under a roof, in the Hollow or in the Nexus kept still whenever
+  it rained on the Highlands. Now only a rack with open sky above it waits for the rain to pass.
+- Tests: MaintenanceTest (keptByPlaceAudit, 9 new checks); V01182DryingRackTest accepts the per-rack rain.
+
 ## Alpha v0.1.186: the Caves Overhaul
 
 - **New caves, top to bottom** (in new worlds). Long winding tunnels that swell and pinch and break out on hillsides. Thin noodle passages twisting off everywhere. Caverns tens of blocks across, held up by stone pillars, with ledges and shelves, instead of giant hollow spaces. They're more cave-like at every depth.

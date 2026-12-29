@@ -14,7 +14,7 @@ public class MaintenanceTest {
     static String src(String f) throws Exception { return Files.readString(ROOT.resolve("src/main/java/xyz/etworks/marshintine/" + f), StandardCharsets.UTF_8); }
 
     public static void main(String[] a) throws Exception {
-        inventory(); terminal(); voidNetAudit(); airshipAudit(); marshdustAudit(); nightlyRelease(); machinesAudit(); nexusAudit(); beesAudit(); regionSaveAudit(); ciJdkFallback(); joining(); scrolling(); smallWindows();
+        inventory(); terminal(); voidNetAudit(); airshipAudit(); marshdustAudit(); nightlyRelease(); machinesAudit(); nexusAudit(); beesAudit(); regionSaveAudit(); keptByPlaceAudit(); ciJdkFallback(); joining(); scrolling(); smallWindows();
         System.out.println(fails == 0 ? "ALL MAINTENANCE CHECKS PASSED" : fails + " CHECK(S) FAILED");
         System.exit(fails > 0 ? 1 : 0);
     }
@@ -303,6 +303,62 @@ public class MaintenanceTest {
                 && glue.contains("public boolean blastProof(int x, int y, int z) { return MarshintineVoidNet.protectedDrive(")
                 && glue.contains("chestIds.computeIfAbsent(MarshintineStorage.adopt(app.menu, key)"),
                 "the game's machine host spills blasted blocks, guards full Void Drives and adopts old saves' keys");
+    }
+
+    /** 2026-12-29: blocks that keep their contents by place (v0.1.177..185 workshops, racks, jars, pots) and the pieces that move or replace them. */
+    static void keptByPlaceAudit() throws Exception {
+        MarshintineItemRegistry.get(MarshintineDrying.RACK);   // registers the flattened blocks
+        int before = MarshintineStorage.dimension;
+        try {
+            MarshintineStorage.dimension = 0;
+            InfiniteChunkWorld w = new InfiniteChunkWorld();
+            w.init(new RbiContentLoader.LoadedProject(0, 0, 0, 0, 0, 0, 0, List.of(), 64, 1.0, true, 99L));
+            InfiniteChunkWorld.Chunk c = slab(w, 0, 0);
+            MarshintineMarshdust md = new MarshintineMarshdust(w);
+            int east = 5;   // facing6 +x
+            // a drying rack with a piece on it in front of a piston: the push is refused, the rack and its piece stay together
+            w.setBlock(2, 65, 2, MarshintineNewBlocks.PISTON, east);
+            w.setBlock(3, 65, 2, MarshintineDrying.RACK);
+            MarshintineDrying.RACKS.clear();
+            MarshintineDrying.use(MarshintineStorage.chestKey(3, 65, 2), 183, new int[1], new String[1]);
+            boolean pushed = md.mech.extend(2, 65, 2);
+            check(!pushed && w.getBlockIdIfLoaded(3, 65, 2) == MarshintineDrying.RACK && w.getBlockIdIfLoaded(4, 65, 2) == 0 && MarshintineDrying.rack("3,65,2") != null,
+                    "a piston can't push a drying rack away from what hangs on it (the piece stayed behind at the old place)");
+            // a plain flattened block still moves
+            w.setBlock(3, 65, 2, 0); w.setBlock(3, 65, 2, 772);
+            check(md.mech.extend(2, 65, 2) && w.getBlockIdIfLoaded(4, 65, 2) == 772, "ordinary blocks (Drystane) are still pushed");
+            // every block that keeps things by its place
+            int[] kept = {MarshintineSmokeworks.SMOKEHOUSE, MarshintineSmokeworks.BLOOMERY, MarshintineDrying.RACK, MarshintineBottles.CROCK, MarshintineBottles.GLASS_JAR,
+                    MarshintineLarder.POT, MarshintineLarder.PLATE};
+            boolean all = true; for (int id : kept) all &= MarshintineMechanisms.keepsByPlace(id, 0);
+            check(all && MarshintineMechanisms.keepsByPlace(MarshintineDecor.WOOD_HOST, MarshintineDecor.WOOD_BARREL) && MarshintineMechanisms.keepsByPlace(29, 0)
+                    && MarshintineMechanisms.keepsByPlace(MarshintineStates114.STONE_HOST, MarshintineLibrary.S_SHELF),
+                    "smokehouses, bloomeries, racks, jars, crocks, pots, plates, barrels, beds and shelves all stay put");
+            check(!MarshintineMechanisms.keepsByPlace(10, 0) && !MarshintineMechanisms.keepsByPlace(MarshintineStates114.STONE_HOST, 0) && !MarshintineMechanisms.keepsByPlace(3, 0)
+                    && !MarshintineMechanisms.keepsByPlace(MarshintineBottles.SEA_BOTTLE, 0), "planks, smooth stone, stone and an empty-bottle block still move");
+            // a sticky piston won't pull one either
+            w.setBlock(6, 65, 5, MarshintineNewBlocks.PISTON, east | MarshintineBlockStates.PISTON_STICKY | MarshintineBlockStates.PISTON_EXTENDED);
+            w.setBlock(7, 65, 5, MarshintineNewBlocks.PISTON_HEAD, east); w.setBlock(8, 65, 5, MarshintineLarder.POT);
+            md.mech.retract(6, 65, 5);
+            check(w.getBlockIdIfLoaded(8, 65, 5) == MarshintineLarder.POT && w.getBlockIdIfLoaded(7, 65, 5) == 0, "a sticky piston leaves a Cooking Pot where it is");
+            MarshintineDrying.RACKS.clear();
+        } finally { MarshintineStorage.dimension = before; }
+        // drying: rain is asked per rack
+        MarshintineDrying.RACKS.clear(); MarshintineDrying.CHANGED.clear();
+        MarshintineDrying.use("1,64,1", 183, new int[1], new String[1]); MarshintineDrying.use("d2:1,64,1", 183, new int[1], new String[1]);
+        MarshintineDrying.tick(4f, k -> !k.startsWith("d2:"));
+        check(MarshintineDrying.rack("1,64,1").time[0] == 0f && MarshintineDrying.rack("d2:1,64,1").time[0] == 4f, "a rack out of the rain keeps drying while another stands in it");
+        MarshintineDrying.tick(4f, true);
+        check(MarshintineDrying.rack("d2:1,64,1").time[0] == 4f, "the old all-or-nothing rain switch still works");
+        MarshintineDrying.RACKS.clear(); MarshintineDrying.CHANGED.clear();
+        String app = src("MarshintineGameApp.java");
+        int rr = app.indexOf("boolean rainOnRack(String key)");
+        check(app.contains("MarshintineDrying.tick(dt, this::rainOnRack)") && rr > 0 && app.indexOf("MarshintineOldKeeps.HOLLOW || d == MarshintineNexusHub.NEXUS) return false;", rr) > rr
+                && app.indexOf("top == Integer.MIN_VALUE || top <= at[1]", rr) > rr, "rain stops a rack only out in the open, never in the Hollow or the Nexus");
+        check(app.contains("if (at != null && chunkWorld.getFlatIfLoaded(at[0], at[1], at[2]) == MarshintineDrying.RACK) chunkWorld.setMeta(")
+                && app.contains("if (at != null && MarshintineLarder.isModel(chunkWorld.getFlatIfLoaded(at[0], at[1], at[2]))) chunkWorld.setMeta(")
+                && app.contains("if (MarshintineBottles.isJar(chunkWorld.getFlatIfLoaded(x, y, z))) chunkWorld.setMeta(x, y, z, (chunkWorld.getMeta(x, y, z) & 3) | MarshintineBottles.metaBits(k));"),
+                "a finished rack, pot or jar redraws only itself, never whatever block was set in its place (its state bits used to be written over that block's)");
     }
 
     /** 2026-12-25: api.adoptium.net went offline; arm64 runners have no cached Temurin, so every Linux aarch64 build failed. */

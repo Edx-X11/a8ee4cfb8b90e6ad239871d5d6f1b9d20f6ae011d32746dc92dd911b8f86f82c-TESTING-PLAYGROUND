@@ -335,18 +335,32 @@ public final class MarshintineGameApp {
     /** v0.1.181 jars pickle in their own time; the ones that turned redraw. */
     void tickJars(float dt) {
         MarshintineBottles.tick(dt);
-        MarshintineDrying.tick(dt, weather.current == WeatherSystem.Weather.RAIN);   /* v0.1.182 racks dry in the open, not in the rain */
-        for (String k : MarshintineDrying.takeChanged()) { int[] at = keyHere(k); if (at != null) chunkWorld.setMeta(at[0], at[1], at[2], (chunkWorld.getMeta(at[0], at[1], at[2]) & 3) | MarshintineDrying.stateBits(k)); }
+        MarshintineDrying.tick(dt, this::rainOnRack);   /* v0.1.182 racks dry in the open, not in the rain */   // maintenance 2026-12-29: rain asked per rack
+        for (String k : MarshintineDrying.takeChanged()) { int[] at = keyHere(k); if (at != null && chunkWorld.getFlatIfLoaded(at[0], at[1], at[2]) == MarshintineDrying.RACK) chunkWorld.setMeta(at[0], at[1], at[2], (chunkWorld.getMeta(at[0], at[1], at[2]) & 3) | MarshintineDrying.stateBits(k)); }
         MarshintineLarder.tick(dt, k -> { int[] at = keyHere(k); if (at == null || !chunkWorld.isAreaLoaded(at[0], at[2], 0)) return false; int b = chunkWorld.getBlockIfLoaded(at[0], at[1] - 1, at[2]) & 0xFF; return MarshintineLarder.heats(b, chunkWorld.getMeta(at[0], at[1] - 1, at[2]), MarshintineLava.isLava(chunkWorld, at[0], at[1] - 1, at[2])); });   /* v0.1.185 pots simmer over a fire */
-        for (String k : MarshintineLarder.takeChanged()) { int[] at = keyHere(k); if (at != null) chunkWorld.setMeta(at[0], at[1], at[2], (chunkWorld.getMeta(at[0], at[1], at[2]) & 0x83) | MarshintineLarder.stateBits(k)); }
+        for (String k : MarshintineLarder.takeChanged()) { int[] at = keyHere(k); if (at != null && MarshintineLarder.isModel(chunkWorld.getFlatIfLoaded(at[0], at[1], at[2]))) chunkWorld.setMeta(at[0], at[1], at[2], (chunkWorld.getMeta(at[0], at[1], at[2]) & 0x83) | MarshintineLarder.stateBits(k)); }
         for (String k : MarshintineBottles.takeRipened()) {
             String pos = k;
             if (k.startsWith("d")) { int c = k.indexOf(':'); if (c < 0 || !k.substring(1, c).equals(String.valueOf(MarshintineStorage.dimension))) continue; pos = k.substring(c + 1); }
             else if (MarshintineStorage.dimension != 0) continue;
             String[] p = pos.split(",");
-            try { int x = Integer.parseInt(p[0]), y = Integer.parseInt(p[1]), z = Integer.parseInt(p[2]); chunkWorld.setMeta(x, y, z, (chunkWorld.getMeta(x, y, z) & 3) | MarshintineBottles.metaBits(k)); }
+            try { int x = Integer.parseInt(p[0]), y = Integer.parseInt(p[1]), z = Integer.parseInt(p[2]); if (MarshintineBottles.isJar(chunkWorld.getFlatIfLoaded(x, y, z))) chunkWorld.setMeta(x, y, z, (chunkWorld.getMeta(x, y, z) & 3) | MarshintineBottles.metaBits(k)); }   // maintenance 2026-12-29: only onto the jar itself
             catch (RuntimeException ignored) { }
         }
+    }
+    /**
+     * Maintenance 2026-12-29: whether rain falls on the drying rack a storage key names. Never in the Hollow or the Nexus
+     * (no weather there); in this world only when nothing stands above the rack; a rack in another world or an unloaded
+     * chunk is taken as out in the open.
+     */
+    boolean rainOnRack(String key) {
+        if (weather.current != WeatherSystem.Weather.RAIN) return false;
+        int d = MarshintineStorage.keyDimension(key);
+        if (d == MarshintineOldKeeps.HOLLOW || d == MarshintineNexusHub.NEXUS) return false;
+        int[] at = keyHere(key);
+        if (at == null) return true;
+        int top = chunkWorld.highestBlockIfLoaded(at[0], at[2]);
+        return top == Integer.MIN_VALUE || top <= at[1];
     }
     /** v0.1.182: the block a storage key names, when it is in this dimension; else null. */
     static int[] keyHere(String k) {

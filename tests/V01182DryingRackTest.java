@@ -86,7 +86,7 @@ public class V01182DryingRackTest {
 
         // wiring
         String app = src("MarshintineGameApp.java"), mb = src("MarshintineMeshBuilder.java"), wl = src("MarshintineWorldLifecycle.java"), mg = src("MarshintineMachinesGlue.java");
-        check("hang, take down, dry, poison", app.contains("flatHere == MarshintineDrying.RACK") && app.contains("MarshintineDrying.tick(dt, weather.current == WeatherSystem.Weather.RAIN)") && app.contains("MarshintineDrying.poisonOnEat(id, worldRng)"));
+        check("hang, take down, dry, poison", app.contains("flatHere == MarshintineDrying.RACK") && (app.contains("MarshintineDrying.tick(dt, weather.current == WeatherSystem.Weather.RAIN)") || app.contains("MarshintineDrying.tick(dt, this::rainOnRack)")) && app.contains("MarshintineDrying.poisonOnEat(id, worldRng)"));
         check("drawn, saved, spilled", mb.contains("s.extLocal(lx, y, lz) == MarshintineDrying.RACK") && wl.contains("MarshintineDrying.save();") && mg.contains("MarshintineDrying.broken("));
 
         System.out.println("V01182DryingRackTest: " + pass + " passed, " + fail + " failed");

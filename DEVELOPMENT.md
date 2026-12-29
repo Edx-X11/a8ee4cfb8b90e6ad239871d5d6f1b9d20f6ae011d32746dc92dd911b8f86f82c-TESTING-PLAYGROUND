@@ -423,6 +423,9 @@ and adventure mod, a sky dimension, a giant-creature mod); everything we make is
   `killed`; a blast kept a colony with Silk Touch in hand). Not yet audited: banners/beds files, waystations.
 - Done 2026-12-28 (`MaintenanceTest.regionSaveAudit`): v0.1.174 realm layout and XLI regions (a save never writes
   over a region it couldn't read: locked, newer or damaged; layout moves keep every `.old`).
+- Done 2026-12-29 (`MaintenanceTest.keptByPlaceAudit`): blocks that keep contents by place (racks, jars, pots, workshops,
+  barrels, shelves ...) stay put under pistons (`MarshintineMechanisms.keepsByPlace`); redraws write only onto their own
+  block; rain per rack. Still open: co-op guest breaks and /setblock//fill don't spill keyed contents.
 - Parallel runs: fetch and rebase on `origin/main` right before committing; never commit whole files from an older
   checkout (the v0.1.87 commit silently undid the 2026-12-23 fixes that way).
 
