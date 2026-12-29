@@ -360,6 +360,16 @@ public final class MarshintinePassiveMobs {
             Random rt = new Random(9000 + t);
             for (int y = 0; y < 16; y++) for (int x = 0; x < 16; x++) px[(oy + y) * S + ox + x] = MarshintineSkyCreatures.texel(t, x, y, rt.nextDouble());
         }
+        for (int t = MarshintineChampionArt.M_FIRST; t <= MarshintineChampionArt.M_LAST; t++) {   /* v0.1.211 the champions' plate, ember fleece and ember horn */
+            int ox = (t % 8) * 16, oy = (t / 8) * 16;
+            Random rt = new Random(9600 + t);
+            for (int y = 0; y < 16; y++) for (int x = 0; x < 16; x++) px[(oy + y) * S + ox + x] = MarshintineChampionArt.texel(t, x, y, rt.nextDouble());
+        }
+        for (int t = MarshintineGoats.M2_FIRST; t <= MarshintineGoats.M2_LAST; t++) {   /* v0.1.211 the goat's locks and ears */
+            int ox = (t % 8) * 16, oy = (t / 8) * 16;
+            Random rt = new Random(9500 + t);
+            for (int y = 0; y < 16; y++) for (int x = 0; x < 16; x++) px[(oy + y) * S + ox + x] = MarshintineGoats.texel(t, x, y, rt.nextDouble());
+        }
         for (int t = MarshintineGoats.M_FIRST; t <= MarshintineGoats.M_LAST; t++) {   /* v0.1.210 the feral goat */
             int ox = (t % 8) * 16, oy = (t / 8) * 16;
             Random rt = new Random(9500 + t);
@@ -479,7 +489,7 @@ public final class MarshintinePassiveMobs {
         glPopMatrix();
     }
 
-    private static void drawCoo(MarshintineGameApp.MobEntity m) {
+    static void drawCoo(MarshintineGameApp.MobEntity m) {   /* v0.1.211 also the Ultra Elder Coo champion's body */
         float swing = (float) Math.sin(m.walkPhase * 0.85f) * 26f * m.walkAmount;
         float[][] legs = {{-0.22f, -0.40f, 1}, {0.22f, -0.40f, -1}, {-0.22f, 0.40f, -1}, {0.22f, 0.40f, 1}};
         for (float[] l : legs) {

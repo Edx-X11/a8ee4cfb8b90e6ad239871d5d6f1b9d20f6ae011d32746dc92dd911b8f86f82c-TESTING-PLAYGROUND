@@ -141,7 +141,9 @@ public final class MarshintineCompendium {
             new Adv("fairy_lights", Tab.HIGHLANDS, "Fairy Lights", "String festoon lights between two posts or lanterns.", "event:string_lights"),
             new Adv("shed_horn", Tab.HIGHLANDS, "Shed on the Crags", "Find a horn a feral goat has shed.", "event:goat_horn_found"),   /* v0.1.210 */
             new Adv("sound_the_horn", Tab.HIGHLANDS, "Sound the Horn", "Blow a horn of your own making.", "event:horn_blown"),
-            new Adv("slainte", Tab.HIGHLANDS, "Slainte", "Drink from a drinking horn.", "event:horn_drunk"));
+            new Adv("slainte", Tab.HIGHLANDS, "Slainte", "Drink from a drinking horn.", "event:horn_drunk"),
+            new Adv("champion_of_the_glen", Tab.BATTLE, "Champion of the Glen", "Fell a champion.", "event:champion_felled"),   /* v0.1.211 */
+            new Adv("the_elder_falls", Tab.BATTLE, "The Elder Falls", "Fell the Ultra Elder Coo.", "event:elder_felled"));
 
     static final Set<String> HOSTILE_NAMES = Set.of("paleskeer", "drovi", "dreek", "skeleton_swordsman", "bog_slime", "crag_spider", "draggs",
             "lost_miner", "pale_miner", "gaunt_miner", "storm_sentinel", "sky_wisp", "cairn_colossus", "loch_leviathan");

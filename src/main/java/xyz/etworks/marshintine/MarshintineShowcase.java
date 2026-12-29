@@ -148,6 +148,11 @@ public final class MarshintineShowcase {
             pm.x = p0[0]; pm.z = p0[1]; pm.yaw = pm.bodyYaw = (float) p0[2]; pm.headYaw = 0; pm.headPitch = -6f;
             pm.state = 0; pm.stateTimer = 5f; pm.walkAmount = 0.8f; pm.walkPhase = 1.1f + i * 0.7f; pm.vx = pm.vz = 0;
         }
+        for (int i = 0; i < POSED_CHAMPS.size(); i++) {   /* v0.1.211 a champion holds its spot too, and holds its blows */
+            InfernalChampionSystem.Champion c = POSED_CHAMPS.get(i); double[] p0 = POSED_CH.get(i);
+            c.x = p0[0]; c.z = p0[1]; c.yaw = (float) p0[2]; c.vx = c.vz = 0; c.attackCd = 9f; c.specialCd = 9f; c.chargeT = 0f; c.rear = 0f; c.moving = 0.8f;
+            if (!InfernalChampionSystem.CHAMPIONS.contains(c)) InfernalChampionSystem.CHAMPIONS.add(c);
+        }
         Shot s = SHOTS.get(index);
         place(g, s);   // hold the camera still while the land loads in
         g.worldTicks = MarshintineDayCycle.ticksForPhase(s.time()); g.worldTime = MarshintineDayCycle.sunPhase(g.worldTicks);
@@ -481,6 +486,8 @@ public final class MarshintineShowcase {
     static String lastScroll = "";
     static final java.util.List<double[]> POSED = new java.util.ArrayList<>();
     static final java.util.List<MarshintineGameApp.MobEntity> POSED_MOBS = new java.util.ArrayList<>();
+    static final java.util.List<double[]> POSED_CH = new java.util.ArrayList<>();   /* v0.1.211 */
+    static final java.util.List<InfernalChampionSystem.Champion> POSED_CHAMPS = new java.util.ArrayList<>();
     static boolean stageBuilt = false;
 
     /** v0.1.67: clears a 40 x 40 yard of grass in the open (no trees, nothing above) for portraits of creatures. */
@@ -683,6 +690,18 @@ public final class MarshintineShowcase {
             double yr = Math.toRadians(g.yaw);
             MarshintineVoidRifts.reset();
             MarshintineVoidRifts.openAt((int) Math.floor(g.px + Math.sin(yr) * 10), (int) Math.floor(g.pz - Math.cos(yr) * 10), new java.util.Random(3), g.riftWorld);
+        }
+        java.util.regex.Matcher cm = java.util.regex.Pattern.compile("_champ(\\d)(\\d)").matcher(s.name());   /* v0.1.211 "..._champ13" stands champion 1 (the Elder Coo) with modifier 3 (Ultra Armored) ahead */
+        if (cm.find() && !spawned.contains(s.name() + "#c")) {
+            spawned.add(s.name() + "#c");
+            InfernalChampionSystem.CHAMPIONS.clear(); POSED_CH.clear(); POSED_CHAMPS.clear();
+            double yr = Math.toRadians(g.yaw), ahead = s.name().contains("_near") ? 6 : 9;
+            double x = g.px + Math.sin(yr) * ahead, z = g.pz - Math.cos(yr) * ahead;
+            InfernalChampionSystem.Champion c = InfernalChampionSystem.make(Integer.parseInt(cm.group(1)), Integer.parseInt(cm.group(2)), x, g.py, z);
+            float face = (float) Math.toDegrees(Math.atan2(g.px - x, -(g.pz - z)));
+            if (s.name().contains("_side")) face += 65f;
+            c.yaw = face; c.phase = 1.1f; c.posed = true;
+            InfernalChampionSystem.CHAMPIONS.add(c); POSED_CH.add(new double[]{x, z, face}); POSED_CHAMPS.add(c);
         }
         java.util.regex.Matcher mm = java.util.regex.Pattern.compile("_mob(\\d+)").matcher(s.name());   // v0.1.38: "..._mob28" stands that creature 5 blocks ahead
         if (mm.find() && !spawned.contains(s.name())) {

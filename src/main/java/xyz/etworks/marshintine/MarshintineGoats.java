@@ -29,6 +29,10 @@ public final class MarshintineGoats {
     public static final int GOAT_HORN = 1234, DRINKING_HORN = 1235, FILLED_HORN = 1236, FIRST_HORN = 1237;
     /** Mob sheet tiles 210..217. */
     public static final int G_WHITE = 210, G_BLACK = 211, G_BROWN = 212, G_HORN = 213, G_HOOF = 214, G_EYE = 215, G_NOSE = 216, G_SHAG = 217, M_FIRST = 210, M_LAST = 217;
+    /** v0.1.211 long locks in each coat colour, and the pink of an ear (creature sheet tiles 222..225). */
+    public static final int G_LOCK_WHITE = 222, G_LOCK_BLACK = 223, G_LOCK_BROWN = 224, G_EAR_IN = 225, M2_FIRST = 222, M2_LAST = 225;
+    /** v0.1.211 a grown goat stands about as tall as a sheep: the model is drawn 1.45 times its old size. */
+    public static final float SIZE = 1.45f;
     public static final String[] COATS = {"WHITE", "BLACK", "BROWN", "PIEBALD"};
     /** Coat bit for a billy. */
     public static final int BILLY = 16;
@@ -333,45 +337,104 @@ public final class MarshintineGoats {
         return c == 1 ? G_BLACK : c == 2 ? G_BROWN : G_WHITE;
     }
 
+    static int lockTile(MarshintineGameApp.MobEntity m, boolean front) {
+        int c = coatTile(m, front);
+        return c == G_BLACK ? G_LOCK_BLACK : c == G_BROWN ? G_LOCK_BROWN : G_LOCK_WHITE;
+    }
+
+    /**
+     * v0.1.211 the goat in full: jointed legs with split hooves and shaggy breeches, a barrel body with a shoulder hump,
+     * long locks down the flanks and belly that sway as it walks, a maned neck, a long face with nose, nostrils, mouth
+     * and a chewing jaw, golden eyes under a brow, drooping ears pink inside, a beard in locks, ridged horns and a
+     * flicking tail. Babies are scaled by the creature renderer.
+     */
     public static void draw(MarshintineGameApp.MobEntity m) {
         float t = MarshintineFauna.time(m);
         boolean bil = billy(m);
-        int coat = coatTile(m, false), fore = coatTile(m, true);
-        if (m.baby) { glScalef(0.55f, 0.55f, 0.55f); }
-        MarshintineFauna.legs(m, 0.42f, 0.11f, -0.26f, 0.27f, 0.22f, 0.2f, 0.085f, coat, G_HOOF, 30f);
-        float breathe = (float) Math.sin(t * 1.6f) * 0.006f;
-        b(-0.17f, 0.36f + breathe, -0.36f, 0.17f, 0.64f, 0.38f, coat);                     /* the body */
-        b(-0.18f, 0.40f, -0.40f, 0.18f, 0.66f, -0.14f, fore);                               /* deep shoulders */
-        /* the long shaggy coat hanging down the flanks and under the belly, swaying as it walks */
-        float sway = (float) Math.sin(m.walkPhase * 1.2f) * 0.02f * m.walkAmount;
-        b(-0.185f, 0.26f + sway, -0.34f, -0.15f, 0.54f, 0.36f, coat);
-        b(0.15f, 0.26f - sway, -0.34f, 0.185f, 0.54f, 0.36f, coat);
-        b(-0.14f, 0.28f, -0.3f, 0.14f, 0.37f, 0.32f, coat);
-        b(-0.06f, 0.6f, 0.34f, 0.06f, 0.72f, 0.42f, coat);                                 /* the short tail, flicked up */
-        /* the neck and head: head up, looking about, down to graze */
-        glPushMatrix(); glTranslatef(0f, 0.6f, -0.34f); glRotatef(-m.headYaw, 0, 1, 0); glRotatef(-28f + m.graze * 70f, 1, 0, 0);
-        b(-0.085f, -0.04f, -0.2f, 0.085f, 0.16f, 0.04f, fore);                              /* neck */
-        glTranslatef(0f, 0.14f, -0.18f); glRotatef(40f - m.graze * 20f, 1, 0, 0);
-        b(-0.09f, -0.07f, -0.19f, 0.09f, 0.08f, 0.02f, fore);                               /* head */
-        b(-0.06f, -0.09f, -0.31f, 0.06f, 0.03f, -0.17f, fore);                              /* long muzzle */
-        b(-0.045f, -0.06f, -0.32f, 0.045f, -0.01f, -0.3f, G_NOSE);
-        float chew = (float) Math.max(0, Math.sin(t * 6f)) * 0.012f * (m.graze > 0.3f ? 1 : 0);
-        b(-0.04f, -0.13f - chew, -0.3f, 0.04f, -0.08f, -0.2f, G_SHAG);                     /* the beard */
-        if (bil) b(-0.045f, -0.21f - chew, -0.28f, 0.045f, -0.12f, -0.2f, G_SHAG);         /* the billy's long beard */
-        for (int sd = -1; sd <= 1; sd += 2) {
-            b(sd < 0 ? -0.093f : 0.068f, 0.0f, -0.15f, sd < 0 ? -0.068f : 0.093f, 0.035f, -0.12f, G_EYE);   /* golden eyes, bar pupils */
-            float flick = (float) Math.max(0, Math.sin(t * 0.9f + sd * 1.7f) - 0.93) * 300f;
-            glPushMatrix(); glTranslatef(sd * 0.09f, 0.04f, -0.06f); glRotatef(sd * 62f, 0, 0, 1); glRotatef(flick, 1, 0, 0);
-            b(-0.025f, 0f, -0.02f, 0.025f, 0.11f, 0.02f, fore);                             /* ears, out to the side */
+        int coat = coatTile(m, false), fore = coatTile(m, true), lock = lockTile(m, false), foreLock = lockTile(m, true);
+        glScalef(SIZE, SIZE, SIZE);
+        /* legs: thigh, knee, cannon and a split hoof */
+        float ph = m.walkPhase * 1.2f, wa = m.walkAmount;
+        float[][] L = {{-0.105f, -0.27f, 0f, 0}, {0.105f, -0.27f, (float) Math.PI, 0}, {-0.105f, 0.27f, (float) Math.PI, 1}, {0.105f, 0.27f, 0f, 1}};
+        for (float[] l : L) {
+            boolean hind = l[3] > 0;
+            float sw = (float) Math.sin(ph + l[2]), bend = Math.max(0f, (float) Math.cos(ph + l[2])) * 38f * wa;
+            int up = hind ? coat : fore, upLock = hind ? lock : foreLock;
+            glPushMatrix(); glTranslatef(l[0], 0.42f, l[1]); glRotatef(sw * 30f * wa + (hind ? -14f : 0f), 1, 0, 0);
+            b(-0.045f, -0.21f, -0.045f, 0.045f, 0.01f, 0.045f, up);
+            b(-0.058f, -0.15f, -0.055f, 0.058f, 0.0f, 0.058f, upLock);                       /* shaggy breeches */
+            glTranslatef(0f, -0.21f, 0f); glRotatef(hind ? 14f + bend * 0.8f : -bend, 1, 0, 0);
+            b(-0.04f, -0.02f, -0.042f, 0.04f, 0.02f, 0.042f, up);                              /* the knee */
+            b(-0.03f, -0.18f, -0.03f, 0.03f, 0f, 0.03f, up);
+            b(-0.034f, -0.15f, 0.022f, -0.008f, -0.125f, 0.04f, G_HOOF);                       /* dewclaw */
+            b(-0.036f, -0.21f, -0.045f, -0.003f, -0.17f, 0.03f, G_HOOF);                       /* the two halves of the hoof */
+            b(0.003f, -0.21f, -0.045f, 0.036f, -0.17f, 0.03f, G_HOOF);
             glPopMatrix();
-            /* horns: the billy's sweep back and out in a long arc; a nanny's are short and curved */
-            glPushMatrix(); glTranslatef(sd * 0.05f, 0.07f, -0.08f);
-            int segs = m.baby ? 1 : bil ? 6 : 4; float len = bil ? 0.075f : 0.066f, wdt = bil ? 0.034f : 0.027f;
+        }
+        /* the body */
+        float breathe = (float) Math.sin(t * 1.6f) * 0.006f;
+        b(-0.17f, 0.38f + breathe, -0.34f, 0.17f, 0.64f + breathe, 0.36f, coat);              /* barrel */
+        b(-0.15f, 0.63f + breathe, -0.3f, 0.15f, 0.68f + breathe, 0.32f, coat);               /* rounded back */
+        b(-0.14f, 0.34f, -0.26f, 0.14f, 0.39f, 0.28f, coat);                                   /* belly */
+        b(-0.18f, 0.42f, -0.4f, 0.18f, 0.7f, -0.12f, fore);                                    /* deep shoulders */
+        b(-0.12f, 0.69f, -0.36f, 0.12f, 0.74f, -0.16f, foreLock);                              /* the hump over the withers */
+        b(-0.165f, 0.4f, 0.14f, 0.165f, 0.63f, 0.4f, coat);                                    /* rump */
+        /* long locks down the flanks and under the belly, swaying as it walks */
+        float sway = (float) Math.sin(m.walkPhase * 1.2f) * 0.02f * wa;
+        for (int sd = -1; sd <= 1; sd += 2) for (int k = 0; k < 6; k++) {
+            float z0 = -0.34f + k * 0.12f, len = 0.17f + ((k * 7 + (sd > 0 ? 1 : 0)) % 3) * 0.045f, s2 = sway * (k % 2 == 0 ? 1 : -1) * sd;
+            float x0 = sd < 0 ? -0.198f : 0.168f;
+            b(x0, 0.6f - len + s2, z0, x0 + 0.03f, 0.62f, z0 + 0.11f, k < 2 ? foreLock : lock);
+        }
+        for (int k = 0; k < 5; k++) {
+            float x0 = -0.13f + k * 0.055f;
+            b(x0, 0.27f + sway * (k % 2 == 0 ? 1 : -1), -0.22f, x0 + 0.05f, 0.35f, 0.24f, lock);
+        }
+        /* the tail, flicking now and then */
+        float flick = (float) Math.max(0, Math.sin(t * 1.3f) - 0.6) * 90f;
+        glPushMatrix(); glTranslatef(0f, 0.64f, 0.39f); glRotatef(-30f - flick, 1, 0, 0);
+        b(-0.035f, 0f, -0.03f, 0.035f, 0.08f, 0.03f, coat);
+        b(-0.03f, 0.07f, -0.035f, 0.03f, 0.12f, 0.025f, lock);
+        glPopMatrix();
+        /* the neck and head: head up, looking about, down to graze */
+        glPushMatrix(); glTranslatef(0f, 0.62f, -0.34f); glRotatef(-m.headYaw, 0, 1, 0); glRotatef(-28f + m.graze * 70f, 1, 0, 0);
+        b(-0.085f, -0.06f, -0.2f, 0.085f, 0.16f, 0.04f, fore);                                 /* neck */
+        b(-0.035f, 0.15f, -0.2f, 0.035f, 0.21f, 0.05f, foreLock);                              /* its mane */
+        b(-0.07f, -0.1f, -0.16f, 0.07f, -0.04f, 0.02f, foreLock);                              /* the ruff under the throat */
+        glTranslatef(0f, 0.14f, -0.18f); glRotatef(40f - m.graze * 20f, 1, 0, 0);
+        b(-0.09f, -0.07f, -0.19f, 0.09f, 0.08f, 0.02f, fore);                                  /* skull */
+        b(-0.075f, 0.075f, -0.17f, 0.075f, 0.1f, -0.01f, fore);                                /* the crown of the head */
+        b(-0.065f, -0.08f, -0.3f, 0.065f, 0.03f, -0.17f, fore);                                /* long face */
+        b(-0.05f, -0.075f, -0.345f, 0.05f, 0.01f, -0.29f, fore);                               /* muzzle */
+        b(-0.042f, -0.045f, -0.352f, 0.042f, 0.008f, -0.343f, G_NOSE);                         /* the nose pad */
+        b(-0.034f, -0.03f, -0.355f, -0.016f, -0.012f, -0.35f, G_HOOF);                         /* nostrils */
+        b(0.016f, -0.03f, -0.355f, 0.034f, -0.012f, -0.35f, G_HOOF);
+        float chew = (float) Math.max(0, Math.sin(t * 6f)) * 0.012f * (m.graze > 0.3f ? 1 : 0);
+        b(-0.046f, -0.07f, -0.351f, 0.046f, -0.064f, -0.3f, G_HOOF);                          /* the line of the mouth */
+        b(-0.045f, -0.11f - chew, -0.33f, 0.045f, -0.07f - chew, -0.19f, fore);               /* lower jaw, chewing */
+        /* the beard in three locks; a billy's is long */
+        float beard = bil ? 0.17f : 0.09f;
+        for (int k = -1; k <= 1; k++)
+            b(k * 0.022f - 0.012f, -0.11f - chew - beard * (k == 0 ? 1f : 0.8f), -0.3f, k * 0.022f + 0.012f, -0.1f - chew, -0.24f, k == 0 ? G_SHAG : foreLock);
+        for (int sd = -1; sd <= 1; sd += 2) {
+            float ex = sd < 0 ? -0.096f : 0.088f;
+            b(ex, -0.005f, -0.155f, ex + 0.008f, 0.035f, -0.11f, G_EYE);                        /* golden eyes with bar pupils */
+            b(sd < 0 ? -0.098f : 0.075f, 0.035f, -0.165f, sd < 0 ? -0.075f : 0.098f, 0.05f, -0.1f, fore);   /* the brow */
+            float earFlick = (float) Math.max(0, Math.sin(t * 0.9f + sd * 1.7f) - 0.93) * 300f;
+            glPushMatrix(); glTranslatef(sd * 0.09f, 0.045f, -0.06f); glRotatef(sd * 70f, 0, 0, 1); glRotatef(18f + earFlick, 1, 0, 0);
+            b(-0.03f, 0f, -0.022f, 0.03f, 0.13f, 0.016f, fore);                                /* drooping ears */
+            b(-0.02f, 0.015f, -0.026f, 0.02f, 0.115f, -0.02f, G_EAR_IN);
+            glPopMatrix();
+            /* horns: thick at the base and ridged; the billy's sweep back and out in a long arc, a nanny's short and curved */
+            glPushMatrix(); glTranslatef(sd * 0.05f, 0.08f, -0.08f);
+            b(-0.04f, -0.01f, -0.04f, 0.04f, 0.03f, 0.04f, G_HORN);
+            int segs = m.baby ? 1 : bil ? 7 : 4; float len = bil ? 0.07f : 0.062f, wdt = bil ? 0.036f : 0.028f;
             glRotatef(-20f, 1, 0, 0);
             for (int k = 0; k < segs; k++) {
                 b(-wdt, 0f, -wdt, wdt, len, wdt, G_HORN);
+                if (k % 2 == 1) b(-wdt * 1.12f, len * 0.4f, -wdt * 1.12f, wdt * 1.12f, len * 0.6f, wdt * 1.12f, G_HORN);   /* a ridge */
                 glTranslatef(0f, len * 0.92f, 0f);
-                glRotatef(bil ? 24f : 30f, 1, 0, 0); glRotatef(sd * (bil ? 9f : 6f), 0, 0, 1);
+                glRotatef(bil ? 22f : 30f, 1, 0, 0); glRotatef(sd * (bil ? 9f : 6f), 0, 0, 1);
                 wdt *= 0.9f;
             }
             glPopMatrix();
@@ -391,6 +454,14 @@ public final class MarshintineGoats {
             case G_HOOF -> MarshintineFauna.rgb(52 - n / 3, 46 - n / 3, 40 - n / 3);
             case G_EYE -> (x > 2 && x < 13 && y > 3 && y < 12) ? ((y == 7 || y == 8) && x > 4 && x < 11 ? MarshintineFauna.rgb(18, 14, 10) : MarshintineFauna.rgb(216, 170, 52)) : MarshintineFauna.rgb(40, 32, 24);
             case G_NOSE -> MarshintineFauna.rgb(70 - n / 2, 58 - n / 2, 54 - n / 2);
+            case G_LOCK_WHITE, G_LOCK_BLACK, G_LOCK_BROWN -> {   /* v0.1.211 long hair: strands running down, darker between, lighter at the tips */
+                boolean gap = ((x + (int) (Math.sin(y * 0.6 + x) * 1.2)) % 4) == 0;
+                double tip = y / 15.0;
+                int[] base = t == G_LOCK_BLACK ? new int[]{44, 42, 40} : t == G_LOCK_BROWN ? new int[]{130, 90, 58} : new int[]{224, 218, 206};
+                double f = (gap ? 0.72 : 1.0) * (0.94 + tip * 0.12) - n / 220.0;
+                yield MarshintineFauna.rgb((int) (base[0] * f), (int) (base[1] * f), (int) (base[2] * f));
+            }
+            case G_EAR_IN -> MarshintineFauna.rgb(214 - n, 150 - n, 146 - n);
             default -> {   /* G_SHAG: long hair hanging in locks, light and dark */
                 boolean lock = ((x + (int) (nn * 3)) % 3) == 0;
                 int v = (int) (lock ? 92 : 132 + hair * 20) - n / 2;

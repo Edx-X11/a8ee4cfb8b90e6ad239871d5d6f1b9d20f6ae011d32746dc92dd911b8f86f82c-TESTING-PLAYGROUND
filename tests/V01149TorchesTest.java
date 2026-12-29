@@ -50,12 +50,13 @@ public class V01149TorchesTest {
         check(Math.abs(dist(p0, p1) - 2 / 16.0) < 1e-9 && Math.abs(dist(p0, p2) - 6 / 16.0) < 1e-9 && Math.abs(dist(p0, p3) - 2 / 16.0) < 1e-9, "leaning keeps the stick's shape");
 
         // the mesher draws it, and the wall torch's vertices sit against the wall
+        /* v0.1.211: 28, not 36: since v0.1.208 the mesher keeps one of each head pane's two copies (they lay on each other and flickered) */
         MarshintineMeshBuilder.MeshData std = V0113Mesh.build(new int[][]{{8, 8, 13, 0, -4}});
         float[] b0 = cellBounds(std, 8, 8);
-        check(b0[6] >= 36 && b0[0] > 0.3f && b0[3] < 0.7f, "a standing torch is drawn in the middle of its block (" + (int) b0[6] + " vertices)");
+        check(b0[6] >= 28 && b0[0] > 0.3f && b0[3] < 0.7f, "a standing torch is drawn in the middle of its block (" + (int) b0[6] + " vertices)");
         MarshintineMeshBuilder.MeshData wall = V0113Mesh.build(new int[][]{{8, 7, 3, 0, -4}, {8, 7, 3, 0, -3}, {8, 8, 13, 1, -4}});
         float[] b1 = cellBounds(wall, 8, 8);
-        check(b1[6] >= 36 && b1[2] < 0.02f && b1[5] > 0.35f, "a torch on a north wall is drawn against it (z " + b1[2] + ".." + b1[5] + ")");
+        check(b1[6] >= 28 && b1[2] < 0.02f && b1[5] > 0.35f, "a torch on a north wall is drawn against it (z " + b1[2] + ".." + b1[5] + ")");
 
         // wiring
         String app = Files.readString(Paths.get("src/main/java/xyz/etworks/marshintine/MarshintineGameApp.java"));

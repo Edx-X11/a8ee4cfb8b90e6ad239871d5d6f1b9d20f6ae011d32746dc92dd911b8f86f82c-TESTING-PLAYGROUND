@@ -4,7 +4,7 @@ Feral goats live on the crags and high moors, like the wild goats of Skye and th
 
 ## The goats
 - **Where:** crags and peaks (1 in 6 spawn tries), the high moor (1 in 18). Herds of 2 to 4, never more than 8 near you.
-- **Coats:** white, black, brown or piebald, all shaggy, with a beard and swept-back horns. Billies have bigger horns.
+- **Look (since 0.1.211):** about as tall as a sheep. White, black, brown or piebald coats with long locks down the flanks that sway as they walk, jointed legs with split hooves, a maned neck, a long face with a chewing jaw, golden eyes, drooping ears, a beard in locks and ridged horns. Billies have longer beards and horns that sweep far back.
 - **How they act:** they keep their distance and leap up ledges. Crowd a billy and he lowers his head and charges. The charge pushes you back and, except on Peaceful, does 2 damage.
 - **Breeding:** wheat, oats or kail.
 - **Horns:** a goat sometimes sheds a horn on the rocks (billies twice as often). A fallen goat may leave one.

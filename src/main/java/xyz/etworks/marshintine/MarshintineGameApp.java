@@ -903,11 +903,11 @@ public final class MarshintineGameApp {
         MarshintineWildlife.pendingBites.clear();
         if (MarshintinePassiveMobs.pendingPlayerDamage > 0) {
             int pd = MarshintinePassiveMobs.pendingPlayerDamage; MarshintinePassiveMobs.pendingPlayerDamage = 0;
-            MobEntity by = MarshintinePassiveMobs.lastAttacker; MarshintinePassiveMobs.lastAttacker = null;
+            MobEntity by = MarshintinePassiveMobs.lastAttacker; MarshintinePassiveMobs.lastAttacker = null; String champCause = InfernalChampionSystem.takeCause();
             MarshintineWildlife.setPackTarget(by, mobs);
             boolean wolf = by != null && by.kind == MarshintineWildlife.WOLF;
             SoundEngine.playMobCall(wolf ? MarshintineWildlife.WOLF : MarshintinePassiveMobs.ELDER_COO, 1.0);
-            String cause = by != null && MarshintineHostiles.isHostile(by.kind) ? MarshintineHostiles.deathCause(by.kind) : wolf ? "MAULED BY A HIGHLAND WOLF" : "TRAMPLED BY THE ULTRA ELDER COO";
+            String cause = by != null && MarshintineHostiles.isHostile(by.kind) ? MarshintineHostiles.deathCause(by.kind) : wolf ? "MAULED BY A HIGHLAND WOLF" : champCause != null ? champCause : "TRAMPLED BY THE ULTRA ELDER COO";   /* v0.1.211 the champion that struck */
             hurtPlayerBy(pd, cause, by != null ? by.x : px, by != null ? by.z : pz);
         }
         // Now and then a nearby animal calls out (Mobs volume)
@@ -1179,7 +1179,7 @@ public final class MarshintineGameApp {
         if (MarshintineSettingsScreen.renderClouds && veil.dimension != MarshintineNexusHub.NEXUS && !MarshintineVolumetricClouds.active()) drawCirrus(time, day);   /* v0.1.155 the flat cirrus only with the classic clouds */   // v0.1.19 the high cirrus veil at Y 1100
         drawBolt();
         if (MarshintineRenderTuning.weatherParticles && veil.dimension != MarshintineOldKeeps.HOLLOW && veil.dimension != MarshintineNexusHub.NEXUS) {   // v0.1.24: no rain or snow in the Hollow
- weather.render(px, py, pz, chunkWorld, GameOptions.weatherParticleCount(260)); } if (chunkWorld.getBlockIfLoaded((int)Math.floor(px), (int)Math.floor(py + 1.5), (int)Math.floor(pz)) == WATER) HorizonSkyRenderer.renderUnderwaterCaustics(px, py, pz, day, time); InfernalChampionSystem.render3D(terrainTexId, time); MarshintineCompanionRenderer3D.renderCompanions3D(px, pz); if (thirdPerson && !sleeping) { HorizonShadowRenderer.drawContactShadow(chunkWorld, px, py, pz, 0.42f); drawAvatar(snk); }
+ weather.render(px, py, pz, chunkWorld, GameOptions.weatherParticleCount(260)); } if (chunkWorld.getBlockIfLoaded((int)Math.floor(px), (int)Math.floor(py + 1.5), (int)Math.floor(pz)) == WATER) HorizonSkyRenderer.renderUnderwaterCaustics(px, py, pz, day, time); InfernalChampionSystem.render3D(terrainTexId, time, day); MarshintineCompanionRenderer3D.renderCompanions3D(px, pz); if (thirdPerson && !sleeping) { HorizonShadowRenderer.drawContactShadow(chunkWorld, px, py, pz, 0.42f); drawAvatar(snk); }
         if (targetBlock != null && breakProgress != 0.0f) drawBreakCracks(targetBlock[0], targetBlock[1], targetBlock[2], breakProgress);
         if (showChunkBorders) {
             int bx0 = Math.floorDiv((int) Math.floor(px), 16) * 16, bz0 = Math.floorDiv((int) Math.floor(pz), 16) * 16;

@@ -18,6 +18,18 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.211: Champions
+
+- **Champions are a real fight now.** You can hit them, they hit back, and they leave a reward when they fall.
+  - **Ultra Elder Coo:** a giant highland coo, over two and a half times a coo's size, in barding of cairn slate (more of it when Ultra Armored). It tramples, and every few seconds it rears up and stamps the ground, throwing back and hurting everyone near.
+  - **Infernal Highland Ram:** a big ram with a charred, smouldering fleece, ember eyes and great curled horns. It backs off and charges in a straight line.
+  - **Rose-Touched Cairn Stalker:** taller than before, and it steps through the air to just behind you.
+  - Modifiers do what they say: Ultra Armored takes half damage, Bulwark Regen heals, Sprint 1Up runs fast and rises once at half health, Rose-Touched heals by what it deals. Their health shows on the boss bar.
+  - Rewards: meat, hide, goat horns, bones and rose crystal shards. Two new feats: Champion of the Glen and The Elder Falls.
+- **Bigger, far more detailed goats:** about as tall as a sheep now, with jointed legs and split hooves, long locks down the flanks that sway as they walk, a maned neck, a long face with nose, mouth and a chewing jaw, golden eyes under a brow, drooping ears, a beard in locks and ridged horns. Kids are the right size again.
+- Fixed: the release checks missed one failing test since 0.1.208 (the torch's vertex count, which changed when the flicker fix removed the torch's duplicate faces). The checks now catch any failure.
+- Removed Attam.
+
 ## Alpha v0.1.210: Mountain Goats
 
 - **Feral goats** roam the crags, peaks and high moors in small herds: shaggy white, black, brown and piebald coats, beards, golden eyes and swept-back horns. They leap up ledges and keep their distance; crowd a billy and he'll charge (no damage on Peaceful). Breed them with wheat, oats or kail.

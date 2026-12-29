@@ -205,6 +205,7 @@ public final class MarshintineInputHandler {
                     if (app.boatLeftClick()) return;   // v0.1.5: hitting a currach
                     if (app.machines.leftClick()) return;   // v0.1.7: hitting a minecart
                     MobEntity aimed = app.aimedMob(3.5); int heldHit = MarshintineToolWear.heldOrHand(app.selectedSlot);   // v0.1.91: a broken blade hits like a fist
+                    if (InfernalChampionSystem.playerHit(app, heldHit, 3.5)) return;   /* v0.1.211 champions can be fought */
                     if (aimed != null) {
                         // Shears (or a bare hand) shear an unsheared Baa as before; anything else is an attack (v0.1.4)
                         if (aimed.kind == MarshintinePassiveMobs.BAA && !aimed.sheared && !aimed.baby && (heldHit == SHEARS || heldHit == 0)) { MobEntity m = aimed;  m.sheared = true; int wCnt = (app.menu.invIds[app.selectedSlot] == SHEARS ? 2 : 1) + ("SHARPNESS".equals(ToolAttributeSystem.slotEnchantName.get(app.selectedSlot)) ? 1 + (ToolAttributeSystem.slotEnchantLevel.getOrDefault(app.selectedSlot, 1) / 2) : 0) + app.gear.extraWool(); for (int wc = 0; wc < wCnt; wc++) app.drops.add(new ItemDrop(WOOL, m.x, m.y + 0.8, m.z)); BetterStatsTracker.sheepSheared++; SoundEngine.playBlock(WOOL, true); m.vy = 4.2; return; }
