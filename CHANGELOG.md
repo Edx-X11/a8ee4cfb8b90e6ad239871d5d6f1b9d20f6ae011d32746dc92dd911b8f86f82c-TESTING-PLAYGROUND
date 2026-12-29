@@ -18,6 +18,14 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.215: Two-Factor Sign-In
+
+- **Protect a profile with your phone.** On the launcher's Profile page, **Two-factor sign-in...** shows a QR code to scan with any authenticator app. Confirm with a code, then save your ten one-use backup codes.
+- Once it's on, the launcher asks for the six-digit code before it plays as that profile, exports a backup of it or deletes it, and before two-factor is turned off. Codes work once each; a phone clock a little off is fine; five wrong codes lock the profile for 30 seconds.
+- The secret is kept in the launcher's encrypted keystore, backup codes only as hashes, and it travels with an exported backup.
+- The QR code is drawn by the launcher itself; nothing new to install.
+- Removed Attam.
+
 ## Alpha v0.1.214: Softer Sounds
 
 - **A cleaner voice for every synthesized sound.** The animal calls, monster cries, chests, doors and machines use a new band-limited voice: high calls like the Paleskeer's shriek, hens, ducks and clinks lose the harsh, buzzy edge they had, while low calls like the coos' moo keep their shape. Loudness is unchanged.

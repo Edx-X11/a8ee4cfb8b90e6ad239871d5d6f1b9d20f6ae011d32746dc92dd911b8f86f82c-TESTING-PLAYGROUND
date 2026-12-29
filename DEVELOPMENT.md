@@ -109,7 +109,8 @@ section per fix (what broke, where, what must stay). Read the newest ones before
 - v0.1.212 Cute Goats: goats redrawn stylised and cute, with painted faces.
 - v0.1.213 Metalwork and Doors: the last 16-pixel bars, copper, doors and coping remastered at full detail.
 - v0.1.214 Softer Sounds: a band-limited voice for the synthesizer and a natural waver on long calls.
-- Next: authenticator 2FA with our own QR drawer; then carpentry frames (shaping tiers from wood to the highest tools), Highland Minds (senses, memory, needs, moods and personalities for every mob) with the wildlife, and the industry machines. Vulkan approved (LWJGL Vulkan + MoltenVK), after the Fast Lane renderer work. Marshintine Development Art is updated whenever new art is added.
+- v0.1.215 Two-Factor Sign-In: authenticator codes for launcher profiles, with our own QR drawer and backup codes.
+- Next: carpentry frames (shaping tiers from wood to the highest tools), Highland Minds (senses, memory, needs, moods and personalities for every mob) with the wildlife, and the industry machines. Vulkan approved (LWJGL Vulkan + MoltenVK), after the Fast Lane renderer work. Marshintine Development Art is updated whenever new art is added.
 - Then:
   brewing and the copper still, pack sync and Server Textures for servers.
 - Before release: **Profiles and Stores**. Store builds for Steam (Steamworks), Epic (Epic Online Services), GOG
