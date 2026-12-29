@@ -236,6 +236,7 @@ public final class MarshintineAtlasExt2 {
         if (MarshintineLeads.owns(id)) return MarshintineSmokeworksArt.down16(MarshintineLeads.iconAt(id, 64), 64);   /* v0.1.201 */
         if (MarshintineRopes.owns(id)) return MarshintineSmokeworksArt.down16(MarshintineRopes.iconAt(id, 64), 64);   /* v0.1.204 */
         if (MarshintineGoats.owns(id)) return MarshintineSmokeworksArt.down16(MarshintineGoats.iconAt(id, 64), 64);   /* v0.1.210 */
+        if (MarshintineCarpentry.owns(id)) return MarshintineSmokeworksArt.down16(MarshintineCarpentry.iconAt(id, 64), 64);   /* v0.1.216 */
         if (MarshintineDrying.owns(id) && id != MarshintineDrying.RACK) return MarshintineDrying.icon16(id);   /* v0.1.182 */   /* v0.1.177 bog iron, the bloom, smoked food */
         if (id >= 365 && id <= 370) return disc(DISC_LABELS[id - 365]);
         if (id >= MarshintineMusic.FIRST_HOLLOW_DISC && id < MarshintineMusic.FIRST_HOLLOW_DISC + MarshintineMusic.HOLLOW_DISC_COUNT) return disc(HOLLOW_DISC_LABELS[id - MarshintineMusic.FIRST_HOLLOW_DISC]);   // v0.1.52

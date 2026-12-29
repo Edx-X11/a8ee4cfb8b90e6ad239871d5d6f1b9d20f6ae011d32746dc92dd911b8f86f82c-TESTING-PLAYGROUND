@@ -105,10 +105,15 @@ public final class MarshintineMasonry {
 
     // ---- the bench shapes -------------------------------------------------------------------------------------------
     /** What the benches make. Append only: a shaped item and a carved block remember a shape by its number. */
-    public static final String[] SHAPE_NAMES = {"SLAB", "VERTICAL SLAB", "STAIRS", "OUTER CORNER STAIRS", "INNER CORNER STAIRS", "WALL", "PILLAR",
+    static final String[] BASE_NAMES = {"SLAB", "VERTICAL SLAB", "STAIRS", "OUTER CORNER STAIRS", "INNER CORNER STAIRS", "WALL", "PILLAR",
             "PANEL", "POST", "ARCH", "QUARTER", "SLOPE", "CORNICE", "PILLAR BASE", "PILLAR CAPITAL"};
-    /** How many of each shape one block makes. */
-    public static final int[] SHAPE_YIELD = {2, 2, 1, 1, 1, 2, 1, 8, 8, 1, 4, 2, 1, 1, 1};
+    /** The shapes both benches make; after them come v0.1.216's framing shapes (MarshintineCarpentry), at the Joiner's Bench only. */
+    public static final int BASE_SHAPES = 15;
+    public static final String[] SHAPE_NAMES = concat(BASE_NAMES, MarshintineCarpentry.SHAPE_NAMES);
+    /** How many of each shape one block makes (a framing shape's yield grows with the tool: MarshintineCarpentry.yield). */
+    public static final int[] SHAPE_YIELD = concat(new int[]{2, 2, 1, 1, 1, 2, 1, 8, 8, 1, 4, 2, 1, 1, 1}, MarshintineCarpentry.SHAPE_YIELD);
+    static String[] concat(String[] a, String[] b) { String[] o = java.util.Arrays.copyOf(a, a.length + b.length); System.arraycopy(b, 0, o, a.length, b.length); return o; }
+    static int[] concat(int[] a, int[] b) { int[] o = java.util.Arrays.copyOf(a, a.length + b.length); System.arraycopy(b, 0, o, a.length, b.length); return o; }
     public static int shapes() { return SHAPE_NAMES.length; }
 
     /**
@@ -132,7 +137,7 @@ public final class MarshintineMasonry {
             case 10 -> y < 8 && a >= 8;
             case 11 -> y < 16 - a;
             case 12 -> y >= 12 || (y >= 8 && a >= 4) || (y >= 4 && a >= 9) || a >= 13;   // a stepped moulding under an overhang
-            default -> true;
+            default -> MarshintineCarpentry.isFraming(shape) ? MarshintineCarpentry.shapeAt(shape, s, y, a) : true;   /* v0.1.216 timber framing */
         };
     }
 

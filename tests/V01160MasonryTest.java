@@ -36,7 +36,7 @@ public class V01160MasonryTest {
         check("joiner's bench", Arrays.equals(MarshintineMasonryArt.recipe(new int[]{10, 10, 10, 4, 85, 4}, 2, 3), new int[]{753, 1}));
 
         // ---- shapes ----
-        check("fifteen shapes, each with a yield", MarshintineMasonry.shapes() == 15 && MarshintineMasonry.SHAPE_YIELD.length == 15);
+        check("fifteen shapes, each with a yield", MarshintineMasonry.BASE_SHAPES == 15 && MarshintineMasonry.SHAPE_YIELD.length == MarshintineMasonry.shapes());   /* v0.1.216: framing shapes follow the fifteen */
         MarshintineMasonry.Carve slab = MarshintineMasonry.shaped(3, 0, 0, 0, false);
         check("a slab is half a block", slab.count() == 2048 && slab.at(5, 7, 5) && !slab.at(5, 8, 5));
         MarshintineMasonry.Carve top = MarshintineMasonry.shaped(3, 0, 0, 0, true);

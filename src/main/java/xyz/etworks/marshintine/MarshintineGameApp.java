@@ -895,7 +895,7 @@ public final class MarshintineGameApp {
             if (mdt > 0f) { long _pf = MarshintineProfiler.start(); MarshintinePassiveMobs.tick(m, chunkWorld, worldRng, px, py, pz, heldForMobs, mdt); MarshintineProfiler.end("tick/creatures/passive animals", _pf); }
         }
         { long _pf = MarshintineProfiler.start(); MarshintineLeads.tick(this, dt); MarshintineProfiler.end("tick/creatures/leads", _pf); }   /* v0.1.201 */
-        { long _pf = MarshintineProfiler.start(); MarshintineFauna.styleWolves(this); MarshintineBreeding.tick(this, dt); MarshintineFauna.skyTick(this, dt); MarshintineGoats.tick(this, dt); MarshintineProfiler.end("tick/creatures/breeding and starbells", _pf); }   /* v0.1.203 */
+        { long _pf = MarshintineProfiler.start(); MarshintineFauna.styleWolves(this); MarshintineBreeding.tick(this, dt); MarshintineFauna.skyTick(this, dt); MarshintineGoats.tick(this, dt); for (String fe : MarshintineCarpentry.takeFeats()) feat(fe);   /* v0.1.216 feats earned at the Joiner's Bench */ MarshintineProfiler.end("tick/creatures/breeding and starbells", _pf); }   /* v0.1.203 */
         { long _pf = MarshintineProfiler.start(); MarshintineRopes.tick(this, dt); MarshintineSwingLanterns.tick(this, dt); MarshintineProfiler.end("tick/ropes and lanterns", _pf); }   /* v0.1.204 */
         if (GameOptions.effectiveDifficulty() == 0) mobs.removeIf(MarshintineGameApp::peacefulRemoves);   /* v0.1.204 fix: on Peaceful no monster stays, whatever spawned it (structures, rifts, spawners, riders) */
         // v0.1.5 wildlife: wolf bites on other mobs, and who hurt the player (tamed wolves answer)

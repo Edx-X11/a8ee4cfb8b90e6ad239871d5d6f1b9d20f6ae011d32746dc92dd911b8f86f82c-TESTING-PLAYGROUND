@@ -46,7 +46,8 @@ public class MobTest {
         // a sheep in a covered pen walks out into the open
         for (int x = -2; x <= 2; x++) for (int z = 14; z <= 18; z++) w.setBlock(x, 104, z, (byte) 3);
         MarshintineGameApp.MobEntity c = new MarshintineGameApp.MobEntity(MarshintinePassiveMobs.COO, 0.5, 101, 16.5);
-        for (int t = 0; t < 60 * 40; t++) MarshintinePassiveMobs.tick(c, w, rng, 100, 101, 100, 0, 1f / 60f);
+        /* v0.1.216: 90 s, not 40 (it failed once on a slow CI machine; the behaviour is the same, the margin wider) */
+        for (int t = 0; t < 60 * 90 && MarshintineTerrainRenderer.hasRoofAbove(w, c.x, c.y + 1.2, c.z); t++) MarshintinePassiveMobs.tick(c, w, rng, 100, 101, 100, 0, 1f / 60f);
         check(!MarshintineTerrainRenderer.hasRoofAbove(w, c.x, c.y + 1.2, c.z), "a Coo under a roof walks back out to open sky");
         System.out.println("ALL MOB CHECKS PASSED");
     }

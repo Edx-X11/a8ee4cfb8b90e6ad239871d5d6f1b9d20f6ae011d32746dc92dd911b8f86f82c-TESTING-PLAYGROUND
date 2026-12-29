@@ -9,6 +9,13 @@ import static org.lwjgl.opengl.GL11.*;
 public final class MarshintineMasonryBench {
     private MarshintineMasonryBench() {}
     static final int IN_X = 22, IN_Y = 32, GRID_X = 74, GRID_Y = 32, CELL = 40, PER_ROW = 8, ROW = 46, OUT_X = 18, OUT_Y = 76, W = 420, H = 326;
+    /** v0.1.216 the Joiner's Bench's pages: 0 the shapes, 1 framing. */
+    static int page;
+    static int first(BetaMenuSystem m) { return m.benchKind == 1 && page == 1 ? MarshintineMasonry.BASE_SHAPES : 0; }
+    static int last(BetaMenuSystem m) { return m.benchKind == 1 && page == 1 ? MarshintineMasonry.shapes() : MarshintineMasonry.BASE_SHAPES; }
+    static int toolTier(BetaMenuSystem m) { return MarshintineCarpentry.bestTier(m.invIds, m.invCounts, m.invTags); }
+    static int yieldOf(BetaMenuSystem m, int shape) { return MarshintineCarpentry.isFraming(shape) ? MarshintineCarpentry.yield(shape, toolTier(m)) : MarshintineMasonry.SHAPE_YIELD[shape]; }
+    static boolean locked(BetaMenuSystem m, int shape) { return MarshintineCarpentry.isFraming(shape) && (m.benchKind != 1 || toolTier(m) < MarshintineCarpentry.tierFor(shape)); }
 
     /** The material laid on the bench {block, state}, or null when it is not one this bench works. */
     static int[] material(BetaMenuSystem m) {
@@ -31,8 +38,8 @@ public final class MarshintineMasonryBench {
     /** What the bench gives for the chosen shape {item, count, tag}, or null. */
     static int[] result(BetaMenuSystem m) {
         int[] mat = material(m);
-        if (mat == null || m.benchShape < 0 || m.benchShape >= MarshintineMasonry.shapes()) return null;
-        return new int[]{MarshintineMasonry.SHAPED, MarshintineMasonry.SHAPE_YIELD[m.benchShape], MarshintineMasonry.shapedTag(mat[0], mat[1], m.benchShape)};
+        if (mat == null || m.benchShape < 0 || m.benchShape >= MarshintineMasonry.shapes() || locked(m, m.benchShape)) return null;
+        return new int[]{MarshintineMasonry.SHAPED, yieldOf(m, m.benchShape), MarshintineMasonry.shapedTag(mat[0], mat[1], m.benchShape)};
     }
 
     public static void draw(BetaMenuSystem m, int w, int h) {
@@ -46,23 +53,34 @@ public final class MarshintineMasonryBench {
         m.drawInvSlot(px0 + IN_X, py0 + IN_Y, 36, m.benchIds[0], m.benchCounts[0], m.benchTags[0]);
         if (m.benchIds[0] == 0) m.drawText(px0 + IN_X + 4, py0 + IN_Y + 14, joiner ? "WOOD" : "STONE", 0.8f, 0.36f, 0.34f, 0.30f);
         int[] mat = material(m);
-        for (int i = 0; i < MarshintineMasonry.shapes(); i++) {
-            int bx = px0 + GRID_X + (i % PER_ROW) * CELL, by = py0 + GRID_Y + (i / PER_ROW) * ROW;
+        if (joiner) for (int t = 0; t < 2; t++) {   /* v0.1.216 the page tabs */
+            int tx = px0 + W - 168 + t * 80, ty = py0 + 4; boolean on = page == t;
+            glDisable(GL_TEXTURE_2D); glColor3f(on ? 0.30f : 0.14f, on ? 0.24f : 0.12f, on ? 0.16f : 0.12f); BetaMenuSystem.fillRect(tx, ty, 76, 18);
+            BetaMenuSystem.strokeRect(tx, ty, 76, 18, 0.78f, 0.62f, 0.42f);
+            m.drawText(tx + 8, ty + 4, t == 0 ? "SHAPES" : "FRAMING", 0.9f, on ? 0.98f : 0.66f, on ? 0.90f : 0.60f, on ? 0.70f : 0.52f);
+        }
+        int tierHave = toolTier(m);
+        for (int i = first(m); i < last(m); i++) {
+            int k = i - first(m);
+            int bx = px0 + GRID_X + (k % PER_ROW) * CELL, by = py0 + GRID_Y + (k / PER_ROW) * ROW;
             boolean sel = i == m.benchShape, hov = hit(m.mouseX, m.mouseY, bx, by, CELL - 4, CELL - 4);
             glDisable(GL_TEXTURE_2D);
             glColor3f(sel ? 0.26f : hov ? 0.18f : 0.10f, sel ? 0.22f : hov ? 0.15f : 0.09f, sel ? 0.30f : hov ? 0.22f : 0.12f);
             BetaMenuSystem.fillRect(bx, by, CELL - 4, CELL - 4);
             BetaMenuSystem.strokeRect(bx, by, CELL - 4, CELL - 4, sel ? 0.96f : 0.34f, sel ? 0.82f : 0.30f, sel ? 0.52f : 0.36f);
             MarshintineMasonryArt.drawIso(m, bx + 4, by + 3, CELL - 12, MarshintineMasonryArt.preview(mat != null ? mat[0] : (joiner ? 10 : 25), mat != null ? mat[1] : 0, i));
-            if (mat == null) { glDisable(GL_TEXTURE_2D); glEnable(GL_BLEND); glColor4f(0.08f, 0.08f, 0.10f, 0.55f); BetaMenuSystem.fillRect(bx, by, CELL - 4, CELL - 4); glDisable(GL_BLEND); }
-            String y = "x" + MarshintineMasonry.SHAPE_YIELD[i];
-            m.drawText(bx + CELL - 8 - y.length() * 7, by + CELL - 14, y, 0.8f, 0.86f, 0.82f, 0.70f);
-            if (hov) m.hoverTipForBench(MarshintineMasonry.SHAPE_NAMES[i] + " - " + MarshintineMasonry.SHAPE_YIELD[i] + " FROM ONE BLOCK");
+            boolean lock = locked(m, i);
+            if (mat == null || lock) { glDisable(GL_TEXTURE_2D); glEnable(GL_BLEND); glColor4f(0.08f, 0.08f, 0.10f, lock ? 0.70f : 0.55f); BetaMenuSystem.fillRect(bx, by, CELL - 4, CELL - 4); glDisable(GL_BLEND); }
+            String y = lock ? "T" + MarshintineCarpentry.tierFor(i) : "x" + yieldOf(m, i);
+            m.drawText(bx + CELL - 8 - y.length() * 7, by + CELL - 14, y, 0.8f, lock ? 0.98f : 0.86f, lock ? 0.56f : 0.82f, lock ? 0.42f : 0.70f);
+            if (hov) m.hoverTipForBench(lock ? MarshintineMasonry.SHAPE_NAMES[i] + " - NEEDS A " + MarshintineCarpentry.toolName(MarshintineCarpentry.tierFor(i)) + " OR BETTER IN YOUR PACK"
+                    : MarshintineMasonry.SHAPE_NAMES[i] + " - " + yieldOf(m, i) + " FROM ONE BLOCK" + (MarshintineCarpentry.isFraming(i) ? " (WITH YOUR " + MarshintineCarpentry.toolName(tierHave) + ")" : ""));
         }
         int[] r = result(m);
         m.drawInvSlot(px0 + OUT_X, py0 + OUT_Y, 44, r != null ? r[0] : 0, r != null ? r[1] : 0, r != null ? r[2] : 0);
         String line; float cr = 0.62f, cg = 0.98f, cb = 0.42f;
-        if (r != null) line = MarshintineMasonry.SHAPE_YIELD[m.benchShape] + " x " + MarshintineMasonry.shapedName(r[2]);
+        if (r != null) line = r[1] + " x " + MarshintineMasonry.shapedName(r[2]);
+        else if (m.benchShape >= 0 && m.benchShape < MarshintineMasonry.shapes() && locked(m, m.benchShape) && mat != null) { line = "NEEDS A " + MarshintineCarpentry.toolName(MarshintineCarpentry.tierFor(m.benchShape)) + " OR BETTER"; cr = 0.98f; cg = 0.62f; cb = 0.42f; }
         else if (m.benchIds[0] != 0 && mat == null) { line = joiner ? "THE JOINER'S BENCH WORKS WOOD - STONE GOES TO A MASON'S BENCH" : "THE MASON'S BENCH WORKS STONE - WOOD GOES TO A JOINER'S BENCH"; cr = 0.98f; cg = 0.62f; cb = 0.42f; }
         else if (mat != null) { line = "PICK A SHAPE"; cr = 0.70f; cg = 0.66f; cb = 0.56f; }
         else { line = joiner ? "LAY IN LOGS OR PLANKS" : "LAY IN A BLOCK OF STONE, BRICK, EARTH OR THE LIKE"; cr = 0.70f; cg = 0.66f; cb = 0.56f; }
@@ -78,8 +96,10 @@ public final class MarshintineMasonryBench {
     public static boolean click(BetaMenuSystem m, double mx, double my, int w, int h, boolean right) {
         int px0 = w / 2 - W / 2, py0 = h / 2 - 145;
         if (hit(mx, my, px0 + IN_X, py0 + IN_Y, 36, 36)) { slot(m, right); return true; }
-        for (int i = 0; i < MarshintineMasonry.shapes(); i++) {
-            int bx = px0 + GRID_X + (i % PER_ROW) * CELL, by = py0 + GRID_Y + (i / PER_ROW) * ROW;
+        if (m.benchKind == 1) for (int t = 0; t < 2; t++) if (hit(mx, my, px0 + W - 168 + t * 80, py0 + 4, 76, 18)) { if (page != t) { page = t; m.benchShape = -1; } SoundEngine.playUiClick(); return true; }   /* v0.1.216 */
+        for (int i = first(m); i < last(m); i++) {
+            int k = i - first(m);
+            int bx = px0 + GRID_X + (k % PER_ROW) * CELL, by = py0 + GRID_Y + (k / PER_ROW) * ROW;
             if (hit(mx, my, bx, by, CELL - 4, CELL - 4)) { m.benchShape = i; SoundEngine.playUiClick(); return true; }
         }
         if (hit(mx, my, px0 + OUT_X, py0 + OUT_Y, 44, 44)) { take(m); return true; }
@@ -117,6 +137,12 @@ public final class MarshintineMasonryBench {
         if (m.cursorId != 0 && !(m.cursorId == r[0] && m.cursorTag == r[2] && m.cursorCount + r[1] <= BetaMenuSystem.cap(r[0]))) { SoundEngine.playUiClick(); return; }
         if (m.cursorId == 0) { m.cursorId = r[0]; m.cursorCount = r[1]; m.cursorTag = r[2]; } else m.cursorCount += r[1];
         if (--m.benchCounts[0] <= 0) { m.benchIds[0] = 0; m.benchCounts[0] = 0; m.benchTags[0] = 0; }
+        if (MarshintineCarpentry.isFraming(m.benchShape)) {   /* v0.1.216 the cut wears the best carpenter's tool you carry */
+            int ts = MarshintineCarpentry.bestToolSlot(m.invIds, m.invCounts, m.invTags);
+            if (ts >= 0) { m.invTags[ts] = MarshintineToolWear.withWear(m.invTags[ts], MarshintineToolWear.wear(m.invTags[ts]) + 1); }
+            MarshintineCarpentry.FEATS.add("timber_framed");
+            if (MarshintineCarpentry.tierFor(m.benchShape) == 7) MarshintineCarpentry.FEATS.add("hammerbeam_made");
+        }
         SoundEngine.playBlock((byte) (m.benchKind == 1 ? 10 : 3), true);
     }
 }

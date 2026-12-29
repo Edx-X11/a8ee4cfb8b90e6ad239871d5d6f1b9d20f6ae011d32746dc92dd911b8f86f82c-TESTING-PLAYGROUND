@@ -72,6 +72,7 @@ public final class MarshintineCozy {
         { int[] ld = MarshintineLeads.recipe(p, h, w); if (ld != null) return ld; }   /* v0.1.201 */
         { int[] fe = MarshintineRopes.recipe(p, h, w); if (fe != null) return fe; }   /* v0.1.204 */
         { int[] go = MarshintineGoats.recipe(p, h, w); if (go != null) return go; }   /* v0.1.210 the drinking horn and the 27 horns */
+        { int[] cp = MarshintineCarpentry.recipe(p, h, w); if (cp != null) return cp; }   /* v0.1.216 the carpenter's tools */
         Map<Integer, Integer> c = new HashMap<>(); int n = 0;
         for (int v : p) if (v != 0) { c.merge(v, 1, Integer::sum); n++; }
         if (h == 2 && w == 2 && n == 4 && c.getOrDefault(COIN, 0) == 3 && c.getOrDefault(STICK, 0) == 1) return new int[]{KETTLE, 1};

@@ -12,7 +12,7 @@ public class V01210GoatsTest {
     public static void main(String[] args) throws Exception {
         check("the goat is mob kind 50, a feral goat", MarshintineGoats.GOAT == 50 && MarshintineMobTuning.name(50).equals("feral_goat") && MarshintineMobTuning.maxHp(50) == 14);
         check("goats breed and come to wheat, oats and kail", MarshintineBreeding.breeds(50) && MarshintineBreeding.likes(50, 155) && MarshintineBreeding.likes(50, MarshintineLarder.OATS) && MarshintineBreeding.likes(50, MarshintineLarder.KAIL));
-        check("27 horns", MarshintineGoats.HORNS.length == 27 && MarshintineGoats.LAST == 1263 && MarshintineItemRegistry.LAST_EXTRA == 1263);
+        check("27 horns", MarshintineGoats.HORNS.length == 27 && MarshintineGoats.LAST == 1263 && MarshintineItemRegistry.LAST_EXTRA >= 1263);
         Set<String> keys = new HashSet<>(); Set<Integer> ings = new HashSet<>(); Set<Double> notes = new HashSet<>(); boolean reg = true;
         for (int i = 0; i < 27; i++) {
             keys.add((String) MarshintineGoats.HORNS[i][0]); ings.add(MarshintineGoats.ingredient(i)); notes.add((Double) MarshintineGoats.HORNS[i][6]);

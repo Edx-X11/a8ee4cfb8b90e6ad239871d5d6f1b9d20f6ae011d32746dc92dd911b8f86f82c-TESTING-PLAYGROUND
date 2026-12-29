@@ -18,6 +18,15 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.216: Carpentry
+
+- **Timber framing for any wood**, on a new **Framing** page of the Joiner's Bench: timber posts, beams and braces, timber frames, braced and crossed frames, close studding, mullioned, chevron and curved-brace frames, roof trusses, moulded beams and hammerbeam brackets.
+- **Seven carpenter's tools, one per tier:** the Wooden Mallet and the Flint, Cobalt, Rose Crystal, Garnet, Voidsilver and Heartsteel Saws. Two of the material and a stick in a row make one. Carry one and the bench uses the best you have: better tools open finer framing, cut more pieces from each block, and each cut wears the tool.
+- **Frame panels lie flush against a wall,** so plaster, daub or brick behind them makes a timbered front. Beams rest on the posts beneath them.
+- Two new feats: Timber Framer and Master Carpenter.
+- Fixed: a test of coos walking out from under a roof could fail on a slow machine.
+- Removed Attam.
+
 ## Alpha v0.1.215: Two-Factor Sign-In
 
 - **Protect a profile with your phone.** On the launcher's Profile page, **Two-factor sign-in...** shows a QR code to scan with any authenticator app. Confirm with a code, then save your ten one-use backup codes.
