@@ -107,7 +107,7 @@ public final class MarshintineWildlife {
                 return 0;
             }
             case DEER -> {
-                if (dist < 10 && Math.abs(py - m.y) < 6) {   // flee: run directly away
+                if (dist < 10 && Math.abs(py - m.y) < 6 && !MarshintineBreeding.likes(DEER, MarshintineBreeding.held)) {   // flee: run directly away (v0.1.203: not from its food)
                     m.driven = true; m.state = 3;
                     double l = Math.max(0.01, dist), ax = -dpx / l, az = -dpz / l;
                     if (m.timer > 0) {   // swerve while something blocks the way

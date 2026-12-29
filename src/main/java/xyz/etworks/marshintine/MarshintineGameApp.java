@@ -155,6 +155,7 @@ public final class MarshintineGameApp {
         float smoulder;              // v0.1.76: seconds left burning after a garnet sword's blow
         float headPitch, swingAnim, pathTimer; int[][] path; int pathIdx; boolean pathDrop, pathActive;   // v0.1.67 monsters: head tilt, strike, route
         int leash, kx, ky, kz, coat, pack, gid, temper; boolean bond, saddled;   /* v0.1.201 leads (0 none, 1 the player, 2 a knot at kx ky kz) and garrons */
+        float love, breedCooldown; boolean styled; double hover;   /* v0.1.203 breeding, a wolf's coat once given, a starbell's height */
         int armour; MobEntity steed, rider;   /* v0.1.202 garron armour (0 none, 1 leather, 2 cobalt, 3 astral); what a monster rides, and who rides it */
         /** Legacy constructor: a wisp, or a random Baa / Coo. */
         MobEntity(boolean isWisp, double x, double y, double z) { this(isWisp ? MarshintinePassiveMobs.WISP : (java.util.concurrent.ThreadLocalRandom.current().nextInt(10) < 6 ? MarshintinePassiveMobs.BAA : MarshintinePassiveMobs.COO), x, y, z); }
@@ -894,6 +895,7 @@ public final class MarshintineGameApp {
             if (mdt > 0f) { long _pf = MarshintineProfiler.start(); MarshintinePassiveMobs.tick(m, chunkWorld, worldRng, px, py, pz, heldForMobs, mdt); MarshintineProfiler.end("tick/creatures/passive animals", _pf); }
         }
         { long _pf = MarshintineProfiler.start(); MarshintineLeads.tick(this, dt); MarshintineProfiler.end("tick/creatures/leads", _pf); }   /* v0.1.201 */
+        { long _pf = MarshintineProfiler.start(); MarshintineFauna.styleWolves(this); MarshintineBreeding.tick(this, dt); MarshintineFauna.skyTick(this, dt); MarshintineProfiler.end("tick/creatures/breeding and starbells", _pf); }   /* v0.1.203 */
         // v0.1.5 wildlife: wolf bites on other mobs, and who hurt the player (tamed wolves answer)
         for (MobEntity[] bite : new java.util.ArrayList<>(MarshintineWildlife.pendingBites)) if (mobs.contains(bite[1])) { SoundEngine.playMobCall(MarshintineWildlife.WOLF, Math.hypot(bite[0].x - px, bite[0].z - pz)); damageMob(bite[1], MarshintineWildlife.WOLF_BITE_MOB, false); }
         MarshintineWildlife.pendingBites.clear();
@@ -1775,6 +1777,7 @@ public final class MarshintineGameApp {
         mobs.remove(m);
         if (m.kind == MarshintineBees.BEE) MarshintineBees.killed(m);   // maintenance 2026-12-27: a dead bee is not sent back to its hive
         MarshintineLeads.died(this, m);   /* v0.1.201 its lead, saddle and saddlebags fall where it fell */
+        MarshintineFauna.died(this, m);   /* v0.1.203 a starbell leaves glimmer dust */
         String name = MarshintineMobTuning.name(m.kind);
         if (MarshintineBosses.isBoss(m.kind)) veil.bossDefeated(m.kind);   // v0.1.9
         if (m.kind == MarshintineOldKeeps.WARDEN) veil.wardenDefeated();   // v0.1.22
@@ -3192,6 +3195,7 @@ public final class MarshintineGameApp {
             return;
         }
         if (MarshintineLeads.spawnSteeds(this, sx, sz, surf, b, Math.cos(worldTime * Math.PI * 2.0) > -0.2, weather.current == WeatherSystem.Weather.RAIN)) return;   /* v0.1.202 rare: skeleton and bog garrons, most with a rider */
+        if (MarshintineFauna.spawn(this, sx, sz, surf, b, Math.cos(worldTime * Math.PI * 2.0) > -0.2)) return;   /* v0.1.203 foxes, hares, wildcats, badgers and red squirrels */
         if (MarshintineLeads.grazes(b) && worldRng.nextInt(3) == 0) MarshintineLeads.spawnHerd(this, sx, sz, surf);   /* v0.1.201 garrons on the meadows, moors and lowlands */
     }
 
@@ -4174,29 +4178,7 @@ public final class MarshintineGameApp {
             return true;
         }
 
-        // 2. Check Highland Baas & Coos (Shearing Wool 30 with Shears 79, Milking with Bucket 76, or Breeding with Barley 100 / Apple 24)
-        for (int i = 0; i < mobs.size(); i++) {
-            MobEntity m = mobs.get(i);
-            double dx = m.x - px, dy = (m.y + 0.6) - (py + 1.5), dz = m.z - pz;
-            if (dx * dx + dy * dy + dz * dz > 4.2 * 4.2) continue;
-
-            // Shearing lives in the input handler (it tracks the sheared state); milking needs the Coo mob (p18).
-            if ((held == 100 || held == 24 || (held == 155 && MarshintinePassiveMobs.isBird(m.kind))) && m.kind != MarshintinePassiveMobs.ELDER_COO && !m.isWisp) {
-                if (menu.invCounts[selectedSlot] > 0) {
-                    menu.invCounts[selectedSlot]--;
-                    if (menu.invCounts[selectedSlot] <= 0) { menu.invIds[selectedSlot] = 0; menu.invCounts[selectedSlot] = 0; }
-                }
-                SoundEngine.playPop();
-                if (mobs.size() < 32) {
-                    for (int yi = 0; yi < gear.youngPerBreeding(); yi++) {   // Shepherd's Charm: twins (v0.1.5)
-                        MobEntity young = new MobEntity(m.kind, m.x + 0.6 - yi * 1.2, m.y, m.z + 0.6); young.baby = true; young.growTimer = 240f;
-                        mobs.add(young);
-                    }
-                    chat.addMessage(m.kind == MarshintinePassiveMobs.COO ? "[HUSBANDRY] BRED A CALF HIGHLAND COO!" : "[HUSBANDRY] BRED A LAMB HIGHLAND BAA!");
-                }
-                return true;
-            }
-        }
-        return false;
+        // 2. v0.1.203: breeding is in MarshintineBreeding (feed two of a kind, and they find each other)
+        return MarshintineBreeding.rightClick(this);
     }
 }

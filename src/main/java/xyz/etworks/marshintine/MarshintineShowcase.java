@@ -688,11 +688,12 @@ public final class MarshintineShowcase {
             java.util.List<Integer> kinds = new java.util.ArrayList<>();
             do kinds.add(Integer.parseInt(mm.group(1))); while (mm.find());   // v0.1.67: several in a row, side by side
             for (int i = 0; i < kinds.size(); i++) {
-                double side = (i - (kinds.size() - 1) / 2.0) * 1.9, ahead = kinds.size() > 1 ? 6 : 5;
+                double side = (i - (kinds.size() - 1) / 2.0) * (s.name().contains("_near") ? 0.9 : 1.9), ahead = s.name().contains("_near") ? 2.4 : kinds.size() > 1 ? 6 : 5;   /* v0.1.203 _near: a close portrait */
                 double x = g.px + Math.sin(yr) * ahead + Math.cos(yr) * side, z = g.pz - Math.cos(yr) * ahead + Math.sin(yr) * side;
                 MarshintineGameApp.MobEntity mob = MarshintineHostiles.create(kinds.get(i), x, g.py, z, new java.util.Random(1));
                 mob.yaw = mob.bodyYaw = (float) (g.yaw + 180);   // facing the camera
                 if (s.name().contains("_side")) mob.yaw = mob.bodyYaw = mob.yaw + 65f;   /* v0.1.202 a three-quarter view */
+                if (mob.kind == MarshintineFauna.STARBELL) { mob.y = g.py + 10; mob.hover = mob.y; }   /* v0.1.203 a starbell hangs in the sky */
                 g.mobs.add(mob); POSED.add(new double[]{x, z, mob.yaw}); POSED_MOBS.add(mob);
                 if (MarshintineLeads.undead(mob.kind) && s.name().contains("_hunt")) {   /* v0.1.202 an undead steed with its rider */
                     MarshintineGameApp.MobEntity rd = MarshintineLeads.mountRider(g.mobs, mob, new java.util.Random(5));

@@ -64,7 +64,7 @@ public final class MarshintineLeads {
     /** Anything but a boss can be led. */
     public static boolean leadable(MarshintineGameApp.MobEntity m) { return m != null && !MarshintineBosses.isBoss(m.kind) && !m.isWisp; }
     /** Kept in the world (never despawns): led, hitched, or a garron won over. */
-    public static boolean keeps(MarshintineGameApp.MobEntity m) { return m.leash != 0 || (isSteed(m.kind) && m.bond); }
+    public static boolean keeps(MarshintineGameApp.MobEntity m) { return m.leash != 0 || m.bond; }   /* v0.1.203: any creature won over (garrons, wildcats) */
     /** A fence, wall or timber post: something to tie a knot to. */
     public static boolean hitchable(int b) {
         int d = MarshintineWaterlogging.dryOf((byte) b) & 0xFF;
@@ -462,11 +462,11 @@ public final class MarshintineLeads {
         PENDING.clear();
     }
 
-    /** One line: {@code M kind dim x y z yaw hp leash kx ky kz bond saddled pack coat baby gid name armour} (armour since v0.1.202). */
+    /** One line: {@code M kind dim x y z yaw hp leash kx ky kz bond saddled pack coat baby gid name armour} (armour since v0.1.202, sitting since v0.1.203). */
     public static String line(MarshintineGameApp.MobEntity m, int dim) {
         String name = m.name == null ? "-" : Base64.getEncoder().encodeToString(m.name.getBytes(StandardCharsets.UTF_8));
-        return String.format(Locale.ROOT, "M %d %d %.3f %.3f %.3f %.1f %.1f %d %d %d %d %d %d %d %d %d %d %s %d",
-                m.kind, dim, m.x, m.y, m.z, m.bodyYaw, m.hp, m.leash, m.kx, m.ky, m.kz, m.bond ? 1 : 0, m.saddled ? 1 : 0, m.pack, m.coat, m.baby ? 1 : 0, m.gid, name, m.armour);
+        return String.format(Locale.ROOT, "M %d %d %.3f %.3f %.3f %.1f %.1f %d %d %d %d %d %d %d %d %d %d %s %d %d",
+                m.kind, dim, m.x, m.y, m.z, m.bodyYaw, m.hp, m.leash, m.kx, m.ky, m.kz, m.bond ? 1 : 0, m.saddled ? 1 : 0, m.pack, m.coat, m.baby ? 1 : 0, m.gid, name, m.armour, m.sitting ? 1 : 0);
     }
     /** {dimension, creature}, or null for a damaged line (the rest still load). */
     public static Object[] parse(String l) {
@@ -484,9 +484,10 @@ public final class MarshintineLeads {
             m.baby = p[16].equals("1"); if (m.baby) m.growTimer = 600f;
             m.gid = Math.max(0, Integer.parseInt(p[17]));
             if (!p[18].equals("-")) m.name = new String(Base64.getDecoder().decode(p[18]), StandardCharsets.UTF_8);
-            if (!isSteed(kind)) { m.bond = false; m.saddled = false; m.pack = 0; }
+            if (!isSteed(kind)) { if (kind != MarshintineFauna.WILDCAT) m.bond = false; m.saddled = false; m.pack = 0; }
             if (p.length > 19) m.armour = Math.max(0, Math.min(3, Integer.parseInt(p[19])));   /* v0.1.202 an optional trailing field */
             if (!isSteed(kind)) m.armour = 0;
+            if (p.length > 20) m.sitting = p[20].equals("1");   /* v0.1.203 a wildcat told to sit */
             if (m.hp == 0f) m.hp = -1f;
             return new Object[]{Integer.parseInt(p[2]), m};
         } catch (RuntimeException e) { return null; }

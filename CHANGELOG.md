@@ -18,6 +18,16 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.203: Highland Herds
+
+- **Favourite foods:** every animal has its own foods, and holding one makes that animal follow you. Coos and baas like wheat, heather and apples; hens grain; deer apples and rowan berries; wildcats and seals fish; hares kail and leeks; starbells glimmer dust.
+- **Breeding like Minecraft:** feed two grown animals of a kind their food. They walk to each other and a young one is born, then both rest for five minutes. The young follow the grown ones and grow up in five minutes, faster if you feed them. Foals take after their parents' coats, pups wear their parents' collar, and the young of your own animals are yours.
+- **Better wolves:** a finer model with a thick ruff, a long muzzle, amber eyes, turning ears and a bushy tail that wags when it's yours. Running wolves pant, and tamed ones tilt their heads. Four coats: grey, timber, black and arctic white (in the snow). Tamed wolves can breed with meat.
+- **New animals:** the red fox, the mountain hare, the Highland wildcat (win one over with fish and it follows you about), the badger (out by night) and the red squirrel.
+- **Starbells:** great sky jellies that drift high over the hills on clear nights, their bells pulsing with soft light and their long tentacles twinkling. Hold up glimmer dust and one sinks down to you, or put one on a lead like a lantern on a string.
+- **Two new feats:** Young Ones and A Wild Friend.
+- Removed Attam.
+
 ## Alpha v0.1.202: Garrons II
 
 - **A finer garron:** jointed legs that bend at the knee and hock as it trots, a rounded body with shoulders, withers and a sloping croup, a heavy mane falling to one side, a shaped head with a soft muzzle, nostrils and eyes under the brow, ears that turn and flick, and a tail that swings in three lengths. The saddle has a tartan cloth, flaps and stirrup irons.

@@ -51,7 +51,9 @@ public final class MarshintinePassiveMobs {
 
         // Wildlife (v0.1.5) steers itself; jellyfish move entirely on their own
         double wildSpeed = 1.0;
+        MarshintineBreeding.held = heldItem;
         if (MarshintineLeads.undead(m.kind) && !m.bond) wildSpeed = MarshintineLeads.steer(m, px, py, pz);   /* v0.1.202 a ridden steed hunts you */
+        else if (MarshintineFauna.owns(m.kind)) { wildSpeed = MarshintineFauna.steer(m, w, rng, px, py, pz, dt); if (wildSpeed < 0) return; }   /* v0.1.203 */
         else if (MarshintineWildlife.isWild(m.kind)) {
             wildSpeed = MarshintineWildlife.steer(m, w, rng, worldMobs, px, py, pz, dt);
             if (wildSpeed < 0) return;
@@ -64,7 +66,7 @@ public final class MarshintinePassiveMobs {
         } else m.driven = false;
         // Tempted by wheat (155 in the registry), heather (100) or apples (24) within 8 blocks
         double dpx = px - m.x, dpz = pz - m.z, dist = Math.hypot(dpx, dpz);
-        boolean tempting = !MarshintineWildlife.isWild(m.kind) && !MarshintineHostiles.isHostile(m.kind) && (heldItem == 100 || heldItem == 155 || heldItem == 24) && dist < 8 && Math.abs(py - m.y) < 3;
+        boolean tempting = !MarshintineHostiles.isHostile(m.kind) && MarshintineBreeding.tempts(m, heldItem) && dist < 8 && Math.abs(py - m.y) < 3;   /* v0.1.203 each animal follows its own foods */
         // The Ultra Elder Coo is calm until struck; then it charges for a while and butts the player (v0.1.5)
         if (m.kind == ELDER_COO) {
             if (m.timer > 0) m.timer = Math.max(0f, m.timer - dt);
@@ -344,6 +346,11 @@ public final class MarshintinePassiveMobs {
             Random rt = new Random(9000 + t);
             for (int y = 0; y < 16; y++) for (int x = 0; x < 16; x++) px[(oy + y) * S + ox + x] = MarshintineSkyCreatures.texel(t, x, y, rt.nextDouble());
         }
+        for (int t = MarshintineFauna.M_FIRST; t <= MarshintineFauna.M_LAST; t++) {   /* v0.1.203 the new animals, the starbell, the finer wolf */
+            int ox = (t % 8) * 16, oy = (t / 8) * 16;
+            Random rt = new Random(9400 + t);
+            for (int y = 0; y < 16; y++) for (int x = 0; x < 16; x++) px[(oy + y) * S + ox + x] = MarshintineFauna.texel(t, x, y, rt.nextDouble());
+        }
         for (int t = MarshintineLeads.M_FIRST; t <= MarshintineLeads.M_LAST; t++) {   /* v0.1.201 the garron */
             int ox = (t % 8) * 16, oy = (t / 8) * 16;
             Random rt = new Random(9300 + t);
@@ -399,11 +406,12 @@ public final class MarshintinePassiveMobs {
             if (Math.hypot(m.x - camX, m.z - camZ) > MarshintineRenderTuning.renderDistance * 16 + 8) continue;
             float depth = m.y < 56 ? Math.max(0.25f, (float) (m.y - 16) / 40f) : 1f;
             light = Math.max(0.2f, Math.min(day, depth));
+            if (m.kind == MarshintineFauna.STARBELL) light = 0.95f + 0.05f * (float) Math.sin(m.walkPhase * 0.9f);   /* v0.1.203 its own soft light */
             if (m.kind == MarshintineWildlife.JELLYFISH) light = 0.85f + 0.15f * (float) Math.sin(m.walkPhase);   // glows in the dark
             if (m.kind == MarshintineHollowCathedral.WRAITH) light = Math.max(light, 0.78f + 0.08f * (float) Math.sin(m.walkPhase * 0.7));   // v0.1.38: lit by its own lantern
             if (m.kind == MarshintineCapital.REGENT) light = Math.max(light, 0.7f + 0.06f * (float) Math.sin(m.walkPhase * 0.5));   // v0.1.51: lit by its crown
             hurt = m.hurtTimer > 0 ? Math.min(1f, m.hurtTimer / 0.35f) : 0f;
-            if (m.kind != WISP && m.kind != MarshintineWildlife.JELLYFISH) HorizonShadowRenderer.drawContactShadow(w, m.x, m.y, m.z, m.kind == MarshintineBees.BEE ? 0.14f : m.kind == ELDER_COO ? 0.95f : m.kind == COO ? 0.55f : (isBird(m.kind) || m.kind == MarshintineWildlife.PUFFIN) ? 0.25f : 0.45f);
+            if (m.kind != WISP && m.kind != MarshintineWildlife.JELLYFISH && m.kind != MarshintineFauna.STARBELL) HorizonShadowRenderer.drawContactShadow(w, m.x, m.y, m.z, m.kind == MarshintineBees.BEE ? 0.14f : m.kind == ELDER_COO ? 0.95f : m.kind == COO ? 0.55f : (isBird(m.kind) || m.kind == MarshintineWildlife.PUFFIN) ? 0.25f : 0.45f);
             glEnable(GL_TEXTURE_2D); glBindTexture(GL_TEXTURE_2D, tex);
             glPushMatrix();
             glTranslated(m.x, m.y, m.z);
@@ -414,7 +422,8 @@ public final class MarshintinePassiveMobs {
                 case ELDER_COO -> { glScalef(ELDER_SCALE, ELDER_SCALE, ELDER_SCALE); drawCoo(m); }
                 case CHICKEN -> drawChicken(m);
                 case DUCK -> drawDuck(m);
-                case MarshintineWildlife.WOLF -> drawWolf(m);
+                case MarshintineWildlife.WOLF -> MarshintineFauna.drawWolf(m, m.collar == MarshintineWildlife.COLLAR_PURPLE ? T_COLLAR_PURPLE : m.collar == MarshintineWildlife.COLLAR_YELLOW ? T_COLLAR_YELLOW : T_COLLAR_RED);   /* v0.1.203 the finer wolf */
+                case MarshintineFauna.FOX, MarshintineFauna.HARE, MarshintineFauna.WILDCAT, MarshintineFauna.BADGER, MarshintineFauna.SQUIRREL, MarshintineFauna.STARBELL -> MarshintineFauna.draw(m);   /* v0.1.203 */
                 case MarshintineWildlife.DEER -> drawDeer(m);
                 case MarshintineWildlife.PUFFIN -> drawPuffin(m);
                 case MarshintineWildlife.SEAL -> drawSeal(m);
