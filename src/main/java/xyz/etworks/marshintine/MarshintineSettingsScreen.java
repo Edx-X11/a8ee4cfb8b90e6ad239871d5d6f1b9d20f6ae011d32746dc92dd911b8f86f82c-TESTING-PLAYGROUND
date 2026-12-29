@@ -25,6 +25,7 @@ public class MarshintineSettingsScreen {
     public static float mouseSensitivity = 0.5f;
     public static float gammaBrightness = 0.5f;
 
+    static final String[] FLICKER_PAGES = {"VISUALS", "WORLD", "PERFORMANCE", "TOOLS"};   /* v0.1.196 */
     public enum Page { MAIN, VIDEO, RBIFLICKERS, AUDIO, CONTROLS, EFFECTS, ACCESS, KEYBINDS, GAMEPAD }   /* v0.1.184 GAMEPAD */
     public static Page page = Page.MAIN;
 
@@ -255,22 +256,56 @@ public class MarshintineSettingsScreen {
                 y += ROW + 24;
                 out.add(button(cx - BW / 2, y, BW, "DONE", MarshintineSettingsScreen::done));
             }
-            case RBIFLICKERS -> {
-                int y = top;
-                out.add(button(left, y, BW, "GRASSY BRAES: " + onOff(GameOptions.betterGrass), () -> { GameOptions.betterGrass = !GameOptions.betterGrass; GameOptions.apply(); remeshRequested = true; }));
-                out.add(button(right, y, BW, "BETTER SNOW: " + onOff(GameOptions.betterSnow), () -> { GameOptions.betterSnow = !GameOptions.betterSnow; GameOptions.apply(); remeshRequested = true; }));
-                y += ROW;
-                out.add(button(left, y, BW, "SMART LEAVES: " + onOff(GameOptions.smartLeaves), () -> { GameOptions.smartLeaves = !GameOptions.smartLeaves; GameOptions.apply(); remeshRequested = true; }));
-                out.add(button(right, y, BW, "EMISSIVE ORES: " + onOff(GameOptions.emissiveOres), () -> { GameOptions.emissiveOres = !GameOptions.emissiveOres; GameOptions.apply(); remeshRequested = true; }));
-                y += ROW;
-                out.add(button(left, y, BW, "CONNECTED TEXTURES: " + onOff(GameOptions.connectedTextures), () -> { GameOptions.connectedTextures = !GameOptions.connectedTextures; GameOptions.apply(); remeshRequested = true; }));
-                out.add(button(right, y, BW, "LAGOMETER: " + onOff(GameOptions.lagometer), () -> { GameOptions.lagometer = !GameOptions.lagometer; GameOptions.apply(); }));
-                y += ROW;
-                out.add(button(left, y, BW, "FPS BADGE: " + onOff(GameOptions.fpsHud), () -> { GameOptions.fpsHud = !GameOptions.fpsHud; GameOptions.apply(); }));
-                out.add(button(right, y, BW, "LEAVES: " + (GameOptions.bushyLeaves ? "BUSHY" : "FLAT"), () -> { GameOptions.bushyLeaves = !GameOptions.bushyLeaves; GameOptions.apply(); remeshRequested = true; }));   /* v0.1.192 Grassy Braes */
-                y += ROW;
-                out.add(button(left, y, BW, "FAST GPU: " + onOff(GameOptions.preferFastGpu) + (MarshintineFastLane.gpuName.isEmpty() ? "" : " (" + shortGpu(MarshintineFastLane.gpuName) + ")"), () -> { GameOptions.preferFastGpu = !GameOptions.preferFastGpu; GameOptions.apply(); if (GameOptions.preferFastGpu) MarshintineFastLane.preferFastGpu(); }));   /* v0.1.193 Fast Lane */
-                y += ROW + 24;
+            case RBIFLICKERS -> {   /* v0.1.196: four pages (Visuals, World, Performance, Tools) with tabs */
+                int y = top - 34, tw = (full - 3 * 6) / 4;
+                for (int t = 0; t < FLICKER_PAGES.length; t++) { final int tt = t;
+                    out.add(button(left + t * (tw + 6), y, tw, (GameOptions.flickersPage == t ? "> " : "") + FLICKER_PAGES[t] + (GameOptions.flickersPage == t ? " <" : ""), () -> GameOptions.flickersPage = tt)); }
+                y = top + 8;
+                switch (Math.floorMod(GameOptions.flickersPage, FLICKER_PAGES.length)) {
+                    case 0 -> {
+                        out.add(button(left, y, BW, "GRASSY BRAES: " + onOff(GameOptions.betterGrass), () -> { GameOptions.betterGrass = !GameOptions.betterGrass; GameOptions.apply(); remeshRequested = true; }));
+                        out.add(button(right, y, BW, "BETTER SNOW: " + onOff(GameOptions.betterSnow), () -> { GameOptions.betterSnow = !GameOptions.betterSnow; GameOptions.apply(); remeshRequested = true; }));
+                        y += ROW;
+                        out.add(button(left, y, BW, "SMART LEAVES: " + onOff(GameOptions.smartLeaves), () -> { GameOptions.smartLeaves = !GameOptions.smartLeaves; GameOptions.apply(); remeshRequested = true; }));
+                        out.add(button(right, y, BW, "LEAVES: " + (GameOptions.bushyLeaves ? "BUSHY" : "FLAT"), () -> { GameOptions.bushyLeaves = !GameOptions.bushyLeaves; GameOptions.apply(); remeshRequested = true; }));   /* v0.1.192 Grassy Braes */
+                        y += ROW;
+                        out.add(button(left, y, BW, "EMISSIVE ORES: " + onOff(GameOptions.emissiveOres), () -> { GameOptions.emissiveOres = !GameOptions.emissiveOres; GameOptions.apply(); remeshRequested = true; }));
+                        out.add(button(right, y, BW, "CONNECTED TEXTURES: " + onOff(GameOptions.connectedTextures), () -> { GameOptions.connectedTextures = !GameOptions.connectedTextures; GameOptions.apply(); remeshRequested = true; }));
+                        y += ROW;
+                        out.add(button(left, y, BW, "LIGHT HALOS: " + onOff(GameOptions.lightHalos), () -> { GameOptions.lightHalos = !GameOptions.lightHalos; GameOptions.apply(); }));
+                        out.add(button(right, y, BW, "WATER: " + (GameOptions.fancyWater ? "FANCY" : "FAST"), () -> { GameOptions.fancyWater = !GameOptions.fancyWater; GameOptions.apply(); }));
+                    }
+                    case 1 -> {
+                        out.add(button(left, y, BW, "LITTLE LIVES: " + onOff(GameOptions.littleLives), () -> { GameOptions.littleLives = !GameOptions.littleLives; GameOptions.apply(); }));
+                        out.add(button(right, y, BW, "SEASONS: " + onOff(GameOptions.seasons), () -> { GameOptions.seasons = !GameOptions.seasons; GameOptions.apply(); }));
+                        y += ROW;
+                        out.add(button(left, y, BW, "SEA HAAR: " + onOff(GameOptions.seaHaar), () -> { GameOptions.seaHaar = !GameOptions.seaHaar; GameOptions.apply(); }));
+                        out.add(button(right, y, BW, "SNOW DRIFTS: " + onOff(GameOptions.snowDrifts), () -> { GameOptions.snowDrifts = !GameOptions.snowDrifts; GameOptions.apply(); }));
+                        y += ROW;
+                        out.add(button(left, y, BW, "AMBIENT PARTICLES: " + onOff(GameOptions.ambientParticles), () -> { GameOptions.ambientParticles = !GameOptions.ambientParticles; GameOptions.apply(); }));
+                        out.add(button(right, y, BW, "LIGHT FLICKER: " + onOff(GameOptions.lightFlicker), () -> { GameOptions.lightFlicker = !GameOptions.lightFlicker; GameOptions.apply(); }));
+                        y += ROW;
+                        out.add(button(left, y, BW, "VOID FOG: " + onOff(GameOptions.voidFog), () -> { GameOptions.voidFog = !GameOptions.voidFog; GameOptions.apply(); }));
+                        out.add(button(right, y, BW, "CLOUDS: " + GameOptions.cloudsLabel(), () -> { GameOptions.nextClouds(); GameOptions.apply(); }));
+                    }
+                    case 2 -> {
+                        out.add(button(left, y, BW, "FAST GPU: " + onOff(GameOptions.preferFastGpu) + (MarshintineFastLane.gpuName.isEmpty() ? "" : " (" + shortGpu(MarshintineFastLane.gpuName) + ")"), () -> { GameOptions.preferFastGpu = !GameOptions.preferFastGpu; GameOptions.apply(); if (GameOptions.preferFastGpu) MarshintineFastLane.preferFastGpu(); }));   /* v0.1.193 Fast Lane */
+                        out.add(button(right, y, BW, "VSYNC: " + onOff(GameOptions.vsync), () -> { GameOptions.vsync = !GameOptions.vsync; GameOptions.apply(); vsyncDirty = true; }));
+                        y += ROW;
+                        out.add(button(left, y, BW, "SMOOTH LIGHTING: " + new String[]{"OFF", "CLASSIC", "ENHANCED"}[GameOptions.aoMode], () -> { GameOptions.aoMode = (GameOptions.aoMode + 1) % 3; GameOptions.apply(); remeshRequested = true; }));
+                        out.add(button(right, y, BW, "FAST LANE VIDEO OPTIONS...", () -> MarshintineVideoOptions.open = true));
+                    }
+                    default -> {
+                        out.add(button(left, y, BW, "LAGOMETER: " + onOff(GameOptions.lagometer), () -> { GameOptions.lagometer = !GameOptions.lagometer; GameOptions.apply(); }));
+                        out.add(button(right, y, BW, "FPS BADGE: " + onOff(GameOptions.fpsHud), () -> { GameOptions.fpsHud = !GameOptions.fpsHud; GameOptions.apply(); }));
+                        y += ROW;
+                        out.add(button(left, y, BW, "SHOW COORDINATES: " + onOff(GameOptions.showCoordinates), () -> { GameOptions.showCoordinates = !GameOptions.showCoordinates; GameOptions.apply(); }));
+                        out.add(button(right, y, BW, "F3 PAGE: " + MarshintineFieldNotes.PAGES[Math.floorMod(GameOptions.fieldNotesPage, 4)], MarshintineFieldNotes::cycle));
+                        y += ROW;
+                        out.add(new Widget(left, y, full, BH, "F3 FIELD NOTES: F3+P NEXT PAGE, F3+G CHUNK BORDERS. THE PROFILER PAGE SHOWS THE FRAME WHEEL.", null, null, false));
+                    }
+                }
+                y = top + 8 + 4 * ROW + 24;
                 out.add(button(cx - BW / 2, y, BW, "DONE", MarshintineSettingsScreen::done));
             }
             case AUDIO -> {

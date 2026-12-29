@@ -90,7 +90,8 @@ section per fix (what broke, where, what must stay). Read the newest ones before
 - v0.1.193 Fast Lane I: our own names for borrowed ideas, far animals thinking less often, the background log writer, the fast GPU on laptops.
 - v0.1.194 Named Wares: resource packs picking item pictures by anvil name and enchantment, 16x to 128x.
 - v0.1.195 Lanterns and Rose Vines: iron and copper lanterns with 14 glow colours and hanging, iron and copper chains, new vine art with strand tips and scattered roses.
-- Next: v0.1.196 RBIFlickers pages and a detailed F3; v0.1.197 Command Cores; v0.1.198 Skin Workshop; v0.1.199 the Default Resource Pack ("Marshintine Development Art") and the art wiki; v0.1.200 Feats. Then leads and horses with saddlebags, carpentry frames, Highland wildlife, and the industry machines. Vulkan approved (LWJGL Vulkan + MoltenVK), after the Fast Lane renderer work.
+- v0.1.196 Field Notes and RBIFlickers pages: a four-page F3 with the frame wheel profiler; RBIFlickers split into Visuals, World, Performance and Tools.
+- Next: v0.1.197 Command Cores; v0.1.198 Skin Workshop; v0.1.199 the Default Resource Pack ("Marshintine Development Art") and the art wiki; v0.1.200 Feats. Then leads and horses with saddlebags, carpentry frames, Highland Minds (senses, memory, needs and moods for every mob) with the wildlife, and the industry machines. Vulkan approved (LWJGL Vulkan + MoltenVK), after the Fast Lane renderer work.
 - Then:
   brewing and the copper still, pack sync and Server Textures for servers.
 - Before release: **Profiles and Stores**. Store builds for Steam (Steamworks), Epic (Epic Online Services), GOG

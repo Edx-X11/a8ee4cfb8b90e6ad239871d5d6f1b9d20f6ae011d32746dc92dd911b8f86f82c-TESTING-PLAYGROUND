@@ -82,6 +82,8 @@ public final class GameOptions {
     public static int depthOfField = 0, colourGrade = 0;
     /** v0.1.188: soft warm glows round lights (on by default). */
     public static boolean lightHalos = true;
+    public static int fieldNotesPage = 0;   /* v0.1.196 the F3 page (MarshintineFieldNotes) */
+    public static int flickersPage = 0;   /* v0.1.196 the RBIFlickers page last open */
     /** v0.1.192 Grassy Braes: bushy leaves (on by default). */
     public static boolean bushyLeaves = true;
     /** v0.1.193 Fast Lane: ask Windows to run the game's own Java on the high-performance graphics card (laptops with two). */
@@ -170,7 +172,7 @@ public final class GameOptions {
         mouseSensitivity = 0.5f; invertMouseY = false; autoJump = false; uiScale = 1.0f;
         toggleSneak = false; toggleSprint = false; toggleAttack = false; ctrlClickUse = MarshintineControls.isMac(); rawMouse = false;
         scrollSensitivity = 1f; invertScroll = false; damageTilt = true; showHand = true; recipeBook = true; mouseTweaks = true; wheelTweak = true; musicToasts = true;
-        fancyWater = true; bloom = true; depthOfField = 0; colourGrade = 0; lightHalos = true; bushyLeaves = true; preferFastGpu = true; littleLives = true; seaHaar = true; viewBobbing = true; itemSway = true; subtitles = false; gamepad = true; menuPanorama = true; panoramaSpeed = 1f; ambientParticles = true; voidFog = true; seasons = true; lightFlicker = true; aoMode = 1; lightingQuality = 2; betterLight = true; showCoordinates = false; subtitleScale = 1f; subtitleBackground = 0.6f; colorblind = 0; gamepadLook = 0.5f; gamepadDeadzone = 0.15f; gamepadLookY = 0.75f; gamepadPointer = 0.5f; gamepadCurve = 1; gamepadInvertY = false; gamepadPrompts = true; MarshintinePadBinds.layout = MarshintinePadBinds.Layout.CLASSIC; MarshintinePadBinds.resetCustom(); wayfarerTitles = true; snowDrifts = true; difficulty = 2;
+        fancyWater = true; bloom = true; depthOfField = 0; colourGrade = 0; lightHalos = true; fieldNotesPage = 0; flickersPage = 0; bushyLeaves = true; preferFastGpu = true; littleLives = true; seaHaar = true; viewBobbing = true; itemSway = true; subtitles = false; gamepad = true; menuPanorama = true; panoramaSpeed = 1f; ambientParticles = true; voidFog = true; seasons = true; lightFlicker = true; aoMode = 1; lightingQuality = 2; betterLight = true; showCoordinates = false; subtitleScale = 1f; subtitleBackground = 0.6f; colorblind = 0; gamepadLook = 0.5f; gamepadDeadzone = 0.15f; gamepadLookY = 0.75f; gamepadPointer = 0.5f; gamepadCurve = 1; gamepadInvertY = false; gamepadPrompts = true; MarshintinePadBinds.layout = MarshintinePadBinds.Layout.CLASSIC; MarshintinePadBinds.resetCustom(); wayfarerTitles = true; snowDrifts = true; difficulty = 2;
         resetKeys();
     }
 
@@ -214,6 +216,7 @@ public final class GameOptions {
             fancyWater = bool(p, "fx.fancyWater", fancyWater);
             bloom = bool(p, "fx.bloom", bloom);
             lightHalos = bool(p, "fx.halos", lightHalos);
+            fieldNotesPage = intIn(p, "f3.page", fieldNotesPage, 0, 3); flickersPage = intIn(p, "flickers.page", flickersPage, 0, 3);
             bushyLeaves = bool(p, "fx.bushyLeaves", bushyLeaves);
             preferFastGpu = bool(p, "fastlane.preferFastGpu", preferFastGpu);
             littleLives = bool(p, "fx.critters", littleLives);
@@ -301,6 +304,7 @@ public final class GameOptions {
         p.setProperty("fx.fancyWater", Boolean.toString(fancyWater));
         p.setProperty("fx.bloom", Boolean.toString(bloom));
         p.setProperty("fx.halos", Boolean.toString(lightHalos));
+        p.setProperty("f3.page", Integer.toString(fieldNotesPage)); p.setProperty("flickers.page", Integer.toString(flickersPage));
         p.setProperty("fx.bushyLeaves", Boolean.toString(bushyLeaves));
         p.setProperty("fastlane.preferFastGpu", Boolean.toString(preferFastGpu));
         p.setProperty("fx.critters", Boolean.toString(littleLives));

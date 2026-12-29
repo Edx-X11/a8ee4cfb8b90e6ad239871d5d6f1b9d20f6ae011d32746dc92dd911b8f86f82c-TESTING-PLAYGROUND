@@ -108,7 +108,7 @@ public class V01173UnstatingTest {
         check("a structure palette naming basalt places Basalt, not plain Smooth Stone", RbiNbtStructureEngine.resolveBlockId("marshintine:basalt") == 349 && RbiNbtStructureEngine.resolveBlockName("basalt") == 25 && RbiNbtStructureEngine.resolveBlockId("timber_planks") == 10);
         String app = src("MarshintineGameApp.java");
         check("scripts read a block's own id; F3 shows it", app.contains("return g.chunkWorld.identityIfLoaded(x, y, z);") && app.contains("chunkWorld.identityIfLoaded(targetBlock[0], targetBlock[1], targetBlock[2])")
-                && BetterF3Overlay.idName(349).equals("marshintine:basalt") && BetterF3Overlay.idName(25).equals("marshintine:smooth_stone"));
+                && MarshintineFieldNotes.idName(349).equals("marshintine:basalt") && MarshintineFieldNotes.idName(25).equals("marshintine:smooth_stone"));
         String idsMd = Files.readString(Path.of("IDS.md"), StandardCharsets.UTF_8);
         check("IDS.md explains unstated ids", idsMd.contains("Unstated blocks") && idsMd.contains("349"));
 

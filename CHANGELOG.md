@@ -18,6 +18,19 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.196: Field Notes and RBIFlickers Pages
+
+- **RBIFlickers now has four pages:** Visuals, World, Performance and Tools, with tabs along the top. It remembers the page you had open, and it has more settings than before (light halos, water, Little Lives, seasons, sea haar, snow drifts, particles, flicker, void fog, clouds, VSync, smooth lighting).
+- **Field Notes, the new F3 screen,** has four pages. Press F3+P to turn the page.
+  - **Overview:** where you are and what you're looking at.
+  - **World:** clock time and day, weather, season, rainbows, a roof overhead, the creatures around you.
+  - **Performance:** frame time and memory graphs, graphics card, chunk stream.
+  - **Profiler:** the **frame wheel**, a pie chart of where each frame's time goes.
+- The Tools page sets which Field Notes page F3 opens on.
+- 12 new checks.
+- If your copy has `src/main/java/xyz/etworks/marshintine/BetterF3Overlay.java`, you can delete it: Field Notes replaces it.
+- Removed Attam.
+
 ## Alpha v0.1.195: Lanterns, Chains and Rose Vines
 
 - **New lanterns** in iron and copper: metal cages with glass panes and a glowing heart. Craft four Cobalt Ingots (or Copper Coins) in a plus round a Rose Torch to make two.

@@ -150,7 +150,9 @@ public final class MarshintineShowcase {
         g.hideHud = !s.hud();
         MarshintineGamepad.showcasePad = s.name().contains("_padps") ? "DualSense Wireless Controller" : s.name().contains("_padns") ? "Nintendo Switch Pro Controller" : s.name().contains("_pad") ? "Xbox Wireless Controller" : "";   /* v0.1.184 */
         if (!MarshintineGamepad.showcasePad.isEmpty()) GameOptions.gamepad = true;
-        if (s.page() != null) { MarshintineSettingsScreen.open = true; MarshintineSettingsScreen.page = MarshintineSettingsScreen.Page.valueOf(s.page()); g.menu.screen = BetaMenuSystem.Screen.PAUSED; }
+        if (s.page() != null && s.page().startsWith("F3")) { MarshintineSettingsScreen.open = false; g.menu.screen = BetaMenuSystem.Screen.IN_GAME; g.menu.showF3 = true; GameOptions.fieldNotesPage = s.page().contains(":") ? Integer.parseInt(s.page().substring(s.page().indexOf(':') + 1)) : 0; }   /* v0.1.196 page=F3:3 shows that Field Notes page */
+        else if (s.page() != null) { String pg = s.page(); if (pg.contains(":")) { GameOptions.flickersPage = Integer.parseInt(pg.substring(pg.indexOf(':') + 1)); pg = pg.substring(0, pg.indexOf(':')); }   /* page=RBIFLICKERS:2 opens that RBIFlickers page */
+            MarshintineSettingsScreen.open = true; MarshintineSettingsScreen.page = MarshintineSettingsScreen.Page.valueOf(pg); g.menu.screen = BetaMenuSystem.Screen.PAUSED; }
         else if (MarshintineSettingsScreen.open) { MarshintineSettingsScreen.open = false; g.menu.screen = BetaMenuSystem.Screen.IN_GAME; }
         if (!s.name().matches(".*_(inv|leather|table|anvil|skyforge|altar|lore|crown|relic|fill|waygui|loom|smith|mason).*") && (g.menu.screen == BetaMenuSystem.Screen.INVENTORY || g.menu.screen == BetaMenuSystem.Screen.CRAFTING_TABLE || g.menu.screen == BetaMenuSystem.Screen.ANVIL_UI || g.menu.screen == BetaMenuSystem.Screen.LOOM_UI || g.menu.screen == BetaMenuSystem.Screen.SMITH_UI))
             g.menu.screen = BetaMenuSystem.Screen.IN_GAME;   /* v0.1.118: a screen opened for one shot no longer stays open for the next */

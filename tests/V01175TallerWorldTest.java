@@ -130,7 +130,7 @@ public class V01175TallerWorldTest {
                 MarshintineOldKeeps.HOLLOW_CEIL == 2043 && new MarshintineWorldgenSettings().peakLimit == 2036);
 
         // ---------------- the rest ----------------
-        String app = src("MarshintineGameApp.java"), far = src("MarshintineFarTerrain.java"), f3 = src("BetterF3Overlay.java");
+        String app = src("MarshintineGameApp.java"), far = src("MarshintineFarTerrain.java"), f3 = src("MarshintineFieldNotes.java");
         check("no sun or stars through the unstreamed rock of the deep", app.contains("if (camEyeY >= InfiniteChunkWorld.BASE_MIN_Y || ex > 0.5f) HorizonSkyRenderer.renderCelestials("));
         check("the far land skips empty sections; F3 names the stratum below Y -100", far.contains("skip empty sections (the world is 16,384 tall)") && f3.contains("\"STRATUM: \" + MarshintineDeepStrata.tierName(stratum)"));
         check("ropes and lifts stop at the realm's own floor", src("MarshintineVerticality.java").contains("yy > InfiniteChunkWorld.floorY()"));
