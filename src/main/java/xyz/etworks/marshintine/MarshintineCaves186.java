@@ -96,10 +96,14 @@ public final class MarshintineCaves186 {
     }
 
     // ---- flooded caves -------------------------------------------------------------------------------------------------
-    public static final int AQ_CELL = 72;
+    public static final int AQ_CELL = 72, AQ_CELL2 = 160;   /* v0.1.187 (generation 177): bigger flooded stretches, so their edges are rarer */
+    /** Generation 177: lake-like flooding with ragged rock plugs at the edges of flooded stretches. */
+    public static final int LAKES_VERSION = 177;
+    static boolean lakes() { MarshintineWorldgenSettings a = MarshintineTerrainGen.active; return a != null && a.genVersion >= LAKES_VERSION; }
+    static int cell() { return lakes() ? AQ_CELL2 : AQ_CELL; }
     /** The water level of the flooded stretch a column lies in, or Integer.MIN_VALUE when its caves are dry. */
     public static int waterLevel(long seed, int wx, int wz, int lo, int hi) {
-        int cx = Math.floorDiv(warp(seed, wx, wz, 0), AQ_CELL), cz = Math.floorDiv(warp(seed, wx, wz, 1), AQ_CELL);
+        int cx = Math.floorDiv(warp(seed, wx, wz, 0), cell()), cz = Math.floorDiv(warp(seed, wx, wz, 1), cell());
         long h = hash(seed ^ S_AQ, cx, cz);
         if ((h & 3) != 0) return Integer.MIN_VALUE;   // a quarter of the country is flooded below some level
         return lo + (int) Math.floorMod(h >> 8, Math.max(1, hi - lo));
@@ -108,8 +112,9 @@ public final class MarshintineCaves186 {
     /** The flooded stretches' borders wander instead of running dead straight. */
     static int warp(long seed, int wx, int wz, int axis) { return (axis == 0 ? wx : wz) + (int) Math.round(18 * noise2(seed ^ S_AQ ^ (axis + 1), wx / 40.0, wz / 40.0)); }
     static boolean nearAquiferEdge(long seed, int wx, int wz) {
-        int mx = Math.floorMod(warp(seed, wx, wz, 0), AQ_CELL), mz = Math.floorMod(warp(seed, wx, wz, 1), AQ_CELL);
-        return mx < 2 || mz < 2 || mx >= AQ_CELL - 2 || mz >= AQ_CELL - 2;
+        int C = cell(), mx = Math.floorMod(warp(seed, wx, wz, 0), C), mz = Math.floorMod(warp(seed, wx, wz, 1), C);
+        int th = lakes() ? Math.max(2, 4 + (int) Math.round(3 * noise2(seed ^ S_AQ ^ 7, wx / 9.0, wz / 9.0))) : 2;   /* v0.1.187: a plug of rock with a ragged face, not a thin wall */
+        return mx < th || mz < th || mx >= C - th || mz >= C - th;
     }
     /** Lava pools in the floors of the deepest caves of the chunk band. */
     public static final int LAVA_LEVEL = -88;
@@ -127,7 +132,7 @@ public final class MarshintineCaves186 {
         for (int lx = 0; lx < 16; lx++) for (int lz = 0; lz < 16; lz++) {
             MarshintineTerrainGen.ColumnInfo ci = col[(lx + 1) * 18 + (lz + 1)];
             int wx = bx + lx, wz = bz + lz, top = Math.min(ci.surface, y1 - 1);
-            int wl = waterLevel(seed, wx, wz, -80, Math.min(40, ci.surface - 16));
+            int wl = lakes() ? waterLevel(seed, wx, wz, -70, Math.min(-8, ci.surface - 24)) : waterLevel(seed, wx, wz, -80, Math.min(40, ci.surface - 16));   /* v0.1.187: levels low enough that most flooded caves are lakes with air over them */
             boolean nearCity = city != null && Math.abs(wx - city.x) <= MarshintineDwarvenCity.HALF + 24 && Math.abs(wz - city.z) <= MarshintineDwarvenCity.HALF + 24;
             if (nearCity) wl = Integer.MIN_VALUE;
             boolean edge = nearAquiferEdge(seed, wx, wz);

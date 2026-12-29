@@ -9,7 +9,7 @@ The old caves were noise tunnels with blobby caverns, plus the Hushed Deep's sin
 - **Tunnels**: long winding passages that swell and pinch as they go. They break out on hillsides as cave mouths, and stay narrow near the surface so the land isn't hollow.
 - **Noodle passages**: thin, twisting crawlways in their own stretches of rock, branching off everywhere.
 - **Caverns**: rooms tens of blocks across, not hundreds. **Stone pillars** run from floor to roof, and the rough sides form ledges and shelves. Caverns stay shut near the surface and grow larger the deeper you go.
-- **Flooded caves**: in about a quarter of the country, caves below a local water level are full of still water. A skin of stone holds the water in where the flooded stretch ends, and those edges wander rather than running straight.
+- **Flooded caves**: in about a quarter of the country, caves below a local water level hold still water. Since v0.1.187 (generation 177), the levels sit low enough that you mostly meet them as cave lakes with air above. The flooded stretches are bigger, and where one ends the caves are stopped by a ragged plug of rock, between two and seven blocks thick, instead of a thin wall standing in the water. Worlds made with v0.1.186 keep their flooded caves as they were.
 - **Lava pools** lie in the floors of the deepest caves, below about Y −88.
 - **Ravines**: deep, narrow, winding canyons with jagged, ledged walls. Some open to the sky, and some have a stream or (deep down) a lava river along the bottom.
 - **Cave life**: stalactites and stalagmites (some two blocks long), glowing lichen on the roofs and walls of damp caves, lush moss and toadstools on damp floors, and gravel slides in dry ones.
@@ -27,4 +27,4 @@ Everything is worked out from the seed and the place alone, so chunks and deep s
 
 ![A tunnel cave](../screenshots/c186_open2.png)
 ![Lichen-lit cave](../screenshots/c186_lichen.png)
-![A flooded cave](../screenshots/c186_water.png)
+![A cave lake](../screenshots/c187_lakeN.png)

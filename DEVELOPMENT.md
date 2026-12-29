@@ -81,7 +81,8 @@ section per fix (what broke, where, what must stay). Read the newest ones before
 - v0.1.184 the Controller Overhaul: a Controller options page, layouts and rebinding, pad-family button names, analog walking, round dead zone and aim curves, and button prompts.
 - v0.1.185 the Highland Larder: oats, kail, leeks and Glowbells as 3D crops, the Cooking Pot and its twelve dishes, oatcakes and tarts, food you can set down on plates or tables, pickled greens, and the 3D campfire.
 - v0.1.186 the Caves Overhaul: tunnels, noodles, pillared caverns, flooded caves, ravines and cave life from the surface to the Hushed Deep; classic animated campfire flames; denser crops.
-- Next: v0.1.187 Feats (achievements).
+- v0.1.187 Cave Lakes: flooded caves as lakes with ragged rock plugs at their ends, in bigger stretches (generation 177).
+- Next: v0.1.188 Feats (achievements).
 - Then:
   brewing and the copper still, pack sync and Server Textures for servers.
 - Before release: **Profiles and Stores**. Store builds for Steam (Steamworks), Epic (Epic Online Services), GOG

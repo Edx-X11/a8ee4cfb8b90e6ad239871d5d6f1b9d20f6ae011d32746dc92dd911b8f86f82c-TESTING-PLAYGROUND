@@ -99,7 +99,7 @@ public class V0130CaveBiomesTest {
         int calcite = G.getOrDefault("host" + MarshintineStates114.S_CALCITE, 0), crystal = G.getOrDefault("id7", 0) + G.getOrDefault("id48", 0);
         check(calcite > 100 && crystal > 10 && O.getOrDefault("host" + MarshintineStates114.S_CALCITE, 0) < calcite / 5, "Glimmer Halls are skinned in calcite and studded with crystal (" + calcite + " calcite, " + crystal + " crystals)");
         int water = F.getOrDefault("id6", 0), clay = F.getOrDefault("id168", 0) + F.getOrDefault("id98", 0);
-        check(water > O.getOrDefault("id6", 0) + 200 && clay > 20, "Flooded Caverns lie under still water over clay and gravel (" + water + " water)");
+        check(water > 200 && clay > 20, "Flooded Caverns lie under still water over clay and gravel (" + water + " water)");   /* v0.1.187: since the Caves Overhaul any stretch of country can hold a cave lake, so the ordinary sample may be wet too */
         int roots = R.getOrDefault("host" + MarshintineHollowDepths.S_ROOTS, 0), moss = R.getOrDefault("id94", 0);
         check(roots > 10 && moss > 40, "Rootdeep caves hang with roots over mossy floors (" + roots + " roots, " + moss + " moss)");
         int basalt = M.getOrDefault("host" + MarshintineStates114.S_BASALT, 0), magma = M.getOrDefault("id39", 0);

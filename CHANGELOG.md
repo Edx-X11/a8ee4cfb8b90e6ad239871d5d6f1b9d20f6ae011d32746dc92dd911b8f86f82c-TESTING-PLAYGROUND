@@ -18,6 +18,13 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.187: Cave Lakes
+
+- **Flooded caves look natural now** (in new worlds). Their water levels sit lower, so you mostly come on them as still cave lakes with air and rock above, not tunnels drowned to the roof.
+- **No more thin walls standing in the water.** Where a flooded stretch ends, the cave is stopped by a ragged plug of rock two to seven blocks thick, like a sump. Flooded stretches are bigger, so you meet those ends less often.
+- Worlds made with v0.1.186 keep their caves exactly. 7 new checks.
+- Removed Attam.
+
 ## Alpha v0.1.186: the Caves Overhaul
 
 - **New caves, top to bottom** (in new worlds). Long winding tunnels that swell and pinch and break out on hillsides. Thin noodle passages twisting off everywhere. Caverns tens of blocks across, held up by stone pillars, with ledges and shelves, instead of giant hollow spaces. They're more cave-like at every depth.
