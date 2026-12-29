@@ -32,15 +32,18 @@ Open a Joiner's Bench, lay in logs or planks, and switch to **FRAMING** at the t
 | Close Studding | 3 | 2 | upright studs between a sill and a head |
 | Crossed Frame | 4 | 2 | a frame with a St Andrew's cross |
 | Mullioned Frame | 4 | 2 | a frame divided in four, like a window |
-| Chevron Frame | 5 | 2 | a frame with chevrons |
+| Chevron Frame | 5 | 2 | a frame with a V from the top corners to the middle of the sill |
 | Curved Brace Frame | 5 | 2 | a frame with a sweeping curved brace |
-| Roof Truss | 6 | 1 | a king-post truss |
+| Roof Truss | 6 | 1 | a king-post truss on a beam-deep tie |
 | Moulded Beam | 6 | 2 | a beam with chamfered edges and a rope moulding |
 | Hammerbeam Bracket | 7 | 1 | a hammer beam on a curved brace, with a hanging pendant |
 
 A tool better than a shape needs cuts **one more piece for every two tiers** it has to spare. For example, a Heartsteel Saw makes 7 posts from a block, where the mallet makes 4.
 
 ## Building with it
+
+Since 0.1.217 every piece sits on one grid. A frame panel's edges are three parts wide, so two panels side by side make one six-part post or rail, the same size as a Timber Post or Beam. Posts, beams, trusses and hammerbeam brackets share the same six-part core in the middle of their block. A truss stands on a tie as deep as a beam, so trusses and beams line up in one run. Diagonals run exactly corner to corner, and studs, mullions and king posts are centred.
+
 
 - **Frame panels** are three parts thick and lie flush against the far side of their block. Face a wall and place them against it: plaster, calcite, daub, brick or stone behind the timber gives a timbered front.
 - **Posts, beams and braces** stand in the middle of their block, for open frames, porches and barns. A beam laid in the block above a post rests on it, and placed under a ceiling it turns up the other way.

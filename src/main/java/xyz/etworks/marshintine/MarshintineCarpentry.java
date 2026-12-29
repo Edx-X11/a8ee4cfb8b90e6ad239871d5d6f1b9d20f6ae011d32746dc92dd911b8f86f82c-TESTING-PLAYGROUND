@@ -52,51 +52,61 @@ public final class MarshintineCarpentry {
         return SHAPE_YIELD[i] + Math.max(0, (toolTier - SHAPE_TIER[i]) / 2);
     }
 
-    /** Solid parts of a framing shape in the bench frame (s across, y up, a away from you, 0..15). */
+    /**
+     * Solid parts of a framing shape in the bench frame (s across, y up, a away from you, 0..15).
+     *
+     * <p>v0.1.217 one grid for everything: posts, beams and braces are six parts square and centred, as are the truss
+     * and the hammerbeam; a frame panel's edge members are three parts, so two panels side by side make one six-part
+     * post or rail, the same as a timber post or beam. Diagonals run exactly corner to corner, and inner members
+     * (studs, mullions, king posts) are centred and four parts wide.
+     */
     public static boolean shapeAt(int shape, int s, int y, int a) {
         boolean face = a >= 13;                                          /* a frame panel: three parts thick, against the far side */
+        boolean core = a >= 5 && a <= 10;                                /* the six-part middle that posts, beams and trusses share */
         boolean border = s < 3 || s > 12 || y < 3 || y > 12;
+        boolean mid = s >= 6 && s <= 9;                                  /* a centred four-part member */
         return switch (shape - FIRST_SHAPE) {
-            case 0 -> s >= 5 && s <= 10 && a >= 5 && a <= 10;            /* a square post, six parts a side */
-            case 1 -> y <= 5 && a >= 5 && a <= 10;                        /* a beam across the bottom of its block, resting on the posts below (flipped: under a ceiling) */
-            case 2 -> s >= 5 && s <= 10 && Math.abs(y - a) <= 2;          /* a brace rising away from you */
+            case 0 -> s >= 5 && s <= 10 && core;                         /* a square post */
+            case 1 -> y <= 5 && core;                                    /* a beam across the bottom of its block, resting on the posts below */
+            case 2 -> s >= 5 && s <= 10 && diag(a, y);                   /* a knee brace rising away from you, corner to corner */
             case 3 -> face && border;
-            case 4 -> face && (border || Math.abs(y - s) <= 1);
-            case 5 -> face && (y < 3 || y > 12 || s % 5 < 2 || s == 15);  /* close studding: upright studs between a sill and a head */
-            case 6 -> face && (border || Math.abs(y - s) <= 1 || Math.abs(y - (15 - s)) <= 1);
-            case 7 -> face && (border || s == 7 || s == 8 || y == 7 || y == 8);
-            case 8 -> face && (border || chevron(s, y, 0) || chevron(s, y, 6));
+            case 4 -> face && (border || diag(s, y));
+            case 5 -> face && (y < 3 || y > 12 || s < 3 || s > 12 || mid);   /* close studding: even studs between a sill and a head */
+            case 6 -> face && (border || diag(s, y) || diag(15 - s, y));
+            case 7 -> face && (border || mid || y >= 6 && y <= 9);
+            case 8 -> face && (border || vee(s, y));
             case 9 -> face && (border || curved(s, y));
-            case 10 -> a >= 6 && a <= 9 && (y < 3 || s == 7 || s == 8 || Math.abs(y - 2 * Math.min(s, 15 - s)) <= 1);   /* a king-post truss */
+            case 10 -> core && (y <= 5 || mid || rafter(s, y));           /* a king-post truss on a tie as deep as a beam, so it lines up with the beams beside it */
             case 11 -> moulded(s, y, a);
-            case 12 -> a >= 6 && a <= 9 && hammerbeam(s, y);
+            case 12 -> core && hammerbeam(s, y);
             default -> false;
         };
     }
-    /** Chevrons pointing up, one at a height offset. */
-    static boolean chevron(int s, int y, int off) {
-        int peak = 15 - Math.abs(2 * s - 15) / 2;
-        return Math.abs(y - (peak - 5 - off)) <= 1;
-    }
-    /** A curved brace sweeping from the lower left to the upper right, like the cusped arches of old halls. */
+    /** On the corner-to-corner diagonal, three parts wide. */
+    static boolean diag(int u, int v) { return Math.abs(u - v) <= 1; }
+    /** A clean V from the two top corners down to the middle of the sill. */
+    static boolean vee(int s, int y) { double h = Math.min(s + 0.5, 15.5 - s); return Math.abs((y + 0.5) - (16 - 2 * h)) / Math.sqrt(5) <= 1.25; }
+    /** The rafters, from the two bottom corners up to the head of the king post. */
+    static boolean rafter(int s, int y) { double h = Math.min(s + 0.5, 15.5 - s); return Math.abs((y + 0.5) - 2 * h) / Math.sqrt(5) <= 0.95; }
+    /** A curved brace sweeping from the lower left corner to the upper right one, three parts wide. */
     static boolean curved(int s, int y) {
         double ds = s - 15.5, dy = y + 0.5, r = Math.sqrt(ds * ds + dy * dy);
-        return r >= 11.5 && r <= 13.8;
+        return r >= 13.0 && r <= 16.0;
     }
-    /** A beam with chamfered arrises and a rope moulding twisting along its face. */
+    /** A beam with chamfered arrises and a rope moulding twisting along its face, on the same six-part core. */
     static boolean moulded(int s, int y, int a) {
-        if (y > 6 || a < 4 || a > 11) return false;                                 /* rests at the bottom of its block, like the plain beam */
-        if ((y == 0 || y == 6) && (a == 4 || a == 11)) return false;              /* the chamfers */
-        if (a == 4 && y >= 1 && y <= 5 && (s + y) % 3 == 0) return false;        /* the rope's twist, cut into the face toward you */
+        if (y > 5 || a < 5 || a > 10) return false;
+        if ((y == 0 || y == 5) && (a == 5 || a == 10)) return false;              /* the chamfers */
+        if (a == 5 && y >= 1 && y <= 4 && (s + y) % 3 == 0) return false;        /* the rope's twist, cut into the face toward you */
         return true;
     }
-    /** A hammerbeam bracket: a short beam out from the wall on a curved brace, with a hanging pendant at its end. */
+    /** A hammerbeam bracket: a wall post, a hammer beam out from it on a curved brace, and a pendant at the beam's end. */
     static boolean hammerbeam(int s, int y) {
-        if (y >= 11 && y <= 13 && s >= 2) return true;                            /* the hammer beam */
-        if (s <= 2 && y <= 13) return true;                                       /* the wall post */
-        double ds = s - 14.0, dy = y - 0.0, r = Math.sqrt(ds * ds + dy * dy);
-        if (s <= 12 && y <= 11 && r >= 11.0 && r <= 13.0) return true;            /* the curved brace beneath it */
-        return s >= 12 && s <= 14 && y >= 6 && y <= 11 && !(y == 6 && (s == 12 || s == 14));   /* the pendant */
+        if (s <= 2) return true;                                                  /* the wall post */
+        if (y >= 10 && y <= 13) return true;                                      /* the hammer beam */
+        double ds = s - 15.5, dy = y + 0.5, r = Math.sqrt(ds * ds + dy * dy);
+        if (s <= 11 && y <= 9 && r >= 10.5 && r <= 13.5) return true;            /* the curved brace beneath it */
+        return s >= 12 && s <= 15 && y >= 5 && y <= 9 && !(y == 5 && (s == 12 || s == 15));   /* the pendant, its foot rounded */
     }
 
     // ---- the tools ------------------------------------------------------------------------------------------------------

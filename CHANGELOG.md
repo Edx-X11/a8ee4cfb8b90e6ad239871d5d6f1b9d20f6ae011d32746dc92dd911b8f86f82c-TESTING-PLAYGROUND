@@ -18,6 +18,18 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.217: Carpentry Tidied
+
+- **Timber framing lines up.** Every piece now sits on one grid. Two frame panels side by side make a post or rail exactly as wide as a timber post or beam. Posts, beams, trusses and hammerbeam brackets share one core, and a roof truss stands on a tie as deep as a beam, so trusses and beams run in one clean line.
+- **Cleaner panels.**
+  - Diagonals run exactly corner to corner.
+  - Close studding has even studs.
+  - Mullions and king posts are centred and match the studs.
+  - The chevron is a clean V, and the curved brace sweeps from corner to corner.
+  - The truss's rafters are unbroken.
+- Framing already placed keeps its old shape; cut it again for the new one.
+- Removed Attam.
+
 ## Alpha v0.1.216: Carpentry
 
 - **Timber framing for any wood**, on a new **Framing** page of the Joiner's Bench: timber posts, beams and braces, timber frames, braced and crossed frames, close studding, mullioned, chevron and curved-brace frames, roof trusses, moulded beams and hammerbeam brackets.
