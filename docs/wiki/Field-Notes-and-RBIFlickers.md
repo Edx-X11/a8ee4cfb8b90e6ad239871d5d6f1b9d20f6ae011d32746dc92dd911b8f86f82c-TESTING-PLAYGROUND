@@ -34,3 +34,17 @@ The frame wheel splits each frame into:
 - **Waiting and other:** the rest of the frame, including waiting for the graphics card and VSync.
 
 If the game feels slow, the biggest slice tells you where to look. A big terrain slice means you should lower the render distance. A big entities slice usually means a crowded farm. A big waiting slice usually means VSync is capping you, or the graphics card is the bottleneck.
+
+## The full frame wheel (v0.1.197)
+
+The Profiler page now lists **everything** the game does each frame, Minecraft-style, as a tree you can open up:
+
+![The frame wheel, opened on the tick](../screenshots/frame-wheel-tick.png)
+
+- The top level is the whole **frame**: *render*, *tick* (the world's game logic), *gpu and vsync wait*, and *unspecified* (time no section claims).
+- **F3+1** to **F3+9** opens the numbered section. Only sections with a `>` have more inside. **F3+0** goes back up.
+- The title shows where you are, for example `FRAME > TICK > CREATURES`.
+- Each row gives the section's milliseconds, its share **of this** section, and its share **of the frame**.
+- Sections include:
+  - **render:** terrain (nearby chunks, far terrain), water and glass, entities and effects (animals, boats, airships, machines and carts, co-op players, Misty Veil, frames and racks, campfires, particles, signs, critters), HUD and menus.
+  - **tick:** blocks (chests, kilns, campfires), world (leaf decay, crops, hot springs, copper weathering), creatures (passive animals, farm animals and eggs, hostiles, harpoons), Marshdust signals, command cores, machines, co-op and chat, Misty Veil, void storage, cozy.

@@ -330,6 +330,41 @@ public final class MarshintineRbisHost {
         return 0;
     }
 
+    /**
+     * v0.1.197 Command Cores: runs a short RBIScript program in the loaded game (with {@code game} and the world globals),
+     * inside the same sandbox as data files, with core_x, core_y and core_z set. Returns what it printed, or a line
+     * starting with "ERROR". It runs on a helper thread while the game waits; a program still running after
+     * {@code timeoutMs} is reported and left behind (and cores stop running scripts until /reload makes a fresh engine).
+     */
+    public static volatile boolean snippetsJammed;
+    public static synchronized String runSnippet(String name, String code, long x, long y, long z, long timeoutMs) {
+        Interpreter i = in;
+        if (i == null) return "ERROR: THE SCRIPT ENGINE ISN'T LOADED";
+        if (snippetsJammed) return "ERROR: A CORE SCRIPT RAN FOREVER. USE /RELOAD TO START THE ENGINE AGAIN";
+        ByteArrayOutputStream buf = new ByteArrayOutputStream();
+        PrintStream ps = new PrintStream(buf, true, StandardCharsets.UTF_8), oldOut = i.out, oldErr = i.err;
+        String[] err = new String[1];
+        Thread t = new Thread(() -> {
+            try {
+                i.globals.define("core_x", x, true); i.globals.define("core_y", y, true); i.globals.define("core_z", z, true);
+                Source src = new Source(name, Paths.get("cores", name + ".rbis"), code);
+                Caps.with(List.of(SANDBOX), () -> i.runProgram(src));
+            } catch (xyz.etworks.rbiscript.lang.SyntaxError e) { err[0] = "ERROR: LINE " + e.line + ": " + e.getMessage();
+            } catch (RbisException e) { err[0] = "ERROR: LINE " + e.error.line + ": " + e.error.kind + ": " + e.error.message;
+            } catch (Throwable e) { err[0] = "ERROR: " + e.getClass().getSimpleName() + ": " + e.getMessage(); }
+        }, "core-script");
+        t.setDaemon(true);
+        i.out = ps; i.err = ps;
+        try {
+            t.start(); t.join(Math.max(10, timeoutMs));
+            if (t.isAlive()) { snippetsJammed = true; t.interrupt(); return "ERROR: THE SCRIPT TOOK LONGER THAN " + timeoutMs + " MS (AN ENDLESS LOOP?)"; }
+        } catch (InterruptedException e) { Thread.currentThread().interrupt(); return "ERROR: INTERRUPTED"; }
+        finally { if (!t.isAlive()) { i.out = oldOut; i.err = oldErr; } }
+        String printed = buf.toString(StandardCharsets.UTF_8).trim().replaceAll("\\R", " | ");
+        if (err[0] != null) return err[0] + (printed.isEmpty() ? "" : " | " + printed);
+        return printed.isEmpty() ? "DONE" : printed;
+    }
+
     /** Updates a world-state global; rules that read it re-run when the value changed. */
     public static void setState(String name, Object value) {
         Object v = value instanceof Integer n ? (Object) n.longValue() : value;

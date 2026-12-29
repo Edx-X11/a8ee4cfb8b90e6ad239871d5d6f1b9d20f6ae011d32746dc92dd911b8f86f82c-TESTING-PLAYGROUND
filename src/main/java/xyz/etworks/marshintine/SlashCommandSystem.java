@@ -20,6 +20,9 @@ public final class SlashCommandSystem {
         default String setGameMode(String mode) { return "GAME MODES ARE NOT AVAILABLE HERE"; }
         /** /give for any item id, including those above 255 (v0.1.6). */
         default void giveItemId(int id, int count) { giveItem((byte) id, count); }
+        /** v0.1.197 a tagged item (name, enchantments) into the bag, or dropped at a place. */
+        default void giveTagged(int id, int count, int tag) { giveItemId(id, count); }
+        default void dropTagged(int id, int count, int tag, double x, double y, double z) { giveTagged(id, count, tag); }
         /** /reload: re-run every data/*.rbis, data/RBI_loot_tables/*.rbis and scripts/*.rbis file. */
         default String reloadScripts() { return "RELOAD IS NOT AVAILABLE HERE"; }
         /** v0.1.8 co-op and friends: chat to the realm, /host, /join, /leave, /friend, /list, /kick, /ban, /tp name. Null = not handled. */
@@ -37,8 +40,11 @@ public final class SlashCommandSystem {
         input = slash ? "/" : "";
     }
 
+    /** v0.1.197: while a Command Core runs a command, what it says is kept here instead of going to chat. */
+    private StringBuilder capture;
     public synchronized void addMessage(String msg) {
         if (msg == null) return;
+        if (capture != null) { if (capture.length() > 0) capture.append(" | "); capture.append(msg.toUpperCase()); return; }
         history.add(msg.toUpperCase());
         while (history.size() > 6) history.remove(0);
         toastTimer = 6.0f;
@@ -62,6 +68,15 @@ public final class SlashCommandSystem {
         if (chatOpen && !input.isEmpty()) input = input.substring(0, input.length() - 1);
     }
 
+    /** v0.1.197 Command Cores: runs one command without opening or touching the chat box; returns what it said. */
+    public String runQuiet(String command, String playerName, CommandHost host) {
+        boolean wasOpen = chatOpen; String typed = input;
+        synchronized (this) { capture = new StringBuilder(); }
+        try { input = command; submit(playerName, host); }
+        finally { chatOpen = wasOpen; input = typed; }
+        synchronized (this) { String out = capture.toString(); capture = null; return out; }
+    }
+
     public void submit(String playerName, CommandHost host) {
         String raw = input.trim();
         chatOpen = false;
@@ -76,7 +91,7 @@ public final class SlashCommandSystem {
         if (MarshintineSingleLife.blocked(cmd)) { addMessage(MarshintineSingleLife.on() ? "NO CHEATS IN A SINGLE LIFE REALM" : "CHEATS ARE OFF IN THIS REALM"); return; }   /* v0.1.169 */
         try {
             switch (cmd) {
-                case "help" -> addMessage("CMDS: /TIME DAY|NIGHT, /WEATHER CLEAR|RAIN|SNOW, /GIVE ID CNT, /TP X Y Z, /HEAL, /PET, /RELOAD, /SETBLOCK, /FILL, /BLOCKAT");
+                case "help" -> addMessage("CMDS: /TIME DAY|NIGHT, /WEATHER CLEAR|RAIN|SNOW, /GIVE ID CNT, /SUMMONITEM, /TP X Y Z, /HEAL, /PET, /RELOAD, /SETBLOCK, /FILL, /BLOCKAT");
                 case "reload" -> addMessage(host.reloadScripts());
                 case "gamemode", "gm" -> addMessage(host.setGameMode(p.length >= 2 ? p[1].toLowerCase() : ""));
                 case "pet", "companion" -> {
@@ -129,6 +144,7 @@ public final class SlashCommandSystem {
                     if (r == null) { String rr = host.remoteCommand(raw); addMessage(rr == null ? "NO REALM IS OPEN" : rr.isEmpty() ? "SENT TO THE SERVER" : rr); }
                     else for (String part : r.split("(?<=\\G.{60})")) addMessage(part);
                 }
+                case "summonitem", "item" -> addMessage(summonItem(raw, host));   /* v0.1.197 a detailed item: name, enchantments, count */
                 case "attribute" -> {
                     int val = p.length >= 2 ? Integer.parseInt(p[1]) : 40;
                     host.setMaxHealth(Math.max(2, Math.min(1024, val)));
@@ -159,6 +175,41 @@ public final class SlashCommandSystem {
             glBegin(GL_LINE_LOOP); glVertex2f(12, iy); glVertex2f(540, iy); glVertex2f(540, iy + 24); glVertex2f(12, iy + 24); glEnd();
             ui.drawText(18, iy + 6, input + "_", 1.5f, 0.96f, 0.45f, 0.71f);
         }
+    }
+
+    /**
+     * v0.1.197 /summonitem ITEM [COUNT] [name "TEXT"] [ench KEY=LEVEL,KEY=LEVEL] [at X Y Z]: gives (or with "at", drops at a
+     * place) an item with its own name and any enchantments, past the usual levels if you like (up to 255).
+     */
+    String summonItem(String raw, CommandHost host) {
+        java.util.List<String> t = new java.util.ArrayList<>();
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("\"([^\"]*)\"|(\\S+)").matcher(raw.replaceFirst("^/?\\S+\\s*", ""));
+        while (m.find()) t.add(m.group(1) != null ? "\u0001" + m.group(1) : m.group(2));
+        if (t.isEmpty()) return "USE: /SUMMONITEM ITEM [COUNT] [NAME \"TEXT\"] [ENCH KEY=LEVEL,...] [AT X Y Z]";
+        int id = giveId(t.get(0));
+        if (id <= 0 || id > MarshintineItemRegistry.lastId() || MarshintineItemRegistry.get(id) == null) return "NO ITEM CALLED " + t.get(0).toUpperCase();
+        int count = 1, tag = 0; double[] at = null; String name = null;
+        java.util.Map<Integer, Integer> ench = new java.util.LinkedHashMap<>();
+        for (int i = 1; i < t.size(); i++) {
+            String a = t.get(i).toLowerCase(java.util.Locale.ROOT);
+            if (a.equals("name") && i + 1 < t.size()) { name = t.get(++i).replace("\u0001", ""); }
+            else if (a.equals("ench") && i + 1 < t.size()) {
+                for (String e : t.get(++i).replace("\u0001", "").split(",")) {
+                    String[] kv = e.split("="); if (kv.length == 0 || kv[0].isBlank()) continue;
+                    MarshintineEnchants.Ench en = null;
+                    for (MarshintineEnchants.Ench x : MarshintineEnchants.ALL) if (x.key().equalsIgnoreCase(kv[0].trim().replace("marshintine:", ""))) en = x;
+                    if (en == null) return "NO ENCHANTMENT CALLED " + kv[0].toUpperCase();
+                    int lv = kv.length > 1 ? Integer.parseInt(kv[1].trim()) : 1;
+                    ench.put(en.id(), Math.max(1, Math.min(255, lv)));
+                }
+            }
+            else if (a.equals("at") && i + 3 < t.size()) { at = new double[]{Double.parseDouble(t.get(i + 1)), Double.parseDouble(t.get(i + 2)), Double.parseDouble(t.get(i + 3))}; i += 3; }
+            else count = Math.max(1, Math.min(64 * 36, Integer.parseInt(t.get(i).replace("\u0001", ""))));
+        }
+        if (!ench.isEmpty()) tag = MarshintineEnchants.withSet(tag, ench);
+        if (name != null && !name.isBlank()) tag = MarshintineItemNames.withName(tag, name);
+        if (at != null) host.dropTagged(id, count, tag, at[0], at[1], at[2]); else host.giveTagged(id, count, tag);
+        return "SUMMONED " + count + "X " + (name != null ? name.toUpperCase() : BetaMenuSystem.blockFullName(id)) + (ench.isEmpty() ? "" : " WITH " + ench.size() + " ENCHANTMENT" + (ench.size() > 1 ? "S" : ""));
     }
 
     /** v0.1.21: /give takes an id or an item name. */

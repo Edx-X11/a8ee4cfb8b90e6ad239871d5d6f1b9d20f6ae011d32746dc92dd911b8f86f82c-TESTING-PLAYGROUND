@@ -6,7 +6,8 @@ import java.util.*;
 import static org.lwjgl.opengl.GL11.*;
 
 public final class BetaMenuSystem {
-    public enum Screen { TITLE, SELECT_REALM, CREATE_REALM, IN_GAME, PAUSED, INVENTORY, CRAFTING_TABLE, CHEST_UI, KILN_UI, SKIN_WARDROBE, MULTIPLAYER, ENCHANT_UI, TINKER_UI, BOOK_UI, SIGN_UI, CATALOG, MODS, VOID_TERMINAL, ANVIL_UI, WAYSTONE_UI, LOOM_UI, SMITH_UI, MASON_UI, GAME_RULES } public final int[] tinkerSlots = new int[3]; public final int[] tinkerCounts = new int[3]; public final int[] enchantSlots = new int[3]; public final int[] enchantCounts = new int[3]; public int enchantSeed = 101, enchantPower = 0; public final int[] backpackIds = new int[18]; public final int[] backpackCounts = new int[18]; public String directIpInput = "127.0.0.1"; public LanMultiplayer net;
+    public MarshintineCommandCores.Editor coreEditor; public boolean coreRunRequested;   /* v0.1.197 the Command Core editor */
+    public enum Screen { TITLE, SELECT_REALM, CREATE_REALM, IN_GAME, PAUSED, INVENTORY, CRAFTING_TABLE, CHEST_UI, KILN_UI, SKIN_WARDROBE, MULTIPLAYER, ENCHANT_UI, TINKER_UI, BOOK_UI, SIGN_UI, CATALOG, MODS, VOID_TERMINAL, ANVIL_UI, WAYSTONE_UI, LOOM_UI, SMITH_UI, MASON_UI, GAME_RULES, CORE_UI } public final int[] tinkerSlots = new int[3]; public final int[] tinkerCounts = new int[3]; public final int[] enchantSlots = new int[3]; public final int[] enchantCounts = new int[3]; public int enchantSeed = 101, enchantPower = 0; public final int[] backpackIds = new int[18]; public final int[] backpackCounts = new int[18]; public String directIpInput = "127.0.0.1"; public LanMultiplayer net;
     public final int[] invIds = new int[36];
     public final int[] invCounts = new int[36];
     public final int[] craftGrid = new int[4];
@@ -730,6 +731,9 @@ for (int i = 0; i != 9; i++) if (hit(mx, my, px0 + 14 + i * 40, py0 + 276, 36, 3
 } else if (screen == Screen.SIGN_UI) {
     if (signs != null) signs.click(mx, my, w, h);
     return true;
+} else if (screen == Screen.CORE_UI) {   /* v0.1.197 */
+    if (coreEditor != null && "run".equals(coreEditor.click(mx, my, w, h))) coreRunRequested = true;
+    return true;
 } else if (screen == Screen.CATALOG) {
     catalog.click(this, mx, my, w, h, shiftDown, hotbarSelected);
     return true;
@@ -1285,6 +1289,8 @@ return true;
             book.render(this, w, h, 0.016f);
         } else if (screen == Screen.SIGN_UI) {
             if (signs != null) signs.render(this, w, h);
+        } else if (screen == Screen.CORE_UI) {   /* v0.1.197 */
+            if (coreEditor != null) coreEditor.render(this, w, h);
         } else if (screen == Screen.CATALOG) {
             catalog.render(this, w, h, mouseX, mouseY);
         } else if (screen == Screen.VOID_TERMINAL) {   // v0.1.25
@@ -1867,7 +1873,7 @@ return true;
     }
     private static void drawGlyph(float x, float y, char c, float s) {
         String segs = switch (Character.toUpperCase(c)) {
-            case 'A' -> "0601 0110 1030 3041 4146 0343";   /* v0.1.17 follow-up: full-height capital A */ case 'B' -> "0006 0030 3041 4133 0333 3344 4436 3606"; case 'C' -> "4130 3010 1001 0105 0516 1636 3645"; case 'D' -> "0006 0030 3041 4145 4536 3606"; case 'E' -> "4000 0006 0646 0333"; case 'F' -> "4000 0006 0333"; case 'G' -> "4130 3010 1001 0105 0516 1646 4643 4323"; case 'H' -> "0006 4046 0343"; case 'I' -> "1030 2026 1636"; case 'J' -> "4045 4536 3616 1605"; case 'K' -> "0006 4003 0346"; case 'L' -> "0006 0646"; case 'M' -> "0600 0023 2340 4046"; case 'N' -> "0600 0046 4640"; case 'O', '0' -> "1030 3041 4145 4536 3616 1605 0501 0110"; case 'P' -> "0600 0030 3041 4133 3303"; case 'Q' -> "1030 3041 4144 4436 3616 1605 0501 0110 2446"; case 'R' -> "0600 0030 3041 4133 3303 2346"; case 'S' -> "4130 3010 1001 0113 1333 3344 4436 3616 1605"; case 'T' -> "0040 2026"; case 'U' -> "0005 0516 1636 3645 4540"; case 'V' -> "0026 2640"; case 'W' -> "0006 0624 2446 4640"; case 'X' -> "0046 4006"; case 'Y' -> "0023 4023 2326"; case 'Z' -> "0040 4006 0646"; case '1' -> "1120 2026 1636"; case '2' -> "0110 1030 3041 4106 0646"; case '3' -> "0110 1030 3041 4133 2333 3344 4436 3616 1605"; case '4' -> "3630 3004 0444"; case '5' -> "4000 0003 0333 3344 4436 3616 1605"; case '6' -> "3010 1001 0105 0516 1636 3645 4533 3303"; case '7' -> "0040 4016"; case '8' -> "1030 3041 4133 3313 1301 0110 1304 0416 1636 3644 4433"; case '9' -> "4313 1302 0210 1030 3041 4145 4536 3616"; case ':' -> "2122 2425"; case '.' -> "2526"; case '-' -> "1333"; case '_' -> "0646"; case '/' -> "0640"; case '(' -> "3021 2125 2536"; case ')' -> "1021 2125 2516"; case '*' -> "2125 0244 4204"; case '%' -> "0640 0011 3546"; case '+' -> "2125 0343"; case '&' -> "4410 1030 3021 2104 0415 1536 3646"; case '>' -> "0023 2306"; case '<' -> "4023 2346"; case ',' -> "2537"; case '\'' -> "2022"; default -> "";
+            case 'A' -> "0601 0110 1030 3041 4146 0343";   /* v0.1.17 follow-up: full-height capital A */ case 'B' -> "0006 0030 3041 4133 0333 3344 4436 3606"; case 'C' -> "4130 3010 1001 0105 0516 1636 3645"; case 'D' -> "0006 0030 3041 4145 4536 3606"; case 'E' -> "4000 0006 0646 0333"; case 'F' -> "4000 0006 0333"; case 'G' -> "4130 3010 1001 0105 0516 1646 4643 4323"; case 'H' -> "0006 4046 0343"; case 'I' -> "1030 2026 1636"; case 'J' -> "4045 4536 3616 1605"; case 'K' -> "0006 4003 0346"; case 'L' -> "0006 0646"; case 'M' -> "0600 0023 2340 4046"; case 'N' -> "0600 0046 4640"; case 'O', '0' -> "1030 3041 4145 4536 3616 1605 0501 0110"; case 'P' -> "0600 0030 3041 4133 3303"; case 'Q' -> "1030 3041 4144 4436 3616 1605 0501 0110 2446"; case 'R' -> "0600 0030 3041 4133 3303 2346"; case 'S' -> "4130 3010 1001 0113 1333 3344 4436 3616 1605"; case 'T' -> "0040 2026"; case 'U' -> "0005 0516 1636 3645 4540"; case 'V' -> "0026 2640"; case 'W' -> "0006 0624 2446 4640"; case 'X' -> "0046 4006"; case 'Y' -> "0023 4023 2326"; case 'Z' -> "0040 4006 0646"; case '1' -> "1120 2026 1636"; case '2' -> "0110 1030 3041 4106 0646"; case '3' -> "0110 1030 3041 4133 2333 3344 4436 3616 1605"; case '4' -> "3630 3004 0444"; case '5' -> "4000 0003 0333 3344 4436 3616 1605"; case '6' -> "3010 1001 0105 0516 1636 3645 4533 3303"; case '7' -> "0040 4016"; case '8' -> "1030 3041 4133 3313 1301 0110 1304 0416 1636 3644 4433"; case '9' -> "4313 1302 0210 1030 3041 4145 4536 3616"; case ':' -> "2122 2425"; case '.' -> "2526"; case '-' -> "1333"; case '_' -> "0646"; case '/' -> "0640"; case '(' -> "3021 2125 2536"; case ')' -> "1021 2125 2516"; case '*' -> "2125 0244 4204"; case '%' -> "0640 0011 3546"; case '+' -> "2125 0343"; case '&' -> "4410 1030 3021 2104 0415 1536 3646"; case '>' -> "0023 2306"; case '<' -> "4023 2346"; case ',' -> "2537"; case '\'' -> "2022"; case '=' -> "0242 0444"; case '"' -> "1012 3032"; case '{' -> "3020 2022 2213 1324 2426 2636"; case '}' -> "1020 2022 2233 3324 2426 2616"; case '[' -> "3020 2026 2636"; case ']' -> "1020 2026 2616"; case '~' -> "0312 1234 3443"; case '@' -> "3313 1315 1535 3531 3110 1001 0105 0516 1646"; case '#' -> "1016 3036 0242 0444"; case '!' -> "2024 2526"; case '?' -> "0110 1030 3041 4123 2324 2526"; case ';' -> "2122 2537"; case '|' -> "2026"; case '$' -> "4130 3010 1001 0113 1333 3344 4436 3616 1605 2026"; case '^' -> "0220 2042"; case '\\' -> "0046"; default -> "";   /* v0.1.197 the symbols code needs (Command Cores) */
         };
         for (String seg : segs.split(" ")) if (seg.length() == 4) { glVertex2f(x + (seg.charAt(0) - '0') * s, y + (seg.charAt(1) - '0') * s); glVertex2f(x + (seg.charAt(2) - '0') * s, y + (seg.charAt(3) - '0') * s); }
     }

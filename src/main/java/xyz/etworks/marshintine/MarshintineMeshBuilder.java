@@ -523,7 +523,7 @@ public final class MarshintineMeshBuilder {
                     if (skipDeep && y + 1 <= deepCut) continue;
                     byte b = s.getLocal(lx, y, lz);
                     if (b == AIR || b == WATER) continue;
-                    if (isSpecial(b) && !(s.ext != null && (MarshintineHome.owns(s.extLocal(lx, y, lz)) || MarshintineLanterns.owns(s.extLocal(lx, y, lz))))) {   /* v0.1.195 lanterns and chains too */   /* v0.1.191 a rug or bunting on a thin carrier is drawn as its model below */
+                    if (isSpecial(b) && !(s.ext != null && (MarshintineHome.owns(s.extLocal(lx, y, lz)) || MarshintineLanterns.owns(s.extLocal(lx, y, lz)) || MarshintineCommandCores.owns(s.extLocal(lx, y, lz))))) {   /* v0.1.195 lanterns and chains too */   /* v0.1.191 a rug or bunting on a thin carrier is drawn as its model below */
                         lightCell(opaque, lx, y, lz, specialSkyLight(lx, y, lz), isLightEmitter(b) && MarshintineBlockStates.emitsLight(b & 0xFF, s.metaLocal(lx, y, lz)) && !MarshintineLamps.isCandle(b, s.metaLocal(lx, y, lz)) ? MarshintineLightColours.pack(1f, MarshintineLightColours.of(b)) : MarshintineLamps.isCandle(b, s.metaLocal(lx, y, lz)) ? softWax(sampleLightAtLocal(lx, y, lz)) : sampleLightAtLocal(lx, y, lz));   /* v0.1.151 burnt-out torches and candles take the light round them */
                         emitSpecial(lx, y, lz, (byte) MarshintineWaterlogging.dryOf(b));
                     } else if (b == (byte) 38) {   /* v0.1.147 the rune altar's model (its book floats above, drawn each frame) */

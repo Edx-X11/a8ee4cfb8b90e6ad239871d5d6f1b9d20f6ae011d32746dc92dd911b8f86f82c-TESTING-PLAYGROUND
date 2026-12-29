@@ -18,6 +18,21 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.197: Command Cores and the Full Frame Wheel
+
+- **Command Cores (creative only):** three new blocks that run commands or RBIScript for you.
+  - The **Command Core** runs once when Marshdust power reaches it, or once when the world opens.
+  - The **Looping Core** runs over and over while powered, every so many ticks.
+  - The **Linked Core** runs straight after the core that points into it, so cores make chains. A Linked Core can be set to run only if the one before it worked.
+- **A big editor:** up to 32,000 characters, scrolling and wrapping, line numbers, paste and copy, and notes with #. Lines ending in \\ carry on, for really long commands. ~ and @here mean places near the core.
+- **RBIScript mode:** a core can run a whole RBIScript program in the same safe sandbox as data packs. It can't reach your files, and an endless loop is stopped, not frozen.
+- **/summonitem:** gives items with their own name and any enchantments (up to level 255), or drops them at a place. Great for adventure maps.
+- Only a creative player in a realm with cheats on can place, open, change or break a core. Pistons can't move them.
+- **The frame wheel now lists everything,** like Minecraft's: render, tick and the wait for the graphics card, and inside them every part of the game, from terrain, particles and animals to hostiles, crops, machines and command cores. Press F3+1 to F3+9 to open a section and F3+0 to go back up. Each row shows milliseconds, its share of the section and its share of the frame.
+- The game's font gains the symbols code needs: = " { } [ ] ~ @ # ! ? ; | $ ^ \\.
+- 35 new checks.
+- Removed Attam.
+
 ## Alpha v0.1.196: Field Notes and RBIFlickers Pages
 
 - **RBIFlickers now has four pages:** Visuals, World, Performance and Tools, with tabs along the top. It remembers the page you had open, and it has more settings than before (light halos, water, Little Lives, seasons, sea haar, snow drifts, particles, flicker, void fog, clouds, VSync, smooth lighting).

@@ -32,8 +32,8 @@ public final class MarshintineCozy {
     static final int KETTLE_CARRIER = 195, STOVE_CARRIER = 58, SLATE = 3, STICK = 12, CLAY = 168, COBALT = 85, CAMPFIRE = 72,
             COIN = MarshintineShrines.COPPER_COIN, HEATHER_FERN = 100, ROSEBERRIES = 102, APPLE = 24, WATER_BUCKET = 77, BUCKET = 76;
 
-    public static boolean owns(int id) { return id >= FIRST && id <= LAST || MarshintineHome.owns(id) || MarshintineLanterns.owns(id); }   /* v0.1.191 the croft furniture is drawn through here too */
-    public static boolean isModel(int id) { return id == KETTLE || id == STOVE || MarshintineHome.isModel(id) || MarshintineLanterns.owns(id); }
+    public static boolean owns(int id) { return id >= FIRST && id <= LAST || MarshintineHome.owns(id) || MarshintineLanterns.owns(id) || MarshintineCommandCores.owns(id); }   /* v0.1.191 the croft furniture is drawn through here too */
+    public static boolean isModel(int id) { return id == KETTLE || id == STOVE || MarshintineHome.isModel(id) || MarshintineLanterns.owns(id) || MarshintineCommandCores.owns(id); }
     public static boolean isTea(int id) { return id >= HEATHER_TEA && id <= GLOWBELL_TEA; }
 
     /** What goes in a kettle, and the tea it makes. */
@@ -63,6 +63,7 @@ public final class MarshintineCozy {
                 MarshintineFlatBlocks.SHAPE_CUBE, false, SLATE, SLATE, 0));
         MarshintineHome.register();   /* v0.1.191 */
         MarshintineLanterns.register();   /* v0.1.195 */
+        MarshintineCommandCores.register();   /* v0.1.197 */
     }
 
     public static int[] recipe(int[] p, int h, int w) {
@@ -136,6 +137,7 @@ public final class MarshintineCozy {
     /** What spills when a kettle is broken: the sprig if it hadn't brewed. The tea is lost. */
     public static List<int[]> broken(String key) {
         List<int[]> o = new ArrayList<>();
+        MarshintineCommandCores.broken(key);   /* v0.1.197 a core's settings go with it */
         Kettle k = KETTLES.remove(key);
         if (k != null && k.herb != 0 && k.herb != MarshintineBees.HONEY_BOTTLE) o.add(new int[]{k.herb, 1});
         return o;
@@ -273,7 +275,7 @@ public final class MarshintineCozy {
         for (int t = 0; t < (meta & 3); t++) { double nx = 1 - z, nz = x; x = nx; z = nz; double ndx = -dz, ndz = dx; dx = ndx; dz = ndz; }
         return new double[]{x, 6.4 / 16.0, z, dx, dz};
     }
-    public static List<float[]> parts(int flat, int meta, String key) { return MarshintineLanterns.owns(flat) ? MarshintineLanterns.parts(flat, meta) : MarshintineHome.owns(flat) ? MarshintineHome.parts(flat, meta) : flat == KETTLE ? kettleParts(key, meta) : stoveParts(meta); }
+    public static List<float[]> parts(int flat, int meta, String key) { return MarshintineCommandCores.owns(flat) ? MarshintineCommandCores.parts(flat, meta) : MarshintineLanterns.owns(flat) ? MarshintineLanterns.parts(flat, meta) : MarshintineHome.owns(flat) ? MarshintineHome.parts(flat, meta) : flat == KETTLE ? kettleParts(key, meta) : stoveParts(meta); }
 
     public static List<float[]> kettleParts(String key, int meta) {
         List<float[]> l = new ArrayList<>();
@@ -340,6 +342,7 @@ public final class MarshintineCozy {
         for (int t = TILE_FIRST; t <= TILE_LAST; t++) { int[] at = MarshintineAtlasExt.tile(t); put(sheet, w, at[0] * cell, at[1] * cell, cell, face(t, cell)); }
         MarshintineHome.paintTerrain(sheet, w, cell);   /* v0.1.191 */
         MarshintineLanterns.paintTerrain(sheet, w, cell);   /* v0.1.195 */
+        MarshintineCommandCores.paintTerrain(sheet, w, cell);   /* v0.1.197 */
     }
 
     static void cup(int[] t, int S, int tea) {
@@ -357,6 +360,7 @@ public final class MarshintineCozy {
     public static int[] iconAt(int id, int S) {
         if (MarshintineHome.owns(id)) return MarshintineHome.iconAt(id, S);   /* v0.1.191 */
         if (MarshintineLanterns.owns(id)) return MarshintineLanterns.iconAt(id, S);   /* v0.1.195 */
+        if (MarshintineCommandCores.owns(id)) return MarshintineCommandCores.iconAt(id, S);   /* v0.1.197 */
         int[] t = new int[S * S];
         switch (id) {
             case KETTLE -> {

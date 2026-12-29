@@ -100,6 +100,7 @@ public final class MarshintineWorldLifecycle {
         MarshintineBottles.save();   /* v0.1.181 jars.txt */
         MarshintineDrying.save();   /* v0.1.182 drying.txt */
         MarshintineLarder.save();   /* v0.1.185 larder.txt */
+        MarshintineCommandCores.save();   /* v0.1.197 cores.txt */
         try { MarshintineAirships.save(MarshintineAirships.file(dir), app.airships); } catch (java.io.IOException e) { System.out.println("[AIRSHIPS] save failed: " + e); }   // v0.1.26
         final MarshintinePlayerData.Player p = new MarshintinePlayerData.Player();
         p.x = app.px; p.y = app.py; p.z = app.pz; p.yaw = app.yaw; p.pitch = app.pitch;
@@ -180,6 +181,7 @@ public final class MarshintineWorldLifecycle {
         MarshintinePottery.open(dir);                        /* v0.1.180 flowerpots.txt: what grows in each flower pot */
         MarshintineBottles.open(dir);                        /* v0.1.181 jars.txt: what's in each jar and crock */
         MarshintineLarder.open(dir);                         /* v0.1.185 larder.txt: pots and food set down */
+        MarshintineCommandCores.open(dir);                   /* v0.1.197 cores.txt: Command Cores */
         MarshintineDrying.open(dir);                         /* v0.1.182 drying.txt: what hangs on each rack */
         MarshintineWaystations.open(dir);
         MarshintineBees.open(dir);
@@ -321,6 +323,7 @@ public final class MarshintineWorldLifecycle {
         MarshintineBottles.save(); MarshintineBottles.open(null);   /* v0.1.181 */
         MarshintineDrying.save(); MarshintineDrying.open(null);   /* v0.1.182 */
         MarshintineLarder.save(); MarshintineLarder.open(null);   /* v0.1.185 */
+        MarshintineCommandCores.save(); MarshintineCommandCores.open(null);   /* v0.1.197 */
         MarshintineItemNames.open(null);   /* v0.1.162 */
         app.mapData.open(null, 0L); MarshintineBooks.open(null); MarshintineWaystations.open(null); MarshintineBees.open(null); MarshintineLamps.open(app, null); MarshintineBanners.open(null); MarshintineBeds.open(null); app.thrownEggs.clear(); MarshintinePassiveMobs.pendingDrops.clear();
         app.drops.clear();

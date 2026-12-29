@@ -143,38 +143,53 @@ public final class MarshintineFieldNotes {
         ui.drawText(rx + 8, 180, "FULL CHUNKS UP TO " + MarshintineFarTerrain.NEAR_CAP + ", FAR TERRAIN BEYOND", 1.3f, 0.72f, 0.65f, 0.77f);
     }
 
-    /** The frame wheel: a pie of where the time goes, with a legend in milliseconds and percent. */
+    /** v0.1.197 colours for the wheel's slices, picked by name so a slice keeps its colour as the order changes. */
+    static final float[][] WHEEL_RGB = {{0.52f, 0.86f, 0.46f}, {0.38f, 0.72f, 0.98f}, {0.98f, 0.62f, 0.30f}, {0.96f, 0.45f, 0.71f}, {0.98f, 0.86f, 0.36f},
+            {0.62f, 0.50f, 0.96f}, {0.36f, 0.90f, 0.84f}, {0.94f, 0.36f, 0.36f}, {0.74f, 0.90f, 0.40f}, {0.90f, 0.64f, 0.88f}};
+    static float[] sliceRgb(String name) { if (name.equals("unspecified")) return new float[]{0.55f, 0.53f, 0.60f}; return WHEEL_RGB[Math.floorMod(name.hashCode(), WHEEL_RGB.length)]; }
+
+    /** The frame wheel (v0.1.196, every section listed from v0.1.197): a pie of the open node's children, with a numbered
+     *  legend giving each one's milliseconds, its share of the open node and of the whole frame. F3+1..9 opens a slice. */
     static void profiler(BetaMenuSystem ui, int w, int h) {
-        int r = 110, cx = w - r - 30, cy = Math.max(r + 60, h - r - 60);
-        drawCard(cx - r - 20, cy - r - 44, 2 * r + 40, 2 * r + 64, 0.96f, 0.45f, 0.71f);
-        ui.drawText(cx - r - 10, cy - r - 36, "[FRAME WHEEL]", 1.6f, 0.96f, 0.45f, 0.71f);
-        float[] s = shares();
-        float a0 = (float) (-Math.PI / 2);
+        MarshintineProfiler.Node node = MarshintineProfiler.current;
+        java.util.List<MarshintineProfiler.Slice> sl = MarshintineProfiler.slices(node);
+        int r = 105, cx = w - r - 32, cy = Math.max(r + 70, h / 2);
+        drawCard(cx - r - 22, cy - r - 52, 2 * r + 44, 2 * r + 78, 0.96f, 0.45f, 0.71f);
+        ui.drawText(cx - r - 12, cy - r - 44, "[FRAME WHEEL]", 1.6f, 0.96f, 0.45f, 0.71f);
+        ui.drawText(cx - r - 12, cy - r - 26, MarshintineProfiler.crumb(), 1.15f, 0.98f, 0.82f, 0.40f);
         glDisable(GL_TEXTURE_2D);
-        for (int i = 0; i < 5; i++) {
-            float a1 = a0 + s[i] * (float) (Math.PI * 2);
-            float[] c = STAGE_RGB[i];
+        float a0 = (float) (-Math.PI / 2);
+        for (MarshintineProfiler.Slice s : sl) {   /* the rim first, under the top */
+            float a1 = a0 + (float) (s.ofParent() * Math.PI * 2); float[] c = sliceRgb(s.name());
+            glColor4f(c[0] * 0.45f, c[1] * 0.45f, c[2] * 0.45f, 0.95f);
+            glBegin(GL_QUAD_STRIP);
+            int steps = Math.max(2, (int) (s.ofParent() * 96));
+            for (int k = 0; k <= steps; k++) { float a = a0 + (a1 - a0) * k / steps; float sy = (float) Math.sin(a); if (sy < 0) sy = 0; glVertex2f(cx + (float) Math.cos(a) * r, cy + (float) Math.sin(a) * r * 0.62f); glVertex2f(cx + (float) Math.cos(a) * r, cy + (float) Math.sin(a) * r * 0.62f + 12 * (sy > 0 ? 1 : 0)); }
+            glEnd(); a0 = a1;
+        }
+        a0 = (float) (-Math.PI / 2);
+        for (MarshintineProfiler.Slice s : sl) {
+            float a1 = a0 + (float) (s.ofParent() * Math.PI * 2); float[] c = sliceRgb(s.name());
             glBegin(GL_TRIANGLE_FAN);
-            glColor4f(c[0] * 0.7f, c[1] * 0.7f, c[2] * 0.7f, 0.95f); glVertex2f(cx, cy);
-            int steps = Math.max(2, (int) (s[i] * 72));
-            for (int k = 0; k <= steps; k++) { float a = a0 + (a1 - a0) * k / steps; glColor4f(c[0], c[1], c[2], 0.95f); glVertex2f(cx + (float) Math.cos(a) * r, cy + (float) Math.sin(a) * r * 0.78f); }   /* tilted, like a wheel lying back */
-            glEnd();
-            a0 = a1;
+            glColor4f(c[0] * 0.75f, c[1] * 0.75f, c[2] * 0.75f, 0.97f); glVertex2f(cx, cy);
+            int steps = Math.max(2, (int) (s.ofParent() * 96));
+            for (int k = 0; k <= steps; k++) { float a = a0 + (a1 - a0) * k / steps; glColor4f(c[0], c[1], c[2], 0.97f); glVertex2f(cx + (float) Math.cos(a) * r, cy + (float) Math.sin(a) * r * 0.62f); }   /* tilted back like a wheel on a table */
+            glEnd(); a0 = a1;
         }
-        glColor4f(0.08f, 0.06f, 0.10f, 0.9f);   /* the rim under the wheel, for depth */
-        glBegin(GL_QUAD_STRIP);
-        for (int k = 0; k <= 72; k++) { float a = (float) (Math.PI * k / 72); glVertex2f(cx + (float) Math.cos(a) * r, cy + (float) Math.sin(a) * r * 0.78f); glVertex2f(cx + (float) Math.cos(a) * r, cy + (float) Math.sin(a) * r * 0.78f + 10); }
-        glEnd();
-        drawCard(10, 48, 380, 30 + 20 * 5 + 24, 0.96f, 0.45f, 0.71f);
-        ui.drawText(18, 54, "[WHERE EACH FRAME GOES]", 1.6f, 0.96f, 0.45f, 0.71f);
-        float total = 0; for (float v : stageMs) total += v;
-        for (int i = 0; i < 5; i++) {
-            float[] c = STAGE_RGB[i]; int y = 76 + i * 20;
+        int rows = Math.min(sl.size(), 16), lw = 470, lh = 58 + rows * 18 + 20;
+        drawCard(10, 48, lw, lh, 0.96f, 0.45f, 0.71f);
+        ui.drawText(18, 54, "[" + node.name.toUpperCase() + "] " + String.format("%.2f MS", node.avgMs) + (node.parent == null ? String.format("   %.0f FPS", 1000.0 / Math.max(0.01, node.avgMs)) : ""), 1.55f, 0.96f, 0.45f, 0.71f);
+        ui.drawText(18, 74, "      SECTION                         MS     OF THIS   OF FRAME", 1.15f, 0.72f, 0.65f, 0.77f);
+        for (int i = 0; i < rows; i++) {
+            MarshintineProfiler.Slice s = sl.get(i); float[] c = sliceRgb(s.name()); int y = 92 + i * 18;
             glDisable(GL_TEXTURE_2D); glColor4f(c[0], c[1], c[2], 1f);
-            glBegin(GL_QUADS); glVertex2f(18, y + 2); glVertex2f(30, y + 2); glVertex2f(30, y + 14); glVertex2f(18, y + 14); glEnd();
-            ui.drawText(38, y, String.format("%s  %.2f MS  %d%%", STAGES[i], stageMs[i], Math.round(s[i] * 100)), 1.35f, 0.99f, 0.97f, 0.98f);
+            glBegin(GL_QUADS); glVertex2f(18, y + 2); glVertex2f(28, y + 2); glVertex2f(28, y + 12); glVertex2f(18, y + 12); glEnd();
+            boolean opens = s.node() != null && !s.node().kids.isEmpty();
+            String key = i < 9 && opens ? "[" + (i + 1) + "]" : "   ";
+            String name = s.name().toUpperCase(); if (name.length() > 26) name = name.substring(0, 26);
+            ui.drawText(34, y, String.format("%s %-26s %7.2f %8.1f%% %8.1f%%", key, name + (opens ? " >" : ""), s.ms(), s.ofParent() * 100, s.ofFrame() * 100), 1.15f, 0.99f, 0.97f, 0.98f);
         }
-        ui.drawText(18, 78 + 5 * 20, String.format("WHOLE FRAME %.2f MS", total), 1.35f, 0.98f, 0.82f, 0.40f);
+        ui.drawText(18, 92 + rows * 18 + 4, "F3+1..9 OPENS A SECTION, F3+0 GOES BACK UP", 1.1f, 0.98f, 0.82f, 0.40f);
     }
 
     static void graph(int x, int y, int gw, int gh, float[] hist, float max, float r, float g, float b, float line) {

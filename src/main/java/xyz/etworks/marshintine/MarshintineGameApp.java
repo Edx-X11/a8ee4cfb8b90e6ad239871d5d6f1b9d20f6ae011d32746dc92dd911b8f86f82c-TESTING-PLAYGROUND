@@ -265,6 +265,8 @@ public final class MarshintineGameApp {
             @Override public void teleport(double x, double y, double z) { g.px = x; g.py = Math.max(InfiniteChunkWorld.MIN_Y, Math.min(InfiniteChunkWorld.MAX_Y - 2, y)); g.pz = z; g.vy = 0; }
             @Override public void giveItem(byte id, int count) { g.menu.giveOrDrop(id & 0xFF, count); }
             @Override public void giveItemId(int id, int count) { g.menu.giveOrDrop(id, count); }
+            @Override public void giveTagged(int id, int count, int tag) { g.menu.giveOrDrop(id, count, tag); }   /* v0.1.197 /summonitem */
+            @Override public void dropTagged(int id, int count, int tag, double x, double y, double z) { for (int i = 0; i < Math.min(count, 256); i++) { MarshintineGameApp.ItemDrop d = new MarshintineGameApp.ItemDrop(id, x, y, z); d.tag = tag; g.drops.add(d); } }
             @Override public String blockCommand(String cmd, String[] args) { return g.social.coop != null && g.social.coop.connected() ? null /* a guest asks the host */ : MarshintineBlockCommands.run(cmd, args, g.chunkWorld, g.px, g.py, g.pz); }   /* v0.1.170 */
             @Override public String setGameMode(String mode) {
                 int m = MarshintineSpectator.parse(mode);   // v0.1.70: spectator too
@@ -672,7 +674,7 @@ public final class MarshintineGameApp {
         if (MarshintineSettingsScreen.rawMouseDirty) { MarshintineSettingsScreen.rawMouseDirty = false; MarshintineControls.applyRawMouse(window); }   // v0.1.27
         if (MarshintineSettingsScreen.vsyncDirty) { MarshintineSettingsScreen.vsyncDirty = false; GameOptions.applyVsync(window); }
         if (MarshintineSettingsScreen.remeshRequested) { MarshintineSettingsScreen.remeshRequested = false; if (chunkWorld != null) for (var rc : chunkWorld.chunks.values()) rc.dirty = true; }
-        if (menu.screen != BetaMenuSystem.Screen.IN_GAME && menu.screen != BetaMenuSystem.Screen.PAUSED) { renderFrame(window, (float) now); if (MarshintineShowcase.ON) MarshintineShowcase.afterRender(this, window); glfwSwapBuffers(window); glfwPollEvents(); double effectiveCap = (MarshintineSettingsScreen.fpsCap > 0) ? MarshintineSettingsScreen.fpsCap : 1000.0; double framePacerTarget = now + (1.0 / effectiveCap) * 0.94; while (org.lwjgl.glfw.GLFW.glfwGetTime() < framePacerTarget) { Thread.onSpinWait(); } continue; } MarshintineLuantiPolishEngine.tickControls(window, dt, chat, menu.screen == BetaMenuSystem.Screen.IN_GAME && !chat.chatOpen);
+        if (menu.screen != BetaMenuSystem.Screen.IN_GAME && menu.screen != BetaMenuSystem.Screen.PAUSED) { { long _pf = MarshintineProfiler.start(); renderFrame(window, (float) now); MarshintineProfiler.end("render", _pf); } if (MarshintineShowcase.ON) MarshintineShowcase.afterRender(this, window); { long _pf = MarshintineProfiler.start(); glfwSwapBuffers(window); glfwPollEvents(); MarshintineProfiler.end("gpu and vsync wait", _pf); } MarshintineProfiler.endFrame(); double effectiveCap = (MarshintineSettingsScreen.fpsCap > 0) ? MarshintineSettingsScreen.fpsCap : 1000.0; double framePacerTarget = now + (1.0 / effectiveCap) * 0.94; while (org.lwjgl.glfw.GLFW.glfwGetTime() < framePacerTarget) { Thread.onSpinWait(); } continue; } MarshintineLuantiPolishEngine.tickControls(window, dt, chat, menu.screen == BetaMenuSystem.Screen.IN_GAME && !chat.chatOpen);
         String suiteMsg = MarshintineEngineSuite.tickQuickKeys(window, menu.screen == BetaMenuSystem.Screen.IN_GAME && !chat.isOpen()); if (suiteMsg != null) chat.addMessage(suiteMsg);
         MarshintineMovementFeel.tick(window, dt, onGround, Math.abs(vx) + Math.abs(vz) > 0.05, GameOptions.isDown(window, GameOptions.Key.SNEAK)); MarshintineCompanionEngine.tick(dt, chunkWorld, px, py, pz, menu); if (menu.screen == BetaMenuSystem.Screen.IN_GAME) { if (MarshintineGameRules.current.is("doFluidFlow")) MarshintineFluidEngine.tick(chunkWorld, dt); if (MarshintineGameRules.current.is("doFallingBlocks")) MarshintineFallingBlocks.tick(chunkWorld, dt, (id, dx, dy, dz) -> drops.add(new ItemDrop(id, dx, dy, dz))); } chat.tick(dt); RecipeUnlockJournal.tick(dt); handSwayX *= Math.max(0f, 1f - dt * 12f); handSwayY *= Math.max(0f, 1f - dt * 12f); slowSubsystemsAccum += dt; if (slowSubsystemsAccum >= 0.20f) { float sDt = slowSubsystemsAccum; slowSubsystemsAccum = 0f; if (RbiScriptDatapackEngine.mobSpawning && MarshintineGameRules.current.is("doWildlife") && veil.dimension != MarshintineNexusHub.NEXUS) HorizonWildlifeSystem.tick(chunkWorld, px, py, pz, sDt); HighlandWeatherEngine.tick(sDt, px, py, pz); MarshintineFishingEngine.tick(sDt, px, py, pz); if (MarshintineFishingEngine.isLineCast && !MarshintineSeas.isRod(menu.invIds[selectedSlot])) MarshintineFishingEngine.reset();   /* v0.1.119: switching away from the rod reels the line in */ MarshintineForagingEngine.tick(sDt, chunkWorld); MarshintineFertilizerAndWatering.tick(sDt); MarshintineFarmingEngine.tick(sDt, chunkWorld); MarshintineHusbandryEngine.tick(sDt, menu); if (veil.dimension != MarshintineNexusHub.NEXUS && MarshintineGameRules.current.is("doWildlife")) HorizonWildlifeSystem.tickExtendedFauna(sDt, (float) px, (float) py, (float) pz, menu.invIds[selectedSlot]); if (MarshintineGameRules.current.is("doChampions") && veil.dimension != MarshintineOldKeeps.HOLLOW && veil.dimension != MarshintineSky.SKY && veil.dimension != MarshintineNexusHub.NEXUS) InfernalChampionSystem.tick(chunkWorld, px, py, pz, sDt); else if (!InfernalChampionSystem.CHAMPIONS.isEmpty()) InfernalChampionSystem.clear();   /* v0.1.24: no Highland champions in the Hollow; v0.1.106: nor in the Sky */ MarshintineChunkPool.tickPrune(chunkWorld, px, pz, sDt); }
 
@@ -685,14 +687,14 @@ public final class MarshintineGameApp {
             physicsAccumulator += Math.min(dt, 0.05f);
             int physSteps = 0;
             while (physicsAccumulator >= FIXED_PHYSICS_DT && physSteps < MAX_PHYSICS_STEPS) {
-                updatePhysicsAndBreaking(window, FIXED_PHYSICS_DT);
+                { long _pf = MarshintineProfiler.start(); updatePhysicsAndBreaking(window, FIXED_PHYSICS_DT); MarshintineProfiler.end("tick", _pf); }
                 physicsAccumulator -= FIXED_PHYSICS_DT;
                 physSteps++;
             }
             if (physSteps >= MAX_PHYSICS_STEPS) physicsAccumulator = 0f;
         } else physicsAccumulator = 0f;
-            renderFrame(window, (float) now); if (MarshintineShowcase.ON) MarshintineShowcase.afterRender(this, window);
-            glfwSwapBuffers(window); glfwPollEvents(); double effectiveCap = (MarshintineSettingsScreen.fpsCap > 0) ? MarshintineSettingsScreen.fpsCap : 1000.0; double framePacerTarget = now + (1.0 / effectiveCap) * 0.94; while (org.lwjgl.glfw.GLFW.glfwGetTime() < framePacerTarget) { Thread.onSpinWait(); }
+            { long _pf = MarshintineProfiler.start(); renderFrame(window, (float) now); MarshintineProfiler.end("render", _pf); } if (MarshintineShowcase.ON) MarshintineShowcase.afterRender(this, window);
+            { long _pf = MarshintineProfiler.start(); glfwSwapBuffers(window); glfwPollEvents(); MarshintineProfiler.end("gpu and vsync wait", _pf); } MarshintineProfiler.endFrame();   /* v0.1.197 the frame wheel's tree */ double effectiveCap = (MarshintineSettingsScreen.fpsCap > 0) ? MarshintineSettingsScreen.fpsCap : 1000.0; double framePacerTarget = now + (1.0 / effectiveCap) * 0.94; while (org.lwjgl.glfw.GLFW.glfwGetTime() < framePacerTarget) { Thread.onSpinWait(); }
         }
         worldLifecycle.saveOnExit();
         MarshintineAsyncMesher.shutdown(); MarshintineAsyncChunkWorker.shutdown();
@@ -717,19 +719,19 @@ public final class MarshintineGameApp {
         while (!net.pendingBlocks.isEmpty()) { int[] b = net.pendingBlocks.poll(); if (b != null && b[1] >= InfiniteChunkWorld.MIN_Y && b[1] < InfiniteChunkWorld.MAX_Y && Math.abs((double) b[0] - px) < 4096 && Math.abs((double) b[2] - pz) < 4096) { if (b[3] > 255) chunkWorld.setBlock(b[0], b[1], b[2], b[3]); else chunkWorld.setBlock(b[0], b[1], b[2], (byte) b[3]); /* v0.1.170 flattened ids (packet 4) */ if (b.length > 4) chunkWorld.setMeta(b[0], b[1], b[2], b[4]); } }   // audit: in the world and near us; v0.1.78: with its state
         net.flushBlocks((x, y, z) -> chunkWorld.getMeta(x, y, z));   // v0.1.78: this frame's changes go out with their states
         if (net.isConnected()) { netSyncTimer += dt; if (netSyncTimer >= 0.05f) { netSyncTimer = 0f; net.sendMove(playerName, px, py, pz, yaw, pitch, menu.invIds[selectedSlot]); } }
-        tickChests(dt); MarshintineKilns.tick(menu, kilnWorld, dt); MarshintineKilns.breathe(kilnWorld, px, py, pz, dt, (long) (worldTicks * 7919));   /* v0.1.164 every kiln keeps its own fire */ MarshintineSmokeworks.tick(smokeWorld, dt); MarshintineSmokeworks.breathe(smokeWorld, px, py, pz, dt, (long) (worldTicks * 6151));   /* v0.1.177 */ tickJars(dt); if (MarshintineGameRules.current.is("doDaylightCycle")) worldTicks = MarshintineDayCycle.advance(worldTicks, dt * MarshintineGameRules.current.get("daySpeed") / 100f);   /* v0.1.168 game rule */ worldTime = MarshintineSky.sunPhase(veil.dimension, MarshintineDayCycle.sunPhase(worldTicks)); /* v0.1.103 the Sky is always day */ tickScripting(dt); if (MarshintineGameRules.current.is("doWeatherCycle")) weather.tick(dt, currentBiome, py - MarshintineStratosphere.snowLineShift(season())); if (MarshintineGameRules.current.is("doThunderstorms")) tickStorms(dt); soundEnvTimer += dt; if (soundEnvTimer >= 0.25f) { soundEnvTimer = 0f; SoundEngine.currentEnv = SoundPhysicsEngine.analyze(chunkWorld, px, py + 1.5, pz, px, py + 1.5, pz); }
+        { long _pf = MarshintineProfiler.start(); tickChests(dt); MarshintineProfiler.end("tick/blocks/chests", _pf); } { long _pf = MarshintineProfiler.start(); MarshintineKilns.tick(menu, kilnWorld, dt); MarshintineProfiler.end("tick/blocks/kilns", _pf); } MarshintineKilns.breathe(kilnWorld, px, py, pz, dt, (long) (worldTicks * 7919));   /* v0.1.164 every kiln keeps its own fire */ MarshintineSmokeworks.tick(smokeWorld, dt); MarshintineSmokeworks.breathe(smokeWorld, px, py, pz, dt, (long) (worldTicks * 6151));   /* v0.1.177 */ tickJars(dt); if (MarshintineGameRules.current.is("doDaylightCycle")) worldTicks = MarshintineDayCycle.advance(worldTicks, dt * MarshintineGameRules.current.get("daySpeed") / 100f);   /* v0.1.168 game rule */ worldTime = MarshintineSky.sunPhase(veil.dimension, MarshintineDayCycle.sunPhase(worldTicks)); /* v0.1.103 the Sky is always day */ tickScripting(dt); if (MarshintineGameRules.current.is("doWeatherCycle")) weather.tick(dt, currentBiome, py - MarshintineStratosphere.snowLineShift(season())); if (MarshintineGameRules.current.is("doThunderstorms")) tickStorms(dt); soundEnvTimer += dt; if (soundEnvTimer >= 0.25f) { soundEnvTimer = 0f; SoundEngine.currentEnv = SoundPhysicsEngine.analyze(chunkWorld, px, py + 1.5, pz, px, py + 1.5, pz); }
         leafDecayTimer += dt; // (held torches light the world in the terrain shader now; no re-meshing while one is held)
         skyExposure += (sampleSkyExposure() - skyExposure) * Math.min(1f, dt * 1.6f);
         weather.tickAudio(dt, skyExposure < 0.2f);
-        if (MarshintineGameRules.current.is("doLeafDecay")) MarshintineLeafDecay.tick(chunkWorld, dt, this::spawnLeafDrop);   // v0.1.66
-        tickHotSprings(dt);   // v0.1.73
-        MarshintineGlassworks.tick(chunkWorld, px, pz, dt, worldRng);   /* v0.1.171 copper bars weather */
+        if (MarshintineGameRules.current.is("doLeafDecay")) { long _pf = MarshintineProfiler.start(); MarshintineLeafDecay.tick(chunkWorld, dt, this::spawnLeafDrop); MarshintineProfiler.end("tick/world/leaf decay", _pf); }   // v0.1.66
+        { long _pf = MarshintineProfiler.start(); tickHotSprings(dt); MarshintineProfiler.end("tick/world/hot springs", _pf); }   // v0.1.73
+        { long _pf = MarshintineProfiler.start(); MarshintineGlassworks.tick(chunkWorld, px, pz, dt, worldRng); MarshintineProfiler.end("tick/world/copper weathering", _pf); }   /* v0.1.171 copper bars weather */
         farmTimer += dt;
         loaderTimer += dt;
         if (loaderTimer >= 1.5f) { loaderTimer = 0f; MarshintineAstral.keepLoaded(chunkWorld); }   /* v0.1.97 chunk loaders */
         if (farmTimer >= 0.5f && !MarshintineGameRules.current.is("doCropGrowth")) farmTimer = 0f;   /* v0.1.169 */
         if (farmTimer >= 0.5f) {   // v0.1.71 the farm: hydration, growth, pumpkins, crops popping off
-            MarshintineFarm.tick(chunkWorld, farmTimer, px, pz, weather.current == WeatherSystem.Weather.RAIN, season(), worldRng, this::dropItem);
+            { long _pf = MarshintineProfiler.start(); MarshintineFarm.tick(chunkWorld, farmTimer, px, pz, weather.current == WeatherSystem.Weather.RAIN, season(), worldRng, this::dropItem); MarshintineProfiler.end("tick/world/crops", _pf); }
             farmTimer = 0f;
         }
         if (leafDecayTimer > 0.5f) {
@@ -776,17 +778,18 @@ public final class MarshintineGameApp {
         else { airTimer = 0f; drownDamageTimer = 0f; playerAir = 20; }
         tickBoats(dt, fwd, bck, lft, rgt, snk);
         tickAirships(dt, fwd, bck, lft, rgt, snk, jmp, GameOptions.isDown(window, GameOptions.Key.SPRINT));   // v0.1.26
-        tickPhaseC(dt);
+        { long _pf = MarshintineProfiler.start(); tickPhaseC(dt); MarshintineProfiler.end("tick/creatures/farm animals and eggs", _pf); }
         spawnJellyfish(dt); spawnShoreLife(dt);
         spawnWolfPacks(dt);   /* v0.1.95 */
-        tickHostiles(dt);   // v0.1.6 hostile creatures
-        tickCampfires(dt);
-        tickLogic(dt);   // Marshdust signals (v0.1.6)
-        machines.tick(dt, fwd, bck, snk);   // v0.1.7 minecarts, fireworks, monster cages, cobwebs
-        social.tick(dt);                    // v0.1.8 co-op and chat mesh
-        veil.tick(dt);                      // v0.1.9 portals, bosses, potions
-        MarshintineVoidNet.tick(this, veil.blocks, dt);   // v0.1.25 import and export buses
-        tickHarpoons(dt);
+        { long _pf = MarshintineProfiler.start(); tickHostiles(dt); MarshintineProfiler.end("tick/creatures/hostiles", _pf); }   // v0.1.6 hostile creatures
+        { long _pf = MarshintineProfiler.start(); tickCampfires(dt); MarshintineProfiler.end("tick/blocks/campfires", _pf); }
+        { long _pf = MarshintineProfiler.start(); tickLogic(dt); MarshintineProfiler.end("tick/marshdust signals", _pf); }
+        coreTickTimer += dt; while (coreTickTimer >= 0.05f) { coreTickTimer -= 0.05f; if (MarshintineCommandCores.CORES.isEmpty()) continue; long _pf = MarshintineProfiler.start(); MarshintineCommandCores.tick(coreWorld, coreRunner); MarshintineProfiler.end("tick/command cores", _pf); }   /* v0.1.197 twenty core ticks a second */   // Marshdust signals (v0.1.6)
+        { long _pf = MarshintineProfiler.start(); machines.tick(dt, fwd, bck, snk); MarshintineProfiler.end("tick/machines", _pf); }   // v0.1.7 minecarts, fireworks, monster cages, cobwebs
+        { long _pf = MarshintineProfiler.start(); social.tick(dt); MarshintineProfiler.end("tick/co-op and chat", _pf); }                    // v0.1.8 co-op and chat mesh
+        { long _pf = MarshintineProfiler.start(); veil.tick(dt); MarshintineProfiler.end("tick/misty veil", _pf); }                      // v0.1.9 portals, bosses, potions
+        { long _pf = MarshintineProfiler.start(); MarshintineVoidNet.tick(this, veil.blocks, dt); MarshintineProfiler.end("tick/void storage", _pf); }   // v0.1.25 import and export buses
+        { long _pf = MarshintineProfiler.start(); tickHarpoons(dt); MarshintineProfiler.end("tick/creatures/harpoons", _pf); }
         menu.hotbarSelected = selectedSlot;
         if (!cursorLocked || menu.screen != BetaMenuSystem.Screen.IN_GAME) MarshintineControls.releaseMouseLatches();   // v0.1.27
         combatRightClick(!spectator && cursorLocked && menu.screen == BetaMenuSystem.Screen.IN_GAME && MarshintineControls.useHeld(windowHandle));
@@ -882,7 +885,7 @@ public final class MarshintineGameApp {
         for (MobEntity m : mobs) {
             if (!chunkWorld.isAreaLoaded((int) Math.floor(m.x), (int) Math.floor(m.z), 1)) continue; // freeze mobs near unloaded chunks
             float mdt = MarshintineFastLane.mobStep(m, Math.max(Math.abs(m.x - px), Math.abs(m.z - pz)), m.tamed || MarshintineBosses.isBoss(m.kind), dt);   /* v0.1.193 Fast Lane: far animals think less often */
-            if (mdt > 0f) MarshintinePassiveMobs.tick(m, chunkWorld, worldRng, px, py, pz, heldForMobs, mdt);
+            if (mdt > 0f) { long _pf = MarshintineProfiler.start(); MarshintinePassiveMobs.tick(m, chunkWorld, worldRng, px, py, pz, heldForMobs, mdt); MarshintineProfiler.end("tick/creatures/passive animals", _pf); }
         }
         // v0.1.5 wildlife: wolf bites on other mobs, and who hurt the player (tamed wolves answer)
         for (MobEntity[] bite : new java.util.ArrayList<>(MarshintineWildlife.pendingBites)) if (mobs.contains(bite[1])) { SoundEngine.playMobCall(MarshintineWildlife.WOLF, Math.hypot(bite[0].x - px, bite[0].z - pz)); damageMob(bite[1], MarshintineWildlife.WOLF_BITE_MOB, false); }
@@ -942,9 +945,10 @@ public final class MarshintineGameApp {
             int effLvl = Math.max("EFFICIENCY".equals(ToolAttributeSystem.slotEnchantName.get(selectedSlot)) ? ToolAttributeSystem.slotEnchantLevel.getOrDefault(selectedSlot, 1) : 0, heldEnch(MarshintineEnchants.EFFICIENCY));   // v0.1.92
             float mult = MarshintineMining.perSecond(mineId, tool, harvest, effLvl, gear.miningMultiplier(MarshintineBlockData.tool(mineId))) * MarshintineShrines.miningScale() * MarshintineSkyForge.digScale(heldEnch(MarshintineEnchants.SKYFORGED) > 0 ? menu.invTags[selectedSlot] : 0) * MarshintineBaubles.digScale();   /* v0.1.112 Miner's Bands */   // v0.1.75: Gormal, or the gods' anger; v0.1.108 Skyforged
             boolean guardedDrive = MarshintineVoidNet.protectedDrive(veil.blocks, targetBlock[0], targetBlock[1], targetBlock[2]);
+            if (MarshintineCommandCores.owns(tflat) && !MarshintineCommandCores.mayUse(creative)) { mult = 0f; if (breakProgress == 0f) chat.addMessage("ONLY A CREATIVE PLAYER WITH CHEATS ON CAN BREAK A COMMAND CORE"); breakProgress = 0.001f; }   /* v0.1.197 */
             if (guardedDrive) { mult = 0f; if (breakProgress == 0f) chat.addMessage("EMPTY THE VOID DRIVE FIRST (TAKE ITS ITEMS OUT AT A TERMINAL)"); breakProgress = 0.001f; }   // v0.1.25
             breakProgress += dt * mult;
-            if (creative && MarshintineBlockData.hardness(tid & 0xFF) >= 0 && !guardedDrive) breakProgress = 1.0f;   // v0.1.6: instant breaking (maintenance 2026-12-22: never a drive holding items, which lost them all)
+            if (creative && MarshintineBlockData.hardness(tid & 0xFF) >= 0 && !guardedDrive && !(MarshintineCommandCores.owns(tflat) && !MarshintineCommandCores.mayUse(true))) breakProgress = 1.0f;   // v0.1.6: instant breaking (maintenance 2026-12-22: never a drive holding items, which lost them all)
             if (breakProgress >= 1.0f && isOre(tid & 0xFF)) { MarshintineHostiles.oreX = targetBlock[0]; MarshintineHostiles.oreY = targetBlock[1]; MarshintineHostiles.oreZ = targetBlock[2]; MarshintineHostiles.oreTime = MarshintineHostiles.now; }
             if (breakProgress >= 1.0f) { MarshintineHollowRuins.heardAt = MarshintineHostiles.now; hungerState.addExhaustion(MarshintineHunger.EX_MINE); lastBrokenMeta = chunkWorld.getMeta(targetBlock[0], targetBlock[1], targetBlock[2]);
                 abyssTunnel(tool, tid & 0xFF, lastBrokenMeta, targetBlock);   // v0.1.82
@@ -1093,9 +1097,9 @@ public final class MarshintineGameApp {
         glEnd(); if (camEyeY >= InfiniteChunkWorld.BASE_MIN_Y || ex > 0.5f) HorizonSkyRenderer.renderCelestials(px, py, pz, worldTime, day, time); glDepthMask(true);   /* v0.1.175: no sun or stars through the unstreamed rock of the deep strata */ glEnable(GL_FOG); glEnable(GL_TEXTURE_2D);
         if (veil.dimension == MarshintineMistyVeil.OVERWORLD) MarshintineFarTerrain.captureSome(chunkWorld, 3);   /* v0.1.158 the land you have seen, for the far view */
         if (farLand) MarshintineFarTerrain.fillColours(this::atlasColour);
-        if (farLand && !spectatorNoClipFarSkip()) MarshintineFarTerrain.render(activeRealmSeed, px, py, pz, GameOptions.renderDistance, day, MarshintineVolumetricClouds.sunDir(worldTime));   /* v0.1.157 the land past the full chunks */
+        if (farLand && !spectatorNoClipFarSkip()) { long _pf = MarshintineProfiler.start(); MarshintineFarTerrain.render(activeRealmSeed, px, py, pz, GameOptions.renderDistance, day, MarshintineVolumetricClouds.sunDir(worldTime)); MarshintineProfiler.end("render/terrain/far terrain", _pf); }   /* v0.1.157 the land past the full chunks */
         glBindTexture(GL_TEXTURE_2D, terrainTexId);
-        terrainRenderer.renderTerrain(chunkWorld, px, py, pz, yaw, lastFrameDt, time, activeRealmSeed, held, MarshintineSettingsScreen.renderWater, day, gR, gB);
+        long _pfT = MarshintineProfiler.start(); terrainRenderer.renderTerrain(chunkWorld, px, py, pz, yaw, lastFrameDt, time, activeRealmSeed, held, MarshintineSettingsScreen.renderWater, day, gR, gB); MarshintineProfiler.add("render/terrain/nearby chunks", System.nanoTime() - _pfT);
         long stTerrain = System.nanoTime();
         long stWater = System.nanoTime();
         // Dropped items: lit like terrain (sky x daylight, block light, ambient) and face-shaded; light emitters glow (v0.1.4).
@@ -1121,21 +1125,21 @@ public final class MarshintineGameApp {
         glPopAttrib();
         glColor3f(1f, 1f, 1f);
         glDisable(GL_TEXTURE_2D);
-        MarshintinePassiveMobs.render(mobs, chunkWorld, px, pz, day);
-        renderBoats();
-        renderAirships();   // v0.1.26
-        machines.render(MarshintineRenderTuning.renderDistance * 16 + 8);   // v0.1.7 carts, charges, cages, sparks
-        social.renderWorld();                                          // v0.1.8 co-op avatars
-        veil.render();                                                 // v0.1.9 veils, brews, splashes, boulders
+        { long _pf = MarshintineProfiler.start(); MarshintinePassiveMobs.render(mobs, chunkWorld, px, pz, day); MarshintineProfiler.end("render/entities and effects/animals", _pf); }
+        { long _pf = MarshintineProfiler.start(); renderBoats(); MarshintineProfiler.end("render/entities and effects/boats", _pf); }
+        { long _pf = MarshintineProfiler.start(); renderAirships(); MarshintineProfiler.end("render/entities and effects/airships", _pf); }   // v0.1.26
+        { long _pf = MarshintineProfiler.start(); machines.render(MarshintineRenderTuning.renderDistance * 16 + 8); MarshintineProfiler.end("render/entities and effects/machines and carts", _pf); }   // v0.1.7 carts, charges, cages, sparks
+        { long _pf = MarshintineProfiler.start(); social.renderWorld(); MarshintineProfiler.end("render/entities and effects/co-op players", _pf); }                                          // v0.1.8 co-op avatars
+        { long _pf = MarshintineProfiler.start(); veil.render(); MarshintineProfiler.end("render/entities and effects/misty veil", _pf); }                                                 // v0.1.9 veils, brews, splashes, boulders
         MarshintineAltarBook.render(this);                             /* v0.1.147 the rune altars' floating books */
         altarBooks.render(time, day);                                  // visual polish: books over enchanting tables
         MarshintineChests.renderLids(chestCells, terrainTexId, px, py, pz, menu.invIds[selectedSlot], (float) worldTime, chunkWorld);   /* v0.1.165 raised chest lids */
-        display.render(this, px, py, pz, day, time);
+        { long _pf = MarshintineProfiler.start(); display.render(this, px, py, pz, day, time); MarshintineProfiler.end("render/entities and effects/frames and racks", _pf); }
         MarshintineBeds.render(this, px, py, pz, Math.max(0.55f, day));   /* v0.1.153 banner bedsheets */                   // v0.1.13 framed items, racked weapons, dressed armor stands
         renderVentBubbles(time);
         renderEggs();
-        renderCampfires(time);
-        MarshintineParticles.WORLD.render(yaw, pitch);   // v0.1.17: every particle, two batched draw calls
+        { long _pf = MarshintineProfiler.start(); renderCampfires(time); MarshintineProfiler.end("render/entities and effects/campfires", _pf); }
+        { long _pf = MarshintineProfiler.start(); MarshintineParticles.WORLD.render(yaw, pitch); MarshintineProfiler.end("render/entities and effects/particles", _pf); }   // v0.1.17: every particle, two batched draw calls
         if (!venomArrows.isEmpty()) {   // venom arrows: a dark shaft with a green tip
             glDisable(GL_TEXTURE_2D); glLineWidth(3f); glBegin(GL_LINES);
             for (double[] va : venomArrows) {
@@ -1152,7 +1156,7 @@ public final class MarshintineGameApp {
             glScalef(0.7f, 0.7f, 0.7f); ExtrudedItemMesh.drawExtrudedItem(itemsTexId, uv[0], uv[1]); glPopMatrix();
         }
         if (signs.blockAt == null) signs.blockAt = (gx, gy, gz) -> chunkWorld.getBlockIfLoaded(gx, gy, gz) & 0xFF;   /* v0.1.123 */
-        signs.renderWorld(menu, px, py + eyeHeight(), pz, null);
+        { long _pf = MarshintineProfiler.start(); signs.renderWorld(menu, px, py + eyeHeight(), pz, null); MarshintineProfiler.end("render/entities and effects/signs", _pf); }
         glBindTexture(GL_TEXTURE_2D, terrainTexId); MarshintineFallingBlocks.render(chunkWorld, px, py, pz, menu.invIds[selectedSlot], time);
         glPushAttrib(GL_ENABLE_BIT | GL_CURRENT_BIT | GL_TEXTURE_BIT); HorizonWildlifeSystem.render(chunkWorld, terrainTexId); glPopAttrib(); // loch trout
         if (veil.dimension == MarshintineNexusHub.NEXUS) MarshintineNexusHub.renderSpace(px, py + eyeHeight(), pz, time);   /* v0.1.138 stars and the world below */
@@ -1196,11 +1200,12 @@ public final class MarshintineGameApp {
         }
         MarshintineCozy.renderHalos(px, py + eyeHeight(), pz, (float) Math.max(0, Math.min(1, -Math.cos(worldTime * Math.PI * 2.0) * 1.6 + 0.3)));   /* v0.1.188 soft glows round lights */
         MarshintineRainbow.render(px, py + eyeHeight(), pz, -MarshintineTerrainRenderer.sunX, MarshintineTerrainRenderer.sunY, 0f);   /* v0.1.190 (the sky draws its sun at -sunX) */
-        MarshintineCritters.render(px, py + eyeHeight(), pz);   /* v0.1.189 */
+        { long _pf = MarshintineProfiler.start(); MarshintineCritters.render(px, py + eyeHeight(), pz); MarshintineProfiler.end("render/entities and effects/critters", _pf); }   /* v0.1.189 */
         postFx.end(); long stEnt = System.nanoTime(); if (menu.screen == BetaMenuSystem.Screen.IN_GAME) { if (!thirdPerson && !sleeping && !hideHud && !spectator && GameOptions.showHand) drawHand(); drawHud(w[0], h[0]); if (sleeping) drawSleepFade(w[0], h[0]); if (!MarshintineShowcase.CLEAN) chat.render(menu, w[0], h[0]); social.renderNameTags(menu, w[0], h[0], py + eyeHeight(), GameOptions.fov); veil.renderHud(menu, w[0], h[0]); MarshintineSubtitles.render(menu, w[0], h[0]); if (!hideHud) MarshintineCompendium.renderToast(menu, w[0], lastFrameDt);   /* v0.1.30: F1 hides toasts too; they wait */ if (org.lwjgl.glfw.GLFW.glfwGetKey(window, org.lwjgl.glfw.GLFW.GLFW_KEY_TAB) == org.lwjgl.glfw.GLFW.GLFW_PRESS && !chat.isOpen()) social.renderTabList(menu, w[0], h[0]); if (MarshintineCompendium.open) MarshintineCompendium.render(menu, w[0], h[0]); MarshintineAccessibility.renderHud(this, menu, w[0], h[0]); MarshintineBaa.renderHud(this, menu, w[0], h[0]); social.render(menu, w[0], h[0]); InfernalChampionSystem.renderBossBar(menu, w[0], px, pz); if (!menu.showF3 && !MarshintineShowcase.CLEAN) RecipeUnlockJournal.renderHud(menu, w[0], h[0]); if (BetterStatsTracker.statsOpen) BetterStatsTracker.render(menu, w[0], h[0], playerName); } if (MarshintineVideoOptions.open) MarshintineVideoOptions.render(menu, w[0], h[0]);
         menu.renderOverlay(w[0], h[0], currentFps, px, py, pz, yaw, activeRealmSeed, activeRealmName); if (MarshintineLoadingScreen.active) MarshintineLoadingScreen.stepAndRender(chunkWorld, menu, px, py, pz, this::rebuildChunk, w[0], h[0]); if (MarshintineSettingsScreen.open) MarshintineSettingsScreen.render(menu, w[0], h[0]); if (menu.screen == BetaMenuSystem.Screen.PAUSED) MarshintineSubtitles.render(menu, w[0], h[0]); if (social.open && menu.screen != BetaMenuSystem.Screen.IN_GAME) social.render(menu, w[0], h[0]); if (menu.screen == BetaMenuSystem.Screen.IN_GAME && (frameCounter % 30 == 0)) { long stEnd = System.nanoTime(); System.out.println("[STAGE-MS] total=" + ((stEnd - st0)/1_000_000L) + "ms (terrain=" + ((stTerrain - st0)/1_000_000L) + "ms water=" + ((stWater - stTerrain)/1_000_000L) + "ms ent=" + ((stEnt - stWater)/1_000_000L) + "ms hud=" + ((stEnd - stEnt)/1_000_000L) + "ms) | fps=" + currentFps); }
         
         MarshintineFieldNotes.stages(st0, stTerrain, stWater, stEnt, System.nanoTime());   /* v0.1.196 the frame wheel's clock */
+        MarshintineProfiler.add("render/terrain", stTerrain - st0); MarshintineProfiler.add("render/water and glass", stWater - stTerrain); MarshintineProfiler.add("render/entities and effects", stEnt - stWater); MarshintineProfiler.add("render/hud and menus", System.nanoTime() - stEnt);   /* v0.1.197 */
         if (menu.screen == BetaMenuSystem.Screen.IN_GAME && menu.showF3) {
             int tid = targetBlock != null ? chunkWorld.identityIfLoaded(targetBlock[0], targetBlock[1], targetBlock[2]) : 0;   /* v0.1.173 the block's own id: flattened or unstated, not its host */
             MarshintineFieldNotes.render(menu, this, w[0], h[0], currentFps, px, py, pz, yaw, pitch, activeRealmSeed, activeRealmName, chunkWorld.chunks.size(), targetBlock, tid, showChunkBorders); }
@@ -2653,6 +2658,10 @@ public final class MarshintineGameApp {
         int flat = chunkWorld.getFlatIfLoaded(x, y, z), held = menu.invCounts[selectedSlot] > 0 ? menu.invIds[selectedSlot] & 0xFFFF : 0;
         boolean sneak = windowHandle != 0 && GameOptions.isDown(windowHandle, GameOptions.Key.SNEAK);
         String key = MarshintineStorage.chestKey(x, y, z);
+        if (MarshintineCommandCores.owns(flat)) {   /* v0.1.197 a Command Core: only a creative player with cheats on may open it */
+            if (MarshintineCommandCores.mayUse(creative)) { openCoreEditor(x, y, z, flat); return true; }
+            chat.addMessage("ONLY A CREATIVE PLAYER WITH CHEATS ON CAN USE A COMMAND CORE"); return true;
+        }
         if (MarshintineLanterns.isLantern(flat) && held == 0) {   /* v0.1.195 a lantern: change its glow, or (sneaking) hang it up / stand it down */
             int m = chunkWorld.getMeta(x, y, z);
             m = sneak ? m ^ MarshintineLanterns.HANGING : MarshintineLanterns.withColour(m, MarshintineLanterns.colour(m) + 1);
@@ -2905,6 +2914,36 @@ public final class MarshintineGameApp {
         org.lwjgl.glfw.GLFW.glfwSetInputMode(windowHandle, org.lwjgl.glfw.GLFW.GLFW_CURSOR, org.lwjgl.glfw.GLFW.GLFW_CURSOR_NORMAL); firstMouse = true;
     }
 
+    /** v0.1.197 Command Cores: open the editor (creative, cheats on), save on close, run on request, and the runner. */
+    void openCoreEditor(int x, int y, int z, int kind) {
+        if (menu.coreEditor == null) menu.coreEditor = new MarshintineCommandCores.Editor();
+        menu.coreEditor.begin(MarshintineStorage.chestKey(x, y, z), kind, windowHandle); coreAt = new int[]{x, y, z};
+        menu.screen = BetaMenuSystem.Screen.CORE_UI; cursorLocked = false;
+        org.lwjgl.glfw.GLFW.glfwSetInputMode(windowHandle, org.lwjgl.glfw.GLFW.GLFW_CURSOR, org.lwjgl.glfw.GLFW.GLFW_CURSOR_NORMAL); firstMouse = true;
+    }
+    int[] coreAt;
+    void closeCoreEditor() {
+        if (menu.coreEditor != null) menu.coreEditor.finish();
+        menu.screen = BetaMenuSystem.Screen.IN_GAME; cursorLocked = true;
+        org.lwjgl.glfw.GLFW.glfwSetInputMode(windowHandle, org.lwjgl.glfw.GLFW.GLFW_CURSOR, org.lwjgl.glfw.GLFW.GLFW_CURSOR_DISABLED); firstMouse = true;
+    }
+    void runCoreNow() {
+        if (menu.coreEditor == null || menu.coreEditor.core == null || coreAt == null) return;
+        MarshintineCommandCores.run(menu.coreEditor.core, coreAt[0], coreAt[1], coreAt[2], coreRunner);
+    }
+    final MarshintineCommandCores.Runner coreRunner = new MarshintineCommandCores.Runner() {
+        public String command(String cmd) { return chat.runQuiet(cmd, "Command Core", commandHost()); }
+        public String script(String code, int x, int y, int z) { return MarshintineRbisHost.runSnippet("core_" + x + "_" + y + "_" + z, code, x, y, z, 250); }
+    };
+    final MarshintineCommandCores.World coreWorld = new MarshintineCommandCores.World() {
+        public int flat(int x, int y, int z) { return chunkWorld.getFlatIfLoaded(x, y, z); }
+        public int meta(int x, int y, int z) { return chunkWorld.getMeta(x, y, z); }
+        public boolean powered(int x, int y, int z) { return chunkWorld.logic != null && chunkWorld.logic.powerAt(x, y, z); }
+        public int[] here(String key) { return keyHere(key); }
+        public String key(int x, int y, int z) { return MarshintineStorage.chestKey(x, y, z); }
+    };
+    float coreTickTimer;
+
     void closeSignEditor() {
         signs.finishEdit();
         menu.screen = BetaMenuSystem.Screen.IN_GAME; cursorLocked = true;
@@ -3008,7 +3047,7 @@ public final class MarshintineGameApp {
             default -> P.crystal(s[1], s[2], s[3], dt, 0xFFB8EE);
         }
         for (int[] f : nearFires) if (f.length < 4) P.campfire(f[0], f[1], f[2], dt);
-        cozyTick(P, dt);   /* v0.1.188 smoke columns, crackle, halos, kettle steam */
+        { long _pf = MarshintineProfiler.start(); cozyTick(P, dt); MarshintineProfiler.end("tick/cozy", _pf); }   /* v0.1.188 smoke columns, crackle, halos, kettle steam */
         MarshintineParticleFx.sync();   /* v0.1.147 data-driven styles and effects */
         if (GameOptions.ambientParticles) {   /* v0.1.147: the portals' own particles, and leaves falling */
             for (MarshintineMistyVeil.Portal p : veil.portals) {
