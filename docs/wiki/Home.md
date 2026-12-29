@@ -40,6 +40,7 @@ Marshintine is a voxel sandbox set in a stylised Scottish Highlands, written in 
 | [Caves](Caves.md) | the Caves Overhaul: tunnels, noodle passages, caverns with pillars, flooded caves, ravines, cave life, and cave country in the deep (v0.1.186) |
 | [Cozy Living](Cozy.md) | the Copper Kettle and five teas, the Croft Stove, smoke columns, fire crackle, light halos, depth of field and colour grade (v0.1.188); glimmers, flutterbies, lamp moths, the dawn chorus and blossom petals (v0.1.189); rain on the roof, crickets and frogs, rainbows (v0.1.190); croft furniture: chairs you sit on, stools, tables, shelves, the stone fireplace, window boxes, bunting and rugs (v0.1.191); bushy leaves and Grassy Braes (v0.1.192) |
 | [Fast Lane](Fast-Lane.md) | speed-ups: far animals think less often, the log written in the background, the fast GPU on laptops, our own names for borrowed ideas (v0.1.193) |
+| [Named Wares](Named-Wares.md) | resource packs give named or enchanted items their own pictures, 16x to 64x and up (v0.1.194) |
 | [Pottery](Pottery.md) | Pots, jugs, urns and flower pots: shaping, firing, eight glazes, five carved designs, planting (v0.1.180) |
 | [Bottles and Pickling](Bottles-and-Pickling.md) | Sea Shale and its glass, the Press, bottles, jars and crocks, a pickled kind of every food (v0.1.181) |
 | [Drying Rack](Drying-Rack.md) | Jerky, dried salmon and stockfish, leather from hides, Monster Jerky from monster flesh (v0.1.182) |
@@ -51,5 +52,5 @@ Marshintine is a voxel sandbox set in a stylised Scottish Highlands, written in 
 | [Screenshots](Screenshots.md) | the world, the Hollow and the menus |
 | [Version History](Version-History.md) | a short history from v0.1.0 to today |
 
-**Current version:** Alpha v0.1.193. Ids and save formats are append-only: see
+**Current version:** Alpha v0.1.194. Ids and save formats are append-only: see
 [IDS.md](../../IDS.md).

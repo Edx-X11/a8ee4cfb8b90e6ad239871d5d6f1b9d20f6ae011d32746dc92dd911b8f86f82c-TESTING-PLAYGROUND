@@ -1742,6 +1742,7 @@ return true;
             MarshintineLamps.swatch(this, x + 6, y + 5, sz - 12, id, tag);   /* v0.1.151 a Dyeable Candle's colour */
             MarshintineCurses.swatch(this, x + 6, y + 5, sz - 12, id, tag);   /* v0.1.152 dyed leather */
             MarshintineBanners.slotIcon(this, x + 6, y + 5, sz - 12, id, tag);   /* v0.1.153 the banner's own design */
+            MarshintineNamedWares.slotIcon(this, x + 6, y + 5, sz - 12, id, tag);   /* v0.1.194 a pack's picture for a named or enchanted item */
             MarshintineBeds.swatch(this, x + 6, y + 5, sz - 12, id, tag);
             if (tag != 0) MarshintineTrims.slotOverlay(x + 6, y + 5, sz - 12, id, tag);   /* v0.1.154 the trim over the picture */
             MarshintineMasonryArt.slotIcon(this, x + 6, y + 5, sz - 12, id, tag);   /* v0.1.160 a shaped block shows its own shape and stone */

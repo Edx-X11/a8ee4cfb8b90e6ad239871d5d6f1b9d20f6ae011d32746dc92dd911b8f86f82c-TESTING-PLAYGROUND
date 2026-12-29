@@ -88,7 +88,8 @@ section per fix (what broke, where, what must stay). Read the newest ones before
 - v0.1.191 Cozy IV: chairs and stools you sit on, tables, shelves, the stone fireplace, window boxes, bunting and rag rugs.
 - v0.1.192 Grassy Braes: bushy leaves, and the land-look switches renamed to our own names.
 - v0.1.193 Fast Lane I: our own names for borrowed ideas, far animals thinking less often, the background log writer, the fast GPU on laptops.
-- Next: v0.1.194 Named Wares (resource packs pick item and block textures by name, data and variant, and packs up to 64x); then Hearth Light shader packs and the OptiFine-format layer, Fast Lane II (renderer), then Feats.
+- v0.1.194 Named Wares: resource packs picking item pictures by anvil name and enchantment, 16x to 128x.
+- Next: v0.1.195 lanterns (iron and copper, every torch colour), iron and copper chains, and rose vines; v0.1.196 RBIFlickers pages and a detailed F3; v0.1.197 Command Cores; v0.1.198 Skin Workshop; v0.1.199 the Default Resource Pack and the art wiki; v0.1.200 Feats. Vulkan approved (LWJGL Vulkan + MoltenVK), after the Fast Lane renderer work.
 - Then:
   brewing and the copper still, pack sync and Server Textures for servers.
 - Before release: **Profiles and Stores**. Store builds for Steam (Steamworks), Epic (Epic Online Services), GOG

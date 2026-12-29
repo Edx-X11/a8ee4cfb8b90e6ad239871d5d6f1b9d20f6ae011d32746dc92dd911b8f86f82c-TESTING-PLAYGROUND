@@ -2,6 +2,7 @@
 
 | Version | Headline |
 |---|---|
+| 0.1.194 | Named Wares |
 | 0.1.193 | Fast Lane I |
 | 0.1.192 | Grassy Braes: Bushy Leaves |
 | 0.1.191 | Cozy IV: Croft Furniture |

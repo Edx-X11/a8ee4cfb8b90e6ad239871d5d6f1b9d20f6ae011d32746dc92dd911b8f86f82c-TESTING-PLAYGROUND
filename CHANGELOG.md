@@ -18,6 +18,14 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.194: Named Wares
+
+- **Resource packs can give items their own pictures** by the name you gave them at the anvil, or whether they're enchanted. Name a sword "Old Morag", and a pack can draw it as Old Morag.
+- A rule can match any item of a kind (every pickaxe, say) and use wildcards in names. Pictures can be 16 to 128 pixels square, so packs can be up to 64x and beyond.
+- Shows in the inventory, chests and the hotbar. See the Named Wares wiki page for how to make a pack.
+- 16 new checks.
+- Removed Attam.
+
 ## Alpha v0.1.193: Fast Lane I
 
 - **Fast GPU** (Options, RBIFlickers, on by default). On Windows laptops with two graphics cards, the game asks Windows to use the high-performance card for its own Java, from the next start. The button shows which card you're on.
