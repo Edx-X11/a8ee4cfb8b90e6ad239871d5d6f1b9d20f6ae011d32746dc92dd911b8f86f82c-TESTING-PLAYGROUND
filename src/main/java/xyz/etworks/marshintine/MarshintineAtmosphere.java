@@ -122,7 +122,7 @@ public final class MarshintineAtmosphere {
     public static float[] bob() {
         if (!GameOptions.viewBobbing || bobAmount < 0.001f) return new float[4];
         float a = bobAmount, s = (float) Math.sin(bobPhase), c = (float) Math.abs(Math.cos(bobPhase));
-        return new float[]{s * 0.045f * a, -c * 0.06f * a, s * 0.9f * a, c * 0.8f * a};
+        return new float[]{s * 0.028f * a, -c * 0.032f * a, s * 0.45f * a, c * 0.35f * a};   /* v0.1.204: gentler, closer to Minecraft's */
     }
 
     // ---- hand sway --------------------------------------------------------------------------------

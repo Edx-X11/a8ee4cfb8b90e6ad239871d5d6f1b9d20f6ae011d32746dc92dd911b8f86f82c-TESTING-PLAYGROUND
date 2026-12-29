@@ -48,6 +48,7 @@ Marshintine is a voxel sandbox set in a stylised Scottish Highlands, written in 
 | [Feats](Feats.md) | the Highland Compendium's feats, the new Hearth & Home page, and the events behind them (v0.1.200) |
 | [Garrons and Leads](Garrons-and-Leads.md) | leads on any creature, hitching to fences, Highland garrons: eleven coats and markings, winning one over, saddles, riding, saddlebags and armour; skeleton and bog garrons with riders (v0.1.201, v0.1.202) |
 | [Animals and Breeding](Animals-and-Breeding.md) | every animal's favourite foods (hold them and it follows), Minecraft-style breeding, the finer wolf with four coats, the red fox, mountain hare, wildcat, badger and red squirrel, and the starbells of the night sky (v0.1.203) |
+| [Ropes and Lights](Ropes-and-Lights.md) | twisted ropes, spans (rope and chain fences, string lights), swinging lanterns, the skin gallery, cubes in hand, mipmaps and the Peaceful fix (v0.1.204) |
 | [Pottery](Pottery.md) | Pots, jugs, urns and flower pots: shaping, firing, eight glazes, five carved designs, planting (v0.1.180) |
 | [Bottles and Pickling](Bottles-and-Pickling.md) | Sea Shale and its glass, the Press, bottles, jars and crocks, a pickled kind of every food (v0.1.181) |
 | [Drying Rack](Drying-Rack.md) | Jerky, dried salmon and stockfish, leather from hides, Monster Jerky from monster flesh (v0.1.182) |
@@ -59,5 +60,5 @@ Marshintine is a voxel sandbox set in a stylised Scottish Highlands, written in 
 | [Screenshots](Screenshots.md) | the world, the Hollow and the menus |
 | [Version History](Version-History.md) | a short history from v0.1.0 to today |
 
-**Current version:** Alpha v0.1.203. Ids and save formats are append-only: see
+**Current version:** Alpha v0.1.204. Ids and save formats are append-only: see
 [IDS.md](../../IDS.md).

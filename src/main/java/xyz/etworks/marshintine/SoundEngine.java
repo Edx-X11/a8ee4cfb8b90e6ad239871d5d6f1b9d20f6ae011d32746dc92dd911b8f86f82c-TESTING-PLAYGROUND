@@ -206,6 +206,7 @@ public final class SoundEngine {
         if (u == 32 || u == 157) synth(210.0 * pitchScale * jitter, 150.0 * jitter, 80, vol * 0.8, 0.95, false, useReverb);            // snow: soft crunch (v0.1.5)
         else if (u == 98 || u == 57 || u == 168) synth(300.0 * pitchScale * jitter, 180.0 * jitter, 75, vol, 0.90, false, useReverb);  // gravel, gravisand, clay: grainy crunch
         else if (u == 156 || u == 26 || u == 194) synth(900.0 * pitchScale * jitter, 700.0 * jitter, 45, vol * 0.7, 0.25, false, useReverb); // ice and glass: a glassy tick
+        else if (u == 5 || u == 97 || leafy(u)) rustle(vol * 0.85, pitchScale * jitter);   /* v0.1.204 leaves: a soft rustle, not a crisp hiss */
         else if (id == 1 || id == 2 || id == 5 || id == 9 || id == 23 || id == 30) synth(115.0 * pitchScale * jitter, 68.0 * jitter, 58, vol, 0.65, false, useReverb);
         else if (id == 4 || id == 10 || id == 11 || id == 14 || id == 29 || id == 31) synth(185.0 * pitchScale * jitter, 125.0 * jitter, 55, vol, 0.15, true, useReverb);
         else if (id == 7) synth(1320.0 * jitter, 1760.0 * jitter, 90, vol * 0.9, 0.10, false, useReverb);
@@ -536,6 +537,31 @@ public final class SoundEngine {
         return buf;
     }
 
+    /** v0.1.204: block ids (0..255) whose registry key names leaves. */
+    static boolean[] LEAFY;
+    static boolean leafy(int u) {
+        if (LEAFY == null) { boolean[] l = new boolean[256]; for (int i = 1; i < 256; i++) { var d = MarshintineItemRegistry.get(i); l[i] = d != null && d.key != null && d.key.contains("leaves"); } LEAFY = l; }
+        return LEAFY[u & 0xFF];
+    }
+    /** v0.1.204: leaves rustle: filtered noise with a soft rise and a flutter, low and gentle. */
+    static void rustle(double vol, double pitch) {
+        POOL.submit(() -> {
+            try {
+                float rate = 22050f;
+                int n = (int) (rate * 0.13);
+                float[] buf = new float[n];
+                double a1 = 0, a2 = 0, cut = Math.min(0.32, 0.16 * pitch), atten = vol * masterVolume * 0.9;
+                for (int i = 0; i < n; i++) {
+                    double t = (double) i / n;
+                    double env = Math.min(1.0, t * 7.0) * Math.pow(1.0 - t, 1.8) * (0.75 + 0.25 * Math.sin(t * 60.0));
+                    double x = RNG.nextDouble() * 2.0 - 1.0;
+                    a1 += cut * (x - a1); a2 += cut * (a1 - a2);   /* two gentle low-pass stages */
+                    buf[i] = (float) Math.max(-1, Math.min(1, a2 * env * atten * 2.2));
+                }
+                playBuffer(rate, buf);
+            } catch (Exception ignored) {}
+        });
+    }
     private static void synth(double f0, double f1, int ms, double vol, double noiseMix, boolean triangle, boolean useReverb) {
         SoundPhysicsEngine.AcousticEnv envState = currentEnv;
         POOL.submit(() -> {

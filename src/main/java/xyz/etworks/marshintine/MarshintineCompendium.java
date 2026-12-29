@@ -136,7 +136,9 @@ public final class MarshintineCompendium {
             new Adv("barded", Tab.BATTLE, "Barded", "Put armour on your garron.", "event:garron_armoured"),   /* v0.1.202 */
             new Adv("bone_rider", Tab.BATTLE, "The Bone Rider", "Saddle a skeleton or bog garron once its rider has fallen.", "event:undead_steed"),
             new Adv("young_ones", Tab.HIGHLANDS, "Young Ones", "Breed two animals.", "event:animals_bred"),   /* v0.1.203 */
-            new Adv("wild_friend", Tab.HIGHLANDS, "A Wild Friend", "Win a wildcat over with fish.", "event:wildcat_tamed"));
+            new Adv("wild_friend", Tab.HIGHLANDS, "A Wild Friend", "Win a wildcat over with fish.", "event:wildcat_tamed"),
+            new Adv("strung_up", Tab.HIGHLANDS, "Strung Up", "Hang a rope or chain between two posts.", "event:span_strung"),   /* v0.1.204 */
+            new Adv("fairy_lights", Tab.HIGHLANDS, "Fairy Lights", "String festoon lights between two posts or lanterns.", "event:string_lights"));
 
     static final Set<String> HOSTILE_NAMES = Set.of("paleskeer", "drovi", "dreek", "skeleton_swordsman", "bog_slime", "crag_spider", "draggs",
             "lost_miner", "pale_miner", "gaunt_miner", "storm_sentinel", "sky_wisp", "cairn_colossus", "loch_leviathan");

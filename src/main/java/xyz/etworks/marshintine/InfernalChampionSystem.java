@@ -40,6 +40,7 @@ public final class InfernalChampionSystem {
 
     public static void tick(InfiniteChunkWorld world, double px, double py, double pz, float dt) {
         if (world == null) return;
+        if (GameOptions.effectiveDifficulty() == 0) { CHAMPIONS.clear(); return; }   /* v0.1.204 fix: no champions on Peaceful */
         spawnCooldown -= dt;
         if (spawnCooldown <= 0f) {
             spawnCooldown = 55f;

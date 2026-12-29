@@ -18,6 +18,20 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.204: Ropes and Lights
+
+- **A proper rope:** leads and ropes are a twisted cord of light and dark turns now, sagging between their ends, instead of a flat line.
+- **Rope fences, chain fences and string lights:** use a Lead, a Rope Coil, an Iron or Copper Chain, or the new **Festoon Lights** on a fence, post, wall or lantern, then on another within sixteen blocks, and a span hangs between them. Festoons are string lights with little glowing bulbs; use the fence with an empty hand to change their colours (warm, rainbow, frost, Highland, rose). Sneak and use it to take spans down.
+- **Swinging lanterns:** hanging lanterns are entities now. They sway in the wind and swing when you brush past them.
+- **The Skin Wardrobe opens on a gallery** of all your skins. Wear one, edit one, make a new one or import one.
+- **Blocks in your hand are proper cubes**, including the newer planks, logs, glass and the rest, and **tools are chunkier**.
+- **Gentler view bobbing**, much closer to Minecraft's. Walking was bouncy because the bob was being added twice.
+- **No more shimmering leaves:** far-off textures are smoothed (mipmaps), so leaves and grass stop flickering in the distance.
+- **Softer leaves:** leaves rustle gently instead of hissing.
+- **Fixed:** monsters could still turn up on Peaceful. Now none stay.
+- **Two new feats:** Strung Up and Fairy Lights.
+- Removed Attam.
+
 ## Alpha v0.1.203: Highland Herds
 
 - **Favourite foods:** every animal has its own foods, and holding one makes that animal follow you. Coos and baas like wheat, heather and apples; hens grain; deer apples and rowan berries; wildcats and seals fish; hares kail and leeks; starbells glimmer dust.

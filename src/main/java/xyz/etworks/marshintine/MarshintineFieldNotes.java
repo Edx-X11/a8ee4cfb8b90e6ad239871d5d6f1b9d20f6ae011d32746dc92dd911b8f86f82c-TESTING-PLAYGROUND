@@ -110,7 +110,7 @@ public final class MarshintineFieldNotes {
         drawCard(10, 152, 355, 78, 0.52f, 0.92f, 0.72f);
         ui.drawText(18, 158, "[LIFE NEARBY (64 BLOCKS)]", 1.6f, 0.52f, 0.92f, 0.72f);
         ui.drawText(18, 177, "CREATURES: " + near + "   HOSTILE: " + hostile + "   TAME: " + tame, 1.4f, 0.99f, 0.97f, 0.98f);
-        ui.drawText(18, 194, "ALL LOADED: " + app.mobs.size() + "   LITTLE LIVES: " + (GameOptions.littleLives ? "ON" : "OFF"), 1.3f, 0.78f, 0.95f, 0.72f);
+        ui.drawText(18, 194, "ALL LOADED: " + app.mobs.size() + "   LANTERNS: " + MarshintineSwingLanterns.count() + "   SPANS: " + MarshintineRopes.SPANS.size() + "   LITTLE LIVES: " + (GameOptions.littleLives ? "ON" : "OFF"), 1.3f, 0.78f, 0.95f, 0.72f);
         ui.drawText(18, 211, "WARMTH FROM TEA: " + Math.round(MarshintineCozy.warmLeft) + " S", 1.3f, 0.72f, 0.65f, 0.77f);
         int rx = w - 335;
         int stratum = MarshintineDeepStrata.tier((int) Math.floor(py));

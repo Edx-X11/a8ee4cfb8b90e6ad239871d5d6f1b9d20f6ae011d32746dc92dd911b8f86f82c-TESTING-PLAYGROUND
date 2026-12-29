@@ -369,6 +369,7 @@ public final class MarshintineLeads {
      * Most carry a rider, a skeleton swordsman or a drovi, and together they hunt you. True when one came.
      */
     public static boolean spawnSteeds(MarshintineGameApp app, double sx, double sz, int surf, BiomeProvider.Biome b, boolean day, boolean rain) {
+        if (GameOptions.effectiveDifficulty() == 0) return false;   /* v0.1.204: none on Peaceful */
         long here = 0;
         for (MarshintineGameApp.MobEntity o : app.mobs) if (undead(o.kind) && !o.bond) here++;
         if (here >= MAX_UNDEAD) return false;
@@ -525,14 +526,7 @@ public final class MarshintineLeads {
             double bx = m.x, by = m.y + neck(m), bz = m.z;
             double span = Math.sqrt(sq(ax - bx) + sq(ay - by) + sq(az - bz));
             double sag = Math.max(0.08, (m.leash == 1 ? PULL : KNOT_PULL) + 0.5 - span) * 0.35;
-            glBegin(GL_LINE_STRIP);
-            for (int i = 0; i <= 16; i++) {
-                double t = i / 16.0, dip = 4 * t * (1 - t) * sag;
-                float shade = (i % 2 == 0 ? 1f : 0.82f) * Math.max(0.25f, L);
-                glColor3f(0.62f * shade, 0.46f * shade, 0.28f * shade);
-                glVertex3d(bx + (ax - bx) * t, by + (ay - by) * t - dip, bz + (az - bz) * t);
-            }
-            glEnd();
+            MarshintineRopes.rope(bx, by, bz, ax, ay, az, sag, 0f, 0.024, MarshintineRopes.LEAD_LIGHT, MarshintineRopes.LEAD_DARK, Math.max(0.25f, L));   /* v0.1.204 a proper twisted lead */
             if (m.leash == 2) knot(m.kx + 0.5, m.ky + 0.62, m.kz + 0.5, Math.max(0.25f, L));
         }
         glLineWidth(1f);

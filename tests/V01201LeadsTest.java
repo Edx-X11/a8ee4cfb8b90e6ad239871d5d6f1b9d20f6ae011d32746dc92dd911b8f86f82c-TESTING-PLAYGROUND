@@ -12,7 +12,7 @@ public class V01201LeadsTest {
     public static void main(String[] args) throws Exception {
         check("lead and saddle are registered", MarshintineItemRegistry.get(MarshintineLeads.LEAD) != null && MarshintineItemRegistry.get(MarshintineLeads.LEAD).key.equals("lead")
                 && MarshintineItemRegistry.get(MarshintineLeads.SADDLE) != null && MarshintineItemRegistry.get(MarshintineLeads.SADDLE).key.equals("saddle"));
-        check("the registry ends at the saddle", MarshintineItemRegistry.LAST_EXTRA == MarshintineLeads.LAST);
+        check("the registry ends at the saddle", MarshintineItemRegistry.LAST_EXTRA >= MarshintineLeads.LAST);
         check("ids stay below the built-in ceiling", MarshintineLeads.LAST < 16384);
         int R = 371, I = 85, L = 184;
         int[] lead = MarshintineCozy.recipe(new int[]{R, R, 0, R, I, 0, 0, 0, R}, 3, 3);

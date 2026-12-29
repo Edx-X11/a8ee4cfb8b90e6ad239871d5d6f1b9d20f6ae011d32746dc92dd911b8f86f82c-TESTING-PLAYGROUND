@@ -234,6 +234,7 @@ public final class MarshintineSkinWorkshop {
 
     // ---- drawing ------------------------------------------------------------------------------------------------------
     public void render(BetaMenuSystem ui, int w, int h) {
+        if (gallery) { renderGallery(ui, w, h); return; }   /* v0.1.204 */
         BufferedImage im = img(ui); boolean slim = ui.slimArms;
         glDisable(GL_TEXTURE_2D); glEnable(GL_BLEND); glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
         ui.drawText(20, 20, "SKIN WORKSHOP", 2.4f, 0.96f, 0.45f, 0.71f);
@@ -318,12 +319,134 @@ public final class MarshintineSkinWorkshop {
                 {"< PREV | NEXT >", "cycle"}, {"NEW BLANK", "blank"}, {"IMPORT PNG", "import"}, {"SAVE A COPY", "copy"}};
     }
 
+    // ---- the gallery (v0.1.204) -------------------------------------------------------------------------------------
+    /** The wardrobe opens on a gallery of every skin in skins/; the workshop edits the one picked (or a new one). */
+    public boolean gallery = true;
+    int galleryPage, gallerySel = -1;
+    final Map<java.nio.file.Path, BufferedImage> thumbs = new HashMap<>();
+    public static final int PER_PAGE = 10;
+
+    /** Opening the wardrobe: back to the gallery, the worn skin picked. */
+    public void openGallery(BetaMenuSystem ui) {
+        gallery = true; thumbs.clear(); ui.refreshSkinList();
+        gallerySel = ui.selectedSkinIdx; galleryPage = gallerySel / PER_PAGE;
+    }
+    BufferedImage thumb(java.nio.file.Path p) {
+        return thumbs.computeIfAbsent(p, q -> { try { return java.nio.file.Files.exists(q) ? javax.imageio.ImageIO.read(q.toFile()) : null; } catch (Exception e) { return null; } });
+    }
+    /** A skin seen from the front, flat: legs, body, arms and head, with their outer layers. */
+    static final int[][] FRONT = {   /* {u, v, w, h, screen x, screen y} in skin pixels; then the outer layers */
+            {4, 20, 4, 12, 4, 20}, {20, 52, 4, 12, 8, 20}, {20, 20, 8, 12, 4, 8}, {44, 20, 4, 12, 0, 8}, {36, 52, 4, 12, 12, 8}, {8, 8, 8, 8, 4, 0},
+            {4, 36, 4, 12, 4, 20}, {4, 52, 4, 12, 8, 20}, {20, 36, 8, 12, 4, 8}, {44, 36, 4, 12, 0, 8}, {52, 52, 4, 12, 12, 8}, {40, 8, 8, 8, 4, 0}};
+    static void drawFront(BufferedImage im, float x, float y, float px) {
+        if (im == null) return;
+        glBegin(GL_QUADS);
+        for (int[] f : FRONT) for (int j = 0; j < f[3]; j++) for (int i = 0; i < f[2]; i++) {
+            int u = f[0] + i, v = f[1] + j;
+            if (u >= im.getWidth() || v >= im.getHeight()) continue;
+            int c = im.getRGB(u, v);
+            if ((c >>> 24) < 16) continue;
+            glColor4f(((c >> 16) & 255) / 255f, ((c >> 8) & 255) / 255f, (c & 255) / 255f, 1f);
+            float sx = x + (f[4] + i) * px, sy = y + (f[5] + j) * px;
+            glVertex2f(sx, sy); glVertex2f(sx + px, sy); glVertex2f(sx + px, sy + px); glVertex2f(sx, sy + px);
+        }
+        glEnd();
+    }
+    /** Card i on this page: {x, y, w, h}. */
+    static int[] card(int i, int w, int h) {
+        int cols = 5, cw = Math.min(170, (w - 120) / cols), ch = (int) (cw * 1.45f);
+        int gx = (w - cols * cw) / 2, gy = 86;
+        return new int[]{gx + (i % cols) * cw + 6, gy + (i / cols) * (ch + 10), cw - 12, ch};
+    }
+    static String[] buttons() { return new String[]{"WEAR", "EDIT", "NEW SKIN", "IMPORT PNG", "DONE"}; }
+    static int[] button(int k, int w, int h) { int bw = 150, gap = 10, total = 5 * bw + 4 * gap; return new int[]{(w - total) / 2 + k * (bw + gap), h - 56, bw, 36}; }
+
+    void renderGallery(BetaMenuSystem ui, int w, int h) {
+        glDisable(GL_TEXTURE_2D); glEnable(GL_BLEND); glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+        ui.drawText(20, 20, "SKIN WARDROBE", 2.4f, 0.96f, 0.45f, 0.71f);
+        ui.drawText(20, 50, "PICK A SKIN TO WEAR OR EDIT, OR MAKE A NEW ONE", 1.3f, 0.72f, 0.65f, 0.77f);
+        int n = ui.skinList.size(), pages = Math.max(1, (n + PER_PAGE - 1) / PER_PAGE);
+        galleryPage = Math.max(0, Math.min(galleryPage, pages - 1));
+        for (int i = 0; i < PER_PAGE; i++) {
+            int idx = galleryPage * PER_PAGE + i;
+            if (idx >= n) break;
+            java.nio.file.Path p = ui.skinList.get(idx);
+            int[] c = card(i, w, h);
+            boolean sel = idx == gallerySel, worn = idx == ui.selectedSkinIdx;
+            fillRect(c[0], c[1], c[2], c[3], sel ? 0.22f : 0.12f, sel ? 0.14f : 0.1f, sel ? 0.26f : 0.15f, 0.95f);
+            stroke(c[0], c[1], c[2], c[3], sel ? 0.96f : 0.36f, sel ? 0.45f : 0.3f, sel ? 0.71f : 0.44f);
+            float px = Math.min((c[2] - 20) / 16f, (c[3] - 44) / 32f);
+            drawFront(thumb(p), c[0] + (c[2] - 16 * px) / 2f, c[1] + 10, px);
+            String name = p.getFileName().toString().replaceAll("(?i)\\.png$", "").replace('_', ' ').toUpperCase(Locale.ROOT);
+            if (name.length() > 16) name = name.substring(0, 15) + "~";
+            ui.drawText(c[0] + 8, c[1] + c[3] - 30, name, 1.0f, 0.95f, 0.92f, 0.96f);
+            if (worn) ui.drawText(c[0] + 8, c[1] + c[3] - 15, "WORN", 1.0f, 0.55f, 0.95f, 0.6f);
+        }
+        if (pages > 1) {
+            ui.drawText(w / 2 - 60, h - 92, "PAGE " + (galleryPage + 1) + " / " + pages, 1.2f, 0.8f, 0.76f, 0.84f);
+            fillRect(20, h / 2 - 20, 36, 40, 0.18f, 0.12f, 0.22f, 0.9f); ui.drawText(30, h / 2 - 8, "<", 2f, 1f, 1f, 1f);
+            fillRect(w - 56, h / 2 - 20, 36, 40, 0.18f, 0.12f, 0.22f, 0.9f); ui.drawText(w - 46, h / 2 - 8, ">", 2f, 1f, 1f, 1f);
+        }
+        String[] b = buttons();
+        for (int k = 0; k < b.length; k++) {
+            int[] r = button(k, w, h);
+            boolean off = (k == 0 || k == 1) && (gallerySel < 0 || gallerySel >= n);
+            fillRect(r[0], r[1], r[2], r[3], off ? 0.1f : 0.2f, off ? 0.09f : 0.13f, off ? 0.12f : 0.24f, 0.95f);
+            stroke(r[0], r[1], r[2], r[3], off ? 0.3f : 0.96f, off ? 0.28f : 0.45f, off ? 0.32f : 0.71f);
+            ui.drawText(r[0] + (r[2] - b[k].length() * 9) / 2, r[1] + 12, b[k], 1.2f, off ? 0.5f : 1f, off ? 0.48f : 0.96f, off ? 0.52f : 0.98f);
+        }
+    }
+    /** A press on the gallery. True when the wardrobe closes. */
+    boolean clickGallery(BetaMenuSystem ui, double mx, double my, int w, int h) {
+        int n = ui.skinList.size(), pages = Math.max(1, (n + PER_PAGE - 1) / PER_PAGE);
+        for (int i = 0; i < PER_PAGE; i++) {
+            int idx = galleryPage * PER_PAGE + i; if (idx >= n) break;
+            int[] c = card(i, w, h);
+            if (mx >= c[0] && mx < c[0] + c[2] && my >= c[1] && my < c[1] + c[3]) {
+                if (idx == gallerySel) { wear(ui, idx); return false; }   /* a second click wears it */
+                gallerySel = idx; return false;
+            }
+        }
+        if (pages > 1 && my >= h / 2 - 20 && my < h / 2 + 20) {
+            if (mx >= 20 && mx < 56) { galleryPage = Math.floorMod(galleryPage - 1, pages); return false; }
+            if (mx >= w - 56 && mx < w - 20) { galleryPage = Math.floorMod(galleryPage + 1, pages); return false; }
+        }
+        for (int k = 0; k < 5; k++) {
+            int[] r = button(k, w, h);
+            if (mx < r[0] || mx >= r[0] + r[2] || my < r[1] || my >= r[1] + r[3]) continue;
+            boolean have = gallerySel >= 0 && gallerySel < n;
+            switch (k) {
+                case 0 -> { if (have) wear(ui, gallerySel); }
+                case 1 -> { if (have) { wear(ui, gallerySel); edit(); } }
+                case 2 -> { newSkin(ui); edit(); }
+                case 3 -> { ui.importSkinPng(); thumbs.clear(); gallerySel = ui.selectedSkinIdx; galleryPage = gallerySel / PER_PAGE; }
+                default -> { return true; }
+            }
+            return false;
+        }
+        return false;
+    }
+    void wear(BetaMenuSystem ui, int idx) { ui.selectedSkinIdx = idx; ui.skinFile = ui.skinList.get(idx); ui.loadSkinSheet(); }
+    void edit() { gallery = false; undo.clear(); redo.clear(); }
+    /** A new skin: a plain starting figure, saved as skins/my_skin_N.png, picked and worn. */
+    public void newSkin(BetaMenuSystem ui) {
+        BufferedImage im = new BufferedImage(64, 64, BufferedImage.TYPE_INT_ARGB);
+        blank(im, ui.slimArms);
+        int k = 1; java.nio.file.Path p;
+        do p = ui.skinsDir.resolve("my_skin_" + k++ + ".png"); while (java.nio.file.Files.exists(p) && k < 10000);
+        try { java.nio.file.Files.createDirectories(ui.skinsDir); javax.imageio.ImageIO.write(im, "PNG", p.toFile()); } catch (Exception ignored) { }
+        ui.refreshSkinList(); thumbs.clear();
+        int idx = Math.max(0, ui.skinList.indexOf(p));
+        wear(ui, idx); gallerySel = idx; galleryPage = idx / PER_PAGE;
+    }
+
     // ---- input --------------------------------------------------------------------------------------------------------
     /** A press. Returns true when the workshop closes (SAVE AND DONE). */
     public boolean click(BetaMenuSystem ui, double mx, double my, int w, int h, boolean right) {
+        if (gallery) return clickGallery(ui, mx, my, w, h);   /* v0.1.204 */
         BufferedImage im = img(ui); boolean slim = ui.slimArms;
         lastMx = mx; lastMy = my; strokeOpen = false;
-        if (mx >= w / 2 - 160 && mx < w / 2 + 160 && my >= h - 50 && my < h - 16) { ui.saveSkinSheet(); return true; }
+        if (mx >= w / 2 - 160 && mx < w / 2 + 160 && my >= h - 50 && my < h - 16) { ui.saveSkinSheet(); thumbs.clear(); gallery = true; return false; }   /* v0.1.204: save, and back to the gallery */
         int[] v = view3d(w, h);
         if (mx >= v[0] && mx < v[2] && my >= v[1] && my < v[3]) {
             int p = right ? -1 : pick3d(ui, mx, my, w, h, slim);
@@ -367,6 +490,7 @@ public final class MarshintineSkinWorkshop {
     int pickingColour;
     /** Mouse moved with a button held: paint along, turn the figure, or slide the colour picker. */
     public void drag(BetaMenuSystem ui, double mx, double my, int w, int h, boolean right) {
+        if (gallery) return;
         BufferedImage im = img(ui); boolean slim = ui.slimArms;
         if (pickingColour != 0) {
             int[] s = sheetAt(w, h); int bx = s[0], by = s[1] + 64 * s[2] + 46, sq = 96;
@@ -389,11 +513,13 @@ public final class MarshintineSkinWorkshop {
     }
     /** Hover: which pixel the mouse is over, lit up on both views. */
     public void hover(BetaMenuSystem ui, double mx, double my, int w, int h) {
+        if (gallery) return;
         int[] v = view3d(w, h);
         hoverPixel = mx >= v[0] && mx < v[2] && my >= v[1] && my < v[3] ? pick3d(ui, mx, my, w, h, ui.slimArms) : pickSheet(mx, my, w, h);
     }
-    public void scroll(double dy) { zoom = Math.max(0.5f, Math.min(3f, zoom * (dy > 0 ? 1.1f : 1 / 1.1f))); }
+    public void scroll(double dy) { if (gallery) { galleryPage += dy > 0 ? -1 : 1; return; } zoom = Math.max(0.5f, Math.min(3f, zoom * (dy > 0 ? 1.1f : 1 / 1.1f))); }
     public void key(BetaMenuSystem ui, int key, boolean ctrl) {
+        if (gallery) { if (key == GLFW_KEY_LEFT) galleryPage--; else if (key == GLFW_KEY_RIGHT) galleryPage++; return; }
         BufferedImage im = img(ui); if (im == null) return;
         if (ctrl && key == GLFW_KEY_Z) undo(im);
         else if (ctrl && key == GLFW_KEY_Y) redo(im);

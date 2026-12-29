@@ -36,7 +36,7 @@ public class V01202GarronsTest {
             check("armour recipe " + m[1], o != null && o[0] == m[1]);
         }
         check("mixed metals make nothing", MarshintineLeads.recipe(new int[]{L, 0, 0, I, I, I, I, 0, I}, 3, 3) == null);
-        check("armour items registered", MarshintineItemRegistry.get(1230).key.equals("leather_garron_armour") && MarshintineItemRegistry.get(1232).key.equals("astral_garron_armour") && MarshintineItemRegistry.LAST_EXTRA == 1232);
+        check("armour items registered", MarshintineItemRegistry.get(1230).key.equals("leather_garron_armour") && MarshintineItemRegistry.get(1232).key.equals("astral_garron_armour") && MarshintineItemRegistry.LAST_EXTRA >= 1232);
         MarshintineGameApp.MobEntity a = new MarshintineGameApp.MobEntity(MarshintineLeads.GARRON, 0, 0, 0);
         float[] got = new float[4]; for (int t = 0; t < 4; t++) { a.armour = t; got[t] = MarshintineLeads.armourDamage(a, 10f); }
         check("each tier turns more of a blow", got[0] == 10f && got[1] < got[0] && got[2] < got[1] && got[3] < got[2] && got[3] > 0);

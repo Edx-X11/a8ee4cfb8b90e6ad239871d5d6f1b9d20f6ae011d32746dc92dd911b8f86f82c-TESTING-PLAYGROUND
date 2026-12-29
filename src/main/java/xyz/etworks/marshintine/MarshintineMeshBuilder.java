@@ -435,7 +435,14 @@ public final class MarshintineMeshBuilder {
     private boolean[] maskNoMerge = new boolean[256];
     private final float[] aoTmp = new float[4];
 
+    /** v0.1.204: around the real meshing, note the section's hanging lanterns (they swing, drawn on their own). */
     private MeshData run(Snapshot s, int revision) {
+        MarshintineSwingLanterns.begin();
+        MeshData md = runSection(s, revision);
+        MarshintineSwingLanterns.publish(s.baseWx, s.baseWz, s.yBase);
+        return md;
+    }
+    private MeshData runSection(Snapshot s, int revision) {
         Arrays.fill(tileCache, null);   // v0.1.49
         this.snap = s;
         GENERIC = genericTable();
@@ -539,6 +546,9 @@ public final class MarshintineMeshBuilder {
                     } else if (b == (byte) MarshintineStates114.STONE_HOST && s.metaLocal(lx, y, lz) == MarshintineBees.S_HONEY) {   /* v0.1.151 the honey block: a clear skin round a darker core */
                         lightCell(opaque, lx, y, lz, specialSkyLight(lx, y, lz), sampleLightAtLocal(lx, y, lz));
                         emitHoney(lx, y, lz);
+                    } else if (s.ext != null && MarshintineSwingLanterns.swings(s.extLocal(lx, y, lz), s.metaLocal(lx, y, lz))) {   /* v0.1.204 a hanging lantern swings: only its light here */
+                        lightCell(opaque, lx, y, lz, specialSkyLight(lx, y, lz), sampleLightAtLocal(lx, y, lz));
+                        MarshintineSwingLanterns.found(s.baseWx + lx, y, s.baseWz + lz, s.extLocal(lx, y, lz), s.metaLocal(lx, y, lz));
                     } else if (s.ext != null && MarshintineLarder.isModel(s.extLocal(lx, y, lz))) {   /* v0.1.185 the cooking pot, plates and food set down */
                         lightCell(opaque, lx, y, lz, specialSkyLight(lx, y, lz), sampleLightAtLocal(lx, y, lz));
                         emitParts(s.baseWx + lx, y, s.baseWz + lz, s.extLocal(lx, y, lz), s.metaLocal(lx, y, lz));

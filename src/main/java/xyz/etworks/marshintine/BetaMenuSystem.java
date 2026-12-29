@@ -610,7 +610,7 @@ public final class BetaMenuSystem {
         if (screen == Screen.TITLE) {
             if (hit(mx, my, cx - 160, h / 2 - 20, 156, 36)) { screen = Screen.SELECT_REALM; return true; }
             if (hit(mx, my, cx + 4, h / 2 - 20, 156, 36)) { screen = Screen.MULTIPLAYER; MarshintineMultiplayer.open(); return true; }   // v0.1.20
-            if (hit(mx, my, cx - 160, h / 2 + 28, 156, 36)) { screen = Screen.SKIN_WARDROBE; return true; }
+            if (hit(mx, my, cx - 160, h / 2 + 28, 156, 36)) { screen = Screen.SKIN_WARDROBE; workshop.openGallery(this); return true; }   /* v0.1.204 opens on the gallery */
             if (hit(mx, my, cx + 4, h / 2 + 28, 156, 36)) { screen = Screen.MODS; MarshintineModManager.selected = -1; MarshintineModManager.status = ""; return true; }
             if (hit(mx, my, cx - 160, h / 2 + 76, 320, 36)) { MarshintineSettingsScreen.openMain(); return true; }
             if (hit(mx, my, cx - 160, h / 2 + 124, 320, 36)) { cb.quitGame(); return true; }

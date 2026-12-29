@@ -896,6 +896,8 @@ public final class MarshintineGameApp {
         }
         { long _pf = MarshintineProfiler.start(); MarshintineLeads.tick(this, dt); MarshintineProfiler.end("tick/creatures/leads", _pf); }   /* v0.1.201 */
         { long _pf = MarshintineProfiler.start(); MarshintineFauna.styleWolves(this); MarshintineBreeding.tick(this, dt); MarshintineFauna.skyTick(this, dt); MarshintineProfiler.end("tick/creatures/breeding and starbells", _pf); }   /* v0.1.203 */
+        { long _pf = MarshintineProfiler.start(); MarshintineRopes.tick(this, dt); MarshintineSwingLanterns.tick(this, dt); MarshintineProfiler.end("tick/ropes and lanterns", _pf); }   /* v0.1.204 */
+        if (GameOptions.effectiveDifficulty() == 0) mobs.removeIf(MarshintineGameApp::peacefulRemoves);   /* v0.1.204 fix: on Peaceful no monster stays, whatever spawned it (structures, rifts, spawners, riders) */
         // v0.1.5 wildlife: wolf bites on other mobs, and who hurt the player (tamed wolves answer)
         for (MobEntity[] bite : new java.util.ArrayList<>(MarshintineWildlife.pendingBites)) if (mobs.contains(bite[1])) { SoundEngine.playMobCall(MarshintineWildlife.WOLF, Math.hypot(bite[0].x - px, bite[0].z - pz)); damageMob(bite[1], MarshintineWildlife.WOLF_BITE_MOB, false); }
         MarshintineWildlife.pendingBites.clear();
@@ -1135,7 +1137,7 @@ public final class MarshintineGameApp {
         glPopAttrib();
         glColor3f(1f, 1f, 1f);
         glDisable(GL_TEXTURE_2D);
-        { long _pf = MarshintineProfiler.start(); MarshintinePassiveMobs.render(mobs, chunkWorld, px, pz, day); MarshintineLeads.render(this); MarshintineProfiler.end("render/entities and effects/animals", _pf); }
+        { long _pf = MarshintineProfiler.start(); MarshintinePassiveMobs.render(mobs, chunkWorld, px, pz, day); MarshintineLeads.render(this); MarshintineRopes.render(this); MarshintineSwingLanterns.render(this); MarshintineProfiler.end("render/entities and effects/animals", _pf); }
         { long _pf = MarshintineProfiler.start(); renderBoats(); MarshintineProfiler.end("render/entities and effects/boats", _pf); }
         { long _pf = MarshintineProfiler.start(); renderAirships(); MarshintineProfiler.end("render/entities and effects/airships", _pf); }   // v0.1.26
         { long _pf = MarshintineProfiler.start(); machines.render(MarshintineRenderTuning.renderDistance * 16 + 8); MarshintineProfiler.end("render/entities and effects/machines and carts", _pf); }   // v0.1.7 carts, charges, cages, sparks
@@ -1257,14 +1259,30 @@ public final class MarshintineGameApp {
             drawFace(BED, 0, 0, 0, 2, 0.85f, tileUv(PLANKS, 0));
             drawFace(BED, 0, 0, 0, 5, 0.70f, tileUv(PLANKS, 0));
             glEnd();
+        } else if (heldAsCube(held)) {   /* v0.1.204 a flattened block that is a cube (planks, logs, stone...) is held as a cube, not a cut-out */
+            glEnable(GL_TEXTURE_2D); glBindTexture(GL_TEXTURE_2D, terrainTexId); glColor3f(1f, 1f, 1f); glScalef(0.28f, 0.28f, 0.28f);
+            glBegin(GL_QUADS); drawFace(0, 0, 0, 0, 0, 1f, MarshintineFlatBlocks.tile(held, 0)); drawFace(0, 0, 0, 0, 2, 0.85f, MarshintineFlatBlocks.tile(held, 1)); drawFace(0, 0, 0, 0, 5, 0.7f, MarshintineFlatBlocks.tile(held, 1)); glEnd();
         } else if (MarshintineAtlasMap.isFlatItem(held)) {
             int[] uv = MarshintineAtlasMap.itemSlot(held);
             glScalef(0.42f, 0.42f, 0.42f);
+            { MarshintineItemRegistry.ItemDef hd = MarshintineItemRegistry.get(held); if (hd != null && hd.isTool()) glScalef(1f, 1f, 2.2f); }   /* v0.1.204 tools are chunkier in the hand */
             ExtrudedItemMesh.drawExtrudedItem(itemsTexId, uv[0], uv[1]); if (menu.invTags[selectedSlot] != 0) MarshintineTrims.heldOverlay(held, menu.invTags[selectedSlot], 1f);   /* v0.1.154 the trim on the tool in your hand */ if (BetaMenuSystem.hasItemGlint(held, selectedSlot) || MarshintineEnchants.any(menu.invTags[selectedSlot])) { glDisable(GL_TEXTURE_2D); glEnable(GL_BLEND); glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA); float[] gc = BetaMenuSystem.shimmerAt(0.5f, 0.5f, time); glBlendFunc(GL_SRC_ALPHA, GL_ONE); glColor4f(gc[0], gc[1], gc[2], 0.16f + 0.12f * (float)Math.sin(time * 2.6)); drawBox(-0.22f, -0.22f, -0.06f, 0.22f, 0.22f, 0.06f); glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA); glEnable(GL_TEXTURE_2D); }
         } else {
             glEnable(GL_TEXTURE_2D); glBindTexture(GL_TEXTURE_2D, terrainTexId); glColor3f(1f, 1f, 1f); glScalef(0.28f, 0.28f, 0.28f);
             glBegin(GL_QUADS); drawFace(held, 0, 0, 0, 0, 1f, tileUv(held, 0)); drawFace(held, 0, 0, 0, 2, 0.85f, tileUv(held, 1)); drawFace(held, 0, 0, 0, 5, 0.7f, tileUv(held, 1)); glEnd();
         }
+    }
+    /** v0.1.204: what Peaceful sends away: every monster but the bosses, the harmless ones and any held on a lead. */
+    static boolean peacefulRemoves(MobEntity m) {
+        if (m.leash != 0 || MarshintineBosses.isBoss(m.kind)) return false;
+        if (MarshintineHostiles.isHostile(m.kind)) return !MarshintineHostiles.isHarmless(m.kind);
+        return MarshintineLeads.undead(m.kind) && !m.bond;
+    }
+    /** v0.1.204: a flattened block drawn as a full cube in the hand (not a model, a pane, a slab, a door or the like). */
+    static boolean heldAsCube(int id) {
+        if (!MarshintineFlatBlocks.isFlat(id) || MarshintineFlatBlocks.shape(id) != MarshintineFlatBlocks.SHAPE_CUBE) return false;
+        if (MarshintineLarder.isModel(id) || MarshintinePottery.isModel(id) || MarshintineBottles.isModel(id) || id == MarshintineDrying.RACK) return false;
+        return MarshintineFlatBlocks.tile(id, 0) != null && MarshintineFlatBlocks.tile(id, 1) != null;
     }
     private void drawAvatar(boolean snk) {
         boolean seat = seated();   // visual polish: sitting in a currach or minecart, knees bent
@@ -2824,7 +2842,7 @@ public final class MarshintineGameApp {
     }
 
     private static int[] tileUv(int b, int fg) { return MarshintineAtlasMap.terrainTile(b & 0xFF, fg); }
-    static int loadPngTexture(Path path) { int texId = glGenTextures(); glBindTexture(GL_TEXTURE_2D, texId); glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST); glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST); glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, org.lwjgl.opengl.GL12.GL_CLAMP_TO_EDGE); glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, org.lwjgl.opengl.GL12.GL_CLAMP_TO_EDGE); try { BufferedImage img = ImageIO.read(path.toFile()); int w = img.getWidth(), h = img.getHeight(); int[] pixels = new int[w * h]; img.getRGB(0, 0, w, h, pixels, 0, w); if (path.getFileName() != null && path.getFileName().toString().equals("terrain_atlas.png")) { int[] items = null; int iw = 0, ih = 0; try { BufferedImage it = ImageIO.read(path.resolveSibling("items_atlas.png").toFile()); if (it != null) { iw = it.getWidth(); ih = it.getHeight(); items = new int[iw * ih]; it.getRGB(0, 0, iw, ih, items, 0, iw); } } catch (Exception ignoredItems) {} MarshintineTextureFixups.fixTerrain(pixels, w, h, items, iw, ih); pixels = MarshintineAtlasExt.extendTerrain(pixels, w, h); h = pixels.length / w; MarshintineArtPack.applyTerrain(pixels, w, Paths.get("").toAbsolutePath());   /* v0.1.199 resource packs may replace any block picture (in memory only) */ MarshintineBetterLight.terrainPixels = pixels; MarshintineBetterLight.terrainW = w;   /* v0.1.148 texture light colours */   /* v0.1.13: 16 x 32 sheet in memory */ } else if (path.getFileName() != null && path.getFileName().toString().equals("items_atlas.png")) { int[][] terr = MarshintineTextureFixups.readSiblingTerrain(path); if (terr != null) MarshintineTextureFixups.fixItems(pixels, w, h, terr[0], terr[1][0], terr[1][1]); else MarshintineTextureFixups.fixItems(pixels, w, h); pixels = MarshintineAtlasExt.extendItems(pixels, w, h); h = pixels.length / w; MarshintineArtPack.applyItems(pixels, w, Paths.get("").toAbsolutePath());   /* v0.1.199 and any item picture */ } ByteBuffer buf = MemoryUtil.memAlloc(w * h * 4); for (int argb : pixels) buf.put((byte) ((argb >>> 16) & 0xFF)).put((byte) ((argb >>> 8) & 0xFF)).put((byte) (argb & 0xFF)).put((byte) ((argb >>> 24) & 0xFF)); buf.flip(); glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, w, h, 0, GL_RGBA, GL_UNSIGNED_BYTE, buf); MemoryUtil.memFree(buf); } catch (Exception e) { ByteBuffer fb = MemoryUtil.memAlloc(4).put((byte) 244).put((byte) 114).put((byte) 182).put((byte) 255).flip(); glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, 1, 1, 0, GL_RGBA, GL_UNSIGNED_BYTE, fb); MemoryUtil.memFree(fb); } return texId; }
+    static int loadPngTexture(Path path) { int texId = glGenTextures(); glBindTexture(GL_TEXTURE_2D, texId); glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST); glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST); glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, org.lwjgl.opengl.GL12.GL_CLAMP_TO_EDGE); glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, org.lwjgl.opengl.GL12.GL_CLAMP_TO_EDGE); try { BufferedImage img = ImageIO.read(path.toFile()); int w = img.getWidth(), h = img.getHeight(); int[] pixels = new int[w * h]; img.getRGB(0, 0, w, h, pixels, 0, w); if (path.getFileName() != null && path.getFileName().toString().equals("terrain_atlas.png")) { int[] items = null; int iw = 0, ih = 0; try { BufferedImage it = ImageIO.read(path.resolveSibling("items_atlas.png").toFile()); if (it != null) { iw = it.getWidth(); ih = it.getHeight(); items = new int[iw * ih]; it.getRGB(0, 0, iw, ih, items, 0, iw); } } catch (Exception ignoredItems) {} MarshintineTextureFixups.fixTerrain(pixels, w, h, items, iw, ih); pixels = MarshintineAtlasExt.extendTerrain(pixels, w, h); h = pixels.length / w; MarshintineArtPack.applyTerrain(pixels, w, Paths.get("").toAbsolutePath());   /* v0.1.199 resource packs may replace any block picture (in memory only) */ MarshintineBetterLight.terrainPixels = pixels; MarshintineBetterLight.terrainW = w;   /* v0.1.148 texture light colours */   /* v0.1.13: 16 x 32 sheet in memory */ } else if (path.getFileName() != null && path.getFileName().toString().equals("items_atlas.png")) { int[][] terr = MarshintineTextureFixups.readSiblingTerrain(path); if (terr != null) MarshintineTextureFixups.fixItems(pixels, w, h, terr[0], terr[1][0], terr[1][1]); else MarshintineTextureFixups.fixItems(pixels, w, h); pixels = MarshintineAtlasExt.extendItems(pixels, w, h); h = pixels.length / w; MarshintineArtPack.applyItems(pixels, w, Paths.get("").toAbsolutePath());   /* v0.1.199 and any item picture */ } ByteBuffer buf = MemoryUtil.memAlloc(w * h * 4); for (int argb : pixels) buf.put((byte) ((argb >>> 16) & 0xFF)).put((byte) ((argb >>> 8) & 0xFF)).put((byte) (argb & 0xFF)).put((byte) ((argb >>> 24) & 0xFF)); buf.flip(); glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, w, h, 0, GL_RGBA, GL_UNSIGNED_BYTE, buf); MemoryUtil.memFree(buf); if (path.getFileName() != null && path.getFileName().toString().equals("terrain_atlas.png")) MarshintineMipmaps.upload(pixels, w, h);   /* v0.1.204 no more shimmering leaves */ } catch (Exception e) { ByteBuffer fb = MemoryUtil.memAlloc(4).put((byte) 244).put((byte) 114).put((byte) 182).put((byte) 255).flip(); glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, 1, 1, 0, GL_RGBA, GL_UNSIGNED_BYTE, fb); MemoryUtil.memFree(fb); } return texId; }
 
     /**
      * Buried camera (v0.1.5): with the eyes inside a solid block the whole view is covered by that block's own texture,

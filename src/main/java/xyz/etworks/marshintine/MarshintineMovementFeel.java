@@ -49,6 +49,6 @@ public class MarshintineMovementFeel {
     }
 
     public static float getCameraYOffset() {
-        return sneakEyeOffset + (float) Math.abs(Math.sin(walkBobPhase)) * 0.055f * walkBobAmp;
+        return sneakEyeOffset;   /* v0.1.204: the step bob is MarshintineAtmosphere.bob's alone (this one doubled it and made walking bouncy) */
     }
 }
