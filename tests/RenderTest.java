@@ -111,8 +111,8 @@ public class RenderTest {
             if (q[0] >= bx + 1 - 0.01f && q[3] <= bx + 2.01f && q[2] >= bz + 0.3f && q[5] <= bz + 0.7f) { midWall++; topEnd = Math.max(topEnd, q[4]); }
             if (q[0] >= bx + 5 + 0.01f && q[3] <= bx + 6.01f) { ladderQ++; if (Math.abs(q[0] - (bx + 5 + 0.05f)) < 1e-4 && q[0] == q[3]) ladderAt++; }
         }
-        check(midWall == 8 && Math.abs(topEnd - (by + 0.8125f)) < 1e-4, "a straight wall run meshes as one 0.8125-tall arm box, no post (" + midWall + " faces incl. the 2 neighbour arm ends, top " + (topEnd - by) + ")");
-        check(ladderQ == 2 && ladderAt == 2, "a ladder meshes as one two-sided quad 0.05 off its stone wall (" + ladderQ + " quads)");
+        check(midWall == 6 && Math.abs(topEnd - (by + 0.8125f)) < 1e-4, "a straight wall run meshes as one 0.8125-tall arm box, no post (" + midWall + " faces: v0.1.208 the arm ends where two sections meet are drawn once, not twice, top " + (topEnd - by) + ")");
+        check(ladderQ == 1 && ladderAt == 1, "a ladder meshes as one quad 0.05 off its stone wall, seen from both sides (v0.1.208: no twin) (" + ladderQ + " quads)");
 
         // 5. Depth light: the abyss floor is darker than a shallow shelf floor, caves darker than open ground
         float abyssLight = 0, shelfLight = 0; int na = 0, ns = 0;

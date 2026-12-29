@@ -18,6 +18,12 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.208: No More Flicker
+
+- **Fixed:** leaves, stalagmites and toadstools flickered as you moved. Their pictures were being drawn twice in exactly the same place, and the two fought over which showed. Now each is drawn once and is seen from both sides.
+- **Three more faces at full detail:** dark slate bricks, standing stones (with lichen and a worn spiral carving) and gravisand.
+- Removed Attam.
+
 ## Alpha v0.1.207: Full-Detail Faces
 
 - **The blocks you see most, repainted at full detail** in the same Highland style as the rest: granite, calcite, basalt, obsidian, ash, copper (all four ages, plain and cut), drystane, granite setts, whinstone and sandstone ashlar, gravel, ice, highland bricks, birch, the sideways and mossy logs, and the slate and thatch roofs.

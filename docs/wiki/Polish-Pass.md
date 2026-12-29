@@ -58,3 +58,11 @@ The faces you see most were repainted at full 64-pixel detail, in the same paint
 | Slate, Mossy Slate and Thatch roofs | overlapping slates with shadowed laps; combed straw in bound courses |
 
 All of them tile seamlessly. The smoother from v0.1.206 leaves them alone, because they already have full detail.
+
+## v0.1.208: No more flicker
+
+Leaves, stalagmites and toadstools flickered as you moved. Each of these sprites was drawn as a front picture and a mirrored back picture on exactly the same plane. The world is drawn without hiding back faces, so both pictures were drawn at almost the same depth, and which one showed through changed from pixel to pixel as the camera moved.
+
+Now any picture that exactly repeats another (same corners, same texture) is drawn only once, because one picture already shows from both sides. A different picture on the same plane, such as an overlay, is still kept. The same fix removes the hidden doubled faces where wall sections meet, and the twin ladder face.
+
+This release also repaints three more faces at full detail: **dark slate bricks** (long, tightly jointed Dwarven bricks), **standing stones** (weathered grey with green and gold lichen and a worn spiral carving), and **gravisand** (fine grey-violet sand with dark heavy grains).

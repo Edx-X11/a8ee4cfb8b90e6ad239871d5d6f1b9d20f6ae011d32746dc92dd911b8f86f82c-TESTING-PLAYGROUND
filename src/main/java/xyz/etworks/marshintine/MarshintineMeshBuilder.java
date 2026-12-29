@@ -382,6 +382,55 @@ public final class MarshintineMeshBuilder {
     // Builder state
     // ------------------------------------------------------------------------------------------
 
+    /**
+     * v0.1.208: drops every quad whose four corners are the same as an earlier quad's. Sprites (the bushy leaf crosses,
+     * stalagmites, toadstools, flowers) were drawn as a front quad and a mirrored back quad on the very same plane. The
+     * terrain is drawn without back-face culling, so both were rasterised at almost the same depth, split along
+     * different diagonals, and the one in front changed pixel by pixel as the camera moved: the flicker. One quad is
+     * seen from both sides, so the twin is never needed.
+     */
+    static float[] dropTwins(float[] a) {
+        final int F = FLOATS_PER_VERTEX, Q = 4 * F;
+        int quads = a.length / Q;
+        if (quads < 2) return a;
+        java.util.HashMap<Long, Integer> seen = new java.util.HashMap<>(quads * 2);
+        boolean[] drop = new boolean[quads];
+        int dropped = 0;
+        long[] k = new long[4];
+        for (int q = 0; q < quads; q++) {
+            int o = q * Q;
+            for (int v = 0; v < 4; v++) {
+                int p = o + v * F;
+                long x = Math.round(a[p] * 1024.0), y = Math.round(a[p + 1] * 1024.0), z = Math.round(a[p + 2] * 1024.0);
+                k[v] = (x * 0x9E3779B97F4A7C15L) ^ (y * 0xC2B2AE3D27D4EB4FL) ^ (z * 0x165667B19E3779F9L);
+            }
+            java.util.Arrays.sort(k);
+            long h = k[0] * 31 + k[1]; h = h * 31 + k[2]; h = h * 31 + k[3];
+            Integer first = seen.putIfAbsent(h, q);
+            if (first != null && sameCorners(a, first * Q, o, F)) { drop[q] = true; dropped++; }
+        }
+        if (dropped == 0) return a;
+        float[] out = new float[(quads - dropped) * Q];
+        int w = 0;
+        for (int q = 0; q < quads; q++) if (!drop[q]) { System.arraycopy(a, q * Q, out, w, Q); w += Q; }
+        return out;
+    }
+    /** Whether two quads have the same four corner positions, in any order. */
+    static boolean sameCorners(float[] a, int o1, int o2, int F) {
+        for (int i = 0; i < 4; i++) {
+            boolean found = false;
+            for (int j = 0; j < 4 && !found; j++) {
+                int p = o1 + i * F, q = o2 + j * F;
+                found = Math.abs(a[p] - a[q]) < 1e-3f && Math.abs(a[p + 1] - a[q + 1]) < 1e-3f && Math.abs(a[p + 2] - a[q + 2]) < 1e-3f;
+            }
+            if (!found) return false;
+        }
+        /* and the same picture: an overlay on a face (a different tile on the same plane) is not a twin */
+        float t1u = 1e9f, t1v = 1e9f, t2u = 1e9f, t2v = 1e9f;
+        for (int v = 0; v < 4; v++) { t1u = Math.min(t1u, a[o1 + v * F + 8]); t1v = Math.min(t1v, a[o1 + v * F + 9]); t2u = Math.min(t2u, a[o2 + v * F + 8]); t2v = Math.min(t2v, a[o2 + v * F + 9]); }
+        return t1u == t2u && t1v == t2v;
+    }
+
     private static final class FloatList {
         float[] a;
         int n = 0;
@@ -597,12 +646,12 @@ public final class MarshintineMeshBuilder {
                 else surface.addRange(all, o, quad);
             }
         }
-        float[] op = surface.toArray();
+        float[] op = dropTwins(surface.toArray());   /* v0.1.208 no twin quads (leaves, stalagmites and toadstools flickered) */
         float[] wa = water.toArray();
-        float[] dp = deep.toArray();
+        float[] dp = dropTwins(deep.toArray());
         MeshData md = new MeshData(op, op.length / FLOATS_PER_VERTEX, wa, wa.length / FLOATS_PER_VERTEX,
                 dp, dp.length / FLOATS_PER_VERTEX, !skipDeep, deepCut, revision);
-        md.translucent = translucent.toArray();
+        md.translucent = dropTwins(translucent.toArray());
         md.translucentVertices = md.translucent.length / FLOATS_PER_VERTEX;
         FloatList[] keep = {opaque, water, translucent, surface == opaque ? null : surface, deep};
         for (int i = 0; i < keep.length; i++) if (keep[i] != null && keep[i].a.length <= POOL_CAP) pool[i] = keep[i].a;   // grown buffers are kept for next time

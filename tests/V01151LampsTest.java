@@ -114,7 +114,7 @@ public class V01151LampsTest {
         MarshintineMeshBuilder.MeshData sl = V0113Mesh.build(new int[][]{{8, 8, ST, MarshintineLamps.S_SEA_LAMP}});
         check(count(sl.opaque, 8, 8) >= 20, "a sea lamp is a cube");
         MarshintineMeshBuilder.MeshData bt = V0113Mesh.build(new int[][]{{8, 8, 13, MarshintineLamps.BURNT}});
-        check(count(bt.opaque, 8, 8) >= 36, "a burnt-out torch keeps the torch's model");
+        check(count(bt.opaque, 8, 8) >= 28 && count(bt.opaque, 8, 8) == count(V0113Mesh.build(new int[][]{{8, 8, 13, 0}}).opaque, 8, 8), "a burnt-out torch keeps the torch's model (v0.1.208: its crossed head is drawn once, not twice: " + count(bt.opaque, 8, 8) + ")");
 
         // ---- honey: sink and slide
         float[] hbx = MarshintineBees.HONEY_BOX;

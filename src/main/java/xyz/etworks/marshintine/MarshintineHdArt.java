@@ -46,6 +46,9 @@ public final class MarshintineHdArt {
         put(sheet, w, cell, MarshintineAtlasExt.T_ROOF_DARK, slates(false));
         put(sheet, w, cell, MarshintineAtlasExt.T_ROOF_MOSSY, slates(true));
         put(sheet, w, cell, MarshintineAtlasExt.T_ROOF_THATCH, thatch());
+        put(sheet, w, cell, MarshintineAtlasExt2.T_DARK_BRICKS, darkBricks());   /* v0.1.208 */
+        put(sheet, w, cell, MarshintineAtlasExt2.T_MEGALITH, megalith());
+        put(sheet, w, cell, MarshintineAtlasExt2.T_GRAVISAND, gravisand());
     }
 
     /** A picture turned a quarter, as MarshintineAtlasExt2.turned turns the 16-pixel ones. */
@@ -431,6 +434,58 @@ public final class MarshintineHdArt {
             if (y % 16 == 15) { r *= 0.62; g *= 0.62; b *= 0.62; }
             if (lattice(x, y, N, 193) > 0.985) { r += 30; g += 26; b += 12; }
             t[y * N + x] = rgb(r, g, b);
+        }
+        return t;
+    }
+
+    /** v0.1.208 dark slate bricks: dressed Dwarven work, long thin bricks tightly jointed, each with a faint sheen. */
+    static int[] darkBricks() {
+        int[] t = new int[N * N];
+        for (int y = 0; y < N; y++) for (int x = 0; x < N; x++) {
+            int row = y / 16, off = row % 2 == 0 ? 0 : 16, bx = Math.floorMod(x + off, 32), by = y % 16;
+            int brick = Math.floorMod(x + off, N) / 32 + row * 2;
+            double tone = 0.9 + lattice(brick, 7, 1000, 201) * 0.18, tex = (fbm(x, y, 8, 3, 202) - 0.5) * 0.18;
+            double sheen = Math.max(0, 1 - Math.abs(by - 4) / 3.0) * 0.06;
+            double v = 54 * (tone + tex + sheen);
+            double r = v * 0.95, g = v * 0.96, b = v * 1.12;
+            if (bx == 0 || by == 0) { r = 24; g = 24; b = 30; }
+            else if (by == 1 || bx == 1) { r *= 1.22; g *= 1.22; b *= 1.22; }
+            else if (by == 15 || bx == 31) { r *= 0.8; g *= 0.8; b *= 0.8; }
+            t[y * N + x] = rgb(r, g, b);
+        }
+        return t;
+    }
+
+    /** v0.1.208 a standing stone's face: weathered grey, lichen in pale green and gold, a faded spiral carving. */
+    static int[] megalith() {
+        int[] t = new int[N * N];
+        for (int y = 0; y < N; y++) for (int x = 0; x < N; x++) {
+            double tex = fbm(x, y, 4, 5, 211), pit = lattice(x, y, N, 212);
+            double v = 96 + tex * 46;
+            double r = v * 0.96, g = v, b = v * 1.04;
+            if (pit < 0.06) { r *= 0.82; g *= 0.82; b *= 0.82; }
+            double dx = x - 31.5, dy = y - 31.5, rad = Math.sqrt(dx * dx + dy * dy), ang = Math.atan2(dy, dx);
+            double turn = rad - (ang + Math.PI) / (2 * Math.PI) * 7.0;
+            double groove = Math.abs(((turn % 7.0) + 7.0) % 7.0 - 3.5);
+            if (rad > 3 && rad < 25 && groove < 0.9) { r *= 0.70; g *= 0.70; b *= 0.72; }           /* the carving, worn */
+            else if (rad > 3 && rad < 25 && groove < 1.5) { r *= 1.08; g *= 1.08; b *= 1.08; }   /* its lit edge */
+            double lich = fbm(x, y, 8, 3, 213);
+            if (lich > 0.70) { double a = Math.min(1, (lich - 0.70) * 6); boolean gold = vnoise(x, y, 4, 214) > 0.6; r = r * (1 - a) + (gold ? 186 : 150) * a; g = g * (1 - a) + (gold ? 160 : 168) * a; b = b * (1 - a) + (gold ? 74 : 106) * a; }
+            t[y * N + x] = rgb(r, g, b);
+        }
+        return t;
+    }
+
+    /** v0.1.208 gravisand: fine grey-violet sand with dark, heavy grains and the odd glint. */
+    static int[] gravisand() {
+        int[] t = new int[N * N];
+        for (int y = 0; y < N; y++) for (int x = 0; x < N; x++) {
+            double drift = fbm(x, y, 4, 3, 221), g = lattice(x, y, N, 222), g2 = vnoise(x, y, 32, 223);
+            double v = 128 + drift * 26 + (g - 0.5) * 18;
+            double r = v * 1.0, gg = v * 0.95, b = v * 1.1;
+            if (g2 > 0.82 || g < 0.07) { r = 66; gg = 62; b = 80; }
+            else if (g > 0.985) { r = 210; gg = 204; b = 228; }
+            t[y * N + x] = rgb(r, gg, b);
         }
         return t;
     }
