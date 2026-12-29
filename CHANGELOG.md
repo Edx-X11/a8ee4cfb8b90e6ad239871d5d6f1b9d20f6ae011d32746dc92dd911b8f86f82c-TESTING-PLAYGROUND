@@ -18,6 +18,16 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.189: Cozy II, Little Lives
+
+- **Glimmers.** From dusk through the night, from spring to autumn and never in rain, glimmers rise out of the grass, heather, roses and reeds and drift above them, each blinking warm gold in its own slow rhythm. Summer nights have the most.
+- **Flutterbies.** On dry days they flit about the flowers and heather, and now and then settle on a flower with their wings slowly opening and closing. Five colourings: tortoiseshell, chalk white, loch blue, gorse yellow and heather purple.
+- **Lamp moths** find your torches, candles, kilns, stoves and campfires at night and circle them.
+- **The dawn chorus.** As the sun comes up, songbirds sing far more often, over any open land.
+- **Cherry blossom** drops three times as many petals.
+- Switch the little lives off in Options, Effects, Little Lives. They're not mobs: nothing to hit or catch, and they never get in your way. 30 new checks.
+- Removed Attam.
+
 ## Alpha v0.1.188: Cozy I, Warm Little Things
 
 The first of the cozy updates.

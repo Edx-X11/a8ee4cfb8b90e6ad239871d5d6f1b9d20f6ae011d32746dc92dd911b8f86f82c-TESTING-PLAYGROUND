@@ -82,6 +82,8 @@ public final class GameOptions {
     public static int depthOfField = 0, colourGrade = 0;
     /** v0.1.188: soft warm glows round lights (on by default). */
     public static boolean lightHalos = true;
+    /** v0.1.189: glimmers, flutterbies and lamp moths (on by default). */
+    public static boolean littleLives = true;
     public static boolean fancyWater = true, bloom = true, seaHaar = true, viewBobbing = true, itemSway = true;
     public static boolean subtitles = false, gamepad = true;
     // ---- v0.1.17: menu, HUD and subtitle options ------------------------------------------------
@@ -164,7 +166,7 @@ public final class GameOptions {
         mouseSensitivity = 0.5f; invertMouseY = false; autoJump = false; uiScale = 1.0f;
         toggleSneak = false; toggleSprint = false; toggleAttack = false; ctrlClickUse = MarshintineControls.isMac(); rawMouse = false;
         scrollSensitivity = 1f; invertScroll = false; damageTilt = true; showHand = true; recipeBook = true; mouseTweaks = true; wheelTweak = true; musicToasts = true;
-        fancyWater = true; bloom = true; depthOfField = 0; colourGrade = 0; lightHalos = true; seaHaar = true; viewBobbing = true; itemSway = true; subtitles = false; gamepad = true; menuPanorama = true; panoramaSpeed = 1f; ambientParticles = true; voidFog = true; seasons = true; lightFlicker = true; aoMode = 1; lightingQuality = 2; betterLight = true; showCoordinates = false; subtitleScale = 1f; subtitleBackground = 0.6f; colorblind = 0; gamepadLook = 0.5f; gamepadDeadzone = 0.15f; gamepadLookY = 0.75f; gamepadPointer = 0.5f; gamepadCurve = 1; gamepadInvertY = false; gamepadPrompts = true; MarshintinePadBinds.layout = MarshintinePadBinds.Layout.CLASSIC; MarshintinePadBinds.resetCustom(); wayfarerTitles = true; snowDrifts = true; difficulty = 2;
+        fancyWater = true; bloom = true; depthOfField = 0; colourGrade = 0; lightHalos = true; littleLives = true; seaHaar = true; viewBobbing = true; itemSway = true; subtitles = false; gamepad = true; menuPanorama = true; panoramaSpeed = 1f; ambientParticles = true; voidFog = true; seasons = true; lightFlicker = true; aoMode = 1; lightingQuality = 2; betterLight = true; showCoordinates = false; subtitleScale = 1f; subtitleBackground = 0.6f; colorblind = 0; gamepadLook = 0.5f; gamepadDeadzone = 0.15f; gamepadLookY = 0.75f; gamepadPointer = 0.5f; gamepadCurve = 1; gamepadInvertY = false; gamepadPrompts = true; MarshintinePadBinds.layout = MarshintinePadBinds.Layout.CLASSIC; MarshintinePadBinds.resetCustom(); wayfarerTitles = true; snowDrifts = true; difficulty = 2;
         resetKeys();
     }
 
@@ -208,6 +210,7 @@ public final class GameOptions {
             fancyWater = bool(p, "fx.fancyWater", fancyWater);
             bloom = bool(p, "fx.bloom", bloom);
             lightHalos = bool(p, "fx.halos", lightHalos);
+            littleLives = bool(p, "fx.critters", littleLives);
             try { depthOfField = Math.max(0, Math.min(2, Integer.parseInt(p.getProperty("fx.dof", "0").trim()))); } catch (NumberFormatException e) { depthOfField = 0; }
             try { colourGrade = Math.max(0, Math.min(2, Integer.parseInt(p.getProperty("fx.grade", "0").trim()))); } catch (NumberFormatException e) { colourGrade = 0; }
             seaHaar = bool(p, "fx.seaHaar", seaHaar);
@@ -292,6 +295,7 @@ public final class GameOptions {
         p.setProperty("fx.fancyWater", Boolean.toString(fancyWater));
         p.setProperty("fx.bloom", Boolean.toString(bloom));
         p.setProperty("fx.halos", Boolean.toString(lightHalos));
+        p.setProperty("fx.critters", Boolean.toString(littleLives));
         p.setProperty("fx.dof", Integer.toString(depthOfField));
         p.setProperty("fx.grade", Integer.toString(colourGrade));
         p.setProperty("fx.seaHaar", Boolean.toString(seaHaar));

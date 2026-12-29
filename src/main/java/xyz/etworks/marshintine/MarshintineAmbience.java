@@ -50,6 +50,7 @@ public final class MarshintineAmbience {
             default: break;
         }
         if (rain) return null;
+        if (dawn > 0.5f && b != Bed.SEA) return Call.SONGBIRD;   /* v0.1.189 the dawn chorus, wherever there's land */
         if (night) return (b == Bed.FOREST || b == Bed.MOOR) && rng.nextInt(2) == 0 ? Call.OWL : null;
         switch (b) {
             case SEA: return Call.GULL;
@@ -59,8 +60,10 @@ public final class MarshintineAmbience {
         }
     }
 
-    /** Seconds until the next call: long and uneven, so the land never sounds like a loop. */
-    public static double nextCallDelay(Random rng) { return 18 + rng.nextDouble() * 40; }
+    /** v0.1.189: 1 while the sun comes up (set by the game): the dawn chorus. */
+    public static volatile float dawn;
+    /** Seconds until the next call: long and uneven, so the land never sounds like a loop (v0.1.189: much livelier at dawn). */
+    public static double nextCallDelay(Random rng) { return dawn > 0.5f ? 4 + rng.nextDouble() * 7 : 18 + rng.nextDouble() * 40; }
 
     /** Subtitle text for a call. */
     public static String subtitle(Call c) {

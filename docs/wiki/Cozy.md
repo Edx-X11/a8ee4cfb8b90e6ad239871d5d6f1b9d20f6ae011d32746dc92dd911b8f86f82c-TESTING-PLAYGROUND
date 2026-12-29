@@ -1,6 +1,6 @@
 # Cozy Living
 
-*Alpha v0.1.188, "Cozy I".* Tea, a cast-iron stove, smoke drifting from chimneys, the crackle of a fire, and soft warm glows round your lights. More cozy updates follow: a gentler living world, calmer sound, and homes worth building.
+*Alpha v0.1.188 "Cozy I" and v0.1.189 "Cozy II".* Tea, a cast-iron stove, smoke drifting from chimneys, the crackle of a fire, and soft warm glows round your lights. More cozy updates follow: a gentler living world, calmer sound, and homes worth building.
 
 ![A croft at night: smoke rising from campfires and the stove pipe](../screenshots/cozy-croft-night.png)
 
@@ -51,6 +51,20 @@ It faces you when you place it.
 - **Crackle.** Stand within ten blocks of a fire and you'll hear it pop and crackle, louder the closer you get. Subtitles say "Fire crackles" and "Kettle whistles".
 - **Light halos.** Campfires, stoves, torches, candles and kilns wear a soft warm glow, stronger at night. They're hidden behind walls and fade out when you're right on top of them. Switch them off with **Options → Effects → Light Halos**.
 
+## Little lives (v0.1.189)
+
+![Glimmers over a heather and rose meadow on a spring night](../screenshots/cozy-glimmers.png)
+
+The Highlands are never quite still now. None of these are mobs: you can't hit or catch them, they don't block you, and they only live within about 28 blocks of you, fading softly in and out.
+
+- **Glimmers.** From dusk through the night, from spring to autumn and never in rain, glimmers rise out of grass, heather, roses, reeds and berry bushes, and from loch edges. They drift a little above the plants, each blinking warm gold in its own slow rhythm with a soft glow round it. Summer nights have the most.
+- **Flutterbies.** On dry days, flutterbies flit about flowers and heather in jerky little arcs, and now and then settle on a flower with their wings slowly opening and closing. There are five colourings: tortoiseshell orange, chalk white, loch blue, gorse yellow and heather purple. Fewer in autumn, none in winter.
+- **Lamp moths.** At night, pale moths find torches, candles, kilns, stoves and campfires and circle them. When the light goes out, so do they.
+- **The dawn chorus.** As the sun comes up, songbirds sing far more often, and over any open ground, not only in woods and on the moor. Rain still keeps them quiet.
+- **Blossom.** Cherry blossom trees drop three times as many petals, a soft pink fall.
+
+Switch the glimmers, flutterbies and moths off with **Options → Effects → Little Lives**.
+
 ## Optional picture effects
 
 Two more switches in **Options → Effects**, both **off** by default:
@@ -62,4 +76,4 @@ Two more switches in **Options → Effects**, both **off** by default:
 
 - Ids: 1205 Copper Kettle, 1206 Teacup, 1207–1211 teas, 1212 Croft Stove. Tiles 456–460 (copper, cast iron, glazed cup, tea, brass).
 - Kettles are saved in the realm's `data/larder.txt` as `K <key> <water 0/1> <sprig> <tea> <seconds> <cups>` lines, beside the pots.
-- Options: `fx.halos`, `fx.dof` (0–2), `fx.grade` (0–2) in `options.properties`.
+- Options: `fx.halos`, `fx.critters`, `fx.dof` (0–2), `fx.grade` (0–2) in `options.properties`.

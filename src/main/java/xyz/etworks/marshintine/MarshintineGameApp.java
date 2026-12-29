@@ -1189,6 +1189,7 @@ public final class MarshintineGameApp {
             MarshintineMasonryPlay.drawPreview(this);   /* v0.1.162 exactly what a chisel, the hammer or the pouch will do */
         }
         MarshintineCozy.renderHalos(px, py + eyeHeight(), pz, (float) Math.max(0, Math.min(1, -Math.cos(worldTime * Math.PI * 2.0) * 1.6 + 0.3)));   /* v0.1.188 soft glows round lights */
+        MarshintineCritters.render(px, py + eyeHeight(), pz);   /* v0.1.189 */
         postFx.end(); long stEnt = System.nanoTime(); if (menu.screen == BetaMenuSystem.Screen.IN_GAME) { if (!thirdPerson && !sleeping && !hideHud && !spectator && GameOptions.showHand) drawHand(); drawHud(w[0], h[0]); if (sleeping) drawSleepFade(w[0], h[0]); if (!MarshintineShowcase.CLEAN) chat.render(menu, w[0], h[0]); social.renderNameTags(menu, w[0], h[0], py + eyeHeight(), GameOptions.fov); veil.renderHud(menu, w[0], h[0]); MarshintineSubtitles.render(menu, w[0], h[0]); if (!hideHud) MarshintineCompendium.renderToast(menu, w[0], lastFrameDt);   /* v0.1.30: F1 hides toasts too; they wait */ if (org.lwjgl.glfw.GLFW.glfwGetKey(window, org.lwjgl.glfw.GLFW.GLFW_KEY_TAB) == org.lwjgl.glfw.GLFW.GLFW_PRESS && !chat.isOpen()) social.renderTabList(menu, w[0], h[0]); if (MarshintineCompendium.open) MarshintineCompendium.render(menu, w[0], h[0]); MarshintineAccessibility.renderHud(this, menu, w[0], h[0]); MarshintineBaa.renderHud(this, menu, w[0], h[0]); social.render(menu, w[0], h[0]); InfernalChampionSystem.renderBossBar(menu, w[0], px, pz); if (!menu.showF3 && !MarshintineShowcase.CLEAN) RecipeUnlockJournal.renderHud(menu, w[0], h[0]); if (BetterStatsTracker.statsOpen) BetterStatsTracker.render(menu, w[0], h[0], playerName); } if (ReesesOptionsScreen.open) ReesesOptionsScreen.render(menu, w[0], h[0]);
         menu.renderOverlay(w[0], h[0], currentFps, px, py, pz, yaw, activeRealmSeed, activeRealmName); if (MarshintineLoadingScreen.active) MarshintineLoadingScreen.stepAndRender(chunkWorld, menu, px, py, pz, this::rebuildChunk, w[0], h[0]); if (MarshintineSettingsScreen.open) MarshintineSettingsScreen.render(menu, w[0], h[0]); if (menu.screen == BetaMenuSystem.Screen.PAUSED) MarshintineSubtitles.render(menu, w[0], h[0]); if (social.open && menu.screen != BetaMenuSystem.Screen.IN_GAME) social.render(menu, w[0], h[0]); if (menu.screen == BetaMenuSystem.Screen.IN_GAME && (frameCounter % 30 == 0)) { long stEnd = System.nanoTime(); System.out.println("[STAGE-MS] total=" + ((stEnd - st0)/1_000_000L) + "ms (terrain=" + ((stTerrain - st0)/1_000_000L) + "ms water=" + ((stWater - stTerrain)/1_000_000L) + "ms ent=" + ((stEnt - stWater)/1_000_000L) + "ms hud=" + ((stEnd - stEnt)/1_000_000L) + "ms) | fps=" + currentFps); }
         
@@ -2925,6 +2926,16 @@ public final class MarshintineGameApp {
             else if (s[0] == 8) { int cm = chunkWorld.getMeta(s[1], s[2], s[3]); if (MarshintineLamps.isCandleMeta(cm) && MarshintineLamps.lit(cm)) for (double[] f : MarshintineLamps.flames(cm)) MarshintineCozy.halo(s[1] + f[0], s[2] + f[1] + 0.04, s[3] + f[2], 0.5f, 0xFFC080, 0.42f); }
             else if (s[0] == 1) MarshintineCozy.halo(s[1] + 0.5, s[2] + 0.5, s[3] + 0.5, 1.1f, 0xFF8A40, 0.22f);
         }
+        {   /* v0.1.189 Cozy II: glimmers, flutterbies and lamp moths */
+            java.util.List<double[]> flames = new java.util.ArrayList<>();
+            for (float[] h : MarshintineCozy.HALOS) flames.add(new double[]{h[0], h[1], h[2]});
+            float daylight = (float) Math.cos(worldTime * Math.PI * 2.0);
+            MarshintineCritters.tick(dt, new MarshintineCritters.Env() {
+                public int block(int x, int y, int z) { return y < InfiniteChunkWorld.MIN_Y || y >= InfiniteChunkWorld.MAX_Y ? 0 : chunkWorld.getBlockIfLoaded(x, y, z) & 0xFF; }
+                public boolean solid(int x, int y, int z) { return y >= InfiniteChunkWorld.MIN_Y && y < InfiniteChunkWorld.MAX_Y && isSolid(chunkWorld.getBlockIfLoaded(x, y, z)); }
+            }, px, py, pz, daylight, weather.current != WeatherSystem.Weather.CLEAR, season(), veil.dimension == MarshintineMistyVeil.OVERWORLD, GameOptions.littleLives, flames);
+            MarshintineAmbience.dawn = daylight > -0.25f && daylight < 0.35f && Math.sin(worldTime * Math.PI * 2.0) < 0 ? 1f : 0f;
+        }
         for (String k : MarshintineCozy.keys()) {   // kettles: a wisp while it brews, a steady plume when ready
             MarshintineCozy.Kettle kt = MarshintineCozy.kettle(k); int[] at = keyHere(k);
             if (kt == null || at == null || Math.abs(at[0] - px) > 24 || Math.abs(at[2] - pz) > 24 || !GameOptions.ambientParticles) continue;
@@ -2984,7 +2995,7 @@ public final class MarshintineGameApp {
                 else MarshintineParticleFx.play(P, "marshintine:void_gate", g[0] + 0.5, g[1] + 0.2, g[2] + 0.5, true, dt);
             }
             float leafRate = MarshintineParticleFx.leafRate(season());
-            for (int[] l : leafSources) MarshintineParticleFx.leaves(P, l[1], l[2], l[3], leafColour(l[0]), leafRate, dt, l[0] == 97);   /* cherry blossom drops petals */
+            for (int[] l : leafSources) MarshintineParticleFx.leaves(P, l[1], l[2], l[3], leafColour(l[0]), l[0] == 97 ? leafRate * MarshintineCritters.PETAL_BOOST : leafRate, dt, l[0] == 97);   /* cherry blossom drops petals (v0.1.189: three times as many, a soft pink fall) */
         }
         if (veil.dimension == MarshintineOldKeeps.HOLLOW && GameOptions.ambientParticles) {   // v0.1.23: spores drifting through the Hollow's haze
             int rgb = MarshintineHollowBiomes.sporeColour(activeRealmSeed, px, pz), hb = MarshintineHollowBiomes.biomeAt(activeRealmSeed, px, pz);
