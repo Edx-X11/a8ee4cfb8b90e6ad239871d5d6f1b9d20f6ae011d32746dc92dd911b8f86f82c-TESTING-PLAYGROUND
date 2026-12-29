@@ -32,8 +32,8 @@ public final class MarshintineCozy {
     static final int KETTLE_CARRIER = 195, STOVE_CARRIER = 58, SLATE = 3, STICK = 12, CLAY = 168, COBALT = 85, CAMPFIRE = 72,
             COIN = MarshintineShrines.COPPER_COIN, HEATHER_FERN = 100, ROSEBERRIES = 102, APPLE = 24, WATER_BUCKET = 77, BUCKET = 76;
 
-    public static boolean owns(int id) { return id >= FIRST && id <= LAST || MarshintineHome.owns(id); }   /* v0.1.191 the croft furniture is drawn through here too */
-    public static boolean isModel(int id) { return id == KETTLE || id == STOVE || MarshintineHome.isModel(id); }
+    public static boolean owns(int id) { return id >= FIRST && id <= LAST || MarshintineHome.owns(id) || MarshintineLanterns.owns(id); }   /* v0.1.191 the croft furniture is drawn through here too */
+    public static boolean isModel(int id) { return id == KETTLE || id == STOVE || MarshintineHome.isModel(id) || MarshintineLanterns.owns(id); }
     public static boolean isTea(int id) { return id >= HEATHER_TEA && id <= GLOWBELL_TEA; }
 
     /** What goes in a kettle, and the tea it makes. */
@@ -62,10 +62,12 @@ public final class MarshintineCozy {
                 "Craft: eight Cobalt Ingots round a Highland Campfire. Lights and warms the room, and heats a pot or kettle set on top",
                 MarshintineFlatBlocks.SHAPE_CUBE, false, SLATE, SLATE, 0));
         MarshintineHome.register();   /* v0.1.191 */
+        MarshintineLanterns.register();   /* v0.1.195 */
     }
 
     public static int[] recipe(int[] p, int h, int w) {
         { int[] hm = MarshintineHome.recipe(p, h, w); if (hm != null) return hm; }   /* v0.1.191 */
+        { int[] ln = MarshintineLanterns.recipe(p, h, w); if (ln != null) return ln; }   /* v0.1.195 */
         Map<Integer, Integer> c = new HashMap<>(); int n = 0;
         for (int v : p) if (v != 0) { c.merge(v, 1, Integer::sum); n++; }
         if (h == 2 && w == 2 && n == 4 && c.getOrDefault(COIN, 0) == 3 && c.getOrDefault(STICK, 0) == 1) return new int[]{KETTLE, 1};
@@ -271,7 +273,7 @@ public final class MarshintineCozy {
         for (int t = 0; t < (meta & 3); t++) { double nx = 1 - z, nz = x; x = nx; z = nz; double ndx = -dz, ndz = dx; dx = ndx; dz = ndz; }
         return new double[]{x, 6.4 / 16.0, z, dx, dz};
     }
-    public static List<float[]> parts(int flat, int meta, String key) { return MarshintineHome.owns(flat) ? MarshintineHome.parts(flat, meta) : flat == KETTLE ? kettleParts(key, meta) : stoveParts(meta); }
+    public static List<float[]> parts(int flat, int meta, String key) { return MarshintineLanterns.owns(flat) ? MarshintineLanterns.parts(flat, meta) : MarshintineHome.owns(flat) ? MarshintineHome.parts(flat, meta) : flat == KETTLE ? kettleParts(key, meta) : stoveParts(meta); }
 
     public static List<float[]> kettleParts(String key, int meta) {
         List<float[]> l = new ArrayList<>();
@@ -337,6 +339,7 @@ public final class MarshintineCozy {
     public static void paintTerrain(int[] sheet, int w, int cell) {
         for (int t = TILE_FIRST; t <= TILE_LAST; t++) { int[] at = MarshintineAtlasExt.tile(t); put(sheet, w, at[0] * cell, at[1] * cell, cell, face(t, cell)); }
         MarshintineHome.paintTerrain(sheet, w, cell);   /* v0.1.191 */
+        MarshintineLanterns.paintTerrain(sheet, w, cell);   /* v0.1.195 */
     }
 
     static void cup(int[] t, int S, int tea) {
@@ -353,6 +356,7 @@ public final class MarshintineCozy {
     }
     public static int[] iconAt(int id, int S) {
         if (MarshintineHome.owns(id)) return MarshintineHome.iconAt(id, S);   /* v0.1.191 */
+        if (MarshintineLanterns.owns(id)) return MarshintineLanterns.iconAt(id, S);   /* v0.1.195 */
         int[] t = new int[S * S];
         switch (id) {
             case KETTLE -> {

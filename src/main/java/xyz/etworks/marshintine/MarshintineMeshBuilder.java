@@ -504,6 +504,7 @@ public final class MarshintineMeshBuilder {
                         continue;
                     }
                     int lampAs = MarshintineLamps.emitAs(b & 0xFF, s.metaLocal(lx, y, lz));   /* v0.1.151 candles and lamps: their own level and colour */
+                    if (lampAs == 0 && s.ext != null && MarshintineLanterns.isLantern(s.extLocal(lx, y, lz))) { int lc = MarshintineLanterns.colour(s.metaLocal(lx, y, lz)); lampAs = MarshintineLamps.enc(TORCH, 14, lc > 0 ? 2 + lc : 0); }   /* v0.1.195 a lantern lights the room in its own colour */
                     int glowAs = lampAs != 0 ? lampAs : (b & 0xFF) == MarshintineStates114.FLOWER_HOST ? MarshintineSkyFarm.lightAs(s.metaLocal(lx, y, lz)) /* v0.1.109 ripe glowvines */ : (b & 0xFF) != MarshintineStates114.STONE_HOST ? 0 : s.metaLocal(lx, y, lz) == MarshintineHollowBiomes.S_GLOOMCAP ? MarshintineHollowBiomes.GLOOMCAP_LIGHT_AS : Math.max(Math.max(MarshintineHollowRuins.lightAs(s.metaLocal(lx, y, lz)), MarshintineVoidNet.lightAs(s.metaLocal(lx, y, lz))), Math.max(MarshintineHollowDepths.lightAs(s.metaLocal(lx, y, lz)), Math.max(MarshintineHollowCathedral.lightAs(s.metaLocal(lx, y, lz)), Math.max(MarshintineGreatGate.lightAs(s.metaLocal(lx, y, lz)), Math.max(MarshintineHollowHelix.lightAs(s.metaLocal(lx, y, lz)), Math.max(Math.max(MarshintineUndercity.lightAs(s.metaLocal(lx, y, lz)) /* v0.1.136 the false sky glows */, MarshintineNeroStone.lightAs(s.metaLocal(lx, y, lz))), Math.max(MarshintinePumpkins.lightAs(s.metaLocal(lx, y, lz)), Math.max(MarshintineHollowBelow.lightAs(s.metaLocal(lx, y, lz)), Math.max(MarshintineVoidRifts.lightAs(s.metaLocal(lx, y, lz)), Math.max(MarshintineRiftcraft.lightAs(s.metaLocal(lx, y, lz)), Math.max(MarshintineAbyss.lightAs(s.metaLocal(lx, y, lz)), Math.max(MarshintineLanternMoths.lightAs(s.metaLocal(lx, y, lz)), Math.max(MarshintineSky.lightAs(s.metaLocal(lx, y, lz)), Math.max(MarshintineStarfall.lightAs(s.metaLocal(lx, y, lz)), Math.max(MarshintineAstral.lightAs(s.metaLocal(lx, y, lz)), MarshintineWaystations.lightAs(s.metaLocal(lx, y, lz)) /* v0.1.146 */)))))))))))))));   // v0.1.82 abyssite, v0.1.86 moth jar   // v0.1.62 NeroStone; v0.1.53 strandlight; v0.1.46 gate eyes and runes; v0.1.29 voidglass, glowmire moss; v0.1.36 stained windows
                     boolean gloom = glowAs != 0;   // v0.1.23 glowing caps; v0.1.24 gloamite, vents and hush veins
                     if (gloom || (isLightEmitter(b) && MarshintineBlockStates.emitsLight(b & 0xFF, s.metaLocal(lx, y, lz)))) {
@@ -522,7 +523,7 @@ public final class MarshintineMeshBuilder {
                     if (skipDeep && y + 1 <= deepCut) continue;
                     byte b = s.getLocal(lx, y, lz);
                     if (b == AIR || b == WATER) continue;
-                    if (isSpecial(b) && !(s.ext != null && MarshintineHome.owns(s.extLocal(lx, y, lz)))) {   /* v0.1.191 a rug or bunting on a thin carrier is drawn as its model below */
+                    if (isSpecial(b) && !(s.ext != null && (MarshintineHome.owns(s.extLocal(lx, y, lz)) || MarshintineLanterns.owns(s.extLocal(lx, y, lz))))) {   /* v0.1.195 lanterns and chains too */   /* v0.1.191 a rug or bunting on a thin carrier is drawn as its model below */
                         lightCell(opaque, lx, y, lz, specialSkyLight(lx, y, lz), isLightEmitter(b) && MarshintineBlockStates.emitsLight(b & 0xFF, s.metaLocal(lx, y, lz)) && !MarshintineLamps.isCandle(b, s.metaLocal(lx, y, lz)) ? MarshintineLightColours.pack(1f, MarshintineLightColours.of(b)) : MarshintineLamps.isCandle(b, s.metaLocal(lx, y, lz)) ? softWax(sampleLightAtLocal(lx, y, lz)) : sampleLightAtLocal(lx, y, lz));   /* v0.1.151 burnt-out torches and candles take the light round them */
                         emitSpecial(lx, y, lz, (byte) MarshintineWaterlogging.dryOf(b));
                     } else if (b == (byte) 38) {   /* v0.1.147 the rune altar's model (its book floats above, drawn each frame) */
@@ -2280,6 +2281,9 @@ public final class MarshintineMeshBuilder {
                 int ci = Math.floorMod(lx, 16) * 16 + Math.floorMod(lz, 16);
                 col(leafR[ci] * 0.9f, leafG[ci], leafB[ci] * 0.9f);
                 float e = 0.05f;
+                boolean strandEnd = snap.getLocal(lx, y - 1, lz) == 0;   /* the last block of a hanging strand gets the tapering tip */
+                vineTile = MarshintineAtlasExt.tile(strandEnd ? MarshintineLanterns.T_VINE_TIP : MarshintineLanterns.T_VINE);   /* v0.1.195 new vine art (and roses on about one in four) */
+                vineFlip = false;   /* the tile joins seamlessly on every side, so it is never mirrored (mirrors show their seams) */
                 for (int pass = 0; pass < 2; pass++) {
                     boolean back = pass == 1;
                     if ((f & MarshintineBlockStates.VINE_N) != 0) vineFace(new float[]{wx, y, wz + e, wx + 1, y, wz + e, wx + 1, y + 1, wz + e, wx, y + 1, wz + e}, back);
@@ -2287,6 +2291,15 @@ public final class MarshintineMeshBuilder {
                     if ((f & MarshintineBlockStates.VINE_W) != 0) vineFace(new float[]{wx + e, y, wz + 1, wx + e, y, wz, wx + e, y + 1, wz, wx + e, y + 1, wz + 1}, back);
                     if ((f & MarshintineBlockStates.VINE_E) != 0) vineFace(new float[]{wx + 1 - e, y, wz, wx + 1 - e, y, wz + 1, wx + 1 - e, y + 1, wz + 1, wx + 1 - e, y + 1, wz}, back);
                 }
+                if (MarshintineLanterns.roses(wx, y, wz)) {   /* the roses, untinted, a hair in front */
+                    vineTile = MarshintineAtlasExt.tile(MarshintineLanterns.T_VINE_ROSE); col(1f, 1f, 1f); float r = e + 0.012f;
+                    for (int pass = 0; pass < 2; pass++) { boolean back = pass == 1;
+                        if ((f & MarshintineBlockStates.VINE_N) != 0) vineFace(new float[]{wx, y, wz + r, wx + 1, y, wz + r, wx + 1, y + 1, wz + r, wx, y + 1, wz + r}, back);
+                        if ((f & MarshintineBlockStates.VINE_S) != 0) vineFace(new float[]{wx + 1, y, wz + 1 - r, wx, y, wz + 1 - r, wx, y + 1, wz + 1 - r, wx + 1, y + 1, wz + 1 - r}, back);
+                        if ((f & MarshintineBlockStates.VINE_W) != 0) vineFace(new float[]{wx + r, y, wz + 1, wx + r, y, wz, wx + r, y + 1, wz, wx + r, y + 1, wz + 1}, back);
+                        if ((f & MarshintineBlockStates.VINE_E) != 0) vineFace(new float[]{wx + 1 - r, y, wz, wx + 1 - r, y, wz + 1, wx + 1 - r, y + 1, wz + 1, wx + 1 - r, y + 1, wz}, back); }
+                }
+                vineTile = null; vineFlip = false;
             }
             case MarshintineNewBlocks.MARSHDUST_WIRE -> {
                 float p = MarshintineBlockStates.power(m) / 15f;
@@ -2580,9 +2593,10 @@ public final class MarshintineMeshBuilder {
         return (snap.getLocal(lx, y - 1, lz) & 0xFF) == MarshintineNewBlocks.MARSHDUST_WIRE && !OCCLUDER[snap.getLocal(lx, y, lz) & 0xFF];
     }
 
+    private int[] vineTile; private boolean vineFlip;
     private void vineFace(float[] q, boolean back) {
         if (back) q = new float[]{q[3], q[4], q[5], q[0], q[1], q[2], q[9], q[10], q[11], q[6], q[7], q[8]};
-        quad16(q, 15, 8, 0, 0, 1, 1);
+        if (vineTile != null) { if (vineFlip) quad16(q, vineTile[0], vineTile[1], 1, 0, 0, 1); else quad16(q, vineTile[0], vineTile[1], 0, 0, 1, 1); } else quad16(q, 15, 8, 0, 0, 1, 1);
     }
 
     /** Upward-facing quad only (used for the repeater top). */

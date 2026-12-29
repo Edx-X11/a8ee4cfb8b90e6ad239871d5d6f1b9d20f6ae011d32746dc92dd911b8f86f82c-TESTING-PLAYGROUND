@@ -1095,4 +1095,8 @@ game.register_items([
     { id: 1218, key: "window_box", name: "WINDOW BOX", icon: [9, 65543], stack: 64, category: :decoration },
     { id: 1219, key: "bunting", name: "BUNTING", icon: [10, 65543], stack: 64, category: :decoration },
     { id: 1220, key: "braided_rug", name: "BRAIDED RUG", icon: [11, 65543], stack: 64, category: :decoration },
+    { id: 1221, key: "iron_lantern", name: "IRON LANTERN", icon: [12, 65543], stack: 64, category: :decoration },
+    { id: 1222, key: "copper_lantern", name: "COPPER LANTERN", icon: [13, 65543], stack: 64, category: :decoration },
+    { id: 1223, key: "iron_chain", name: "IRON CHAIN", icon: [14, 65543], stack: 64, category: :decoration },
+    { id: 1224, key: "copper_chain", name: "COPPER CHAIN", icon: [15, 65543], stack: 64, category: :decoration },
 ])

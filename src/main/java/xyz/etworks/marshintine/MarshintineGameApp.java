@@ -2652,6 +2652,11 @@ public final class MarshintineGameApp {
         int flat = chunkWorld.getFlatIfLoaded(x, y, z), held = menu.invCounts[selectedSlot] > 0 ? menu.invIds[selectedSlot] & 0xFFFF : 0;
         boolean sneak = windowHandle != 0 && GameOptions.isDown(windowHandle, GameOptions.Key.SNEAK);
         String key = MarshintineStorage.chestKey(x, y, z);
+        if (MarshintineLanterns.isLantern(flat) && held == 0) {   /* v0.1.195 a lantern: change its glow, or (sneaking) hang it up / stand it down */
+            int m = chunkWorld.getMeta(x, y, z);
+            m = sneak ? m ^ MarshintineLanterns.HANGING : MarshintineLanterns.withColour(m, MarshintineLanterns.colour(m) + 1);
+            chunkWorld.setMeta(x, y, z, m); net.sendBlock(x, y, z, flat); SoundEngine.playBlock(PLANKS, false); swingTimer = 1f; return true;
+        }
         if (MarshintineHome.seat(flat) && held == 0 && chairSeat == null && riding == null && piloting == null && !sneak) {   /* v0.1.191 sit down */
             chairSeat = new int[]{x, y, z}; swingTimer = 0f; chat.addMessage("SNEAK TO STAND UP"); return true;
         }

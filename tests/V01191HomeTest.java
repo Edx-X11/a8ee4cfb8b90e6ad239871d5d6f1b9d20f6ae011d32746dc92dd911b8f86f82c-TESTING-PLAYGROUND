@@ -21,7 +21,7 @@ public class V01191HomeTest {
         check("names", "CROFT CHAIR".equals(MarshintineItemRegistry.get(1213).displayName) && "STONE FIREPLACE".equals(MarshintineItemRegistry.get(1217).displayName) && "BRAIDED RUG".equals(MarshintineItemRegistry.get(1220).displayName));
         check("rug and bunting are walked through, the rest are solid", MarshintineFlatBlocks.carrier(1220) == 230 && MarshintineFlatBlocks.carrier(1219) == 230 && MarshintineFlatBlocks.carrier(1215) == 195);
         check("the fireplace gives light", MarshintineFlatBlocks.carrier(1217) == 58 && MarshintineBlockData.lightLevel(58) >= 14);
-        check("items.rbis and IDS.md", Files.readString(Paths.get("data/marshintine_items.rbis")).contains("{ id: 1220, key: \"braided_rug\"") && Files.readString(Paths.get("IDS.md")).contains("| 1217 | stone_fireplace |") && Files.readString(Paths.get("IDS.md")).contains("item and block 1221"));
+        check("items.rbis and IDS.md", Files.readString(Paths.get("data/marshintine_items.rbis")).contains("{ id: 1220, key: \"braided_rug\"") && Files.readString(Paths.get("IDS.md")).contains("| 1217 | stone_fireplace |") && Files.readString(Paths.get("IDS.md")).matches("(?s).*item and block 12[2-9][0-9].*"));
         check("tiles follow the kettle's", MarshintineHome.TILE_FIRST == MarshintineCozy.TILE_LAST + 1);
 
         int P = 10, S = 12, W = 30;

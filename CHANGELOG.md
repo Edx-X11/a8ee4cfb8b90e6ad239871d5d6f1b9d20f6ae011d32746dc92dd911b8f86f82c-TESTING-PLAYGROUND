@@ -18,6 +18,16 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.195: Lanterns, Chains and Rose Vines
+
+- **New lanterns** in iron and copper: metal cages with glass panes and a glowing heart. Craft four Cobalt Ingots (or Copper Coins) in a plus round a Rose Torch to make two.
+- **Pick the glow:** use a lantern with an empty hand to step through warm and all thirteen torch colours. The light it throws on the room changes colour too.
+- **Hang them up:** sneak and use a lantern to hang it from the block above, or stand it back down.
+- **Iron and copper chains** to hang lanterns at any height (an ingot or coin, a stick, another ingot or coin makes four). You can walk through them.
+- **Highland Rose Vines:** vines have all-new art. Winding stems and ivy-like leaves with gaps where the wall shows through, strands that thin out at their ends, and wild roses on about one vine in four.
+- 21 new checks.
+- Removed Attam.
+
 ## Alpha v0.1.194: Named Wares
 
 - **Resource packs can give items their own pictures** by the name you gave them at the anvil, or whether they're enchanted. Name a sword "Old Morag", and a pack can draw it as Old Morag.

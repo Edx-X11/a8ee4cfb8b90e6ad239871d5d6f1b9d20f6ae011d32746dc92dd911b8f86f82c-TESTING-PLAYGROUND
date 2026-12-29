@@ -148,32 +148,28 @@ public final class MarshintineHome {
         for (int t = TILE_FIRST; t <= TILE_LAST; t++) { int[] at = MarshintineAtlasExt.tile(t); put(sheet, w, at[0] * cell, at[1] * cell, cell, face(t, cell)); }
     }
     /** Icons: the model drawn from the front, three quarters up (a simple orthographic projection of its parts). */
-    public static int[] iconAt(int id, int S) {
+    public static int[] iconAt(int id, int S) { return iconFromParts(parts(id, 2), S, (tile, size) -> tile >= TILE_FIRST && tile <= TILE_LAST ? face(tile, size) : MarshintineCozy.face(tile, size)); }
+    /** v0.1.195: draws any model's parts (turned to face +z) as an icon; faces gives a tile's picture. */
+    public static int[] iconFromParts(List<float[]> parts, int S, java.util.function.BiFunction<Integer, Integer, int[]> faces) {
         int[] t = new int[S * S]; float[] zb = new float[S * S]; Arrays.fill(zb, -1e9f);
-        List<float[]> parts = parts(id, 2);
+        float minX = 1e9f, maxX = -1e9f, minY = 1e9f, maxY = -1e9f;
+        for (float[] q : parts) { minX = Math.min(minX, q[0]); maxX = Math.max(maxX, q[3]); minY = Math.min(minY, q[1] * 0.8f + (16 - q[5]) * 0.3f); maxY = Math.max(maxY, q[4] * 0.8f + (16 - q[2]) * 0.3f); }
+        float span = Math.max(maxX - minX, maxY - minY) * 1.08f, cx = (minX + maxX) / 2, cy = (minY + maxY) / 2;
         for (float[] q : parts) {
-            int tile = (int) q[6]; int[] tex = tile == MarshintineLarder.T_FIRE ? null : MarshintineCozy.owns(id) || owns(id) ? (tile >= TILE_FIRST && tile <= TILE_LAST ? face(tile, 16) : MarshintineCozy.face(tile, 16)) : null;
+            int tile = (int) q[6]; int[] tex = tile == MarshintineLarder.T_FIRE ? null : faces.apply(tile, 16);
             for (int y = 0; y < S; y++) for (int x = 0; x < S; x++) {
-                // view: x right, up = y*0.8 + z*0.45 (looking a little down onto the front, which faces +z after turning by 2)
-                float wx = (x + 0.5f) / S * 20 - 2, wy = (1 - (y + 0.5f) / S) * 20 - 2;
-                // top face
-                float zTop = q[5], yTop = q[4];
-                float sy = yTop * 0.8f + (16 - zTop) * 0.3f;
-                // front face: z = q[5] (facing +z), spans y0..y1
-                if (wx >= q[0] && wx <= q[3]) {
-                    float fy0 = q[1] * 0.8f + (16 - q[5]) * 0.3f, fy1 = q[4] * 0.8f + (16 - q[5]) * 0.3f;
-                    float ty0 = fy1, ty1 = q[4] * 0.8f + (16 - q[2]) * 0.3f;
-                    float depth; int base; float shadeK;
-                    if (wy >= fy0 && wy <= fy1) { depth = q[5]; shadeK = 0.82f; }
-                    else if (wy > ty0 && wy <= ty1) { depth = q[5] - (wy - ty0) / 0.3f; shadeK = 1.0f; }
-                    else continue;
-                    if (depth < zb[y * S + x]) continue;
-                    zb[y * S + x] = depth;
-                    int tx = tex == null ? 0xFFFFE090 : tex[((int) (wy * 4) & 15) * 16 + ((int) (wx * 4) & 15)];
-                    float k = q[10] == 1 ? 1 : 1; base = 0xFF000000 | (cl(((tx >> 16) & 255) * q[7] * shadeK) << 16) | (cl(((tx >> 8) & 255) * q[8] * shadeK) << 8) | cl((tx & 255) * q[9] * shadeK);
-                    t[y * S + x] = base;
-                }
-                if (sy < -100) break;
+                float wx = cx + ((x + 0.5f) / S - 0.5f) * span, wy = cy + (0.5f - (y + 0.5f) / S) * span;
+                if (wx < q[0] || wx > q[3]) continue;
+                float fy0 = q[1] * 0.8f + (16 - q[5]) * 0.3f, fy1 = q[4] * 0.8f + (16 - q[5]) * 0.3f, ty1 = q[4] * 0.8f + (16 - q[2]) * 0.3f;
+                float depth, shadeK;
+                if (wy >= fy0 && wy <= fy1) { depth = q[5]; shadeK = 0.82f; }
+                else if (wy > fy1 && wy <= ty1) { depth = q[5] - (wy - fy1) / 0.3f; shadeK = 1.0f; }
+                else continue;
+                if (depth < zb[y * S + x]) continue;
+                int tx = tex == null ? 0xFFFFE090 : tex[((int) (wy * 4) & 15) * 16 + ((int) (wx * 4) & 15)];
+                if ((tx >>> 24) == 0) continue;
+                zb[y * S + x] = depth;
+                t[y * S + x] = 0xFF000000 | (cl(((tx >> 16) & 255) * q[7] * shadeK) << 16) | (cl(((tx >> 8) & 255) * q[8] * shadeK) << 8) | cl((tx & 255) * q[9] * shadeK);
             }
         }
         outline(t, S);

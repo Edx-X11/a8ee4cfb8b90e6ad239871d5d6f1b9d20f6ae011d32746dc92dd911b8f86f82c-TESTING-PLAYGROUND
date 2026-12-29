@@ -109,3 +109,19 @@ Two more switches in **Options → Effects**, both **off** by default:
 - Ids: 1205 Copper Kettle, 1206 Teacup, 1207–1211 teas, 1212 Croft Stove. Tiles 456–460 (copper, cast iron, glazed cup, tea, brass).
 - Kettles are saved in the realm's `data/larder.txt` as `K <key> <water 0/1> <sprig> <tea> <seconds> <cups>` lines, beside the pots.
 - Options: `fx.halos`, `fx.critters`, `fx.dof` (0–2), `fx.grade` (0–2) in `options.properties`.
+
+
+## Lanterns, chains and Highland Rose Vines (v0.1.195)
+
+![Lanterns and rose vines](../screenshots/lanterns-and-vines.png)
+
+**Lanterns.** Iron Lanterns and Copper Lanterns are little cages of metal and glass with a glowing heart.
+- *Iron Lantern:* four Cobalt Ingots in a plus round a Rose Torch makes two.
+- *Copper Lantern:* four Copper Coins in a plus round a Rose Torch makes two.
+- Use a lantern with an empty hand to change its glow. It goes through warm (the default) and all thirteen torch colours, and the light it throws on the room changes colour too.
+- Sneak and use it to hang it up (a short hook reaches to the block above) or stand it back down.
+- Lanterns face the way you were looking when you placed them.
+
+**Chains.** Iron Chain (a Cobalt Ingot over a Stick over a Cobalt Ingot) and Copper Chain (the same with Copper Coins) make four each. They are thin, you can walk through them, and they hang lanterns at any height.
+
+**Highland Rose Vines.** Vines have all-new art: winding stems with ivy-like leaves, gaps where the wall shows through, and a strand that thins out into a few last leaves where it ends. About one vine block in four carries wild roses with golden hearts, scattered at random. The leaves still take the colour of the biome they grow in.
