@@ -72,3 +72,8 @@ This release also repaints three more faces at full detail: **dark slate bricks*
 ![The glass family](../screenshots/glass-family.png)
 
 All 22 glasses (rippled, frosted, crown, diamond-leaded, reinforced, old and the sixteen tints) are now painted at full detail over the sheet's own glass picture: its wooden frame, iron corners and light streaks. Before, they were built from a 16-pixel copy of it. Each keeps its own character: rippled bands of light, milky frost, the crown's bullseye, small diamond panes in lead, a cast wire grid, old green glass full of bubbles, and colour stained right through.
+
+
+## Metalwork and doors (0.1.213)
+
+The last named faces still on 16-pixel art are remastered at full detail, each keeping its own design: all nine sets of bars, copper glass, copper doors and trapdoors in their four weathering stages, the glass doors and trapdoors, the timber door and the drystane coping. Each picture is doubled twice with Scale2x so every bar, pane and plank stays where it was. It then gets bevelled edges lit from the upper left and its material's surface: brushed metal with glints, rust on rusted iron, verdigris that gathers in the crevices as copper weathers, wood grain, streaked glass and grained stone. A resource pack's own pictures are left alone.

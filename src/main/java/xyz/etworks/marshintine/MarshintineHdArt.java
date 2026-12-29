@@ -57,6 +57,7 @@ public final class MarshintineHdArt {
                 if (seen > 64) for (int g = 0; g < MarshintineGlassworks.GLASSES; g++) put(sheet, w, cell, MarshintineGlassworks.TILE_FIRST + g, glass(g, base));
             }
         }
+        MarshintineHdArt2.paintTerrain(sheet, w, cell);   /* v0.1.213 metalwork and doors remastered */
     }
 
     static int argb(int a, double r, double g, double b) { return (Math.max(0, Math.min(255, a)) << 24) | (c(r) << 16) | (c(g) << 8) | c(b); }
