@@ -106,6 +106,7 @@ section per fix (what broke, where, what must stay). Read the newest ones before
 - v0.1.209 Glass at Full Detail: the whole glass family repainted over the sheet's own glass.
 - v0.1.210 Mountain Goats: feral goats, goat horns, drinking horns with ale, mead, whisky or potions, and 27 horns to blow.
 - v0.1.211 Champions: the three champions as real fights with their own bodies, sizes and moves; bigger, detailed goats.
+- v0.1.212 Cute Goats: goats redrawn stylised and cute, with painted faces.
 - Next: more polish (hand-repaint the weakest faces at full detail; tune the individual sounds), then authenticator 2FA with our own QR drawer; then carpentry frames (shaping tiers from wood to the highest tools), Highland Minds (senses, memory, needs, moods and personalities for every mob) with the wildlife, and the industry machines. Vulkan approved (LWJGL Vulkan + MoltenVK), after the Fast Lane renderer work. Marshintine Development Art is updated whenever new art is added.
 - Then:
   brewing and the copper still, pack sync and Server Textures for servers.

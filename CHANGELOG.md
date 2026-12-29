@@ -18,6 +18,12 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.212: Cute Goats
+
+- **Goats redrawn in a cleaner, cuter, chunkier style:** bright clean coats (white, soft black, warm brown and piebald) with a long-haired skirt, sturdy legs, and a big head with a painted face: big dark eyes with a shine, rosy cheeks, a pale blaze on dark coats, a short snout with a pink nose and a little smile, ears out to the sides and a cream beard. Their horns sweep back; a billy's are longer and curve.
+- **Kids** are all head, with no horns yet.
+- Removed Attam.
+
 ## Alpha v0.1.211: Champions
 
 - **Champions are a real fight now.** You can hit them, they hit back, and they leave a reward when they fall.
