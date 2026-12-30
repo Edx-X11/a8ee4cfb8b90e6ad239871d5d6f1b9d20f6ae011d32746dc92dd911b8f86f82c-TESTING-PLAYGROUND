@@ -1173,4 +1173,5 @@ game.register_items([
     { id: 1296, key: "wind_turbine", name: "WIND TURBINE", icon: [7, 65548], stack: 64, category: :building_materials },
     { id: 1297, key: "bellows", name: "BELLOWS", icon: [8, 65548], stack: 64, category: :building_materials },
     { id: 1298, key: "screw_press", name: "SCREW PRESS", icon: [9, 65548], stack: 64, category: :building_materials },
+    { id: 1299, key: "mixing_vat", name: "MIXING VAT", icon: [10, 65548], stack: 64, category: :building_materials },
 ])

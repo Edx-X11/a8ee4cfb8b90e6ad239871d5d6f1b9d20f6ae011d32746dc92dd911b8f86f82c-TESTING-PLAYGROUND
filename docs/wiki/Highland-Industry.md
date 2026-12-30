@@ -1,6 +1,6 @@
 # Highland Industry
 
-*Part one, "Wheels and Shafts", Alpha v0.1.222. Part two, "Crank, Hammer and Harvest", Alpha v0.1.223. Part three: the Bore Rig (Alpha v0.1.224), belts and chutes (v0.1.225), the winnowing fan (v0.1.226), the Delving Frame and the Spoil Vault (v0.1.227), the Stone Grinder, Pebble Paving and the Void link (v0.1.228). The Power Update (v0.1.229). Part four: the Bellows (v0.1.230) and the Screw Press (v0.1.231).*
+*Part one, "Wheels and Shafts", Alpha v0.1.222. Part two, "Crank, Hammer and Harvest", Alpha v0.1.223. Part three: the Bore Rig (Alpha v0.1.224), belts and chutes (v0.1.225), the winnowing fan (v0.1.226), the Delving Frame and the Spoil Vault (v0.1.227), the Stone Grinder, Pebble Paving and the Void link (v0.1.228). The Power Update (v0.1.229). Part four: the Bellows (v0.1.230), the Screw Press (v0.1.231) and the Mixing Vat (v0.1.232).*
 
 Inspired by the feel of mechanical-power mods like Create, Better Than Wolves and IndustrialCraft, done our own way: our own names, code and art.
 
@@ -172,6 +172,17 @@ Set a pair of bellows **beside a Rose Kiln** (any side, facing it looks best) an
 | Rowan Berries | 2 Berry Dye |
 
 Feed it like the other machines: by hand, from a chest on top, or by belt or chute. Take its work from a chest below or a chute.
+
+## The Mixing Vat (v0.1.232)
+
+**Craft:** Timber Planks either side of an empty top, a Cobalt Ingot either side of a Timber Axle, three Timber Planks. It needs **3** power and colours one piece every **two seconds** at full speed.
+
+The vat colours **Heather Wool** and **white harling** with a dye, just as the crafting grid would, but **each dye colours four** instead of one.
+
+- Give it something to colour (by hand, from a chest on top, or by belt or chute) and **a dye**. The dye is held apart from what it colours, and the vat holds enough dye for 256 at a time.
+- Any dye the grid takes works, and so do the natural colourings: charcoal for black, bone for white, and the rest.
+- **One dye at a time:** once its dye runs out you can give it another colour.
+- The liquid in the vat shows its dye's colour. Take the coloured wool or harling from a chest below or a chute.
 
 ## The kiln
 

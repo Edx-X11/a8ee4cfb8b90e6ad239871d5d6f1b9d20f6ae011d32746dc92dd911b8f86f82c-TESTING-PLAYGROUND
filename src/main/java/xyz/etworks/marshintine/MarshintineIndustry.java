@@ -76,6 +76,11 @@ import static org.lwjgl.opengl.GL11.*;
  * <p><b>Alpha v0.1.231 the Screw Press.</b> A timber press with a great iron screw (load 4, four seconds a piece):
  * raw hide into leather, honeycomb into two beeswax, loch sugar reeds into three sheets of paper, rowan berries into two
  * berry dye.</p>
+ *
+ * <p><b>Alpha v0.1.232 the Mixing Vat.</b> A hooped timber vat with a stirring paddle (load 3): give it Heather Wool
+ * or white harling and a dye, and it colours them two seconds a piece, as the crafting grid would, but each dye goes
+ * four times as far. Its dye is held apart from what it colours; both come by hand, from a chest above, or by belt or
+ * chute, and the liquid shows the dye's colour.</p>
  */
 public final class MarshintineIndustry {
     private MarshintineIndustry() {}
@@ -89,6 +94,9 @@ public final class MarshintineIndustry {
     public static final int BIOGEN = 1292, COMPOSTER = 1293, SOLAR = 1294, BATTERY = 1295, TURBINE = 1296;   /* v0.1.229 */
     public static final int BELLOWS = 1297;   /* v0.1.230 */
     public static final int PRESS = 1298;   /* v0.1.231 */
+    public static final int VAT = 1299;   /* v0.1.232 */
+    public static final float VAT_SECONDS = 2f, VAT_LOAD = 3f;
+    public static final int VAT_DYE_PIECES = 4, VAT_DYE_MAX = 256, VAT_WHITE_HARLING = 986;
     public static final float PRESS_SECONDS = 4f;
     public static final float BELLOWS_LOAD = 3f, BELLOWS_MAX = 3f;
     public static final float BIOGEN_POWER = 8f, SOLAR_POWER = 3f, BATTERY_RATE = 8f, BATTERY_CAPACITY = 4000f, COMPOST_SECONDS = 2f, COMPOSTER_LOAD = 2f;
@@ -121,13 +129,13 @@ public final class MarshintineIndustry {
     public static final int CAPACITY = 64;
     static final int W = MarshintineHome.T_WOOD, S = MarshintineHome.T_STONE, C = MarshintineHome.T_CLOTH, M = MarshintineLanterns.T_METAL;
 
-    public static boolean owns(int id) { return id >= FIRST && id <= LAST || id == BORE || id == BELT || id == CHUTE || id == FAN || id == DELVER || id == VAULT || id == GRINDER || id >= BIOGEN && id <= TURBINE || id == BELLOWS || id == PRESS; }
-    public static boolean isMachine(int id) { return id == MILLSTONE || id == SAW || id == HAMMER || id == HARVESTER || id == BORE || id == FAN || id == DELVER || id == GRINDER || id == COMPOSTER || id == BELLOWS || id == PRESS; }
+    public static boolean owns(int id) { return id >= FIRST && id <= LAST || id == BORE || id == BELT || id == CHUTE || id == FAN || id == DELVER || id == VAULT || id == GRINDER || id >= BIOGEN && id <= TURBINE || id == BELLOWS || id == PRESS || id == VAT; }
+    public static boolean isMachine(int id) { return id == MILLSTONE || id == SAW || id == HAMMER || id == HARVESTER || id == BORE || id == FAN || id == DELVER || id == GRINDER || id == COMPOSTER || id == BELLOWS || id == PRESS || id == VAT; }
     /** Items whose icons are drawn here (the grits and pebbles), as well as every industry block. */
     public static boolean drawsIcon(int id) { return owns(id) || isGrit(id) || id == PEBBLES; }
     public static boolean isGenerator(int id) { return id == WATERWHEEL || id == WINDMILL || id == CRANK || id == BIOGEN || id == SOLAR || id == TURBINE; }
     public static boolean isGrit(int id) { return id == COBALT_GRIT || id == ROSE_GRIT; }
-    static float load(int machine) { return machine == HAMMER ? HAMMER_LOAD : machine == BORE ? BORE_LOAD : machine == FAN ? FAN_LOAD : machine == DELVER ? DELVE_LOAD : machine == COMPOSTER ? COMPOSTER_LOAD : machine == BELLOWS ? BELLOWS_LOAD : LOAD; }
+    static float load(int machine) { return machine == HAMMER ? HAMMER_LOAD : machine == BORE ? BORE_LOAD : machine == FAN ? FAN_LOAD : machine == DELVER ? DELVE_LOAD : machine == COMPOSTER ? COMPOSTER_LOAD : machine == BELLOWS ? BELLOWS_LOAD : machine == VAT ? VAT_LOAD : LOAD; }
     /** Meta: an axle's axis (0 x, 1 y, 2 z); anything else's facing (0..3, as MarshintineBlockStates). */
     public static int axisOf(int flat, int meta) {
         if (flat == AXLE) return meta & 3;
@@ -160,6 +168,9 @@ public final class MarshintineIndustry {
                 MarshintineFlatBlocks.SHAPE_CUBE, false, PLANKS, PLANKS, 0));
         MarshintineFlatBlocks.def(new MarshintineFlatBlocks.Def(FAN, "winnowing_fan", "WINNOWING FAN", CARRIER, W, W, W,   /* v0.1.226 */
                 "Craft: Timber Planks over Timber Planks, a Timber Axle and Timber Planks, over Timber Planks, a Cobalt Ingot and Timber Planks. Driven by an axle (load 2): blows loose things along six blocks. Past water it washes them, past fire or lava it bakes them",
+                MarshintineFlatBlocks.SHAPE_CUBE, false, PLANKS, PLANKS, 0));
+        MarshintineFlatBlocks.def(new MarshintineFlatBlocks.Def(VAT, "mixing_vat", "MIXING VAT", CARRIER, W, W, W,   /* v0.1.232 */
+                "Craft: Timber Planks either side of an empty top, a Cobalt Ingot either side of a Timber Axle, three Timber Planks. Driven by an axle (load 3): colours Heather Wool and white harling with a dye, each dye going four times as far",
                 MarshintineFlatBlocks.SHAPE_CUBE, false, PLANKS, PLANKS, 0));
         MarshintineFlatBlocks.def(new MarshintineFlatBlocks.Def(PRESS, "screw_press", "SCREW PRESS", CARRIER, W, W, W,   /* v0.1.231 */
                 "Craft: Timber Planks either side of a Cobalt Ingot, Timber Planks either side of a Timber Axle, three Smooth Stone. Driven by an axle (load 4): raw hide into leather, honeycomb into beeswax, sugar reeds into paper, rowan berries into berry dye",
@@ -215,6 +226,7 @@ public final class MarshintineIndustry {
             if (p[0] == COBBLE && p[1] == COBBLE && p[2] == COBBLE && p[3] == COBALT && p[5] == COBALT && p[6] == COBBLE && p[7] == COBBLE && p[8] == COBBLE) return new int[]{GRINDER, 1};   /* v0.1.228 */
             if (planks(p[0]) && planks(p[1]) && planks(p[2]) && p[3] == HIDE && p[5] == HIDE && planks(p[6]) && p[7] == COBALT && planks(p[8])) return new int[]{BELLOWS, 1};   /* v0.1.230 */
             if (planks(p[0]) && p[1] == COBALT && planks(p[2]) && planks(p[3]) && planks(p[5]) && p[6] == SMOOTH && p[7] == SMOOTH && p[8] == SMOOTH) return new int[]{PRESS, 1};   /* v0.1.231 */
+            if (planks(p[0]) && p[1] == 0 && planks(p[2]) && p[3] == COBALT && p[5] == COBALT && planks(p[6]) && planks(p[7]) && planks(p[8])) return new int[]{VAT, 1};   /* v0.1.232 */
             if (p[0] == WINDMILL && p[1] == WINDMILL && p[2] == WINDMILL && p[3] == COBALT && p[5] == COBALT && p[6] == COBALT && p[7] == HOUSING && p[8] == COBALT) return new int[]{TURBINE, 1};   /* v0.1.229 */
         }
         if (p[0] == 0 && p[1] == COBALT && p[2] == 0 && planks(p[3]) && planks(p[4]) && planks(p[5]) && p[6] == STICK && p[7] == 0 && p[8] == STICK) return new int[]{SAW, 1};
@@ -237,6 +249,7 @@ public final class MarshintineIndustry {
             return null;
         }
         if (machine == COMPOSTER) return compostable(in) ? new int[]{BONE_MEAL, 1} : null;   /* v0.1.229 (one meal for every four put in) */
+        if (machine == VAT) return vatBase(in) ? new int[]{in, 1} : null;   /* v0.1.232 what it colours (the colour comes from its dye: see vatResult) */
         if (machine == PRESS) {   /* v0.1.231 */
             if (in == HIDE) return new int[]{LEATHER_ITEM, 1};
             if (in == HONEYCOMB) return new int[]{BEESWAX, 2};
@@ -267,7 +280,7 @@ public final class MarshintineIndustry {
     }
 
     /** One machine's load: what is in it, what is ready, and how far along the current piece is (for a composter, how many it has composted towards the next meal). */
-    public static final class Box { public int in, inCount, out, outCount, level; public float done; boolean empty() { return inCount <= 0 && outCount <= 0 && done <= 0 && level <= 0; } }
+    public static final class Box { public int in, inCount, out, outCount, level, dye, dyeLeft; public float done; boolean empty() { return inCount <= 0 && outCount <= 0 && done <= 0 && level <= 0 && dyeLeft <= 0; } }
     static final Map<String, Box> BOXES = new LinkedHashMap<>();
     static Path file;
     public static Box box(String key) { return BOXES.computeIfAbsent(key, k -> new Box()); }
@@ -276,6 +289,7 @@ public final class MarshintineIndustry {
     /** Advances one machine by dt seconds at the given speed (0..1); true when a piece came out. */
     public static boolean step(int machine, Box b, float speed, float dt) {
         if (machine == COMPOSTER) return compost(b, speed, dt);   /* v0.1.229 */
+        if (machine == VAT) return vatStep(b, speed, dt);   /* v0.1.232 */
         if (b.inCount <= 0 || speed <= 0f) return false;
         int[] r = work(machine, b.in);
         if (r == null) { b.done = 0f; return false; }
@@ -286,7 +300,7 @@ public final class MarshintineIndustry {
         if (b.inCount <= 0) { b.in = 0; b.inCount = 0; }
         return true;
     }
-    public static boolean working(int machine, Box b) { return b != null && b.inCount > 0 && work(machine, b.in) != null && (b.outCount == 0 || b.out == work(machine, b.in)[0]) && b.outCount + work(machine, b.in)[1] <= CAPACITY; }
+    public static boolean working(int machine, Box b) { if (machine == VAT) return vatReady(b); return b != null && b.inCount > 0 && work(machine, b.in) != null && (b.outCount == 0 || b.out == work(machine, b.in)[0]) && b.outCount + work(machine, b.in)[1] <= CAPACITY; }
 
     // ---- the turning network -------------------------------------------------------------------------------------------
     /** The world as the machines see it. */
@@ -493,6 +507,7 @@ public final class MarshintineIndustry {
             String ck = MarshintineStorage.chestKey(p[0], p[1], p[2]);
             Box b = box(ck);
             feedFromAbove(app, f, b, p[0], p[1], p[2]);
+            if (f == VAT) dyeFromAbove(app, b, p[0], p[1], p[2]);   /* v0.1.232 */
             if (step(f, b, s, dt)) SoundEngine.playBlock(f == SAW || f == PRESS ? PLANKS : f == GRINDER ? GRAVEL : 171, true);
             emptyBelow(app, b, p[0], p[1], p[2]);
             if (b.empty()) BOXES.remove(ck);
@@ -583,7 +598,16 @@ public final class MarshintineIndustry {
             return;
         }
         Box b = box(ck);
-        String name = flat == MILLSTONE ? "MILLSTONE" : flat == HAMMER ? "TRIP HAMMER" : flat == GRINDER ? "STONE GRINDER" : flat == COMPOSTER ? "COMPOSTER" : flat == PRESS ? "SCREW PRESS" : "SAW BENCH";
+        if (flat == VAT && held != 0 && colourant(held)) {   /* v0.1.232 */
+            if (!takesDye(b, held)) { app.chat.addMessage(b.dyeLeft >= VAT_DYE_MAX ? "THE MIXING VAT HAS ALL THE DYE IT CAN HOLD" : "THE MIXING VAT HAS " + itemName(b.dye) + " IN IT: ONE DYE AT A TIME"); return; }
+            int n = 0; while (n < app.menu.invCounts[app.selectedSlot] && takesDye(b, held)) { addDye(b, held); n++; }
+            if (!app.creative) { app.menu.invCounts[app.selectedSlot] -= n; if (app.menu.invCounts[app.selectedSlot] <= 0) { app.menu.invCounts[app.selectedSlot] = 0; app.menu.invIds[app.selectedSlot] = 0; app.menu.invTags[app.selectedSlot] = 0; } }
+            app.chat.addMessage("ADDED " + n + " " + itemName(held) + " TO THE MIXING VAT: ENOUGH FOR " + b.dyeLeft + (sp <= 0 ? ". IT NEEDS POWER" : ""));
+            solveT = 0f;
+            return;
+        }
+        if (flat == VAT && held == 0 && b.outCount <= 0) { app.chat.addMessage(b.dyeLeft > 0 ? "THE MIXING VAT HOLDS " + itemName(b.dye) + ", ENOUGH FOR " + b.dyeLeft + (b.inCount > 0 ? ", AND " + b.inCount + " " + itemName(b.in) + " TO COLOUR" : ". GIVE IT HEATHER WOOL OR WHITE HARLING") + " (" + power + ")" : "THE MIXING VAT IS EMPTY (" + power + "). GIVE IT HEATHER WOOL OR WHITE HARLING AND A DYE: EACH DYE COLOURS FOUR"); return; }
+        String name = flat == MILLSTONE ? "MILLSTONE" : flat == HAMMER ? "TRIP HAMMER" : flat == GRINDER ? "STONE GRINDER" : flat == COMPOSTER ? "COMPOSTER" : flat == PRESS ? "SCREW PRESS" : flat == VAT ? "MIXING VAT" : "SAW BENCH";
         if (held != 0 && work(flat, held) != null) {
             if (b.inCount > 0 && b.in != held) { app.chat.addMessage("THE " + name + " IS WORKING " + itemName(b.in) + ": ONE KIND AT A TIME"); return; }
             int n = Math.min(app.menu.invCounts[app.selectedSlot], CAPACITY - b.inCount);
@@ -596,7 +620,7 @@ public final class MarshintineIndustry {
         }
         if (b.outCount > 0) { app.menu.giveOrDrop(b.out, b.outCount); app.chat.addMessage("TOOK " + b.outCount + " " + itemName(b.out)); b.outCount = 0; b.out = 0; return; }
         if (b.inCount > 0) { app.chat.addMessage("THE " + name + " IS WORKING " + b.inCount + " " + itemName(b.in) + ": " + power); return; }
-        app.chat.addMessage("THE " + name + " IS EMPTY (" + power + "). " + (flat == MILLSTONE ? "IT GRINDS COBBLESTONE, GRAVEL, SANDSTONE AND BONES" : flat == HAMMER ? "IT CRUSHES DEEP COBALT ORE AND ROSE CRYSTAL INTO GRIT" : flat == GRINDER ? "IT ROLLS STONE, COBBLESTONE AND GRAVEL INTO PEBBLES" : flat == COMPOSTER ? "FOUR LEAVES, SEEDS OR CROPS MAKE A BONE MEAL" : flat == PRESS ? "IT PRESSES RAW HIDE, HONEYCOMB, SUGAR REEDS AND ROWAN BERRIES" : "IT CUTS LOGS AND PLANKS"));
+        app.chat.addMessage("THE " + name + " IS EMPTY (" + power + "). " + (flat == MILLSTONE ? "IT GRINDS COBBLESTONE, GRAVEL, SANDSTONE AND BONES" : flat == HAMMER ? "IT CRUSHES DEEP COBALT ORE AND ROSE CRYSTAL INTO GRIT" : flat == GRINDER ? "IT ROLLS STONE, COBBLESTONE AND GRAVEL INTO PEBBLES" : flat == COMPOSTER ? "FOUR LEAVES, SEEDS OR CROPS MAKE A BONE MEAL" : flat == PRESS ? "IT PRESSES RAW HIDE, HONEYCOMB, SUGAR REEDS AND ROWAN BERRIES" : flat == VAT ? "IT COLOURS HEATHER WOOL AND WHITE HARLING WITH A DYE" : "IT CUTS LOGS AND PLANKS"));
     }
     static String fmt(float f) { return f == Math.floor(f) ? String.valueOf((int) f) : String.format(Locale.ROOT, "%.1f", f); }
     static String itemName(int id) { MarshintineItemRegistry.ItemDef d = MarshintineItemRegistry.get(id); return d == null ? "?" : d.displayName; }
@@ -629,6 +653,7 @@ public final class MarshintineIndustry {
                     b.in = Integer.parseInt(p[1]); b.inCount = clamp(Integer.parseInt(p[2])); b.out = Integer.parseInt(p[3]); b.outCount = clamp(Integer.parseInt(p[4]));
                     float d = Float.parseFloat(p[5]); b.done = Float.isFinite(d) ? Math.max(0f, Math.min(600f, d)) : 0f;   /* v0.1.229 a generator's fire keeps its seconds */
                     if (p.length > 6) b.level = Math.max(0, Math.min(COMPOST_PER_MEAL - 1, Integer.parseInt(p[6])));
+                    if (p.length > 8) { int dy = Integer.parseInt(p[7]), dl = Integer.parseInt(p[8]); if (colourant(dy) && dl > 0) { b.dye = dy; b.dyeLeft = Math.min(VAT_DYE_MAX, dl); } }   /* v0.1.232 */
                     if (MarshintineItemRegistry.get(b.in) == null) { b.in = 0; b.inCount = 0; }
                     if (MarshintineItemRegistry.get(b.out) == null) { b.out = 0; b.outCount = 0; }
                     if (!b.empty()) BOXES.put(p[0], b);
@@ -643,7 +668,7 @@ public final class MarshintineIndustry {
         saveBatteries();   /* v0.1.229 */
         if (file == null) return;
         List<String> lines = new ArrayList<>();
-        for (Map.Entry<String, Box> e : BOXES.entrySet()) { Box b = e.getValue(); if (!b.empty()) lines.add(e.getKey() + " " + b.in + " " + b.inCount + " " + b.out + " " + b.outCount + " " + b.done + " " + b.level); }
+        for (Map.Entry<String, Box> e : BOXES.entrySet()) { Box b = e.getValue(); if (!b.empty()) lines.add(e.getKey() + " " + b.in + " " + b.inCount + " " + b.out + " " + b.outCount + " " + b.done + " " + b.level + " " + b.dye + " " + b.dyeLeft); }
         try { MarshintineRegionStorage.writeAtomic(file, lines); } catch (Exception ex) { System.err.println("[INDUSTRY] " + ex); }
     }
 
@@ -971,6 +996,12 @@ public final class MarshintineIndustry {
             if (!simulate && app.social != null) app.social.containerChanged(ck);
             return true;
         }
+        if (flat == VAT && colourant(id)) {   /* v0.1.232 a dye into the vat's dye */
+            String ck = MarshintineStorage.chestKey(x, y, z);
+            if (!takesDye(BOXES.get(ck), id)) return false;
+            if (!simulate) addDye(box(ck), id);
+            return true;
+        }
         if (isMachine(flat) || flat == BIOGEN) {
             String ck = MarshintineStorage.chestKey(x, y, z);
             if (canLoad(flat, BOXES.get(ck), id, 1) < 1) return false;
@@ -1101,6 +1132,53 @@ public final class MarshintineIndustry {
         if (l.size() > 6) sb.append(" AND ").append(l.size() - 6).append(" MORE KINDS");
         sb.append(". HOLD SOMETHING AND USE IT TO TAKE A STACK");
         app.chat.addMessage(sb.toString());
+    }
+
+    // ---- the mixing vat (v0.1.232) ------------------------------------------------------------------------------------
+    /** What the vat colours: Heather Wool and white harling. */
+    public static boolean vatBase(int id) { return id == WOOL || id == VAT_WHITE_HARLING; }
+    /** A dye (or a natural colouring, as bone, wheat, peat or charcoal) that the crafting grid colours Heather Wool with. */
+    public static boolean colourant(int id) {
+        if (id <= 0 || vatBase(id)) return false;
+        int[] r = MarshintineColour.recipe(new int[]{WOOL, id}, 1, 2);
+        return r != null && MarshintineColour.isWool(r[0]);
+    }
+    /** What one piece of this becomes with this dye (as the crafting grid would), or null when they don't go together. */
+    public static int[] vatResult(int base, int dye) {
+        if (!vatBase(base) || !colourant(dye)) return null;
+        int[] r = MarshintineColour.recipe(new int[]{base, dye}, 1, 2);
+        return r == null || r[0] == base ? null : new int[]{r[0], 1};
+    }
+    public static boolean takesDye(Box b, int dye) { return colourant(dye) && (b == null || b.dyeLeft <= 0 || b.dye == dye) && (b == null ? 0 : b.dyeLeft) + VAT_DYE_PIECES <= VAT_DYE_MAX; }
+    public static void addDye(Box b, int dye) { if (b.dyeLeft <= 0) b.dye = dye; b.dyeLeft += VAT_DYE_PIECES; }
+    static boolean vatReady(Box b) {
+        if (b == null || b.inCount <= 0 || b.dyeLeft <= 0) return false;
+        int[] r = vatResult(b.in, b.dye);
+        return r != null && (b.outCount == 0 || b.out == r[0]) && b.outCount + 1 <= CAPACITY;
+    }
+    /** Colours one piece every VAT_SECONDS, using one share of its dye. True when one came out. */
+    static boolean vatStep(Box b, float speed, float dt) {
+        if (speed <= 0 || !vatReady(b)) return false;
+        b.done += dt * speed / VAT_SECONDS;
+        if (b.done < 1f) return false;
+        b.done = 0f;
+        int[] r = vatResult(b.in, b.dye);
+        b.inCount--; if (b.inCount <= 0) { b.in = 0; b.inCount = 0; }
+        b.dyeLeft--; if (b.dyeLeft <= 0) { b.dyeLeft = 0; b.dye = 0; }
+        b.out = r[0]; b.outCount++;
+        return true;
+    }
+    static void dyeFromAbove(MarshintineGameApp app, Box b, int x, int y, int z) {
+        if (!MarshintineChests.isChest(app.chunkWorld.getBlockIfLoaded(x, y + 1, z) & 0xFF)) return;
+        String ck = MarshintineStorage.chestKey(x, y + 1, z);
+        int[] ids = app.menu.chestIds.get(ck), counts = app.menu.chestCounts.get(ck);
+        if (ids == null || counts == null || b.dyeLeft > VAT_DYE_PIECES) return;   /* keep a little ahead, not the whole chest */
+        for (int i = 0; i < ids.length; i++) {
+            if (counts[i] <= 0 || !takesDye(b, ids[i])) continue;
+            addDye(b, ids[i]); counts[i]--; if (counts[i] <= 0) { counts[i] = 0; ids[i] = 0; }
+            if (app.social != null) app.social.containerChanged(ck);
+            return;
+        }
     }
 
     // ---- the bellows (v0.1.230) ---------------------------------------------------------------------------------------
@@ -1542,6 +1620,11 @@ public final class MarshintineIndustry {
                 l.add(p(1, 0, 3, 15, 4, 13, S, STONE, 0.9f)); l.add(p(5, 4, 1, 11, 7, 7, M, IRON, 0.95f));   /* the bed and its anvil */
                 l.add(p(1, 4, 11, 4, 14, 14, W, DARK, 1f)); l.add(p(12, 4, 11, 15, 14, 14, W, DARK, 1f)); l.add(p(1, 12, 11, 15, 14, 14, W, OAK, 0.95f));   /* the frame the helve swings in */
             }
+            case VAT -> {   /* v0.1.232 a round-ish timber vat of staves, iron hoops */
+                l.add(p(2, 0, 2, 14, 1.5f, 14, W, DARK, 1f));
+                l.add(p(1, 0, 3, 3, 13, 13, W, OAK, 1f)); l.add(p(13, 0, 3, 15, 13, 13, W, OAK, 1f)); l.add(p(3, 0, 1, 13, 13, 3, W, OAK, 0.95f)); l.add(p(3, 0, 13, 13, 13, 15, W, OAK, 0.95f));
+                for (float yy : new float[]{2.5f, 9.5f}) { l.add(p(0.6f, yy, 2.6f, 3.2f, yy + 1, 13.4f, M, IRON, 0.9f)); l.add(p(12.8f, yy, 2.6f, 15.4f, yy + 1, 13.4f, M, IRON, 0.9f)); l.add(p(2.6f, yy, 0.6f, 13.4f, yy + 1, 3.2f, M, IRON, 0.9f)); l.add(p(2.6f, yy, 12.8f, 13.4f, yy + 1, 15.4f, M, IRON, 0.9f)); }
+            }
             case PRESS -> {   /* v0.1.231 a stone bed, two timber cheeks and a crown beam */
                 l.add(p(0, 0, 0, 16, 3, 16, S, STONE, 0.88f)); l.add(p(3, 3, 3, 13, 4, 13, W, DARK, 0.9f));
                 l.add(p(0, 3, 5, 3, 16, 11, W, OAK, 1f)); l.add(p(13, 3, 5, 16, 16, 11, W, OAK, 1f));
@@ -1671,6 +1754,7 @@ public final class MarshintineIndustry {
             case SAW -> { for (int k = 0; k < 2; k++) s[k].add(p(7.6f, 6, 3, 8.4f, 16, 13, M, IRON, k == 0 ? 1.15f : 1.05f)); }   /* the blade, round in two squares */
             case CRANK -> { s[0].add(p(7, 6, 7, 9, 9, 9, W, DARK, 1f)); s[0].add(p(7, 7, 7, 15, 9, 9, W, OAK, 1f)); s[0].add(p(13.5f, 9, 7, 15.5f, 14, 9, W, OAK, 1.05f)); }   /* the arm and its handle */
             case HAMMER -> { s[0].add(p(7, 11, 3, 9, 13, 13.5f, W, OAK, 1f)); s[0].add(p(5.5f, 7.5f, 2, 10.5f, 12.5f, 6, M, IRON, 1f)); }   /* the helve and its head */
+            case VAT -> { s[0].add(p(7.2f, 6, 7.2f, 8.8f, 17, 8.8f, W, DARK, 1f)); s[0].add(p(4, 7, 7.5f, 12, 10, 8.5f, W, OAK, 1f)); }   /* the stirring paddle */
             case PRESS -> { s[0].add(p(7, 7, 7, 9, 16.5f, 9, M, IRON, 1f)); s[0].add(p(3.5f, 5, 3.5f, 12.5f, 7, 12.5f, W, OAK, 1f)); s[0].add(p(4, 16.5f, 7.4f, 12, 17.5f, 8.6f, M, IRON, 1f)); }   /* the screw, its platen and the tommy bar */
             case BELLOWS -> { s[0].add(p(1.6f, 2, 4, 14.4f, 7, 14.4f, C, LEATHER, 1f)); s[0].add(p(1, 7, 3, 15, 9, 15, W, OAK, 1f)); }   /* the bag and top board, pumping (render) */
             case BIOGEN -> { for (int k = 0; k < 4; k++) s[0].add(rot(p(7.4f, 8, 16.2f, 8.6f, 14.5f, 17.2f, M, IRON, 1f), k)); s[0].add(p(6.5f, 6.5f, 16, 9.5f, 9.5f, 17.6f, M, IRON, 1.05f)); }   /* a flywheel on its back */
@@ -1731,10 +1815,19 @@ public final class MarshintineIndustry {
                 if (id == BELLOWS) { float squeeze = 0.55f + 0.45f * Math.abs((float) Math.cos(Math.toRadians(ang * 1.5))); glTranslated(0, -0.375, 0); glScalef(1f, squeeze, 1f); glTranslated(0, 0.375, 0); }   /* v0.1.230 the bag squeezes and fills */
                 else if (id == HAMMER) { glTranslated(0, 0.25, 0.25); glRotatef(Math.abs((float) Math.sin(Math.toRadians(ang * 2))) * 28f, 1, 0, 0); glTranslated(0, -0.25, -0.25); }   /* the helve lifts and falls */
                 else if (id == MILLSTONE || id == HOUSING || id == CRANK || id == BORE) glRotatef(spin, 0, 1, 0);
-                else if (id == COMPOSTER || id == BATTERY || id == PRESS) glRotatef(spin, 0, 1, 0);   /* v0.1.229 (and the press's screw, v0.1.231) */ else if (id == SAW || id == GRINDER) glRotatef(spin, 1, 0, 0); else glRotatef(spin, 0, 0, 1);
+                else if (id == COMPOSTER || id == BATTERY || id == PRESS) glRotatef(spin, 0, 1, 0);
+                else if (id == VAT) glRotatef(spin, 0, 1, 0);   /* v0.1.232 */   /* v0.1.229 (and the press's screw, v0.1.231) */ else if (id == SAW || id == GRINDER) glRotatef(spin, 1, 0, 0); else glRotatef(spin, 0, 0, 1);
                 glTranslated(-0.5, -0.5, -0.5);
                 MarshintineSwingLanterns.drawParts(lit(tp[set], light));
                 glPopMatrix();
+            }
+            if (id == VAT) {   /* v0.1.232 the liquid, the colour of its dye (water when there's none) */
+                Box vb = BOXES.get(MarshintineStorage.chestKey(x, y, z));
+                int rgb = vb != null && vb.dyeLeft > 0 ? MarshintineDyes.rgb(vb.dye) : -1;
+                if (rgb < 0 && vb != null && vb.dyeLeft > 0) { int[] r = vatResult(WOOL, vb.dye); if (r != null) rgb = MarshintineColour.WOOL_RGB[r[0] - MarshintineColour.WOOL0]; }
+                float[] c = rgb < 0 ? new float[]{0.28f, 0.42f, 0.55f} : new float[]{((rgb >> 16) & 255) / 255f, ((rgb >> 8) & 255) / 255f, (rgb & 255) / 255f};
+                List<float[]> liq = new ArrayList<>(); liq.add(p(3, 1.5f, 3, 13, vb != null && (vb.inCount > 0 || vb.dyeLeft > 0) ? 11.5f : 6f, 13, C, c, 1f));
+                MarshintineSwingLanterns.drawParts(lit(liq, light));
             }
             if (id == TURBINE) {   /* v0.1.229 three long blades, a third of a turn apart */
                 for (int k = 0; k < 3; k++) { glPushMatrix(); glTranslated(0.5, 0.5, 0.5); glRotatef(ang * 1.6f + k * 120f, 0, 0, 1); glTranslated(-0.5, -0.5, -0.5); MarshintineSwingLanterns.drawParts(lit(blade(), light)); glPopMatrix(); }
@@ -1805,7 +1898,7 @@ public final class MarshintineIndustry {
     }
     static void orient(int id, int meta) {
         if (id == AXLE) { int a = meta & 3; if (a == 0) glRotatef(90f, 0, 1, 0); else if (a == 1) glRotatef(90f, 1, 0, 0); return; }
-        if (id == HOUSING || id == MILLSTONE || id == CRANK || id == BORE || id == CHUTE || id == VAULT || id == SOLAR || id == BATTERY || id == COMPOSTER || id == PRESS) return;
+        if (id == HOUSING || id == MILLSTONE || id == CRANK || id == BORE || id == CHUTE || id == VAULT || id == SOLAR || id == BATTERY || id == COMPOSTER || id == PRESS || id == VAT) return;
         glRotatef(-90f * (meta & 3), 0, 1, 0);
     }
 

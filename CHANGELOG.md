@@ -18,6 +18,14 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.232: the Mixing Vat
+
+- **Mixing Vat:** a hooped timber vat with a stirring paddle, driven by an axle.
+- Give it **Heather Wool or white harling** and a **dye**, and it colours them just as the crafting grid would, but **each dye colours four**.
+- Feed it by hand, from a chest on top, or by belt or chute. Its dye is held apart from what it's colouring.
+- The liquid in the vat shows the colour of its dye.
+- Removed Attam.
+
 ## Alpha v0.1.231: the Screw Press
 
 - **Screw Press:** a timber press with a great iron screw, driven by an axle.
