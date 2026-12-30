@@ -147,6 +147,15 @@ public final class MarshintineShowcase {
             MarshintineGameApp.MobEntity pm = POSED_MOBS.get(i); double[] p0 = POSED.get(i);
             pm.x = p0[0]; pm.z = p0[1]; pm.yaw = pm.bodyYaw = (float) p0[2]; pm.headYaw = 0; pm.headPitch = -6f;
             pm.state = 0; pm.stateTimer = 5f; pm.walkAmount = 0.8f; pm.walkPhase = 1.1f + i * 0.7f; pm.vx = pm.vz = 0;
+            if (MarshintineFoxes.owns(pm.kind) && index < SHOTS.size()) {   /* v0.1.221 _sleep _sit _stalk _dig _carry _snow: a fox or badger's pose */
+                String nm = SHOTS.get(index).name(); MarshintineFoxes.Ways fw = MarshintineFoxes.of(pm);
+                java.util.List<Integer> pins = new java.util.ArrayList<>();
+                for (String[] tk : new String[][]{{"_sleep", "1"}, {"_sit", "2"}, {"_stalk", "3"}, {"_dig", "4"}, {"_stand", "5"}}) { int at = nm.indexOf(tk[0]); while (at >= 0) { pins.add(Integer.parseInt(tk[1])); at = nm.indexOf(tk[0], at + 1); } }
+                fw.pin = pins.isEmpty() ? 0 : pins.get(i % pins.size());
+                if (fw.pin != 0 && fw.pin != 5 && fw.pin != 3) pm.walkAmount = 0f;
+                if (nm.contains("_carry") && i % 2 == 1) fw.item = MarshintineItemRegistry.RAW_VENISON;
+                if (nm.contains("_snow") && pm.kind == MarshintineFoxes.FOX && i % 2 == 0) { pm.coat |= MarshintineFoxes.SNOW; pm.styled = true; } else if (!pm.styled) pm.styled = true;
+            }
         }
     for (int i = 0; i < POSED_CHAMPS.size(); i++) {   /* v0.1.211 a champion holds its spot too, and holds its blows */
             InfernalChampionSystem.Champion c = POSED_CHAMPS.get(i); double[] p0 = POSED_CH.get(i);

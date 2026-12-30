@@ -70,6 +70,7 @@ public final class MarshintineFauna {
                 return flee(m, dx, dz, dist, py, food, 6, 2.2);
             }
             case FOX -> {
+                { double fs = MarshintineFoxes.steer(m, px, py, pz, dt); if (!Double.isNaN(fs)) return fs; }   /* v0.1.221 hunting, fetching, sitting */
                 if (!m.driven && m.onGround && rng.nextFloat() < dt * 0.05f && dist > 8) { m.vy = 5.5; m.graze = 0f; }   /* a pounce on something in the grass */
                 return flee(m, dx, dz, dist, py, food, 7, 2.3);
             }
@@ -79,7 +80,7 @@ public final class MarshintineFauna {
                 return s;
             }
             case SQUIRREL -> { double s = flee(m, dx, dz, dist, py, food, 5, 2.4); return s; }
-            case BADGER -> { if (daylight && !MarshintineMinds.applies(m)) { m.state = 0; m.stateTimer = 2f; m.driven = true; return 0; } return 0.8; }   /* asleep by day */
+            case BADGER -> { { double bs = MarshintineFoxes.steer(m, px, py, pz, dt); if (!Double.isNaN(bs)) return bs; }   /* v0.1.221 temper, fetching, digging */ if (daylight && !MarshintineMinds.applies(m)) { m.state = 0; m.stateTimer = 2f; m.driven = true; return 0; } return 0.8; }   /* asleep by day */
             default -> { return 1.0; }
         }
     }
@@ -180,7 +181,7 @@ public final class MarshintineFauna {
         if (woods && !day && roll == 0) kind = BADGER;
         else if (woods && roll == 1) kind = WILDCAT;
         else if (woods && roll <= 4) { kind = SQUIRREL; n = 1 + r.nextInt(2); }
-        else if ((woods || open) && roll == 5) kind = FOX;
+        else if ((woods || open) && roll == 5) { kind = FOX; n = 1 + r.nextInt(2); }   /* v0.1.221 often a pair (the last sometimes a kit) */
         else if ((open || high) && roll <= 8) { kind = HARE; n = 1 + r.nextInt(3); }
         if (kind < 0) return false;
         int already = 0; for (MarshintineGameApp.MobEntity m : app.mobs) if (m.kind == kind && !m.bond) already++;
@@ -191,6 +192,7 @@ public final class MarshintineFauna {
 
     /** What falls when it falls. */
     public static void died(MarshintineGameApp app, MarshintineGameApp.MobEntity m) {
+        MarshintineFoxes.died(app, m);   /* v0.1.221 what a fox or badger carried falls too */
         if (m.kind == STARBELL) for (int k = 0; k < (m.baby ? 1 : 3); k++) app.drops.add(new MarshintineGameApp.ItemDrop(MarshintineBreeding.GLIMMER_DUST, m.x, m.y, m.z));
     }
 
@@ -212,10 +214,10 @@ public final class MarshintineFauna {
     // ---- drawing ----------------------------------------------------------------------------------------------------------
     public static void draw(MarshintineGameApp.MobEntity m) {
         switch (m.kind) {
-            case FOX -> drawFox(m);
+            case FOX -> MarshintineFoxes.drawFox(m);   /* v0.1.221 */
             case HARE -> drawHare(m);
             case WILDCAT -> drawCat(m);
-            case BADGER -> drawBadger(m);
+            case BADGER -> MarshintineFoxes.drawBadger(m);   /* v0.1.221 */
             case SQUIRREL -> drawSquirrel(m);
             case STARBELL -> drawStarbell(m);
             default -> { }

@@ -18,6 +18,15 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.221: Foxes and Badgers
+
+- **New look for foxes:** chunkier and friendlier, with a big head, white cheeks and muzzle, tall black-tipped ears, a thick white-tipped brush and black socks. **Snow foxes**, white all over, live in snowy country. Foxes often come in pairs, sometimes with a kit.
+- **Foxes hunt.** A hungry fox stalks chickens, ducks and hares in a low crouch, then leaps and pounces. Come too close and it gives up the hunt. Named animals and animals on a lead are safe.
+- **Foxes carry things.** They pick up food, eggs and bones in their mouths and carry them about. A hungry fox eats what it carries. Hit one, or kill it, and it drops what it's holding.
+- **Sleeping curled up.** By day a fox finds shade under a tree and sleeps curled up with its brush wrapped round its nose. Now and then an idle fox sits and watches.
+- **Badgers** get the same chunky style. They sleep curled up by day, dig and forage at night, carry eggs and food in their mouths, and bite back when hit.
+- Removed Attam.
+
 ## Alpha v0.1.220: Highland Minds: the Wild
 
 The second part of Highland Minds: wild animals now have minds too.

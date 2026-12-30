@@ -115,6 +115,7 @@ section per fix (what broke, where, what must stay). Read the newest ones before
 - v0.1.218 Timber Staging: a climbable scaffold with a reach of six.
 - v0.1.219 Highland Minds: the Farm: personalities, needs, senses, memory and moods for the farm animals.
 - v0.1.220 Highland Minds: the Wild: minds for the wild animals; the mood marks are gone.
+- v0.1.221 Foxes and Badgers: foxes hunt, carry things and sleep curled up; badgers dig and bite back.
 - Next: the industry machines (Highland Minds for monsters later). Vulkan approved (LWJGL Vulkan + MoltenVK), after the Fast Lane renderer work. Marshintine Development Art is updated whenever new art is added.
 - Then:
   brewing and the copper still, pack sync and Server Textures for servers.

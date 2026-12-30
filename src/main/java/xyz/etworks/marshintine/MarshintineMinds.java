@@ -261,6 +261,12 @@ public final class MarshintineMinds {
         boolean rest = restTime(d);
         if (d.asleep && !rest && d.tired < 0.15f + d.lively * 0.1f) d.asleep = false;
         if (d.asleep) { m.state = 0; m.stateTimer = 4f + rng.nextFloat() * 2f; return true; }
+        if (rest && d.tired > 0.3f && d.sp.nocturnal() && w != null && !MarshintineTerrainRenderer.hasRoofAbove(w, m.x, m.y + 1.2, m.z)) {   /* v0.1.221 night animals find shade under a tree first */
+            for (int i = 0; i < 12; i++) {
+                double sx = m.x + rng.nextInt(21) - 10, sz = m.z + rng.nextInt(21) - 10;
+                if (MarshintineTerrainRenderer.hasRoofAbove(w, sx, m.y + 1.2, sz)) return goTo(m, sx, sz, 0.5, rng, 10f);
+            }
+        }
         if (rest && d.tired > 0.45f) {
             if (d.mateDist < 4.5 || d.social < 0.35f || d.mateDist > 24) { d.asleep = true; m.state = 0; m.stateTimer = 5f; return true; }
             return goTo(m, d.herdX, d.herdZ, 1.5, rng, 8f);
