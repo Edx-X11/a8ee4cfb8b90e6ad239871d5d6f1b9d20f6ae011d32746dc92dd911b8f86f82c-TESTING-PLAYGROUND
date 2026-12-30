@@ -1,6 +1,6 @@
 # Highland Industry
 
-*Part one, "Wheels and Shafts", Alpha v0.1.222. Part two, "Crank, Hammer and Harvest", Alpha v0.1.223. Part three: the Bore Rig (Alpha v0.1.224), belts and chutes (v0.1.225).*
+*Part one, "Wheels and Shafts", Alpha v0.1.222. Part two, "Crank, Hammer and Harvest", Alpha v0.1.223. Part three: the Bore Rig (Alpha v0.1.224), belts and chutes (v0.1.225), the winnowing fan (v0.1.226).*
 
 Inspired by the feel of mechanical-power mods like Create, Better Than Wolves and IndustrialCraft, done our own way: our own names, code and art.
 
@@ -78,12 +78,25 @@ Its depth and finds are kept in `data/bore.txt`.
 
 They pass it down into a chest, a machine, a belt or another chute below (up to eight chutes in a row). A chute under a millstone with a belt beneath it carries the gravel away; a chest over a chute over a saw bench feeds the saw.
 
+## The Winnowing Fan (v0.1.226)
+
+**Craft:** Timber Planks over Timber Planks, a Timber Axle and Timber Planks, over Timber Planks, a Cobalt Ingot and Timber Planks. It needs **2** power.
+
+The fan blows along the way you faced when you set it, **six blocks** or until something solid. Loose things in its draught are driven along before it, and what the draught passes through changes them:
+
+- **Past water** (a block of water in its way) it **washes** what it blows after the water: gravel becomes **flint**, with a one-in-four chance of **bog iron**; cobalt and rose **grit** comes out with a one-in-three chance of an extra grit; **dyed wool** washes back to plain Heather Wool.
+- **Past fire** (a campfire, lava, magma or a lit kiln) it **bakes** them as the kiln would: ore and grit into ingots, and so on.
+- Each thing takes a second and a half in the stream. What's made isn't treated again in the same stream, and named or enchanted things are blown along but never changed.
+- At the end of its draught it **blows things into** a chest, a machine that works them, or a chute.
+
+Use the fan to hear which way it blows and whether it's washing, baking or just blowing.
+
 ## The kiln
 
 Since v0.1.223 the Rose Kiln smelts **Deep Cobalt Ore** into a Cobalt Ingot and **Rose Crystal** into a Rose Gold Ingot (it couldn't before), as well as both grits.
 
 ## Coming next
 
-- **Industry III, continued:** a winnowing fan that blows things through water to wash them or through fire to bake them; the Delving Frame, which clears a whole chunk down to bedrock (and overheats now and then), with its Spoil Vault; a stone grinder for pebbles and paving; and links into the Void Storage Network.
+- **Industry III, continued:** the Delving Frame, which clears a whole chunk down to bedrock (and overheats now and then), with its Spoil Vault; a stone grinder for pebbles and paving; and links into the Void Storage Network.
 - **Industry IV:** small and large cogs (gearing changes speed), a press and a mixing vat.
 - **Industry V:** bellows, a turntable, a rope pulley lift and moving platforms.

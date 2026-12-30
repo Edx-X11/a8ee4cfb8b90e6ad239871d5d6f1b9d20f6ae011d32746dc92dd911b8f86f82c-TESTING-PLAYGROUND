@@ -18,6 +18,15 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.226: the Winnowing Fan
+
+- **Winnowing Fan:** a fan on your axles that blows loose things along six blocks.
+- Past water it **washes** them: gravel gives flint and now and then bog iron, grit sometimes comes out with a little extra, and dyed wool washes back to plain.
+- Past fire, lava, magma or a lit kiln it **bakes** them, just as the kiln would.
+- At the end of its draught it blows things into a chest, a machine or a chute.
+- Named and enchanted things are blown along but never changed.
+- Removed Attam.
+
 ## Alpha v0.1.225: Belts and Chutes
 
 Things now move between your machines by themselves.

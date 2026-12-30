@@ -43,6 +43,12 @@ import static org.lwjgl.opengl.GL11.*;
  * off. A <b>Timber Chute</b> needs no power: it takes what lands on it, what a belt brings it and what's in a chest or
  * machine above it, and passes it down into whatever is below (a chest, a machine, a belt or another chute), one thing at
  * a time.</p>
+ *
+ * <p><b>Alpha v0.1.226 the Winnowing Fan.</b> A fan on the network (it needs 2) blows along the way it faces, six blocks
+ * or until something solid: it drives loose things before it, and what it blows through changes them. Past water it
+ * <b>washes</b> them (gravel to flint, now and then bog iron; grit with a chance of a little more; dyed wool back to
+ * plain); past fire, lava, magma or a lit kiln it <b>bakes</b> them as the kiln would. At the end of its draught it
+ * blows them into a chest, a machine or a chute.</p>
  */
 public final class MarshintineIndustry {
     private MarshintineIndustry() {}
@@ -50,6 +56,10 @@ public final class MarshintineIndustry {
     public static final int AXLE = 1272, HOUSING = 1273, WATERWHEEL = 1274, WINDMILL = 1275, MILLSTONE = 1276, SAW = 1277, FIRST = 1272, LAST = 1280;
     public static final int BORE = 1283;   /* v0.1.224 */
     public static final int BELT = 1284, CHUTE = 1285;   /* v0.1.225 */
+    public static final int FAN = 1286;   /* v0.1.226 */
+    public static final int FAN_RANGE = 6;
+    public static final float FAN_LOAD = 2f, FAN_PUSH = 2.5f, TREAT_SECONDS = 1.5f;
+    public static final int AIR_STREAM = 0, WASH = 1, BAKE = 2;
     public static final float BELT_SPEED = 1.0f, BELT_LOAD = 0.5f, CHUTE_SECONDS = 0.4f;
     public static final int WALK = 230, BELT_CROWD = 4, CHUTE_CHAIN = 8;
     public static final int BORE_RADIUS = 2, BORE_DEPTH = 96;
@@ -59,17 +69,18 @@ public final class MarshintineIndustry {
     public static final float CRANK_POWER = 6f, CRANK_SECONDS = 4f, HAMMER_SECONDS = 5f, HAMMER_LOAD = 6f, HARVEST_SECONDS = 1.5f;
     public static final int REACH = 4;
     public static final int CARRIER = 195;
+    static final int FLINT = 141, BOG_IRON = 912, WOOL_FIRST = 934, WOOL_DYED_LAST = 949;   /* v0.1.226 */
     static final int PLANKS = 10, LOG = 4, STICK = 12, COBBLE = 171, GRAVEL = 98, SAND = 57, SANDSTONE = 229, BONE = MarshintineItemRegistry.BONE, BONE_MEAL = 463,
             WOOL = 30, COBALT = 85, SKY_LOG = 530, SKY_PLANKS = 531, CHEST = 14;
     public static final float LOAD = 4f, MILL_SECONDS = 4f, SAW_SECONDS = 2f, TURN_DEG = 120f;
     public static final int CAPACITY = 64;
     static final int W = MarshintineHome.T_WOOD, S = MarshintineHome.T_STONE, C = MarshintineHome.T_CLOTH, M = MarshintineLanterns.T_METAL;
 
-    public static boolean owns(int id) { return id >= FIRST && id <= LAST || id == BORE || id == BELT || id == CHUTE; }
-    public static boolean isMachine(int id) { return id == MILLSTONE || id == SAW || id == HAMMER || id == HARVESTER || id == BORE; }
+    public static boolean owns(int id) { return id >= FIRST && id <= LAST || id == BORE || id == BELT || id == CHUTE || id == FAN; }
+    public static boolean isMachine(int id) { return id == MILLSTONE || id == SAW || id == HAMMER || id == HARVESTER || id == BORE || id == FAN; }
     public static boolean isGenerator(int id) { return id == WATERWHEEL || id == WINDMILL || id == CRANK; }
     public static boolean isGrit(int id) { return id == COBALT_GRIT || id == ROSE_GRIT; }
-    static float load(int machine) { return machine == HAMMER ? HAMMER_LOAD : machine == BORE ? BORE_LOAD : LOAD; }
+    static float load(int machine) { return machine == HAMMER ? HAMMER_LOAD : machine == BORE ? BORE_LOAD : machine == FAN ? FAN_LOAD : LOAD; }
     /** Meta: an axle's axis (0 x, 1 y, 2 z); anything else's facing (0..3, as MarshintineBlockStates). */
     public static int axisOf(int flat, int meta) {
         if (flat == AXLE) return meta & 3;
@@ -100,6 +111,9 @@ public final class MarshintineIndustry {
         MarshintineFlatBlocks.def(new MarshintineFlatBlocks.Def(CHUTE, "timber_chute", "TIMBER CHUTE", CARRIER, W, W, W,
                 "Craft: Timber Planks either side of an empty middle, Timber Planks either side of a Cobalt Ingot, and Timber Planks under the middle (makes two). Takes what lands on it, what a belt brings and what a chest or machine above holds, and passes it down",
                 MarshintineFlatBlocks.SHAPE_CUBE, false, PLANKS, PLANKS, 0));
+        MarshintineFlatBlocks.def(new MarshintineFlatBlocks.Def(FAN, "winnowing_fan", "WINNOWING FAN", CARRIER, W, W, W,   /* v0.1.226 */
+                "Craft: Timber Planks over Timber Planks, a Timber Axle and Timber Planks, over Timber Planks, a Cobalt Ingot and Timber Planks. Driven by an axle (load 2): blows loose things along six blocks. Past water it washes them, past fire or lava it bakes them",
+                MarshintineFlatBlocks.SHAPE_CUBE, false, PLANKS, PLANKS, 0));
         MarshintineFlatBlocks.def(new MarshintineFlatBlocks.Def(BORE, "bore_rig", "BORE RIG", CARRIER, W, W, W,   /* v0.1.224 */
                 "Craft: three Cobalt Ingots over Timber Planks, a Timber Axle and Timber Planks, over Timber Planks, a Cobalt Ingot and Timber Planks. Driven by an axle (load 8): bores down under itself, takes the ores round the shaft and puts what it digs in a chest beside it",
                 MarshintineFlatBlocks.SHAPE_CUBE, false, PLANKS, PLANKS, 0));
@@ -121,6 +135,7 @@ public final class MarshintineIndustry {
             if (p[0] == COBALT && p[1] == COBALT && p[2] == COBALT && p[3] == 0 && p[5] == 0 && p[6] == COBBLE && p[7] == COBBLE && p[8] == COBBLE) return new int[]{HAMMER, 1};   /* v0.1.223 */
             if (p[0] == STICK && p[1] == STICK && p[2] == STICK && planks(p[3]) && planks(p[5]) && planks(p[6]) && planks(p[7]) && planks(p[8])) return new int[]{HARVESTER, 1};
             if (p[0] == COBALT && p[1] == COBALT && p[2] == COBALT && planks(p[3]) && planks(p[5]) && planks(p[6]) && p[7] == COBALT && planks(p[8])) return new int[]{BORE, 1};   /* v0.1.224 */
+            if (p[0] == 0 && planks(p[1]) && p[2] == 0 && planks(p[3]) && planks(p[5]) && planks(p[6]) && p[7] == COBALT && planks(p[8])) return new int[]{FAN, 1};   /* v0.1.226 */
         }
         if (p[0] == 0 && p[1] == COBALT && p[2] == 0 && planks(p[3]) && planks(p[4]) && planks(p[5]) && p[6] == STICK && p[7] == 0 && p[8] == STICK) return new int[]{SAW, 1};
         return null;
@@ -260,7 +275,7 @@ public final class MarshintineIndustry {
             }
             float supply = 0, demand = 0;
             for (int[] c : net) if (isGenerator(c[3])) supply += output(w, c[3], c[4], c[0], c[1], c[2], weather); else if (c[3] == BELT) demand += BELT_LOAD;
-            for (int[] c : machines) if (c[3] == BORE ? boring(MarshintineStorage.chestKey(c[0], c[1], c[2])) : c[3] == HARVESTER ? HARVESTING.contains(key(c[0], c[1], c[2])) : working(c[3], BOXES.get(MarshintineStorage.chestKey(c[0], c[1], c[2])))) demand += load(c[3]);
+            for (int[] c : machines) if (c[3] == FAN ? true : c[3] == BORE ? boring(MarshintineStorage.chestKey(c[0], c[1], c[2])) : c[3] == HARVESTER ? HARVESTING.contains(key(c[0], c[1], c[2])) : working(c[3], BOXES.get(MarshintineStorage.chestKey(c[0], c[1], c[2])))) demand += load(c[3]);
             float s = supply <= 0 ? 0f : demand <= 0 ? 1f : Math.min(1f, supply / demand);
             for (int[] c : net) { long k = key(c[0], c[1], c[2]); speed.put(k, s); power.put(k, new float[]{supply, demand}); }
         }
@@ -318,6 +333,7 @@ public final class MarshintineIndustry {
             if (!isMachine(f)) continue;
             if (f == HARVESTER) { harvest(app, p[0], p[1], p[2], s, dt); continue; }   /* v0.1.223 */
             if (f == BORE) { boreTick(app, p[0], p[1], p[2], s, dt); continue; }   /* v0.1.224 */
+            if (f == FAN) { fanTick(app, p[0], p[1], p[2], s, dt); if (!PENDING.isEmpty()) { app.drops.addAll(PENDING); PENDING.clear(); } continue; }   /* v0.1.226 */
             if (f == CHUTE) { chuteTick(app, p[0], p[1], p[2], dt); if (!PENDING.isEmpty()) { app.drops.addAll(PENDING); PENDING.clear(); } continue; }   /* v0.1.225 */
             String ck = MarshintineStorage.chestKey(p[0], p[1], p[2]);
             Box b = box(ck);
@@ -381,6 +397,7 @@ public final class MarshintineIndustry {
             return;
         }
         if (flat == BORE) { app.chat.addMessage(describe(BORES.get(ck), power)); return; }   /* v0.1.224 */
+        if (flat == FAN) { int[] st = stream(of(app), app.chunkWorld.getMeta(x, y, z), x, y, z); int last = 0; for (int v : st) if (v > 0) last = v; app.chat.addMessage("THE WINNOWING FAN: " + (sp <= 0 ? "STILL (" + power + ")" : "BLOWING " + dirName(app.chunkWorld.getMeta(x, y, z)) + (last == WASH ? " THROUGH WATER: IT WASHES WHAT IT BLOWS" : last == BAKE ? " THROUGH FIRE: IT BAKES WHAT IT BLOWS" : ": NOTHING TO WASH OR BAKE IN ITS WAY") + ", " + power)); return; }   /* v0.1.226 */
         if (flat == BELT) { app.chat.addMessage("THE CONVEYOR BELT: " + (sp <= 0 ? "STILL. IT TURNS WITH AN AXLE OR GEAR HOUSING AT ITS END OR SIDE" : "RUNNING " + dirName(app.chunkWorld.getMeta(x, y, z)) + ", " + power)); return; }   /* v0.1.225 */
         if (flat == CHUTE) { app.chat.addMessage("THE TIMBER CHUTE: IT TAKES WHAT LANDS ON IT AND WHAT A CHEST OR MACHINE ABOVE HOLDS, AND PASSES IT DOWN"); return; }
         if (flat == HARVESTER) {
@@ -756,7 +773,7 @@ public final class MarshintineIndustry {
     }
     /** How many of this a machine takes in (it works one kind at a time, up to its capacity). */
     public static int canLoad(int machine, Box b, int id, int n) {
-        if (machine == HARVESTER || machine == BORE || work(machine, id) == null) return 0;
+        if (machine == HARVESTER || machine == BORE || machine == FAN || work(machine, id) == null) return 0;
         if (b != null && b.inCount > 0 && b.in != id) return 0;
         return Math.max(0, Math.min(n, CAPACITY - (b == null ? 0 : b.inCount)));
     }
@@ -847,6 +864,78 @@ public final class MarshintineIndustry {
         }
     }
 
+    // ---- the winnowing fan (v0.1.226) ---------------------------------------------------------------------------------
+    /** What the fan does to a thing in each of the blocks before it: -1 nothing (blocked), else AIR_STREAM, WASH or BAKE. */
+    public interface Air { boolean open(int x, int y, int z); boolean water(int x, int y, int z); boolean hot(int x, int y, int z); }
+    public static int[] stream(Air a, int meta, int x, int y, int z) {
+        int[] f = front(meta), out = new int[FAN_RANGE];
+        int state = AIR_STREAM;
+        for (int i = 0; i < FAN_RANGE; i++) {
+            int cx = x + f[0] * (i + 1), cz = z + f[1] * (i + 1);
+            if (a.water(cx, y, cz)) { state = WASH; out[i] = WASH; continue; }
+            if (a.hot(cx, y, cz)) { state = BAKE; out[i] = BAKE; continue; }
+            if (!a.open(cx, y, cz)) { for (int j = i; j < FAN_RANGE; j++) out[j] = -1; break; }
+            out[i] = state;
+        }
+        return out;
+    }
+    static int[] stream(World w, int meta, int x, int y, int z) {
+        return stream(new Air() {
+            public boolean open(int bx, int by, int bz) { int b = w.block(bx, by, bz), fl = w.flat(bx, by, bz); return (b == 0 || b == WALK) && (fl == 0 || fl == BELT); }
+            public boolean water(int bx, int by, int bz) { return MarshintineIndustry.water(w.block(bx, by, bz)) && !MarshintineLava.isLava((byte) w.block(bx, by, bz), w.meta(bx, by, bz)); }
+            public boolean hot(int bx, int by, int bz) { int b = w.block(bx, by, bz); return w.flat(bx, by, bz) == 0 && MarshintineLarder.heats(b, w.meta(bx, by, bz), MarshintineLava.isLava((byte) b, w.meta(bx, by, bz))); }
+        }, meta, x, y, z);
+    }
+    /** What washing makes of one thing: {id, count} stacks (the thing itself is used up), or null when water does nothing to it. */
+    public static List<int[]> wash(int id, Random rng) {
+        List<int[]> l = new ArrayList<>();
+        if (id == GRAVEL) { l.add(new int[]{FLINT, 1}); if (rng.nextInt(4) == 0) l.add(new int[]{BOG_IRON, 1}); return l; }
+        if (isGrit(id)) { l.add(new int[]{id, rng.nextInt(3) == 0 ? 2 : 1}); return l; }
+        if (id >= WOOL_FIRST && id <= WOOL_DYED_LAST && id != WOOL) { l.add(new int[]{WOOL, 1}); return l; }
+        return null;
+    }
+    /** What baking makes of one thing (as the kiln would), or null. */
+    public static int[] bake(int id) {
+        MarshintineKiln.Recipe r = MarshintineKiln.find(new int[]{id, 0, 0, 0, 0}, new int[]{1, 0, 0, 0, 0});
+        return r == null || r.out <= 0 ? null : new int[]{r.out, Math.max(1, r.outCount)};
+    }
+    static final Map<MarshintineGameApp.ItemDrop, float[]> TREATING = new WeakHashMap<>();
+    /** Blows the things in the fan's draught along, washes or bakes them, and blows them into a chest or machine at its end. */
+    static void fanTick(MarshintineGameApp app, int x, int y, int z, float speed, float dt) {
+        if (speed <= 0) return;
+        InfiniteChunkWorld cw = app.chunkWorld;
+        int meta = cw.getMeta(x, y, z);
+        int[] f = front(meta), st = stream(of(app), meta, x, y, z);
+        int reach = 0; while (reach < FAN_RANGE && st[reach] >= 0) reach++;
+        for (Iterator<MarshintineGameApp.ItemDrop> it = app.drops.iterator(); it.hasNext(); ) {
+            MarshintineGameApp.ItemDrop d = it.next();
+            int dx = (int) Math.floor(d.x) - x, dz = (int) Math.floor(d.z) - z, by = (int) Math.floor(d.y - 0.1);
+            if (by != y) continue;
+            int i = f[0] != 0 ? dx * f[0] - 1 : dz * f[1] - 1;
+            if (i < 0 || i >= reach || (f[0] != 0 ? dz != 0 : dx != 0)) continue;
+            double step = FAN_PUSH * speed * dt;
+            double nx = d.x + f[0] * step, nz = d.z + f[1] * step;
+            int ni = f[0] != 0 ? ((int) Math.floor(nx) - x) * f[0] - 1 : ((int) Math.floor(nz) - z) * f[1] - 1;
+            if (ni >= reach && reach < FAN_RANGE) {   /* the draught's end: blow it into what stands there */
+                if (d.tag == 0 && deliver(app, x + f[0] * (reach + 1), y, z + f[1] * (reach + 1), d.blockId, false, 0)) { it.remove(); continue; }
+            } else { d.x = nx; d.z = nz; }
+            if (d.tag != 0 || st[i] == AIR_STREAM) continue;
+            float[] t = TREATING.computeIfAbsent(d, k -> new float[2]);
+            if ((int) t[1] != st[i]) { t[0] = 0f; t[1] = st[i]; }
+            t[0] += dt * speed;
+            if (t[0] < TREAT_SECONDS) continue;
+            t[0] = 0f;
+            List<int[]> got;
+            if (st[i] == WASH) got = wash(d.blockId, app.worldRng);
+            else { int[] bk = bake(d.blockId); got = bk == null ? null : new ArrayList<>(List.of(bk)); }
+            if (got == null) { t[0] = -1e9f; continue; }   /* nothing this does to it: it just blows on */
+            it.remove(); TREATING.remove(d);
+            if (st[i] == BAKE) MarshintineParticles.WORLD.campfire((int) Math.floor(d.x), y, (int) Math.floor(d.z), 0.4f); else MarshintineParticles.WORLD.splash(d.x, d.y, d.z, 4);
+            for (int[] g : got) for (int k = 0; k < g[1]; k++) { MarshintineGameApp.ItemDrop nd = new MarshintineGameApp.ItemDrop(g[0], d.x, d.y, d.z); nd.vy = 0; nd.age = 0.3f; PENDING.add(nd); TREATING.put(nd, new float[]{-1e9f, st[i]});   /* what it made isn't done over again in the same stream */
+            }
+        }
+    }
+
     // ---- grit (v0.1.223) -----------------------------------------------------------------------------------------------
     /** A heap of crushed ore: angular grains, cobalt blue or rose pink, glinting. */
     public static int[] gritIcon(int id, int S) {
@@ -887,6 +976,12 @@ public final class MarshintineIndustry {
             case HAMMER -> {
                 l.add(p(1, 0, 3, 15, 4, 13, S, STONE, 0.9f)); l.add(p(5, 4, 1, 11, 7, 7, M, IRON, 0.95f));   /* the bed and its anvil */
                 l.add(p(1, 4, 11, 4, 14, 14, W, DARK, 1f)); l.add(p(12, 4, 11, 15, 14, 14, W, DARK, 1f)); l.add(p(1, 12, 11, 15, 14, 14, W, OAK, 0.95f));   /* the frame the helve swings in */
+            }
+            case FAN -> {   /* v0.1.226 a timber casing, an iron ring round its mouth */
+                l.add(p(0, 0, 6, 16, 16, 16, W, DARK, 1f));
+                l.add(p(0, 0, 2, 2, 16, 6, W, OAK, 1f)); l.add(p(14, 0, 2, 16, 16, 6, W, OAK, 1f)); l.add(p(2, 0, 2, 14, 2, 6, W, OAK, 1f)); l.add(p(2, 14, 2, 14, 16, 6, W, OAK, 1f));
+                l.add(p(-0.2f, -0.2f, 1.5f, 16.2f, 1.2f, 3, M, IRON, 0.95f)); l.add(p(-0.2f, 14.8f, 1.5f, 16.2f, 16.2f, 3, M, IRON, 0.95f));
+                l.add(p(6.5f, 6.5f, 5, 9.5f, 9.5f, 6.1f, M, IRON, 1f));
             }
             case BELT -> {   /* v0.1.225 a leather belt between timber rails, a roller at each end */
                 l.add(p(0, 0, 0, 2, 3.5f, 16, W, DARK, 1f)); l.add(p(14, 0, 0, 16, 3.5f, 16, W, DARK, 1f));
@@ -958,6 +1053,11 @@ public final class MarshintineIndustry {
             case SAW -> { for (int k = 0; k < 2; k++) s[k].add(p(7.6f, 6, 3, 8.4f, 16, 13, M, IRON, k == 0 ? 1.15f : 1.05f)); }   /* the blade, round in two squares */
             case CRANK -> { s[0].add(p(7, 6, 7, 9, 9, 9, W, DARK, 1f)); s[0].add(p(7, 7, 7, 15, 9, 9, W, OAK, 1f)); s[0].add(p(13.5f, 9, 7, 15.5f, 14, 9, W, OAK, 1.05f)); }   /* the arm and its handle */
             case HAMMER -> { s[0].add(p(7, 11, 3, 9, 13, 13.5f, W, OAK, 1f)); s[0].add(p(5.5f, 7.5f, 2, 10.5f, 12.5f, 6, M, IRON, 1f)); }   /* the helve and its head */
+            case FAN -> {   /* v0.1.226 four canvas vanes on timber arms, turning about the way it blows */
+                for (int k = 0; k < 4; k++) { List<float[]> t = s[0]; int q = k;
+                    t.add(rot(p(7.2f, 8, 3.6f, 8.8f, 14.8f, 4.6f, W, DARK, 1f), q)); t.add(rot(p(8.8f, 9.5f, 3.8f, 12.8f, 14.6f, 4.4f, C, CANVAS, 1f), q)); }
+                s[0].add(p(6.8f, 6.8f, 3.2f, 9.2f, 9.2f, 5, W, OAK, 1.05f));
+            }
             case BORE -> {   /* v0.1.224 the drill rod through the gear box, a capstan wheel on it */
                 s[0].add(p(7, -0.5f, 7, 9, 27, 9, M, IRON, 1f));
                 for (int k = 0; k < 2; k++) { s[k].add(p(2.5f, 11, 7.3f, 13.5f, 12.2f, 8.7f, W, OAK, 1f)); s[k].add(p(7.3f, 11, 2.5f, 8.7f, 12.2f, 13.5f, W, OAK, 1f)); }

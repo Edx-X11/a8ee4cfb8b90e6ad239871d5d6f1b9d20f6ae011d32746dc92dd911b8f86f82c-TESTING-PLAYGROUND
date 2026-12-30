@@ -120,7 +120,8 @@ section per fix (what broke, where, what must stay). Read the newest ones before
 - v0.1.223 Highland Industry II: the hand crank, the trip hammer (two ingots from one ore) and the Croft Harvester.
 - v0.1.224 Highland Industry III: the Bore Rig.
 - v0.1.225 Belts and Chutes.
-- Next: the winnowing fan, the Delving Frame (a whole chunk to bedrock, overheating now and then) and its Spoil Vault, a stone grinder with pebbles and paving, and links into the Void Storage Network; then IV (cogs and gearing, press, mixing vat) and V (bellows, turntable, rope lift, moving platforms); inspired by Create, Better Than Wolves and IndustrialCraft, all in our own names and code. Then Highland Minds for monsters. Vulkan approved (LWJGL Vulkan + MoltenVK), after the Fast Lane renderer work. Marshintine Development Art is updated whenever new art is added.
+- v0.1.226 the Winnowing Fan.
+- Next: the Delving Frame (a whole chunk to bedrock, overheating now and then) and its Spoil Vault, a stone grinder with pebbles and paving, and links into the Void Storage Network; then the power update (biofuel generator, composter, solar panel, battery, wind turbine); then IV (cogs and gearing, press, mixing vat) and V (bellows, turntable, rope lift, moving platforms); inspired by Create, Better Than Wolves and IndustrialCraft, all in our own names and code. Then Highland Minds for monsters. Vulkan approved (LWJGL Vulkan + MoltenVK), after the Fast Lane renderer work. Marshintine Development Art is updated whenever new art is added.
 - Then:
   brewing and the copper still, pack sync and Server Textures for servers.
 - Before release: **Profiles and Stores**. Store builds for Steam (Steamworks), Epic (Epic Online Services), GOG

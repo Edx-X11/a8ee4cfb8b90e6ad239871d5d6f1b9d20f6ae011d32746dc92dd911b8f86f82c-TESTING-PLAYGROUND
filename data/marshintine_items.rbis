@@ -1160,4 +1160,5 @@ game.register_items([
     { id: 1283, key: "bore_rig", name: "BORE RIG", icon: [10, 65547], stack: 64, category: :building_materials },
     { id: 1284, key: "conveyor_belt", name: "CONVEYOR BELT", icon: [11, 65547], stack: 64, category: :building_materials },
     { id: 1285, key: "timber_chute", name: "TIMBER CHUTE", icon: [12, 65547], stack: 64, category: :building_materials },
+    { id: 1286, key: "winnowing_fan", name: "WINNOWING FAN", icon: [13, 65547], stack: 64, category: :building_materials },
 ])
