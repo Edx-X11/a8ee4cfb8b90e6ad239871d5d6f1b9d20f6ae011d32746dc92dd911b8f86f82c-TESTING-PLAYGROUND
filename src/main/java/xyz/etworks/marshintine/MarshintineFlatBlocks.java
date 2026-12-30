@@ -244,6 +244,7 @@ public final class MarshintineFlatBlocks {
         if (MarshintineBottles.owns(id)) return MarshintineBottles.icon16(id);   /* v0.1.181 */
         if (MarshintineDrying.owns(id)) return MarshintineDrying.icon16(id);   /* v0.1.182 */
         if (MarshintineLarder.owns(id)) return MarshintineLarder.icon16(id);   /* v0.1.185 */
+        if (MarshintineIndustry.owns(id)) return MarshintineSmokeworksArt.down16(MarshintineIndustry.iconAt(id, 64), 64);   /* v0.1.222 */
         if (MarshintineCozy.owns(id)) return MarshintineCozy.icon16(id);   /* v0.1.188 */
         int[] t = new int[256];
         MarshintineAtlasExt.cube(t, face16(d.top()), face16(d.side()));

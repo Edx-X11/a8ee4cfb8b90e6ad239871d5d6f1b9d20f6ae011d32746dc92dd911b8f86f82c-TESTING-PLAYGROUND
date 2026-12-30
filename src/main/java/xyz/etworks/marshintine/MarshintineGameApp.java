@@ -896,7 +896,7 @@ public final class MarshintineGameApp {
             if (mdt > 0f) { long _pf = MarshintineProfiler.start(); MarshintinePassiveMobs.tick(m, chunkWorld, worldRng, px, py, pz, heldForMobs, mdt); MarshintineProfiler.end("tick/creatures/passive animals", _pf); }
         }
         { long _pf = MarshintineProfiler.start(); MarshintineLeads.tick(this, dt); MarshintineProfiler.end("tick/creatures/leads", _pf); }   /* v0.1.201 */
-        { long _pf = MarshintineProfiler.start(); MarshintineFauna.styleWolves(this); MarshintineBreeding.tick(this, dt); MarshintineFauna.skyTick(this, dt); MarshintineGoats.tick(this, dt); MarshintineFoxes.tick(this, dt); for (String fe : MarshintineCarpentry.takeFeats()) feat(fe);   /* v0.1.216 feats earned at the Joiner's Bench */ MarshintineProfiler.end("tick/creatures/breeding and starbells", _pf); }   /* v0.1.203 */
+        { long _pf = MarshintineProfiler.start(); MarshintineFauna.styleWolves(this); MarshintineBreeding.tick(this, dt); MarshintineFauna.skyTick(this, dt); MarshintineGoats.tick(this, dt); MarshintineFoxes.tick(this, dt); MarshintineIndustry.tick(this, dt); for (String fe : MarshintineCarpentry.takeFeats()) feat(fe);   /* v0.1.216 feats earned at the Joiner's Bench */ MarshintineProfiler.end("tick/creatures/breeding and starbells", _pf); }   /* v0.1.203 */
         { long _pf = MarshintineProfiler.start(); MarshintineRopes.tick(this, dt); MarshintineSwingLanterns.tick(this, dt); MarshintineStaging.tick(this); MarshintineProfiler.end("tick/ropes and lanterns", _pf); }   /* v0.1.204 */
         if (GameOptions.effectiveDifficulty() == 0) mobs.removeIf(MarshintineGameApp::peacefulRemoves);   /* v0.1.204 fix: on Peaceful no monster stays, whatever spawned it (structures, rifts, spawners, riders) */
         // v0.1.5 wildlife: wolf bites on other mobs, and who hurt the player (tamed wolves answer)
@@ -1141,7 +1141,7 @@ public final class MarshintineGameApp {
         glPopAttrib();
         glColor3f(1f, 1f, 1f);
         glDisable(GL_TEXTURE_2D);
-        { long _pf = MarshintineProfiler.start(); MarshintinePassiveMobs.render(mobs, chunkWorld, px, pz, day); MarshintineLeads.render(this); MarshintineRopes.render(this); MarshintineSwingLanterns.render(this); MarshintineProfiler.end("render/entities and effects/animals", _pf); }
+        { long _pf = MarshintineProfiler.start(); MarshintinePassiveMobs.render(mobs, chunkWorld, px, pz, day); MarshintineLeads.render(this); MarshintineRopes.render(this); MarshintineSwingLanterns.render(this); MarshintineIndustry.render(this); MarshintineProfiler.end("render/entities and effects/animals", _pf); }
         { long _pf = MarshintineProfiler.start(); renderBoats(); MarshintineProfiler.end("render/entities and effects/boats", _pf); }
         { long _pf = MarshintineProfiler.start(); renderAirships(); MarshintineProfiler.end("render/entities and effects/airships", _pf); }   // v0.1.26
         { long _pf = MarshintineProfiler.start(); machines.render(MarshintineRenderTuning.renderDistance * 16 + 8); MarshintineProfiler.end("render/entities and effects/machines and carts", _pf); }   // v0.1.7 carts, charges, cages, sparks
@@ -2031,6 +2031,7 @@ public final class MarshintineGameApp {
             }
             SoundEngine.playBlock(30, false); swingTimer = 1f; return true;
         }
+        if (MarshintineIndustry.owns(flatHere) && !(MarshintineIndustry.owns(menu.invIds[selectedSlot] & 0xFFFF) && menu.invCounts[selectedSlot] > 0)) { MarshintineIndustry.use(this, flatHere, x, y, z); swingTimer = 1f; return true; }   /* v0.1.222 load or empty a machine, or hear how much power is about */
         if (MarshintineSmokeworks.isWorkshop(flatHere)) {   /* v0.1.177 load, feed or empty a smokehouse or bloomery */
             MarshintineSmokeworks.use(flatHere, MarshintineStorage.chestKey(x, y, z), new MarshintineSmokeworks.Hand() {
                 public int held() { return menu.invIds[selectedSlot]; }
@@ -2073,7 +2074,8 @@ public final class MarshintineGameApp {
     /** Places v0.1.6 blocks that need a state from the face clicked and the way the player looks. */
     boolean placeLogic(int held) {
         if (placeBlock == null || targetBlock == null || menu.invCounts[selectedSlot] <= 0) return false;
-        if ((held & 0xFFFF) == MarshintineStaging.STAGING) return MarshintineStaging.place(this);   /* v0.1.218 Timber Staging: its reach, and quick towers */
+        if ((held & 0xFFFF) == MarshintineStaging.STAGING) return MarshintineStaging.place(this);
+        if (MarshintineIndustry.owns(held & 0xFFFF)) return MarshintineIndustry.place(this, held & 0xFFFF);   /* v0.1.222 an axle along the face clicked, the rest facing you */   /* v0.1.218 Timber Staging: its reach, and quick towers */
         MarshintineItemRegistry.ItemDef def = MarshintineItemRegistry.get(held);
         int block = def != null && def.block ? def.placeableBlockId : 0;
         int flatPlace = 0;   /* v0.1.172: a flattened door or trapdoor places as its carrier does (facing, two halves), then keeps its own id */

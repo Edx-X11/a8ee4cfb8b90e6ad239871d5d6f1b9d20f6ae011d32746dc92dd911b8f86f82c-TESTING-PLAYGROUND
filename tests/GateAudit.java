@@ -146,6 +146,8 @@ public class GateAudit {
         for (int i = 0; i < MarshintineGoats.HORNS.length; i++) { int[] o = MarshintineLarder.recipe(new int[]{1234, MarshintineGoats.ingredient(i)}, 1, 2); if (o != null) outputs.add(o[0]); }
         for (int cm : new int[]{10, 141, 85, 7, 476, 412, 517}) { int[] o = MarshintineLarder.recipe(new int[]{cm, cm, 12}, 1, 3); if (o != null) outputs.add(o[0]); }   /* v0.1.216 the carpenter's tools */
         { int[] o = MarshintineLarder.recipe(new int[]{12, MarshintineVerticality.ROPE_COIL, 12, 12, 0, 12, 12, 0, 12}, 3, 3); if (o != null) outputs.add(o[0]); }   /* v0.1.218 Timber Staging */
+        for (int[] g : new int[][]{{12, 10, 12}}) { int[] o = MarshintineLarder.recipe(g, 3, 1); if (o != null) outputs.add(o[0]); }   /* v0.1.222 Highland Industry I */
+        for (int[] g : new int[][]{{10, 10, 10, 10, 1272, 10, 10, 10, 10}, {30, 12, 30, 12, 1272, 12, 30, 12, 30}, {171, 171, 171, 0, 1272, 0, 171, 171, 171}, {0, 10, 0, 10, 1272, 10, 0, 85, 0}, {0, 85, 0, 10, 10, 10, 12, 0, 12}}) { int[] o = MarshintineLarder.recipe(g, 3, 3); if (o != null) outputs.add(o[0]); }
         List<String> noRecipe = new ArrayList<>();
         for (int id = 245; id <= last; id++) {
             var d = MarshintineItemRegistry.get(id);

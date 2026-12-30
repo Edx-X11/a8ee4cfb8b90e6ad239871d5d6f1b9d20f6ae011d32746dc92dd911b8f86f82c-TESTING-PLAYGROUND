@@ -2,6 +2,7 @@
 
 | Version | Headline |
 |---|---|
+| 0.1.222 | Highland Industry I: Wheels and Shafts |
 | 0.1.221 | Foxes and Badgers |
 | 0.1.220 | Highland Minds: the Wild |
 | 0.1.219 | Highland Minds: the Farm |

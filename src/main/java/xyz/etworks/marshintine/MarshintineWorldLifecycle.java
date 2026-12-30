@@ -96,6 +96,7 @@ public final class MarshintineWorldLifecycle {
         MarshintineMasonry.save();   /* v0.1.160 masonry/: carved blocks */
         MarshintineKilns.save(app.menu);   /* v0.1.164 kilns.txt */
         MarshintineSmokeworks.save();   /* v0.1.177 smokeworks.txt */
+        MarshintineIndustry.save();   /* v0.1.222 industry.txt */
         MarshintinePottery.save();   /* v0.1.180 flowerpots.txt */
         MarshintineBottles.save();   /* v0.1.181 jars.txt */
         MarshintineDrying.save();   /* v0.1.182 drying.txt */
@@ -181,6 +182,7 @@ public final class MarshintineWorldLifecycle {
         MarshintineItemNames.open(dir);                      /* v0.1.162 item_names.txt: names given at the anvil */
         MarshintineKilns.open(dir);                          /* v0.1.164 kilns.txt: each kiln's slots and fire */
         MarshintineSmokeworks.open(dir);                     /* v0.1.177 smokeworks.txt: smokehouses and bloomeries */
+        MarshintineIndustry.open(dir);                       /* v0.1.222 industry.txt: millstones and saw benches */
         MarshintinePottery.open(dir);                        /* v0.1.180 flowerpots.txt: what grows in each flower pot */
         MarshintineBottles.open(dir);                        /* v0.1.181 jars.txt: what's in each jar and crock */
         MarshintineLarder.open(dir);                         /* v0.1.185 larder.txt: pots and food set down */
@@ -326,6 +328,7 @@ public final class MarshintineWorldLifecycle {
         MarshintineInk.open(null);   /* v0.1.161 */
         MarshintineKilns.closeScreen(app.menu); MarshintineKilns.save(app.menu); MarshintineKilns.open(null);   /* v0.1.164 */
         MarshintineSmokeworks.save(); MarshintineSmokeworks.open(null);   /* v0.1.177 */
+        MarshintineIndustry.save(); MarshintineIndustry.open(null); MarshintineIndustry.FOUND.clear();   /* v0.1.222 */
         MarshintinePottery.save(); MarshintinePottery.open(null);   /* v0.1.180 */
         MarshintineBottles.save(); MarshintineBottles.open(null);   /* v0.1.181 */
         MarshintineDrying.save(); MarshintineDrying.open(null);   /* v0.1.182 */

@@ -486,9 +486,9 @@ public final class MarshintineMeshBuilder {
 
     /** v0.1.204: around the real meshing, note the section's hanging lanterns (they swing, drawn on their own). */
     private MeshData run(Snapshot s, int revision) {
-        MarshintineSwingLanterns.begin();
+        MarshintineSwingLanterns.begin(); MarshintineIndustry.begin();   /* v0.1.222 */
         MeshData md = runSection(s, revision);
-        MarshintineSwingLanterns.publish(s.baseWx, s.baseWz, s.yBase);
+        MarshintineSwingLanterns.publish(s.baseWx, s.baseWz, s.yBase); MarshintineIndustry.publish(s.baseWx, s.baseWz, s.yBase);
         return md;
     }
     private MeshData runSection(Snapshot s, int revision) {
@@ -611,6 +611,9 @@ public final class MarshintineMeshBuilder {
                     } else if (s.ext != null && MarshintinePottery.isModel(s.extLocal(lx, y, lz))) {   /* v0.1.180 pots, jugs, urns and flower pots */
                         lightCell(opaque, lx, y, lz, specialSkyLight(lx, y, lz), sampleLightAtLocal(lx, y, lz));
                         emitPottery(s.baseWx + lx, y, s.baseWz + lz, s.extLocal(lx, y, lz), s.metaLocal(lx, y, lz));
+                    } else if (s.ext != null && MarshintineIndustry.owns(s.extLocal(lx, y, lz))) {   /* v0.1.222 wheels, axles and machines: drawn each frame, turning */
+                        lightCell(opaque, lx, y, lz, specialSkyLight(lx, y, lz), sampleLightAtLocal(lx, y, lz));
+                        MarshintineIndustry.found(s.baseWx + lx, y, s.baseWz + lz, s.extLocal(lx, y, lz), s.metaLocal(lx, y, lz));
                     } else if (s.ext != null && MarshintineSmokeworks.isWorkshop(s.extLocal(lx, y, lz))) {   /* v0.1.177 the smokehouse's and bloomery's models */
                         lightCell(opaque, lx, y, lz, specialSkyLight(lx, y, lz), sampleLightAtLocal(lx, y, lz));
                         emitWorkshop(s.baseWx + lx, y, s.baseWz + lz, s.extLocal(lx, y, lz), s.metaLocal(lx, y, lz));
@@ -1260,6 +1263,7 @@ public final class MarshintineMeshBuilder {
         if (!isGenericCube(b)) return false;
         if (b == (byte) MarshintineStates114.STONE_HOST && MarshintineLibrary.lectern(snap.metaLocal(lx, y, lz))) return false;   /* v0.1.142 drawn as a model */
         if (snap.ext != null && MarshintineSmokeworks.isWorkshop(snap.extLocal(lx, y, lz))) return false;   /* v0.1.177 drawn as a model */
+        if (snap.ext != null && MarshintineIndustry.owns(snap.extLocal(lx, y, lz))) return false;   /* v0.1.222 drawn each frame */
         if (snap.ext != null && MarshintinePottery.isModel(snap.extLocal(lx, y, lz))) return false;   /* v0.1.180 drawn as a model */
         if (snap.ext != null && MarshintineBottles.isModel(snap.extLocal(lx, y, lz))) return false;   /* v0.1.181 drawn as a model */
         if (snap.ext != null && snap.extLocal(lx, y, lz) == MarshintineDrying.RACK) return false;   /* v0.1.182 drawn as a model */
@@ -1727,6 +1731,7 @@ public final class MarshintineMeshBuilder {
         if (OPEN[n & 0xFF]) return true;
         if (n == (byte) MarshintineStates114.STONE_HOST && MarshintineLibrary.lectern(snap.metaLocal(lx, y, lz))) return true;   /* v0.1.142: a lectern hides nothing behind it */
         if (snap.ext != null && MarshintineSmokeworks.isWorkshop(snap.extLocal(lx, y, lz))) return true;   /* v0.1.177: nor does a smokehouse or bloomery */
+        if (snap.ext != null && MarshintineIndustry.owns(snap.extLocal(lx, y, lz))) return true;   /* v0.1.222: nor a wheel, axle or machine */
         if (snap.ext != null && MarshintinePottery.isModel(snap.extLocal(lx, y, lz))) return true;   /* v0.1.180: nor does a pot */
         if (snap.ext != null && MarshintineBottles.isModel(snap.extLocal(lx, y, lz))) return true;   /* v0.1.181: nor a bottle or jar */
         if (snap.ext != null && snap.extLocal(lx, y, lz) == MarshintineDrying.RACK) return true;   /* v0.1.182: nor a drying rack */

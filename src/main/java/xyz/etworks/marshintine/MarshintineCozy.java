@@ -64,6 +64,7 @@ public final class MarshintineCozy {
         MarshintineHome.register();   /* v0.1.191 */
         MarshintineLanterns.register();   /* v0.1.195 */
         MarshintineStaging.register();   /* v0.1.218 */
+        MarshintineIndustry.register();   /* v0.1.222 */
         MarshintineCommandCores.register();   /* v0.1.197 */
     }
 
@@ -71,6 +72,7 @@ public final class MarshintineCozy {
         { int[] hm = MarshintineHome.recipe(p, h, w); if (hm != null) return hm; }   /* v0.1.191 */
         { int[] ln = MarshintineLanterns.recipe(p, h, w); if (ln != null) return ln; }   /* v0.1.195 */
         { int[] st = MarshintineStaging.recipe(p, h, w); if (st != null) return st; }   /* v0.1.218 */
+        { int[] in = MarshintineIndustry.recipe(p, h, w); if (in != null) return in; }   /* v0.1.222 */
         { int[] ld = MarshintineLeads.recipe(p, h, w); if (ld != null) return ld; }   /* v0.1.201 */
         { int[] fe = MarshintineRopes.recipe(p, h, w); if (fe != null) return fe; }   /* v0.1.204 */
         { int[] go = MarshintineGoats.recipe(p, h, w); if (go != null) return go; }   /* v0.1.210 the drinking horn and the 27 horns */

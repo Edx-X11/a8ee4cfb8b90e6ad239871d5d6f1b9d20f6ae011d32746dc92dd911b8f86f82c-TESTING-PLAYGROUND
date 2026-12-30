@@ -18,6 +18,20 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.222: Highland Industry I: Wheels and Shafts
+
+The first of the industry machines: real turning power from water and wind.
+
+- **Waterwheel:** set it beside or over water. Still water turns it gently, flowing water twice as hard.
+- **Sail Windmill:** four canvas sails on a timber cap. The higher it stands the more wind it catches, more in rain and most in a storm. Its sails turn in front of it and need open air.
+- **Timber Axle and Gear Housing:** axles carry turning power in a straight line; a gear housing joins them on all six sides, to turn corners and branch.
+- **Millstone:** grinds cobblestone into gravel, gravel into gravisand, sandstone into four gravisand, and a bone into four bone meal.
+- **Saw Bench:** cuts a log into six planks (four by hand) and planks into sticks.
+- **Sharing power:** machines share what the wheels make; ask too much of one wheel and everything turns slower. Use any part to see the power on its line.
+- **Automation:** a chest on top of a machine feeds it, and a chest under it catches what it makes.
+- Everything turns where you can see it: paddles, sails, shafts, the cog, the runner stone and the saw blade.
+- Removed Attam.
+
 ## Alpha v0.1.221: Foxes and Badgers
 
 - **New look for foxes:** chunkier and friendlier, with a big head, white cheeks and muzzle, tall black-tipped ears, a thick white-tipped brush and black socks. **Snow foxes**, white all over, live in snowy country. Foxes often come in pairs, sometimes with a kit.
