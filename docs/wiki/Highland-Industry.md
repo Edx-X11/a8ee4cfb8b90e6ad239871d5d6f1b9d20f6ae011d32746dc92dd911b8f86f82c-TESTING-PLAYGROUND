@@ -1,6 +1,6 @@
 # Highland Industry
 
-*Part one, "Wheels and Shafts", Alpha v0.1.222. Part two, "Crank, Hammer and Harvest", Alpha v0.1.223. Part three begins with the Bore Rig, Alpha v0.1.224.*
+*Part one, "Wheels and Shafts", Alpha v0.1.222. Part two, "Crank, Hammer and Harvest", Alpha v0.1.223. Part three: the Bore Rig (Alpha v0.1.224), belts and chutes (v0.1.225).*
 
 Inspired by the feel of mechanical-power mods like Create, Better Than Wolves and IndustrialCraft, done our own way: our own names, code and art.
 
@@ -56,12 +56,34 @@ A timber derrick that bores a shaft straight down under itself. Power it with an
 
 Its depth and finds are kept in `data/bore.txt`.
 
+## Belts and chutes (v0.1.225)
+
+| Block | Craft | What it does |
+|---|---|---|
+| **Conveyor Belt** | three Heather Wool over Timber Planks, a Timber Axle and Timber Planks (makes six) | turns with the network it joins and carries what lies on it the way you faced when you set it, a block a second at full speed |
+| **Timber Chute** | Timber Planks either side of an empty middle, Timber Planks either side of a Cobalt Ingot, Timber Planks under the middle (makes two) | needs no power: passes things down into whatever is below it, one every 0.4 seconds |
+
+**Belts:**
+- A belt joins the turning at its own level, on any side. An axle or gear housing at its end or side turns it, and belts set side by side or round a corner turn together. Each belt needs **0.5** power, so a long line wants a strong wheel.
+- You walk over belts like a rug, and things lie on them even where a belt bridges a gap.
+- At the end of a belt, what it carries goes into a **chest**, a **machine that works it** (cobblestone into a millstone, logs into a saw bench, ore into a trip hammer), a **chute** or the **next belt**. If nothing takes it and the way is open, it tips off the end.
+- A belt with four things already on a block takes no more there.
+- Named and enchanted things ride the belts but are never stuffed into chests or machines.
+
+**Chutes** take, one at a time:
+- what lands on top of them;
+- what a belt brings them;
+- what's in a **chest** above them;
+- what a **machine** above them has made.
+
+They pass it down into a chest, a machine, a belt or another chute below (up to eight chutes in a row). A chute under a millstone with a belt beneath it carries the gravel away; a chest over a chute over a saw bench feeds the saw.
+
 ## The kiln
 
 Since v0.1.223 the Rose Kiln smelts **Deep Cobalt Ore** into a Cobalt Ingot and **Rose Crystal** into a Rose Gold Ingot (it couldn't before), as well as both grits.
 
 ## Coming next
 
-- **Industry III, continued:** conveyor belts and chutes, and a winnowing fan that blows items through water to wash them or through fire to bake them.
+- **Industry III, continued:** a winnowing fan that blows things through water to wash them or through fire to bake them; the Delving Frame, which clears a whole chunk down to bedrock (and overheats now and then), with its Spoil Vault; a stone grinder for pebbles and paving; and links into the Void Storage Network.
 - **Industry IV:** small and large cogs (gearing changes speed), a press and a mixing vat.
 - **Industry V:** bellows, a turntable, a rope pulley lift and moving platforms.

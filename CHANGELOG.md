@@ -18,6 +18,16 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.225: Belts and Chutes
+
+Things now move between your machines by themselves.
+
+- **Conveyor Belt:** turns with the axles and gear housings that join it, and carries what lies on it the way you faced when you set it. At its end it hands things into a chest, a machine that works them, a chute or the next belt. Belts turn corners and bridge gaps, and you can walk over them.
+- **Timber Chute:** needs no power. It passes things down into whatever is below it. It takes what lands on it, what a belt brings, and what's in a chest or machine above it.
+- A chute under a millstone with a belt beneath carries the gravel away. A chest over a chute over a saw bench keeps the saw fed.
+- Named and enchanted things ride the belts but are never stuffed into chests or machines.
+- Removed Attam.
+
 ## Alpha v0.1.224: Highland Industry III: the Bore Rig
 
 The first of Highland Industry III: a mining rig in our own Highland way, inspired by IndustrialCraft's miner.

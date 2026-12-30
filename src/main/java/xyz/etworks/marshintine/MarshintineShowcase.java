@@ -29,6 +29,7 @@ public final class MarshintineShowcase {
     static boolean PLACE_ONCE;
     static final List<String[]> CORETEXTS = new ArrayList<>(); static int[] CORE_AT;   /* v0.1.197 */
     static final List<int[]> WORKSHOPS = new ArrayList<>(), TREES = new ArrayList<>(), POTPLANTS = new ArrayList<>(), JARFILLS = new ArrayList<>(), RACKHANGS = new ArrayList<>(), LARDER = new ArrayList<>();
+    static final List<double[]> DROP_AT = new ArrayList<>();   /* v0.1.225 loose things set down for the shot (x y z id), once */
     static final List<int[]> KIT = new ArrayList<>(), PLACES = new ArrayList<>(), CANDLE_COLS = new ArrayList<>(), STANDS = new ArrayList<>();
     static final List<String[]> BANNERS = new ArrayList<>(), BEDS = new ArrayList<>();   /* v0.1.153 */
     static int XP_LEVEL = -1;
@@ -105,6 +106,7 @@ public final class MarshintineShowcase {
                     case "potplant" -> POTPLANTS.add(new int[]{Integer.parseInt(p[1]), Integer.parseInt(p[2]), Integer.parseInt(p[3]), Integer.parseInt(p[4])});   /* v0.1.180 a planted flower pot: x y z item */
                     case "workshop" -> WORKSHOPS.add(new int[]{Integer.parseInt(p[1]), Integer.parseInt(p[2]), Integer.parseInt(p[3]), Integer.parseInt(p[4]), Integer.parseInt(p[5])});   /* v0.1.177 a working smokehouse or bloomery: x y z kind count (always fuelled) */
                     case "tree" -> TREES.add(new int[]{Integer.parseInt(p[1]), Integer.parseInt(p[2]), Integer.parseInt(p[3]), Integer.parseInt(p[4]), p.length > 5 ? Integer.parseInt(p[5]) : 1});   /* v0.1.178 a Highland Woods tree: x y z species seed */
+                    case "drop" -> DROP_AT.add(new double[]{Double.parseDouble(p[1]), Double.parseDouble(p[2]), Double.parseDouble(p[3]), Integer.parseInt(p[4])});   /* v0.1.225 */
                     case "placeonce" -> PLACE_ONCE = true;   /* v0.1.176: placed blocks are set once, never put back (they must come back from disk) */
                     case "clean" -> CLEAN = true;   /* v0.1.163 beauty shots: no HUD, no titles, no chat or toasts */
                     case "hold" -> HOLD = Integer.parseInt(p[1]);   /* v0.1.147 an item in hand (the Wayfinder) */
@@ -310,6 +312,7 @@ public final class MarshintineShowcase {
             if (py < Integer.MIN_VALUE + 1000) { int off = py - Integer.MIN_VALUE; py = 0; for (int yy = 400; yy > 0; yy--) { int b = g.chunkWorld.getBlockIfLoaded(pl[0], yy, pl[2]) & 0xFF; if (b != 0 && b != 5 && b != 97 && !(b == MarshintineStates114.STONE_HOST && yy > 0 && false)) { py = yy + off; break; } } pl[1] = py; System.out.println("[SHOWCASE] placed at y " + py); }
             g.chunkWorld.setBlock(pl[0], py, pl[2], pl[3], pl[4]);
         } }
+        if (anchored && (STAGE == null || stageBuilt)) { for (double[] dp : DROP_AT) g.drops.add(new MarshintineGameApp.ItemDrop((int) dp[3], dp[0], dp[1], dp[2])); DROP_AT.clear(); }   /* v0.1.225 */
         for (String[] q : MASONS) {   /* v0.1.160 carved blocks for the masonry shots */
             if (!anchored) break;
             int x = Integer.parseInt(q[1]), y = resolveY(anchorY(q[2])), z = Integer.parseInt(q[3]);
