@@ -307,6 +307,7 @@ final class MarshintineMachinesGlue {
     void spill(String key, double x, double y, double z) {
         int[] ids = app.menu.chestIds.remove(key), cnt = app.menu.chestCounts.remove(key), tags = app.menu.chestTags.remove(key);
         if (ids == null || cnt == null) return;
+        if (app.social != null) app.social.containerChanged(key);   // maintenance 2026-12-30: co-op players forget it too (a guest breaking a shared chest left the host's copy to be spilled again)
         for (int i = 0; i < ids.length; i++) for (int k = 0; k < cnt[i] && ids[i] != 0; k++) {
             MarshintineGameApp.ItemDrop dr = new MarshintineGameApp.ItemDrop(ids[i], x, y, z); dr.tag = tags == null ? 0 : tags[i]; app.drops.add(dr);
         }

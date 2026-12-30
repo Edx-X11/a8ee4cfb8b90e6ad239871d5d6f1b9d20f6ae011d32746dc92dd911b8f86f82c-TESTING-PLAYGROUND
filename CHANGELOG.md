@@ -30,6 +30,15 @@
 - Framing already placed keeps its old shape; cut it again for the new one.
 - Removed Attam.
 
+Maintenance fixes made on 30 December (in v0.1.217's files):
+- **`/setblock` and `/fill` spill what they replace.** Setting a block over a chest, hopper, dispenser, kiln, jukebox,
+  barrel, crate, bookshelf, drying rack, jar, Cooking Pot, plate, flower pot, smokehouse, bee home or carving left
+  its contents filed under that place: nothing came out, and the next chest, rack or pot set there later got the old
+  load. Now they come out as if the block had been broken. Setting the very same block again keeps what it holds.
+- **No doubled chests in co-op.** When a guest broke a shared chest, the guest got its items but the host still kept
+  the chest's contents, ready to spill again. A spilled container is now forgotten by everyone in the session.
+- Tests: MaintenanceTest (replacedAudit, 8 new checks).
+
 ## Alpha v0.1.216: Carpentry
 
 - **Timber framing for any wood**, on a new **Framing** page of the Joiner's Bench: timber posts, beams and braces, timber frames, braced and crossed frames, close studding, mullioned, chevron and curved-brace frames, roof trusses, moulded beams and hammerbeam brackets.

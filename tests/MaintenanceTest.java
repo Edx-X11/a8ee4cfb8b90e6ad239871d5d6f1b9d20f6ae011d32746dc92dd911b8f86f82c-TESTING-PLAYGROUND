@@ -14,7 +14,7 @@ public class MaintenanceTest {
     static String src(String f) throws Exception { return Files.readString(ROOT.resolve("src/main/java/xyz/etworks/marshintine/" + f), StandardCharsets.UTF_8); }
 
     public static void main(String[] a) throws Exception {
-        inventory(); terminal(); voidNetAudit(); airshipAudit(); marshdustAudit(); nightlyRelease(); machinesAudit(); nexusAudit(); beesAudit(); regionSaveAudit(); keptByPlaceAudit(); ciJdkFallback(); joining(); scrolling(); smallWindows();
+        inventory(); terminal(); voidNetAudit(); airshipAudit(); marshdustAudit(); nightlyRelease(); machinesAudit(); nexusAudit(); beesAudit(); regionSaveAudit(); keptByPlaceAudit(); replacedAudit(); ciJdkFallback(); joining(); scrolling(); smallWindows();
         System.out.println(fails == 0 ? "ALL MAINTENANCE CHECKS PASSED" : fails + " CHECK(S) FAILED");
         System.exit(fails > 0 ? 1 : 0);
     }
@@ -359,6 +359,49 @@ public class MaintenanceTest {
                 && app.contains("if (at != null && MarshintineLarder.isModel(chunkWorld.getFlatIfLoaded(at[0], at[1], at[2]))) chunkWorld.setMeta(")
                 && app.contains("if (MarshintineBottles.isJar(chunkWorld.getFlatIfLoaded(x, y, z))) chunkWorld.setMeta(x, y, z, (chunkWorld.getMeta(x, y, z) & 3) | MarshintineBottles.metaBits(k));"),
                 "a finished rack, pot or jar redraws only itself, never whatever block was set in its place (its state bits used to be written over that block's)");
+    }
+
+    /** 2026-12-30: /setblock and /fill over blocks that keep things by place; co-op players told when a container is spilled. */
+    static void replacedAudit() throws Exception {
+        MarshintineItemRegistry.get(MarshintineDrying.RACK);   // registers the flattened blocks
+        int before = MarshintineStorage.dimension;
+        try {
+            MarshintineStorage.dimension = 0;
+            InfiniteChunkWorld w = new InfiniteChunkWorld();
+            w.init(new RbiContentLoader.LoadedProject(0, 0, 0, 0, 0, 0, 0, List.of(), 64, 1.0, true, 99L));
+            slab(w, 0, 0);
+            List<int[]> told = new ArrayList<>();
+            MarshintineBlockCommands.Replaced rec = (x, y, z, id, meta) -> told.add(new int[]{x, y, z, id, meta});
+            w.setBlock(2, 65, 2, 14, 1);
+            String r = MarshintineBlockCommands.run("setblock", new String[]{"2", "65", "2", "3"}, w, 0, 65, 0, rec);
+            check(r != null && r.startsWith("SET") && w.getBlockId(2, 65, 2) == 3 && told.size() == 1 && told.get(0)[3] == 14 && told.get(0)[4] == 1 && told.get(0)[0] == 2,
+                    "/setblock over a chest tells the game (old id and state) so its load is spilled, not left keyed at the place for the next chest");
+            told.clear();
+            w.setBlock(4, 65, 4, 14, 2);
+            MarshintineBlockCommands.run("setblock", new String[]{"4", "65", "4", "14:2"}, w, 0, 65, 0, rec);
+            check(told.isEmpty() && w.getBlockId(4, 65, 4) == 14, "the same chest set again keeps what it holds");
+            told.clear();
+            w.setBlock(6, 65, 6, MarshintineDrying.RACK); w.setBlock(7, 65, 6, 3);
+            MarshintineBlockCommands.run("fill", new String[]{"6", "65", "6", "7", "65", "6", "0"}, w, 0, 65, 0, rec);
+            check(told.size() == 1 && told.get(0)[0] == 6 && w.getBlockId(6, 65, 6) == 0 && w.getBlockId(7, 65, 6) == 0,
+                    "/fill tells the game about a drying rack it replaced, and not about plain stone");
+            told.clear();
+            w.setBlock(9, 65, 9, MarshintineDecor.WOOD_HOST, MarshintineDecor.WOOD_BARREL);
+            MarshintineBlockCommands.run("setblock", new String[]{"9", "65", "9", "0"}, w, 0, 65, 0, null);
+            check(w.getBlockId(9, 65, 9) == 0, "the old call without a listener still works");
+            check(MarshintineBlockCommands.keepsThings(14, 0) && MarshintineBlockCommands.keepsThings(MarshintineNewBlocks.HOPPER, 0) && MarshintineBlockCommands.keepsThings(MarshintineNewBlocks.DISPENSER, 0)
+                    && MarshintineBlockCommands.keepsThings(MarshintineKilns.KILN, 0) && MarshintineBlockCommands.keepsThings(MarshintineJukebox.JUKEBOX, 0)
+                    && MarshintineBlockCommands.keepsThings(MarshintineLarder.POT, 0) && MarshintineBlockCommands.keepsThings(MarshintineDecor.WOOD_HOST, MarshintineDecor.WOOD_CRATE),
+                    "chests, hoppers, dispensers, kilns, jukeboxes, pots and crates count as holding things");
+            check(!MarshintineBlockCommands.keepsThings(3, 0) && !MarshintineBlockCommands.keepsThings(10, 0) && !MarshintineBlockCommands.keepsThings(772, 0)
+                    && !MarshintineBlockCommands.keepsThings(14 + 256 * 4, 0), "stone, planks, Drystane and a flattened id whose low byte looks like a chest don't");
+        } finally { MarshintineStorage.dimension = before; }
+        String app = src("MarshintineGameApp.java"), glue = src("MarshintineMachinesGlue.java");
+        check(app.contains("MarshintineBlockCommands.run(cmd, args, g.chunkWorld, g.px, g.py, g.pz, (x, y, z, id, meta) -> g.machines.onBroken(id, meta, x, y, z))"),
+                "the game spills what /setblock and /fill replaced through the same path as breaking (MachinesGlue.onBroken)");
+        int sp = glue.indexOf("void spill(String key, double x, double y, double z)");
+        check(sp > 0 && glue.indexOf("if (app.social != null) app.social.containerChanged(key);", sp) > sp && glue.indexOf("if (app.social != null) app.social.containerChanged(key);", sp) < glue.indexOf("void onBroken(", sp),
+                "a spilled container is forgotten by co-op players too (a guest breaking a shared chest left the host's copy to spill again)");
     }
 
     /** 2026-12-25: api.adoptium.net went offline; arm64 runners have no cached Temurin, so every Linux aarch64 build failed. */

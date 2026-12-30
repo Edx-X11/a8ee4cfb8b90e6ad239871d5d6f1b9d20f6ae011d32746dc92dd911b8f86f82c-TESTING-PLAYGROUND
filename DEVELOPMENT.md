@@ -456,6 +456,9 @@ and adventure mod, a sky dimension, a giant-creature mod); everything we make is
 - Done 2026-12-29 (`MaintenanceTest.keptByPlaceAudit`): blocks that keep contents by place (racks, jars, pots, workshops,
   barrels, shelves ...) stay put under pistons (`MarshintineMechanisms.keepsByPlace`); redraws write only onto their own
   block; rain per rack. Still open: co-op guest breaks and /setblock//fill don't spill keyed contents.
+- Done 2026-12-30 (`MaintenanceTest.replacedAudit`): `/setblock` and `/fill` spill what a replaced block held
+  (`MarshintineBlockCommands.Replaced` -> `MachinesGlue.onBroken`); a spilled container is forgotten in co-op too. Still
+  open: a guest breaking a rack, pot, jar or workshop (not shared in co-op) leaves its contents keyed on the host.
 - Parallel runs: fetch and rebase on `origin/main` right before committing; never commit whole files from an older
   checkout (the v0.1.87 commit silently undid the 2026-12-23 fixes that way).
 

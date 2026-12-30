@@ -270,7 +270,7 @@ public final class MarshintineGameApp {
             @Override public void giveItemId(int id, int count) { g.menu.giveOrDrop(id, count); }
             @Override public void giveTagged(int id, int count, int tag) { g.menu.giveOrDrop(id, count, tag); }   /* v0.1.197 /summonitem */
             @Override public void dropTagged(int id, int count, int tag, double x, double y, double z) { for (int i = 0; i < Math.min(count, 256); i++) { MarshintineGameApp.ItemDrop d = new MarshintineGameApp.ItemDrop(id, x, y, z); d.tag = tag; g.drops.add(d); } }
-            @Override public String blockCommand(String cmd, String[] args) { return g.social.coop != null && g.social.coop.connected() ? null /* a guest asks the host */ : MarshintineBlockCommands.run(cmd, args, g.chunkWorld, g.px, g.py, g.pz); }   /* v0.1.170 */
+            @Override public String blockCommand(String cmd, String[] args) { return g.social.coop != null && g.social.coop.connected() ? null /* a guest asks the host */ : MarshintineBlockCommands.run(cmd, args, g.chunkWorld, g.px, g.py, g.pz, (x, y, z, id, meta) -> g.machines.onBroken(id, meta, x, y, z)); }   /* v0.1.170 */   // maintenance 2026-12-30: /setblock and /fill spill what a replaced block held
             @Override public String setGameMode(String mode) {
                 int m = MarshintineSpectator.parse(mode);   // v0.1.70: spectator too
                 if (m < 0) return "USAGE: /GAMEMODE SURVIVAL | CREATIVE | SPECTATOR";
