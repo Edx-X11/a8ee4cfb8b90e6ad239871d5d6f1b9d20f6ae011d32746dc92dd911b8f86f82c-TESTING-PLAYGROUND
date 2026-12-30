@@ -2,6 +2,7 @@
 
 | Version | Headline |
 |---|---|
+| 0.1.233 | Highland Industry V: the Lift Winch |
 | 0.1.232 | the Mixing Vat |
 | 0.1.231 | the Screw Press |
 | 0.1.230 | Highland Industry IV: the Bellows |

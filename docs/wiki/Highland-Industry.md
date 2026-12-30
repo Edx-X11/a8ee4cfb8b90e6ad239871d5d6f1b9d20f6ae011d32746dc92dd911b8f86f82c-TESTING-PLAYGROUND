@@ -1,6 +1,6 @@
 # Highland Industry
 
-*Part one, "Wheels and Shafts", Alpha v0.1.222. Part two, "Crank, Hammer and Harvest", Alpha v0.1.223. Part three: the Bore Rig (Alpha v0.1.224), belts and chutes (v0.1.225), the winnowing fan (v0.1.226), the Delving Frame and the Spoil Vault (v0.1.227), the Stone Grinder, Pebble Paving and the Void link (v0.1.228). The Power Update (v0.1.229). Part four: the Bellows (v0.1.230), the Screw Press (v0.1.231) and the Mixing Vat (v0.1.232).*
+*Part one, "Wheels and Shafts", Alpha v0.1.222. Part two, "Crank, Hammer and Harvest", Alpha v0.1.223. Part three: the Bore Rig (Alpha v0.1.224), belts and chutes (v0.1.225), the winnowing fan (v0.1.226), the Delving Frame and the Spoil Vault (v0.1.227), the Stone Grinder, Pebble Paving and the Void link (v0.1.228). The Power Update (v0.1.229). Part four: the Bellows (v0.1.230), the Screw Press (v0.1.231) and the Mixing Vat (v0.1.232). Part five begins with the Lift Winch (v0.1.233).*
 
 Inspired by the feel of mechanical-power mods like Create, Better Than Wolves and IndustrialCraft, done our own way: our own names, code and art.
 
@@ -184,11 +184,22 @@ The vat colours **Heather Wool** and **white harling** with a dye, just as the c
 - **One dye at a time:** once its dye runs out you can give it another colour.
 - The liquid in the vat shows its dye's colour. Take the coloured wool or harling from a chest below or a chute.
 
+## The Lift Winch (v0.1.233)
+
+**Craft:** three Timber Planks over a Cobalt Ingot, a Timber Axle and a Cobalt Ingot, over Timber Planks, a Rope Coil and Timber Planks. It needs **4** power.
+
+A timber winch with a rope drum, for going up and down mine shafts, towers and cliffs. Set it **over an open shaft**, which can be up to **48 blocks** of open air, water or belts, and drive it with an axle.
+
+- **Stand in its shaft** (the middle of the column under it) and it **holds you**: you won't fall.
+- **Jump** and it **winds you up**, five blocks a second at full speed. **Sneak** and it **lets you down**, four a second.
+- Its rope and hook hang down to you while it holds you. Step out of the column to get off.
+- Anything solid in the shaft cuts it short. A winch right above your head is just a ceiling, so leave yourself a way off at the top: a ledge, a door or some staging.
+- With no power it doesn't hold you.
+
 ## The kiln
 
 Since v0.1.223 the Rose Kiln smelts **Deep Cobalt Ore** into a Cobalt Ingot and **Rose Crystal** into a Rose Gold Ingot (it couldn't before), as well as both grits.
 
 ## Coming next
 
-- **Industry IV:** small and large cogs (gearing changes speed), a press and a mixing vat.
 - **Industry V:** bellows, a turntable, a rope pulley lift and moving platforms.

@@ -18,6 +18,14 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.233: Highland Industry V: the Lift Winch
+
+- **Lift Winch:** a timber winch with a rope drum. Set it over an open shaft of up to 48 blocks and drive it with an axle.
+- Stand in its shaft and it holds you. **Jump** to be wound up, **Sneak** to be let down. You won't fall while it has you.
+- Its rope and hook hang down to you as it works. Step out of the column to get off.
+- It's good for mine shafts, towers and cliffs. Leave yourself a ledge at the top to step off onto.
+- Removed Attam.
+
 ## Alpha v0.1.232: the Mixing Vat
 
 - **Mixing Vat:** a hooped timber vat with a stirring paddle, driven by an axle.

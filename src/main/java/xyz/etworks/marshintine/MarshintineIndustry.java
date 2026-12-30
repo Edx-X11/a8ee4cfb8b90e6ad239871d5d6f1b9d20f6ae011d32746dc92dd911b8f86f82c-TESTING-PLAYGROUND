@@ -81,6 +81,10 @@ import static org.lwjgl.opengl.GL11.*;
  * or white harling and a dye, and it colours them two seconds a piece, as the crafting grid would, but each dye goes
  * four times as far. Its dye is held apart from what it colours; both come by hand, from a chest above, or by belt or
  * chute, and the liquid shows the dye's colour.</p>
+ *
+ * <p><b>Alpha v0.1.233 Highland Industry V: the Lift Winch.</b> A timber winch with a rope drum (load 4) that works
+ * the open shaft under it, up to 48 blocks: stand in its shaft and it holds you; Jump and it winds you up, Sneak and it
+ * lets you down. Its rope and hook hang down to whoever is on it, and while you're on it you don't fall.</p>
  */
 public final class MarshintineIndustry {
     private MarshintineIndustry() {}
@@ -95,6 +99,10 @@ public final class MarshintineIndustry {
     public static final int BELLOWS = 1297;   /* v0.1.230 */
     public static final int PRESS = 1298;   /* v0.1.231 */
     public static final int VAT = 1299;   /* v0.1.232 */
+    public static final int WINCH = 1300;   /* v0.1.233 */
+    public static final int WINCH_REACH = 48;
+    public static final float WINCH_LOAD = 4f, LIFT_UP = 5f, LIFT_DOWN = 4f;
+    static final int ROPE = 371;
     public static final float VAT_SECONDS = 2f, VAT_LOAD = 3f;
     public static final int VAT_DYE_PIECES = 4, VAT_DYE_MAX = 256, VAT_WHITE_HARLING = 986;
     public static final float PRESS_SECONDS = 4f;
@@ -129,13 +137,13 @@ public final class MarshintineIndustry {
     public static final int CAPACITY = 64;
     static final int W = MarshintineHome.T_WOOD, S = MarshintineHome.T_STONE, C = MarshintineHome.T_CLOTH, M = MarshintineLanterns.T_METAL;
 
-    public static boolean owns(int id) { return id >= FIRST && id <= LAST || id == BORE || id == BELT || id == CHUTE || id == FAN || id == DELVER || id == VAULT || id == GRINDER || id >= BIOGEN && id <= TURBINE || id == BELLOWS || id == PRESS || id == VAT; }
-    public static boolean isMachine(int id) { return id == MILLSTONE || id == SAW || id == HAMMER || id == HARVESTER || id == BORE || id == FAN || id == DELVER || id == GRINDER || id == COMPOSTER || id == BELLOWS || id == PRESS || id == VAT; }
+    public static boolean owns(int id) { return id >= FIRST && id <= LAST || id == BORE || id == BELT || id == CHUTE || id == FAN || id == DELVER || id == VAULT || id == GRINDER || id >= BIOGEN && id <= TURBINE || id == BELLOWS || id == PRESS || id == VAT || id == WINCH; }
+    public static boolean isMachine(int id) { return id == MILLSTONE || id == SAW || id == HAMMER || id == HARVESTER || id == BORE || id == FAN || id == DELVER || id == GRINDER || id == COMPOSTER || id == BELLOWS || id == PRESS || id == VAT || id == WINCH; }
     /** Items whose icons are drawn here (the grits and pebbles), as well as every industry block. */
     public static boolean drawsIcon(int id) { return owns(id) || isGrit(id) || id == PEBBLES; }
     public static boolean isGenerator(int id) { return id == WATERWHEEL || id == WINDMILL || id == CRANK || id == BIOGEN || id == SOLAR || id == TURBINE; }
     public static boolean isGrit(int id) { return id == COBALT_GRIT || id == ROSE_GRIT; }
-    static float load(int machine) { return machine == HAMMER ? HAMMER_LOAD : machine == BORE ? BORE_LOAD : machine == FAN ? FAN_LOAD : machine == DELVER ? DELVE_LOAD : machine == COMPOSTER ? COMPOSTER_LOAD : machine == BELLOWS ? BELLOWS_LOAD : machine == VAT ? VAT_LOAD : LOAD; }
+    static float load(int machine) { return machine == HAMMER ? HAMMER_LOAD : machine == BORE ? BORE_LOAD : machine == FAN ? FAN_LOAD : machine == DELVER ? DELVE_LOAD : machine == COMPOSTER ? COMPOSTER_LOAD : machine == BELLOWS ? BELLOWS_LOAD : machine == VAT ? VAT_LOAD : machine == WINCH ? WINCH_LOAD : LOAD; }
     /** Meta: an axle's axis (0 x, 1 y, 2 z); anything else's facing (0..3, as MarshintineBlockStates). */
     public static int axisOf(int flat, int meta) {
         if (flat == AXLE) return meta & 3;
@@ -168,6 +176,9 @@ public final class MarshintineIndustry {
                 MarshintineFlatBlocks.SHAPE_CUBE, false, PLANKS, PLANKS, 0));
         MarshintineFlatBlocks.def(new MarshintineFlatBlocks.Def(FAN, "winnowing_fan", "WINNOWING FAN", CARRIER, W, W, W,   /* v0.1.226 */
                 "Craft: Timber Planks over Timber Planks, a Timber Axle and Timber Planks, over Timber Planks, a Cobalt Ingot and Timber Planks. Driven by an axle (load 2): blows loose things along six blocks. Past water it washes them, past fire or lava it bakes them",
+                MarshintineFlatBlocks.SHAPE_CUBE, false, PLANKS, PLANKS, 0));
+        MarshintineFlatBlocks.def(new MarshintineFlatBlocks.Def(WINCH, "lift_winch", "LIFT WINCH", CARRIER, W, W, W,   /* v0.1.233 */
+                "Craft: three Timber Planks over a Cobalt Ingot, a Timber Axle and a Cobalt Ingot, over Timber Planks, a Rope Coil and Timber Planks. Driven by an axle (load 4), set over an open shaft: stand in the shaft and Jump to be wound up, Sneak to be let down",
                 MarshintineFlatBlocks.SHAPE_CUBE, false, PLANKS, PLANKS, 0));
         MarshintineFlatBlocks.def(new MarshintineFlatBlocks.Def(VAT, "mixing_vat", "MIXING VAT", CARRIER, W, W, W,   /* v0.1.232 */
                 "Craft: Timber Planks either side of an empty top, a Cobalt Ingot either side of a Timber Axle, three Timber Planks. Driven by an axle (load 3): colours Heather Wool and white harling with a dye, each dye going four times as far",
@@ -227,6 +238,7 @@ public final class MarshintineIndustry {
             if (planks(p[0]) && planks(p[1]) && planks(p[2]) && p[3] == HIDE && p[5] == HIDE && planks(p[6]) && p[7] == COBALT && planks(p[8])) return new int[]{BELLOWS, 1};   /* v0.1.230 */
             if (planks(p[0]) && p[1] == COBALT && planks(p[2]) && planks(p[3]) && planks(p[5]) && p[6] == SMOOTH && p[7] == SMOOTH && p[8] == SMOOTH) return new int[]{PRESS, 1};   /* v0.1.231 */
             if (planks(p[0]) && p[1] == 0 && planks(p[2]) && p[3] == COBALT && p[5] == COBALT && planks(p[6]) && planks(p[7]) && planks(p[8])) return new int[]{VAT, 1};   /* v0.1.232 */
+            if (planks(p[0]) && planks(p[1]) && planks(p[2]) && p[3] == COBALT && p[5] == COBALT && planks(p[6]) && p[7] == ROPE && planks(p[8])) return new int[]{WINCH, 1};   /* v0.1.233 */
             if (p[0] == WINDMILL && p[1] == WINDMILL && p[2] == WINDMILL && p[3] == COBALT && p[5] == COBALT && p[6] == COBALT && p[7] == HOUSING && p[8] == COBALT) return new int[]{TURBINE, 1};   /* v0.1.229 */
         }
         if (p[0] == 0 && p[1] == COBALT && p[2] == 0 && planks(p[3]) && planks(p[4]) && planks(p[5]) && p[6] == STICK && p[7] == 0 && p[8] == STICK) return new int[]{SAW, 1};
@@ -416,7 +428,7 @@ public final class MarshintineIndustry {
             }
             float supply = 0, demand = 0;
             for (int[] c : net) if (isGenerator(c[3])) supply += output(w, c[3], c[4], c[0], c[1], c[2], weather); else if (c[3] == BELT) demand += BELT_LOAD;
-            for (int[] c : machines) if (c[3] == BELLOWS ? true : c[3] == DELVER ? delving(MarshintineStorage.chestKey(c[0], c[1], c[2])) : c[3] == FAN ? true : c[3] == BORE ? boring(MarshintineStorage.chestKey(c[0], c[1], c[2])) : c[3] == HARVESTER ? HARVESTING.contains(key(c[0], c[1], c[2])) : working(c[3], BOXES.get(MarshintineStorage.chestKey(c[0], c[1], c[2])))) demand += load(c[3]);
+            for (int[] c : machines) if (c[3] == BELLOWS ? true : c[3] == WINCH ? true : c[3] == DELVER ? delving(MarshintineStorage.chestKey(c[0], c[1], c[2])) : c[3] == FAN ? true : c[3] == BORE ? boring(MarshintineStorage.chestKey(c[0], c[1], c[2])) : c[3] == HARVESTER ? HARVESTING.contains(key(c[0], c[1], c[2])) : working(c[3], BOXES.get(MarshintineStorage.chestKey(c[0], c[1], c[2])))) demand += load(c[3]);
             float gen = supply;
             for (int[] c : net) { if (c[3] != BATTERY) continue; long k = key(c[0], c[1], c[2]); String bk = MarshintineStorage.chestKey(c[0], c[1], c[2]);   /* v0.1.229 batteries even it out */
                 float have = CHARGE.getOrDefault(bk, 0f);
@@ -501,7 +513,7 @@ public final class MarshintineIndustry {
             if (f == HARVESTER) { harvest(app, p[0], p[1], p[2], s, dt); continue; }   /* v0.1.223 */
             if (f == BORE) { boreTick(app, p[0], p[1], p[2], s, dt); continue; }   /* v0.1.224 */
             if (f == DELVER) { delveTick(app, p[0], p[1], p[2], s, dt); continue; }   /* v0.1.227 */
-            if (f == BELLOWS) continue;   /* v0.1.230 its kiln asks how hard it blows */
+            if (f == BELLOWS || f == WINCH) continue;   /* v0.1.230 its kiln asks how hard it blows (v0.1.233 and the player asks the winch) */
             if (f == FAN) { fanTick(app, p[0], p[1], p[2], s, dt); if (!PENDING.isEmpty()) { app.drops.addAll(PENDING); PENDING.clear(); } continue; }   /* v0.1.226 */
             if (f == CHUTE) { chuteTick(app, p[0], p[1], p[2], dt); if (!PENDING.isEmpty()) { app.drops.addAll(PENDING); PENDING.clear(); } continue; }   /* v0.1.225 */
             String ck = MarshintineStorage.chestKey(p[0], p[1], p[2]);
@@ -568,6 +580,7 @@ public final class MarshintineIndustry {
         }
         if (flat == BORE) { app.chat.addMessage(describe(BORES.get(ck), power)); return; }   /* v0.1.224 */
         if (flat == DELVER) { app.chat.addMessage(describeDelve(DELVES.get(ck), y, power)); return; }   /* v0.1.227 */
+        if (flat == WINCH) { int d = shaftDepth(of(app), x, y, z); app.chat.addMessage("THE LIFT WINCH: " + (d <= 0 ? "ITS SHAFT IS BLOCKED: IT NEEDS OPEN AIR UNDER IT" : d + " BLOCKS OF SHAFT UNDER IT") + (sp <= 0 ? ". IT NEEDS POWER" : ". STAND IN ITS SHAFT: JUMP TO GO UP, SNEAK TO GO DOWN") + " (" + power + ")"); return; }   /* v0.1.233 */
         if (flat == BELLOWS) { float bo = 1f + Math.min(1f, sp); boolean kiln = false; for (int[] d : BESIDE) if (MarshintineKilns.isKiln(app.chunkWorld.getBlockIfLoaded(x + d[0], y + d[1], z + d[2]) & 0xFF)) kiln = true;
             app.chat.addMessage("THE BELLOWS: " + (sp <= 0 ? "STILL (" + power + ")" : kiln ? "BLOWING THE KILN BESIDE IT " + fmt(Math.round(bo * 10) / 10f) + " TIMES AS HOT, " + power : "BLOWING, BUT THERE'S NO KILN BESIDE IT")); return; }   /* v0.1.230 */
         if (flat == BATTERY) { app.chat.addMessage(batteryText(ck, FLOW.getOrDefault(key(x, y, z), 0f))); return; }   /* v0.1.229 */
@@ -977,7 +990,7 @@ public final class MarshintineIndustry {
     }
     /** How many of this a machine takes in (it works one kind at a time, up to its capacity). */
     public static int canLoad(int machine, Box b, int id, int n) {
-        if (machine == HARVESTER || machine == BORE || machine == FAN || machine == DELVER || machine == BELLOWS || work(machine, id) == null) return 0;   /* (a biofuel generator takes its fuel too) */
+        if (machine == HARVESTER || machine == BORE || machine == FAN || machine == DELVER || machine == BELLOWS || machine == WINCH || work(machine, id) == null) return 0;   /* (a biofuel generator takes its fuel too) */
         if (b != null && b.inCount > 0 && b.in != id) return 0;
         return Math.max(0, Math.min(n, CAPACITY - (b == null ? 0 : b.inCount)));
     }
@@ -1132,6 +1145,49 @@ public final class MarshintineIndustry {
         if (l.size() > 6) sb.append(" AND ").append(l.size() - 6).append(" MORE KINDS");
         sb.append(". HOLD SOMETHING AND USE IT TO TAKE A STACK");
         app.chat.addMessage(sb.toString());
+    }
+
+    // ---- the lift winch (v0.1.233) -----------------------------------------------------------------------------------
+    /** How many blocks of open shaft are under a winch (open air, water or walk-through things), up to WINCH_REACH. */
+    public static int shaftDepth(World w, int x, int y, int z) {
+        int d = 0;
+        for (int k = 1; k <= WINCH_REACH; k++) {
+            int b = w.block(x, y - k, z), f = w.flat(x, y - k, z);
+            if (!(b == 0 || b == WALK || water(b)) || f != 0 && f != BELT) break;
+            d = k;
+        }
+        return d;
+    }
+    /** The winch a player at (px, py, pz) hangs from: the first winch straight above within reach through open shaft, else null. {x, y, z} */
+    public static int[] winchAbove(World w, double px, double py, double pz) {
+        int x = (int) Math.floor(px), z = (int) Math.floor(pz), y0 = (int) Math.floor(py);
+        if (Math.abs(px - (x + 0.5)) > 0.42 || Math.abs(pz - (z + 0.5)) > 0.42) return null;   /* in the shaft, not at its edge */
+        for (int y = y0; y <= y0 + WINCH_REACH; y++) {
+            int f = w.flat(x, y, z);
+            if (f == WINCH) return new int[]{x, y, z};
+            int b = w.block(x, y, z);
+            if (!(b == 0 || b == WALK || water(b)) || f != 0 && f != BELT) return null;
+        }
+        return null;
+    }
+    /** The rise a powered winch gives: up with Jump, down with Sneak, held still with neither; NaN when it isn't holding you. */
+    public static double liftVy(float speed, boolean up, boolean down) {
+        if (speed <= 0) return Double.NaN;
+        if (up && !down) return LIFT_UP * speed;
+        if (down && !up) return -LIFT_DOWN * speed;
+        return 0.0;
+    }
+    /** Who the winches hold this frame (for the rope drawn down to them). */
+    static final Map<Long, double[]> HOLDING = new ConcurrentHashMap<>();
+    /** The game's side: called from the player's movement. */
+    public static double liftVy(MarshintineGameApp app, boolean up, boolean down) {
+        HOLDING.clear();
+        if (app.chunkWorld == null || FOUND.isEmpty()) return Double.NaN;
+        int[] wc = winchAbove(of(app), app.px, app.py, app.pz);
+        if (wc == null || wc[1] - app.py < 1.9) return Double.NaN;   /* (a winch right overhead is only a ceiling) */
+        double v = liftVy(speedAt(wc[0], wc[1], wc[2]), up, down);
+        if (!Double.isNaN(v)) HOLDING.put(key(wc[0], wc[1], wc[2]), new double[]{app.px, app.py + 1.85, app.pz});
+        return v;
     }
 
     // ---- the mixing vat (v0.1.232) ------------------------------------------------------------------------------------
@@ -1596,6 +1652,7 @@ public final class MarshintineIndustry {
     // ---- the look (sixteenths; drawn each frame so the turning parts turn) -------------------------------------------
     static final float[] BELTING = {0.36f, 0.26f, 0.19f}, SLAT = {0.24f, 0.17f, 0.12f}, ROSE = {0.86f, 0.55f, 0.58f}, HOT = {1f, 0.45f, 0.2f};
     static final float[] LEATHER = {0.46f, 0.3f, 0.2f};   /* v0.1.230 */
+    static final float[] ROPE_TAN = {0.74f, 0.62f, 0.42f};   /* v0.1.233 */
     static final float[] COMPOST = {0.25f, 0.18f, 0.12f}, PANEL = {0.18f, 0.26f, 0.48f}, BLADE = {0.95f, 0.94f, 0.9f};   /* v0.1.229 */
     static final float[] OAK = {0.62f, 0.45f, 0.29f}, DARK = {0.42f, 0.30f, 0.19f}, IRON = {0.34f, 0.35f, 0.39f}, STONE = {0.74f, 0.72f, 0.68f}, CANVAS = {0.93f, 0.9f, 0.82f};
     static float[] p(float x0, float y0, float z0, float x1, float y1, float z1, int tile, float[] c, float k) { return MarshintineLarder.p(x0, y0, z0, x1, y1, z1, tile, c, k); }
@@ -1619,6 +1676,11 @@ public final class MarshintineIndustry {
             case HAMMER -> {
                 l.add(p(1, 0, 3, 15, 4, 13, S, STONE, 0.9f)); l.add(p(5, 4, 1, 11, 7, 7, M, IRON, 0.95f));   /* the bed and its anvil */
                 l.add(p(1, 4, 11, 4, 14, 14, W, DARK, 1f)); l.add(p(12, 4, 11, 15, 14, 14, W, DARK, 1f)); l.add(p(1, 12, 11, 15, 14, 14, W, OAK, 0.95f));   /* the frame the helve swings in */
+            }
+            case WINCH -> {   /* v0.1.233 two timber cheeks on a frame over the shaft, the rope's eye under the drum */
+                l.add(p(0, 0, 0, 16, 2, 3, W, DARK, 1f)); l.add(p(0, 0, 13, 16, 2, 16, W, DARK, 1f)); l.add(p(0, 0, 3, 3, 2, 13, W, DARK, 1f)); l.add(p(13, 0, 3, 16, 2, 13, W, DARK, 1f));
+                l.add(p(0, 2, 5, 3, 15, 11, W, OAK, 1f)); l.add(p(13, 2, 5, 16, 15, 11, W, OAK, 1f));
+                l.add(p(0, 14, 5, 16, 16, 11, W, DARK, 1f));
             }
             case VAT -> {   /* v0.1.232 a round-ish timber vat of staves, iron hoops */
                 l.add(p(2, 0, 2, 14, 1.5f, 14, W, DARK, 1f));
@@ -1754,6 +1816,7 @@ public final class MarshintineIndustry {
             case SAW -> { for (int k = 0; k < 2; k++) s[k].add(p(7.6f, 6, 3, 8.4f, 16, 13, M, IRON, k == 0 ? 1.15f : 1.05f)); }   /* the blade, round in two squares */
             case CRANK -> { s[0].add(p(7, 6, 7, 9, 9, 9, W, DARK, 1f)); s[0].add(p(7, 7, 7, 15, 9, 9, W, OAK, 1f)); s[0].add(p(13.5f, 9, 7, 15.5f, 14, 9, W, OAK, 1.05f)); }   /* the arm and its handle */
             case HAMMER -> { s[0].add(p(7, 11, 3, 9, 13, 13.5f, W, OAK, 1f)); s[0].add(p(5.5f, 7.5f, 2, 10.5f, 12.5f, 6, M, IRON, 1f)); }   /* the helve and its head */
+            case WINCH -> { for (int k = 0; k < 2; k++) { s[k].add(p(3, 5.5f, 5.5f, 13, 10.5f, 10.5f, W, OAK, k == 0 ? 1f : 0.94f)); s[k].add(p(4.5f, 5.2f, 5.2f, 11.5f, 10.8f, 10.8f, C, ROPE_TAN, 1f)); } s[0].add(p(-0.6f, 7.4f, 7.4f, 16.6f, 8.6f, 8.6f, M, IRON, 1f)); }   /* the drum wound with rope, round in two squares, on its iron axle */
             case VAT -> { s[0].add(p(7.2f, 6, 7.2f, 8.8f, 17, 8.8f, W, DARK, 1f)); s[0].add(p(4, 7, 7.5f, 12, 10, 8.5f, W, OAK, 1f)); }   /* the stirring paddle */
             case PRESS -> { s[0].add(p(7, 7, 7, 9, 16.5f, 9, M, IRON, 1f)); s[0].add(p(3.5f, 5, 3.5f, 12.5f, 7, 12.5f, W, OAK, 1f)); s[0].add(p(4, 16.5f, 7.4f, 12, 17.5f, 8.6f, M, IRON, 1f)); }   /* the screw, its platen and the tommy bar */
             case BELLOWS -> { s[0].add(p(1.6f, 2, 4, 14.4f, 7, 14.4f, C, LEATHER, 1f)); s[0].add(p(1, 7, 3, 15, 9, 15, W, OAK, 1f)); }   /* the bag and top board, pumping (render) */
@@ -1816,10 +1879,21 @@ public final class MarshintineIndustry {
                 else if (id == HAMMER) { glTranslated(0, 0.25, 0.25); glRotatef(Math.abs((float) Math.sin(Math.toRadians(ang * 2))) * 28f, 1, 0, 0); glTranslated(0, -0.25, -0.25); }   /* the helve lifts and falls */
                 else if (id == MILLSTONE || id == HOUSING || id == CRANK || id == BORE) glRotatef(spin, 0, 1, 0);
                 else if (id == COMPOSTER || id == BATTERY || id == PRESS) glRotatef(spin, 0, 1, 0);
-                else if (id == VAT) glRotatef(spin, 0, 1, 0);   /* v0.1.232 */   /* v0.1.229 (and the press's screw, v0.1.231) */ else if (id == SAW || id == GRINDER) glRotatef(spin, 1, 0, 0); else glRotatef(spin, 0, 0, 1);
+                else if (id == VAT) glRotatef(spin, 0, 1, 0);   /* v0.1.232 */
+                else if (id == WINCH) glRotatef(spin, 1, 0, 0);   /* v0.1.233 the drum turns about its axle */   /* v0.1.229 (and the press's screw, v0.1.231) */ else if (id == SAW || id == GRINDER) glRotatef(spin, 1, 0, 0); else glRotatef(spin, 0, 0, 1);
                 glTranslated(-0.5, -0.5, -0.5);
                 MarshintineSwingLanterns.drawParts(lit(tp[set], light));
                 glPopMatrix();
+            }
+            if (id == WINCH) {   /* v0.1.233 the rope down to whoever it holds, with its hook */
+                double[] h = HOLDING.get(key(x, y, z));
+                if (h != null) {
+                    float drop = (float) Math.max(0, (y + 0.3) - h[1]) * 16f;
+                    List<float[]> rp = new ArrayList<>();
+                    rp.add(p(7.5f, 6 - drop, 7.5f, 8.5f, 6, 8.5f, C, ROPE_TAN, 1f));
+                    rp.add(p(6.6f, 4 - drop, 7.2f, 9.4f, 6 - drop, 8.8f, M, IRON, 1f));
+                    MarshintineSwingLanterns.drawParts(lit(rp, light));
+                }
             }
             if (id == VAT) {   /* v0.1.232 the liquid, the colour of its dye (water when there's none) */
                 Box vb = BOXES.get(MarshintineStorage.chestKey(x, y, z));

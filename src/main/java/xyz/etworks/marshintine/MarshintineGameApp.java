@@ -863,6 +863,7 @@ public final class MarshintineGameApp {
                 && ((hitX && !collidesBox(px + vx * 0.12, py + 1.05, pz)) || (hitZ && !collidesBox(px, py + 1.05, pz + vz * 0.12)))) { vy = 8.4; onGround = false; }
         // Ladders (v0.1.5): Forward into the wall or Jump climbs, sneaking slides down slowly, falling is capped
         if (onLadder) vy = inStaging ? MarshintineStaging.climbVy(vy, jmp, snk) : MarshintineSurvival.ladderVy(vy, jmp || (fwd && (hitX || hitZ)), snk);
+        if (riding == null && !flying && !spectator) { double lift = MarshintineIndustry.liftVy(this, jmp, snk); if (!Double.isNaN(lift)) { vy = lift; peakFallY = py; onGround = false; } }   /* v0.1.233 a Lift Winch holds you in its shaft */
         if (riding == null && !onLadder && !snk) {   // v0.1.18 thermal updrafts over open magma
             double ud = MarshintineVerticality.updraft(vertBlocks, px, py, pz);
             if (ud > 0) { vy = MarshintineVerticality.liftVy(vy, ud, dt); peakFallY = py; onGround = false; }
