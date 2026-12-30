@@ -1,6 +1,6 @@
 # Highland Industry
 
-*Part one, "Wheels and Shafts", Alpha v0.1.222. Part two, "Crank, Hammer and Harvest", Alpha v0.1.223. Part three: the Bore Rig (Alpha v0.1.224), belts and chutes (v0.1.225), the winnowing fan (v0.1.226).*
+*Part one, "Wheels and Shafts", Alpha v0.1.222. Part two, "Crank, Hammer and Harvest", Alpha v0.1.223. Part three: the Bore Rig (Alpha v0.1.224), belts and chutes (v0.1.225), the winnowing fan (v0.1.226), the Delving Frame and the Spoil Vault (v0.1.227).*
 
 Inspired by the feel of mechanical-power mods like Create, Better Than Wolves and IndustrialCraft, done our own way: our own names, code and art.
 
@@ -91,12 +91,41 @@ The fan blows along the way you faced when you set it, **six blocks** or until s
 
 Use the fan to hear which way it blows and whether it's washing, baking or just blowing.
 
+## The Delving Frame and the Spoil Vault (v0.1.227)
+
+| Block | Craft |
+|---|---|
+| **Delving Frame** | three Cobalt Ingots over a Bore Rig, a Timber Axle and a Bore Rig, over a Cobalt Ingot, a Gear Housing and a Cobalt Ingot |
+| **Spoil Vault** | Cobalt Ingots in the corners, Chests at the sides, a Rose Gold Ingot in the middle |
+
+**The Delving Frame** is the big miner. Set it in the chunk you want cleared, power it (it needs **24**, so a few windmills or waterwheels together) and set a **Spoil Vault beside it**.
+
+- Iron rails outline the whole **16 × 16 chunk** it stands in. A gantry runs over it, and a drill head hangs on a string down to the layer it's working.
+- It works **every block of the chunk, layer by layer, from the layer under itself down to bedrock**, sweeping back and forth one block every 0.8 seconds at full speed. Open ground, caves and bedrock cost no time.
+- **Nothing at or above its own level is touched**, so set it on the surface with its vault and power beside it. Everything under it in that chunk will go.
+- It **seals water and lava** with cobblestone as it meets them, so caves don't flood the pit. It **leaves** chests, kilns, built (flattened) blocks, protected drives and bedrock as they are.
+- **It runs hot.** Each dig warms it:
+  - Past 70% heat, each dig has a growing chance it **overheats**. At full heat it always does.
+  - When it overheats it stops for **a minute** to cool, smoking, and needs no power while it cools.
+  - **Water beside it** cools it twice as fast. It still overheats now and then, just far less often.
+- Use it to hear how deep it is, how far across the layer, how hot it's running and how much it has dug.
+- With no vault beside it, it fills a chest beside it instead, and waits when that's full.
+
+**The Spoil Vault** keeps a **count** of each kind of thing put in it, with no practical limit (a million million of each).
+
+- The Delving Frame fills it, and so do belts and chutes that end in it. A **chute under it draws from it** onto a belt or into a machine.
+- **Use it holding something** to take a stack of that kind. **Use it empty-handed** to see what it holds, most first.
+- **Sneak and use it** to make it **throw away** cobblestone, stone, dirt, grass, gravel and gravisand, so only the good things are kept. Sneak and use it again to keep everything.
+- **Breaking a vault spills nothing**: its hoard stays where it stood, and setting a vault there again gives it back.
+
+Their state is kept in `data/delving.txt` and `data/vaults.txt`.
+
 ## The kiln
 
 Since v0.1.223 the Rose Kiln smelts **Deep Cobalt Ore** into a Cobalt Ingot and **Rose Crystal** into a Rose Gold Ingot (it couldn't before), as well as both grits.
 
 ## Coming next
 
-- **Industry III, continued:** the Delving Frame, which clears a whole chunk down to bedrock (and overheats now and then), with its Spoil Vault; a stone grinder for pebbles and paving; and links into the Void Storage Network.
+- **Industry III, continued:** a stone grinder for pebbles and paving; and links into the Void Storage Network.
 - **Industry IV:** small and large cogs (gearing changes speed), a press and a mixing vat.
 - **Industry V:** bellows, a turntable, a rope pulley lift and moving platforms.

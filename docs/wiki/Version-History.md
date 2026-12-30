@@ -2,6 +2,7 @@
 
 | Version | Headline |
 |---|---|
+| 0.1.227 | the Delving Frame and the Spoil Vault |
 | 0.1.226 | the Winnowing Fan |
 | 0.1.225 | Belts and Chutes |
 | 0.1.224 | Highland Industry III: the Bore Rig |

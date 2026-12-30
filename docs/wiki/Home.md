@@ -58,7 +58,7 @@ Marshintine is a voxel sandbox set in a stylised Scottish Highlands, written in 
 | [Timber Staging](Staging.md) | a climbable builder's scaffold: Jump to climb, Sneak to climb down, stand on its deck; reaches six blocks from a supported column, and what reaches too far comes down (v0.1.218) |
 | [Highland Minds](Highland-Minds.md) | farm and wild animals with personalities, needs, senses, memory and moods: they graze, sleep with the herd, notice you before they bolt, stare, keep their distance, and remember who hurt or fed them (v0.1.219, v0.1.220) |
 | [Foxes and Badgers](Foxes-and-Badgers.md) | foxes stalk and pounce on chickens, ducks and hares, carry things in their mouths and sleep curled up by day; snow foxes; badgers dig at night and bite back when hit (v0.1.221) |
-| [Highland Industry](Highland-Industry.md) | waterwheels, sail windmills and hand cranks make turning power; axles and gear housings carry it to millstones, saw benches, trip hammers (two ingots from one ore) and Croft Harvesters that cut and replant crops, the Bore Rig that bores a shaft and takes the ores round it, conveyor belts and chutes that carry things between them, and the winnowing fan that washes and bakes (v0.1.222 to v0.1.226) |
+| [Highland Industry](Highland-Industry.md) | waterwheels, sail windmills and hand cranks make turning power; axles and gear housings carry it to millstones, saw benches, trip hammers (two ingots from one ore) and Croft Harvesters that cut and replant crops, the Bore Rig that bores a shaft and takes the ores round it, conveyor belts and chutes that carry things between them, the winnowing fan that washes and bakes, and the Delving Frame that clears a whole chunk to bedrock into its Spoil Vault (v0.1.222 to v0.1.227) |
 | [Pottery](Pottery.md) | Pots, jugs, urns and flower pots: shaping, firing, eight glazes, five carved designs, planting (v0.1.180) |
 | [Bottles and Pickling](Bottles-and-Pickling.md) | Sea Shale and its glass, the Press, bottles, jars and crocks, a pickled kind of every food (v0.1.181) |
 | [Drying Rack](Drying-Rack.md) | Jerky, dried salmon and stockfish, leather from hides, Monster Jerky from monster flesh (v0.1.182) |
@@ -70,5 +70,5 @@ Marshintine is a voxel sandbox set in a stylised Scottish Highlands, written in 
 | [Screenshots](Screenshots.md) | the world, the Hollow and the menus |
 | [Version History](Version-History.md) | a short history from v0.1.0 to today |
 
-**Current version:** Alpha v0.1.226. Ids and save formats are append-only: see
+**Current version:** Alpha v0.1.227. Ids and save formats are append-only: see
 [IDS.md](../../IDS.md).

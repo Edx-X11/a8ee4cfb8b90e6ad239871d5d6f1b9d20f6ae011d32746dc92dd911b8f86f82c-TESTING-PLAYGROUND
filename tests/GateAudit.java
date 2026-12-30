@@ -153,6 +153,7 @@ public class GateAudit {
         { int[] o = MarshintineLarder.recipe(new int[]{85, 85, 85, 10, 1272, 10, 10, 85, 10}, 3, 3); if (o != null) outputs.add(o[0]); }   /* v0.1.224 the Bore Rig */
         { int[] o = MarshintineLarder.recipe(new int[]{30, 30, 30, 10, 1272, 10}, 2, 3); if (o != null) outputs.add(o[0]); o = MarshintineLarder.recipe(new int[]{10, 0, 10, 10, 85, 10, 0, 10, 0}, 3, 3); if (o != null) outputs.add(o[0]); }   /* v0.1.225 belts and chutes */
         { int[] o = MarshintineLarder.recipe(new int[]{0, 10, 0, 10, 1272, 10, 10, 85, 10}, 3, 3); if (o != null) outputs.add(o[0]); }   /* v0.1.226 the winnowing fan */
+        { int[] o = MarshintineLarder.recipe(new int[]{85, 85, 85, 1283, 1272, 1283, 85, 1273, 85}, 3, 3); if (o != null) outputs.add(o[0]); o = MarshintineLarder.recipe(new int[]{85, 14, 85, 14, 87, 14, 85, 14, 85}, 3, 3); if (o != null) outputs.add(o[0]); }   /* v0.1.227 the Delving Frame and the Spoil Vault */
         List<String> noRecipe = new ArrayList<>();
         for (int id = 245; id <= last; id++) {
             var d = MarshintineItemRegistry.get(id);

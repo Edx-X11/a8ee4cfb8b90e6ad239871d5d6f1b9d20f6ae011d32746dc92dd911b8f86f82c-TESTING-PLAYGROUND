@@ -18,6 +18,17 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.227: the Delving Frame and the Spoil Vault
+
+The big miner.
+
+- **Delving Frame:** outlines the whole chunk it stands in with iron rails and a gantry. Its drill head digs out every block of the chunk, layer by layer, from under itself **down to bedrock**. It needs plenty of power.
+- It never touches anything at or above its own level. It seals water and lava with cobblestone, and leaves chests, built blocks and bedrock alone.
+- **It runs hot.** Every dig warms it, and past a point there's a growing chance it **overheats** and has to stop for a minute to cool. Water beside it keeps it cooler, so it overheats far less often.
+- **Spoil Vault:** keeps a count of everything put in it, with no practical limit. The frame fills it, belts and chutes can too, and a chute underneath draws from it.
+- Use the vault holding something to take a stack of that. Use it empty-handed to see what it holds. Sneak and use it to throw away cobblestone, dirt and gravel and keep only the good stuff.
+- Removed Attam.
+
 ## Alpha v0.1.226: the Winnowing Fan
 
 - **Winnowing Fan:** a fan on your axles that blows loose things along six blocks.
