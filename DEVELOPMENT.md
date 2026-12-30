@@ -123,7 +123,8 @@ section per fix (what broke, where, what must stay). Read the newest ones before
 - v0.1.226 the Winnowing Fan.
 - v0.1.227 the Delving Frame and the Spoil Vault.
 - v0.1.228 the Stone Grinder, Pebble Paving and the Void link.
-- Next: the power update (a biofuel generator, a composter for bone meal, solar panels beside the daylight and night sensors, a battery that stores spare power, and a wind turbine), all on turning power; then Highland Industry IV (cogs and gearing, the press, the mixing vat) and V (bellows, the turntable, the rope lift, moving platforms); inspired by Create, Better Than Wolves and IndustrialCraft, all in our own names and code. Then Highland Minds for monsters.
+- v0.1.229 the Power Update.
+- Next: Highland Industry IV (bellows for kilns, cogs and gearing, the press, the mixing vat) and V (the turntable, the rope lift, moving platforms); inspired by Create, Better Than Wolves and IndustrialCraft, all in our own names and code. Then Highland Minds for monsters.
 - Then:
   brewing and the copper still, pack sync and Server Textures for servers.
 - Before release: **Profiles and Stores**. Store builds for Steam (Steamworks), Epic (Epic Online Services), GOG

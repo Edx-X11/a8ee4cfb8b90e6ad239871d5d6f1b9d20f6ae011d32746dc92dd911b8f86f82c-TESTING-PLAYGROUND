@@ -1,6 +1,6 @@
 # Highland Industry
 
-*Part one, "Wheels and Shafts", Alpha v0.1.222. Part two, "Crank, Hammer and Harvest", Alpha v0.1.223. Part three: the Bore Rig (Alpha v0.1.224), belts and chutes (v0.1.225), the winnowing fan (v0.1.226), the Delving Frame and the Spoil Vault (v0.1.227), the Stone Grinder, Pebble Paving and the Void link (v0.1.228).*
+*Part one, "Wheels and Shafts", Alpha v0.1.222. Part two, "Crank, Hammer and Harvest", Alpha v0.1.223. Part three: the Bore Rig (Alpha v0.1.224), belts and chutes (v0.1.225), the winnowing fan (v0.1.226), the Delving Frame and the Spoil Vault (v0.1.227), the Stone Grinder, Pebble Paving and the Void link (v0.1.228). The Power Update (v0.1.229).*
 
 Inspired by the feel of mechanical-power mods like Create, Better Than Wolves and IndustrialCraft, done our own way: our own names, code and art.
 
@@ -135,12 +135,25 @@ Feed the grinder like any machine: by hand, from a chest on top, or from a belt 
 - A **belt** or **chute** that ends in any part of a Void Storage Network (a cable, drive, terminal or bus) **puts what it carries into the network's drives**, as long as the network has a Void Core and room. Named or enchanted things and Void Cells stay out.
 - A **Spoil Vault touching a part of a powered network** sends its hoard into the drives, **64 things a second**, first kinds first, never more than the drives can hold. So a Delving Frame feeds its vault, the vault feeds your network, and the terminal shows everything it dug.
 
+## The Power Update (v0.1.229)
+
+Everything here runs on the same turning power as the axles, so it plugs straight into the networks you've built.
+
+| Block | Craft | What it does |
+|---|---|---|
+| **Biofuel Generator** | Cobblestone round a Rose Kiln, a Timber Axle under it | gives a steady **8** power while it burns **plant matter and wood**: leaves, saplings, ferns, crop scraps and seeds (six seconds each), sticks, planks, logs and charcoal (their usual fuel time). Never sulphur, soil or lava. Feed it by hand, from a chest on top, or by belt or chute |
+| **Composter** | Timber Planks round an empty middle, a Timber Axle under it | a machine (needs **2**): every **four** plant things (leaves, seeds, crops, compost) make **a bone meal**, two seconds each. Feed it and empty it like the other machines |
+| **Solar Panel** | three Glass over three Cobalt Ingots, a Timber Axle under the middle | set it **on an axle or gear housing**: up to **3** power with **open sky above it**, strongest at midday, falling off toward evening, **none at night**, less in rain (about two fifths) and least in a storm |
+| **Flywheel Battery** | Cobalt Ingots in the corners, Smooth Stone at the sides, a Gear Housing in the middle | a heavy stone flywheel. It **takes in spare power** when the network makes more than it needs, and **gives up to 8 back** when it needs more than it makes. Holds **4000**, kept with the realm. Use it to see its charge |
+| **Wind Turbine** | three Sail Windmills over a Cobalt Ingot, a Timber Axle and a Cobalt Ingot, over a Cobalt Ingot, a Gear Housing and a Cobalt Ingot | the windmill's big brother: three long blades that need a **seven-block disc of open air** in front. **6 to 32** power by height, more in rain and storms |
+
+A good setup: a turbine up high and a few solar panels by day, a battery to carry the network through calm nights, and a biofuel generator fed from the Croft Harvester's leftovers for when you need a steady push.
+
 ## The kiln
 
 Since v0.1.223 the Rose Kiln smelts **Deep Cobalt Ore** into a Cobalt Ingot and **Rose Crystal** into a Rose Gold Ingot (it couldn't before), as well as both grits.
 
 ## Coming next
 
-- **Power:** a biofuel generator, a composter for bone meal, solar panels, a battery that stores spare power, and a wind turbine.
 - **Industry IV:** small and large cogs (gearing changes speed), a press and a mixing vat.
 - **Industry V:** bellows, a turntable, a rope pulley lift and moving platforms.

@@ -18,6 +18,17 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.229: the Power Update
+
+All on the same turning power as your axles.
+
+- **Biofuel Generator:** burns leaves, crop scraps, seeds, sticks, planks, logs and charcoal for a steady 8 power. Feed it by hand, from a chest on top, or by belt or chute.
+- **Composter:** a machine that turns every four plant things into a bone meal.
+- **Solar Panel:** set it on an axle or gear housing. It gives power under open sky by day, less in rain and none at night.
+- **Flywheel Battery:** a heavy stone flywheel that stores spare power. It gives up to 8 back when your machines need more than your wheels and windmills make.
+- **Wind Turbine:** three long blades on a tall tower. It needs plenty of open air and gives up to 32 power high up.
+- Removed Attam.
+
 ## Alpha v0.1.228: the Stone Grinder, Pebble Paving and the Void link
 
 - **Stone Grinder:** a machine on your axles that rolls stone into four **Pebbles**, cobblestone into three and gravel into two.

@@ -155,6 +155,7 @@ public class GateAudit {
         { int[] o = MarshintineLarder.recipe(new int[]{0, 10, 0, 10, 1272, 10, 10, 85, 10}, 3, 3); if (o != null) outputs.add(o[0]); }   /* v0.1.226 the winnowing fan */
         { int[] o = MarshintineLarder.recipe(new int[]{85, 85, 85, 1283, 1272, 1283, 85, 1273, 85}, 3, 3); if (o != null) outputs.add(o[0]); o = MarshintineLarder.recipe(new int[]{85, 14, 85, 14, 87, 14, 85, 14, 85}, 3, 3); if (o != null) outputs.add(o[0]); }   /* v0.1.227 the Delving Frame and the Spoil Vault */
         { int[] o = MarshintineLarder.recipe(new int[]{171, 171, 171, 85, 1272, 85, 171, 171, 171}, 3, 3); if (o != null) outputs.add(o[0]); o = MarshintineLarder.recipe(new int[]{1290, 1290, 1290, 1290}, 2, 2); if (o != null) outputs.add(o[0]); }   /* v0.1.228 the grinder and paving */
+        for (int[] pg : new int[][]{{171, 171, 171, 171, 8, 171, 171, 1272, 171}, {10, 10, 10, 10, 0, 10, 10, 1272, 10}, {26, 26, 26, 85, 85, 85, 0, 1272, 0}, {85, 25, 85, 25, 1273, 25, 85, 25, 85}, {1275, 1275, 1275, 85, 1272, 85, 85, 1273, 85}}) { int[] o = MarshintineLarder.recipe(pg, 3, 3); if (o != null) outputs.add(o[0]); }   /* v0.1.229 the power update */
         List<String> noRecipe = new ArrayList<>();
         for (int id = 245; id <= last; id++) {
             var d = MarshintineItemRegistry.get(id);

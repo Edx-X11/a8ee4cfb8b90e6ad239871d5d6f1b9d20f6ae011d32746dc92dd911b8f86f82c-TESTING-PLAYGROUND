@@ -1166,4 +1166,9 @@ game.register_items([
     { id: 1289, key: "stone_grinder", name: "STONE GRINDER", icon: [0, 65548], stack: 64, category: :building_materials },
     { id: 1290, key: "pebbles", name: "PEBBLES", icon: [1, 65548], stack: 64, category: :natural_resources },
     { id: 1291, key: "pebble_paving", name: "PEBBLE PAVING", icon: [2, 65548], stack: 64, category: :building_materials },
+    { id: 1292, key: "biofuel_generator", name: "BIOFUEL GENERATOR", icon: [3, 65548], stack: 64, category: :building_materials },
+    { id: 1293, key: "composter", name: "COMPOSTER", icon: [4, 65548], stack: 64, category: :building_materials },
+    { id: 1294, key: "solar_panel", name: "SOLAR PANEL", icon: [5, 65548], stack: 64, category: :building_materials },
+    { id: 1295, key: "flywheel_battery", name: "FLYWHEEL BATTERY", icon: [6, 65548], stack: 64, category: :building_materials },
+    { id: 1296, key: "wind_turbine", name: "WIND TURBINE", icon: [7, 65548], stack: 64, category: :building_materials },
 ])
