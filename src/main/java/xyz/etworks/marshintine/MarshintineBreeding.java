@@ -83,7 +83,7 @@ public final class MarshintineBreeding {
     static boolean feed(MarshintineGameApp app, MarshintineGameApp.MobEntity m) {
         if (m.baby) {
             m.growTimer = Math.max(0f, m.growTimer - GROW_FEED);
-            app.consumeHeld(); app.swingTimer = 1.0f; SoundEngine.playPop(); hearts(app, m, 1);
+            app.consumeHeld(); app.swingTimer = 1.0f; SoundEngine.playPop(); hearts(app, m, 1); MarshintineMinds.fed(m, app.worldRng);   /* v0.1.219 Highland Minds */
             return true;
         }
         if (!canBreed(m)) {
@@ -91,7 +91,7 @@ public final class MarshintineBreeding {
             return true;
         }
         m.love = LOVE_SECONDS;
-        app.consumeHeld(); app.swingTimer = 1.0f; SoundEngine.playPop(); hearts(app, m, 4);
+        app.consumeHeld(); app.swingTimer = 1.0f; SoundEngine.playPop(); hearts(app, m, 4); MarshintineMinds.fed(m, app.worldRng);   /* v0.1.219 Highland Minds */
         return true;
     }
     static void hearts(MarshintineGameApp app, MarshintineGameApp.MobEntity m, int n) {

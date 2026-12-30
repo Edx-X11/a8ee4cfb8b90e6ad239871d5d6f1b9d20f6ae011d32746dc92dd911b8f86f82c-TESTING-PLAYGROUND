@@ -18,6 +18,25 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.219: Highland Minds: the Farm
+
+The first part of Highland Minds: the Baa, the Coo, chickens and ducks each have a mind of their own.
+
+- **Personality.** Every animal is a little bold or shy, lively or lazy, sociable or a loner, curious or not. Hens are flighty, Coos are steady, and young ones stay close to the herd.
+- **Needs.**
+  - Hungry animals graze, or go looking for grass on their home patch.
+  - At night tired animals gather with the herd and sleep; lazy ones are slow to wake.
+  - Sociable animals drift back to the herd when they're lonely.
+- **Senses.** Animals see in a wide cone (walls block it), hear you sprinting, and feel you close by. Sneaking halves how far you're seen and keeps you silent.
+- **Memory.**
+  - Hurt one and it remembers you for about four minutes, running whenever it notices you.
+  - The fright spreads through the herd, more to the shy.
+  - Running at animals spooks the shy; the bold stand and watch.
+  - Feed one and it trusts you, calms down and stops minding you.
+- **Moods you can see.** Zz over a sleeping animal, ! over a startled one, ? over a curious one coming to look at you. Sneak and look at an animal to read its personality and mood.
+- Goats, deer, wolves and the other wildlife get their minds in the next parts.
+- Removed Attam.
+
 ## Alpha v0.1.218: Timber Staging
 
 - **New: Timber Staging**, a builder's scaffold of square poles, ledgers and a plank deck, lashed with rope.

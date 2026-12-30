@@ -757,7 +757,7 @@ public final class MarshintineGameApp {
         updateFlightToggle(jmp, dt);
         if (flying) peakFallY = py;
         if (skyFall) { peakFallY = py; if (vy < -14) vy = -14; if (onGround || veil.dimension != MarshintineMistyVeil.OVERWORLD) skyFall = false; }   // v0.1.94: a soft fall out of the Sky
-                boolean spr = GameOptions.isDown(window, GameOptions.Key.SPRINT) && fwd && !snk && hungerState.canSprint();
+                boolean spr = GameOptions.isDown(window, GameOptions.Key.SPRINT) && fwd && !snk && hungerState.canSprint(); MarshintineMinds.player(px, py, pz, spr, snk, (float) Math.max(0, Math.min(1, 0.5 + Math.cos(worldTime * Math.PI * 2.0) * 0.9)), dt);   /* v0.1.219 what the animals sense */
         sprintFov += ((spr ? 4.2f : 0f) - sprintFov) * Math.min(1f, dt * 10f);
         byte bodyBlk = chunkWorld.getBlock((int) Math.floor(px), (int) Math.floor(py + 0.4), (int) Math.floor(pz));
         byte headBlk = chunkWorld.getBlock((int) Math.floor(px), (int) Math.floor(py + 1.5), (int) Math.floor(pz));
@@ -926,7 +926,7 @@ public final class MarshintineGameApp {
         // Wisps fade away at dawn; everything far from the player despawns
         boolean daytime = Math.cos(worldTime * Math.PI * 2.0) > -0.2;
         mobs.removeIf(m -> !m.tamed && !MarshintineLeads.keeps(m) && ((m.isWisp && daytime && worldRng.nextInt(400) == 0) || Math.hypot(m.x - px, m.z - pz) > 96));
-        hearts.removeIf(hp -> (hp[3] += dt) > 1.2);
+        hearts.removeIf(hp -> (hp[3] += dt) > 1.2); MarshintineMinds.ageMarks(dt);
         { int got = MarshintineExperience.tick(dt, px, py, pz); if (got > 0 && !spectator) gainXp(got);   // v0.1.92 experience motes drift in
           orbSpark += dt; if (orbSpark > 0.06f) { orbSpark = 0f; for (double[] o : MarshintineExperience.ORBS) if (Math.abs(o[0] - px) < 48 && Math.abs(o[2] - pz) < 48) MarshintineParticles.WORLD.spawn(MarshintineParticles.Kind.SPARKLE, o[0], o[1], o[2], 0, 0.2, 0, o[3] >= 10 ? 0xFFE86A : o[3] >= 3 ? 0xC8F05A : 0x8CE85A, 0.22f, o[3] >= 10 ? 2.4f : o[3] >= 3 ? 1.8f : 1.3f); } }
 
@@ -1597,6 +1597,11 @@ public final class MarshintineGameApp {
             menu.drawText(14, 12, currentFps + " FPS", 1.4f, 0.96f, 0.45f, 0.71f);
         }
         if (spectator) { drawSpectatorHud(w, h); glDisable(GL_TEXTURE_2D); return; }   // v0.1.70: no hotbar, hearts or hunger
+        if (windowHandle != 0 && cursorLocked && GameOptions.isDown(windowHandle, GameOptions.Key.SNEAK)) {   /* v0.1.219 Highland Minds: sneak and look at an animal to read it */
+            MobEntity am = aimedMob(8.0); MarshintineMinds.Mind md = am == null ? null : MarshintineMinds.of(am);
+            if (md != null) { String t = ((am.name != null ? am.name : MarshintineMobTuning.name(am.kind)) + ": " + MarshintineMinds.describe(md)).toUpperCase(java.util.Locale.ROOT); int tx = (w - t.length() * 10) / 2;
+                glEnable(GL_TEXTURE_2D); menu.drawText(tx + 1, h / 2 + 29, t, 1.4f, 0.05f, 0.05f, 0.05f); menu.drawText(tx, h / 2 + 28, t, 1.4f, 0.96f, 0.92f, 0.78f); }
+        }
         int slotSize = 44, startX = (w - slotSize * 9) / 2, startY = h - slotSize - 16;
         drawArmorBar(startX, startY - 38);   // v0.1.6
         if (!creative) {   // v0.1.92 the experience bar, with the level in the middle
@@ -3469,6 +3474,7 @@ public final class MarshintineGameApp {
 
     /** Thrown eggs as small white cubes, and hearts over tamed wolves. */
     void renderEggs() {
+        MarshintineMinds.renderMarks(yaw);   /* v0.1.219 Zz, ! and ? over the animals */
         if (!hearts.isEmpty()) {
             glPushAttrib(GL_ENABLE_BIT | GL_CURRENT_BIT); glDisable(GL_TEXTURE_2D); glDisable(GL_CULL_FACE);
             glBegin(GL_QUADS);

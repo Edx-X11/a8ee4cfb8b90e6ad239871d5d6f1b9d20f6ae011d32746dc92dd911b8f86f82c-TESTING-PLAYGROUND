@@ -56,6 +56,7 @@ Marshintine is a voxel sandbox set in a stylised Scottish Highlands, written in 
 | [Two-Factor Sign-In](Two-Factor-Sign-In.md) | protect a MarshLauncher profile with an authenticator app: our own QR code, six-digit codes, ten backup codes, asked for on Play, export and delete (v0.1.215) |
 | [Carpentry](Carpentry.md) | timber framing at the Joiner's Bench: seven carpenter's tools from a Wooden Mallet to a Heartsteel Saw, thirteen framing shapes from posts to hammerbeams, more pieces with a better tool (v0.1.216) |
 | [Timber Staging](Staging.md) | a climbable builder's scaffold: Jump to climb, Sneak to climb down, stand on its deck; reaches six blocks from a supported column, and what reaches too far comes down (v0.1.218) |
+| [Highland Minds](Highland-Minds.md) | farm animals with personalities, needs, senses, memory and moods: they graze when hungry, sleep with the herd at night, remember who hurt or fed them, and show Zz, ! and ? (v0.1.219) |
 | [Pottery](Pottery.md) | Pots, jugs, urns and flower pots: shaping, firing, eight glazes, five carved designs, planting (v0.1.180) |
 | [Bottles and Pickling](Bottles-and-Pickling.md) | Sea Shale and its glass, the Press, bottles, jars and crocks, a pickled kind of every food (v0.1.181) |
 | [Drying Rack](Drying-Rack.md) | Jerky, dried salmon and stockfish, leather from hides, Monster Jerky from monster flesh (v0.1.182) |
@@ -67,5 +68,5 @@ Marshintine is a voxel sandbox set in a stylised Scottish Highlands, written in 
 | [Screenshots](Screenshots.md) | the world, the Hollow and the menus |
 | [Version History](Version-History.md) | a short history from v0.1.0 to today |
 
-**Current version:** Alpha v0.1.218. Ids and save formats are append-only: see
+**Current version:** Alpha v0.1.219. Ids and save formats are append-only: see
 [IDS.md](../../IDS.md).

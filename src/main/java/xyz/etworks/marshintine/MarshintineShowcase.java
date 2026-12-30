@@ -148,6 +148,15 @@ public final class MarshintineShowcase {
             pm.x = p0[0]; pm.z = p0[1]; pm.yaw = pm.bodyYaw = (float) p0[2]; pm.headYaw = 0; pm.headPitch = -6f;
             pm.state = 0; pm.stateTimer = 5f; pm.walkAmount = 0.8f; pm.walkPhase = 1.1f + i * 0.7f; pm.vx = pm.vz = 0;
         }
+        if (index < SHOTS.size() && SHOTS.get(index).name().contains("_mind")) {   /* v0.1.219 Highland Minds: the first asleep, the second startled, the third curious, the rest calm */
+            MarshintineMinds.MARKS.clear();
+            for (int i = 0; i < POSED_MOBS.size(); i++) {
+                MarshintineGameApp.MobEntity pm = POSED_MOBS.get(i); int role = i % 4;
+                if (role == 0) { pm.walkAmount = 0f; pm.graze = 0.5f; }
+                double[] k = {pm.x, pm.y + MarshintineBreeding.height(pm) + 0.15, pm.z, role == 0 ? 0.75 : role == 1 ? 0.35 : 0.5, role};
+                if (role < 3) MarshintineMinds.MARKS.add(k);
+            }
+        }
         for (int i = 0; i < POSED_CHAMPS.size(); i++) {   /* v0.1.211 a champion holds its spot too, and holds its blows */
             InfernalChampionSystem.Champion c = POSED_CHAMPS.get(i); double[] p0 = POSED_CH.get(i);
             c.x = p0[0]; c.z = p0[1]; c.yaw = (float) p0[2]; c.vx = c.vz = 0; c.attackCd = 9f; c.specialCd = 9f; c.chargeT = 0f; c.rear = 0f; c.moving = 0.8f;

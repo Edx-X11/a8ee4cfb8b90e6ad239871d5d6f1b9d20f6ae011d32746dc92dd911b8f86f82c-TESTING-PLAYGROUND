@@ -65,9 +65,13 @@ public final class MarshintinePassiveMobs {
             wildSpeed = MarshintineHostiles.steer(m, w, rng, px, py, pz, dt);
             if (wildSpeed < 0) return;
         } else m.driven = false;
+        MarshintineMinds.Mind mind = !m.driven && MarshintineMinds.applies(m) ? MarshintineMinds.think(m, w, rng, worldMobs, dt) : null;   /* v0.1.219 Highland Minds: needs, senses, memory, moods */
+        if (mind != null) wildSpeed *= mind.speed();
         // Tempted by wheat (155 in the registry), heather (100) or apples (24) within 8 blocks
         double dpx = px - m.x, dpz = pz - m.z, dist = Math.hypot(dpx, dpz);
         boolean tempting = !MarshintineHostiles.isHostile(m.kind) && (MarshintineBreeding.tempts(m, heldItem) && dist < 8 && Math.abs(py - m.y) < 3 || MarshintineGoats.called(m));   /* v0.1.210 or a horn called it */   /* v0.1.203 each animal follows its own foods */
+        if (mind != null && mind.fleeing() && mind.trust < 0.6f) tempting = false;   /* v0.1.219 too frightened for food */
+        if (tempting && mind != null) MarshintineMinds.tempted(m, dt);
         // The Ultra Elder Coo is calm until struck; then it charges for a while and butts the player (v0.1.5)
         if (m.kind == ELDER_COO) {
             if (m.timer > 0) m.timer = Math.max(0f, m.timer - dt);
@@ -82,7 +86,7 @@ public final class MarshintinePassiveMobs {
         else if (m.state == FOLLOW && !m.driven && !(m.kind == ELDER_COO && m.timer > 0)) { m.state = IDLE; m.stateTimer = 1f; }
 
         m.stateTimer -= dt;
-        if (!m.driven && m.state != FOLLOW && m.stateTimer <= 0f) pickNextState(m, w, rng);
+        if (!m.driven && m.state != FOLLOW && m.stateTimer <= 0f && (mind == null || !MarshintineMinds.pick(m, mind, w, rng))) pickNextState(m, w, rng);
 
         // Steering
         double speed = 0;
@@ -99,6 +103,7 @@ public final class MarshintinePassiveMobs {
             m.graze = Math.min(1f, m.graze + dt * 3f);
             if (m.stateTimer < 0.4f && m.kind == BAA && m.sheared) eatGrass(m, w, rng);
         } else m.graze = Math.max(0f, m.graze - dt * 3f);
+        if (mind != null && mind.asleep) m.graze = Math.max(m.graze, 0.5f);   /* v0.1.219 asleep: head down */
 
         // Head looks at a nearby player
         if (!MarshintineHostiles.isHostile(m.kind)) {   // v0.1.67: monsters turn their own heads (MarshintineHostiles.look)
