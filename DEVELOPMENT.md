@@ -114,7 +114,8 @@ section per fix (what broke, where, what must stay). Read the newest ones before
 - v0.1.217 Carpentry Tidied: the framing shapes on one clean grid.
 - v0.1.218 Timber Staging: a climbable scaffold with a reach of six.
 - v0.1.219 Highland Minds: the Farm: personalities, needs, senses, memory and moods for the farm animals.
-- Next: Highland Minds part two (goats, deer, wolves and the other wildlife; monsters later), then the industry machines. Vulkan approved (LWJGL Vulkan + MoltenVK), after the Fast Lane renderer work. Marshintine Development Art is updated whenever new art is added.
+- v0.1.220 Highland Minds: the Wild: minds for the wild animals; the mood marks are gone.
+- Next: the industry machines (Highland Minds for monsters later). Vulkan approved (LWJGL Vulkan + MoltenVK), after the Fast Lane renderer work. Marshintine Development Art is updated whenever new art is added.
 - Then:
   brewing and the copper still, pack sync and Server Textures for servers.
 - Before release: **Profiles and Stores**. Store builds for Steam (Steamworks), Epic (Epic Online Services), GOG

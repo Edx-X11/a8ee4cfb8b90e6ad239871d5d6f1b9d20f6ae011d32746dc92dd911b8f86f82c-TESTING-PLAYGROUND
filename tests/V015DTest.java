@@ -120,12 +120,13 @@ public class V015DTest {
         int[] land = landSpot();
         int gx = land[0], gz = land[1], gy = w.findSurfaceY(gx, gz) + 1;
         MarshintineGameApp.MobEntity deer = new MarshintineGameApp.MobEntity(MarshintineWildlife.DEER, gx + 0.5, gy, gz + 0.5);
+        deer.yaw = deer.bodyYaw = 90f;   /* v0.1.220 Highland Minds: a deer has to notice you first, so it faces you */
         MarshintinePassiveMobs.worldMobs = new ArrayList<>(List.of(deer));
         Random r = new Random(2);
         double before = Math.hypot(deer.x - (gx + 4.5), deer.z - (gz + 0.5));
         for (int i = 0; i < 60; i++) MarshintinePassiveMobs.tick(deer, w, r, gx + 4.5, gy, gz + 0.5, 0, 0.05f);
         double after = Math.hypot(deer.x - (gx + 4.5), deer.z - (gz + 0.5));
-        check(after > before + 2, "red deer flee from the player (" + String.format("%.1f -> %.1f", before, after) + ")");
+        check(after > before + 2, "red deer that see you flee (" + String.format("%.1f -> %.1f", before, after) + ")");
         // puffins and seals float
         int[] sea = WorldgenTest.find(c -> c.ocean && !c.deep && c.surface < 56 && c.biome == BiomeProvider.Biome.TEMPERATE_SEA);
         for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) w.getOrCreateChunk(Math.floorDiv(sea[0], 16) + dx, Math.floorDiv(sea[1], 16) + dz);

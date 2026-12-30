@@ -72,9 +72,10 @@ public class V01203AnimalsTest {
         for (int i = 0; i < 200; i++) MarshintineFauna.steer(sb, null, new Random(i), 0, 70, 0, 0.5f);
         check("…and sinks to you for glimmer dust", sb.y < 90);
         MarshintineBreeding.held = 0;
-        MarshintineGameApp.MobEntity hare = mob(MarshintineFauna.HARE); hare.x = 3;
+        MarshintineGameApp.MobEntity hare = mob(MarshintineFauna.HARE); hare.x = 3; hare.yaw = -90f;   /* v0.1.220: facing you, so it notices */
         double fs = MarshintineFauna.steer(hare, null, new Random(1), 0, 70, 0, 0.05f);
-        check("a hare bolts from you", hare.driven && fs > 2 && hare.targetX > hare.x);
+        MarshintineMinds.Mind hm = MarshintineMinds.think(hare, null, new Random(1), List.of(hare), 0, hare.y, 0, 0.05f);
+        check("a hare that sees you bolts (its mind decides now)", fs == 1.0 && hm.fleeing() && hm.speed() > 2 && hare.targetX > hare.x);
         MarshintineBreeding.held = MarshintineLarder.KAIL;
         MarshintineGameApp.MobEntity hare2 = mob(MarshintineFauna.HARE); hare2.x = 3;
         MarshintineFauna.steer(hare2, null, new Random(1), 0, 70, 0, 0.05f);

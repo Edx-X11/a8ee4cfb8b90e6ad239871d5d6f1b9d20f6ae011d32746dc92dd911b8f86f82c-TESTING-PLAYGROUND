@@ -79,11 +79,12 @@ public final class MarshintineFauna {
                 return s;
             }
             case SQUIRREL -> { double s = flee(m, dx, dz, dist, py, food, 5, 2.4); return s; }
-            case BADGER -> { if (daylight) { m.state = 0; m.stateTimer = 2f; m.driven = true; return 0; } return 0.8; }   /* asleep by day */
+            case BADGER -> { if (daylight && !MarshintineMinds.applies(m)) { m.state = 0; m.stateTimer = 2f; m.driven = true; return 0; } return 0.8; }   /* asleep by day */
             default -> { return 1.0; }
         }
     }
     static double flee(MarshintineGameApp.MobEntity m, double dx, double dz, double dist, double py, boolean food, double near, double speed) {
+        if (MarshintineMinds.applies(m)) return 1.0;   /* v0.1.220 Highland Minds: it has to notice you first (MarshintineMinds) */
         if (food || dist >= near || Math.abs(py - m.y) > 5 || m.leash != 0) return 1.0;
         m.driven = true; m.state = MarshintinePassiveMobs.FOLLOW;
         double l = Math.max(0.01, dist);

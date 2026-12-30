@@ -18,6 +18,19 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.220: Highland Minds: the Wild
+
+The second part of Highland Minds: wild animals now have minds too.
+
+- **Each species has its own nature.** Red deer, goats, foxes, hares, wildcats, badgers, squirrels, puffins, seals and wild wolves each lean their own way: shy or bold, loners or herds, keen-sighted or short-sighted.
+- **They have to notice you first.** Wild animals no longer bolt the moment anyone comes within a set distance; they must see or hear you. Creep up quietly from behind and they won't know you're there.
+- **Freeze, stare, bolt.** Deer, hares, goats, foxes and squirrels freeze and watch when they spot you, and run if you keep coming. Stand still and they settle again.
+- **How close you get** depends on the animal's boldness, on whether you sneak, and on whether it trusts you. Holding its food keeps it from bolting.
+- **Night animals.** Foxes, badgers and wildcats sleep through the day and roam at night.
+- **Wild wolves keep their distance.** Rather than run, a wolf steps back to keep a few blocks between you, and curious wolves shadow you from a distance. Hurt one and the pack still comes for you.
+- **No more floating marks.** The Zz, ! and ? over the farm animals are gone; moods show in how animals act. Sneak and look at one to read it.
+- Removed Attam.
+
 ## Alpha v0.1.219: Highland Minds: the Farm
 
 The first part of Highland Minds: the Baa, the Coo, chickens and ducks each have a mind of their own.

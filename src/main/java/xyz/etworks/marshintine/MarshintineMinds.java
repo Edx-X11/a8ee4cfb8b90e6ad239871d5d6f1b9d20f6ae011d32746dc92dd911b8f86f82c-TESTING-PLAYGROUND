@@ -2,65 +2,94 @@ package xyz.etworks.marshintine;
 
 import java.util.*;
 
-import static org.lwjgl.opengl.GL11.*;
-
 /**
- * Alpha v0.1.219: Highland Minds, part one: the farm animals (Baa, Coo, chickens, ducks) get a mind of their own.
+ * Highland Minds: animals with a mind of their own.
  * <ul>
- *   <li><b>Personality:</b> each animal is a little bold or shy, lively or lazy, sociable or a loner, curious or not.</li>
- *   <li><b>Needs:</b> hunger grows (they look for grass and graze it down), tiredness grows at night (they gather with
- *       the herd and sleep), and sociable ones get lonely away from their own kind and drift back to the herd.</li>
- *   <li><b>Senses:</b> sight in a wide cone in front, blocked by solid blocks; hearing a sprinting player; and touch or
- *       smell close by. A sneaking player is seen only half as far and isn't heard at all.</li>
- *   <li><b>Memory:</b> fear of whoever hurt them (fading over four minutes), trust in whoever feeds them, and a home spot
- *       where they last grazed in peace.</li>
- *   <li><b>Moods:</b> calm, content, curious, wary, frightened, hungry, lonely and asleep. Little marks show the big
- *       ones: Zz over a sleeping animal, ! over a startled one, ? over a curious one. A fright spreads through the herd,
- *       more to the shy.</li>
+ *   <li><b>v0.1.219, the farm:</b> the Baa, the Coo, chickens and ducks.</li>
+ *   <li><b>v0.1.220, the wild:</b> red deer, goats, foxes, hares, wildcats, badgers, squirrels, puffins, seals and wild
+ *       wolves, each with its own nature. Where they used to bolt as soon as anyone came within a set distance, they now
+ *       have to notice you first. Many freeze and stare, then run if you keep coming; how close you get depends on how
+ *       bold the animal is, whether you sneak, and whether it trusts you. Holding its food keeps it from bolting.
+ *       Foxes, badgers and wildcats sleep by day and roam at night. Wild wolves keep their distance, and curious ones
+ *       shadow you from about nine blocks. The floating mood marks of v0.1.219 are gone: moods show in how they act.</li>
  * </ul>
- * Animals aren't saved between sessions (only tamed wolves are), so a mind lives as long as its animal does.
+ * Every animal has a personality (bold or shy, lively or lazy, sociable or a loner, curious or not), needs (hunger for
+ * the grazers, tiredness, company), senses (a wide cone of sight that walls block, hearing a sprinting player, touch
+ * close by; sneaking halves sight and silences you), a memory (fear of whoever hurt it, trust in whoever feeds it, a
+ * home patch) and a mood. Sneak and look at an animal to read it. Animals aren't saved between sessions (only tamed
+ * wolves are), so a mind lives as long as its animal does.
  */
 public final class MarshintineMinds {
     private MarshintineMinds() {}
 
     public enum Mood { CALM, CONTENT, CURIOUS, WARY, FRIGHTENED, HUNGRY, LONELY, ASLEEP }
-    public static final int MARK_SLEEP = 0, MARK_ALARM = 1, MARK_CURIOUS = 2;
+
+    /**
+     * A species' nature: trait leanings, how far it sees, how close it lets you come before bolting (0: only a rush or
+     * a hit sends it), how fast it runs, whether it freezes to stare first, whether it sleeps by day, whether it keeps
+     * its distance instead of running (wolves), and whether it grazes.
+     */
+    public record Species(float bold, float curious, float social, double sight, double flush, float fleeSpeed,
+                          boolean stares, boolean nocturnal, boolean keepsDistance, boolean grazes) {}
+    static final Species FARM = new Species(0f, 0f, 0f, 1.0, 0, 2.1f, false, false, false, true);
+    public static Species species(int kind) {
+        if (kind == MarshintineWildlife.DEER) return new Species(-0.25f, -0.1f, 0.25f, 1.3, 9, 2.3f, true, false, false, true);
+        if (kind == MarshintineGoats.GOAT) return new Species(0.05f, 0.1f, 0.25f, 1.1, 5, 2.1f, true, false, false, true);
+        if (kind == MarshintineWildlife.PUFFIN) return new Species(-0.15f, 0.1f, 0.3f, 0.9, 4, 1.8f, false, false, false, false);
+        if (kind == MarshintineWildlife.SEAL) return new Species(-0.1f, 0.15f, 0.2f, 0.8, 4, 1.5f, false, false, false, false);
+        if (kind == MarshintineWildlife.WOLF) return new Species(0.15f, 0.15f, 0.3f, 1.2, 0, 1.6f, false, false, true, false);
+        if (kind == MarshintineFauna.FOX) return new Species(0f, 0.2f, -0.3f, 1.1, 7, 2.3f, true, true, false, false);
+        if (kind == MarshintineFauna.HARE) return new Species(-0.3f, -0.1f, -0.1f, 1.4, 8, 2.8f, true, false, false, true);
+        if (kind == MarshintineFauna.WILDCAT) return new Species(-0.2f, 0f, -0.35f, 1.2, 6, 2.2f, false, true, false, false);
+        if (kind == MarshintineFauna.BADGER) return new Species(0.15f, -0.1f, -0.3f, 0.7, 3.5, 1.6f, false, true, false, false);
+        if (kind == MarshintineFauna.SQUIRREL) return new Species(-0.15f, 0.2f, -0.1f, 1.0, 5, 2.4f, true, false, false, false);
+        return FARM;
+    }
 
     public static final class Mind {
+        public Species sp = FARM;
         public float bold, lively, social, curious;           /* personality, 0..1 */
         public float hunger, tired, lonely;                    /* needs, 0..1 */
         public float fear, trust, alarm;                       /* memory: seconds of fear left, trust 0..1, startle 0..1 */
-        public float fleeT, senseT, markT, curiousCool, contentT;
+        public float fleeT, senseT, curiousCool, contentT, stareT, stareCool;
+        public double stareDist;
         public boolean sees, hears, asleep;
         public double homeX, homeZ; public boolean hasHome;
         public double mateDist = 99, herdX, herdZ;
         public Mood mood = Mood.CALM;
-        public float speed() { return fleeT > 0 ? FLEE_SPEED : 1f; }
+        public float speed() { return fleeT > 0 ? sp.fleeSpeed() : 1f; }
         public boolean fleeing() { return fleeT > 0; }
+        public boolean staring() { return stareT > 0; }
     }
 
-    public static final float FLEE_SPEED = 2.1f, FEAR_SECONDS = 240f, HUNGER_RATE = 1f / 600f, TIRE_RATE = 1f / 90f;
-    public static final double SIGHT = 14, HEAR_SPRINT = 9, NEAR = 2.2, CONE_DEG = 120;
+    public static final float FEAR_SECONDS = 240f, HUNGER_RATE = 1f / 600f, TIRE_RATE = 1f / 90f;
+    public static final double SIGHT = 14, HEAR_SPRINT = 9, NEAR = 2.2, CONE_DEG = 120, SHADOW = 9;
     static final WeakHashMap<MarshintineGameApp.MobEntity, Mind> MINDS = new WeakHashMap<>();
 
+    static boolean farm(int k) { return k == MarshintinePassiveMobs.BAA || k == MarshintinePassiveMobs.COO || k == MarshintinePassiveMobs.CHICKEN || k == MarshintinePassiveMobs.DUCK; }
+    /** Farm animals, and wild ones that aren't tamed, bonded, on a lead, or (wolves) angry. */
     public static boolean applies(MarshintineGameApp.MobEntity m) {
         int k = m.kind;
-        return k == MarshintinePassiveMobs.BAA || k == MarshintinePassiveMobs.COO || k == MarshintinePassiveMobs.CHICKEN || k == MarshintinePassiveMobs.DUCK;
+        if (farm(k)) return true;
+        if (m.leash != 0 || m.bond || m.tamed) return false;
+        if (k == MarshintineWildlife.WOLF) return m.anger <= 0;
+        return species(k) != FARM;
     }
     public static Mind of(MarshintineGameApp.MobEntity m) { return MINDS.get(m); }
 
-    /** A new mind with a personality drawn from rng (babies stay close to the herd). */
+    /** A new mind with a personality drawn from rng, leaning as its species does (babies stay close to the herd). */
     public static Mind born(MarshintineGameApp.MobEntity m, Random rng) {
-        Mind d = new Mind();
-        d.bold = trait(rng); d.lively = trait(rng); d.social = trait(rng); d.curious = trait(rng);
+        Mind d = new Mind(); d.sp = species(m.kind);
+        d.bold = clamp(trait(rng) + d.sp.bold()); d.lively = trait(rng); d.social = clamp(trait(rng) + d.sp.social()); d.curious = clamp(trait(rng) + d.sp.curious());
         if (m.baby) d.social = Math.max(d.social, 0.75f);
         if (m.kind == MarshintinePassiveMobs.CHICKEN) d.bold *= 0.7f;   /* hens are flighty */
         if (m.kind == MarshintinePassiveMobs.COO) d.bold = 0.25f + d.bold * 0.75f;   /* coos are steady */
-        d.hunger = rng.nextFloat() * 0.5f; d.homeX = m.x; d.homeZ = m.z; d.hasHome = true;
+        d.hunger = d.sp.grazes() ? rng.nextFloat() * 0.5f : 0f; d.homeX = m.x; d.homeZ = m.z; d.hasHome = true;
         return d;
     }
     /** Most animals near the middle, a few at the ends. */
-    static float trait(Random rng) { return Math.max(0f, Math.min(1f, (rng.nextFloat() + rng.nextFloat() + rng.nextFloat()) / 3f * 1.3f - 0.15f)); }
+    static float trait(Random rng) { return clamp((rng.nextFloat() + rng.nextFloat() + rng.nextFloat()) / 3f * 1.3f - 0.15f); }
+    static float clamp(float v) { return Math.max(0f, Math.min(1f, v)); }
 
     // ---- the player, as the animals sense them (set once a frame) -------------------------------------------------------
     static double ppx, ppy, ppz, pvx, pvz; static boolean psprint, psneak; static float daylight = 1f;
@@ -69,22 +98,18 @@ public final class MarshintineMinds {
         ppx = x; ppy = y; ppz = z; psprint = sprint; psneak = sneak; daylight = light;
     }
     public static boolean night() { return daylight < 0.2f; }
+    /** Time to rest: the night for most, the day for night animals. */
+    static boolean restTime(Mind d) { return d.sp.nocturnal() ? daylight > 0.5f : night(); }
 
-    // ---- floating marks over heads: {x, y, z, age, kind} -----------------------------------------------------------------
-    public static final List<double[]> MARKS = new ArrayList<>();
-    static void mark(MarshintineGameApp.MobEntity m, int kind) {
-        if (MARKS.size() < 64) MARKS.add(new double[]{m.x, m.y + MarshintineBreeding.height(m) + 0.15, m.z, 0, kind});
-    }
-    static void ageMarks(float dt) { MARKS.removeIf(k -> (k[3] += dt) > (k[4] == MARK_SLEEP ? 2.2 : 1.4)); }
-
-    /** Senses: can this animal see the player (front cone, nothing solid between), hear them, or feel them close by? */
-    static boolean seesPlayer(MarshintineGameApp.MobEntity m, InfiniteChunkWorld w, double d) {
-        double range = psneak ? SIGHT * 0.5 : SIGHT;
+    /** Senses: can this animal see the player (front cone, nothing solid between)? */
+    static boolean seesPlayer(MarshintineGameApp.MobEntity m, InfiniteChunkWorld w, double d, double sightMul) {
+        double range = (psneak ? SIGHT * 0.5 : SIGHT) * sightMul;
         if (d > range) return false;
         float toward = (float) Math.toDegrees(Math.atan2(ppx - m.x, -(ppz - m.z)));
         if (Math.abs(MarshintinePassiveMobs.wrap(toward - m.yaw)) > CONE_DEG) return false;
         return clearLine(w, m.x, m.y + 0.9, m.z, ppx, ppy + 1.5, ppz);
     }
+    static boolean seesPlayer(MarshintineGameApp.MobEntity m, InfiniteChunkWorld w, double d) { return seesPlayer(m, w, d, 1.0); }
     static boolean clearLine(InfiniteChunkWorld w, double x0, double y0, double z0, double x1, double y1, double z1) {
         if (w == null) return true;
         double dx = x1 - x0, dy = y1 - y0, dz = z1 - z0, len = Math.sqrt(dx * dx + dy * dy + dz * dz);
@@ -97,45 +122,72 @@ public final class MarshintineMinds {
         }
         return true;
     }
+    /** How close the player may come before this animal bolts (0: it doesn't, on sight alone). */
+    public static double flushDistance(Mind d) {
+        if (d.sp.flush() <= 0) return 0;
+        return d.sp.flush() * (1.35 - d.bold) * (psneak ? 0.55 : 1.0) * (d.trust > 0.5f ? 0.3 : 1.0);
+    }
+    /** Holding this animal's food: it won't bolt on sight. */
+    static boolean food(MarshintineGameApp.MobEntity m) { return MarshintineBreeding.likes(m.kind, MarshintineBreeding.held); }
 
     /**
      * One step of thinking, before the animal moves: needs, senses, memory and mood. May send it running (state WANDER
-     * with a target away from the player). Returns the mind, made on first use.
+     * with a target away from the player), freeze it to stare, or (a wolf) step it back. Returns the mind.
      */
+    public static Mind think(MarshintineGameApp.MobEntity m, InfiniteChunkWorld w, Random rng, List<MarshintineGameApp.MobEntity> others, double px, double py, double pz, float dt) {
+        ppx = px; ppy = py; ppz = pz;   /* where the caller says the player is (the speed and sneaking come from the frame) */
+        return think(m, w, rng, others, dt);
+    }
     public static Mind think(MarshintineGameApp.MobEntity m, InfiniteChunkWorld w, Random rng, List<MarshintineGameApp.MobEntity> others, float dt) {
         Mind d = MINDS.get(m);
         if (d == null) { d = born(m, rng); MINDS.put(m, d); }
-        d.hunger = Math.min(1f, d.hunger + HUNGER_RATE * dt * (0.7f + d.lively * 0.6f));
+        if (d.sp.grazes()) d.hunger = Math.min(1f, d.hunger + HUNGER_RATE * dt * (0.7f + d.lively * 0.6f));
         if (m.state == 2) d.hunger = Math.max(0f, d.hunger - dt * 0.12f);   /* GRAZE */
-        if (night()) d.tired = Math.min(1f, d.tired + TIRE_RATE * dt * (1.3f - d.lively * 0.6f));
+        if (restTime(d)) d.tired = Math.min(1f, d.tired + TIRE_RATE * dt * (1.3f - d.lively * 0.6f));
         else d.tired = Math.max(0f, d.tired - dt / 20f);
         if (d.fear > 0) d.fear = Math.max(0f, d.fear - dt);
         d.alarm = Math.max(0f, d.alarm - dt * 0.25f);
         if (d.fleeT > 0) d.fleeT -= dt;
         if (d.curiousCool > 0) d.curiousCool -= dt;
         if (d.contentT > 0) d.contentT -= dt;
+        if (d.stareCool > 0) d.stareCool -= dt;
         double dpx = ppx - m.x, dpz = ppz - m.z, dist = Math.hypot(dpx, dpz);
 
         if (m.hurtTimer > 0.3f && d.fear < FEAR_SECONDS - 1f) {   /* just hurt: remember it, and run */
-            d.fear = FEAR_SECONDS; d.trust = Math.max(0f, d.trust - 0.5f); d.asleep = false;
+            d.fear = FEAR_SECONDS; d.trust = Math.max(0f, d.trust - 0.5f); d.asleep = false; d.stareT = 0;
             startle(m, d, rng, 1f); spread(m, others, rng);
+        }
+
+        if (d.stareT > 0) {   /* frozen, watching: turn to face the player */
+            d.stareT -= dt;
+            m.state = 0; m.stateTimer = Math.max(m.stateTimer, 0.5f);
+            m.yaw = MarshintinePassiveMobs.approachAngle(m.yaw, (float) Math.toDegrees(Math.atan2(dpx, -dpz)), 200f * dt);
+            boolean closer = dist < d.stareDist - 1.5;
+            if (closer || psprint && !psneak) { d.stareT = 0; d.stareCool = 20f; startle(m, d, rng, 0.8f); spread(m, others, rng); }
+            else if (d.stareT <= 0) { d.stareCool = 25f + rng.nextFloat() * 20f; d.alarm *= 0.5f; }
         }
 
         if ((d.senseT -= dt) <= 0f) {
             d.senseT = 0.25f + rng.nextFloat() * 0.1f;
             boolean near = dist < NEAR && Math.abs(ppy - m.y) < 2.5;
-            d.sees = !d.asleep && seesPlayer(m, w, dist);
-            d.hears = !psneak && psprint && dist < HEAR_SPRINT * (d.asleep ? 0.45 : 1.0);
+            d.sees = !d.asleep && seesPlayer(m, w, dist, d.sp.sight());
+            d.hears = !psneak && psprint && dist < HEAR_SPRINT * d.sp.sight() * (d.asleep ? 0.45 : 1.0);
             boolean senses = d.sees || d.hears || near;
             herd(m, d, others);
             d.lonely = d.mateDist > 6 ? Math.min(1f, d.lonely + 0.01f) : Math.max(0f, d.lonely - 0.05f);
             if (senses && d.asleep && (d.hears || near && !psneak)) { d.asleep = false; d.alarm = Math.max(d.alarm, 0.4f); }
-            if (senses && !d.asleep && d.fleeT <= 0) {
+            if (senses && !d.asleep && d.fleeT <= 0 && d.stareT <= 0 && Math.abs(ppy - m.y) < 6) {
                 double closing = dist > 0.01 ? -(pvx * dpx + pvz * dpz) / dist : 0;   /* the player's speed toward it */
                 boolean feared = d.fear > 0 && dist < 10 + d.fear / FEAR_SECONDS * 6;
                 boolean rushed = closing > 3.2 && dist < 6 && d.trust < 0.5f;
+                double flush = food(m) ? 0 : flushDistance(d);
                 if (feared) startle(m, d, rng, 1f);
-                else if (rushed) {
+                else if (d.sp.keepsDistance()) {
+                    if (dist < 5 && d.trust < 0.5f && !food(m)) backOff(m, d, rng);
+                } else if (flush > 0 && dist < flush) { startle(m, d, rng, 0.9f); spread(m, others, rng); }
+                else if (d.sp.stares() && flush > 0 && dist < flush * 1.9 && d.stareCool <= 0) {
+                    d.stareT = 1.2f + rng.nextFloat() * 1.6f * (1.2f - d.bold); d.stareDist = dist; d.alarm = Math.max(d.alarm, 0.3f); d.mood = Mood.WARY;
+                } else if (rushed) {
                     d.alarm = Math.min(1f, d.alarm + 0.55f * (1.2f - d.bold));
                     if (d.alarm > 0.5f) { startle(m, d, rng, d.alarm); spread(m, others, rng); }
                     else d.mood = Mood.WARY;
@@ -144,14 +196,13 @@ public final class MarshintineMinds {
         }
         if (m.state == 2 && d.fear <= 0 && d.alarm < 0.2f) { d.homeX = m.x; d.homeZ = m.z; d.hasHome = true; }
         d.mood = moodOf(d);
-        if ((d.markT -= dt) <= 0f && d.asleep) { d.markT = 2.4f + rng.nextFloat(); mark(m, MARK_SLEEP); }
         return d;
     }
 
     static Mood moodOf(Mind d) {
         if (d.asleep) return Mood.ASLEEP;
         if (d.fleeT > 0 || d.fear > FEAR_SECONDS - 20) return Mood.FRIGHTENED;
-        if (d.alarm > 0.2f || d.fear > 0) return Mood.WARY;
+        if (d.stareT > 0 || d.alarm > 0.2f || d.fear > 0) return Mood.WARY;
         if (d.contentT > 0) return Mood.CONTENT;
         if (d.mood == Mood.CURIOUS && d.curiousCool > 20) return Mood.CURIOUS;
         if (d.hunger > 0.7f) return Mood.HUNGRY;
@@ -166,18 +217,23 @@ public final class MarshintineMinds {
         float jitter = (rng.nextFloat() - 0.5f) * 0.9f;
         double c = Math.cos(jitter), s = Math.sin(jitter), ux = ax / l, uz = az / l;
         m.state = 1; m.targetX = m.x + (ux * c - uz * s) * run; m.targetZ = m.z + (ux * s + uz * c) * run; m.stateTimer = 5f;
-        if (d.fleeT <= 0) mark(m, MARK_ALARM);
-        d.fleeT = 2.5f + how * 2f; d.alarm = Math.max(d.alarm, how); d.asleep = false; d.mood = Mood.FRIGHTENED;
+        d.fleeT = 2.5f + how * 2f; d.alarm = Math.max(d.alarm, how); d.asleep = false; d.stareT = 0; d.mood = Mood.FRIGHTENED;
+    }
+    /** A wolf doesn't run: it steps back to a distance it likes, watching. */
+    static void backOff(MarshintineGameApp.MobEntity m, Mind d, Random rng) {
+        double ax = m.x - ppx, az = m.z - ppz, l = Math.max(0.01, Math.hypot(ax, az));
+        m.state = 1; m.targetX = m.x + ax / l * 4; m.targetZ = m.z + az / l * 4; m.stateTimer = 3f;
+        d.alarm = Math.max(d.alarm, 0.3f); d.mood = Mood.WARY;
     }
 
-    /** A fright spreads to farm animals within eight blocks, more to the shy. */
+    /** A fright spreads to minded animals within eight blocks, more to the shy. */
     static void spread(MarshintineGameApp.MobEntity from, List<MarshintineGameApp.MobEntity> others, Random rng) {
         if (others == null) return;
         for (MarshintineGameApp.MobEntity o : others) {
             if (o == from || !applies(o)) continue;
             double dd = Math.hypot(o.x - from.x, o.z - from.z);
             if (dd > 8 || Math.abs(o.y - from.y) > 4) continue;
-            Mind od = MINDS.get(o); if (od == null) continue;
+            Mind od = MINDS.get(o); if (od == null || od.sp.keepsDistance()) continue;
             od.alarm = Math.min(1f, od.alarm + 0.7f * (1.15f - od.bold) * (float) (1 - dd / 10));
             if (od.alarm > 0.45f && od.fleeT <= 0 && od.trust < 0.7f) startle(o, od, rng, od.alarm * 0.8f);
         }
@@ -196,35 +252,42 @@ public final class MarshintineMinds {
     }
 
     /**
-     * What to do next, when the old plan has run out: sleep, eat, rejoin the herd, look at the player, or wander as its
-     * nature says. False leaves it to the old choice (idle, graze, wander, or out from under a roof).
+     * What to do next, when the old plan has run out: sleep, eat, rejoin the herd, look at (or shadow) the player, or
+     * wander as its nature says. False leaves it to the old choice.
      */
     public static boolean pick(MarshintineGameApp.MobEntity m, Mind d, InfiniteChunkWorld w, Random rng) {
-        if (d.fleeT > 0) return false;
+        if (d.fleeT > 0 || d.stareT > 0) return false;
         double dist = Math.hypot(ppx - m.x, ppz - m.z);
-        if (d.asleep && !night() && d.tired < 0.15f + d.lively * 0.1f) d.asleep = false;
+        boolean rest = restTime(d);
+        if (d.asleep && !rest && d.tired < 0.15f + d.lively * 0.1f) d.asleep = false;
         if (d.asleep) { m.state = 0; m.stateTimer = 4f + rng.nextFloat() * 2f; return true; }
-        if (night() && d.tired > 0.45f) {
-            if (d.mateDist < 4.5 || d.social < 0.35f || d.mateDist > 24) { d.asleep = true; m.state = 0; m.stateTimer = 5f; mark(m, MARK_SLEEP); d.markT = 2.4f; return true; }
+        if (rest && d.tired > 0.45f) {
+            if (d.mateDist < 4.5 || d.social < 0.35f || d.mateDist > 24) { d.asleep = true; m.state = 0; m.stateTimer = 5f; return true; }
             return goTo(m, d.herdX, d.herdZ, 1.5, rng, 8f);
         }
         if (d.lonely > 0.5f && d.social > 0.35f && d.mateDist < 99) return goTo(m, d.herdX, d.herdZ, 2.0, rng, 8f);
-        if (d.hunger > 0.6f) {
+        if (d.sp.grazes() && d.hunger > 0.6f) {
             if (onGrass(w, m)) { m.state = 2; m.stateTimer = 2.5f + rng.nextFloat() * 2f; return true; }
             double[] g = findGrass(w, m, d, rng);
             if (g != null) return goTo(m, g[0], g[1], 0.3, rng, 8f);
         }
         boolean calm = d.fear <= 0 && d.alarm < 0.15f;
-        if (calm && d.curiousCool <= 0 && d.curious > 0.55f && dist > 3.5 && dist < 12 && Math.abs(ppy - m.y) < 3 && Math.hypot(pvx, pvz) < 2.5 && (d.sees || d.trust > 0.3f) && rng.nextFloat() < d.curious * 0.6f) {
+        if (d.sp.keepsDistance() && calm && d.curious > 0.55f && dist > SHADOW + 2 && dist < 28 && Math.abs(ppy - m.y) < 5 && rng.nextFloat() < d.curious * 0.5f) {   /* a curious wolf shadows you */
             double ux = (m.x - ppx) / dist, uz = (m.z - ppz) / dist;
-            m.state = 1; m.targetX = ppx + ux * 3; m.targetZ = ppz + uz * 3; m.stateTimer = 8f;
-            d.curiousCool = 45f + rng.nextFloat() * 30f; d.mood = Mood.CURIOUS; mark(m, MARK_CURIOUS);
+            m.state = 1; m.targetX = ppx + ux * SHADOW; m.targetZ = ppz + uz * SHADOW; m.stateTimer = 8f; d.mood = Mood.CURIOUS; d.curiousCool = 30f;
+            return true;
+        }
+        double comeTo = d.sp.flush() > 0 ? Math.max(3.0, flushDistance(d) + 1.5) : 3.0;
+        if (!d.sp.keepsDistance() && calm && d.curiousCool <= 0 && d.curious > 0.55f && dist > comeTo + 0.5 && dist < 12 && Math.abs(ppy - m.y) < 3 && Math.hypot(pvx, pvz) < 2.5 && (d.sees || d.trust > 0.3f) && rng.nextFloat() < d.curious * 0.6f) {
+            double ux = (m.x - ppx) / dist, uz = (m.z - ppz) / dist;
+            m.state = 1; m.targetX = ppx + ux * comeTo; m.targetZ = ppz + uz * comeTo; m.stateTimer = 8f;
+            d.curiousCool = 45f + rng.nextFloat() * 30f; d.mood = Mood.CURIOUS;
             return true;
         }
         int r = rng.nextInt(10);
         float idleShare = 5.5f - d.lively * 3f;
         if (r < idleShare) { m.state = 0; m.stateTimer = (2f + rng.nextFloat() * 4f) * (1.5f - d.lively); return true; }
-        if (r < idleShare + 2 && onGrass(w, m)) { m.state = 2; m.stateTimer = 1.5f + rng.nextFloat() * 2f; return true; }
+        if (d.sp.grazes() && r < idleShare + 2 && onGrass(w, m)) { m.state = 2; m.stateTimer = 1.5f + rng.nextFloat() * 2f; return true; }
         double reach = 14 * (0.55 + d.lively * 0.8) * (d.social > 0.6f ? 0.8 : 1.15);
         double cx = m.x, cz = m.z;
         if (d.hasHome && Math.hypot(m.x - d.homeX, m.z - d.homeZ) > 20) { cx = (m.x + d.homeX) / 2; cz = (m.z + d.homeZ) / 2; }   /* don't stray too far from home */
@@ -256,7 +319,7 @@ public final class MarshintineMinds {
     /** Fed by the player: hungry no more, more trusting, content for a while. */
     public static void fed(MarshintineGameApp.MobEntity m, Random rng) {
         Mind d = MINDS.get(m); if (d == null) { d = born(m, rng); MINDS.put(m, d); }
-        d.hunger = 0f; d.trust = Math.min(1f, d.trust + 0.25f); d.fear = Math.max(0f, d.fear - 60f); d.alarm = 0f; d.contentT = 30f; d.mood = Mood.CONTENT;
+        d.hunger = 0f; d.trust = Math.min(1f, d.trust + 0.25f); d.fear = Math.max(0f, d.fear - 60f); d.alarm = 0f; d.contentT = 30f; d.stareT = 0; d.mood = Mood.CONTENT;
     }
     /** Walking after food in the player's hand slowly builds trust. */
     static void tempted(MarshintineGameApp.MobEntity m, float dt) { Mind d = MINDS.get(m); if (d != null && d.fear <= 0) d.trust = Math.min(1f, d.trust + dt * 0.004f); }
@@ -266,47 +329,5 @@ public final class MarshintineMinds {
         String p = (d.bold > 0.6f ? "bold" : d.bold < 0.35f ? "shy" : "steady") + ", " + (d.lively > 0.6f ? "lively" : d.lively < 0.35f ? "lazy" : "easy-going")
                 + ", " + (d.social > 0.6f ? "sociable" : d.social < 0.35f ? "a loner" : "friendly") + (d.curious > 0.6f ? ", curious" : "");
         return p + " - " + d.mood.name().toLowerCase(Locale.ROOT).replace('_', ' ');
-    }
-    // ---- drawing the marks ----------------------------------------------------------------------------------------------
-    /** Little pixel letters, rows top to bottom. */
-    static final String[] GLYPH_Z = {"#####", "...#.", "..#..", ".#...", "#####"};
-    static final String[] GLYPH_BANG = {"##", "##", "##", "..", "##"};
-    static final String[] GLYPH_ASK = {".###.", "#...#", "...#.", "..#..", ".....", "..#.."};
-    /** The marks, facing a camera turned yaw degrees: Zz rising and drifting, ! popping up, ? bobbing. */
-    static void renderMarks(float yaw) {
-        if (MARKS.isEmpty()) return;
-        double r = Math.toRadians(yaw), rx = Math.cos(r), rz = Math.sin(r);
-        glPushAttrib(GL_ENABLE_BIT | GL_CURRENT_BIT); glDisable(GL_TEXTURE_2D); glDisable(GL_CULL_FACE);
-        glBegin(GL_QUADS);
-        for (double[] k : MARKS) {
-            double age = k[3]; int kind = (int) k[4];
-            if (kind == MARK_SLEEP) {
-                for (int z = 0; z < 2; z++) {
-                    double a = age - z * 0.5; if (a < 0) continue;
-                    float fade = (float) Math.max(0, 1 - a / 1.8);
-                    glColor3f(0.62f + 0.3f * (1 - fade), 0.74f + 0.2f * (1 - fade), 0.95f);
-                    if (fade <= 0.05f) continue;
-                    glyph(GLYPH_Z, k[0] + rx * (0.12 + a * 0.18), k[1] + a * 0.35, k[2] + rz * (0.12 + a * 0.18), rx, rz, (z == 0 ? 0.034 : 0.026) * (0.6 + fade * 0.4));
-                }
-            } else if (kind == MARK_ALARM) {
-                double pop = Math.min(1, age * 6), up = Math.min(0.25, age * 0.6);
-                glColor3f(1f, 0.82f, 0.25f);
-                glyph(GLYPH_BANG, k[0], k[1] + up, k[2], rx, rz, 0.04 * pop);
-            } else {
-                double bob = Math.sin(age * 7) * 0.04;
-                glColor3f(0.95f, 0.95f, 0.98f);
-                glyph(GLYPH_ASK, k[0], k[1] + 0.1 + bob, k[2], rx, rz, 0.032 * Math.min(1, age * 5));
-            }
-        }
-        glEnd(); glPopAttrib(); glColor3f(1f, 1f, 1f);
-    }
-    static void glyph(String[] g, double cx, double cy, double cz, double rx, double rz, double px) {
-        int w = g[0].length(), h = g.length;
-        for (int row = 0; row < h; row++) for (int col = 0; col < w; col++) {
-            if (g[row].charAt(col) != '#') continue;
-            double u0 = (col - w / 2.0) * px, u1 = u0 + px, v1 = (h / 2.0 - row) * px, v0 = v1 - px;
-            glVertex3d(cx + rx * u0, cy + v0, cz + rz * u0); glVertex3d(cx + rx * u1, cy + v0, cz + rz * u1);
-            glVertex3d(cx + rx * u1, cy + v1, cz + rz * u1); glVertex3d(cx + rx * u0, cy + v1, cz + rz * u0);
-        }
     }
 }

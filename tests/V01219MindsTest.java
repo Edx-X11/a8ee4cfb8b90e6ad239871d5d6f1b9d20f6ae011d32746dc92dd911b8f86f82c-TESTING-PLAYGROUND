@@ -47,10 +47,8 @@ public class V01219MindsTest {
         MarshintineGameApp.MobEntity hurt = mob(0, 0, 0), shy = mob(0, 4, 0), bold = mob(0, -4, 0);
         MarshintineMinds.Mind dh = mind(hurt, 0.5f, 0.5f, 0.5f, 0.2f), ds = mind(shy, 0.05f, 0.5f, 0.5f, 0.2f), db = mind(bold, 1f, 0.5f, 0.5f, 0.2f);
         List<MarshintineGameApp.MobEntity> herd = List.of(hurt, shy, bold);
-        MarshintineMinds.MARKS.clear();
         hurt.hurtTimer = 0.5f; MarshintineMinds.think(hurt, null, rng, herd, 0.05f);
         check("hurt: remembers it, runs away from the player, faster", dh.fear > 200 && hurt.state == 1 && hurt.targetZ < hurt.z - 4 && dh.speed() > 2f && dh.fleeing());
-        check("a ! shows over it", MarshintineMinds.MARKS.stream().anyMatch(k -> k[4] == MarshintineMinds.MARK_ALARM));
         check("the fright spreads to the shy, less to the bold", ds.fleeing() && ds.alarm > db.alarm);
         check("frightened mood", MarshintineMinds.moodOf(dh) == MarshintineMinds.Mood.FRIGHTENED);
         check("too frightened for food (source)", src("MarshintinePassiveMobs.java").contains("if (mind != null && mind.fleeing() && mind.trust < 0.6f) tempting = false;"));
@@ -74,9 +72,9 @@ public class V01219MindsTest {
         MarshintineGameApp.MobEntity s1 = mob(0, 0, 100), s2 = mob(0, 3, 100);
         MarshintineMinds.Mind d1 = mind(s1, 0.5f, 0.5f, 0.8f, 0.1f); mind(s2, 0.5f, 0.5f, 0.8f, 0.1f);
         for (int i = 0; i < 80; i++) MarshintineMinds.think(s1, null, rng, List.of(s1, s2), 1f);
-        MarshintineMinds.MARKS.clear(); s1.stateTimer = 0;
+        s1.stateTimer = 0;
         check("tired at night beside the herd: falls asleep", MarshintineMinds.pick(s1, d1, null, rng) && d1.asleep && s1.state == 0);
-        check("Zz over it", MarshintineMinds.MARKS.stream().anyMatch(k -> k[4] == MarshintineMinds.MARK_SLEEP) && MarshintineMinds.moodOf(d1) == MarshintineMinds.Mood.ASLEEP);
+        check("asleep mood", MarshintineMinds.moodOf(d1) == MarshintineMinds.Mood.ASLEEP);
         MarshintineMinds.player(0, 64, 101.5, true, false, 0.05f, 0f); d1.senseT = 0; MarshintineMinds.think(s1, null, rng, List.of(s1, s2), 0.05f);
         check("a sprinting player close by wakes it", !d1.asleep);
         MarshintineGameApp.MobEntity far = mob(0, 0, 300), farMate = mob(0, 14, 300);
@@ -94,17 +92,15 @@ public class V01219MindsTest {
         check("lonely and sociable: goes back to the herd", dl.lonely > 0.5f && MarshintineMinds.pick(lo, dl, null, rng) && lo.state == 1 && lo.targetX > 7);
         MarshintineGameApp.MobEntity cu = mob(0, 0, 700); MarshintineMinds.Mind dc = mind(cu, 0.9f, 0.5f, 0.2f, 1f);
         calmPlayer(0, 692); dc.senseT = 0; MarshintineMinds.think(cu, null, rng, List.of(cu), 0.05f);
-        boolean went = false; MarshintineMinds.MARKS.clear(); Random pr = new Random(99);
+        boolean went = false; Random pr = new Random(99);
         for (int i = 0; i < 40 && !went; i++) { dc.curiousCool = 0; if (MarshintineMinds.pick(cu, dc, null, pr) && cu.state == 1 && Math.abs(Math.hypot(cu.targetX - 0, cu.targetZ - 692) - 3) < 0.01) went = true; }
-        check("curious: comes to look at a still player, with a ?", went && MarshintineMinds.MARKS.stream().anyMatch(k -> k[4] == MarshintineMinds.MARK_CURIOUS));
+        check("curious: comes to look at a still player", went && dc.mood == MarshintineMinds.Mood.CURIOUS);
 
         check("described", MarshintineMinds.describe(dsh).startsWith("shy,") && MarshintineMinds.describe(dsh).contains(" - "));
-        MarshintineMinds.MARKS.clear(); MarshintineMinds.mark(cu, 1); MarshintineMinds.ageMarks(2f);
-        check("marks fade", MarshintineMinds.MARKS.isEmpty());
 
         String pm = src("MarshintinePassiveMobs.java"), app = src("MarshintineGameApp.java");
-        check("wired into the farm animals' thinking", pm.contains("MarshintineMinds.think(m, w, rng, worldMobs, dt)") && pm.contains("!MarshintineMinds.pick(m, mind, w, rng)") && pm.contains("wildSpeed *= mind.speed()"));
-        check("the game tells them about the player, ages and draws marks, and shows a mind to a sneaking look", app.contains("MarshintineMinds.player(px, py, pz, spr, snk,") && app.contains("MarshintineMinds.ageMarks(dt)") && app.contains("MarshintineMinds.renderMarks(yaw)") && app.contains("MarshintineMinds.describe(md)"));
+        check("wired into the farm animals' thinking", pm.contains("MarshintineMinds.think(m, w, rng, worldMobs, px, py, pz, dt)") && pm.contains("!MarshintineMinds.pick(m, mind, w, rng)") && pm.contains("wildSpeed *= mind.speed()"));
+        check("the game tells them about the player and shows a mind to a sneaking look; no floating marks (v0.1.220)", app.contains("MarshintineMinds.player(px, py, pz, spr, snk,") && app.contains("MarshintineMinds.describe(md)") && !app.contains("renderMarks") && !src("MarshintineMinds.java").contains("MARKS"));
         check("feeding counts", src("MarshintineBreeding.java").split("MarshintineMinds.fed\\(m, app.worldRng\\)", -1).length == 3);
 
         System.out.println("V01219MindsTest: " + pass + " passed, " + fail + " failed");

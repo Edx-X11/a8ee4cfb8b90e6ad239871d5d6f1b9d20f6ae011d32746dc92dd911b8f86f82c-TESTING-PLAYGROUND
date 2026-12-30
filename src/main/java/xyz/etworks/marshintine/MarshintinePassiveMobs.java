@@ -65,7 +65,7 @@ public final class MarshintinePassiveMobs {
             wildSpeed = MarshintineHostiles.steer(m, w, rng, px, py, pz, dt);
             if (wildSpeed < 0) return;
         } else m.driven = false;
-        MarshintineMinds.Mind mind = !m.driven && MarshintineMinds.applies(m) ? MarshintineMinds.think(m, w, rng, worldMobs, dt) : null;   /* v0.1.219 Highland Minds: needs, senses, memory, moods */
+        MarshintineMinds.Mind mind = !m.driven && MarshintineMinds.applies(m) ? MarshintineMinds.think(m, w, rng, worldMobs, px, py, pz, dt) : null;   /* v0.1.219 Highland Minds: needs, senses, memory, moods */
         if (mind != null) wildSpeed *= mind.speed();
         // Tempted by wheat (155 in the registry), heather (100) or apples (24) within 8 blocks
         double dpx = px - m.x, dpz = pz - m.z, dist = Math.hypot(dpx, dpz);

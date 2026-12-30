@@ -926,7 +926,7 @@ public final class MarshintineGameApp {
         // Wisps fade away at dawn; everything far from the player despawns
         boolean daytime = Math.cos(worldTime * Math.PI * 2.0) > -0.2;
         mobs.removeIf(m -> !m.tamed && !MarshintineLeads.keeps(m) && ((m.isWisp && daytime && worldRng.nextInt(400) == 0) || Math.hypot(m.x - px, m.z - pz) > 96));
-        hearts.removeIf(hp -> (hp[3] += dt) > 1.2); MarshintineMinds.ageMarks(dt);
+        hearts.removeIf(hp -> (hp[3] += dt) > 1.2);
         { int got = MarshintineExperience.tick(dt, px, py, pz); if (got > 0 && !spectator) gainXp(got);   // v0.1.92 experience motes drift in
           orbSpark += dt; if (orbSpark > 0.06f) { orbSpark = 0f; for (double[] o : MarshintineExperience.ORBS) if (Math.abs(o[0] - px) < 48 && Math.abs(o[2] - pz) < 48) MarshintineParticles.WORLD.spawn(MarshintineParticles.Kind.SPARKLE, o[0], o[1], o[2], 0, 0.2, 0, o[3] >= 10 ? 0xFFE86A : o[3] >= 3 ? 0xC8F05A : 0x8CE85A, 0.22f, o[3] >= 10 ? 2.4f : o[3] >= 3 ? 1.8f : 1.3f); } }
 
@@ -3474,7 +3474,6 @@ public final class MarshintineGameApp {
 
     /** Thrown eggs as small white cubes, and hearts over tamed wolves. */
     void renderEggs() {
-        MarshintineMinds.renderMarks(yaw);   /* v0.1.219 Zz, ! and ? over the animals */
         if (!hearts.isEmpty()) {
             glPushAttrib(GL_ENABLE_BIT | GL_CURRENT_BIT); glDisable(GL_TEXTURE_2D); glDisable(GL_CULL_FACE);
             glBegin(GL_QUADS);
