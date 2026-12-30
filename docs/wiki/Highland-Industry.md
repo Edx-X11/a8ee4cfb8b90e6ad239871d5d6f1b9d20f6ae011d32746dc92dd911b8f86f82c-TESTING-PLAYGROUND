@@ -1,6 +1,6 @@
 # Highland Industry
 
-*Part one, "Wheels and Shafts", Alpha v0.1.222. Part two, "Crank, Hammer and Harvest", Alpha v0.1.223. Part three: the Bore Rig (Alpha v0.1.224), belts and chutes (v0.1.225), the winnowing fan (v0.1.226), the Delving Frame and the Spoil Vault (v0.1.227), the Stone Grinder, Pebble Paving and the Void link (v0.1.228). The Power Update (v0.1.229). Part four: the Bellows (v0.1.230), the Screw Press (v0.1.231) and the Mixing Vat (v0.1.232). Part five begins with the Lift Winch (v0.1.233) and the Turntable (v0.1.234).*
+*Part one, "Wheels and Shafts", Alpha v0.1.222. Part two, "Crank, Hammer and Harvest", Alpha v0.1.223. Part three: the Bore Rig (Alpha v0.1.224), belts and chutes (v0.1.225), the winnowing fan (v0.1.226), the Delving Frame and the Spoil Vault (v0.1.227), the Stone Grinder, Pebble Paving and the Void link (v0.1.228). The Power Update (v0.1.229). Part four: the Bellows (v0.1.230), the Screw Press (v0.1.231) and the Mixing Vat (v0.1.232). Part five begins with the Lift Winch (v0.1.233), the Turntable (v0.1.234) and Platform Stops (v0.1.235).*
 
 Inspired by the feel of mechanical-power mods like Create, Better Than Wolves and IndustrialCraft, done our own way: our own names, code and art.
 
@@ -207,6 +207,19 @@ A stone base with an octagonal timber top that turns slowly on an axle.
 - A **fan** on it sweeps its stream round the yard.
 - **Stand on it** and it slowly turns you with it.
 - Other blocks set on it stay as they are.
+
+## Platform Stops (v0.1.235)
+
+**Craft (makes two):** three Timber Planks over a Rope Coil, a Timber Axle and a Rope Coil, over three Smooth Stone. Each stop needs **3** power; either stop of a pair can drive it.
+
+A timber frame with a turning pulley. Two of them run a **moving timber deck** between them.
+
+- **Across:** set two stops on the same level **facing each other** (a stop faces the way you look when you place it), up to **32 blocks** apart, with open space between. The deck runs from one to the other.
+- **Up:** set one stop **straight above** another, at least five blocks higher, with an open shaft between. That makes a **lift**. It stops low enough at the top that you fit under the upper stop; step off onto a ledge there.
+- The deck goes about **2.5 blocks a second** at full speed and **waits 2 seconds** at each end.
+- **Stand on the deck** and it carries you. Jump to get off at any point.
+- With no power the deck stops where it is. Break a stop and the deck goes.
+- In co-op each game runs the deck itself, so other players may see it at a slightly different place.
 
 ## The kiln
 

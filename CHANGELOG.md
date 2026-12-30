@@ -18,6 +18,14 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.235: Highland Industry V: Platform Stops
+
+- **Platform Stop:** a timber frame with a turning pulley. One craft makes two.
+- Set two **facing each other** across open ground, up to 32 blocks apart, and power one. A **timber deck** shuttles between them, waiting at each end, and carries whoever stands on it.
+- Set one **straight above** another and they make a **lift**.
+- Jump off the deck any time. With no power it stops where it is.
+- Removed Attam.
+
 ## Alpha v0.1.234: Highland Industry V: the Turntable
 
 - **Turntable:** a stone base with an octagonal timber top, driven by an axle.
