@@ -2,6 +2,7 @@
 
 | Version | Headline |
 |---|---|
+| 0.1.224 | Highland Industry III: the Bore Rig |
 | 0.1.223 | Highland Industry II: Crank, Hammer and Harvest |
 | 0.1.222 | Highland Industry I: Wheels and Shafts |
 | 0.1.221 | Foxes and Badgers |

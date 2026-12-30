@@ -18,6 +18,17 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.224: Highland Industry III: the Bore Rig
+
+The first of Highland Industry III: a mining rig in our own Highland way, inspired by IndustrialCraft's miner.
+
+- **Bore Rig:** a timber derrick that bores a shaft straight down under itself. Power it with an axle and set a chest beside it.
+- On every layer it takes the ores in a 5 by 5 square round the shaft, packing each hole with cobblestone, then bores on down. Ores and rock all go into its chest.
+- While the chest is full it waits and needs no power. It carries on when there's room again.
+- It stops at water, lava, unbreakable rock, a protected drive or anything built, and after 96 blocks. Use it to hear how deep it is and what it has found.
+- Its rods hang down the shaft, turning, with an iron bit at the foot.
+- Removed Attam.
+
 ## Alpha v0.1.223: Highland Industry II: Crank, Hammer and Harvest
 
 More for Highland Industry, inspired by the feel of mods like Create, Better Than Wolves and IndustrialCraft, in our own way.

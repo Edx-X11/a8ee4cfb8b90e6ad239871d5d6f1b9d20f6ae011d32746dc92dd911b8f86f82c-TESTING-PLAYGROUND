@@ -1,6 +1,6 @@
 # Highland Industry
 
-*Part one, "Wheels and Shafts", Alpha v0.1.222. Part two, "Crank, Hammer and Harvest", Alpha v0.1.223.*
+*Part one, "Wheels and Shafts", Alpha v0.1.222. Part two, "Crank, Hammer and Harvest", Alpha v0.1.223. Part three begins with the Bore Rig, Alpha v0.1.224.*
 
 Inspired by the feel of mechanical-power mods like Create, Better Than Wolves and IndustrialCraft, done our own way: our own names, code and art.
 
@@ -41,12 +41,27 @@ Two pieces only join when each reaches the other: an axle set crossways breaks t
 - Use a waterwheel, windmill, axle or housing to see how much power its line has and how much it needs.
 - A machine remembers its load between sessions and spills it when broken.
 
+## The Bore Rig (v0.1.224)
+
+**Craft:** three Cobalt Ingots over Timber Planks, a Timber Axle and Timber Planks, over Timber Planks, a Cobalt Ingot and Timber Planks.
+
+A timber derrick that bores a shaft straight down under itself. Power it with an axle like any machine (it needs **8**), and set a **chest beside it** for what it digs.
+
+- Each turn (2.5 seconds at full speed) it digs one block. Open shaft and caves it passes straight through, so a rig set down again over its old shaft goes straight back down.
+- On every layer it first takes the **ores in the 5 × 5 square round the shaft** (Deep Cobalt, amethyst, Rose Crystal, Marshdust, sulphur and the rest), packing each hole with cobblestone, then bores on down.
+- Everything goes into the chest: the ores and the rock from the shaft (cobblestone for the millstone). It digs as a pick would, so each block gives what it would give you.
+- **It waits, needing no power, while its chest is full**, and carries on when there's room again.
+- **It stops** at water or lava (it never breaks into them), at rock it can't bore (bedrock, a protected drive), at anything built (a chest, a kiln, any flattened block) and after **96 blocks**. Use it to hear how deep it is, how many ores it has taken, and why it stopped.
+- Its rods hang down the shaft, turning, with an iron bit at the foot. The rig sits over its shaft, so nobody falls in; when you take it away, mind the hole.
+
+Its depth and finds are kept in `data/bore.txt`.
+
 ## The kiln
 
 Since v0.1.223 the Rose Kiln smelts **Deep Cobalt Ore** into a Cobalt Ingot and **Rose Crystal** into a Rose Gold Ingot (it couldn't before), as well as both grits.
 
 ## Coming next
 
-- **Industry III:** the Bore Rig (a mining rig that digs a shaft and works outward, sending ore and stone to a chest), conveyor belts and chutes, and a winnowing fan that blows items through water to wash them or through fire to bake them.
+- **Industry III, continued:** conveyor belts and chutes, and a winnowing fan that blows items through water to wash them or through fire to bake them.
 - **Industry IV:** small and large cogs (gearing changes speed), a press and a mixing vat.
 - **Industry V:** bellows, a turntable, a rope pulley lift and moving platforms.

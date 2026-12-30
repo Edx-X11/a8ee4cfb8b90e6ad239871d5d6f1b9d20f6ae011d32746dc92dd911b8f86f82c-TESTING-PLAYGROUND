@@ -30,11 +30,20 @@ import static org.lwjgl.opengl.GL11.*;
  * in the kiln: two ingots from one ore) and the <b>Croft Harvester</b> (works the crops in a 9 x 9 patch round it:
  * cuts what's ripe, replants from the harvest, and puts the crop in a chest beside it or on the ground). The kiln now
  * smelts Deep Cobalt Ore and Rose Crystal itself.</p>
+ *
+ * <p><b>Alpha v0.1.224 Highland Industry III: the Bore Rig.</b> A timber derrick that drives a bore straight down
+ * under itself. On each layer it takes the ores in the 5 x 5 square round the shaft (packing each hole with cobblestone),
+ * then bores on down through the rock, sending everything it digs to a chest beside it. It stops at water, lava,
+ * unbreakable rock, a protected drive or anything built, and after 96 blocks; it waits (needing no power) while its chest
+ * is full. Its depth and finds are kept in data/bore.txt.</p>
  */
 public final class MarshintineIndustry {
     private MarshintineIndustry() {}
 
     public static final int AXLE = 1272, HOUSING = 1273, WATERWHEEL = 1274, WINDMILL = 1275, MILLSTONE = 1276, SAW = 1277, FIRST = 1272, LAST = 1280;
+    public static final int BORE = 1283;   /* v0.1.224 */
+    public static final int BORE_RADIUS = 2, BORE_DEPTH = 96;
+    public static final float BORE_SECONDS = 2.5f, BORE_LOAD = 8f;
     public static final int CRANK = 1278, HAMMER = 1279, HARVESTER = 1280, COBALT_GRIT = 1281, ROSE_GRIT = 1282, FIRST_ITEM = 1281, LAST_ITEM = 1282;   /* v0.1.223 */
     static final int COBALT_ORE = 83, ROSE_CRYSTAL = 7, ROSE_GOLD = 87;
     public static final float CRANK_POWER = 6f, CRANK_SECONDS = 4f, HAMMER_SECONDS = 5f, HAMMER_LOAD = 6f, HARVEST_SECONDS = 1.5f;
@@ -46,11 +55,11 @@ public final class MarshintineIndustry {
     public static final int CAPACITY = 64;
     static final int W = MarshintineHome.T_WOOD, S = MarshintineHome.T_STONE, C = MarshintineHome.T_CLOTH, M = MarshintineLanterns.T_METAL;
 
-    public static boolean owns(int id) { return id >= FIRST && id <= LAST; }
-    public static boolean isMachine(int id) { return id == MILLSTONE || id == SAW || id == HAMMER || id == HARVESTER; }
+    public static boolean owns(int id) { return id >= FIRST && id <= LAST || id == BORE; }
+    public static boolean isMachine(int id) { return id == MILLSTONE || id == SAW || id == HAMMER || id == HARVESTER || id == BORE; }
     public static boolean isGenerator(int id) { return id == WATERWHEEL || id == WINDMILL || id == CRANK; }
     public static boolean isGrit(int id) { return id == COBALT_GRIT || id == ROSE_GRIT; }
-    static float load(int machine) { return machine == HAMMER ? HAMMER_LOAD : LOAD; }
+    static float load(int machine) { return machine == HAMMER ? HAMMER_LOAD : machine == BORE ? BORE_LOAD : LOAD; }
     /** Meta: an axle's axis (0 x, 1 y, 2 z); anything else's facing (0..3, as MarshintineBlockStates). */
     public static int axisOf(int flat, int meta) {
         if (flat == AXLE) return meta & 3;
@@ -75,6 +84,9 @@ public final class MarshintineIndustry {
             MarshintineFlatBlocks.def(new MarshintineFlatBlocks.Def(id, DEFS[i][0], DEFS[i][1], CARRIER, stone ? S : W, stone ? S : W, stone ? S : W, DEFS[i][2],
                     MarshintineFlatBlocks.SHAPE_CUBE, false, stone ? MarshintineFlatBlocks.STONE_CARRIER : PLANKS, stone ? MarshintineFlatBlocks.STONE_CARRIER : PLANKS, 0));
         }
+        MarshintineFlatBlocks.def(new MarshintineFlatBlocks.Def(BORE, "bore_rig", "BORE RIG", CARRIER, W, W, W,   /* v0.1.224 */
+                "Craft: three Cobalt Ingots over Timber Planks, a Timber Axle and Timber Planks, over Timber Planks, a Cobalt Ingot and Timber Planks. Driven by an axle (load 8): bores down under itself, takes the ores round the shaft and puts what it digs in a chest beside it",
+                MarshintineFlatBlocks.SHAPE_CUBE, false, PLANKS, PLANKS, 0));
     }
     static boolean planks(int id) { return id == PLANKS || id == SKY_PLANKS || (MarshintineFlatBlocks.isFlat(id) && MarshintineFlatBlocks.carrier(id) == PLANKS && MarshintineWoods.owns(id)); }
     public static int[] recipe(int[] p, int h, int w) {
@@ -90,6 +102,7 @@ public final class MarshintineIndustry {
             if (p[0] == 0 && planks(p[1]) && p[2] == 0 && planks(p[3]) && planks(p[5]) && p[6] == 0 && p[7] == COBALT && p[8] == 0) return new int[]{HOUSING, 1};
             if (p[0] == COBALT && p[1] == COBALT && p[2] == COBALT && p[3] == 0 && p[5] == 0 && p[6] == COBBLE && p[7] == COBBLE && p[8] == COBBLE) return new int[]{HAMMER, 1};   /* v0.1.223 */
             if (p[0] == STICK && p[1] == STICK && p[2] == STICK && planks(p[3]) && planks(p[5]) && planks(p[6]) && planks(p[7]) && planks(p[8])) return new int[]{HARVESTER, 1};
+            if (p[0] == COBALT && p[1] == COBALT && p[2] == COBALT && planks(p[3]) && planks(p[5]) && planks(p[6]) && p[7] == COBALT && planks(p[8])) return new int[]{BORE, 1};   /* v0.1.224 */
         }
         if (p[0] == 0 && p[1] == COBALT && p[2] == 0 && planks(p[3]) && planks(p[4]) && planks(p[5]) && p[6] == STICK && p[7] == 0 && p[8] == STICK) return new int[]{SAW, 1};
         return null;
@@ -227,7 +240,7 @@ public final class MarshintineIndustry {
             }
             float supply = 0, demand = 0;
             for (int[] c : net) if (isGenerator(c[3])) supply += output(w, c[3], c[4], c[0], c[1], c[2], weather);
-            for (int[] c : machines) if (c[3] == HARVESTER ? HARVESTING.contains(key(c[0], c[1], c[2])) : working(c[3], BOXES.get(MarshintineStorage.chestKey(c[0], c[1], c[2])))) demand += load(c[3]);
+            for (int[] c : machines) if (c[3] == BORE ? boring(MarshintineStorage.chestKey(c[0], c[1], c[2])) : c[3] == HARVESTER ? HARVESTING.contains(key(c[0], c[1], c[2])) : working(c[3], BOXES.get(MarshintineStorage.chestKey(c[0], c[1], c[2])))) demand += load(c[3]);
             float s = supply <= 0 ? 0f : demand <= 0 ? 1f : Math.min(1f, supply / demand);
             for (int[] c : net) { long k = key(c[0], c[1], c[2]); speed.put(k, s); power.put(k, new float[]{supply, demand}); }
         }
@@ -283,6 +296,7 @@ public final class MarshintineIndustry {
             if (s > 0) ANGLE.merge(k, dt * TURN_DEG * s, (a, b) -> (a + b) % 360f);
             if (!isMachine(f)) continue;
             if (f == HARVESTER) { harvest(app, p[0], p[1], p[2], s, dt); continue; }   /* v0.1.223 */
+            if (f == BORE) { boreTick(app, p[0], p[1], p[2], s, dt); continue; }   /* v0.1.224 */
             String ck = MarshintineStorage.chestKey(p[0], p[1], p[2]);
             Box b = box(ck);
             feedFromAbove(app, f, b, p[0], p[1], p[2]);
@@ -344,6 +358,7 @@ public final class MarshintineIndustry {
             app.chat.addMessage("YOU WIND THE CRANK: " + fmt(CRANK_POWER) + " POWER FOR " + fmt(CRANK_SECONDS) + " SECONDS");
             return;
         }
+        if (flat == BORE) { app.chat.addMessage(describe(BORES.get(ck), power)); return; }   /* v0.1.224 */
         if (flat == HARVESTER) {
             app.chat.addMessage("THE CROFT HARVESTER: " + (HARVESTING.contains(key(x, y, z)) ? "RIPE CROPS IN REACH, " + power : "NOTHING RIPE IN ITS 9 BY 9 PATCH (" + power + ")"));
             return;
@@ -375,6 +390,7 @@ public final class MarshintineIndustry {
 
     /** What a broken machine spills: {id, count} pairs (its box is forgotten). */
     public static List<int[]> broken(String key) {
+        BORES.remove(key);   /* v0.1.224 a rig set down again starts from its own block (it passes the open shaft quickly) */
         Box b = BOXES.remove(key); List<int[]> out = new ArrayList<>();
         if (b == null) return out;
         if (b.inCount > 0 && b.in != 0) out.add(new int[]{b.in, b.inCount});
@@ -384,6 +400,7 @@ public final class MarshintineIndustry {
 
     public static void open(Path realmFolder) {
         BOXES.clear(); SPEED.clear(); POWER.clear(); ANGLE.clear();
+        openBores(realmFolder);   /* v0.1.224 */
         file = realmFolder == null ? null : MarshintineRealmLayout.dataDir(realmFolder).resolve("industry.txt");
         if (file == null || !Files.isRegularFile(file)) return;
         try {
@@ -403,6 +420,7 @@ public final class MarshintineIndustry {
     }
     static int clamp(int n) { return Math.max(0, Math.min(CAPACITY, n)); }
     public static void save() {
+        saveBores();   /* v0.1.224 */
         if (file == null) return;
         List<String> lines = new ArrayList<>();
         for (Map.Entry<String, Box> e : BOXES.entrySet()) { Box b = e.getValue(); if (!b.empty()) lines.add(e.getKey() + " " + b.in + " " + b.inCount + " " + b.out + " " + b.outCount + " " + b.done); }
@@ -499,6 +517,195 @@ public final class MarshintineIndustry {
         for (int i = 0; i < n; i++) app.drops.add(new MarshintineGameApp.ItemDrop(id, x + 0.5, y + 1.1, z + 0.5));
     }
 
+    // ---- the Bore Rig (v0.1.224) ---------------------------------------------------------------------------------------
+    /** One rig's progress: how deep its shaft is, how far through the current layer's ores it has looked, and why it stopped. */
+    public static final class Bore { public int depth, scan, ores, stop; public boolean waiting; }
+    public static final int GOING = 0, STOP_WATER = 1, STOP_LAVA = 2, STOP_ROCK = 3, STOP_BUILT = 4, STOP_DEEP = 5;
+    static final String[] STOPS = {"", "IT HIT WATER", "IT HIT LAVA", "IT HIT ROCK IT CAN'T BORE", "SOMETHING BUILT IS IN ITS WAY", "IT HAS BORED AS DEEP AS IT CAN"};
+    static final Map<String, Bore> BORES = new LinkedHashMap<>();
+    static final Map<Long, Float> DRILL = new ConcurrentHashMap<>();
+    static Path boreFile;
+    public static Bore bore(String key) { return BORES.computeIfAbsent(key, k -> new Bore()); }
+    /** Whether a rig wants power: still boring and not waiting on its chest. */
+    static boolean boring(String key) { Bore b = BORES.get(key); return b == null || b.stop == GOING && !b.waiting; }
+
+    /** What the rig sees and does in the world. */
+    public interface Dig {
+        int block(int x, int y, int z);
+        int flat(int x, int y, int z);
+        boolean loaded(int x, int z);
+        /** 0 none, 1 water, 2 lava. */
+        int fluid(int x, int y, int z);
+        boolean ore(int id);
+        /** Can't be bored: unbreakable rock, bedrock, a protected drive, below the world. */
+        boolean hard(int id, int x, int y, int z);
+        /** Something built that it mustn't dig: a chest or other container. */
+        boolean built(int id);
+        List<int[]> drops(int id, int x, int y, int z);
+        boolean room(List<int[]> stacks);
+        void store(List<int[]> stacks);
+        void set(int x, int y, int z, int id);
+        int minY();
+    }
+    /** What one turn of work did. */
+    public static final int WAITED = 0, DUG = 1, STOPPED = -1;
+    /**
+     * One turn of the rig at (x, y, z): the next ore on its layer, else the next block of its shaft. Looking over stone
+     * and passing through open shaft cost nothing; only digging does. Returns DUG, WAITED (its chest is full, or the
+     * ground isn't loaded) or STOPPED.
+     */
+    public static int bore(Dig d, Bore b, int x, int y, int z) {
+        if (b.stop != GOING) return STOPPED;
+        int side = 2 * BORE_RADIUS + 1;
+        for (int budget = 0; budget < 4000; budget++) {
+            if (b.depth >= 1 && b.scan < side * side) {   /* this layer's ores */
+                int i = b.scan, dx = i % side - BORE_RADIUS, dz = i / side - BORE_RADIUS, ly = y - b.depth;
+                if (dx == 0 && dz == 0) { b.scan++; continue; }
+                int bx = x + dx, bz = z + dz;
+                if (!d.loaded(bx, bz)) { b.waiting = true; return WAITED; }
+                int id = d.block(bx, ly, bz);
+                if (d.flat(bx, ly, bz) == 0 && d.ore(id) && !d.hard(id, bx, ly, bz)) {
+                    List<int[]> got = d.drops(id, bx, ly, bz);
+                    if (!d.room(got)) { b.waiting = true; return WAITED; }
+                    d.set(bx, ly, bz, COBBLE); d.store(got); b.scan++; b.ores++; b.waiting = false;
+                    return DUG;
+                }
+                b.scan++;
+                continue;
+            }
+            if (b.depth >= BORE_DEPTH) return stop(b, STOP_DEEP);
+            int ty = y - b.depth - 1;
+            if (ty < d.minY()) return stop(b, STOP_DEEP);
+            if (!d.loaded(x, z)) { b.waiting = true; return WAITED; }
+            int fl = d.fluid(x, ty, z);
+            if (fl == 1) return stop(b, STOP_WATER);
+            if (fl == 2) return stop(b, STOP_LAVA);
+            int id = d.block(x, ty, z);
+            if (d.flat(x, ty, z) != 0 || d.built(id)) return stop(b, STOP_BUILT);
+            if (id != 0 && d.hard(id, x, ty, z)) return stop(b, STOP_ROCK);
+            if (id == 0) { b.depth++; b.scan = 0; continue; }   /* open shaft or a cave: on down */
+            List<int[]> got = d.drops(id, x, ty, z);
+            if (!d.room(got)) { b.waiting = true; return WAITED; }
+            d.set(x, ty, z, 0); d.store(got); b.depth++; b.scan = 0; b.waiting = false;
+            return DUG;
+        }
+        return DUG;   /* a long way through open caves: carry on next turn */
+    }
+    static int stop(Bore b, int why) { b.stop = why; b.waiting = false; return STOPPED; }
+    static String describe(Bore b, String power) {
+        if (b == null) return "THE BORE RIG HASN'T STARTED (" + power + "). IT BORES DOWN UNDER ITSELF AND NEEDS A CHEST BESIDE IT";
+        String found = b.ores == 1 ? "1 ORE" : b.ores + " ORES";
+        if (b.stop != GOING) return "THE BORE RIG HAS STOPPED " + b.depth + " BLOCKS DOWN: " + STOPS[b.stop] + " (" + found + " TAKEN)";
+        if (b.waiting) return "THE BORE RIG IS WAITING " + b.depth + " BLOCKS DOWN: IT NEEDS ROOM IN A CHEST BESIDE IT (" + found + " TAKEN)";
+        return "THE BORE RIG: " + b.depth + " BLOCKS DOWN, " + found + " TAKEN, " + power;
+    }
+
+    static Dig digOf(MarshintineGameApp app, int x, int y, int z) {
+        InfiniteChunkWorld w = app.chunkWorld;
+        return new Dig() {
+            public int block(int bx, int by, int bz) { return w.getBlockIfLoaded(bx, by, bz) & 0xFF; }
+            public int flat(int bx, int by, int bz) { return w.getFlatIfLoaded(bx, by, bz); }
+            public boolean loaded(int bx, int bz) { return w.loadedAt(bx, bz); }
+            public int fluid(int bx, int by, int bz) {
+                int b = w.getBlockIfLoaded(bx, by, bz) & 0xFF;
+                if (MarshintineLava.isLava(w, bx, by, bz)) return 2;
+                return water(b) ? 1 : 0;
+            }
+            public boolean ore(int id) { return MarshintineGameApp.isOre(id); }
+            public boolean hard(int id, int bx, int by, int bz) {
+                return id == MarshintineItemRegistry.BEDROCK || MarshintineBlockData.hardness(id) < 0 || MarshintineVoidNet.protectedDrive(app.veil.blocks, bx, by, bz);
+            }
+            public boolean built(int id) { return MarshintineChests.isChest(id) || id == CHEST || id == MarshintineGameApp.ROSE_KILN; }
+            public List<int[]> drops(int id, int bx, int by, int bz) {
+                List<int[]> stacks;
+                String table = MarshintineLootEngine.blockTableFor(id);
+                if (table != null) stacks = MarshintineLootEngine.roll(table, app.worldRng, MarshintineBiomeConfig.id(BiomeProvider.getBiomeAt(app.activeRealmSeed, bx, bz)));
+                else { int dd = MarshintineBlockData.dropId(id), n = MarshintineBlockData.rollDropCount(id, app.worldRng); stacks = dd == 0 || n <= 0 ? List.of() : List.of(new int[]{dd, n}); }
+                List<int[]> out = new ArrayList<>();
+                for (int[] st : stacks) if (st[0] > 0 && st[1] > 0 && MarshintineItemRegistry.get(st[0]) != null) out.add(new int[]{st[0], Math.min(64, st[1])});
+                return out;
+            }
+            public boolean room(List<int[]> stacks) { return roomBeside(app, x, y, z, stacks); }
+            public void store(List<int[]> stacks) { for (int[] st : stacks) MarshintineIndustry.store(app, x, y, z, st[0], st[1]); }
+            public void set(int bx, int by, int bz, int id) {
+                w.setBlock(bx, by, bz, id);
+                if (app.net != null) app.net.sendBlock(bx, by, bz, id);
+                SoundEngine.playBlock(id == 0 ? 3 : id, true);
+            }
+            public int minY() { return InfiniteChunkWorld.MIN_Y; }
+        };
+    }
+    /** Whether the chests beside a machine (as store() fills them) can take all these stacks. */
+    static boolean roomBeside(MarshintineGameApp app, int x, int y, int z, List<int[]> stacks) {
+        if (stacks.isEmpty()) return true;
+        Map<String, int[][]> trial = new LinkedHashMap<>();
+        for (int[] d : new int[][]{{0, -1, 0}, {1, 0, 0}, {-1, 0, 0}, {0, 0, 1}, {0, 0, -1}, {0, 1, 0}}) {
+            int cx = x + d[0], cy = y + d[1], cz = z + d[2];
+            if (!MarshintineChests.isChest(app.chunkWorld.getBlockIfLoaded(cx, cy, cz) & 0xFF)) continue;
+            String ck = MarshintineStorage.chestKey(cx, cy, cz);
+            int[] ids = app.menu.chestIds.get(ck), counts = app.menu.chestCounts.get(ck);
+            trial.put(ck, new int[][]{ids == null ? new int[27] : ids.clone(), counts == null ? new int[27] : counts.clone()});
+        }
+        if (trial.isEmpty()) return false;
+        return fits(new ArrayList<>(trial.values()), stacks);
+    }
+    /** Fills copies of chests ({ids, counts}) as store() would: true when every stack fits. */
+    public static boolean fits(List<int[][]> chests, List<int[]> stacks) {
+        for (int[] st : stacks) {
+            int n = st[1], stack = Math.max(1, MarshintineItemRegistry.maxStack(st[0]));
+            for (int[][] c : chests) for (int i = 0; i < c[0].length && n > 0; i++) {
+                if (c[1][i] > 0 && c[0][i] != st[0]) continue;
+                int m = Math.min(n, stack - c[1][i]); if (m <= 0) continue;
+                c[0][i] = st[0]; c[1][i] += m; n -= m;
+            }
+            if (n > 0) return false;
+        }
+        return true;
+    }
+    static void boreTick(MarshintineGameApp app, int x, int y, int z, float speed, float dt) {
+        String ck = MarshintineStorage.chestKey(x, y, z);
+        Bore b = bore(ck);
+        if (b.stop != GOING) return;
+        long k = key(x, y, z);
+        if (b.waiting) {   /* waiting on its chest needs no power: look again every couple of seconds */
+            float t = DRILL.getOrDefault(k, 0f) + dt / BORE_SECONDS;
+            if (t < 1f) { DRILL.put(k, t); return; }
+            DRILL.put(k, 0f);
+            if (bore(digOf(app, x, y, z), b, x, y, z) != WAITED) solveT = 0f;
+            return;
+        }
+        if (speed <= 0) return;
+        float t = DRILL.getOrDefault(k, 0f) + dt * speed / BORE_SECONDS;
+        if (t < 1f) { DRILL.put(k, t); return; }
+        DRILL.put(k, 0f);
+        if (bore(digOf(app, x, y, z), b, x, y, z) != DUG) solveT = 0f;
+    }
+    static void openBores(Path realmFolder) {
+        BORES.clear(); DRILL.clear();
+        boreFile = realmFolder == null ? null : MarshintineRealmLayout.dataDir(realmFolder).resolve("bore.txt");
+        if (boreFile == null || !Files.isRegularFile(boreFile)) return;
+        try {
+            for (String l : Files.readAllLines(boreFile)) {
+                String[] q = l.trim().split(" ");
+                if (q.length < 5) continue;
+                try {
+                    Bore b = new Bore();
+                    b.depth = Math.max(0, Math.min(BORE_DEPTH, Integer.parseInt(q[1])));
+                    b.scan = Math.max(0, Math.min(99, Integer.parseInt(q[2])));
+                    b.ores = Math.max(0, Integer.parseInt(q[3]));
+                    int st = Integer.parseInt(q[4]); b.stop = st >= 0 && st < STOPS.length ? st : GOING;
+                    BORES.put(q[0], b);
+                } catch (NumberFormatException ignored) { }
+            }
+        } catch (Exception e) { System.err.println("[INDUSTRY] " + e); }
+    }
+    static void saveBores() {
+        if (boreFile == null) return;
+        List<String> lines = new ArrayList<>();
+        for (Map.Entry<String, Bore> e : BORES.entrySet()) { Bore b = e.getValue(); lines.add(e.getKey() + " " + b.depth + " " + b.scan + " " + b.ores + " " + b.stop); }
+        try { MarshintineRegionStorage.writeAtomic(boreFile, lines); } catch (Exception ex) { System.err.println("[INDUSTRY] " + ex); }
+    }
+
     // ---- grit (v0.1.223) -----------------------------------------------------------------------------------------------
     /** A heap of crushed ore: angular grains, cobalt blue or rose pink, glinting. */
     public static int[] gritIcon(int id, int S) {
@@ -538,6 +745,18 @@ public final class MarshintineIndustry {
             case HAMMER -> {
                 l.add(p(1, 0, 3, 15, 4, 13, S, STONE, 0.9f)); l.add(p(5, 4, 1, 11, 7, 7, M, IRON, 0.95f));   /* the bed and its anvil */
                 l.add(p(1, 4, 11, 4, 14, 14, W, DARK, 1f)); l.add(p(12, 4, 11, 15, 14, 14, W, DARK, 1f)); l.add(p(1, 12, 11, 15, 14, 14, W, OAK, 0.95f));   /* the frame the helve swings in */
+            }
+            case BORE -> {   /* v0.1.224 a timber derrick on a stone collar */
+                l.add(p(0, 0, 0, 16, 3, 5, S, STONE, 0.9f)); l.add(p(0, 0, 11, 16, 3, 16, S, STONE, 0.9f));
+                l.add(p(0, 0, 5, 5, 3, 11, S, STONE, 0.9f)); l.add(p(11, 0, 5, 16, 3, 11, S, STONE, 0.9f));   /* the collar round the bore hole */
+                for (float[] g : new float[][]{{0.5f, 0.5f}, {13.5f, 0.5f}, {0.5f, 13.5f}, {13.5f, 13.5f}}) l.add(p(g[0], 3, g[1], g[0] + 2, 16, g[1] + 2, W, DARK, 1f));   /* the legs */
+                for (float h : new float[]{8f}) { l.add(p(0.5f, h, 0.5f, 15.5f, h + 1.5f, 2.5f, W, OAK, 0.9f)); l.add(p(0.5f, h, 13.5f, 15.5f, h + 1.5f, 15.5f, W, OAK, 0.9f)); l.add(p(0.5f, h, 2.5f, 2.5f, h + 1.5f, 13.5f, W, OAK, 0.9f)); l.add(p(13.5f, h, 2.5f, 15.5f, h + 1.5f, 13.5f, W, OAK, 0.9f)); }   /* a girth of rails */
+                l.add(p(0, 14, 0, 16, 16, 3, W, OAK, 1f)); l.add(p(0, 14, 13, 16, 16, 16, W, OAK, 1f)); l.add(p(5, 14.4f, 3, 11, 16, 13, M, IRON, 0.95f));   /* the crown beams and the iron gear box */
+                for (float[] g : new float[][]{{3, 3}, {11, 3}, {3, 11}, {11, 11}}) l.add(p(g[0], 16, g[1], g[0] + 2, 27, g[1] + 2, W, DARK, 1f));   /* the tower above, narrowing */
+                l.add(p(3, 21, 3, 13, 22, 5, W, OAK, 0.9f)); l.add(p(3, 21, 11, 13, 22, 13, W, OAK, 0.9f));
+                l.add(p(2.5f, 27, 2.5f, 13.5f, 29, 13.5f, W, OAK, 1f));   /* the crown block */
+                l.add(p(7.2f, 29, 5, 8.8f, 34, 6, W, DARK, 1f)); l.add(p(7.2f, 29, 10, 8.8f, 34, 11, W, DARK, 1f));   /* the sheave's cheeks */
+                l.add(p(7.6f, 29.5f, 6, 8.4f, 33.5f, 10, M, IRON, 1.1f));   /* the sheave */
             }
             case HARVESTER -> {
                 l.add(p(0, 0, 0, 16, 4, 16, W, DARK, 0.95f));   /* the base */
@@ -586,6 +805,11 @@ public final class MarshintineIndustry {
             case SAW -> { for (int k = 0; k < 2; k++) s[k].add(p(7.6f, 6, 3, 8.4f, 16, 13, M, IRON, k == 0 ? 1.15f : 1.05f)); }   /* the blade, round in two squares */
             case CRANK -> { s[0].add(p(7, 6, 7, 9, 9, 9, W, DARK, 1f)); s[0].add(p(7, 7, 7, 15, 9, 9, W, OAK, 1f)); s[0].add(p(13.5f, 9, 7, 15.5f, 14, 9, W, OAK, 1.05f)); }   /* the arm and its handle */
             case HAMMER -> { s[0].add(p(7, 11, 3, 9, 13, 13.5f, W, OAK, 1f)); s[0].add(p(5.5f, 7.5f, 2, 10.5f, 12.5f, 6, M, IRON, 1f)); }   /* the helve and its head */
+            case BORE -> {   /* v0.1.224 the drill rod through the gear box, a capstan wheel on it */
+                s[0].add(p(7, -0.5f, 7, 9, 27, 9, M, IRON, 1f));
+                for (int k = 0; k < 2; k++) { s[k].add(p(2.5f, 11, 7.3f, 13.5f, 12.2f, 8.7f, W, OAK, 1f)); s[k].add(p(7.3f, 11, 2.5f, 8.7f, 12.2f, 13.5f, W, OAK, 1f)); }
+                s[0].add(p(6, 10.5f, 6, 10, 12.7f, 10, M, IRON, 1.05f));
+            }
             case HARVESTER -> { s[0].add(p(7, 7, 1, 9, 9, 15, W, DARK, 1f)); for (int k = 0; k < 4; k++) s[k % 2].add(rot(p(11.5f, 7.3f, 1.5f, 13.5f, 8.7f, 14.5f, W, OAK, 0.95f), k / 2 * 2)); for (int k = 0; k < 4; k++) s[k % 2].add(rot(p(8, 7.6f, 7.4f, 11.5f, 8.4f, 8.6f, W, DARK, 0.85f), k / 2 * 2)); }   /* the reel: slats on spokes round an axle */
             default -> { }
         }
@@ -624,19 +848,40 @@ public final class MarshintineIndustry {
                 glPushMatrix(); glTranslated(0.5, 0.5, 0.5);
                 float spin = ang + set * 45f;
                 if (id == HAMMER) { glTranslated(0, 0.25, 0.25); glRotatef(Math.abs((float) Math.sin(Math.toRadians(ang * 2))) * 28f, 1, 0, 0); glTranslated(0, -0.25, -0.25); }   /* the helve lifts and falls */
-                else if (id == MILLSTONE || id == HOUSING || id == CRANK) glRotatef(spin, 0, 1, 0); else if (id == SAW) glRotatef(spin, 1, 0, 0); else glRotatef(spin, 0, 0, 1);
+                else if (id == MILLSTONE || id == HOUSING || id == CRANK || id == BORE) glRotatef(spin, 0, 1, 0); else if (id == SAW) glRotatef(spin, 1, 0, 0); else glRotatef(spin, 0, 0, 1);
                 glTranslated(-0.5, -0.5, -0.5);
                 MarshintineSwingLanterns.drawParts(lit(tp[set], light));
                 glPopMatrix();
+            }
+            if (id == BORE) {   /* v0.1.224 the bore's rods down the shaft, turning, and its bit at the foot */
+                Bore bb = BORES.get(MarshintineStorage.chestKey(x, y, z));
+                int depth = bb == null ? 0 : Math.min(bb.depth, BORE_DEPTH);
+                if (depth > 0) {
+                    glPushMatrix(); glTranslated(0.5, 0.5, 0.5); glRotatef(ang, 0, 1, 0); glTranslated(-0.5, -0.5, -0.5);
+                    MarshintineSwingLanterns.drawParts(lit(rods(depth), light));
+                    glPopMatrix();
+                }
             }
             glPopMatrix();
         }
         glPopAttrib(); glColor3f(1f, 1f, 1f);
     }
     /** Turns the model's frame (built facing north, turning about z) to the block's own. */
+    /** The bore's rods, a block at a time, from its foot up to the rig; jointed with iron and a cobalt bit at the bottom. */
+    public static List<float[]> rods(int depth) {
+        List<float[]> l = new ArrayList<>();
+        for (int d = 1; d <= depth; d++) {
+            float y0 = -16f * d;
+            l.add(p(7.2f, y0, 7.2f, 8.8f, y0 + 16, 8.8f, M, IRON, 0.9f));
+            l.add(p(6.6f, y0 + 14.6f, 6.6f, 9.4f, y0 + 16, 9.4f, M, IRON, 1f));   /* a joint */
+        }
+        float foot = -16f * depth;
+        l.add(p(5.5f, foot, 5.5f, 10.5f, foot + 3, 10.5f, M, IRON, 1.15f)); l.add(p(6.5f, foot - 0.01f, 6.5f, 9.5f, foot + 0.5f, 9.5f, M, IRON, 0.7f));   /* the bit */
+        return l;
+    }
     static void orient(int id, int meta) {
         if (id == AXLE) { int a = meta & 3; if (a == 0) glRotatef(90f, 0, 1, 0); else if (a == 1) glRotatef(90f, 1, 0, 0); return; }
-        if (id == HOUSING || id == MILLSTONE || id == CRANK) return;
+        if (id == HOUSING || id == MILLSTONE || id == CRANK || id == BORE) return;
         glRotatef(-90f * (meta & 3), 0, 1, 0);
     }
 
