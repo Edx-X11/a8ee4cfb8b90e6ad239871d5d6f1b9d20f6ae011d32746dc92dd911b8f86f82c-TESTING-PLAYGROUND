@@ -24,11 +24,21 @@ import static org.lwjgl.opengl.GL11.*;
  * Everything joined by axles shares its power: when the machines need more than the wheels give, everything turns
  * slower. A chest on top of a machine feeds it; a chest under it takes what it makes; otherwise use the machine to load
  * it or take its work out. Machines remember what they hold (data/industry.txt) and spill it when broken.
+ *
+ * <p><b>Alpha v0.1.223 Highland Industry II:</b> the <b>Hand Crank</b> (use it to wind it: 6 power for four seconds, a
+ * little tiring), the <b>Trip Hammer</b> (crushes Deep Cobalt Ore and Rose Crystal into two grit each, and grit smelts
+ * in the kiln: two ingots from one ore) and the <b>Croft Harvester</b> (works the crops in a 9 x 9 patch round it:
+ * cuts what's ripe, replants from the harvest, and puts the crop in a chest beside it or on the ground). The kiln now
+ * smelts Deep Cobalt Ore and Rose Crystal itself.</p>
  */
 public final class MarshintineIndustry {
     private MarshintineIndustry() {}
 
-    public static final int AXLE = 1272, HOUSING = 1273, WATERWHEEL = 1274, WINDMILL = 1275, MILLSTONE = 1276, SAW = 1277, FIRST = 1272, LAST = 1277;
+    public static final int AXLE = 1272, HOUSING = 1273, WATERWHEEL = 1274, WINDMILL = 1275, MILLSTONE = 1276, SAW = 1277, FIRST = 1272, LAST = 1280;
+    public static final int CRANK = 1278, HAMMER = 1279, HARVESTER = 1280, COBALT_GRIT = 1281, ROSE_GRIT = 1282, FIRST_ITEM = 1281, LAST_ITEM = 1282;   /* v0.1.223 */
+    static final int COBALT_ORE = 83, ROSE_CRYSTAL = 7, ROSE_GOLD = 87;
+    public static final float CRANK_POWER = 6f, CRANK_SECONDS = 4f, HAMMER_SECONDS = 5f, HAMMER_LOAD = 6f, HARVEST_SECONDS = 1.5f;
+    public static final int REACH = 4;
     public static final int CARRIER = 195;
     static final int PLANKS = 10, LOG = 4, STICK = 12, COBBLE = 171, GRAVEL = 98, SAND = 57, SANDSTONE = 229, BONE = MarshintineItemRegistry.BONE, BONE_MEAL = 463,
             WOOL = 30, COBALT = 85, SKY_LOG = 530, SKY_PLANKS = 531, CHEST = 14;
@@ -37,11 +47,14 @@ public final class MarshintineIndustry {
     static final int W = MarshintineHome.T_WOOD, S = MarshintineHome.T_STONE, C = MarshintineHome.T_CLOTH, M = MarshintineLanterns.T_METAL;
 
     public static boolean owns(int id) { return id >= FIRST && id <= LAST; }
-    public static boolean isMachine(int id) { return id == MILLSTONE || id == SAW; }
-    public static boolean isGenerator(int id) { return id == WATERWHEEL || id == WINDMILL; }
+    public static boolean isMachine(int id) { return id == MILLSTONE || id == SAW || id == HAMMER || id == HARVESTER; }
+    public static boolean isGenerator(int id) { return id == WATERWHEEL || id == WINDMILL || id == CRANK; }
+    public static boolean isGrit(int id) { return id == COBALT_GRIT || id == ROSE_GRIT; }
+    static float load(int machine) { return machine == HAMMER ? HAMMER_LOAD : LOAD; }
     /** Meta: an axle's axis (0 x, 1 y, 2 z); anything else's facing (0..3, as MarshintineBlockStates). */
     public static int axisOf(int flat, int meta) {
         if (flat == AXLE) return meta & 3;
+        if (flat == CRANK) return 1;   /* a crank turns an axle or housing under it (or over it) */
         if (isGenerator(flat)) return (meta & 1) == 0 ? 2 : 0;   /* facing north/south: its axle runs along z */
         return -1;
     }
@@ -52,10 +65,13 @@ public final class MarshintineIndustry {
             {"waterwheel", "WATERWHEEL", "Craft: eight Timber Planks round a Timber Axle. Set it with water beside or under it: still water gives 4 power, flowing water 8"},
             {"sail_windmill", "SAIL WINDMILL", "Craft: Heather Wool in the corners, Sticks on the sides and a Timber Axle in the middle. Needs open air round its sails; the higher, the more power (2 to 16), more in rain and storms"},
             {"millstone", "MILLSTONE", "Craft: three Cobblestone, a Timber Axle in the middle, three Cobblestone. Driven by an axle: grinds cobblestone to gravel, gravel to gravisand, sandstone to four gravisand, bones to four bone meal"},
-            {"saw_bench", "SAW BENCH", "Craft: a Cobalt Ingot over three Timber Planks over two Sticks at the sides. Driven by an axle: cuts a log into six planks, planks into four sticks"}};
+            {"saw_bench", "SAW BENCH", "Craft: a Cobalt Ingot over three Timber Planks over two Sticks at the sides. Driven by an axle: cuts a log into six planks, planks into four sticks"},
+            {"hand_crank", "HAND CRANK", "Craft: two Sticks over a Stick over Timber Planks. Set it on an axle or gear housing and use it to wind it: 6 power for four seconds"},
+            {"trip_hammer", "TRIP HAMMER", "Craft: three Cobalt Ingots, a Timber Axle in the middle, three Cobblestone. Driven by an axle (load 6): crushes Deep Cobalt Ore or Rose Crystal into two grit, and grit smelts in the kiln"},
+            {"croft_harvester", "CROFT HARVESTER", "Craft: three Sticks over Timber Planks, a Timber Axle and Timber Planks, over three Timber Planks. Driven by an axle: cuts the ripe crops in a 9 by 9 patch round it, replants them, and puts the harvest in a chest beside it"}};
     static void register() {
         for (int i = 0; i < DEFS.length; i++) {
-            int id = FIRST + i; boolean stone = id == MILLSTONE;
+            int id = FIRST + i; boolean stone = id == MILLSTONE || id == HAMMER;
             MarshintineFlatBlocks.def(new MarshintineFlatBlocks.Def(id, DEFS[i][0], DEFS[i][1], CARRIER, stone ? S : W, stone ? S : W, stone ? S : W, DEFS[i][2],
                     MarshintineFlatBlocks.SHAPE_CUBE, false, stone ? MarshintineFlatBlocks.STONE_CARRIER : PLANKS, stone ? MarshintineFlatBlocks.STONE_CARRIER : PLANKS, 0));
         }
@@ -63,6 +79,7 @@ public final class MarshintineIndustry {
     static boolean planks(int id) { return id == PLANKS || id == SKY_PLANKS || (MarshintineFlatBlocks.isFlat(id) && MarshintineFlatBlocks.carrier(id) == PLANKS && MarshintineWoods.owns(id)); }
     public static int[] recipe(int[] p, int h, int w) {
         if (h == 3 && w == 1 && p[0] == STICK && planks(p[1]) && p[2] == STICK) return new int[]{AXLE, 4};
+        if (h == 3 && w == 2 && p[0] == STICK && p[1] == STICK && p[2] == 0 && p[3] == STICK && p[4] == 0 && planks(p[5])) return new int[]{CRANK, 1};   /* v0.1.223 */
         if (h != 3 || w != 3) return null;
         int c = p[4];
         if (c == AXLE) {
@@ -71,6 +88,8 @@ public final class MarshintineIndustry {
             if (p[0] == WOOL && p[2] == WOOL && p[6] == WOOL && p[8] == WOOL && p[1] == STICK && p[3] == STICK && p[5] == STICK && p[7] == STICK) return new int[]{WINDMILL, 1};
             if (p[0] == COBBLE && p[1] == COBBLE && p[2] == COBBLE && p[3] == 0 && p[5] == 0 && p[6] == COBBLE && p[7] == COBBLE && p[8] == COBBLE) return new int[]{MILLSTONE, 1};
             if (p[0] == 0 && planks(p[1]) && p[2] == 0 && planks(p[3]) && planks(p[5]) && p[6] == 0 && p[7] == COBALT && p[8] == 0) return new int[]{HOUSING, 1};
+            if (p[0] == COBALT && p[1] == COBALT && p[2] == COBALT && p[3] == 0 && p[5] == 0 && p[6] == COBBLE && p[7] == COBBLE && p[8] == COBBLE) return new int[]{HAMMER, 1};   /* v0.1.223 */
+            if (p[0] == STICK && p[1] == STICK && p[2] == STICK && planks(p[3]) && planks(p[5]) && planks(p[6]) && planks(p[7]) && planks(p[8])) return new int[]{HARVESTER, 1};
         }
         if (p[0] == 0 && p[1] == COBALT && p[2] == 0 && planks(p[3]) && planks(p[4]) && planks(p[5]) && p[6] == STICK && p[7] == 0 && p[8] == STICK) return new int[]{SAW, 1};
         return null;
@@ -84,6 +103,11 @@ public final class MarshintineIndustry {
             if (in == GRAVEL) return new int[]{SAND, 1};
             if (in == SANDSTONE) return new int[]{SAND, 4};
             if (in == BONE) return new int[]{BONE_MEAL, 4};
+            return null;
+        }
+        if (machine == HAMMER) {   /* v0.1.223 */
+            if (in == COBALT_ORE) return new int[]{COBALT_GRIT, 2};
+            if (in == ROSE_CRYSTAL) return new int[]{ROSE_GRIT, 2};
             return null;
         }
         if (machine == SAW) {
@@ -109,7 +133,7 @@ public final class MarshintineIndustry {
         int[] r = work(machine, b.in);
         if (r == null) { b.done = 0f; return false; }
         if (b.outCount > 0 && b.out != r[0] || b.outCount + r[1] > CAPACITY) return false;   /* full: waits to be emptied */
-        b.done += dt * speed / (machine == MILLSTONE ? MILL_SECONDS : SAW_SECONDS);
+        b.done += dt * speed / (machine == MILLSTONE ? MILL_SECONDS : machine == HAMMER ? HAMMER_SECONDS : SAW_SECONDS);
         if (b.done < 1f) return false;
         b.done = 0f; b.inCount--; b.out = r[0]; b.outCount += r[1];
         if (b.inCount <= 0) { b.in = 0; b.inCount = 0; }
@@ -148,6 +172,7 @@ public final class MarshintineIndustry {
             }
             return !wet ? 0f : flowing ? 8f : 4f;
         }
+        if (flat == CRANK) return cranked(x, y, z) > 0 ? CRANK_POWER : 0f;
         if (flat == WINDMILL) {
             int a = axisOf(flat, meta), open = 0, total = 0, fx = front(meta)[0], fz = front(meta)[1];
             for (int u = -2; u <= 2; u++) for (int v = -2; v <= 2; v++) {   /* the plane its sails sweep, a block out in front */
@@ -169,6 +194,12 @@ public final class MarshintineIndustry {
     static final Map<Long, float[]> POWER = new ConcurrentHashMap<>();
     static final Map<Long, Float> ANGLE = new ConcurrentHashMap<>();
     public static float speedAt(int x, int y, int z) { return SPEED.getOrDefault(key(x, y, z), 0f); }
+    /** Cranks still turning: seconds left by place. Harvesters with ripe crops in reach (they need power only then). */
+    static final Map<Long, Float> CRANKED = new ConcurrentHashMap<>();
+    static final Set<Long> HARVESTING = ConcurrentHashMap.newKeySet();
+    static final Map<Long, Float> REAP = new ConcurrentHashMap<>();
+    public static float cranked(int x, int y, int z) { return CRANKED.getOrDefault(key(x, y, z), 0f); }
+    public static void wind(int x, int y, int z) { CRANKED.put(key(x, y, z), CRANK_SECONDS); }
 
     /**
      * Works out every network among these places: what joins what (both sides must reach each other), the power the
@@ -196,7 +227,7 @@ public final class MarshintineIndustry {
             }
             float supply = 0, demand = 0;
             for (int[] c : net) if (isGenerator(c[3])) supply += output(w, c[3], c[4], c[0], c[1], c[2], weather);
-            for (int[] c : machines) if (working(c[3], BOXES.get(MarshintineStorage.chestKey(c[0], c[1], c[2])))) demand += LOAD;
+            for (int[] c : machines) if (c[3] == HARVESTER ? HARVESTING.contains(key(c[0], c[1], c[2])) : working(c[3], BOXES.get(MarshintineStorage.chestKey(c[0], c[1], c[2])))) demand += load(c[3]);
             float s = supply <= 0 ? 0f : demand <= 0 ? 1f : Math.min(1f, supply / demand);
             for (int[] c : net) { long k = key(c[0], c[1], c[2]); speed.put(k, s); power.put(k, new float[]{supply, demand}); }
         }
@@ -244,16 +275,18 @@ public final class MarshintineIndustry {
     static void tick(MarshintineGameApp app, float dt) {
         if (app.chunkWorld == null) return;
         World w = of(app);
+        for (Iterator<Map.Entry<Long, Float>> it = CRANKED.entrySet().iterator(); it.hasNext(); ) { Map.Entry<Long, Float> e = it.next(); float t = e.getValue() - dt; if (t <= 0) { it.remove(); solveT = 0f; } else e.setValue(t); }
         if ((solveT -= dt) <= 0f) { solveT = 0.5f; solve(w, places(), weather(app)); }
         for (int[] p : places()) {
             int f = w.flat(p[0], p[1], p[2]); long k = key(p[0], p[1], p[2]);
             float s = SPEED.getOrDefault(k, 0f);
             if (s > 0) ANGLE.merge(k, dt * TURN_DEG * s, (a, b) -> (a + b) % 360f);
             if (!isMachine(f)) continue;
+            if (f == HARVESTER) { harvest(app, p[0], p[1], p[2], s, dt); continue; }   /* v0.1.223 */
             String ck = MarshintineStorage.chestKey(p[0], p[1], p[2]);
             Box b = box(ck);
             feedFromAbove(app, f, b, p[0], p[1], p[2]);
-            if (step(f, b, s, dt)) SoundEngine.playBlock(f == MILLSTONE ? 171 : PLANKS, true);
+            if (step(f, b, s, dt)) SoundEngine.playBlock(f == SAW ? PLANKS : 171, true);
             emptyBelow(app, b, p[0], p[1], p[2]);
             if (b.empty()) BOXES.remove(ck);
         }
@@ -306,6 +339,15 @@ public final class MarshintineIndustry {
         int held = app.menu.invCounts[app.selectedSlot] > 0 ? app.menu.invIds[app.selectedSlot] & 0xFFFF : 0;
         float[] pw = POWER.getOrDefault(key(x, y, z), new float[2]); float sp = speedAt(x, y, z);
         String power = sp <= 0 ? "NO POWER" : Math.round(sp * 100) + "% SPEED (" + fmt(pw[0]) + " POWER, " + fmt(pw[1]) + " NEEDED)";
+        if (flat == CRANK) {   /* v0.1.223 wind it */
+            wind(x, y, z); solveT = 0f; app.hungerState.addExhaustion(0.4f); SoundEngine.playBlock(PLANKS, false);
+            app.chat.addMessage("YOU WIND THE CRANK: " + fmt(CRANK_POWER) + " POWER FOR " + fmt(CRANK_SECONDS) + " SECONDS");
+            return;
+        }
+        if (flat == HARVESTER) {
+            app.chat.addMessage("THE CROFT HARVESTER: " + (HARVESTING.contains(key(x, y, z)) ? "RIPE CROPS IN REACH, " + power : "NOTHING RIPE IN ITS 9 BY 9 PATCH (" + power + ")"));
+            return;
+        }
         if (!isMachine(flat)) {
             String what = flat == WATERWHEEL ? "THE WATERWHEEL" : flat == WINDMILL ? "THE WINDMILL" : flat == HOUSING ? "THE GEAR HOUSING" : "THE AXLE";
             if (sp <= 0 && isGenerator(flat)) app.chat.addMessage(what + " ISN'T TURNING: " + (flat == WATERWHEEL ? "IT NEEDS WATER BESIDE OR UNDER IT" : "ITS SAILS NEED OPEN AIR ROUND THEM"));
@@ -313,7 +355,7 @@ public final class MarshintineIndustry {
             return;
         }
         Box b = box(ck);
-        String name = flat == MILLSTONE ? "MILLSTONE" : "SAW BENCH";
+        String name = flat == MILLSTONE ? "MILLSTONE" : flat == HAMMER ? "TRIP HAMMER" : "SAW BENCH";
         if (held != 0 && work(flat, held) != null) {
             if (b.inCount > 0 && b.in != held) { app.chat.addMessage("THE " + name + " IS WORKING " + itemName(b.in) + ": ONE KIND AT A TIME"); return; }
             int n = Math.min(app.menu.invCounts[app.selectedSlot], CAPACITY - b.inCount);
@@ -326,7 +368,7 @@ public final class MarshintineIndustry {
         }
         if (b.outCount > 0) { app.menu.giveOrDrop(b.out, b.outCount); app.chat.addMessage("TOOK " + b.outCount + " " + itemName(b.out)); b.outCount = 0; b.out = 0; return; }
         if (b.inCount > 0) { app.chat.addMessage("THE " + name + " IS WORKING " + b.inCount + " " + itemName(b.in) + ": " + power); return; }
-        app.chat.addMessage("THE " + name + " IS EMPTY (" + power + "). " + (flat == MILLSTONE ? "IT GRINDS COBBLESTONE, GRAVEL, SANDSTONE AND BONES" : "IT CUTS LOGS AND PLANKS"));
+        app.chat.addMessage("THE " + name + " IS EMPTY (" + power + "). " + (flat == MILLSTONE ? "IT GRINDS COBBLESTONE, GRAVEL, SANDSTONE AND BONES" : flat == HAMMER ? "IT CRUSHES DEEP COBALT ORE AND ROSE CRYSTAL INTO GRIT" : "IT CUTS LOGS AND PLANKS"));
     }
     static String fmt(float f) { return f == Math.floor(f) ? String.valueOf((int) f) : String.format(Locale.ROOT, "%.1f", f); }
     static String itemName(int id) { MarshintineItemRegistry.ItemDef d = MarshintineItemRegistry.get(id); return d == null ? "?" : d.displayName; }
@@ -367,6 +409,112 @@ public final class MarshintineIndustry {
         try { MarshintineRegionStorage.writeAtomic(file, lines); } catch (Exception ex) { System.err.println("[INDUSTRY] " + ex); }
     }
 
+    // ---- the Croft Harvester (v0.1.223) --------------------------------------------------------------------------------
+    /** What one ripe crop gives, and what it becomes after (replanted from the harvest when there's a seed in it). */
+    public interface Crops {
+        /** The crop at a place: {kind code, ripe 0/1}, or null when none. Kind codes: farm kinds 0.., Larder kinds 100... */
+        int[] crop(int x, int y, int z);
+        /** Cuts it: the harvest (seed for replanting already taken out when it was replanted). */
+        List<int[]> cut(int x, int y, int z);
+    }
+    /** Ripe crops in the patch round a harvester (y - 1 .. y + 1), nearest first. */
+    public static List<int[]> ripeAround(Crops c, int x, int y, int z) {
+        List<int[]> l = new ArrayList<>();
+        for (int dy = -1; dy <= 1; dy++) for (int dx = -REACH; dx <= REACH; dx++) for (int dz = -REACH; dz <= REACH; dz++) {
+            int[] k = c.crop(x + dx, y + dy, z + dz);
+            if (k != null && k[1] == 1) l.add(new int[]{x + dx, y + dy, z + dz});
+        }
+        l.sort(Comparator.comparingInt(a -> Math.abs(a[0] - x) + Math.abs(a[2] - z)));
+        return l;
+    }
+    static Crops cropsOf(MarshintineGameApp app) {
+        InfiniteChunkWorld w = app.chunkWorld;
+        return new Crops() {
+            public int[] crop(int x, int y, int z) {
+                int flat = w.getFlatIfLoaded(x, y, z);
+                if (MarshintineLarder.isCrop(flat)) return new int[]{100 + MarshintineLarder.cropKind(flat), MarshintineLarder.ripe(flat) ? 1 : 0};
+                int b = w.getBlockIfLoaded(x, y, z) & 0xFF, m = w.getMeta(x, y, z);
+                if (!MarshintineFarm.isCrop(b, m)) return null;
+                int k = MarshintineFarm.kind(m);
+                if (k == MarshintineFarm.PUMPKIN_STEM || k == MarshintineFarm.MELON_STEM) return null;   /* stems are left to grow their fruit */
+                return new int[]{k, MarshintineFarm.age(m) >= MarshintineFarm.RIPE ? 1 : 0};
+            }
+            public List<int[]> cut(int x, int y, int z) {
+                int flat = w.getFlatIfLoaded(x, y, z);
+                MarshintineFarm.inDim(w.dimension);
+                if (MarshintineLarder.isCrop(flat)) {
+                    int k = MarshintineLarder.cropKind(flat);
+                    if (MarshintineLarder.regrows(k)) { List<int[]> d = MarshintineLarder.handPick(w, x, y, z, app.worldRng); return d == null ? new ArrayList<>() : d; }
+                    int below = w.getMeta(x, y - 1, z);
+                    boolean rich = MarshintineFarm.isFarmland(w.getBlockIfLoaded(x, y - 1, z), below) && MarshintineFarm.isRich(below);
+                    List<int[]> d = MarshintineLarder.drops(flat, rich, app.worldRng);
+                    if (takeSeed(d, MarshintineLarder.seedOf(k))) { w.setBlock(x, y, z, MarshintineLarder.crop(k, 0)); MarshintineFarm.track(x, y, z); } else w.setBlock(x, y, z, 0);
+                    return d;
+                }
+                int m = w.getMeta(x, y, z), k = MarshintineFarm.kind(m);
+                int below = w.getMeta(x, y - 1, z);
+                List<int[]> d = MarshintineFarm.drops(k, MarshintineFarm.age(m), MarshintineFarm.isRich(below), app.season(), app.worldRng);
+                if (takeSeed(d, MarshintineFarm.seedFor(k))) { w.setMeta(x, y, z, MarshintineFarm.cropMeta(k, 0)); MarshintineFarm.track(x, y, z); } else w.setBlock(x, y, z, 0);
+                return d;
+            }
+        };
+    }
+    /** Takes one seed out of a harvest for replanting; false when there was none. */
+    public static boolean takeSeed(List<int[]> d, int seed) {
+        for (Iterator<int[]> it = d.iterator(); it.hasNext(); ) { int[] s = it.next(); if (s[0] == seed && s[1] > 0) { if (--s[1] <= 0) it.remove(); return true; } }
+        return false;
+    }
+    static void harvest(MarshintineGameApp app, int x, int y, int z, float speed, float dt) {
+        long k = key(x, y, z);
+        Crops c = cropsOf(app);
+        List<int[]> ripe = ripeAround(c, x, y, z);
+        if (ripe.isEmpty()) { if (HARVESTING.remove(k)) solveT = 0f; return; }
+        if (HARVESTING.add(k)) solveT = 0f;
+        if (speed <= 0) return;
+        float t = REAP.getOrDefault(k, 0f) + dt * speed / HARVEST_SECONDS;
+        if (t < 1f) { REAP.put(k, t); return; }
+        REAP.put(k, 0f);
+        int[] at = ripe.get(0);
+        List<int[]> got = c.cut(at[0], at[1], at[2]);
+        SoundEngine.playBlock(MarshintineFarm.FLOWER_HOST, true);
+        app.net.sendBlock(at[0], at[1], at[2], app.chunkWorld.getFlatIfLoaded(at[0], at[1], at[2]) != 0 ? app.chunkWorld.getFlatIfLoaded(at[0], at[1], at[2]) : app.chunkWorld.getBlockIfLoaded(at[0], at[1], at[2]) & 0xFF);
+        for (int[] s : got) if (s[1] > 0) store(app, x, y, z, s[0], s[1]);
+    }
+    /** Into a chest beside the harvester (any side, below first), or onto the ground on top of it. */
+    static void store(MarshintineGameApp app, int x, int y, int z, int id, int n) {
+        for (int[] d : new int[][]{{0, -1, 0}, {1, 0, 0}, {-1, 0, 0}, {0, 0, 1}, {0, 0, -1}, {0, 1, 0}}) {
+            int cx = x + d[0], cy = y + d[1], cz = z + d[2];
+            if (!MarshintineChests.isChest(app.chunkWorld.getBlockIfLoaded(cx, cy, cz) & 0xFF)) continue;
+            String ck = MarshintineStorage.chestKey(cx, cy, cz);
+            int[] ids = app.menu.chestIds.computeIfAbsent(ck, kk -> new int[27]), counts = app.menu.chestCounts.computeIfAbsent(ck, kk -> new int[27]);
+            int stack = Math.max(1, MarshintineItemRegistry.maxStack(id));
+            for (int i = 0; i < ids.length && n > 0; i++) {
+                if (counts[i] > 0 && ids[i] != id) continue;
+                int m = Math.min(n, stack - counts[i]); if (m <= 0) continue;
+                ids[i] = id; counts[i] += m; n -= m;
+            }
+            if (app.social != null) app.social.containerChanged(ck);
+            if (n <= 0) return;
+        }
+        for (int i = 0; i < n; i++) app.drops.add(new MarshintineGameApp.ItemDrop(id, x + 0.5, y + 1.1, z + 0.5));
+    }
+
+    // ---- grit (v0.1.223) -----------------------------------------------------------------------------------------------
+    /** A heap of crushed ore: angular grains, cobalt blue or rose pink, glinting. */
+    public static int[] gritIcon(int id, int S) {
+        int[] t = new int[S * S];
+        int base = id == COBALT_GRIT ? 0x3E5FA8 : 0xC86E8C, hi = id == COBALT_GRIT ? 0x8FB2F0 : 0xF2B3C6, lo = id == COBALT_GRIT ? 0x223868 : 0x7A3550;
+        java.util.Random r = new java.util.Random(id * 31L);
+        for (int g = 0; g < 70; g++) {
+            double a = r.nextDouble(), u = r.nextDouble();
+            double gx = 0.5 + (u - 0.5) * 0.82 * (1 - a * 0.55), gy = 0.88 - a * 0.62 + (r.nextDouble() - 0.5) * 0.06;   /* a heap: wide at the foot, peaked */
+            int c = r.nextInt(5) == 0 ? hi : r.nextInt(3) == 0 ? lo : base, sz = Math.max(1, S / 16 + r.nextInt(Math.max(1, S / 20)));
+            int px = (int) (gx * S), py = (int) (gy * S);
+            for (int yy = 0; yy < sz; yy++) for (int xx = 0; xx < sz; xx++) { int X = px + xx, Y = py + yy; if (X >= 0 && X < S && Y >= 0 && Y < S) t[Y * S + X] = 0xFF000000 | c; }
+        }
+        return t;
+    }
+
     // ---- the look (sixteenths; drawn each frame so the turning parts turn) -------------------------------------------
     static final float[] OAK = {0.62f, 0.45f, 0.29f}, DARK = {0.42f, 0.30f, 0.19f}, IRON = {0.34f, 0.35f, 0.39f}, STONE = {0.74f, 0.72f, 0.68f}, CANVAS = {0.93f, 0.9f, 0.82f};
     static float[] p(float x0, float y0, float z0, float x1, float y1, float z1, int tile, float[] c, float k) { return MarshintineLarder.p(x0, y0, z0, x1, y1, z1, tile, c, k); }
@@ -385,6 +533,16 @@ public final class MarshintineIndustry {
                 l.add(p(0, 10, 3, 16, 12, 13, W, OAK, 1f));   /* the bench top */
                 for (float[] g : new float[][]{{1, 3.5f}, {13, 3.5f}, {1, 10.5f}, {13, 10.5f}}) l.add(p(g[0], 0, g[1], g[0] + 2, 10, g[1] + 2, W, DARK, 0.9f));
                 l.add(p(7.4f, 10, 3, 8.6f, 12.1f, 13, W, DARK, 0.5f));   /* the slot */
+            }
+            case CRANK -> { l.add(p(4, 0, 4, 12, 3, 12, W, DARK, 0.95f)); l.add(p(6.5f, 3, 6.5f, 9.5f, 6, 9.5f, M, IRON, 1f)); }   /* a wooden boss with an iron collar */
+            case HAMMER -> {
+                l.add(p(1, 0, 3, 15, 4, 13, S, STONE, 0.9f)); l.add(p(5, 4, 1, 11, 7, 7, M, IRON, 0.95f));   /* the bed and its anvil */
+                l.add(p(1, 4, 11, 4, 14, 14, W, DARK, 1f)); l.add(p(12, 4, 11, 15, 14, 14, W, DARK, 1f)); l.add(p(1, 12, 11, 15, 14, 14, W, OAK, 0.95f));   /* the frame the helve swings in */
+            }
+            case HARVESTER -> {
+                l.add(p(0, 0, 0, 16, 4, 16, W, DARK, 0.95f));   /* the base */
+                for (float[] g : new float[][]{{0, 0}, {14, 0}, {0, 14}, {14, 14}}) l.add(p(g[0], 4, g[1], g[0] + 2, 14, g[1] + 2, W, OAK, 1f));
+                l.add(p(0, 14, 0, 16, 16, 16, W, OAK, 0.9f));   /* the roof */
             }
             default -> { }
         }
@@ -426,6 +584,9 @@ public final class MarshintineIndustry {
                 s[0].add(p(7, 12.5f, 7, 9, 16, 9, W, DARK, 1f)); s[0].add(p(7, 13.5f, 9, 9, 15, 15.5f, W, OAK, 1f));   /* spindle and handle */
             }
             case SAW -> { for (int k = 0; k < 2; k++) s[k].add(p(7.6f, 6, 3, 8.4f, 16, 13, M, IRON, k == 0 ? 1.15f : 1.05f)); }   /* the blade, round in two squares */
+            case CRANK -> { s[0].add(p(7, 6, 7, 9, 9, 9, W, DARK, 1f)); s[0].add(p(7, 7, 7, 15, 9, 9, W, OAK, 1f)); s[0].add(p(13.5f, 9, 7, 15.5f, 14, 9, W, OAK, 1.05f)); }   /* the arm and its handle */
+            case HAMMER -> { s[0].add(p(7, 11, 3, 9, 13, 13.5f, W, OAK, 1f)); s[0].add(p(5.5f, 7.5f, 2, 10.5f, 12.5f, 6, M, IRON, 1f)); }   /* the helve and its head */
+            case HARVESTER -> { s[0].add(p(7, 7, 1, 9, 9, 15, W, DARK, 1f)); for (int k = 0; k < 4; k++) s[k % 2].add(rot(p(11.5f, 7.3f, 1.5f, 13.5f, 8.7f, 14.5f, W, OAK, 0.95f), k / 2 * 2)); for (int k = 0; k < 4; k++) s[k % 2].add(rot(p(8, 7.6f, 7.4f, 11.5f, 8.4f, 8.6f, W, DARK, 0.85f), k / 2 * 2)); }   /* the reel: slats on spokes round an axle */
             default -> { }
         }
         return s;
@@ -462,7 +623,8 @@ public final class MarshintineIndustry {
                 if (tp[set].isEmpty()) continue;
                 glPushMatrix(); glTranslated(0.5, 0.5, 0.5);
                 float spin = ang + set * 45f;
-                if (id == MILLSTONE || id == HOUSING) glRotatef(spin, 0, 1, 0); else if (id == SAW) glRotatef(spin, 1, 0, 0); else glRotatef(spin, 0, 0, 1);
+                if (id == HAMMER) { glTranslated(0, 0.25, 0.25); glRotatef(Math.abs((float) Math.sin(Math.toRadians(ang * 2))) * 28f, 1, 0, 0); glTranslated(0, -0.25, -0.25); }   /* the helve lifts and falls */
+                else if (id == MILLSTONE || id == HOUSING || id == CRANK) glRotatef(spin, 0, 1, 0); else if (id == SAW) glRotatef(spin, 1, 0, 0); else glRotatef(spin, 0, 0, 1);
                 glTranslated(-0.5, -0.5, -0.5);
                 MarshintineSwingLanterns.drawParts(lit(tp[set], light));
                 glPopMatrix();
@@ -474,12 +636,13 @@ public final class MarshintineIndustry {
     /** Turns the model's frame (built facing north, turning about z) to the block's own. */
     static void orient(int id, int meta) {
         if (id == AXLE) { int a = meta & 3; if (a == 0) glRotatef(90f, 0, 1, 0); else if (a == 1) glRotatef(90f, 1, 0, 0); return; }
-        if (id == HOUSING || id == MILLSTONE) return;
+        if (id == HOUSING || id == MILLSTONE || id == CRANK) return;
         glRotatef(-90f * (meta & 3), 0, 1, 0);
     }
 
     /** Icons: the still and turning parts together, as at rest. */
     public static int[] iconAt(int id, int S) {
+        if (isGrit(id)) return gritIcon(id, S);
         List<float[]> l = new ArrayList<>(still(id)); List<float[]>[] t = turning(id); l.addAll(t[0]);
         if (id == WATERWHEEL || id == WINDMILL) { List<float[]> m = new ArrayList<>(); for (float[] q : l) { float[] c = q.clone(); float s = 16f / 60f; for (int k : new int[]{0, 1, 3, 4}) c[k] = 8 + (c[k] - 8) * (id == WINDMILL ? s : 0.5f); m.add(c); } l = m; }
         return MarshintineHome.iconFromParts(l, S, (tile, size) -> tile == M ? MarshintineLanterns.face(tile, size) : MarshintineHome.face(tile, size));

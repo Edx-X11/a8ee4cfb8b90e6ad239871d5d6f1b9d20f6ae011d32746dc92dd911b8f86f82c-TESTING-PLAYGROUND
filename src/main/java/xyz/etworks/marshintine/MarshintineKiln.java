@@ -61,7 +61,11 @@ public final class MarshintineKiln {
             new Recipe("marshintine:charcoal_scots_pine", MarshintineWoods.PINE_LOG, 1, 0, 0, 27, 1, 60),   /* v0.1.178 */
             new Recipe("marshintine:charcoal_rowan", MarshintineWoods.ROWAN_LOG, 1, 0, 0, 27, 1, 60),
             new Recipe("marshintine:charcoal_alder", MarshintineWoods.ALDER_LOG, 1, 0, 0, 27, 1, 60),
-            new Recipe("marshintine:iron_from_bloom", MarshintineSmokeworks.IRON_BLOOM, 1, 0, 0, MarshintineSmokeworks.COBALT, 1, 100)));   /* v0.1.177 */
+            new Recipe("marshintine:iron_from_bloom", MarshintineSmokeworks.IRON_BLOOM, 1, 0, 0, MarshintineSmokeworks.COBALT, 1, 100),   /* v0.1.177 */
+            new Recipe("marshintine:cobalt_from_ore", 83, 1, 0, 0, 85, 1, 100),   /* v0.1.223 fix: Deep Cobalt Ore had no kiln recipe */
+            new Recipe("marshintine:rose_gold_from_crystal", 7, 1, 0, 0, 87, 1, 100),
+            new Recipe("marshintine:cobalt_from_grit", MarshintineIndustry.COBALT_GRIT, 1, 0, 0, 85, 1, 60),   /* v0.1.223 Trip Hammer grit */
+            new Recipe("marshintine:rose_gold_from_grit", MarshintineIndustry.ROSE_GRIT, 1, 0, 0, 87, 1, 60)));
 
     /** v0.1.180: every unfired pot, jug, urn and flower pot fires to terracotta. */
     static List<Recipe> withPottery(List<Recipe> base) { List<Recipe> l = new ArrayList<>(base); l.addAll(MarshintinePottery.kilnRecipes()); l.addAll(MarshintineBottles.kilnRecipes()); /* v0.1.181 */ return List.copyOf(l); }

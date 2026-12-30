@@ -18,6 +18,16 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.223: Highland Industry II: Crank, Hammer and Harvest
+
+More for Highland Industry, inspired by the feel of mods like Create, Better Than Wolves and IndustrialCraft, in our own way.
+
+- **Hand Crank:** set it on an axle or gear housing and use it to wind it, for a few seconds of power at a time. A way to run your first machine before you have a wheel.
+- **Trip Hammer:** a heavy hammer that rises and falls. It crushes Deep Cobalt Ore and Rose Crystal into two grit each, and grit smelts in the Rose Kiln: two ingots from every ore.
+- **Croft Harvester:** works the crops in a 9 by 9 patch around it. It cuts what's ripe, replants from the harvest, and puts the crop in a chest beside it. Unripe crops and pumpkin and melon stems are left alone.
+- **Fix:** the Rose Kiln now smelts Deep Cobalt Ore into cobalt ingots and Rose Crystal into rose gold.
+- Removed Attam.
+
 ## Alpha v0.1.222: Highland Industry I: Wheels and Shafts
 
 The first of the industry machines: real turning power from water and wind.
