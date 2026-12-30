@@ -77,6 +77,7 @@ public final class MarshintineAtlasExt {
         MarshintineDoorArt.paintTerrain(out, w, cell);   /* v0.1.205 the timber door's boards */
         MarshintineLavaArt.paintTerrain(out, w, cell);   /* v0.1.205 molten lava, not the old zig-zags */
         MarshintineBedArt.paintTerrain(out, w, cell);   /* v0.1.205 the Highland Bed's tartan */
+        MarshintineIndustry.paintTerrain(out, w, cell);   /* v0.1.228 Pebble Paving */
         MarshintineFlatBlocks.paintTerrain(out, w, cell);   /* v0.1.170 the first flattened blocks (tiles 256 and up) */
         MarshintineHdArt.paintTerrain(out, w, cell);   /* v0.1.207 full-detail repaints of the most-seen faces (last, so they win) */
         return out;
@@ -100,7 +101,7 @@ public final class MarshintineAtlasExt {
         if (MarshintineBottles.owns(id)) return MarshintineBottles.iconAt(id, S);
         if (MarshintineDrying.owns(id)) return MarshintineDrying.iconAt(id, S);
         if (MarshintineLarder.owns(id)) return MarshintineLarder.iconAt(id, S);   /* v0.1.185 */
-        if (MarshintineIndustry.owns(id) || MarshintineIndustry.isGrit(id)) return MarshintineIndustry.iconAt(id, S);   /* v0.1.222 */
+        if (MarshintineIndustry.drawsIcon(id)) return MarshintineIndustry.iconAt(id, S);   /* v0.1.222 */
         if (MarshintineCozy.owns(id)) return MarshintineCozy.iconAt(id, S);   /* v0.1.188 */
         if (MarshintineLeads.owns(id)) return MarshintineLeads.iconAt(id, S);   /* v0.1.201 */
         if (MarshintineRopes.owns(id)) return MarshintineRopes.iconAt(id, S);   /* v0.1.204 */

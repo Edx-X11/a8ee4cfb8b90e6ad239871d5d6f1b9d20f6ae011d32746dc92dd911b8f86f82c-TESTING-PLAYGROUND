@@ -1,6 +1,6 @@
 # Highland Industry
 
-*Part one, "Wheels and Shafts", Alpha v0.1.222. Part two, "Crank, Hammer and Harvest", Alpha v0.1.223. Part three: the Bore Rig (Alpha v0.1.224), belts and chutes (v0.1.225), the winnowing fan (v0.1.226), the Delving Frame and the Spoil Vault (v0.1.227).*
+*Part one, "Wheels and Shafts", Alpha v0.1.222. Part two, "Crank, Hammer and Harvest", Alpha v0.1.223. Part three: the Bore Rig (Alpha v0.1.224), belts and chutes (v0.1.225), the winnowing fan (v0.1.226), the Delving Frame and the Spoil Vault (v0.1.227), the Stone Grinder, Pebble Paving and the Void link (v0.1.228).*
 
 Inspired by the feel of mechanical-power mods like Create, Better Than Wolves and IndustrialCraft, done our own way: our own names, code and art.
 
@@ -120,12 +120,27 @@ Use the fan to hear which way it blows and whether it's washing, baking or just 
 
 Their state is kept in `data/delving.txt` and `data/vaults.txt`.
 
+## The Stone Grinder and Pebble Paving (v0.1.228)
+
+| Block or item | Craft | What it does |
+|---|---|---|
+| **Stone Grinder** | three Cobblestone, a Cobalt Ingot either side of a Timber Axle, three Cobblestone | driven by an axle (needs **4**): rolls **stone into four Pebbles**, **cobblestone into three**, **gravel into two**, three seconds each at full speed |
+| **Pebbles** | from the grinder | four make two Pebble Paving |
+| **Pebble Paving** | four Pebbles in a square (makes two) | rounded grey, blue and buff pebbles set close in dark mortar, for paths, yards and causeways |
+
+Feed the grinder like any machine: by hand, from a chest on top, or from a belt or chute. Take its pebbles out the same way. It pairs well with the Delving Frame's Spoil Vault, which fills up with stone and cobblestone.
+
+## Into the Void Storage Network (v0.1.228)
+
+- A **belt** or **chute** that ends in any part of a Void Storage Network (a cable, drive, terminal or bus) **puts what it carries into the network's drives**, as long as the network has a Void Core and room. Named or enchanted things and Void Cells stay out.
+- A **Spoil Vault touching a part of a powered network** sends its hoard into the drives, **64 things a second**, first kinds first, never more than the drives can hold. So a Delving Frame feeds its vault, the vault feeds your network, and the terminal shows everything it dug.
+
 ## The kiln
 
 Since v0.1.223 the Rose Kiln smelts **Deep Cobalt Ore** into a Cobalt Ingot and **Rose Crystal** into a Rose Gold Ingot (it couldn't before), as well as both grits.
 
 ## Coming next
 
-- **Industry III, continued:** a stone grinder for pebbles and paving; and links into the Void Storage Network.
+- **Power:** a biofuel generator, a composter for bone meal, solar panels, a battery that stores spare power, and a wind turbine.
 - **Industry IV:** small and large cogs (gearing changes speed), a press and a mixing vat.
 - **Industry V:** bellows, a turntable, a rope pulley lift and moving platforms.

@@ -232,7 +232,7 @@ public final class MarshintineAtlasExt2 {
         if (id == MarshintinePottery.KNIFE) return MarshintinePottery.icon16(id);   /* v0.1.180 */
         if (id == MarshintineBottles.SALT || MarshintineBottles.isPickled(id)) return MarshintineBottles.icon16(id);   /* v0.1.181 */
         if (MarshintineLarder.owns(id)) return MarshintineLarder.icon16(id);   /* v0.1.185 */
-        if (MarshintineIndustry.owns(id) || MarshintineIndustry.isGrit(id)) return MarshintineSmokeworksArt.down16(MarshintineIndustry.iconAt(id, 64), 64);   /* v0.1.222 */
+        if (MarshintineIndustry.drawsIcon(id)) return MarshintineSmokeworksArt.down16(MarshintineIndustry.iconAt(id, 64), 64);   /* v0.1.222 */
         if (MarshintineCozy.owns(id)) return MarshintineCozy.icon16(id);   /* v0.1.188 */
         if (MarshintineLeads.owns(id)) return MarshintineSmokeworksArt.down16(MarshintineLeads.iconAt(id, 64), 64);   /* v0.1.201 */
         if (MarshintineRopes.owns(id)) return MarshintineSmokeworksArt.down16(MarshintineRopes.iconAt(id, 64), 64);   /* v0.1.204 */

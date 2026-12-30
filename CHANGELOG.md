@@ -18,6 +18,14 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.228: the Stone Grinder, Pebble Paving and the Void link
+
+- **Stone Grinder:** a machine on your axles that rolls stone into four **Pebbles**, cobblestone into three and gravel into two.
+- **Pebble Paving:** four pebbles make two blocks of a new paving, rounded grey, blue and buff pebbles set close in dark mortar. Good for paths, yards and causeways.
+- **Into the Void Storage Network:** belts and chutes that end in any part of a powered network now put what they carry into its drives.
+- A **Spoil Vault** touching a network sends its hoard into the drives, 64 things a second. A Delving Frame's finds go from frame to vault to network, and show up in your terminal.
+- Removed Attam.
+
 ## Alpha v0.1.227: the Delving Frame and the Spoil Vault
 
 The big miner.

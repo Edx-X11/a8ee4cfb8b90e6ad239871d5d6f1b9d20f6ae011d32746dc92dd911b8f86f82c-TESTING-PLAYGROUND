@@ -1163,4 +1163,7 @@ game.register_items([
     { id: 1286, key: "winnowing_fan", name: "WINNOWING FAN", icon: [13, 65547], stack: 64, category: :building_materials },
     { id: 1287, key: "delving_frame", name: "DELVING FRAME", icon: [14, 65547], stack: 64, category: :building_materials },
     { id: 1288, key: "spoil_vault", name: "SPOIL VAULT", icon: [15, 65547], stack: 64, category: :building_materials },
+    { id: 1289, key: "stone_grinder", name: "STONE GRINDER", icon: [0, 65548], stack: 64, category: :building_materials },
+    { id: 1290, key: "pebbles", name: "PEBBLES", icon: [1, 65548], stack: 64, category: :natural_resources },
+    { id: 1291, key: "pebble_paving", name: "PEBBLE PAVING", icon: [2, 65548], stack: 64, category: :building_materials },
 ])
