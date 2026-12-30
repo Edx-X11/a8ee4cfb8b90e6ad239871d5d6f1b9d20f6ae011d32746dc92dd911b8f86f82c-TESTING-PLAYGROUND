@@ -128,7 +128,8 @@ section per fix (what broke, where, what must stay). Read the newest ones before
 - v0.1.231 the Screw Press.
 - v0.1.232 the Mixing Vat.
 - v0.1.233 Highland Industry V: the Lift Winch.
-- Next: the rest of Highland Industry V (the turntable, moving platforms); inspired by Create, Better Than Wolves and IndustrialCraft, all in our own names and code. Then Highland Minds for monsters.
+- v0.1.234 Highland Industry V: the Turntable.
+- Next: the rest of Highland Industry V (moving platforms), then Highland Minds for monsters; inspired by Create, Better Than Wolves and IndustrialCraft, all in our own names and code. Then Highland Minds for monsters.
 - Then:
   brewing and the copper still, pack sync and Server Textures for servers.
 - Before release: **Profiles and Stores**. Store builds for Steam (Steamworks), Epic (Epic Online Services), GOG

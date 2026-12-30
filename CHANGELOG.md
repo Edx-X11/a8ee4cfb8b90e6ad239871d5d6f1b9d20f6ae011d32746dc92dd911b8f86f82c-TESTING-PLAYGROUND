@@ -18,6 +18,14 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.234: Highland Industry V: the Turntable
+
+- **Turntable:** a stone base with an octagonal timber top, driven by an axle.
+- Set a **belt, fan or bellows** on it and it gives it a quarter turn every three seconds. A belt on a turntable sends things a different way each time, so it works as a **splitter**.
+- Stand on it and it slowly turns you round.
+- **F1** now hides the block outline as well as the HUD, for clean screenshots.
+- Removed Attam.
+
 ## Alpha v0.1.233: Highland Industry V: the Lift Winch
 
 - **Lift Winch:** a timber winch with a rope drum. Set it over an open shaft of up to 48 blocks and drive it with an axle.

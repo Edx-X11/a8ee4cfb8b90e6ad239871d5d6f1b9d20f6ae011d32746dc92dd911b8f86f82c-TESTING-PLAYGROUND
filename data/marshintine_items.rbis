@@ -1175,4 +1175,5 @@ game.register_items([
     { id: 1298, key: "screw_press", name: "SCREW PRESS", icon: [9, 65548], stack: 64, category: :building_materials },
     { id: 1299, key: "mixing_vat", name: "MIXING VAT", icon: [10, 65548], stack: 64, category: :building_materials },
     { id: 1300, key: "lift_winch", name: "LIFT WINCH", icon: [11, 65548], stack: 64, category: :building_materials },
+    { id: 1301, key: "turntable", name: "TURNTABLE", icon: [12, 65548], stack: 64, category: :building_materials },
 ])

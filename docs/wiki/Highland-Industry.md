@@ -1,6 +1,6 @@
 # Highland Industry
 
-*Part one, "Wheels and Shafts", Alpha v0.1.222. Part two, "Crank, Hammer and Harvest", Alpha v0.1.223. Part three: the Bore Rig (Alpha v0.1.224), belts and chutes (v0.1.225), the winnowing fan (v0.1.226), the Delving Frame and the Spoil Vault (v0.1.227), the Stone Grinder, Pebble Paving and the Void link (v0.1.228). The Power Update (v0.1.229). Part four: the Bellows (v0.1.230), the Screw Press (v0.1.231) and the Mixing Vat (v0.1.232). Part five begins with the Lift Winch (v0.1.233).*
+*Part one, "Wheels and Shafts", Alpha v0.1.222. Part two, "Crank, Hammer and Harvest", Alpha v0.1.223. Part three: the Bore Rig (Alpha v0.1.224), belts and chutes (v0.1.225), the winnowing fan (v0.1.226), the Delving Frame and the Spoil Vault (v0.1.227), the Stone Grinder, Pebble Paving and the Void link (v0.1.228). The Power Update (v0.1.229). Part four: the Bellows (v0.1.230), the Screw Press (v0.1.231) and the Mixing Vat (v0.1.232). Part five begins with the Lift Winch (v0.1.233) and the Turntable (v0.1.234).*
 
 Inspired by the feel of mechanical-power mods like Create, Better Than Wolves and IndustrialCraft, done our own way: our own names, code and art.
 
@@ -195,6 +195,18 @@ A timber winch with a rope drum, for going up and down mine shafts, towers and c
 - Its rope and hook hang down to you while it holds you. Step out of the column to get off.
 - Anything solid in the shaft cuts it short. A winch right above your head is just a ceiling, so leave yourself a way off at the top: a ledge, a door or some staging.
 - With no power it doesn't hold you.
+
+## The Turntable (v0.1.234)
+
+**Craft:** three Timber Planks over Smooth Stone either side of a Timber Axle, over three Smooth Stone. It needs **2** power.
+
+A stone base with an octagonal timber top that turns slowly on an axle.
+
+- Set a **belt, fan or bellows** on it and it gives that block a **quarter turn every three seconds** at full speed. A slower shaft turns it more slowly.
+- A **belt on a turntable** sends things a different way each turn: north, east, south, west. Put belts or chests on three or four sides and it's a **splitter**.
+- A **fan** on it sweeps its stream round the yard.
+- **Stand on it** and it slowly turns you with it.
+- Other blocks set on it stay as they are.
 
 ## The kiln
 

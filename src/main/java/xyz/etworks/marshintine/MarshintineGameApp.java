@@ -1203,7 +1203,7 @@ public final class MarshintineGameApp {
             }
             glEnd();
         }
-        if (targetBlock != null) {
+        if (targetBlock != null && !hideHud) {   /* v0.1.234 F1 hides the block outline too, for clean screenshots */
             glLineWidth(2.0f); glColor3f(0.96f, 0.45f, 0.71f);
             float[] sb = MarshintineBlockProps.selectionBox(chunkWorld.getBlockIfLoaded(targetBlock[0], targetBlock[1], targetBlock[2]), chunkWorld.getMeta(targetBlock[0], targetBlock[1], targetBlock[2]));
             if (MarshintineMasonry.isCarved(chunkWorld.getBlockIfLoaded(targetBlock[0], targetBlock[1], targetBlock[2]), chunkWorld.getMeta(targetBlock[0], targetBlock[1], targetBlock[2]))) sb = MarshintineMasonry.bounds(MarshintineMasonry.get(targetBlock[0], targetBlock[1], targetBlock[2]));   /* v0.1.162 the outline hugs a carving */
