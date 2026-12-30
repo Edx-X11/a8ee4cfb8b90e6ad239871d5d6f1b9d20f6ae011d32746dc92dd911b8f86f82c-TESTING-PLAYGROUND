@@ -18,6 +18,13 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.231: the Screw Press
+
+- **Screw Press:** a timber press with a great iron screw, driven by an axle.
+- It presses raw hide into leather, honeycomb into beeswax, sugar reeds into paper (three sheets each) and rowan berries into berry dye.
+- Feed it by hand, from a chest on top, or by belt or chute, like the other machines.
+- Removed Attam.
+
 ## Alpha v0.1.230: Highland Industry IV: the Bellows
 
 - **Bellows:** set a pair beside a Rose Kiln and drive it with an axle. Its leather bag squeezes and fills, and blows the fire hotter.

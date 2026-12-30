@@ -72,6 +72,10 @@ import static org.lwjgl.opengl.GL11.*;
  * <p><b>Alpha v0.1.230 Highland Industry IV: the Bellows.</b> A pair of leather bellows on the network (load 3) set
  * beside a Rose Kiln blows its fire hotter: the kiln works up to twice as fast with one, three times with two or more
  * (its fuel burns as fast, so each piece costs the same).</p>
+ *
+ * <p><b>Alpha v0.1.231 the Screw Press.</b> A timber press with a great iron screw (load 4, four seconds a piece):
+ * raw hide into leather, honeycomb into two beeswax, loch sugar reeds into three sheets of paper, rowan berries into two
+ * berry dye.</p>
  */
 public final class MarshintineIndustry {
     private MarshintineIndustry() {}
@@ -84,6 +88,8 @@ public final class MarshintineIndustry {
     public static final int GRINDER = 1289, PEBBLES = 1290, PAVING = 1291, T_PAVING = 477;   /* v0.1.228 */
     public static final int BIOGEN = 1292, COMPOSTER = 1293, SOLAR = 1294, BATTERY = 1295, TURBINE = 1296;   /* v0.1.229 */
     public static final int BELLOWS = 1297;   /* v0.1.230 */
+    public static final int PRESS = 1298;   /* v0.1.231 */
+    public static final float PRESS_SECONDS = 4f;
     public static final float BELLOWS_LOAD = 3f, BELLOWS_MAX = 3f;
     public static final float BIOGEN_POWER = 8f, SOLAR_POWER = 3f, BATTERY_RATE = 8f, BATTERY_CAPACITY = 4000f, COMPOST_SECONDS = 2f, COMPOSTER_LOAD = 2f;
     public static final int COMPOST_PER_MEAL = 4;
@@ -107,6 +113,7 @@ public final class MarshintineIndustry {
     public static final int CARRIER = 195;
     static final int FLINT = 141, BOG_IRON = 912, WOOL_FIRST = 934, WOOL_DYED_LAST = 949;   /* v0.1.226 */
     static final int HIDE = 1137;   /* v0.1.230 Raw Hide */
+    static final int LEATHER_ITEM = 184, HONEYCOMB = 652, BEESWAX = 655, REEDS = 99, PAPER = 143, ROWAN = 932, BERRY_DYE = 217;   /* v0.1.231 */
     static final int KILN = 8, GLASS = 26, SMOOTH = 25, CHARCOAL = 27, SULFUR = 196, LAVA_BUCKET = 452;   /* v0.1.229 */
     static final int PLANKS = 10, LOG = 4, STICK = 12, COBBLE = 171, GRAVEL = 98, SAND = 57, SANDSTONE = 229, BONE = MarshintineItemRegistry.BONE, BONE_MEAL = 463,
             WOOL = 30, COBALT = 85, SKY_LOG = 530, SKY_PLANKS = 531, CHEST = 14;
@@ -114,8 +121,8 @@ public final class MarshintineIndustry {
     public static final int CAPACITY = 64;
     static final int W = MarshintineHome.T_WOOD, S = MarshintineHome.T_STONE, C = MarshintineHome.T_CLOTH, M = MarshintineLanterns.T_METAL;
 
-    public static boolean owns(int id) { return id >= FIRST && id <= LAST || id == BORE || id == BELT || id == CHUTE || id == FAN || id == DELVER || id == VAULT || id == GRINDER || id >= BIOGEN && id <= TURBINE || id == BELLOWS; }
-    public static boolean isMachine(int id) { return id == MILLSTONE || id == SAW || id == HAMMER || id == HARVESTER || id == BORE || id == FAN || id == DELVER || id == GRINDER || id == COMPOSTER || id == BELLOWS; }
+    public static boolean owns(int id) { return id >= FIRST && id <= LAST || id == BORE || id == BELT || id == CHUTE || id == FAN || id == DELVER || id == VAULT || id == GRINDER || id >= BIOGEN && id <= TURBINE || id == BELLOWS || id == PRESS; }
+    public static boolean isMachine(int id) { return id == MILLSTONE || id == SAW || id == HAMMER || id == HARVESTER || id == BORE || id == FAN || id == DELVER || id == GRINDER || id == COMPOSTER || id == BELLOWS || id == PRESS; }
     /** Items whose icons are drawn here (the grits and pebbles), as well as every industry block. */
     public static boolean drawsIcon(int id) { return owns(id) || isGrit(id) || id == PEBBLES; }
     public static boolean isGenerator(int id) { return id == WATERWHEEL || id == WINDMILL || id == CRANK || id == BIOGEN || id == SOLAR || id == TURBINE; }
@@ -153,6 +160,9 @@ public final class MarshintineIndustry {
                 MarshintineFlatBlocks.SHAPE_CUBE, false, PLANKS, PLANKS, 0));
         MarshintineFlatBlocks.def(new MarshintineFlatBlocks.Def(FAN, "winnowing_fan", "WINNOWING FAN", CARRIER, W, W, W,   /* v0.1.226 */
                 "Craft: Timber Planks over Timber Planks, a Timber Axle and Timber Planks, over Timber Planks, a Cobalt Ingot and Timber Planks. Driven by an axle (load 2): blows loose things along six blocks. Past water it washes them, past fire or lava it bakes them",
+                MarshintineFlatBlocks.SHAPE_CUBE, false, PLANKS, PLANKS, 0));
+        MarshintineFlatBlocks.def(new MarshintineFlatBlocks.Def(PRESS, "screw_press", "SCREW PRESS", CARRIER, W, W, W,   /* v0.1.231 */
+                "Craft: Timber Planks either side of a Cobalt Ingot, Timber Planks either side of a Timber Axle, three Smooth Stone. Driven by an axle (load 4): raw hide into leather, honeycomb into beeswax, sugar reeds into paper, rowan berries into berry dye",
                 MarshintineFlatBlocks.SHAPE_CUBE, false, PLANKS, PLANKS, 0));
         MarshintineFlatBlocks.def(new MarshintineFlatBlocks.Def(BELLOWS, "bellows", "BELLOWS", CARRIER, W, W, W,   /* v0.1.230 */
                 "Craft: three Timber Planks over Raw Hide, a Timber Axle and Raw Hide, over Timber Planks, a Cobalt Ingot and Timber Planks. Driven by an axle (load 3), set beside a Rose Kiln: it works up to twice as fast with one, three times with two",
@@ -204,6 +214,7 @@ public final class MarshintineIndustry {
             if (p[0] == COBALT && p[1] == COBALT && p[2] == COBALT && p[3] == BORE && p[5] == BORE && p[6] == COBALT && p[7] == HOUSING && p[8] == COBALT) return new int[]{DELVER, 1};   /* v0.1.227 */
             if (p[0] == COBBLE && p[1] == COBBLE && p[2] == COBBLE && p[3] == COBALT && p[5] == COBALT && p[6] == COBBLE && p[7] == COBBLE && p[8] == COBBLE) return new int[]{GRINDER, 1};   /* v0.1.228 */
             if (planks(p[0]) && planks(p[1]) && planks(p[2]) && p[3] == HIDE && p[5] == HIDE && planks(p[6]) && p[7] == COBALT && planks(p[8])) return new int[]{BELLOWS, 1};   /* v0.1.230 */
+            if (planks(p[0]) && p[1] == COBALT && planks(p[2]) && planks(p[3]) && planks(p[5]) && p[6] == SMOOTH && p[7] == SMOOTH && p[8] == SMOOTH) return new int[]{PRESS, 1};   /* v0.1.231 */
             if (p[0] == WINDMILL && p[1] == WINDMILL && p[2] == WINDMILL && p[3] == COBALT && p[5] == COBALT && p[6] == COBALT && p[7] == HOUSING && p[8] == COBALT) return new int[]{TURBINE, 1};   /* v0.1.229 */
         }
         if (p[0] == 0 && p[1] == COBALT && p[2] == 0 && planks(p[3]) && planks(p[4]) && planks(p[5]) && p[6] == STICK && p[7] == 0 && p[8] == STICK) return new int[]{SAW, 1};
@@ -226,6 +237,13 @@ public final class MarshintineIndustry {
             return null;
         }
         if (machine == COMPOSTER) return compostable(in) ? new int[]{BONE_MEAL, 1} : null;   /* v0.1.229 (one meal for every four put in) */
+        if (machine == PRESS) {   /* v0.1.231 */
+            if (in == HIDE) return new int[]{LEATHER_ITEM, 1};
+            if (in == HONEYCOMB) return new int[]{BEESWAX, 2};
+            if (in == REEDS) return new int[]{PAPER, 3};
+            if (in == ROWAN) return new int[]{BERRY_DYE, 2};
+            return null;
+        }
         if (machine == BIOGEN) return burnSeconds(in) > 0 ? new int[]{0, 0} : null;
         if (machine == GRINDER) {   /* v0.1.228 */
             if (in == 3) return new int[]{PEBBLES, 4};
@@ -262,7 +280,7 @@ public final class MarshintineIndustry {
         int[] r = work(machine, b.in);
         if (r == null) { b.done = 0f; return false; }
         if (b.outCount > 0 && b.out != r[0] || b.outCount + r[1] > CAPACITY) return false;   /* full: waits to be emptied */
-        b.done += dt * speed / (machine == MILLSTONE ? MILL_SECONDS : machine == HAMMER ? HAMMER_SECONDS : machine == GRINDER ? GRIND_SECONDS : SAW_SECONDS);
+        b.done += dt * speed / (machine == MILLSTONE ? MILL_SECONDS : machine == HAMMER ? HAMMER_SECONDS : machine == GRINDER ? GRIND_SECONDS : machine == PRESS ? PRESS_SECONDS : SAW_SECONDS);
         if (b.done < 1f) return false;
         b.done = 0f; b.inCount--; b.out = r[0]; b.outCount += r[1];
         if (b.inCount <= 0) { b.in = 0; b.inCount = 0; }
@@ -475,7 +493,7 @@ public final class MarshintineIndustry {
             String ck = MarshintineStorage.chestKey(p[0], p[1], p[2]);
             Box b = box(ck);
             feedFromAbove(app, f, b, p[0], p[1], p[2]);
-            if (step(f, b, s, dt)) SoundEngine.playBlock(f == SAW ? PLANKS : f == GRINDER ? GRAVEL : 171, true);
+            if (step(f, b, s, dt)) SoundEngine.playBlock(f == SAW || f == PRESS ? PLANKS : f == GRINDER ? GRAVEL : 171, true);
             emptyBelow(app, b, p[0], p[1], p[2]);
             if (b.empty()) BOXES.remove(ck);
         }
@@ -565,7 +583,7 @@ public final class MarshintineIndustry {
             return;
         }
         Box b = box(ck);
-        String name = flat == MILLSTONE ? "MILLSTONE" : flat == HAMMER ? "TRIP HAMMER" : flat == GRINDER ? "STONE GRINDER" : flat == COMPOSTER ? "COMPOSTER" : "SAW BENCH";
+        String name = flat == MILLSTONE ? "MILLSTONE" : flat == HAMMER ? "TRIP HAMMER" : flat == GRINDER ? "STONE GRINDER" : flat == COMPOSTER ? "COMPOSTER" : flat == PRESS ? "SCREW PRESS" : "SAW BENCH";
         if (held != 0 && work(flat, held) != null) {
             if (b.inCount > 0 && b.in != held) { app.chat.addMessage("THE " + name + " IS WORKING " + itemName(b.in) + ": ONE KIND AT A TIME"); return; }
             int n = Math.min(app.menu.invCounts[app.selectedSlot], CAPACITY - b.inCount);
@@ -578,7 +596,7 @@ public final class MarshintineIndustry {
         }
         if (b.outCount > 0) { app.menu.giveOrDrop(b.out, b.outCount); app.chat.addMessage("TOOK " + b.outCount + " " + itemName(b.out)); b.outCount = 0; b.out = 0; return; }
         if (b.inCount > 0) { app.chat.addMessage("THE " + name + " IS WORKING " + b.inCount + " " + itemName(b.in) + ": " + power); return; }
-        app.chat.addMessage("THE " + name + " IS EMPTY (" + power + "). " + (flat == MILLSTONE ? "IT GRINDS COBBLESTONE, GRAVEL, SANDSTONE AND BONES" : flat == HAMMER ? "IT CRUSHES DEEP COBALT ORE AND ROSE CRYSTAL INTO GRIT" : flat == GRINDER ? "IT ROLLS STONE, COBBLESTONE AND GRAVEL INTO PEBBLES" : flat == COMPOSTER ? "FOUR LEAVES, SEEDS OR CROPS MAKE A BONE MEAL" : "IT CUTS LOGS AND PLANKS"));
+        app.chat.addMessage("THE " + name + " IS EMPTY (" + power + "). " + (flat == MILLSTONE ? "IT GRINDS COBBLESTONE, GRAVEL, SANDSTONE AND BONES" : flat == HAMMER ? "IT CRUSHES DEEP COBALT ORE AND ROSE CRYSTAL INTO GRIT" : flat == GRINDER ? "IT ROLLS STONE, COBBLESTONE AND GRAVEL INTO PEBBLES" : flat == COMPOSTER ? "FOUR LEAVES, SEEDS OR CROPS MAKE A BONE MEAL" : flat == PRESS ? "IT PRESSES RAW HIDE, HONEYCOMB, SUGAR REEDS AND ROWAN BERRIES" : "IT CUTS LOGS AND PLANKS"));
     }
     static String fmt(float f) { return f == Math.floor(f) ? String.valueOf((int) f) : String.format(Locale.ROOT, "%.1f", f); }
     static String itemName(int id) { MarshintineItemRegistry.ItemDef d = MarshintineItemRegistry.get(id); return d == null ? "?" : d.displayName; }
@@ -1524,6 +1542,11 @@ public final class MarshintineIndustry {
                 l.add(p(1, 0, 3, 15, 4, 13, S, STONE, 0.9f)); l.add(p(5, 4, 1, 11, 7, 7, M, IRON, 0.95f));   /* the bed and its anvil */
                 l.add(p(1, 4, 11, 4, 14, 14, W, DARK, 1f)); l.add(p(12, 4, 11, 15, 14, 14, W, DARK, 1f)); l.add(p(1, 12, 11, 15, 14, 14, W, OAK, 0.95f));   /* the frame the helve swings in */
             }
+            case PRESS -> {   /* v0.1.231 a stone bed, two timber cheeks and a crown beam */
+                l.add(p(0, 0, 0, 16, 3, 16, S, STONE, 0.88f)); l.add(p(3, 3, 3, 13, 4, 13, W, DARK, 0.9f));
+                l.add(p(0, 3, 5, 3, 16, 11, W, OAK, 1f)); l.add(p(13, 3, 5, 16, 16, 11, W, OAK, 1f));
+                l.add(p(0, 13, 5, 16, 16, 11, W, DARK, 1f));
+            }
             case BELLOWS -> {   /* v0.1.230 two timber boards with a leather bag between, a nozzle to the front */
                 l.add(p(1, 0, 3, 15, 2, 15, W, OAK, 1f)); l.add(p(6.5f, 0.5f, 0, 9.5f, 3.5f, 3, M, IRON, 1f));
                 l.add(p(4, 2, 5, 12, 4, 7, W, DARK, 0.9f));
@@ -1648,6 +1671,7 @@ public final class MarshintineIndustry {
             case SAW -> { for (int k = 0; k < 2; k++) s[k].add(p(7.6f, 6, 3, 8.4f, 16, 13, M, IRON, k == 0 ? 1.15f : 1.05f)); }   /* the blade, round in two squares */
             case CRANK -> { s[0].add(p(7, 6, 7, 9, 9, 9, W, DARK, 1f)); s[0].add(p(7, 7, 7, 15, 9, 9, W, OAK, 1f)); s[0].add(p(13.5f, 9, 7, 15.5f, 14, 9, W, OAK, 1.05f)); }   /* the arm and its handle */
             case HAMMER -> { s[0].add(p(7, 11, 3, 9, 13, 13.5f, W, OAK, 1f)); s[0].add(p(5.5f, 7.5f, 2, 10.5f, 12.5f, 6, M, IRON, 1f)); }   /* the helve and its head */
+            case PRESS -> { s[0].add(p(7, 7, 7, 9, 16.5f, 9, M, IRON, 1f)); s[0].add(p(3.5f, 5, 3.5f, 12.5f, 7, 12.5f, W, OAK, 1f)); s[0].add(p(4, 16.5f, 7.4f, 12, 17.5f, 8.6f, M, IRON, 1f)); }   /* the screw, its platen and the tommy bar */
             case BELLOWS -> { s[0].add(p(1.6f, 2, 4, 14.4f, 7, 14.4f, C, LEATHER, 1f)); s[0].add(p(1, 7, 3, 15, 9, 15, W, OAK, 1f)); }   /* the bag and top board, pumping (render) */
             case BIOGEN -> { for (int k = 0; k < 4; k++) s[0].add(rot(p(7.4f, 8, 16.2f, 8.6f, 14.5f, 17.2f, M, IRON, 1f), k)); s[0].add(p(6.5f, 6.5f, 16, 9.5f, 9.5f, 17.6f, M, IRON, 1.05f)); }   /* a flywheel on its back */
             case COMPOSTER -> { s[0].add(p(7.2f, 9, 7.2f, 8.8f, 16, 8.8f, W, DARK, 1f)); s[0].add(p(3, 9.5f, 7.4f, 13, 10.5f, 8.6f, W, OAK, 1f)); }   /* the stirring paddle */
@@ -1707,7 +1731,7 @@ public final class MarshintineIndustry {
                 if (id == BELLOWS) { float squeeze = 0.55f + 0.45f * Math.abs((float) Math.cos(Math.toRadians(ang * 1.5))); glTranslated(0, -0.375, 0); glScalef(1f, squeeze, 1f); glTranslated(0, 0.375, 0); }   /* v0.1.230 the bag squeezes and fills */
                 else if (id == HAMMER) { glTranslated(0, 0.25, 0.25); glRotatef(Math.abs((float) Math.sin(Math.toRadians(ang * 2))) * 28f, 1, 0, 0); glTranslated(0, -0.25, -0.25); }   /* the helve lifts and falls */
                 else if (id == MILLSTONE || id == HOUSING || id == CRANK || id == BORE) glRotatef(spin, 0, 1, 0);
-                else if (id == COMPOSTER || id == BATTERY) glRotatef(spin, 0, 1, 0);   /* v0.1.229 */ else if (id == SAW || id == GRINDER) glRotatef(spin, 1, 0, 0); else glRotatef(spin, 0, 0, 1);
+                else if (id == COMPOSTER || id == BATTERY || id == PRESS) glRotatef(spin, 0, 1, 0);   /* v0.1.229 (and the press's screw, v0.1.231) */ else if (id == SAW || id == GRINDER) glRotatef(spin, 1, 0, 0); else glRotatef(spin, 0, 0, 1);
                 glTranslated(-0.5, -0.5, -0.5);
                 MarshintineSwingLanterns.drawParts(lit(tp[set], light));
                 glPopMatrix();
@@ -1781,7 +1805,7 @@ public final class MarshintineIndustry {
     }
     static void orient(int id, int meta) {
         if (id == AXLE) { int a = meta & 3; if (a == 0) glRotatef(90f, 0, 1, 0); else if (a == 1) glRotatef(90f, 1, 0, 0); return; }
-        if (id == HOUSING || id == MILLSTONE || id == CRANK || id == BORE || id == CHUTE || id == VAULT || id == SOLAR || id == BATTERY || id == COMPOSTER) return;
+        if (id == HOUSING || id == MILLSTONE || id == CRANK || id == BORE || id == CHUTE || id == VAULT || id == SOLAR || id == BATTERY || id == COMPOSTER || id == PRESS) return;
         glRotatef(-90f * (meta & 3), 0, 1, 0);
     }
 

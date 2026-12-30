@@ -125,7 +125,8 @@ section per fix (what broke, where, what must stay). Read the newest ones before
 - v0.1.228 the Stone Grinder, Pebble Paving and the Void link.
 - v0.1.229 the Power Update.
 - v0.1.230 Highland Industry IV: the Bellows.
-- Next: the rest of Highland Industry IV (cogs and gearing, the press, the mixing vat) and V (the turntable, the rope lift, moving platforms); inspired by Create, Better Than Wolves and IndustrialCraft, all in our own names and code. Then Highland Minds for monsters.
+- v0.1.231 the Screw Press.
+- Next: the rest of Highland Industry IV (the mixing vat, which takes two things at once) and V (the turntable, the rope lift, moving platforms); inspired by Create, Better Than Wolves and IndustrialCraft, all in our own names and code. Then Highland Minds for monsters.
 - Then:
   brewing and the copper still, pack sync and Server Textures for servers.
 - Before release: **Profiles and Stores**. Store builds for Steam (Steamworks), Epic (Epic Online Services), GOG
