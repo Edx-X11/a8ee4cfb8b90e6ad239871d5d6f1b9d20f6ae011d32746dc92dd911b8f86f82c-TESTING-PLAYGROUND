@@ -76,6 +76,8 @@ public final class MarshintineKilns {
      * Cooks in every kiln of this world whose land is loaded; the open one cooks in the menu. Sets each kiln's lit bit
      * when its fire catches or dies. Kilns that are gone are forgotten.
      */
+    /** v0.1.230 the world the bellows stand in (set by the game; null in tests and on the menu screen). */
+    public static InfiniteChunkWorld industryWorld;
     public static void tick(BetaMenuSystem menu, World w, float dt) {
         if (openKey != null && menu.screen != BetaMenuSystem.Screen.KILN_UI) closeScreen(menu);
         for (Iterator<Map.Entry<String, Box>> it = BOXES.entrySet().iterator(); it.hasNext(); ) {
@@ -87,8 +89,9 @@ public final class MarshintineKilns {
             if (!isKiln(w.id(p[0], p[1], p[2]))) { if (!k.equals(openKey)) it.remove(); continue; }
             Box b = e.getValue();
             boolean burning;
-            if (k.equals(openKey)) { MarshintineKiln.tick(menu.kilnState, menu.kilnSlots, menu.kilnCounts, dt); burning = menu.kilnState.burnLeft > 0f; }
-            else { MarshintineKiln.tick(b.st, b.ids, b.counts, dt); burning = b.st.burnLeft > 0f; }
+            float kdt = dt * MarshintineIndustry.kilnBoost(industryWorld, p[0], p[1], p[2]);   /* v0.1.230 bellows beside it blow it hotter */
+            if (k.equals(openKey)) { MarshintineKiln.tick(menu.kilnState, menu.kilnSlots, menu.kilnCounts, kdt); burning = menu.kilnState.burnLeft > 0f; }
+            else { MarshintineKiln.tick(b.st, b.ids, b.counts, kdt); burning = b.st.burnLeft > 0f; }
             int m = w.meta(p[0], p[1], p[2]);
             if (burning != lit(m)) w.setMeta(p[0], p[1], p[2], burning ? m | LIT : m & ~LIT);
         }

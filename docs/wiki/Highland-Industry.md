@@ -1,6 +1,6 @@
 # Highland Industry
 
-*Part one, "Wheels and Shafts", Alpha v0.1.222. Part two, "Crank, Hammer and Harvest", Alpha v0.1.223. Part three: the Bore Rig (Alpha v0.1.224), belts and chutes (v0.1.225), the winnowing fan (v0.1.226), the Delving Frame and the Spoil Vault (v0.1.227), the Stone Grinder, Pebble Paving and the Void link (v0.1.228). The Power Update (v0.1.229).*
+*Part one, "Wheels and Shafts", Alpha v0.1.222. Part two, "Crank, Hammer and Harvest", Alpha v0.1.223. Part three: the Bore Rig (Alpha v0.1.224), belts and chutes (v0.1.225), the winnowing fan (v0.1.226), the Delving Frame and the Spoil Vault (v0.1.227), the Stone Grinder, Pebble Paving and the Void link (v0.1.228). The Power Update (v0.1.229). Part four begins with the Bellows (v0.1.230).*
 
 Inspired by the feel of mechanical-power mods like Create, Better Than Wolves and IndustrialCraft, done our own way: our own names, code and art.
 
@@ -148,6 +148,17 @@ Everything here runs on the same turning power as the axles, so it plugs straigh
 | **Wind Turbine** | three Sail Windmills over a Cobalt Ingot, a Timber Axle and a Cobalt Ingot, over a Cobalt Ingot, a Gear Housing and a Cobalt Ingot | the windmill's big brother: three long blades that need a **seven-block disc of open air** in front. **6 to 32** power by height, more in rain and storms |
 
 A good setup: a turbine up high and a few solar panels by day, a battery to carry the network through calm nights, and a biofuel generator fed from the Croft Harvester's leftovers for when you need a steady push.
+
+## The Bellows (v0.1.230)
+
+**Craft:** three Timber Planks over Raw Hide, a Timber Axle and Raw Hide, over Timber Planks, a Cobalt Ingot and Timber Planks. It needs **3** power.
+
+Set a pair of bellows **beside a Rose Kiln** (any side, facing it looks best) and drive it with an axle. Its leather bag squeezes and fills as it turns, and it blows the kiln's fire hotter:
+
+- **One bellows** at full speed makes the kiln work **twice as fast**; at half speed, half as fast again.
+- **Two or more** make it work **three times as fast** (no more than that, however many you add).
+- The fire burns faster too, so each piece costs the same fuel. You just get it sooner.
+- Use the bellows to hear how hard it's blowing and whether it has a kiln beside it.
 
 ## The kiln
 

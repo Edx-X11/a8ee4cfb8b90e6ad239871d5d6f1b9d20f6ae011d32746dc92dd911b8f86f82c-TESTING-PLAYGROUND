@@ -18,6 +18,13 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.230: Highland Industry IV: the Bellows
+
+- **Bellows:** set a pair beside a Rose Kiln and drive it with an axle. Its leather bag squeezes and fills, and blows the fire hotter.
+- One bellows makes the kiln work up to **twice as fast**, two or more up to **three times as fast**.
+- The fire burns faster too, so each piece costs the same fuel. You just get your ingots sooner.
+- Removed Attam.
+
 ## Alpha v0.1.229: the Power Update
 
 All on the same turning power as your axles.
