@@ -1145,4 +1145,5 @@ game.register_items([
     { id: 1268, key: "garnet_saw", name: "GARNET SAW", icon: [11, 65546], stack: 1, category: :tools },
     { id: 1269, key: "voidsilver_saw", name: "VOIDSILVER SAW", icon: [12, 65546], stack: 1, category: :tools },
     { id: 1270, key: "heartsteel_saw", name: "HEARTSTEEL SAW", icon: [13, 65546], stack: 1, category: :tools },
+    { id: 1271, key: "timber_staging", name: "TIMBER STAGING", icon: [14, 65546], stack: 64, category: :building_materials },
 ])

@@ -18,6 +18,18 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.218: Timber Staging
+
+- **New: Timber Staging**, a builder's scaffold of square poles, ledgers and a plank deck, lashed with rope.
+  - Craft six from six Sticks down both sides of the grid with a Rope Coil at the top middle.
+  - Walk into it: Jump climbs, Sneak climbs down, and you never fall far inside it.
+  - Stand on its deck like a floor; sneak on the deck to drop into the piece below.
+  - Use staging on the top of a column and the new piece goes straight on the top.
+- **Reach of six.** A piece on the ground (or on more staging) carries the pieces beside it, up to six blocks out. Pieces hanging in the air show a frame underneath.
+- **Break a lower piece** and anything that now reaches too far comes down, dropping as items. A column at each end carries a long walkway.
+- Maintenance fixes: `/setblock` and `/fill` now spill what a chest or rack held, and a guest breaking a shared chest no longer doubles its contents.
+- Removed Attam.
+
 ## Alpha v0.1.217: Carpentry Tidied
 
 - **Timber framing lines up.** Every piece now sits on one grid. Two frame panels side by side make a post or rail exactly as wide as a timber post or beam. Posts, beams, trusses and hammerbeam brackets share one core, and a roof truss stands on a tie as deep as a beam, so trusses and beams run in one clean line.

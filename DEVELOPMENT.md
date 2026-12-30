@@ -112,6 +112,7 @@ section per fix (what broke, where, what must stay). Read the newest ones before
 - v0.1.215 Two-Factor Sign-In: authenticator codes for launcher profiles, with our own QR drawer and backup codes.
 - v0.1.216 Carpentry: timber framing at the Joiner's Bench, cut with tiered carpenter's tools.
 - v0.1.217 Carpentry Tidied: the framing shapes on one clean grid.
+- v0.1.218 Timber Staging: a climbable scaffold with a reach of six.
 - Next: Highland Minds (senses, memory, needs, moods and personalities for every mob) with the wildlife, and the industry machines. Vulkan approved (LWJGL Vulkan + MoltenVK), after the Fast Lane renderer work. Marshintine Development Art is updated whenever new art is added.
 - Then:
   brewing and the copper still, pack sync and Server Textures for servers.

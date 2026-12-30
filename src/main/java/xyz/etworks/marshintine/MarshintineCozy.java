@@ -32,8 +32,8 @@ public final class MarshintineCozy {
     static final int KETTLE_CARRIER = 195, STOVE_CARRIER = 58, SLATE = 3, STICK = 12, CLAY = 168, COBALT = 85, CAMPFIRE = 72,
             COIN = MarshintineShrines.COPPER_COIN, HEATHER_FERN = 100, ROSEBERRIES = 102, APPLE = 24, WATER_BUCKET = 77, BUCKET = 76;
 
-    public static boolean owns(int id) { return id >= FIRST && id <= LAST || MarshintineHome.owns(id) || MarshintineLanterns.owns(id) || MarshintineCommandCores.owns(id); }   /* v0.1.191 the croft furniture is drawn through here too */
-    public static boolean isModel(int id) { return id == KETTLE || id == STOVE || MarshintineHome.isModel(id) || MarshintineLanterns.owns(id) || MarshintineCommandCores.owns(id); }
+    public static boolean owns(int id) { return id >= FIRST && id <= LAST || MarshintineHome.owns(id) || MarshintineLanterns.owns(id) || MarshintineCommandCores.owns(id) || MarshintineStaging.owns(id); }   /* v0.1.218 Timber Staging */   /* v0.1.191 the croft furniture is drawn through here too */
+    public static boolean isModel(int id) { return id == KETTLE || id == STOVE || MarshintineHome.isModel(id) || MarshintineLanterns.owns(id) || MarshintineCommandCores.owns(id) || MarshintineStaging.owns(id); }
     public static boolean isTea(int id) { return id >= HEATHER_TEA && id <= GLOWBELL_TEA; }
 
     /** What goes in a kettle, and the tea it makes. */
@@ -63,12 +63,14 @@ public final class MarshintineCozy {
                 MarshintineFlatBlocks.SHAPE_CUBE, false, SLATE, SLATE, 0));
         MarshintineHome.register();   /* v0.1.191 */
         MarshintineLanterns.register();   /* v0.1.195 */
+        MarshintineStaging.register();   /* v0.1.218 */
         MarshintineCommandCores.register();   /* v0.1.197 */
     }
 
     public static int[] recipe(int[] p, int h, int w) {
         { int[] hm = MarshintineHome.recipe(p, h, w); if (hm != null) return hm; }   /* v0.1.191 */
         { int[] ln = MarshintineLanterns.recipe(p, h, w); if (ln != null) return ln; }   /* v0.1.195 */
+        { int[] st = MarshintineStaging.recipe(p, h, w); if (st != null) return st; }   /* v0.1.218 */
         { int[] ld = MarshintineLeads.recipe(p, h, w); if (ld != null) return ld; }   /* v0.1.201 */
         { int[] fe = MarshintineRopes.recipe(p, h, w); if (fe != null) return fe; }   /* v0.1.204 */
         { int[] go = MarshintineGoats.recipe(p, h, w); if (go != null) return go; }   /* v0.1.210 the drinking horn and the 27 horns */
@@ -279,7 +281,7 @@ public final class MarshintineCozy {
         for (int t = 0; t < (meta & 3); t++) { double nx = 1 - z, nz = x; x = nx; z = nz; double ndx = -dz, ndz = dx; dx = ndx; dz = ndz; }
         return new double[]{x, 6.4 / 16.0, z, dx, dz};
     }
-    public static List<float[]> parts(int flat, int meta, String key) { return MarshintineCommandCores.owns(flat) ? MarshintineCommandCores.parts(flat, meta) : MarshintineLanterns.owns(flat) ? MarshintineLanterns.parts(flat, meta) : MarshintineHome.owns(flat) ? MarshintineHome.parts(flat, meta) : flat == KETTLE ? kettleParts(key, meta) : stoveParts(meta); }
+    public static List<float[]> parts(int flat, int meta, String key) { return MarshintineStaging.owns(flat) ? MarshintineStaging.parts(meta) : MarshintineCommandCores.owns(flat) ? MarshintineCommandCores.parts(flat, meta) : MarshintineLanterns.owns(flat) ? MarshintineLanterns.parts(flat, meta) : MarshintineHome.owns(flat) ? MarshintineHome.parts(flat, meta) : flat == KETTLE ? kettleParts(key, meta) : stoveParts(meta); }
 
     public static List<float[]> kettleParts(String key, int meta) {
         List<float[]> l = new ArrayList<>();
@@ -364,6 +366,7 @@ public final class MarshintineCozy {
     public static int[] iconAt(int id, int S) {
         if (MarshintineHome.owns(id)) return MarshintineHome.iconAt(id, S);   /* v0.1.191 */
         if (MarshintineLanterns.owns(id)) return MarshintineLanterns.iconAt(id, S);   /* v0.1.195 */
+        if (MarshintineStaging.owns(id)) return MarshintineStaging.iconAt(id, S);   /* v0.1.218 */
         if (MarshintineCommandCores.owns(id)) return MarshintineCommandCores.iconAt(id, S);   /* v0.1.197 */
         int[] t = new int[S * S];
         switch (id) {

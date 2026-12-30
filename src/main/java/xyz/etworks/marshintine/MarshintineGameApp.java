@@ -322,7 +322,7 @@ public final class MarshintineGameApp {
     /** The game window (set once it exists). */
     long windowHandle = 0;
     final MarshintineCurrach.Blocks boatBlocks = (bx, by, bz) -> (by < InfiniteChunkWorld.MIN_Y || by >= InfiniteChunkWorld.MAX_Y) ? 0 : chunkWorld.getBlock(bx, by, bz) & 0xFF;
-    float suffocateTimer = 0f, drownDamageTimer = 0f, hurtFlash = 0f; int buriedBlock = 0; boolean onLadder = false;
+    float suffocateTimer = 0f, drownDamageTimer = 0f, hurtFlash = 0f; int buriedBlock = 0; boolean onLadder = false, inStaging = false;
     int[] targetBlock = null, placeBlock = null;
     /** v0.1.164 the kilns' view of the world. */
     final MarshintineKilns.World kilnWorld = new MarshintineKilns.World() {
@@ -766,6 +766,7 @@ public final class MarshintineGameApp {
         { int burn = MarshintineBaubles.burn(MarshintineLava.burn(inLava && !creative, dt), worldRng); if (burn > 0 && MarshintineGameRules.current.is("fireDamage")) hurtPlayer(burn, inLava ? "SWAM IN LAVA" : "BURNED TO A CRISP"); }
         byte feetCell = chunkWorld.getBlock((int) Math.floor(px), (int) Math.floor(py), (int) Math.floor(pz));
         onLadder = MarshintineConnectShapes.isLadder(feetCell) || MarshintineConnectShapes.isLadder(chunkWorld.getBlock((int) Math.floor(px), (int) Math.floor(py + 1.0), (int) Math.floor(pz)));
+        MarshintineStaging.feet = py; MarshintineStaging.sneaking = snk && !flying; inStaging = !spectator && MarshintineStaging.inside(chunkWorld, px, py, pz); onLadder |= inStaging;   /* v0.1.218 Timber Staging */
         // Suffocation (v0.1.5): eyes inside a solid opaque block hurt 1 HP every 0.5 s (the overlay hides the inside)
         int eyeCellY = (int) Math.floor(py + eyeHeight());
         byte eyeBlk = (eyeCellY >= InfiniteChunkWorld.MIN_Y && eyeCellY < InfiniteChunkWorld.MAX_Y) ? chunkWorld.getBlock((int) Math.floor(px), eyeCellY, (int) Math.floor(pz)) : 0;
@@ -861,7 +862,7 @@ public final class MarshintineGameApp {
         if (GameOptions.autoJump && onGround && !snk && !inWater && len != 0 && vy <= 0
                 && ((hitX && !collidesBox(px + vx * 0.12, py + 1.05, pz)) || (hitZ && !collidesBox(px, py + 1.05, pz + vz * 0.12)))) { vy = 8.4; onGround = false; }
         // Ladders (v0.1.5): Forward into the wall or Jump climbs, sneaking slides down slowly, falling is capped
-        if (onLadder) vy = MarshintineSurvival.ladderVy(vy, jmp || (fwd && (hitX || hitZ)), snk);
+        if (onLadder) vy = inStaging ? MarshintineStaging.climbVy(vy, jmp, snk) : MarshintineSurvival.ladderVy(vy, jmp || (fwd && (hitX || hitZ)), snk);
         if (riding == null && !onLadder && !snk) {   // v0.1.18 thermal updrafts over open magma
             double ud = MarshintineVerticality.updraft(vertBlocks, px, py, pz);
             if (ud > 0) { vy = MarshintineVerticality.liftVy(vy, ud, dt); peakFallY = py; onGround = false; }
@@ -896,7 +897,7 @@ public final class MarshintineGameApp {
         }
         { long _pf = MarshintineProfiler.start(); MarshintineLeads.tick(this, dt); MarshintineProfiler.end("tick/creatures/leads", _pf); }   /* v0.1.201 */
         { long _pf = MarshintineProfiler.start(); MarshintineFauna.styleWolves(this); MarshintineBreeding.tick(this, dt); MarshintineFauna.skyTick(this, dt); MarshintineGoats.tick(this, dt); for (String fe : MarshintineCarpentry.takeFeats()) feat(fe);   /* v0.1.216 feats earned at the Joiner's Bench */ MarshintineProfiler.end("tick/creatures/breeding and starbells", _pf); }   /* v0.1.203 */
-        { long _pf = MarshintineProfiler.start(); MarshintineRopes.tick(this, dt); MarshintineSwingLanterns.tick(this, dt); MarshintineProfiler.end("tick/ropes and lanterns", _pf); }   /* v0.1.204 */
+        { long _pf = MarshintineProfiler.start(); MarshintineRopes.tick(this, dt); MarshintineSwingLanterns.tick(this, dt); MarshintineStaging.tick(this); MarshintineProfiler.end("tick/ropes and lanterns", _pf); }   /* v0.1.204 */
         if (GameOptions.effectiveDifficulty() == 0) mobs.removeIf(MarshintineGameApp::peacefulRemoves);   /* v0.1.204 fix: on Peaceful no monster stays, whatever spawned it (structures, rifts, spawners, riders) */
         // v0.1.5 wildlife: wolf bites on other mobs, and who hurt the player (tamed wolves answer)
         for (MobEntity[] bite : new java.util.ArrayList<>(MarshintineWildlife.pendingBites)) if (mobs.contains(bite[1])) { SoundEngine.playMobCall(MarshintineWildlife.WOLF, Math.hypot(bite[0].x - px, bite[0].z - pz)); damageMob(bite[1], MarshintineWildlife.WOLF_BITE_MOB, false); }
@@ -1012,7 +1013,7 @@ public final class MarshintineGameApp {
     boolean collidesBoxAt(int bx, int by, int bz) { return bx >= Math.floor(px - 0.30) && bx <= Math.floor(px + 0.30) && by >= Math.floor(py) && by <= Math.floor(py + 1.80) && bz >= Math.floor(pz - 0.30) && bz <= Math.floor(pz + 0.30); }
     private boolean hasSupport(double x, double y, double z) { int by = (int) Math.floor(y - 0.15); for (double ox : new double[]{-0.28, 0.28}) for (double oz : new double[]{-0.28, 0.28}) { if (by < InfiniteChunkWorld.MIN_Y || by >= InfiniteChunkWorld.MAX_Y) continue; byte b = chunkWorld.getBlock((int) Math.floor(x + ox), by, (int) Math.floor(z + oz)); if (!MarshintineConnectShapes.isShaped(b) && isSolid(b)) return true; } return !collidesBox(x, y, z) && collidesBox(x, y - 0.15, z); }
     /** Player box against blocks: full cells, or the boxes of walls and fences (which stand 1.5 tall, so the cell below counts too). */
-    boolean collidesBox(double x, double y, double z) { for (int bx = (int) Math.floor(x - 0.30); bx <= (int) Math.floor(x + 0.30); bx++) for (int by = (int) Math.floor(y) - 1; by <= (int) Math.floor(y + 1.80); by++) for (int bz = (int) Math.floor(z - 0.30); bz <= (int) Math.floor(z + 0.30); bz++) { boolean inBody = by >= (int) Math.floor(y); if (by < InfiniteChunkWorld.MIN_Y || by >= InfiniteChunkWorld.MAX_Y) { if (inBody) return true; continue; } byte b = chunkWorld.getBlock(bx, by, bz); if (MarshintineDecor.mayCollide(b)) { int dc = MarshintineDecor.collides(b, chunkWorld.getMeta(bx, by, bz), worldCells, bx, by, bz, x - 0.30, y, z - 0.30, x + 0.30, y + 1.80, z + 0.30); if (dc == 1) return true; if (dc == 0) continue; } if (MarshintineConnectShapes.isShaped(b)) { if (MarshintineConnectShapes.boxHits(b, worldLookup, bx, by, bz, x - 0.30, y, z - 0.30, x + 0.30, y + 1.80, z + 0.30)) return true; } else if (inBody && isSolid(b)) return true; } return false; }
+    boolean collidesBox(double x, double y, double z) { for (int bx = (int) Math.floor(x - 0.30); bx <= (int) Math.floor(x + 0.30); bx++) for (int by = (int) Math.floor(y) - 1; by <= (int) Math.floor(y + 1.80); by++) for (int bz = (int) Math.floor(z - 0.30); bz <= (int) Math.floor(z + 0.30); bz++) { boolean inBody = by >= (int) Math.floor(y); if (by < InfiniteChunkWorld.MIN_Y || by >= InfiniteChunkWorld.MAX_Y) { if (inBody) return true; continue; } byte b = chunkWorld.getBlock(bx, by, bz); if ((b & 0xFF) == MarshintineStaging.CARRIER && chunkWorld.getFlatIfLoaded(bx, by, bz) == MarshintineStaging.STAGING) { if (MarshintineStaging.deckHits(by, y, y + 1.80)) return true; continue; }   /* v0.1.218 only the deck */ if (MarshintineDecor.mayCollide(b)) { int dc = MarshintineDecor.collides(b, chunkWorld.getMeta(bx, by, bz), worldCells, bx, by, bz, x - 0.30, y, z - 0.30, x + 0.30, y + 1.80, z + 0.30); if (dc == 1) return true; if (dc == 0) continue; } if (MarshintineConnectShapes.isShaped(b)) { if (MarshintineConnectShapes.boxHits(b, worldLookup, bx, by, bz, x - 0.30, y, z - 0.30, x + 0.30, y + 1.80, z + 0.30)) return true; } else if (inBody && isSolid(b)) return true; } return false; }
     /** v0.1.13: block and state lookup in world coordinates (roof shapes and decor collision). */
     final MarshintineDecor.Cells worldCells = new MarshintineDecor.Cells() {
         public int id(int x, int y, int z) { return chunkWorld.getBlockIfLoaded(x, y, z) & 0xFF; }
@@ -2067,6 +2068,7 @@ public final class MarshintineGameApp {
     /** Places v0.1.6 blocks that need a state from the face clicked and the way the player looks. */
     boolean placeLogic(int held) {
         if (placeBlock == null || targetBlock == null || menu.invCounts[selectedSlot] <= 0) return false;
+        if ((held & 0xFFFF) == MarshintineStaging.STAGING) return MarshintineStaging.place(this);   /* v0.1.218 Timber Staging: its reach, and quick towers */
         MarshintineItemRegistry.ItemDef def = MarshintineItemRegistry.get(held);
         int block = def != null && def.block ? def.placeableBlockId : 0;
         int flatPlace = 0;   /* v0.1.172: a flattened door or trapdoor places as its carrier does (facing, two halves), then keeps its own id */

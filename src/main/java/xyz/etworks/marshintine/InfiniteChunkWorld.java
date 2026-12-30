@@ -329,6 +329,9 @@ public final class InfiniteChunkWorld {
     }
 
     /** v0.1.170: the flattened id at a loaded cell, 0 for a legacy block or an unloaded chunk. */
+    /** v0.1.218: whether the chunk holding column (wx, wz) is loaded. */
+    public boolean loadedAt(int wx, int wz) { return chunks.get(key(Math.floorDiv(wx, CHUNK_W), Math.floorDiv(wz, CHUNK_D))) != null; }
+
     public int getFlatIfLoaded(int wx, int wy, int wz) {
         if (wy < MIN_Y || wy >= MAX_Y) return 0;
         Chunk c = chunks.get(key(Math.floorDiv(wx, CHUNK_W), Math.floorDiv(wz, CHUNK_D)));
