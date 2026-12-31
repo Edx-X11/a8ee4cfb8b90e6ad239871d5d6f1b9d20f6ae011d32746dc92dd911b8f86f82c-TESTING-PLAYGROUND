@@ -21,6 +21,9 @@ import java.util.WeakHashMap;
  * <p><b>v0.1.248:</b> the Hollow's Mould Crawlers think this way too, and sneaking while looking at one of these creatures
  * tells you what it knows of you: unaware, hunting you, searching where it last sensed you, or backing off.</p>
  *
+ * <p><b>v0.1.249:</b> lantern light keeps them off. A creature of these that hasn't sensed you won't wander into ground a
+ * lamp lights to {@link #SHUN_LIGHT} or more (about four blocks from a lantern): it turns back. Hunting, it comes anyway.</p>
+ *
  * <p>Minds aren't saved: they live as long as the creature does, like the animals' (MarshintineMinds).</p>
  */
 public final class MarshintineMonsterMinds {
@@ -28,12 +31,14 @@ public final class MarshintineMonsterMinds {
 
     public static final double SIGHT = 16, SNEAK_SIGHT = 8, HEAR_WALK = 7, HEAR_SPRINT = 14, TOUCH = 2.5, CALL = 12;
     public static final float MEMORY = 12f, RETREAT = 5f, LOOK_EVERY = 0.25f;
+    public static final int SHUN_LIGHT = 11;   /* v0.1.249 lamp light it won't wander into */
 
     /** What a monster knows: where it last sensed you, how long ago, and whether it has already backed off once. */
     public static final class Sense {
         public double lx, ly, lz;
         public float ago = 999f, check, retreat;
         public boolean retreated;
+        public double checkedX = Double.NaN, checkedZ = Double.NaN;   /* v0.1.249 the last wander target it looked at for lamp light */
     }
     static final Map<MarshintineGameApp.MobEntity, Sense> SENSES = new WeakHashMap<>();
 
@@ -64,6 +69,20 @@ public final class MarshintineMonsterMinds {
     public static boolean searching(Sense s) { return remembers(s) && s.ago > LOOK_EVERY * 2.5f; }
     /** Whether it should start backing off: living, badly hurt (under three tenths of its health), and not yet once. */
     public static boolean startsRetreat(Sense s, int kind, double hp, double maxHp) { return s != null && !s.retreated && fleesWhenHurt(kind) && hp > 0 && hp < maxHp * 0.3; }
+
+    /** Whether lamp light this bright turns a wandering creature back (v0.1.249). */
+    public static boolean shuns(int lampLight) { return lampLight >= SHUN_LIGHT; }
+    /** The wander target turned back the other way from where it stands. */
+    public static double[] turnedBack(double x, double z, double tx, double tz) { return new double[]{x - (tx - x), z - (tz - z)}; }
+    /** Wandering, unaware: a new target in lamp light is turned back (each new target is looked at once, as lamp light is costly to find). */
+    static void avoidLamps(MarshintineGameApp.MobEntity m, InfiniteChunkWorld w) {
+        if (m.state != MarshintinePassiveMobs.WANDER) return;
+        Sense s = sense(m);
+        if (m.targetX == s.checkedX && m.targetZ == s.checkedZ) return;
+        int lamp = MarshintineHostiles.lightAt(w, (int) Math.floor(m.targetX), (int) Math.floor(m.y + 0.5), (int) Math.floor(m.targetZ), 0f);   /* day 0: lamps only, not the sun */
+        if (shuns(lamp)) { double[] t = turnedBack(m.x, m.z, m.targetX, m.targetZ); m.targetX = t[0]; m.targetZ = t[1]; }
+        s.checkedX = m.targetX; s.checkedZ = m.targetZ;
+    }
 
     /** What it knows of you, for the sneak-and-look line (v0.1.248). */
     public static String describe(Sense s) {

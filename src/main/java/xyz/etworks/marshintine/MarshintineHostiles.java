@@ -188,6 +188,7 @@ public final class MarshintineHostiles {
         look(m, px, py, pz, dist, hunt, dt);
         if (!hunt) {
             if (seekShade(m, w, rng, dt)) return 1.1;   // v0.1.67: sun-burnt creatures walk into the shade
+            if (MarshintineMonsterMinds.senses(m.kind)) MarshintineMonsterMinds.avoidLamps(m, w);   /* v0.1.249 unaware, it keeps out of lamp light */
             m.path = null;
             return 0.8;
         }

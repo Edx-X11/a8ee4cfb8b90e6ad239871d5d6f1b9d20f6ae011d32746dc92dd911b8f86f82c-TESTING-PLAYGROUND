@@ -73,6 +73,10 @@ The night hunters (**Drovi, Skeleton Swordsmen, Draggs, Bog Slimes, Gaunt Miners
 - **Read a monster** (v0.1.248): sneak and look at one of these creatures, as with animals, to see what it knows of you. It's either *unaware of you*, *hunting you*, *searching where it last sensed you*, or *backing off*.
 - Paleskeers, the Pale and Lost Miners' own senses, the guardians and the bosses keep their own rules.
 
+### Lantern light (v0.1.249)
+
+A thinking monster that hasn't noticed you keeps out of lamplight. When it picks a new spot to wander to and lamps light that ground to 11 or more (about four blocks from a lantern), it turns back the other way. Daylight doesn't count; only lamps do. Once it has seen or heard you, it follows you into the light anyway.
+
 ## Notes
 
 Farm animals aren't saved between sessions (only tamed wolves are), so a mind lasts as long as its animal does.

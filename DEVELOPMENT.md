@@ -143,6 +143,7 @@ section per fix (what broke, where, what must stay). Read the newest ones before
 - v0.1.246 co-op for sorting gates and benches.
 - v0.1.247 Highland Minds for monsters.
 - v0.1.248 reading monsters, and Mould Crawlers.
+- v0.1.249 lantern light keeps unaware hunters off.
 - Next: more Highland Minds for monsters (cave dwellers, the Pale Miner by sound), then more industry; inspired by Create, Better Than Wolves and IndustrialCraft, all in our own names and code. Then Highland Minds for monsters.
 - Then:
   brewing and the copper still, pack sync and Server Textures for servers.

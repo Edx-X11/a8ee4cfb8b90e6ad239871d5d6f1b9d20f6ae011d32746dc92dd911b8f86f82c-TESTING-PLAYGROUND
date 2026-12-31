@@ -18,6 +18,12 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.249: lantern light keeps hunters off
+
+- **Lamplit ground is safer:** a night hunter that hasn't noticed you won't wander into ground a lamp lights brightly (about four blocks from a lantern). It turns back to the dark.
+- Once it has seen or heard you, it comes anyway, so light your yard but don't count on it in a fight.
+- Removed Attam.
+
 ## Alpha v0.1.248: reading monsters, and Mould Crawlers
 
 - **Read a monster:** sneak and look at a night hunter to see what it knows of you. It's unaware, hunting you, searching where it last sensed you, or backing off.
