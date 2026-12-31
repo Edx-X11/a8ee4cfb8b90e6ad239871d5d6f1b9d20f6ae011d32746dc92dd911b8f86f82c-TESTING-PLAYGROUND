@@ -18,6 +18,13 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.236: Highland Industry VI: the Sorting Gate
+
+- **Sorting Gate:** a piece of belt under a timber arch.
+- Use it while holding something and things of that kind **turn off to its right**. Everything else carries straight on.
+- Sneak and use it empty-handed to clear it. Chain several gates to sort out several kinds of thing.
+- Removed Attam.
+
 ## Alpha v0.1.235: Highland Industry V: Platform Stops
 
 - **Platform Stop:** a timber frame with a turning pulley. One craft makes two.

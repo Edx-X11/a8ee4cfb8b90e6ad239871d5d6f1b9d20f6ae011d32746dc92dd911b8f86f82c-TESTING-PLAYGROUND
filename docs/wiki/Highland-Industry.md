@@ -1,6 +1,6 @@
 # Highland Industry
 
-*Part one, "Wheels and Shafts", Alpha v0.1.222. Part two, "Crank, Hammer and Harvest", Alpha v0.1.223. Part three: the Bore Rig (Alpha v0.1.224), belts and chutes (v0.1.225), the winnowing fan (v0.1.226), the Delving Frame and the Spoil Vault (v0.1.227), the Stone Grinder, Pebble Paving and the Void link (v0.1.228). The Power Update (v0.1.229). Part four: the Bellows (v0.1.230), the Screw Press (v0.1.231) and the Mixing Vat (v0.1.232). Part five begins with the Lift Winch (v0.1.233), the Turntable (v0.1.234) and Platform Stops (v0.1.235).*
+*Part one, "Wheels and Shafts", Alpha v0.1.222. Part two, "Crank, Hammer and Harvest", Alpha v0.1.223. Part three: the Bore Rig (Alpha v0.1.224), belts and chutes (v0.1.225), the winnowing fan (v0.1.226), the Delving Frame and the Spoil Vault (v0.1.227), the Stone Grinder, Pebble Paving and the Void link (v0.1.228). The Power Update (v0.1.229). Part four: the Bellows (v0.1.230), the Screw Press (v0.1.231) and the Mixing Vat (v0.1.232). Part five begins with the Lift Winch (v0.1.233), the Turntable (v0.1.234) and Platform Stops (v0.1.235). Part six begins with the Sorting Gate (v0.1.236).*
 
 Inspired by the feel of mechanical-power mods like Create, Better Than Wolves and IndustrialCraft, done our own way: our own names, code and art.
 
@@ -220,6 +220,19 @@ A timber frame with a turning pulley. Two of them run a **moving timber deck** b
 - **Stand on the deck** and it carries you. Jump to get off at any point.
 - With no power the deck stops where it is. Break a stop and the deck goes.
 - In co-op each game runs the deck itself, so other players may see it at a slightly different place.
+
+## The Sorting Gate (v0.1.236)
+
+**Craft:** Timber Planks all round a Conveyor Belt, with a Cobalt Ingot in the top middle.
+
+A piece of belt with a timber arch over it. Put it in a belt line: it turns with the belts and draws as little power as one.
+
+- **Use it while holding something** to set what it sorts out. That's saved with the realm.
+- Things of that kind **turn off to its right** (as you look the way the belt runs). Everything else **carries straight on**.
+- Put a belt, chest, chute or machine on its right to catch what it sorts out.
+- **Sneak and use it empty-handed** to clear it. Use it empty-handed to see what it's set to.
+- Named or enchanted things are never sorted out, the same as belts never put them into chests.
+- Chain several gates to sort out several kinds of thing.
 
 ## The kiln
 

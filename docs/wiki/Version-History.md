@@ -2,6 +2,7 @@
 
 | Version | Headline |
 |---|---|
+| 0.1.236 | Highland Industry VI: the Sorting Gate |
 | 0.1.235 | Highland Industry V: Platform Stops |
 | 0.1.234 | Highland Industry V: the Turntable |
 | 0.1.233 | Highland Industry V: the Lift Winch |
