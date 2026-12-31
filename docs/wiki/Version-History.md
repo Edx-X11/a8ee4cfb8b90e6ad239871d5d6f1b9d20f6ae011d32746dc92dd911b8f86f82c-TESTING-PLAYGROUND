@@ -2,6 +2,7 @@
 
 | Version | Headline |
 |---|---|
+| 0.1.245 | Highland Industry VI: the Belt Trip |
 | 0.1.244 | Highland Industry VI: the Belt Crossing |
 | 0.1.243 | Highland Industry VI: the Bucket Elevator |
 | 0.1.242 | Highland Industry VI: the Gleaner |

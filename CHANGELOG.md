@@ -18,6 +18,12 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.245: Highland Industry VI: the Belt Trip
+
+- **Belt Trip:** a piece of belt with a timber flap. While something rides over it, Marshdust wire beside it gets a full signal.
+- Use it to count things, ring a bell as each passes, or stop a line with a Shaft Clutch when something reaches the end.
+- Removed Attam.
+
 ## Alpha v0.1.244: Highland Industry VI: the Belt Crossing
 
 - **Belt Crossing:** where two belt lines cross. Things go straight on the way they came in, so the lines pass through each other without mixing.
