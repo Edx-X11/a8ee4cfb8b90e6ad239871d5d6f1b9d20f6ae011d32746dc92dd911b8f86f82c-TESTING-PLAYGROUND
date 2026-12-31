@@ -18,6 +18,13 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.241: Highland Industry VI: the Block Setter, and chutes fixed
+
+- **Block Setter:** sets solid blocks from a chest beside it into the empty space in front of it, one at a time.
+- It only sets solid, full blocks, never into lava or into someone standing there. Pair it with a Rock Breaker, or let it build walls and plug shafts.
+- **Fixed:** timber chutes now really work on their own. Since they were added they never pulled from a chest above them or took things dropped onto them, though belts feeding into them did.
+- Removed Attam.
+
 ## Alpha v0.1.240: Highland Industry VI: the Rock Breaker
 
 - **Rock Breaker:** breaks the block in front of it into a chest beside it. The harder the block, the slower.

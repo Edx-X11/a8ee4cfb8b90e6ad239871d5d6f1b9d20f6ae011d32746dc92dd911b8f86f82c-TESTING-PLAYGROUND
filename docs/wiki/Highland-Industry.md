@@ -1,6 +1,6 @@
 # Highland Industry
 
-*Part one, "Wheels and Shafts", Alpha v0.1.222. Part two, "Crank, Hammer and Harvest", Alpha v0.1.223. Part three: the Bore Rig (Alpha v0.1.224), belts and chutes (v0.1.225), the winnowing fan (v0.1.226), the Delving Frame and the Spoil Vault (v0.1.227), the Stone Grinder, Pebble Paving and the Void link (v0.1.228). The Power Update (v0.1.229). Part four: the Bellows (v0.1.230), the Screw Press (v0.1.231) and the Mixing Vat (v0.1.232). Part five begins with the Lift Winch (v0.1.233), the Turntable (v0.1.234) and Platform Stops (v0.1.235). Part six begins with the Sorting Gate (v0.1.236), the Millwright's Bench (v0.1.237), the Chest Gauge (v0.1.238), the Shaft Clutch (v0.1.239) and the Rock Breaker (v0.1.240).*
+*Part one, "Wheels and Shafts", Alpha v0.1.222. Part two, "Crank, Hammer and Harvest", Alpha v0.1.223. Part three: the Bore Rig (Alpha v0.1.224), belts and chutes (v0.1.225), the winnowing fan (v0.1.226), the Delving Frame and the Spoil Vault (v0.1.227), the Stone Grinder, Pebble Paving and the Void link (v0.1.228). The Power Update (v0.1.229). Part four: the Bellows (v0.1.230), the Screw Press (v0.1.231) and the Mixing Vat (v0.1.232). Part five begins with the Lift Winch (v0.1.233), the Turntable (v0.1.234) and Platform Stops (v0.1.235). Part six begins with the Sorting Gate (v0.1.236), the Millwright's Bench (v0.1.237), the Chest Gauge (v0.1.238), the Shaft Clutch (v0.1.239), the Rock Breaker (v0.1.240) and the Block Setter (v0.1.241).*
 
 Inspired by the feel of mechanical-power mods like Create, Better Than Wolves and IndustrialCraft, done our own way: our own names, code and art.
 
@@ -286,6 +286,19 @@ A stone machine with a spiked iron head. It faces the way you look when you plac
 - It **leaves alone** chests, kilns, machines and other industry parts, water and lava, unbreakable rock and protected ground.
 - **An endless stone line:** where flowing water meets lava and makes cobblestone, put a breaker facing that spot, a chest beside it, and a belt or chute from the chest.
 - Use it to hear what it's breaking and how long each block takes.
+
+## The Block Setter (v0.1.241)
+
+**Craft:** Timber Planks either side of a Cobalt Ingot, over Cobblestone either side of a Timber Axle, over three Cobblestone. It needs **1** power, but only while it has work.
+
+A stone machine with a timber pusher at the front and a hand-wheel on top. It faces the way you look when you place it.
+
+- Whenever the space **in front of it is empty** (air or water), it takes a block out of a **chest beside it** and **sets it there**: one every one and a half seconds at full speed.
+- It only sets **solid, full blocks** (stone, planks, bricks, logs, wool and so on), never chests, machines, plants or tools.
+- It won't set a block into someone standing there, and it never sets into lava.
+- **Ideas:** with a Rock Breaker facing the same spot, one sets and the other breaks, turning cobble into gravel-free stone runs or cycling blocks through a fan line. On its own it builds walls, fills gaps and plugs a shaft when a Chest Gauge says to.
+
+**Fixed in v0.1.241:** timber chutes never ran on their own in the game: they didn't pull from a chest above them or take things dropped onto them, though belts passing things into them worked. They do now.
 
 ## The kiln
 
