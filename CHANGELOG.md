@@ -18,6 +18,12 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.248: reading monsters, and Mould Crawlers
+
+- **Read a monster:** sneak and look at a night hunter to see what it knows of you. It's unaware, hunting you, searching where it last sensed you, or backing off.
+- **Mould Crawlers** in the Hollow now have to see or hear you too.
+- Removed Attam.
+
 ## Alpha v0.1.247: Highland Minds for monsters
 
 - **The night hunters now have to sense you.** Drovi, Skeleton Swordsmen, Draggs, Bog Slimes, Gaunt Miners and Crag Spiders used to know where you were from 18 blocks away, through rock.

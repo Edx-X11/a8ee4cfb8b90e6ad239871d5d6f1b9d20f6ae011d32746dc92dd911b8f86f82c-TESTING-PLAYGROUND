@@ -18,6 +18,9 @@ import java.util.WeakHashMap;
  * The living ones (miners, spiders and Draggs) back off for a few seconds when badly hurt, once, then come back; the
  * undead and slimes fight on.</p>
  *
+ * <p><b>v0.1.248:</b> the Hollow's Mould Crawlers think this way too, and sneaking while looking at one of these creatures
+ * tells you what it knows of you: unaware, hunting you, searching where it last sensed you, or backing off.</p>
+ *
  * <p>Minds aren't saved: they live as long as the creature does, like the animals' (MarshintineMinds).</p>
  */
 public final class MarshintineMonsterMinds {
@@ -37,7 +40,8 @@ public final class MarshintineMonsterMinds {
     /** Which creatures think this way. */
     public static boolean senses(int kind) {
         return kind == MarshintineHostiles.DROVI || kind == MarshintineHostiles.SKELETON || kind == MarshintineHostiles.DRAGGS
-                || kind == MarshintineHostiles.BOG_SLIME || kind == MarshintineHostiles.GAUNT_MINER || kind == MarshintineHostiles.CRAG_SPIDER;
+                || kind == MarshintineHostiles.BOG_SLIME || kind == MarshintineHostiles.GAUNT_MINER || kind == MarshintineHostiles.CRAG_SPIDER
+                || kind == MarshintineHollowBiomes.CRAWLER;   /* v0.1.248 */
     }
     /** Which back off when badly hurt: the living, not the undead, slimes or anything else. */
     public static boolean fleesWhenHurt(int kind) {
@@ -60,6 +64,16 @@ public final class MarshintineMonsterMinds {
     public static boolean searching(Sense s) { return remembers(s) && s.ago > LOOK_EVERY * 2.5f; }
     /** Whether it should start backing off: living, badly hurt (under three tenths of its health), and not yet once. */
     public static boolean startsRetreat(Sense s, int kind, double hp, double maxHp) { return s != null && !s.retreated && fleesWhenHurt(kind) && hp > 0 && hp < maxHp * 0.3; }
+
+    /** What it knows of you, for the sneak-and-look line (v0.1.248). */
+    public static String describe(Sense s) {
+        if (s != null && s.retreat > 0) return "backing off";
+        if (!remembers(s)) return "unaware of you";
+        return searching(s) ? "searching where it last sensed you" : "hunting you";
+    }
+    /** Whether the sneak-and-look line has something to say about this creature. */
+    public static boolean readable(MarshintineGameApp.MobEntity m) { return m != null && (senses(m.kind) || fleesWhenHurt(m.kind) && of(m) != null); }
+    public static String describe(MarshintineGameApp.MobEntity m) { return describe(of(m)); }
 
     public static Sense of(MarshintineGameApp.MobEntity m) { synchronized (SENSES) { return SENSES.get(m); } }
     static Sense sense(MarshintineGameApp.MobEntity m) { synchronized (SENSES) { return SENSES.computeIfAbsent(m, k -> new Sense()); } }

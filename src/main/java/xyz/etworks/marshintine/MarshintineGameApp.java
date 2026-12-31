@@ -1601,7 +1601,8 @@ public final class MarshintineGameApp {
         if (spectator) { drawSpectatorHud(w, h); glDisable(GL_TEXTURE_2D); return; }   // v0.1.70: no hotbar, hearts or hunger
         if (windowHandle != 0 && cursorLocked && GameOptions.isDown(windowHandle, GameOptions.Key.SNEAK)) {   /* v0.1.219 Highland Minds: sneak and look at an animal to read it */
             MobEntity am = aimedMob(8.0); MarshintineMinds.Mind md = am == null ? null : MarshintineMinds.of(am);
-            if (md != null) { String t = ((am.name != null ? am.name : MarshintineMobTuning.name(am.kind)) + ": " + MarshintineMinds.describe(md)).toUpperCase(java.util.Locale.ROOT); int tx = (w - t.length() * 10) / 2;
+            String mindLine = md != null ? MarshintineMinds.describe(md) : MarshintineMonsterMinds.readable(am) ? MarshintineMonsterMinds.describe(am) : null;   /* v0.1.248 monsters too */
+            if (mindLine != null) { String t = ((am.name != null ? am.name : MarshintineMobTuning.name(am.kind)) + ": " + mindLine).toUpperCase(java.util.Locale.ROOT); int tx = (w - t.length() * 10) / 2;
                 glEnable(GL_TEXTURE_2D); menu.drawText(tx + 1, h / 2 + 29, t, 1.4f, 0.05f, 0.05f, 0.05f); menu.drawText(tx, h / 2 + 28, t, 1.4f, 0.96f, 0.92f, 0.78f); }
         }
         int slotSize = 44, startX = (w - slotSize * 9) / 2, startY = h - slotSize - 16;

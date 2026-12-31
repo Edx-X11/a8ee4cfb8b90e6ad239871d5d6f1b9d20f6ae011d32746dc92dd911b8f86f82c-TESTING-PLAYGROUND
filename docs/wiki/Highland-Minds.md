@@ -69,6 +69,8 @@ The night hunters (**Drovi, Skeleton Swordsmen, Draggs, Bog Slimes, Gaunt Miners
 - **Memory:** once it has sensed you, it remembers where for **12 seconds**. Out of sight, it goes to the **last place it sensed you** and looks about there, then gives up. Break the line of sight and move off quietly to lose it.
 - **Calling:** one that finds you calls its own kind within twelve blocks, and they come too. You'll hear the call.
 - **Backing off:** the living ones (**Lost Miners, Pale Miners, Crag Spiders, Draggs**) back off for a few seconds once when they're down to under three tenths of their health, then come back. The undead and the slimes fight to the end.
+- **Mould Crawlers** in the Hollow think this way too (v0.1.248).
+- **Read a monster** (v0.1.248): sneak and look at one of these creatures, as with animals, to see what it knows of you. It's either *unaware of you*, *hunting you*, *searching where it last sensed you*, or *backing off*.
 - Paleskeers, the Pale and Lost Miners' own senses, the guardians and the bosses keep their own rules.
 
 ## Notes
