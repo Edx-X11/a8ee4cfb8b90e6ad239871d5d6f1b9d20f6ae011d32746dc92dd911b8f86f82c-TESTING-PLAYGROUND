@@ -18,6 +18,13 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.243: Highland Industry VI: the Bucket Elevator
+
+- **Bucket Elevator:** stack them into a column, up to 64 high.
+- What a belt, chute or machine puts into the bottom is lifted to the top, then passed into whatever the top one faces, or tipped out there.
+- It turns with an axle beside any of its blocks. Belts can finally go up.
+- Removed Attam.
+
 ## Alpha v0.1.242: Highland Industry VI: the Gleaner
 
 - **Gleaner:** a turning rope net on a timber frame. It gathers loose things lying within three blocks into a chest beside it.

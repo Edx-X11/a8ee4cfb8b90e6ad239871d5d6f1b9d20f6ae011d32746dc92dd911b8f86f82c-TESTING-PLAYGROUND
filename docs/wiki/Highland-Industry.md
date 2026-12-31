@@ -1,6 +1,6 @@
 # Highland Industry
 
-*Part one, "Wheels and Shafts", Alpha v0.1.222. Part two, "Crank, Hammer and Harvest", Alpha v0.1.223. Part three: the Bore Rig (Alpha v0.1.224), belts and chutes (v0.1.225), the winnowing fan (v0.1.226), the Delving Frame and the Spoil Vault (v0.1.227), the Stone Grinder, Pebble Paving and the Void link (v0.1.228). The Power Update (v0.1.229). Part four: the Bellows (v0.1.230), the Screw Press (v0.1.231) and the Mixing Vat (v0.1.232). Part five begins with the Lift Winch (v0.1.233), the Turntable (v0.1.234) and Platform Stops (v0.1.235). Part six begins with the Sorting Gate (v0.1.236), the Millwright's Bench (v0.1.237), the Chest Gauge (v0.1.238), the Shaft Clutch (v0.1.239), the Rock Breaker (v0.1.240), the Block Setter (v0.1.241) and the Gleaner (v0.1.242).*
+*Part one, "Wheels and Shafts", Alpha v0.1.222. Part two, "Crank, Hammer and Harvest", Alpha v0.1.223. Part three: the Bore Rig (Alpha v0.1.224), belts and chutes (v0.1.225), the winnowing fan (v0.1.226), the Delving Frame and the Spoil Vault (v0.1.227), the Stone Grinder, Pebble Paving and the Void link (v0.1.228). The Power Update (v0.1.229). Part four: the Bellows (v0.1.230), the Screw Press (v0.1.231) and the Mixing Vat (v0.1.232). Part five begins with the Lift Winch (v0.1.233), the Turntable (v0.1.234) and Platform Stops (v0.1.235). Part six begins with the Sorting Gate (v0.1.236), the Millwright's Bench (v0.1.237), the Chest Gauge (v0.1.238), the Shaft Clutch (v0.1.239), the Rock Breaker (v0.1.240), the Block Setter (v0.1.241), the Gleaner (v0.1.242) and the Bucket Elevator (v0.1.243).*
 
 Inspired by the feel of mechanical-power mods like Create, Better Than Wolves and IndustrialCraft, done our own way: our own names, code and art.
 
@@ -310,6 +310,17 @@ A timber frame with an iron hoop and a rope net turning on a post.
 - It leaves alone anything riding on a **belt or a sorting gate**, anything **named or enchanted**, and anything dropped less than a second ago.
 - With no room in its chest, it stops.
 - Put one by a Rock Breaker, a harvester, a fan's stream or a tree farm to keep the ground clear.
+
+## The Bucket Elevator (v0.1.243)
+
+**Craft (makes three):** Timber Planks either side of a Conveyor Belt, in all three rows.
+
+A timber casing with buckets climbing a belt inside. Belts only carry things on one level; the elevator lifts them.
+
+- **Stack them into a column**, up to 64 high. Each faces the way you look when you place it; what matters is the **top** one's facing.
+- What a **belt, chute or machine puts into the bottom** block is lifted to the top and passed into whatever the top one faces: a chest, a belt, a chute or a machine. If that space is open air, it's **tipped out** there.
+- The column **turns with an axle or housing beside any of its blocks**, and passes the turning up, down and sideways. Each block draws a belt's share of power. With no power it takes nothing in.
+- Ideas: lift ore from a delving frame's vault chute up to a smelting floor; carry a harvest up to a loft of chests; feed a fan or a bench from below.
 
 ## The kiln
 
