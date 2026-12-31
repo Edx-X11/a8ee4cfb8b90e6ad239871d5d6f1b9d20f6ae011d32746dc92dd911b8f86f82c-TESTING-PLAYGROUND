@@ -2,6 +2,7 @@
 
 | Version | Headline |
 |---|---|
+| 0.1.251 | Highland Industry: the Belt Gate |
 | 0.1.250 | Monster minds: cave dwellers see you by your light |
 | 0.1.249 | Monster minds: lantern light keeps unaware hunters off |
 | 0.1.248 | Monster minds: reading a monster, and Mould Crawlers |

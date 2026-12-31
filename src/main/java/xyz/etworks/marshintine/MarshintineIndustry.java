@@ -131,6 +131,10 @@ import static org.lwjgl.opengl.GL11.*;
  *
  * <p><b>Alpha v0.1.246 co-op.</b> What each Sorting Gate sorts out ("sort") and each Millwright's Bench's recipe
  * ("bench") are shared with co-op players like chests are: sent when they change, and all of them when someone joins.</p>
+ *
+ * <p><b>Alpha v0.1.251 the Belt Gate.</b> A piece of belt with an iron bar across it: while Marshdust powers it, the bar
+ * is down and what rides onto it waits there; with no power it lifts and they go on. A Chest Gauge or Belt Trip can
+ * work it, so a line stops when its chest is full.</p>
  */
 public final class MarshintineIndustry {
     private MarshintineIndustry() {}
@@ -159,6 +163,7 @@ public final class MarshintineIndustry {
     public static final int ELEVATOR = 1310, ELEVATOR_REACH = 64;   /* v0.1.243 */
     public static final int JUNCTION = 1311;   /* v0.1.244 */
     public static final int TRIP = 1312;   /* v0.1.245 */
+    public static final int BELT_GATE = 1313;   /* v0.1.251 */
     public static final float GLEANER_LOAD = 1f, GLEAN_SECONDS = 0.4f;
     public static final float SETTER_LOAD = 1f, SET_SECONDS = 1.5f;
     public static final float BREAKER_LOAD = 2f;
@@ -201,7 +206,7 @@ public final class MarshintineIndustry {
     public static final int CAPACITY = 64;
     static final int W = MarshintineHome.T_WOOD, S = MarshintineHome.T_STONE, C = MarshintineHome.T_CLOTH, M = MarshintineLanterns.T_METAL;
 
-    public static boolean owns(int id) { return id >= FIRST && id <= LAST || id == BORE || id == BELT || id == CHUTE || id == FAN || id == DELVER || id == VAULT || id == GRINDER || id >= BIOGEN && id <= TURBINE || id == BELLOWS || id == PRESS || id == VAT || id == WINCH || id == TURNTABLE || id == STOP || id == SORTER || id == BENCH || id == GAUGE || id == CLUTCH || id == BREAKER || id == SETTER || id == GLEANER || id == ELEVATOR || id == JUNCTION || id == TRIP; }
+    public static boolean owns(int id) { return id >= FIRST && id <= LAST || id == BORE || id == BELT || id == CHUTE || id == FAN || id == DELVER || id == VAULT || id == GRINDER || id >= BIOGEN && id <= TURBINE || id == BELLOWS || id == PRESS || id == VAT || id == WINCH || id == TURNTABLE || id == STOP || id == SORTER || id == BENCH || id == GAUGE || id == CLUTCH || id == BREAKER || id == SETTER || id == GLEANER || id == ELEVATOR || id == JUNCTION || id == TRIP || id == BELT_GATE; }
     public static boolean isMachine(int id) { return id == MILLSTONE || id == SAW || id == HAMMER || id == HARVESTER || id == BORE || id == FAN || id == DELVER || id == GRINDER || id == COMPOSTER || id == BELLOWS || id == PRESS || id == VAT || id == WINCH || id == TURNTABLE || id == STOP || id == BENCH || id == BREAKER || id == SETTER || id == GLEANER; }
     /** Items whose icons are drawn here (the grits and pebbles), as well as every industry block. */
     public static boolean drawsIcon(int id) { return owns(id) || isGrit(id) || id == PEBBLES; }
@@ -241,6 +246,9 @@ public final class MarshintineIndustry {
                 MarshintineFlatBlocks.SHAPE_CUBE, false, PLANKS, PLANKS, 0));
         MarshintineFlatBlocks.def(new MarshintineFlatBlocks.Def(FAN, "winnowing_fan", "WINNOWING FAN", CARRIER, W, W, W,   /* v0.1.226 */
                 "Craft: Timber Planks over Timber Planks, a Timber Axle and Timber Planks, over Timber Planks, a Cobalt Ingot and Timber Planks. Driven by an axle (load 2): blows loose things along six blocks. Past water it washes them, past fire or lava it bakes them",
+                MarshintineFlatBlocks.SHAPE_CUBE, false, PLANKS, PLANKS, 0));
+        MarshintineFlatBlocks.def(new MarshintineFlatBlocks.Def(BELT_GATE, "belt_gate", "BELT GATE", WALK, W, W, W,   /* v0.1.251 */
+                "Craft: a Cobalt Ingot, a Conveyor Belt and Marshdust in a row. A piece of belt with an iron bar across it: while Marshdust powers it, what rides onto it waits there; with no power it goes on. It turns with the belts",
                 MarshintineFlatBlocks.SHAPE_CUBE, false, PLANKS, PLANKS, 0));
         MarshintineFlatBlocks.def(new MarshintineFlatBlocks.Def(TRIP, "belt_trip", "BELT TRIP", WALK, W, W, W,   /* v0.1.245 */
                 "Craft: Marshdust over a Conveyor Belt over a Cobalt Ingot. A piece of belt with a timber flap: while something rides over it, Marshdust wire beside it gets a full signal. It turns with the belts",
@@ -320,6 +328,7 @@ public final class MarshintineIndustry {
         if (h == 3 && w == 1 && p[0] == STICK && planks(p[1]) && p[2] == STICK) return new int[]{AXLE, 4};
         if (h == 1 && w == 3 && p[0] == AXLE && p[1] == GAUGE_DUST && p[2] == AXLE) return new int[]{CLUTCH, 1};   /* v0.1.239 */
         if (h == 3 && w == 1 && p[0] == GAUGE_DUST && p[1] == BELT && p[2] == COBALT) return new int[]{TRIP, 1};   /* v0.1.245 */
+        if (h == 1 && w == 3 && p[0] == COBALT && p[1] == BELT && p[2] == GAUGE_DUST) return new int[]{BELT_GATE, 1};   /* v0.1.251 */
         if (h == 3 && w == 2 && p[0] == STICK && p[1] == STICK && p[2] == 0 && p[3] == STICK && p[4] == 0 && planks(p[5])) return new int[]{CRANK, 1};   /* v0.1.223 */
         if (h == 2 && w == 3 && p[0] == WOOL && p[1] == WOOL && p[2] == WOOL && planks(p[3]) && p[4] == AXLE && planks(p[5])) return new int[]{BELT, 6};   /* v0.1.225 */
         if (h == 2 && w == 2 && p[0] == PEBBLES && p[1] == PEBBLES && p[2] == PEBBLES && p[3] == PEBBLES) return new int[]{PAVING, 2};   /* v0.1.228 */
@@ -443,6 +452,7 @@ public final class MarshintineIndustry {
         if (flat == BELT) return dy == 0;   /* v0.1.225 a belt turns with whatever joins it at its ends or sides */
         if (flat == SORTER) return dy == 0;   /* v0.1.236 and so does a sorting gate */
         if (flat == TRIP) return dy == 0;   /* v0.1.245 a trip turns with the belts */
+        if (flat == BELT_GATE) return dy == 0;   /* v0.1.251 so does a gate */
         if (flat == JUNCTION) return dy == 0;   /* v0.1.244 a crossing turns with the belts, like a belt */
         if (flat == ELEVATOR) return true;   /* v0.1.243 an elevator column turns up and down, and with what joins it at its sides */
         if (flat == BIOGEN || flat == BATTERY) return true;   /* v0.1.229 */
@@ -451,7 +461,7 @@ public final class MarshintineIndustry {
         if (a < 0) return false;
         return a == 0 ? dy == 0 && dz == 0 : a == 1 ? dx == 0 && dz == 0 : dx == 0 && dy == 0;
     }
-    static boolean carries(int flat) { return flat == AXLE || flat == CLUTCH || flat == HOUSING || flat == BELT || flat == SORTER || flat == ELEVATOR || flat == JUNCTION || flat == TRIP || flat == BATTERY || isGenerator(flat); }
+    static boolean carries(int flat) { return flat == AXLE || flat == CLUTCH || flat == HOUSING || flat == BELT || flat == SORTER || flat == ELEVATOR || flat == JUNCTION || flat == TRIP || flat == BELT_GATE || flat == BATTERY || isGenerator(flat); }
     static boolean water(int b) { return b == 6 || MarshintineWaterlogging.isWaterlogged(b); }
 
     /** The power a generator gives where it stands (0 when it can't turn). */
@@ -544,7 +554,7 @@ public final class MarshintineIndustry {
                 }
             }
             float supply = 0, demand = 0;
-            for (int[] c : net) if (isGenerator(c[3])) supply += output(w, c[3], c[4], c[0], c[1], c[2], weather); else if (c[3] == BELT || c[3] == SORTER || c[3] == ELEVATOR) demand += BELT_LOAD; else if (c[3] == JUNCTION || c[3] == TRIP) demand += BELT_LOAD;
+            for (int[] c : net) if (isGenerator(c[3])) supply += output(w, c[3], c[4], c[0], c[1], c[2], weather); else if (c[3] == BELT || c[3] == SORTER || c[3] == ELEVATOR) demand += BELT_LOAD; else if (c[3] == JUNCTION || c[3] == TRIP) demand += BELT_LOAD; else if (c[3] == BELT_GATE) demand += BELT_LOAD;
             for (int[] c : machines) if (c[3] == BELLOWS ? true : c[3] == WINCH || c[3] == TURNTABLE || c[3] == STOP ? true : c[3] == BENCH ? BENCHES.containsKey(MarshintineStorage.chestKey(c[0], c[1], c[2])) : c[3] == BREAKER ? !BREAKER_IDLE.contains(key(c[0], c[1], c[2])) : c[3] == SETTER ? !SETTER_IDLE.contains(key(c[0], c[1], c[2])) : c[3] == GLEANER ? !GLEANER_IDLE.contains(key(c[0], c[1], c[2])) : c[3] == DELVER ? delving(MarshintineStorage.chestKey(c[0], c[1], c[2])) : c[3] == FAN ? true : c[3] == BORE ? boring(MarshintineStorage.chestKey(c[0], c[1], c[2])) : c[3] == HARVESTER ? HARVESTING.contains(key(c[0], c[1], c[2])) : working(c[3], BOXES.get(MarshintineStorage.chestKey(c[0], c[1], c[2])))) demand += load(c[3]);
             float gen = supply;
             for (int[] c : net) { if (c[3] != BATTERY) continue; long k = key(c[0], c[1], c[2]); String bk = MarshintineStorage.chestKey(c[0], c[1], c[2]);   /* v0.1.229 batteries even it out */
@@ -711,6 +721,7 @@ public final class MarshintineIndustry {
         }
         if (flat == BORE) { app.chat.addMessage(describe(BORES.get(ck), power)); return; }   /* v0.1.224 */
         if (flat == DELVER) { app.chat.addMessage(describeDelve(DELVES.get(ck), y, power)); return; }   /* v0.1.227 */
+        if (flat == BELT_GATE) { app.chat.addMessage("THE BELT GATE: " + (gateShut(app.chunkWorld, x, y, z) ? "MARSHDUST POWERS IT: THE BAR IS DOWN AND THINGS WAIT ON IT" : "NO POWER: THE BAR IS UP AND THINGS GO ON. POWER IT WITH MARSHDUST (A CHEST GAUGE OR BELT TRIP WILL DO) TO HOLD THEM") + " (" + power + ")"); return; }   /* v0.1.251 */
         if (flat == TRIP) { app.chat.addMessage("THE BELT TRIP: " + (gaugeAt(x, y, z) > 0 ? "SOMETHING IS ON IT: MARSHDUST BESIDE IT HAS A FULL SIGNAL" : "NOTHING ON IT. WHILE SOMETHING RIDES OVER IT, MARSHDUST WIRE BESIDE IT GETS A FULL SIGNAL") + " (" + power + ")"); return; }   /* v0.1.245 */
         if (flat == JUNCTION) { app.chat.addMessage("THE BELT CROSSING: THINGS GO STRAIGHT ON THE WAY THEY CAME IN, SO TWO BELT LINES PASS THROUGH EACH OTHER. WHAT'S SET STRAIGHT ONTO IT GOES " + dirName(app.chunkWorld.getMeta(x, y, z)) + " (" + power + ")"); return; }   /* v0.1.244 */
         if (flat == ELEVATOR) { int ty = elevatorTop(of(app), x, y, z); app.chat.addMessage("THE BUCKET ELEVATOR: " + (ty - y + 1) + " BLOCKS OF COLUMN FROM HERE UP, OUT OF THE TOP ONE'S FRONT. " + (sp <= 0 ? "STILL: IT TURNS WITH AN AXLE OR HOUSING BESIDE ANY OF ITS BLOCKS" : "RUNNING") + " (" + power + ")"); return; }   /* v0.1.243 */
@@ -1212,6 +1223,7 @@ public final class MarshintineIndustry {
         }
         if (flat == JUNCTION) flat = BELT;   /* v0.1.244 a crossing takes things like a belt */
         if (flat == TRIP) flat = BELT;   /* v0.1.245 and so does a trip */
+        if (flat == BELT_GATE) flat = BELT;   /* v0.1.251 and a gate */
         if (flat == BELT || flat == SORTER) {   /* v0.1.236 a sorting gate takes things like a belt */
             int crowd = 0;
             for (MarshintineGameApp.ItemDrop d : app.drops) if ((int) Math.floor(d.x) == x && (int) Math.floor(d.z) == z && Math.abs(d.y - (y + 0.2)) < 0.6) crowd++;
@@ -1231,9 +1243,10 @@ public final class MarshintineIndustry {
             MarshintineGameApp.ItemDrop d = it.next();
             int bx = (int) Math.floor(d.x), by = (int) Math.floor(d.y - 0.1), bz = (int) Math.floor(d.z);
             int here = by < InfiniteChunkWorld.MIN_Y || by >= InfiniteChunkWorld.MAX_Y ? 0 : cw.getFlatIfLoaded(bx, by, bz);
-            if (here != BELT && here != SORTER && here != JUNCTION && here != TRIP || d.y > by + 0.6) continue;   /* v0.1.236 sorting gates too (v0.1.244 and crossings) */
+            if (here != BELT && here != SORTER && here != BELT_GATE && here != JUNCTION && here != TRIP || d.y > by + 0.6) continue;   /* v0.1.236 sorting gates too (v0.1.244 and crossings) */
             if (d.y < by + 0.2) { d.y = by + 0.2; d.vy = 0; }   /* a belt holds up what's on it, bridging or not */
             if (here == TRIP) NEXT_GAUGE.put(key(bx, by, bz), TRIP_SIGNAL);   /* v0.1.245 something on the trip: a full signal */
+            if (here == BELT_GATE && gateShut(cw, bx, by, bz)) continue;   /* v0.1.251 the bar is down: it waits */
             float sp = speedAt(bx, by, bz);
             if (sp <= 0) continue;
             int meta = cw.getMeta(bx, by, bz);
@@ -1244,6 +1257,7 @@ public final class MarshintineIndustry {
             if (nx == bx && nz == bz) { d.x = n[0]; d.z = n[1]; continue; }
             int next = cw.getFlatIfLoaded(nx, by, nz);
             if (next == TRIP) { d.x = n[0]; d.z = n[1]; continue; }   /* v0.1.245 on to a trip */
+            if (next == BELT_GATE) { d.x = n[0]; d.z = n[1]; continue; }   /* v0.1.251 on to a gate */
             if (next == JUNCTION) { if (here != JUNCTION) HEADING.put(d, meta & 3); d.x = n[0]; d.z = n[1]; continue; }   /* v0.1.244 into a crossing, remembering which way */
             if (next == BELT || next == SORTER) { d.x = n[0]; d.z = n[1]; continue; }   /* on to the next belt (or sorting gate) */
             if (d.tag == 0 && deliver(app, nx, by, nz, d.blockId, false, 0)) { it.remove(); continue; }   /* into a chest, machine or chute at the end (named or enchanted things stay out) */
@@ -1358,6 +1372,10 @@ public final class MarshintineIndustry {
         if (needs(v).isEmpty()) { BENCHES.remove(key); return; }
         BENCHES.put(key, v.clone());
     }
+
+    // ---- the belt gate (v0.1.251) ---------------------------------------------------------------------------------------
+    /** Whether the gate's bar is down: Marshdust powers it. */
+    static boolean gateShut(InfiniteChunkWorld w, int x, int y, int z) { MarshintineMarshdust lg = w == null ? null : w.logic; return lg != null && lg.powerAt(x, y, z); }
 
     // ---- the belt trip (v0.1.245) ---------------------------------------------------------------------------------------
     static final int TRIP_SIGNAL = 15;
@@ -2300,6 +2318,14 @@ public final class MarshintineIndustry {
             case HAMMER -> {
                 l.add(p(1, 0, 3, 15, 4, 13, S, STONE, 0.9f)); l.add(p(5, 4, 1, 11, 7, 7, M, IRON, 0.95f));   /* the bed and its anvil */
                 l.add(p(1, 4, 11, 4, 14, 14, W, DARK, 1f)); l.add(p(12, 4, 11, 15, 14, 14, W, DARK, 1f)); l.add(p(1, 12, 11, 15, 14, 14, W, OAK, 0.95f));   /* the frame the helve swings in */
+            }
+            case BELT_GATE -> {   /* v0.1.251 a belt between rails, an iron bar across it between two posts */
+                l.add(p(0, 0, 0, 2, 3.5f, 16, W, DARK, 1f)); l.add(p(14, 0, 0, 16, 3.5f, 16, W, DARK, 1f));
+                l.add(p(2, 0, 0.5f, 14, 2, 2.5f, M, IRON, 0.9f)); l.add(p(2, 0, 13.5f, 14, 2, 15.5f, M, IRON, 0.9f));
+                l.add(p(2, 2, 0, 14, 2.8f, 16, C, BELTING, 1f));
+                l.add(p(0, 3.5f, 6.5f, 2.5f, 9, 9.5f, W, OAK, 1f)); l.add(p(13.5f, 3.5f, 6.5f, 16, 9, 9.5f, W, OAK, 1f));
+                l.add(p(2.5f, 4, 7.3f, 13.5f, 5.2f, 8.7f, M, IRON, 1f));
+                l.add(p(0.5f, 9, 7, 2, 9.6f, 9, M, IRON, 0.9f)); l.add(p(14, 9, 7, 15.5f, 9.6f, 9, M, IRON, 0.9f));
             }
             case TRIP -> {   /* v0.1.245 a belt between rails, a timber flap hung from an iron rod over it */
                 l.add(p(0, 0, 0, 2, 3.5f, 16, W, DARK, 1f)); l.add(p(14, 0, 0, 16, 3.5f, 16, W, DARK, 1f));

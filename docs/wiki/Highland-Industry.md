@@ -1,6 +1,6 @@
 # Highland Industry
 
-*Part one, "Wheels and Shafts", Alpha v0.1.222. Part two, "Crank, Hammer and Harvest", Alpha v0.1.223. Part three: the Bore Rig (Alpha v0.1.224), belts and chutes (v0.1.225), the winnowing fan (v0.1.226), the Delving Frame and the Spoil Vault (v0.1.227), the Stone Grinder, Pebble Paving and the Void link (v0.1.228). The Power Update (v0.1.229). Part four: the Bellows (v0.1.230), the Screw Press (v0.1.231) and the Mixing Vat (v0.1.232). Part five begins with the Lift Winch (v0.1.233), the Turntable (v0.1.234) and Platform Stops (v0.1.235). Part six begins with the Sorting Gate (v0.1.236), the Millwright's Bench (v0.1.237), the Chest Gauge (v0.1.238), the Shaft Clutch (v0.1.239), the Rock Breaker (v0.1.240), the Block Setter (v0.1.241), the Gleaner (v0.1.242), the Bucket Elevator (v0.1.243), the Belt Crossing (v0.1.244) and the Belt Trip (v0.1.245).*
+*Part one, "Wheels and Shafts", Alpha v0.1.222. Part two, "Crank, Hammer and Harvest", Alpha v0.1.223. Part three: the Bore Rig (Alpha v0.1.224), belts and chutes (v0.1.225), the winnowing fan (v0.1.226), the Delving Frame and the Spoil Vault (v0.1.227), the Stone Grinder, Pebble Paving and the Void link (v0.1.228). The Power Update (v0.1.229). Part four: the Bellows (v0.1.230), the Screw Press (v0.1.231) and the Mixing Vat (v0.1.232). Part five begins with the Lift Winch (v0.1.233), the Turntable (v0.1.234) and Platform Stops (v0.1.235). Part six begins with the Sorting Gate (v0.1.236), the Millwright's Bench (v0.1.237), the Chest Gauge (v0.1.238), the Shaft Clutch (v0.1.239), the Rock Breaker (v0.1.240), the Block Setter (v0.1.241), the Gleaner (v0.1.242), the Bucket Elevator (v0.1.243), the Belt Crossing (v0.1.244) and the Belt Trip (v0.1.245) and the Belt Gate (v0.1.251).*
 
 Inspired by the feel of mechanical-power mods like Create, Better Than Wolves and IndustrialCraft, done our own way: our own names, code and art.
 
@@ -344,6 +344,17 @@ A piece of belt with a little timber flap hung over it.
 - It carries things like a belt, and turns with the belts.
 - **While something rides over it**, Marshdust wire beside it gets a **full signal**, even if the belt has stopped with something on it.
 - Ideas: light a lamp or ring a bell as each thing passes; feed a repeater chain to count; with a Shaft Clutch, stop a line when something reaches the end; with a Sorting Gate before it, signal only for one kind of thing.
+
+## The Belt Gate (v0.1.251)
+
+**Craft:** a Cobalt Ingot, a Conveyor Belt and Marshdust, in a row.
+
+A piece of belt with an iron bar across it between two posts.
+
+- It carries things like a belt, and turns with the belts.
+- **While Marshdust powers it**, the bar is down: whatever rides onto it waits there. With no power the bar lifts and things go on.
+- Ideas: a Chest Gauge beside the end chest powers the gate when the chest is full, so the line holds instead of spilling; a lever by hand for a stop-start line; a Belt Trip further on to let things through one at a time.
+- Right-click it to see whether the bar is down.
 
 ## The kiln
 

@@ -1187,4 +1187,5 @@ game.register_items([
     { id: 1310, key: "bucket_elevator", name: "BUCKET ELEVATOR", icon: [5, 65549], stack: 64, category: :building_materials },
     { id: 1311, key: "belt_crossing", name: "BELT CROSSING", icon: [6, 65549], stack: 64, category: :building_materials },
     { id: 1312, key: "belt_trip", name: "BELT TRIP", icon: [7, 65549], stack: 64, category: :building_materials },
+    { id: 1313, key: "belt_gate", name: "BELT GATE", icon: [8, 65549], stack: 64, category: :building_materials },
 ])

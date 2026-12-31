@@ -18,6 +18,13 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.251: the Belt Gate
+
+- **Belt Gate:** a piece of belt with an iron bar across it. While Marshdust powers it, the bar is down and whatever rides onto it waits there. With no power it lifts and things go on.
+- Hook a Chest Gauge to it and a belt line stops when its chest fills up, or use a Belt Trip to let things through one batch at a time.
+- Craft it from a Cobalt Ingot, a Conveyor Belt and Marshdust in a row. It turns with the belts.
+- Removed Attam.
+
 ## Alpha v0.1.250: cave dwellers see you by your light
 
 - **Gaunt Miners and Mould Crawlers live in the dark.** With no light on you they only see you close up. Carry a torch or lantern, or stand in lamplight, and they spot you from far off, sneaking or not.
