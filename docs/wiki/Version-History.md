@@ -2,6 +2,7 @@
 
 | Version | Headline |
 |---|---|
+| 0.1.242 | Highland Industry VI: the Gleaner |
 | 0.1.241 | Highland Industry VI: the Block Setter, and chutes fixed |
 | 0.1.240 | Highland Industry VI: the Rock Breaker |
 | 0.1.239 | Highland Industry VI: the Shaft Clutch |

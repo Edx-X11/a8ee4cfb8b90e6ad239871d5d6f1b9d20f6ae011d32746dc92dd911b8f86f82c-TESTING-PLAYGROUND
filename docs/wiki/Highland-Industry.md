@@ -1,6 +1,6 @@
 # Highland Industry
 
-*Part one, "Wheels and Shafts", Alpha v0.1.222. Part two, "Crank, Hammer and Harvest", Alpha v0.1.223. Part three: the Bore Rig (Alpha v0.1.224), belts and chutes (v0.1.225), the winnowing fan (v0.1.226), the Delving Frame and the Spoil Vault (v0.1.227), the Stone Grinder, Pebble Paving and the Void link (v0.1.228). The Power Update (v0.1.229). Part four: the Bellows (v0.1.230), the Screw Press (v0.1.231) and the Mixing Vat (v0.1.232). Part five begins with the Lift Winch (v0.1.233), the Turntable (v0.1.234) and Platform Stops (v0.1.235). Part six begins with the Sorting Gate (v0.1.236), the Millwright's Bench (v0.1.237), the Chest Gauge (v0.1.238), the Shaft Clutch (v0.1.239), the Rock Breaker (v0.1.240) and the Block Setter (v0.1.241).*
+*Part one, "Wheels and Shafts", Alpha v0.1.222. Part two, "Crank, Hammer and Harvest", Alpha v0.1.223. Part three: the Bore Rig (Alpha v0.1.224), belts and chutes (v0.1.225), the winnowing fan (v0.1.226), the Delving Frame and the Spoil Vault (v0.1.227), the Stone Grinder, Pebble Paving and the Void link (v0.1.228). The Power Update (v0.1.229). Part four: the Bellows (v0.1.230), the Screw Press (v0.1.231) and the Mixing Vat (v0.1.232). Part five begins with the Lift Winch (v0.1.233), the Turntable (v0.1.234) and Platform Stops (v0.1.235). Part six begins with the Sorting Gate (v0.1.236), the Millwright's Bench (v0.1.237), the Chest Gauge (v0.1.238), the Shaft Clutch (v0.1.239), the Rock Breaker (v0.1.240), the Block Setter (v0.1.241) and the Gleaner (v0.1.242).*
 
 Inspired by the feel of mechanical-power mods like Create, Better Than Wolves and IndustrialCraft, done our own way: our own names, code and art.
 
@@ -299,6 +299,17 @@ A stone machine with a timber pusher at the front and a hand-wheel on top. It fa
 - **Ideas:** with a Rock Breaker facing the same spot, one sets and the other breaks, turning cobble into gravel-free stone runs or cycling blocks through a fan line. On its own it builds walls, fills gaps and plugs a shaft when a Chest Gauge says to.
 
 **Fixed in v0.1.241:** timber chutes never ran on their own in the game: they didn't pull from a chest above them or take things dropped onto them, though belts passing things into them worked. They do now.
+
+## The Gleaner (v0.1.242)
+
+**Craft:** three Rope Coils over Timber Planks, a Timber Axle and Timber Planks, over three Timber Planks. It needs **1** power, but only while there's something to gather.
+
+A timber frame with an iron hoop and a rope net turning on a post.
+
+- It **gathers loose things lying within three blocks** (every way, up and down too) into a **chest beside it**, about two and a half a second at full speed.
+- It leaves alone anything riding on a **belt or a sorting gate**, anything **named or enchanted**, and anything dropped less than a second ago.
+- With no room in its chest, it stops.
+- Put one by a Rock Breaker, a harvester, a fan's stream or a tree farm to keep the ground clear.
 
 ## The kiln
 

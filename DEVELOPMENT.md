@@ -136,7 +136,8 @@ section per fix (what broke, where, what must stay). Read the newest ones before
 - v0.1.239 Highland Industry VI: the Shaft Clutch.
 - v0.1.240 Highland Industry VI: the Rock Breaker.
 - v0.1.241 Highland Industry VI: the Block Setter, and chutes fixed.
-- Next: Highland Minds (smarter monsters), then more industry; inspired by Create, Better Than Wolves and IndustrialCraft, all in our own names and code. Then Highland Minds for monsters.
+- v0.1.242 Highland Industry VI: the Gleaner.
+- Next: Highland Minds (smarter monsters), and co-op sharing for sorting gates and benches; inspired by Create, Better Than Wolves and IndustrialCraft, all in our own names and code. Then Highland Minds for monsters.
 - Then:
   brewing and the copper still, pack sync and Server Textures for servers.
 - Before release: **Profiles and Stores**. Store builds for Steam (Steamworks), Epic (Epic Online Services), GOG

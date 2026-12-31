@@ -18,6 +18,12 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.242: Highland Industry VI: the Gleaner
+
+- **Gleaner:** a turning rope net on a timber frame. It gathers loose things lying within three blocks into a chest beside it.
+- It leaves what rides on belts alone, and named or enchanted things too. Put one by a breaker, harvester or tree farm to keep the ground clear.
+- Removed Attam.
+
 ## Alpha v0.1.241: Highland Industry VI: the Block Setter, and chutes fixed
 
 - **Block Setter:** sets solid blocks from a chest beside it into the empty space in front of it, one at a time.

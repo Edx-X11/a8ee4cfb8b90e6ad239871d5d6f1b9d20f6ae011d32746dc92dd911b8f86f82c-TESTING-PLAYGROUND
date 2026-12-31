@@ -1183,4 +1183,5 @@ game.register_items([
     { id: 1306, key: "shaft_clutch", name: "SHAFT CLUTCH", icon: [1, 65549], stack: 64, category: :building_materials },
     { id: 1307, key: "rock_breaker", name: "ROCK BREAKER", icon: [2, 65549], stack: 64, category: :building_materials },
     { id: 1308, key: "block_setter", name: "BLOCK SETTER", icon: [3, 65549], stack: 64, category: :building_materials },
+    { id: 1309, key: "gleaner", name: "GLEANER", icon: [4, 65549], stack: 64, category: :building_materials },
 ])
