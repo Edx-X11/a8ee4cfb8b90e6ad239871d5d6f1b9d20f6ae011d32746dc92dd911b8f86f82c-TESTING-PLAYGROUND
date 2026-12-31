@@ -166,6 +166,7 @@ public class GateAudit {
         { int[] o = MarshintineLarder.recipe(new int[]{10, 10, 10, 85, 14, 85, 10, 10, 10}, 3, 3); if (o != null) outputs.add(o[0]); }   /* v0.1.237 the millwright's bench */
         { int[] o = MarshintineLarder.recipe(new int[]{0, MarshintineNewBlocks.MARSHDUST_WIRE, 0, 10, 26, 10, 0, 85, 0}, 3, 3); if (o != null) outputs.add(o[0]); }   /* v0.1.238 the chest gauge */
         { int[] o = MarshintineLarder.recipe(new int[]{1272, MarshintineNewBlocks.MARSHDUST_WIRE, 1272}, 1, 3); if (o != null) outputs.add(o[0]); }   /* v0.1.239 the shaft clutch */
+        { int[] o = MarshintineLarder.recipe(new int[]{85, 85, 85, 171, 1272, 171, 171, 171, 171}, 3, 3); if (o != null) outputs.add(o[0]); }   /* v0.1.240 the rock breaker */
         List<String> noRecipe = new ArrayList<>();
         for (int id = 245; id <= last; id++) {
             var d = MarshintineItemRegistry.get(id);

@@ -18,6 +18,13 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.240: Highland Industry VI: the Rock Breaker
+
+- **Rock Breaker:** breaks the block in front of it into a chest beside it. The harder the block, the slower.
+- It leaves chests, machines, water, lava and unbreakable rock alone, and only draws power while it has something to break.
+- Face it at a spot where water meets lava for an endless stone line.
+- Removed Attam.
+
 ## Alpha v0.1.239: Highland Industry VI: the Shaft Clutch
 
 - **Shaft Clutch:** an axle that lets go while Marshdust powers it, so the shaft beyond stops.

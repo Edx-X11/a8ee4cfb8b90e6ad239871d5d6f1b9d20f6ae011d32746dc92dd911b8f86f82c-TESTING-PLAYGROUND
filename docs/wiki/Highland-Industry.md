@@ -1,6 +1,6 @@
 # Highland Industry
 
-*Part one, "Wheels and Shafts", Alpha v0.1.222. Part two, "Crank, Hammer and Harvest", Alpha v0.1.223. Part three: the Bore Rig (Alpha v0.1.224), belts and chutes (v0.1.225), the winnowing fan (v0.1.226), the Delving Frame and the Spoil Vault (v0.1.227), the Stone Grinder, Pebble Paving and the Void link (v0.1.228). The Power Update (v0.1.229). Part four: the Bellows (v0.1.230), the Screw Press (v0.1.231) and the Mixing Vat (v0.1.232). Part five begins with the Lift Winch (v0.1.233), the Turntable (v0.1.234) and Platform Stops (v0.1.235). Part six begins with the Sorting Gate (v0.1.236), the Millwright's Bench (v0.1.237), the Chest Gauge (v0.1.238) and the Shaft Clutch (v0.1.239).*
+*Part one, "Wheels and Shafts", Alpha v0.1.222. Part two, "Crank, Hammer and Harvest", Alpha v0.1.223. Part three: the Bore Rig (Alpha v0.1.224), belts and chutes (v0.1.225), the winnowing fan (v0.1.226), the Delving Frame and the Spoil Vault (v0.1.227), the Stone Grinder, Pebble Paving and the Void link (v0.1.228). The Power Update (v0.1.229). Part four: the Bellows (v0.1.230), the Screw Press (v0.1.231) and the Mixing Vat (v0.1.232). Part five begins with the Lift Winch (v0.1.233), the Turntable (v0.1.234) and Platform Stops (v0.1.235). Part six begins with the Sorting Gate (v0.1.236), the Millwright's Bench (v0.1.237), the Chest Gauge (v0.1.238), the Shaft Clutch (v0.1.239) and the Rock Breaker (v0.1.240).*
 
 Inspired by the feel of mechanical-power mods like Create, Better Than Wolves and IndustrialCraft, done our own way: our own names, code and art.
 
@@ -274,6 +274,18 @@ Two shaft halves meeting in iron jaws, in a timber yoke. It's placed like an axl
 - The machines on the far side stop drawing power while it's let go, so the near side has more to spare.
 - **Self-stopping machines:** put a Chest Gauge on a machine's output chest, run its wire to a clutch in that machine's shaft, and the machine stops when its chest fills and starts again when you empty it. (A gauge only gives a signal when its chest has something in it, so add a Marshdust torch to invert it, or use a repeater for a delay, to set where it stops.)
 - Use it to hear whether it's engaged.
+
+## The Rock Breaker (v0.1.240)
+
+**Craft:** three Cobalt Ingots over Cobblestone, a Timber Axle and Cobblestone, over three Cobblestone. It needs **2** power, but only while there's something in front of it to break.
+
+A stone machine with a spiked iron head. It faces the way you look when you place it.
+
+- It **breaks the block in front of it**. Each block takes a second plus a second for every point of its hardness, at full speed, so soft ground goes quickly and hard rock slowly.
+- What the block drops goes into a **chest beside it** (any side, as with the bore rig). With no room, it waits.
+- It **leaves alone** chests, kilns, machines and other industry parts, water and lava, unbreakable rock and protected ground.
+- **An endless stone line:** where flowing water meets lava and makes cobblestone, put a breaker facing that spot, a chest beside it, and a belt or chute from the chest.
+- Use it to hear what it's breaking and how long each block takes.
 
 ## The kiln
 

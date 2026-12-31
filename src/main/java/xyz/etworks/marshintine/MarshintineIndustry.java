@@ -107,6 +107,10 @@ import static org.lwjgl.opengl.GL11.*;
  *
  * <p><b>Alpha v0.1.239 the Shaft Clutch.</b> An axle that lets go while Marshdust powers it: the shaft beyond stops,
  * and starts again when the signal goes. With a Chest Gauge, a machine can stop itself when its chest is full.</p>
+ *
+ * <p><b>Alpha v0.1.240 the Rock Breaker.</b> Breaks the block in front of it, the harder the slower, and puts what it
+ * drops into a chest beside it. It leaves chests, machines, water, lava and unbreakable rock alone. Beside a spring
+ * of cobble (water meeting lava) it makes an endless stone line.</p>
  */
 public final class MarshintineIndustry {
     private MarshintineIndustry() {}
@@ -129,6 +133,8 @@ public final class MarshintineIndustry {
     public static final int BENCH = 1304;   /* v0.1.237 */
     public static final int GAUGE = 1305;   /* v0.1.238 */
     public static final int CLUTCH = 1306, CLUTCH_OFF = 4;   /* v0.1.239 (its state's bit 4: let go) */
+    public static final int BREAKER = 1307;   /* v0.1.240 */
+    public static final float BREAKER_LOAD = 2f;
     public static final float BENCH_LOAD = 3f, BENCH_SECONDS = 4f;
     public static final float STOP_LOAD = 3f, PLATFORM_SPEED = 2.5f, PLATFORM_WAIT = 2f;
     public static final int WINCH_REACH = 48;
@@ -168,13 +174,13 @@ public final class MarshintineIndustry {
     public static final int CAPACITY = 64;
     static final int W = MarshintineHome.T_WOOD, S = MarshintineHome.T_STONE, C = MarshintineHome.T_CLOTH, M = MarshintineLanterns.T_METAL;
 
-    public static boolean owns(int id) { return id >= FIRST && id <= LAST || id == BORE || id == BELT || id == CHUTE || id == FAN || id == DELVER || id == VAULT || id == GRINDER || id >= BIOGEN && id <= TURBINE || id == BELLOWS || id == PRESS || id == VAT || id == WINCH || id == TURNTABLE || id == STOP || id == SORTER || id == BENCH || id == GAUGE || id == CLUTCH; }
-    public static boolean isMachine(int id) { return id == MILLSTONE || id == SAW || id == HAMMER || id == HARVESTER || id == BORE || id == FAN || id == DELVER || id == GRINDER || id == COMPOSTER || id == BELLOWS || id == PRESS || id == VAT || id == WINCH || id == TURNTABLE || id == STOP || id == BENCH; }
+    public static boolean owns(int id) { return id >= FIRST && id <= LAST || id == BORE || id == BELT || id == CHUTE || id == FAN || id == DELVER || id == VAULT || id == GRINDER || id >= BIOGEN && id <= TURBINE || id == BELLOWS || id == PRESS || id == VAT || id == WINCH || id == TURNTABLE || id == STOP || id == SORTER || id == BENCH || id == GAUGE || id == CLUTCH || id == BREAKER; }
+    public static boolean isMachine(int id) { return id == MILLSTONE || id == SAW || id == HAMMER || id == HARVESTER || id == BORE || id == FAN || id == DELVER || id == GRINDER || id == COMPOSTER || id == BELLOWS || id == PRESS || id == VAT || id == WINCH || id == TURNTABLE || id == STOP || id == BENCH || id == BREAKER; }
     /** Items whose icons are drawn here (the grits and pebbles), as well as every industry block. */
     public static boolean drawsIcon(int id) { return owns(id) || isGrit(id) || id == PEBBLES; }
     public static boolean isGenerator(int id) { return id == WATERWHEEL || id == WINDMILL || id == CRANK || id == BIOGEN || id == SOLAR || id == TURBINE; }
     public static boolean isGrit(int id) { return id == COBALT_GRIT || id == ROSE_GRIT; }
-    static float load(int machine) { return machine == HAMMER ? HAMMER_LOAD : machine == BORE ? BORE_LOAD : machine == FAN ? FAN_LOAD : machine == DELVER ? DELVE_LOAD : machine == COMPOSTER ? COMPOSTER_LOAD : machine == BELLOWS ? BELLOWS_LOAD : machine == VAT ? VAT_LOAD : machine == WINCH ? WINCH_LOAD : machine == TURNTABLE ? TURNTABLE_LOAD : machine == STOP ? STOP_LOAD : machine == BENCH ? BENCH_LOAD : LOAD; }
+    static float load(int machine) { return machine == HAMMER ? HAMMER_LOAD : machine == BORE ? BORE_LOAD : machine == FAN ? FAN_LOAD : machine == DELVER ? DELVE_LOAD : machine == COMPOSTER ? COMPOSTER_LOAD : machine == BELLOWS ? BELLOWS_LOAD : machine == VAT ? VAT_LOAD : machine == WINCH ? WINCH_LOAD : machine == TURNTABLE ? TURNTABLE_LOAD : machine == STOP ? STOP_LOAD : machine == BENCH ? BENCH_LOAD : machine == BREAKER ? BREAKER_LOAD : LOAD; }
     /** Meta: an axle's axis (0 x, 1 y, 2 z); anything else's facing (0..3, as MarshintineBlockStates). */
     public static int axisOf(int flat, int meta) {
         if (flat == AXLE) return meta & 3;
@@ -209,6 +215,9 @@ public final class MarshintineIndustry {
         MarshintineFlatBlocks.def(new MarshintineFlatBlocks.Def(FAN, "winnowing_fan", "WINNOWING FAN", CARRIER, W, W, W,   /* v0.1.226 */
                 "Craft: Timber Planks over Timber Planks, a Timber Axle and Timber Planks, over Timber Planks, a Cobalt Ingot and Timber Planks. Driven by an axle (load 2): blows loose things along six blocks. Past water it washes them, past fire or lava it bakes them",
                 MarshintineFlatBlocks.SHAPE_CUBE, false, PLANKS, PLANKS, 0));
+        MarshintineFlatBlocks.def(new MarshintineFlatBlocks.Def(BREAKER, "rock_breaker", "ROCK BREAKER", CARRIER, S, S, S,   /* v0.1.240 */
+                "Craft: three Cobalt Ingots over Cobblestone either side of a Timber Axle, over three Cobblestone. Driven by an axle (load 2), it breaks the block in front of it, the harder the slower, into a chest beside it. It leaves chests, machines, water, lava and unbreakable rock alone",
+                MarshintineFlatBlocks.SHAPE_CUBE, false, MarshintineFlatBlocks.STONE_CARRIER, MarshintineFlatBlocks.STONE_CARRIER, 0));
         MarshintineFlatBlocks.def(new MarshintineFlatBlocks.Def(CLUTCH, "shaft_clutch", "SHAFT CLUTCH", CARRIER, W, W, W,   /* v0.1.239 */
                 "Craft: a Timber Axle, Marshdust and a Timber Axle in a row. Lies like an axle and passes the turning on, but lets go while Marshdust powers it, so the shaft beyond stops. With a Chest Gauge, a machine can stop when its chest is full",
                 MarshintineFlatBlocks.SHAPE_CUBE, false, PLANKS, PLANKS, 0));
@@ -284,6 +293,7 @@ public final class MarshintineIndustry {
             if (p[0] == COBBLE && p[1] == COBBLE && p[2] == COBBLE && p[3] == 0 && p[5] == 0 && p[6] == COBBLE && p[7] == COBBLE && p[8] == COBBLE) return new int[]{MILLSTONE, 1};
             if (p[0] == 0 && planks(p[1]) && p[2] == 0 && planks(p[3]) && planks(p[5]) && p[6] == 0 && p[7] == COBALT && p[8] == 0) return new int[]{HOUSING, 1};
             if (p[0] == COBALT && p[1] == COBALT && p[2] == COBALT && p[3] == 0 && p[5] == 0 && p[6] == COBBLE && p[7] == COBBLE && p[8] == COBBLE) return new int[]{HAMMER, 1};   /* v0.1.223 */
+            if (p[0] == COBALT && p[1] == COBALT && p[2] == COBALT && p[3] == COBBLE && p[5] == COBBLE && p[6] == COBBLE && p[7] == COBBLE && p[8] == COBBLE) return new int[]{BREAKER, 1};   /* v0.1.240 */
             if (p[0] == STICK && p[1] == STICK && p[2] == STICK && planks(p[3]) && planks(p[5]) && planks(p[6]) && planks(p[7]) && planks(p[8])) return new int[]{HARVESTER, 1};
             if (p[0] == COBALT && p[1] == COBALT && p[2] == COBALT && planks(p[3]) && planks(p[5]) && planks(p[6]) && p[7] == COBALT && planks(p[8])) return new int[]{BORE, 1};   /* v0.1.224 */
             if (p[0] == 0 && planks(p[1]) && p[2] == 0 && planks(p[3]) && planks(p[5]) && planks(p[6]) && p[7] == COBALT && planks(p[8])) return new int[]{FAN, 1};   /* v0.1.226 */
@@ -485,7 +495,7 @@ public final class MarshintineIndustry {
             }
             float supply = 0, demand = 0;
             for (int[] c : net) if (isGenerator(c[3])) supply += output(w, c[3], c[4], c[0], c[1], c[2], weather); else if (c[3] == BELT || c[3] == SORTER) demand += BELT_LOAD;
-            for (int[] c : machines) if (c[3] == BELLOWS ? true : c[3] == WINCH || c[3] == TURNTABLE || c[3] == STOP ? true : c[3] == BENCH ? BENCHES.containsKey(MarshintineStorage.chestKey(c[0], c[1], c[2])) : c[3] == DELVER ? delving(MarshintineStorage.chestKey(c[0], c[1], c[2])) : c[3] == FAN ? true : c[3] == BORE ? boring(MarshintineStorage.chestKey(c[0], c[1], c[2])) : c[3] == HARVESTER ? HARVESTING.contains(key(c[0], c[1], c[2])) : working(c[3], BOXES.get(MarshintineStorage.chestKey(c[0], c[1], c[2])))) demand += load(c[3]);
+            for (int[] c : machines) if (c[3] == BELLOWS ? true : c[3] == WINCH || c[3] == TURNTABLE || c[3] == STOP ? true : c[3] == BENCH ? BENCHES.containsKey(MarshintineStorage.chestKey(c[0], c[1], c[2])) : c[3] == BREAKER ? !BREAKER_IDLE.contains(key(c[0], c[1], c[2])) : c[3] == DELVER ? delving(MarshintineStorage.chestKey(c[0], c[1], c[2])) : c[3] == FAN ? true : c[3] == BORE ? boring(MarshintineStorage.chestKey(c[0], c[1], c[2])) : c[3] == HARVESTER ? HARVESTING.contains(key(c[0], c[1], c[2])) : working(c[3], BOXES.get(MarshintineStorage.chestKey(c[0], c[1], c[2])))) demand += load(c[3]);
             float gen = supply;
             for (int[] c : net) { if (c[3] != BATTERY) continue; long k = key(c[0], c[1], c[2]); String bk = MarshintineStorage.chestKey(c[0], c[1], c[2]);   /* v0.1.229 batteries even it out */
                 float have = CHARGE.getOrDefault(bk, 0f);
@@ -576,6 +586,7 @@ public final class MarshintineIndustry {
             if (f == DELVER) { delveTick(app, p[0], p[1], p[2], s, dt); continue; }   /* v0.1.227 */
             if (f == TURNTABLE) { turntableTick(app, p[0], p[1], p[2], s, dt); continue; }   /* v0.1.234 */
             if (f == STOP) { stopTick(app, p[0], p[1], p[2], dt); continue; }   /* v0.1.235 */
+            if (f == BREAKER) { breakerTick(app, p[0], p[1], p[2], s, dt); continue; }   /* v0.1.240 */
             if (f == BENCH) { benchTick(app, p[0], p[1], p[2], s, dt); if (!PENDING.isEmpty()) { app.drops.addAll(PENDING); PENDING.clear(); } continue; }   /* v0.1.237 */
             if (f == BELLOWS || f == WINCH) continue;   /* v0.1.230 its kiln asks how hard it blows (v0.1.233 and the player asks the winch) */
             if (f == FAN) { fanTick(app, p[0], p[1], p[2], s, dt); if (!PENDING.isEmpty()) { app.drops.addAll(PENDING); PENDING.clear(); } continue; }   /* v0.1.226 */
@@ -646,6 +657,8 @@ public final class MarshintineIndustry {
         }
         if (flat == BORE) { app.chat.addMessage(describe(BORES.get(ck), power)); return; }   /* v0.1.224 */
         if (flat == DELVER) { app.chat.addMessage(describeDelve(DELVES.get(ck), y, power)); return; }   /* v0.1.227 */
+        if (flat == BREAKER) { int[] f = front(app.chunkWorld.getMeta(x, y, z)); int tid = app.chunkWorld.getBlockIfLoaded(x + f[0], y, z + f[1]) & 0xFF; int why = breakable(digOf(app, x, y, z), x + f[0], y, z + f[1]);   /* v0.1.240 */
+            app.chat.addMessage("THE ROCK BREAKER: " + (why == BREAK_OK ? "BREAKING THE " + itemName(tid) + " IN FRONT OF IT, ONE EVERY " + fmt(Math.round(breakSeconds(tid) * 10) / 10f) + " SECONDS AT FULL SPEED, INTO A CHEST BESIDE IT" : BREAK_WHY[why]) + " (" + power + ")"); return; }
         if (flat == CLUTCH) { boolean off = (app.chunkWorld.getMeta(x, y, z) & CLUTCH_OFF) != 0; app.chat.addMessage("THE SHAFT CLUTCH: " + (off ? "LET GO BY MARSHDUST: THE SHAFT BEYOND IS STILL" : "ENGAGED: IT PASSES THE TURNING ON. POWER IT WITH MARSHDUST TO LET GO") + " (" + power + ")"); return; }   /* v0.1.239 */
         if (flat == GAUGE) { int[] f = front(app.chunkWorld.getMeta(x, y, z)); float fill = fillOf(app, x + f[0], y, z + f[1]); app.chat.addMessage("THE CHEST GAUGE: " + (fill < 0 ? "IT READS NOTHING. SET IT AGAINST A CHEST OR A MACHINE" : Math.round(fill * 100) + "% FULL, A SIGNAL OF " + level(fill))); return; }   /* v0.1.238 */
         if (flat == BENCH) {   /* v0.1.237 learn a recipe from the chest above, clear it, or say what it makes */
@@ -1088,7 +1101,7 @@ public final class MarshintineIndustry {
     }
     /** How many of this a machine takes in (it works one kind at a time, up to its capacity). */
     public static int canLoad(int machine, Box b, int id, int n) {
-        if (machine == HARVESTER || machine == BORE || machine == FAN || machine == DELVER || machine == BELLOWS || machine == WINCH || machine == TURNTABLE || machine == STOP || machine == BENCH || work(machine, id) == null) return 0;   /* (a biofuel generator takes its fuel too) */
+        if (machine == HARVESTER || machine == BORE || machine == FAN || machine == DELVER || machine == BELLOWS || machine == WINCH || machine == TURNTABLE || machine == STOP || machine == BENCH || machine == BREAKER || work(machine, id) == null) return 0;   /* (a biofuel generator takes its fuel too) */
         if (b != null && b.inCount > 0 && b.in != id) return 0;
         return Math.max(0, Math.min(n, CAPACITY - (b == null ? 0 : b.inCount)));
     }
@@ -1246,6 +1259,49 @@ public final class MarshintineIndustry {
         if (l.size() > 6) sb.append(" AND ").append(l.size() - 6).append(" MORE KINDS");
         sb.append(". HOLD SOMETHING AND USE IT TO TAKE A STACK");
         app.chat.addMessage(sb.toString());
+    }
+
+    // ---- the rock breaker (v0.1.240) -----------------------------------------------------------------------------------
+    public static final int BREAK_OK = 0, BREAK_EMPTY = 1, BREAK_FLUID = 2, BREAK_KEPT = 3, BREAK_HARD = 4, BREAK_UNLOADED = 5;
+    static final String[] BREAK_WHY = {"", "NOTHING IN FRONT OF IT TO BREAK", "WATER OR LAVA IN FRONT OF IT: IT LEAVES THOSE ALONE", "A CHEST OR A MACHINE IN FRONT OF IT: IT LEAVES THOSE ALONE", "ROCK IN FRONT OF IT THAT CAN'T BE BROKEN", "THE GROUND IN FRONT ISN'T LOADED"};
+    /** Breakers with nothing to break: they don't ask for power. */
+    static final Set<Long> BREAKER_IDLE = ConcurrentHashMap.newKeySet();
+    static final Map<Long, Float> BREAKING = new ConcurrentHashMap<>();
+    /** How long a block takes at full speed: a second, and a second more for each point of hardness. */
+    public static float breakSeconds(int id) { return 1f + Math.max(0f, Math.min(8f, MarshintineBlockData.hardness(id))); }
+    /** Whether the block at (x, y, z) is one a breaker may break, else why not. */
+    public static int breakable(Dig d, int x, int y, int z) {
+        if (!d.loaded(x, z)) return BREAK_UNLOADED;
+        if (d.fluid(x, y, z) != 0) return BREAK_FLUID;
+        int id = d.block(x, y, z);
+        if (d.flat(x, y, z) != 0 || d.built(id)) return BREAK_KEPT;
+        if (id == 0 || id == WALK) return BREAK_EMPTY;
+        if (d.hard(id, x, y, z)) return BREAK_HARD;
+        return BREAK_OK;
+    }
+    /** Breaks it into the chests beside the breaker: DUG, WAITED (no room) or STOPPED (nothing it may break). */
+    public static int breakBlock(Dig d, int x, int y, int z) {
+        if (breakable(d, x, y, z) != BREAK_OK) return STOPPED;
+        List<int[]> got = d.drops(d.block(x, y, z), x, y, z);
+        if (!d.room(got)) return WAITED;
+        d.set(x, y, z, 0); d.store(got);
+        return DUG;
+    }
+    static void breakerTick(MarshintineGameApp app, int x, int y, int z, float speed, float dt) {
+        long k = key(x, y, z);
+        int[] f = front(app.chunkWorld.getMeta(x, y, z));
+        int tx = x + f[0], tz = z + f[1];
+        Dig d = digOf(app, x, y, z);
+        boolean idle = breakable(d, tx, y, tz) != BREAK_OK;
+        if (idle != BREAKER_IDLE.contains(k)) { if (idle) BREAKER_IDLE.add(k); else BREAKER_IDLE.remove(k); solveT = 0f; }
+        if (idle) { BREAKING.remove(k); return; }
+        if (speed <= 0) return;
+        int tid = d.block(tx, y, tz);
+        float t = BREAKING.getOrDefault(k, 0f) + dt * speed / breakSeconds(tid);
+        if (app.worldRng.nextInt(12) == 0) MarshintineParticles.WORLD.blockBreak(tx, y, tz, app.debrisColor(tid));   /* chips of the block it works on */
+        if (t < 1f) { BREAKING.put(k, t); return; }
+        if (breakBlock(d, tx, y, tz) == WAITED) { BREAKING.put(k, 1f); return; }   /* (waits for room in its chest) */
+        BREAKING.put(k, 0f);
     }
 
     // ---- the shaft clutch (v0.1.239) -----------------------------------------------------------------------------------
@@ -2046,6 +2102,11 @@ public final class MarshintineIndustry {
                 l.add(p(1, 0, 3, 15, 4, 13, S, STONE, 0.9f)); l.add(p(5, 4, 1, 11, 7, 7, M, IRON, 0.95f));   /* the bed and its anvil */
                 l.add(p(1, 4, 11, 4, 14, 14, W, DARK, 1f)); l.add(p(12, 4, 11, 15, 14, 14, W, DARK, 1f)); l.add(p(1, 12, 11, 15, 14, 14, W, OAK, 0.95f));   /* the frame the helve swings in */
             }
+            case BREAKER -> {   /* v0.1.240 a stone body in a timber frame, an iron bearing at the front */
+                l.add(p(1, 0, 3, 15, 14, 16, S, STONE, 0.9f));
+                l.add(p(0, 0, 2, 2, 16, 4, W, DARK, 1f)); l.add(p(14, 0, 2, 16, 16, 4, W, DARK, 1f)); l.add(p(0, 14, 2, 16, 16, 16, W, DARK, 1f));
+                l.add(p(5.5f, 5.5f, 1.5f, 10.5f, 10.5f, 3, M, IRON, 1f));
+            }
             case CLUTCH -> {   /* v0.1.239 a timber yoke round the jaws with an iron fork */
                 l.add(p(2, 0, 6, 14, 2.5f, 10, W, DARK, 1f)); l.add(p(2, 2.5f, 7, 3.5f, 12, 9, W, DARK, 1f)); l.add(p(12.5f, 2.5f, 7, 14, 12, 9, W, DARK, 1f)); l.add(p(2, 12, 7, 14, 13.5f, 9, W, DARK, 1f));
             }
@@ -2179,6 +2240,10 @@ public final class MarshintineIndustry {
     public static List<float[]>[] turning(int flat) {
         @SuppressWarnings("unchecked") List<float[]>[] s = new List[]{new ArrayList<float[]>(), new ArrayList<float[]>()};
         switch (flat) {
+            case BREAKER -> {   /* v0.1.240 a spiked iron head turning at the front */
+                s[0].add(p(3, 3, 0, 13, 13, 1.6f, M, IRON, 1f)); s[1].add(p(3.05f, 3.05f, 0.02f, 12.95f, 12.95f, 1.55f, M, IRON, 0.92f));
+                s[0].add(p(7, 1, -0.8f, 9, 3, 0.4f, M, IRON, 0.8f)); s[0].add(p(7, 13, -0.8f, 9, 15, 0.4f, M, IRON, 0.8f)); s[0].add(p(1, 7, -0.8f, 3, 9, 0.4f, M, IRON, 0.8f)); s[0].add(p(13, 7, -0.8f, 15, 9, 0.4f, M, IRON, 0.8f));
+            }
             case CLUTCH -> {   /* v0.1.239 two shaft halves meeting in iron jaws */
                 s[0].add(p(6, 6, 0, 10, 10, 6.5f, W, OAK, 1f)); s[0].add(p(6, 6, 9.5f, 10, 10, 16, W, OAK, 1f));
                 s[0].add(p(5, 5, 5.5f, 11, 11, 7.5f, M, IRON, 1f)); s[0].add(p(5, 5, 8.5f, 11, 11, 10.5f, M, IRON, 1f));
