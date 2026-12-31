@@ -146,6 +146,7 @@ section per fix (what broke, where, what must stay). Read the newest ones before
 - v0.1.249 lantern light keeps unaware hunters off.
 - v0.1.250 cave dwellers see you by your light.
 - v0.1.251 the Belt Gate.
+- v0.1.252 the Belt Fork; the Gleaner leaves every piece of belt alone.
 - Next: more Highland Minds for monsters (cave dwellers, the Pale Miner by sound), then more industry; inspired by Create, Better Than Wolves and IndustrialCraft, all in our own names and code. Then Highland Minds for monsters.
 - Then:
   brewing and the copper still, pack sync and Server Textures for servers.

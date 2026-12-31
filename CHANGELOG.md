@@ -18,6 +18,13 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.252: the Belt Fork
+
+- **Belt Fork:** a piece of belt with an iron splitter. Things that come on to it go straight on and off to its right in turn, so one line feeds two machines or chests evenly.
+- Craft it from a Cobalt Ingot between two Conveyor Belts. It turns with the belts.
+- **Fix:** the Gleaner no longer snatches things off Belt Gates, Belt Trips or Belt Crossings; it leaves anything riding any piece of belt alone.
+- Removed Attam.
+
 ## Alpha v0.1.251: the Belt Gate
 
 - **Belt Gate:** a piece of belt with an iron bar across it. While Marshdust powers it, the bar is down and whatever rides onto it waits there. With no power it lifts and things go on.
