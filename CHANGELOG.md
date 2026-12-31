@@ -18,6 +18,12 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.244: Highland Industry VI: the Belt Crossing
+
+- **Belt Crossing:** where two belt lines cross. Things go straight on the way they came in, so the lines pass through each other without mixing.
+- Something set straight onto it goes the way it faces.
+- Removed Attam.
+
 ## Alpha v0.1.243: Highland Industry VI: the Bucket Elevator
 
 - **Bucket Elevator:** stack them into a column, up to 64 high.

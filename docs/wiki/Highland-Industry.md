@@ -1,6 +1,6 @@
 # Highland Industry
 
-*Part one, "Wheels and Shafts", Alpha v0.1.222. Part two, "Crank, Hammer and Harvest", Alpha v0.1.223. Part three: the Bore Rig (Alpha v0.1.224), belts and chutes (v0.1.225), the winnowing fan (v0.1.226), the Delving Frame and the Spoil Vault (v0.1.227), the Stone Grinder, Pebble Paving and the Void link (v0.1.228). The Power Update (v0.1.229). Part four: the Bellows (v0.1.230), the Screw Press (v0.1.231) and the Mixing Vat (v0.1.232). Part five begins with the Lift Winch (v0.1.233), the Turntable (v0.1.234) and Platform Stops (v0.1.235). Part six begins with the Sorting Gate (v0.1.236), the Millwright's Bench (v0.1.237), the Chest Gauge (v0.1.238), the Shaft Clutch (v0.1.239), the Rock Breaker (v0.1.240), the Block Setter (v0.1.241), the Gleaner (v0.1.242) and the Bucket Elevator (v0.1.243).*
+*Part one, "Wheels and Shafts", Alpha v0.1.222. Part two, "Crank, Hammer and Harvest", Alpha v0.1.223. Part three: the Bore Rig (Alpha v0.1.224), belts and chutes (v0.1.225), the winnowing fan (v0.1.226), the Delving Frame and the Spoil Vault (v0.1.227), the Stone Grinder, Pebble Paving and the Void link (v0.1.228). The Power Update (v0.1.229). Part four: the Bellows (v0.1.230), the Screw Press (v0.1.231) and the Mixing Vat (v0.1.232). Part five begins with the Lift Winch (v0.1.233), the Turntable (v0.1.234) and Platform Stops (v0.1.235). Part six begins with the Sorting Gate (v0.1.236), the Millwright's Bench (v0.1.237), the Chest Gauge (v0.1.238), the Shaft Clutch (v0.1.239), the Rock Breaker (v0.1.240), the Block Setter (v0.1.241), the Gleaner (v0.1.242), the Bucket Elevator (v0.1.243) and the Belt Crossing (v0.1.244).*
 
 Inspired by the feel of mechanical-power mods like Create, Better Than Wolves and IndustrialCraft, done our own way: our own names, code and art.
 
@@ -321,6 +321,17 @@ A timber casing with buckets climbing a belt inside. Belts only carry things on 
 - What a **belt, chute or machine puts into the bottom** block is lifted to the top and passed into whatever the top one faces: a chest, a belt, a chute or a machine. If that space is open air, it's **tipped out** there.
 - The column **turns with an axle or housing beside any of its blocks**, and passes the turning up, down and sideways. Each block draws a belt's share of power. With no power it takes nothing in.
 - Ideas: lift ore from a delving frame's vault chute up to a smelting floor; carry a harvest up to a loft of chests; feed a fan or a bench from below.
+
+## The Belt Crossing (v0.1.244)
+
+**Craft:** four Conveyor Belts round a Cobalt Ingot (belts above, below and either side of it).
+
+A square of belting where **two belt lines cross**.
+
+- Things **go straight on the way they came in**, so one line runs east-west through it and another north-south, without mixing.
+- Something put straight onto it (by a chute, machine or chest) goes the way the crossing faces.
+- It turns with the belts that join it and draws a belt's share of power.
+- Pair it with a Sorting Gate for neat layouts: sort one kind off to the side, and carry it across the main line further on.
 
 ## The kiln
 

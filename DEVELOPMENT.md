@@ -138,6 +138,7 @@ section per fix (what broke, where, what must stay). Read the newest ones before
 - v0.1.241 Highland Industry VI: the Block Setter, and chutes fixed.
 - v0.1.242 Highland Industry VI: the Gleaner.
 - v0.1.243 Highland Industry VI: the Bucket Elevator.
+- v0.1.244 Highland Industry VI: the Belt Crossing.
 - Next: Highland Minds (smarter monsters), and co-op sharing for sorting gates and benches; inspired by Create, Better Than Wolves and IndustrialCraft, all in our own names and code. Then Highland Minds for monsters.
 - Then:
   brewing and the copper still, pack sync and Server Textures for servers.
