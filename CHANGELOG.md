@@ -18,6 +18,12 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.246: co-op for sorting gates and benches
+
+- **Co-op:** what a **Sorting Gate** sorts out and the recipe a **Millwright's Bench** has learned are now shared with everyone in the game.
+- They're shared when they change, and with anyone who joins, so all players see the same set-up.
+- Removed Attam.
+
 ## Alpha v0.1.245: Highland Industry VI: the Belt Trip
 
 - **Belt Trip:** a piece of belt with a timber flap. While something rides over it, Marshdust wire beside it gets a full signal.

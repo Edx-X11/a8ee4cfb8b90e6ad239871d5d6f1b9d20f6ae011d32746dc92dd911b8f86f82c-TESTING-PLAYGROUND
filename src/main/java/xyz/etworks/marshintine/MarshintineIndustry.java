@@ -128,6 +128,9 @@ import static org.lwjgl.opengl.GL11.*;
  *
  * <p><b>Alpha v0.1.245 the Belt Trip.</b> A piece of belt with a little timber flap: while something rides over it,
  * Marshdust wire beside it gets a full signal (through the gauges' signal map).</p>
+ *
+ * <p><b>Alpha v0.1.246 co-op.</b> What each Sorting Gate sorts out ("sort") and each Millwright's Bench's recipe
+ * ("bench") are shared with co-op players like chests are: sent when they change, and all of them when someone joins.</p>
  */
 public final class MarshintineIndustry {
     private MarshintineIndustry() {}
@@ -688,6 +691,8 @@ public final class MarshintineIndustry {
         cw.setBlockId(p[0], p[1], p[2], id); cw.setMeta(p[0], p[1], p[2], meta);
         if (id == SORTER) SORTS.remove(MarshintineStorage.chestKey(p[0], p[1], p[2]));   /* v0.1.236 a new gate starts empty */
         if (id == BENCH) BENCHES.remove(MarshintineStorage.chestKey(p[0], p[1], p[2]));   /* v0.1.237 and a new bench knows no recipe */
+        if (id == SORTER) shareSort(app, MarshintineStorage.chestKey(p[0], p[1], p[2]));   /* v0.1.246 and co-op hears it */
+        if (id == BENCH) shareBench(app, MarshintineStorage.chestKey(p[0], p[1], p[2]));
         if (app.net != null) app.net.sendBlock(p[0], p[1], p[2], id);
         app.consumeHeld(); SoundEngine.playBlock(id, false); app.swingTimer = 1f; solveT = 0f;
         return true;
@@ -725,18 +730,18 @@ public final class MarshintineIndustry {
                 int[] l = layoutRecipe(ids, held, BetaMenuSystem::probeRecipe);
                 if (l == null) l = learn(MarshintineRecipeGuide.totals(ids, counts), held, BetaMenuSystem::probeRecipe);
                 if (l == null) { app.chat.addMessage("THE MILLWRIGHT'S BENCH: IT CAN'T WORK OUT HOW TO MAKE " + itemName(held) + ". LAY THE RECIPE OUT IN THE TOP-LEFT OF THE CHEST ON TOP, AS ON A CRAFTING TABLE"); return; }
-                BENCHES.put(ck, l); solveT = 0f; SoundEngine.playBlock(PLANKS, false);
+                BENCHES.put(ck, l); shareBench(app, ck); solveT = 0f; SoundEngine.playBlock(PLANKS, false);
                 app.chat.addMessage("THE MILLWRIGHT'S BENCH: IT WILL MAKE " + l[10] + " " + itemName(l[9]) + " FROM " + needsText(l));
                 return;
             }
-            if (MarshintineStaging.sneaking && r != null) { BENCHES.remove(ck); solveT = 0f; app.chat.addMessage("THE MILLWRIGHT'S BENCH: IT HAS FORGOTTEN ITS RECIPE"); return; }
+            if (MarshintineStaging.sneaking && r != null) { BENCHES.remove(ck); shareBench(app, ck); solveT = 0f; app.chat.addMessage("THE MILLWRIGHT'S BENCH: IT HAS FORGOTTEN ITS RECIPE"); return; }
             app.chat.addMessage("THE MILLWRIGHT'S BENCH: " + (r == null ? "NO RECIPE. LAY ONE OUT IN THE TOP-LEFT OF THE CHEST ON TOP, AS ON A CRAFTING TABLE, THEN USE THE BENCH HOLDING ONE OF WHAT IT MAKES" : "MAKING " + r[10] + " " + itemName(r[9]) + " FROM " + needsText(r) + " EVERY " + fmt(BENCH_SECONDS) + " SECONDS AT FULL SPEED. SNEAK AND USE IT EMPTY-HANDED TO CLEAR IT") + " (" + power + ")");
             return;
         }
         if (flat == SORTER) {   /* v0.1.236 set what it sorts out, or clear it */
             int had = SORTS.getOrDefault(ck, 0);
-            if (held > 0 && !BetaMenuSystem.tagged(held)) { SORTS.put(ck, held); app.chat.addMessage("THE SORTING GATE: SORTING OUT " + itemName(held) + ". THOSE TURN OFF TO ITS RIGHT, EVERYTHING ELSE CARRIES ON"); SoundEngine.playBlock(PLANKS, false); return; }
-            if (MarshintineStaging.sneaking && had > 0) { SORTS.remove(ck); app.chat.addMessage("THE SORTING GATE: SORTING NOTHING NOW. EVERYTHING CARRIES STRAIGHT ON"); return; }
+            if (held > 0 && !BetaMenuSystem.tagged(held)) { SORTS.put(ck, held); shareSort(app, ck); app.chat.addMessage("THE SORTING GATE: SORTING OUT " + itemName(held) + ". THOSE TURN OFF TO ITS RIGHT, EVERYTHING ELSE CARRIES ON"); SoundEngine.playBlock(PLANKS, false); return; }
+            if (MarshintineStaging.sneaking && had > 0) { SORTS.remove(ck); shareSort(app, ck); app.chat.addMessage("THE SORTING GATE: SORTING NOTHING NOW. EVERYTHING CARRIES STRAIGHT ON"); return; }
             app.chat.addMessage("THE SORTING GATE: " + (had > 0 ? "SORTING OUT " + itemName(had) + " TO ITS RIGHT. SNEAK AND USE IT EMPTY-HANDED TO CLEAR IT" : "SORTING NOTHING. USE IT HOLDING SOMETHING TO SORT THAT OUT") + " (" + power + ")");
             return;
         }
@@ -1330,6 +1335,28 @@ public final class MarshintineIndustry {
         if (l.size() > 6) sb.append(" AND ").append(l.size() - 6).append(" MORE KINDS");
         sb.append(". HOLD SOMETHING AND USE IT TO TAKE A STACK");
         app.chat.addMessage(sb.toString());
+    }
+
+    // ---- co-op: sorting gates and benches (v0.1.246) ------------------------------------------------------------------
+    /** The shared record for a gate: what it sorts out, or null when nothing. */
+    public static int[] sortRecord(String key) { Integer v = SORTS.get(key); return v == null || v <= 0 ? null : new int[]{v}; }
+    /** The shared record for a bench: its 11 numbers, or null when it knows no recipe. */
+    public static int[] benchRecord(String key) { int[] r = BENCHES.get(key); return r == null ? null : r.clone(); }
+    static void shareSort(MarshintineGameApp app, String key) { if (app.social != null) app.social.industryChanged("sort", key, sortRecord(key)); }
+    static void shareBench(MarshintineGameApp app, String key) { if (app.social != null) app.social.industryChanged("bench", key, benchRecord(key)); }
+    /** A gate record from co-op: kept only when it names a real item; null clears it. */
+    public static void applySort(String key, int[] v) {
+        if (key == null) return;
+        if (v == null || v.length != 1 || v[0] <= 0 || MarshintineItemRegistry.get(v[0]) == null) { SORTS.remove(key); return; }
+        SORTS.put(key, v[0]);
+    }
+    /** A bench record from co-op: kept only when it's a whole recipe of real things; null clears it. */
+    public static void applyBench(String key, int[] v) {
+        if (key == null) return;
+        if (v == null || v.length != 11 || v[9] <= 0 || v[10] <= 0 || MarshintineItemRegistry.get(v[9]) == null) { BENCHES.remove(key); return; }
+        for (int i = 0; i < 9; i++) if (v[i] < 0 || v[i] > 0 && MarshintineItemRegistry.get(v[i]) == null) { BENCHES.remove(key); return; }
+        if (needs(v).isEmpty()) { BENCHES.remove(key); return; }
+        BENCHES.put(key, v.clone());
     }
 
     // ---- the belt trip (v0.1.245) ---------------------------------------------------------------------------------------

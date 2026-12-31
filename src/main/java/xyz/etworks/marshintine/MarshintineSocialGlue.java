@@ -102,6 +102,8 @@ final class MarshintineSocialGlue {
             else if ("rule".equals(ns) && "difficulty".equals(key)) { GameOptions.serverDifficulty = v != null && v.length == 1 && v[0] >= 0 && v[0] <= 3 ? v[0] : -1; }   // v0.1.34: the server's difficulty, for this visit only
             else if ("gen".equals(ns) && "preset".equals(key) && v != null && v.length == 1) { app.chunkWorld.settings().preset = v[0]; MarshintinePresets.applyTo(app.chunkWorld.settings()); MarshintineTerrainGen.active = app.chunkWorld.settings(); }   // v0.1.20
             else if ("gen".equals(ns) && v != null && v.length == 1) { app.chunkWorld.settings().genVersion = v[0]; MarshintineTerrainGen.active = app.chunkWorld.settings(); }   // v0.1.14: the host's terrain version
+            else if ("sort".equals(ns)) MarshintineIndustry.applySort(key, v);   /* v0.1.246 what a sorting gate sorts out */
+            else if ("bench".equals(ns)) MarshintineIndustry.applyBench(key, v);   /* v0.1.246 a millwright's bench's recipe */
             else if ("chest".equals(ns)) {
                 if (v == null) { app.menu.chestIds.remove(key); app.menu.chestCounts.remove(key); }
                 else if (v.length == 54) { app.menu.chestIds.put(key, java.util.Arrays.copyOfRange(v, 0, 27)); app.menu.chestCounts.put(key, java.util.Arrays.copyOfRange(v, 27, 54)); }
@@ -114,6 +116,8 @@ final class MarshintineSocialGlue {
             m.put(new String[]{"rule", "difficulty"}, new int[]{GameOptions.difficulty});   // v0.1.34: guests play at the host's difficulty
             for (java.util.Map.Entry<String, int[]> e : app.display.data.entrySet()) m.put(new String[]{"disp", e.getKey()}, e.getValue().clone());
             for (java.util.Map.Entry<String, int[]> e : MarshintineMasonry.allRecords().entrySet()) m.put(new String[]{"carve", e.getKey()}, e.getValue());   /* v0.1.160 */
+            for (String k : new java.util.ArrayList<>(MarshintineIndustry.SORTS.keySet())) { int[] r = MarshintineIndustry.sortRecord(k); if (r != null) m.put(new String[]{"sort", k}, r); }   /* v0.1.246 */
+            for (String k : new java.util.ArrayList<>(MarshintineIndustry.BENCHES.keySet())) { int[] r = MarshintineIndustry.benchRecord(k); if (r != null) m.put(new String[]{"bench", k}, r); }   /* v0.1.246 */
             for (java.util.Map.Entry<String, int[]> e : MarshintineItemNames.allRecords().entrySet()) m.put(new String[]{"iname", e.getKey()}, e.getValue());   /* v0.1.162 */
             for (java.util.Map.Entry<String, int[]> e : app.menu.chestIds.entrySet()) { if (MarshintineStorage.personal(e.getKey())) continue; int[] c = chestRecord(e.getKey()); if (c != null) m.put(new String[]{"chest", e.getKey()}, c); }
             return m;
@@ -130,6 +134,8 @@ final class MarshintineSocialGlue {
 
     /** v0.1.13: tells co-op players that a container's contents changed. */
     void containerChanged(String key) { if (coop != null && !MarshintineStorage.personal(key)) coop.sendKv("chest", key, chestRecord(key)); }
+    /** v0.1.246: tells co-op players that a sorting gate's setting or a bench's recipe changed (value null = cleared). */
+    void industryChanged(String ns, String key, int[] v) { if (coop != null) coop.sendKv(ns, key, v); }
     /** v0.1.13: tells co-op players that a display block changed. */
     void displayChanged(String key, int[] v) { if (coop != null) coop.sendKv("disp", key, v); }
 

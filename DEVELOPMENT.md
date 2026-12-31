@@ -140,7 +140,8 @@ section per fix (what broke, where, what must stay). Read the newest ones before
 - v0.1.243 Highland Industry VI: the Bucket Elevator.
 - v0.1.244 Highland Industry VI: the Belt Crossing.
 - v0.1.245 Highland Industry VI: the Belt Trip.
-- Next: Highland Minds (smarter monsters), and co-op sharing for sorting gates and benches; inspired by Create, Better Than Wolves and IndustrialCraft, all in our own names and code. Then Highland Minds for monsters.
+- v0.1.246 co-op for sorting gates and benches.
+- Next: Highland Minds (smarter monsters); inspired by Create, Better Than Wolves and IndustrialCraft, all in our own names and code. Then Highland Minds for monsters.
 - Then:
   brewing and the copper still, pack sync and Server Textures for servers.
 - Before release: **Profiles and Stores**. Store builds for Steam (Steamworks), Epic (Epic Online Services), GOG

@@ -232,6 +232,7 @@ A piece of belt with a timber arch over it. Put it in a belt line: it turns with
 - Put a belt, chest, chute or machine on its right to catch what it sorts out.
 - **Sneak and use it empty-handed** to clear it. Use it empty-handed to see what it's set to.
 - Named or enchanted things are never sorted out, the same as belts never put them into chests.
+- **In co-op** (from v0.1.246) everyone sees the same setting: it is shared when it changes, and with anyone who joins.
 - Chain several gates to sort out several kinds of thing.
 
 ## The Millwright's Bench (v0.1.237)
@@ -249,6 +250,7 @@ A workbench that **crafts by itself**.
 - Recipes are saved with the realm. Sneak and use it empty-handed to make it forget. Use it empty-handed to hear what it makes.
 - Each batch is checked against the game's own recipes, so it never makes anything you couldn't craft yourself.
 - Things a recipe would hand back, such as an empty bucket, are not returned.
+- **In co-op** (from v0.1.246) the recipe a bench has learned is shared with everyone, when it changes and with anyone who joins.
 
 (The masonry Joiner's Bench is something else: a decorative carving bench.)
 
