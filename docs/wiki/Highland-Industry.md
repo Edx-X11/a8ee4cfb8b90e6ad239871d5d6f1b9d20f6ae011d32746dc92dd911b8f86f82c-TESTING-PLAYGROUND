@@ -1,6 +1,6 @@
 # Highland Industry
 
-*Part one, "Wheels and Shafts", Alpha v0.1.222. Part two, "Crank, Hammer and Harvest", Alpha v0.1.223. Part three: the Bore Rig (Alpha v0.1.224), belts and chutes (v0.1.225), the winnowing fan (v0.1.226), the Delving Frame and the Spoil Vault (v0.1.227), the Stone Grinder, Pebble Paving and the Void link (v0.1.228). The Power Update (v0.1.229). Part four: the Bellows (v0.1.230), the Screw Press (v0.1.231) and the Mixing Vat (v0.1.232). Part five begins with the Lift Winch (v0.1.233), the Turntable (v0.1.234) and Platform Stops (v0.1.235). Part six begins with the Sorting Gate (v0.1.236), the Millwright's Bench (v0.1.237) and the Chest Gauge (v0.1.238).*
+*Part one, "Wheels and Shafts", Alpha v0.1.222. Part two, "Crank, Hammer and Harvest", Alpha v0.1.223. Part three: the Bore Rig (Alpha v0.1.224), belts and chutes (v0.1.225), the winnowing fan (v0.1.226), the Delving Frame and the Spoil Vault (v0.1.227), the Stone Grinder, Pebble Paving and the Void link (v0.1.228). The Power Update (v0.1.229). Part four: the Bellows (v0.1.230), the Screw Press (v0.1.231) and the Mixing Vat (v0.1.232). Part five begins with the Lift Winch (v0.1.233), the Turntable (v0.1.234) and Platform Stops (v0.1.235). Part six begins with the Sorting Gate (v0.1.236), the Millwright's Bench (v0.1.237), the Chest Gauge (v0.1.238) and the Shaft Clutch (v0.1.239).*
 
 Inspired by the feel of mechanical-power mods like Create, Better Than Wolves and IndustrialCraft, done our own way: our own names, code and art.
 
@@ -263,6 +263,17 @@ A timber plaque with a dial. **Place it while looking at a chest** (or at a mach
 - Against a machine, it reads how full the machine's input and output are.
 - Use it to hear the exact figure.
 - Ideas: stop a bore or a harvester when its chest is nearly full; light a lamp when the bench's input chest runs empty; open a gate when a vault feed fills up.
+
+## The Shaft Clutch (v0.1.239)
+
+**Craft:** a Timber Axle, Marshdust and a Timber Axle, in a row.
+
+Two shaft halves meeting in iron jaws, in a timber yoke. It's placed like an axle, along the face you click, and **passes the turning on like one**.
+
+- **Power it with Marshdust** (a lever, a wire, a torch, or a Chest Gauge's signal) and it **lets go**: the shaft beyond it stops. Take the signal away and it engages again.
+- The machines on the far side stop drawing power while it's let go, so the near side has more to spare.
+- **Self-stopping machines:** put a Chest Gauge on a machine's output chest, run its wire to a clutch in that machine's shaft, and the machine stops when its chest fills and starts again when you empty it. (A gauge only gives a signal when its chest has something in it, so add a Marshdust torch to invert it, or use a repeater for a delay, to set where it stops.)
+- Use it to hear whether it's engaged.
 
 ## The kiln
 

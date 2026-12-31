@@ -33,6 +33,7 @@ public final class MarshintineRecipeGuide {
             "13AAB",
             "13ABB",
             "13ABC",
+            "13ABA",   /* v0.1.239 the shaft clutch */
             "21AA",
             "21AB",
             "22AAAA",

@@ -1180,4 +1180,5 @@ game.register_items([
     { id: 1303, key: "sorting_gate", name: "SORTING GATE", icon: [14, 65548], stack: 64, category: :building_materials },
     { id: 1304, key: "millwrights_bench", name: "MILLWRIGHT'S BENCH", icon: [15, 65548], stack: 64, category: :building_materials },
     { id: 1305, key: "chest_gauge", name: "CHEST GAUGE", icon: [0, 65549], stack: 64, category: :building_materials },
+    { id: 1306, key: "shaft_clutch", name: "SHAFT CLUTCH", icon: [1, 65549], stack: 64, category: :building_materials },
 ])

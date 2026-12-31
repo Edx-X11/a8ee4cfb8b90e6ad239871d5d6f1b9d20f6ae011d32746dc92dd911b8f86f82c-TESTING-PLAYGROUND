@@ -18,6 +18,13 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.239: Highland Industry VI: the Shaft Clutch
+
+- **Shaft Clutch:** an axle that lets go while Marshdust powers it, so the shaft beyond stops.
+- Pair it with a Chest Gauge and a machine can stop itself when its chest is full.
+- The recipe guide now knows recipes laid out as "axle, something, axle" in a row.
+- Removed Attam.
+
 ## Alpha v0.1.238: Highland Industry VI: the Chest Gauge
 
 - **Chest Gauge:** a timber plaque with a dial. Place it facing a chest or a machine.
