@@ -1,6 +1,6 @@
 # Highland Industry
 
-*Part one, "Wheels and Shafts", Alpha v0.1.222. Part two, "Crank, Hammer and Harvest", Alpha v0.1.223. Part three: the Bore Rig (Alpha v0.1.224), belts and chutes (v0.1.225), the winnowing fan (v0.1.226), the Delving Frame and the Spoil Vault (v0.1.227), the Stone Grinder, Pebble Paving and the Void link (v0.1.228). The Power Update (v0.1.229). Part four: the Bellows (v0.1.230), the Screw Press (v0.1.231) and the Mixing Vat (v0.1.232). Part five begins with the Lift Winch (v0.1.233), the Turntable (v0.1.234) and Platform Stops (v0.1.235). Part six begins with the Sorting Gate (v0.1.236) and the Millwright's Bench (v0.1.237).*
+*Part one, "Wheels and Shafts", Alpha v0.1.222. Part two, "Crank, Hammer and Harvest", Alpha v0.1.223. Part three: the Bore Rig (Alpha v0.1.224), belts and chutes (v0.1.225), the winnowing fan (v0.1.226), the Delving Frame and the Spoil Vault (v0.1.227), the Stone Grinder, Pebble Paving and the Void link (v0.1.228). The Power Update (v0.1.229). Part four: the Bellows (v0.1.230), the Screw Press (v0.1.231) and the Mixing Vat (v0.1.232). Part five begins with the Lift Winch (v0.1.233), the Turntable (v0.1.234) and Platform Stops (v0.1.235). Part six begins with the Sorting Gate (v0.1.236), the Millwright's Bench (v0.1.237) and the Chest Gauge (v0.1.238).*
 
 Inspired by the feel of mechanical-power mods like Create, Better Than Wolves and IndustrialCraft, done our own way: our own names, code and art.
 
@@ -251,6 +251,18 @@ A workbench that **crafts by itself**.
 - Things a recipe would hand back, such as an empty bucket, are not returned.
 
 (The masonry Joiner's Bench is something else: a decorative carving bench.)
+
+## The Chest Gauge (v0.1.238)
+
+**Craft:** Marshdust in the top middle, Timber Planks either side of Glass, and a Cobalt Ingot in the bottom middle.
+
+A timber plaque with a dial. **Place it while looking at a chest** (or at a machine), so it faces that chest.
+
+- Its **needle** shows how full the chest is: hard left when empty, upright at half, hard right when full.
+- **Marshdust wire** beside it gets a signal of **1 to 15** by how full the chest is, and none when it's empty. Each slot counts against its own stack size, so a slot holding one sword is as full as a slot of 64 pebbles.
+- Against a machine, it reads how full the machine's input and output are.
+- Use it to hear the exact figure.
+- Ideas: stop a bore or a harvester when its chest is nearly full; light a lamp when the bench's input chest runs empty; open a gate when a vault feed fills up.
 
 ## The kiln
 

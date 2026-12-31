@@ -101,6 +101,9 @@ import static org.lwjgl.opengl.GL11.*;
  * chest on top, as on a crafting table (or just put in enough for one), then use the bench holding one of what you want:
  * it reads the layout (or works the recipe out with the recipe guide's search) and keeps it. Driven by an axle (load 3), it makes one batch every four seconds at full speed into the chest (or the
  * belt or chute) below.</p>
+ *
+ * <p><b>Alpha v0.1.238 the Chest Gauge.</b> Set against a chest (or a machine): its needle shows how full it is, and it
+ * gives Marshdust wire beside it a signal of 1 to 15 by how full (none when it's empty).</p>
  */
 public final class MarshintineIndustry {
     private MarshintineIndustry() {}
@@ -121,6 +124,7 @@ public final class MarshintineIndustry {
     public static final int STOP = 1302, PLATFORM_REACH = 32;   /* v0.1.235 */
     public static final int SORTER = 1303;   /* v0.1.236 */
     public static final int BENCH = 1304;   /* v0.1.237 */
+    public static final int GAUGE = 1305;   /* v0.1.238 */
     public static final float BENCH_LOAD = 3f, BENCH_SECONDS = 4f;
     public static final float STOP_LOAD = 3f, PLATFORM_SPEED = 2.5f, PLATFORM_WAIT = 2f;
     public static final int WINCH_REACH = 48;
@@ -160,7 +164,7 @@ public final class MarshintineIndustry {
     public static final int CAPACITY = 64;
     static final int W = MarshintineHome.T_WOOD, S = MarshintineHome.T_STONE, C = MarshintineHome.T_CLOTH, M = MarshintineLanterns.T_METAL;
 
-    public static boolean owns(int id) { return id >= FIRST && id <= LAST || id == BORE || id == BELT || id == CHUTE || id == FAN || id == DELVER || id == VAULT || id == GRINDER || id >= BIOGEN && id <= TURBINE || id == BELLOWS || id == PRESS || id == VAT || id == WINCH || id == TURNTABLE || id == STOP || id == SORTER || id == BENCH; }
+    public static boolean owns(int id) { return id >= FIRST && id <= LAST || id == BORE || id == BELT || id == CHUTE || id == FAN || id == DELVER || id == VAULT || id == GRINDER || id >= BIOGEN && id <= TURBINE || id == BELLOWS || id == PRESS || id == VAT || id == WINCH || id == TURNTABLE || id == STOP || id == SORTER || id == BENCH || id == GAUGE; }
     public static boolean isMachine(int id) { return id == MILLSTONE || id == SAW || id == HAMMER || id == HARVESTER || id == BORE || id == FAN || id == DELVER || id == GRINDER || id == COMPOSTER || id == BELLOWS || id == PRESS || id == VAT || id == WINCH || id == TURNTABLE || id == STOP || id == BENCH; }
     /** Items whose icons are drawn here (the grits and pebbles), as well as every industry block. */
     public static boolean drawsIcon(int id) { return owns(id) || isGrit(id) || id == PEBBLES; }
@@ -199,6 +203,9 @@ public final class MarshintineIndustry {
                 MarshintineFlatBlocks.SHAPE_CUBE, false, PLANKS, PLANKS, 0));
         MarshintineFlatBlocks.def(new MarshintineFlatBlocks.Def(FAN, "winnowing_fan", "WINNOWING FAN", CARRIER, W, W, W,   /* v0.1.226 */
                 "Craft: Timber Planks over Timber Planks, a Timber Axle and Timber Planks, over Timber Planks, a Cobalt Ingot and Timber Planks. Driven by an axle (load 2): blows loose things along six blocks. Past water it washes them, past fire or lava it bakes them",
+                MarshintineFlatBlocks.SHAPE_CUBE, false, PLANKS, PLANKS, 0));
+        MarshintineFlatBlocks.def(new MarshintineFlatBlocks.Def(GAUGE, "chest_gauge", "CHEST GAUGE", WALK, W, W, W,   /* v0.1.238 */
+                "Craft: Marshdust over Timber Planks either side of Glass, over a Cobalt Ingot. Set it facing a chest or a machine: its needle shows how full it is, and Marshdust wire beside it gets a signal of 1 to 15 by how full",
                 MarshintineFlatBlocks.SHAPE_CUBE, false, PLANKS, PLANKS, 0));
         MarshintineFlatBlocks.def(new MarshintineFlatBlocks.Def(BENCH, "millwrights_bench", "MILLWRIGHT'S BENCH", CARRIER, W, W, W,   /* v0.1.237 */
                 "Craft: three Timber Planks over a Cobalt Ingot, a Chest and a Cobalt Ingot, over three Timber Planks. Crafts by itself: lay a recipe out in the top-left of the chest on top, as on a crafting table, use the bench holding one of what it makes, and driven by an axle (load 3) it makes it every four seconds into the chest, belt or chute below",
@@ -259,6 +266,7 @@ public final class MarshintineIndustry {
         if (h != 3 || w != 3) return null;
         if (planks(p[0]) && p[1] == COBALT && planks(p[2]) && planks(p[3]) && p[4] == BELT && planks(p[5]) && planks(p[6]) && planks(p[7]) && planks(p[8])) return new int[]{SORTER, 1};   /* v0.1.236 */
         if (planks(p[0]) && planks(p[1]) && planks(p[2]) && p[3] == COBALT && p[4] == CHEST && p[5] == COBALT && planks(p[6]) && planks(p[7]) && planks(p[8])) return new int[]{BENCH, 1};   /* v0.1.237 */
+        if (p[0] == 0 && p[1] == GAUGE_DUST && p[2] == 0 && planks(p[3]) && p[4] == GLASS && planks(p[5]) && p[6] == 0 && p[7] == COBALT && p[8] == 0) return new int[]{GAUGE, 1};   /* v0.1.238 */
         int c = p[4];
         if (c == AXLE) {
             boolean ring = true; for (int i : new int[]{0, 1, 2, 3, 5, 6, 7, 8}) if (!planks(p[i])) ring = false;
@@ -529,6 +537,7 @@ public final class MarshintineIndustry {
         if (app.chunkWorld == null) return;
         World w = of(app);
         NETS.clear();   /* v0.1.228 networks are looked up afresh each frame */
+        GAUGE_LEVEL = NEXT_GAUGE; NEXT_GAUGE = new ConcurrentHashMap<>();   /* v0.1.238 last frame's gauges are what the wires see */
         DECKS.values().removeIf(d -> !d.seen); for (Deck d : DECKS.values()) { d.seen = false; d.dx = d.dy = d.dz = 0; }   /* v0.1.235 a deck goes when its stops do */
         sun = sunlight(app);   /* v0.1.229 */
         MarshintineKilns.industryWorld = app.chunkWorld;   /* v0.1.230 */
@@ -550,6 +559,7 @@ public final class MarshintineIndustry {
                 if (gb.empty()) BOXES.remove(gk);
                 continue;
             }
+            if (f == GAUGE) { int lv = gaugeLevel(app, p[0], p[1], p[2]); if (lv > 0) NEXT_GAUGE.put(key(p[0], p[1], p[2]), lv); continue; }   /* v0.1.238 */
             if (!isMachine(f)) continue;
             if (f == HARVESTER) { harvest(app, p[0], p[1], p[2], s, dt); continue; }   /* v0.1.223 */
             if (f == BORE) { boreTick(app, p[0], p[1], p[2], s, dt); continue; }   /* v0.1.224 */
@@ -626,6 +636,7 @@ public final class MarshintineIndustry {
         }
         if (flat == BORE) { app.chat.addMessage(describe(BORES.get(ck), power)); return; }   /* v0.1.224 */
         if (flat == DELVER) { app.chat.addMessage(describeDelve(DELVES.get(ck), y, power)); return; }   /* v0.1.227 */
+        if (flat == GAUGE) { int[] f = front(app.chunkWorld.getMeta(x, y, z)); float fill = fillOf(app, x + f[0], y, z + f[1]); app.chat.addMessage("THE CHEST GAUGE: " + (fill < 0 ? "IT READS NOTHING. SET IT AGAINST A CHEST OR A MACHINE" : Math.round(fill * 100) + "% FULL, A SIGNAL OF " + level(fill))); return; }   /* v0.1.238 */
         if (flat == BENCH) {   /* v0.1.237 learn a recipe from the chest above, clear it, or say what it makes */
             int[] r = BENCHES.get(ck);
             if (held > 0) {
@@ -1224,6 +1235,35 @@ public final class MarshintineIndustry {
         if (l.size() > 6) sb.append(" AND ").append(l.size() - 6).append(" MORE KINDS");
         sb.append(". HOLD SOMETHING AND USE IT TO TAKE A STACK");
         app.chat.addMessage(sb.toString());
+    }
+
+    // ---- the chest gauge (v0.1.238) ------------------------------------------------------------------------------------
+    static final int GAUGE_DUST = MarshintineNewBlocks.MARSHDUST_WIRE;
+    /** Each gauge's signal (1..15) by its place; the wires read the last frame's. */
+    static volatile Map<Long, Integer> GAUGE_LEVEL = new ConcurrentHashMap<>();
+    static Map<Long, Integer> NEXT_GAUGE = new ConcurrentHashMap<>();
+    /** The signal a gauge here gives (0 when there's none): read by the Marshdust wires. */
+    public static int gaugeAt(int x, int y, int z) { Map<Long, Integer> m = GAUGE_LEVEL; return m.isEmpty() ? 0 : m.getOrDefault(key(x, y, z), 0); }
+    /** How full a chest's slots are, 0..1 (each slot counted against its own stack size). */
+    public static float fill(int[] ids, int[] counts) {
+        if (ids == null || counts == null || ids.length == 0) return 0f;
+        float f = 0f;
+        for (int i = 0; i < ids.length; i++) if (ids[i] > 0 && counts[i] > 0) f += Math.min(1f, counts[i] / (float) Math.max(1, MarshintineItemRegistry.maxStack(ids[i])));
+        return f / ids.length;
+    }
+    /** The signal for how full: nothing when empty, 1 for a little, 15 when full. */
+    public static int level(float fill) { return fill <= 0f ? 0 : Math.max(1, Math.min(15, 1 + (int) Math.floor(fill * 14f + 1e-4f))); }
+    /** How full what's at (x, y, z) is, 0..1, or -1 when it's neither a chest nor a machine. */
+    static float fillOf(MarshintineGameApp app, int x, int y, int z) {
+        int b = app.chunkWorld.getBlockIfLoaded(x, y, z) & 0xFF, fl = app.chunkWorld.getFlatIfLoaded(x, y, z);
+        if (fl == 0 && MarshintineChests.isChest(b)) { String ck = MarshintineStorage.chestKey(x, y, z); int[] ids = app.menu.chestIds.get(ck); return ids == null ? 0f : fill(ids, app.menu.chestCounts.get(ck)); }
+        if (isMachine(fl)) { Box bx = BOXES.get(MarshintineStorage.chestKey(x, y, z)); return bx == null ? 0f : Math.min(1f, (bx.inCount + bx.outCount) / (2f * CAPACITY)); }
+        return -1f;
+    }
+    static int gaugeLevel(MarshintineGameApp app, int x, int y, int z) {
+        int[] f = front(app.chunkWorld.getMeta(x, y, z));
+        float fl = fillOf(app, x + f[0], y, z + f[1]);
+        return fl < 0 ? 0 : level(fl);
     }
 
     // ---- the millwright's bench (v0.1.237) ----------------------------------------------------------------------------------
@@ -1954,6 +1994,7 @@ public final class MarshintineIndustry {
 
     // ---- the look (sixteenths; drawn each frame so the turning parts turn) -------------------------------------------
     static final float[] BELTING = {0.36f, 0.26f, 0.19f}, SLAT = {0.24f, 0.17f, 0.12f}, ROSE = {0.86f, 0.55f, 0.58f}, HOT = {1f, 0.45f, 0.2f};
+    static final float[] DIAL = {0.92f, 0.88f, 0.76f}, NEEDLE = {0.55f, 0.12f, 0.10f};   /* v0.1.238 */
     static final float[] LEATHER = {0.46f, 0.3f, 0.2f};   /* v0.1.230 */
     static final float[] ROPE_TAN = {0.74f, 0.62f, 0.42f};   /* v0.1.233 */
     static final float[] COMPOST = {0.25f, 0.18f, 0.12f}, PANEL = {0.18f, 0.26f, 0.48f}, BLADE = {0.95f, 0.94f, 0.9f};   /* v0.1.229 */
@@ -1979,6 +2020,12 @@ public final class MarshintineIndustry {
             case HAMMER -> {
                 l.add(p(1, 0, 3, 15, 4, 13, S, STONE, 0.9f)); l.add(p(5, 4, 1, 11, 7, 7, M, IRON, 0.95f));   /* the bed and its anvil */
                 l.add(p(1, 4, 11, 4, 14, 14, W, DARK, 1f)); l.add(p(12, 4, 11, 15, 14, 14, W, DARK, 1f)); l.add(p(1, 12, 11, 15, 14, 14, W, OAK, 0.95f));   /* the frame the helve swings in */
+            }
+            case GAUGE -> {   /* v0.1.238 a timber plaque against the chest, a pale dial in an iron rim */
+                l.add(p(2, 2, 0, 14, 14, 2.5f, W, OAK, 1f));
+                l.add(p(3.5f, 3.5f, 2.5f, 12.5f, 12.5f, 3, C, DIAL, 1f));
+                l.add(p(3, 3, 2.4f, 12.5f, 3.6f, 3.3f, M, IRON, 1f)); l.add(p(3, 12.4f, 2.4f, 13, 13, 3.3f, M, IRON, 1f)); l.add(p(3, 3, 2.4f, 3.6f, 13, 3.3f, M, IRON, 1f)); l.add(p(12.4f, 3, 2.4f, 13, 13, 3.3f, M, IRON, 1f));
+                l.add(p(7.3f, 7.3f, 3, 8.7f, 8.7f, 3.6f, M, IRON, 1f));
             }
             case BENCH -> {   /* v0.1.237 a timber bench on four legs, a shelf under it, a vice at the front and a tool rack behind */
                 l.add(p(0, 11, 0, 16, 14, 16, W, OAK, 1f));
@@ -2230,6 +2277,13 @@ public final class MarshintineIndustry {
             }
             if (id == TURBINE) {   /* v0.1.229 three long blades, a third of a turn apart */
                 for (int k = 0; k < 3; k++) { glPushMatrix(); glTranslated(0.5, 0.5, 0.5); glRotatef(ang * 1.6f + k * 120f, 0, 0, 1); glTranslated(-0.5, -0.5, -0.5); MarshintineSwingLanterns.drawParts(lit(blade(), light)); glPopMatrix(); }
+            }
+            if (id == GAUGE) {   /* v0.1.238 the needle swings with how full the chest is */
+                int lv = gaugeAt(x, y, z);
+                glPushMatrix(); glTranslated(0.5, 0.5, 0.2); glRotatef(120f - lv * 16f, 0, 0, 1); glTranslated(-0.5, -0.5, -0.2);
+                List<float[]> nd = new ArrayList<>(); nd.add(p(7.6f, 8, 3.1f, 8.4f, 12, 3.5f, C, NEEDLE, 1f));
+                MarshintineSwingLanterns.drawParts(lit(nd, light));
+                glPopMatrix();
             }
             if (id == SORTER) {   /* v0.1.236 its slats run too */
                 List<float[]> sl = new ArrayList<>();

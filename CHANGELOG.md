@@ -18,6 +18,13 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.238: Highland Industry VI: the Chest Gauge
+
+- **Chest Gauge:** a timber plaque with a dial. Place it facing a chest or a machine.
+- Its needle shows how full the chest is, and **Marshdust wire** beside it gets a signal of 1 to 15 by how full it is.
+- Use it to stop a bore when its chest is nearly full, or to light a lamp when the bench's input runs dry.
+- Removed Attam.
+
 ## Alpha v0.1.237: Highland Industry VI: the Millwright's Bench
 
 - **Millwright's Bench:** a workbench that crafts by itself.

@@ -2,6 +2,7 @@
 
 | Version | Headline |
 |---|---|
+| 0.1.238 | Highland Industry VI: the Chest Gauge |
 | 0.1.237 | Highland Industry VI: the Millwright's Bench |
 | 0.1.236 | Highland Industry VI: the Sorting Gate |
 | 0.1.235 | Highland Industry V: Platform Stops |

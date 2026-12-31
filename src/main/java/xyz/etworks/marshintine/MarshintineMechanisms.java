@@ -74,6 +74,7 @@ public final class MarshintineMechanisms {
     /** Output level 0..15 of a v0.1.7 power source at (x,y,z): sensors and active detector rails. */
     public int sourceLevel(int x, int y, int z) {
         int b = md.id(x, y, z);
+        int gauge = MarshintineIndustry.gaugeAt(x, y, z); if (gauge > 0) return gauge;   /* v0.1.238 a chest gauge gives how full its chest is */
         if (b == SENSOR) return md.meta(x, y, z) & 15;
         if (b == RAIL) {
             int m = md.meta(x, y, z);
