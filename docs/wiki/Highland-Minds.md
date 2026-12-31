@@ -56,6 +56,21 @@ Each species has its own nature:
 - **Food:** holding what an animal likes stops it bolting on sight.
 - A hurt wild wolf still calls its pack on you, as before.
 
+## Monsters (v0.1.247)
+
+The night hunters (**Drovi, Skeleton Swordsmen, Draggs, Bog Slimes, Gaunt Miners**, and **Crag Spiders** in the dark) used to know where you were from eighteen blocks away, through rock. Now they have to sense you.
+
+| Sense | Range | Notes |
+|---|---|---|
+| **Sight** | 16 blocks (8 while you sneak) | Needs a clear line from its eyes to yours. Walls, hills and trees hide you. |
+| **Hearing** | 7 blocks walking, 14 sprinting | Your footsteps carry through rock. Sneaking is silent. |
+| **Touch** | 2.5 blocks | Anything right beside it, and whoever hits it. |
+
+- **Memory:** once it has sensed you, it remembers where for **12 seconds**. Out of sight, it goes to the **last place it sensed you** and looks about there, then gives up. Break the line of sight and move off quietly to lose it.
+- **Calling:** one that finds you calls its own kind within twelve blocks, and they come too. You'll hear the call.
+- **Backing off:** the living ones (**Lost Miners, Pale Miners, Crag Spiders, Draggs**) back off for a few seconds once when they're down to under three tenths of their health, then come back. The undead and the slimes fight to the end.
+- Paleskeers, the Pale and Lost Miners' own senses, the guardians and the bosses keep their own rules.
+
 ## Notes
 
 Farm animals aren't saved between sessions (only tamed wolves are), so a mind lasts as long as its animal does.

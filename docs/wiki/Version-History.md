@@ -2,6 +2,7 @@
 
 | Version | Headline |
 |---|---|
+| 0.1.247 | Highland Minds for monsters |
 | 0.1.246 | Co-op for sorting gates and millwright's benches |
 | 0.1.245 | Highland Industry VI: the Belt Trip |
 | 0.1.244 | Highland Industry VI: the Belt Crossing |

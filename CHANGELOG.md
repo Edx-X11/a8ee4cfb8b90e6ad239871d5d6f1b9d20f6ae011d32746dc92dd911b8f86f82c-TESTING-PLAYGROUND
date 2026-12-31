@@ -18,6 +18,14 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.247: Highland Minds for monsters
+
+- **The night hunters now have to sense you.** Drovi, Skeleton Swordsmen, Draggs, Bog Slimes, Gaunt Miners and Crag Spiders used to know where you were from 18 blocks away, through rock.
+- **Senses:** they see you within 16 blocks with a clear line (8 while you sneak). They hear your footsteps within 7 blocks, or 14 sprinting, and nothing while you sneak. Anything right beside them counts too.
+- **Memory:** they remember where they last sensed you for 12 seconds, go there and look about, then give up. Break the line of sight and slip away quietly.
+- **Calling and backing off:** one that finds you calls its own kind nearby. Hurt miners, spiders and Draggs back off for a moment before coming back.
+- Removed Attam.
+
 ## Alpha v0.1.246: co-op for sorting gates and benches
 
 - **Co-op:** what a **Sorting Gate** sorts out and the recipe a **Millwright's Bench** has learned are now shared with everyone in the game.

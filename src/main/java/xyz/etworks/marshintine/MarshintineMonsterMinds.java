@@ -1,0 +1,105 @@
+package xyz.etworks.marshintine;
+
+import java.util.Map;
+import java.util.WeakHashMap;
+
+/**
+ * Highland Minds for monsters (Alpha v0.1.247).
+ *
+ * <p>The night hunters (Drovi, Skeleton Swordsmen, Draggs, Bog Slimes, Gaunt Miners, and Crag Spiders in the dark) used
+ * to know where you were from eighteen blocks away, through rock. Now they have to sense you:</p>
+ * <ul>
+ *   <li><b>sight:</b> a clear line from their eyes to yours, within 16 blocks (8 while you sneak);</li>
+ *   <li><b>hearing:</b> your footsteps within 7 blocks, or 14 while you sprint (nothing while you sneak);</li>
+ *   <li><b>touch:</b> anything within two and a half blocks, and whoever hits them.</li>
+ * </ul>
+ * <p>Once they have sensed you they remember where for {@link #MEMORY} seconds: out of sight, they go to the last place
+ * they sensed you and look about there, then give up. One that finds you calls its own kind within twelve blocks.
+ * The living ones (miners, spiders and Draggs) back off for a few seconds when badly hurt, once, then come back; the
+ * undead and slimes fight on.</p>
+ *
+ * <p>Minds aren't saved: they live as long as the creature does, like the animals' (MarshintineMinds).</p>
+ */
+public final class MarshintineMonsterMinds {
+    private MarshintineMonsterMinds() {}
+
+    public static final double SIGHT = 16, SNEAK_SIGHT = 8, HEAR_WALK = 7, HEAR_SPRINT = 14, TOUCH = 2.5, CALL = 12;
+    public static final float MEMORY = 12f, RETREAT = 5f, LOOK_EVERY = 0.25f;
+
+    /** What a monster knows: where it last sensed you, how long ago, and whether it has already backed off once. */
+    public static final class Sense {
+        public double lx, ly, lz;
+        public float ago = 999f, check, retreat;
+        public boolean retreated;
+    }
+    static final Map<MarshintineGameApp.MobEntity, Sense> SENSES = new WeakHashMap<>();
+
+    /** Which creatures think this way. */
+    public static boolean senses(int kind) {
+        return kind == MarshintineHostiles.DROVI || kind == MarshintineHostiles.SKELETON || kind == MarshintineHostiles.DRAGGS
+                || kind == MarshintineHostiles.BOG_SLIME || kind == MarshintineHostiles.GAUNT_MINER || kind == MarshintineHostiles.CRAG_SPIDER;
+    }
+    /** Which back off when badly hurt: the living, not the undead, slimes or anything else. */
+    public static boolean fleesWhenHurt(int kind) {
+        return kind == MarshintineHostiles.LOST_MINER || kind == MarshintineHostiles.PALE_MINER || kind == MarshintineHostiles.CRAG_SPIDER || kind == MarshintineHostiles.DRAGGS;
+    }
+    public static double sightRange(boolean sneaking) { return sneaking ? SNEAK_SIGHT : SIGHT; }
+    public static double hearRange(boolean moving, boolean sneaking, boolean sprinting) { return !moving || sneaking ? 0 : sprinting ? HEAR_SPRINT : HEAR_WALK; }
+    /** Whether a monster this far away (three dimensions) senses you, given whether it has a clear line to you. */
+    public static boolean sensed(double dist, boolean clearLine, boolean moving, boolean sneaking, boolean sprinting) {
+        if (dist < TOUCH) return true;
+        if (dist < hearRange(moving, sneaking, sprinting)) return true;
+        return clearLine && dist < sightRange(sneaking);
+    }
+    /** It senses you at (x, y, z) now. */
+    public static void note(Sense s, double x, double y, double z) { s.lx = x; s.ly = y; s.lz = z; s.ago = 0f; }
+    /** Time passes. */
+    public static void step(Sense s, float dt) { s.ago += dt; if (s.retreat > 0) s.retreat = Math.max(0f, s.retreat - dt); }
+    public static boolean remembers(Sense s) { return s != null && s.ago < MEMORY; }
+    /** It remembers you but hasn't sensed you just now: it's going to where you were. */
+    public static boolean searching(Sense s) { return remembers(s) && s.ago > LOOK_EVERY * 2.5f; }
+    /** Whether it should start backing off: living, badly hurt (under three tenths of its health), and not yet once. */
+    public static boolean startsRetreat(Sense s, int kind, double hp, double maxHp) { return s != null && !s.retreated && fleesWhenHurt(kind) && hp > 0 && hp < maxHp * 0.3; }
+
+    public static Sense of(MarshintineGameApp.MobEntity m) { synchronized (SENSES) { return SENSES.get(m); } }
+    static Sense sense(MarshintineGameApp.MobEntity m) { synchronized (SENSES) { return SENSES.computeIfAbsent(m, k -> new Sense()); } }
+
+    /** The hunt test for the creatures that think this way: called from MarshintineHostiles.hunting each frame. */
+    static boolean hunts(MarshintineGameApp.MobEntity m, InfiniteChunkWorld w, double px, double py, double pz, double flatDist, float dt) {
+        Sense s = sense(m);
+        step(s, dt);
+        if (m.hurtTimer > 0.3f) note(s, px, py, pz);   /* whoever hits it, it knows where they are */
+        s.check -= dt;
+        if (s.check <= 0f) {
+            s.check = LOOK_EVERY + (System.identityHashCode(m) & 7) * 0.01f;   /* spread the looking over the frames */
+            double dist = Math.sqrt(flatDist * flatDist + (py - m.y) * (py - m.y));
+            boolean line = dist < sightRange(MarshintineHostiles.playerSneaking) && MarshintineMinds.clearLine(w, m.x, m.y + 1.5, m.z, px, py + 1.6, pz);
+            if (sensed(dist, line, MarshintineHostiles.playerMoving, MarshintineHostiles.playerSneaking, MarshintineMinds.psprint)) {
+                boolean fresh = !remembers(s);
+                note(s, px, py, pz);
+                if (fresh) alarm(m, px, py, pz, flatDist);
+            }
+        }
+        return remembers(s);
+    }
+
+    /** One that has just found you calls its own kind near it, who then know where you are too. */
+    static void alarm(MarshintineGameApp.MobEntity m, double px, double py, double pz, double dist) {
+        int called = 0;
+        for (MarshintineGameApp.MobEntity o : MarshintinePassiveMobs.worldMobs) {
+            if (o == m || o.kind != m.kind || o.hp <= 0 || Math.hypot(o.x - m.x, o.z - m.z) > CALL || Math.abs(o.y - m.y) > 6) continue;
+            Sense os = sense(o);
+            if (!remembers(os)) { note(os, px, py, pz); called++; }
+        }
+        if (called > 0) SoundEngine.playMobCall(m.kind, dist);
+    }
+
+    /** Backing off: true while it should be getting away from you (its steering then heads the other way). */
+    static boolean retreating(MarshintineGameApp.MobEntity m, float dt) {
+        Sense s = of(m);
+        if (s == null) { if (!fleesWhenHurt(m.kind)) return false; s = sense(m); }
+        if (startsRetreat(s, m.kind, m.hp, MarshintineMobTuning.maxHp(m.kind))) { s.retreated = true; s.retreat = RETREAT; }
+        if (s.retreat > 0 && !senses(m.kind)) s.retreat = Math.max(0f, s.retreat - dt);   /* the minds above step themselves; the miners don't */
+        return s.retreat > 0;
+    }
+}

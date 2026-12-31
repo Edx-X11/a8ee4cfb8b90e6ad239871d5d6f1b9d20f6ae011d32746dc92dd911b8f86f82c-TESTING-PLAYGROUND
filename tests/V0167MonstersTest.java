@@ -65,6 +65,15 @@ public class V0167MonstersTest {
         for (int z = -6; z <= 6; z++) for (int y = Y; y < Y + 3; y++) w.setBlock(0, y, z, (byte) 3);
         MarshintineHostiles.daylight = 0f; MarshintineHostiles.playerCreative = false;
         Random rng = new Random(3);
+        /* v0.1.247 monsters have to sense you now (MarshintineMonsterMinds): a still, quiet player behind the wall stays hidden */
+        MarshintineGameApp.MobEntity quiet = MarshintineHostiles.create(MarshintineHostiles.DROVI, -4.5, Y, 0.5, new Random(4));
+        MarshintinePassiveMobs.worldMobs = List.of(quiet);
+        MarshintineHostiles.playerMoving = false; MarshintineHostiles.playerSneaking = false; MarshintineMinds.psprint = false;
+        double quietClosest = 99;
+        for (int i = 0; i < 20 * 10; i++) { MarshintinePassiveMobs.tick(quiet, w, new Random(i), 4.5, Y, 0.5, 0, 0.05f); quietClosest = Math.min(quietClosest, Math.hypot(quiet.x - 4.5, quiet.z - 0.5)); MarshintinePassiveMobs.pendingPlayerDamage = 0; }
+        check(quietClosest > 4.0, "v0.1.247: a Drovi can't find a still, quiet player behind a wall (closest " + String.format("%.1f", quietClosest) + ")");
+        /* ...but a sprinting one is heard through it (14 blocks), and then the hunt goes round the wall as before */
+        MarshintineHostiles.playerMoving = true; MarshintineMinds.psprint = true;
         MarshintineGameApp.MobEntity d = MarshintineHostiles.create(MarshintineHostiles.DROVI, -4.5, Y, 0.5, rng);
         MarshintinePassiveMobs.worldMobs = List.of(d);
         double px = 4.5, py = Y, pz = 0.5; float maxTurn = 0; float lastYaw = d.yaw; double closest = 99;
@@ -75,6 +84,7 @@ public class V0167MonstersTest {
             MarshintinePassiveMobs.pendingPlayerDamage = 0;
         }
         check(closest < 2.6, "a hunting Drovi gets round the wall to the player within 20 s (closest " + String.format("%.1f", closest) + ")");
+        MarshintineHostiles.playerMoving = false; MarshintineMinds.psprint = false;
         check(maxTurn <= 14f, "it turns smoothly, no sudden spins (largest turn in a frame " + String.format("%.1f", maxTurn) + " degrees)");
         // two hunters do not end up standing in one another
         floor();

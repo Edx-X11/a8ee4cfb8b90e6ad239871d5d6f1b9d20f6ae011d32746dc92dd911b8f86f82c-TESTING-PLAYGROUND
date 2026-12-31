@@ -139,7 +139,7 @@ public final class MarshintineHostiles {
             case PALESKEER -> { if (lookedAt(m, px, pz) && m.anger <= 0) { m.anger = 25f; SoundEngine.playMobCall(PALESKEER, dist); } return m.anger > 0; }
             case CRAG_SPIDER -> {   // calm in bright daylight unless provoked
                 boolean bright = daylight > 0.6f && skyAbove(w, m.x, m.y, m.z);
-                return m.anger > 0 || (!bright && dist < 16);
+                return m.anger > 0 || (!bright && MarshintineMonsterMinds.hunts(m, w, px, py, pz, dist, dt));   /* v0.1.247 it has to sense you */
             }
             case LOST_MINER -> {
                 if (now - oreTime < 20 && Math.hypot(oreX - m.x, oreZ - m.z) < 16 && Math.abs(oreY - m.y) < 10) m.anger = 30f;
@@ -160,7 +160,7 @@ public final class MarshintineHostiles {
             case MarshintineOldKeeps.WARDEN -> { return dist < 40; }   // v0.1.22: it knows you are on its island
             case MarshintineHollowCathedral.WRAITH -> { return dist < 30 && Math.abs(py - m.y) < 9; }   // v0.1.38: anywhere in its crypt
             case MarshintineCapital.REGENT -> { return dist < 32 && Math.abs(py - m.y) < 12; }   // v0.1.51: anywhere in its hall
-            default -> { return dist < 18 && Math.abs(py - m.y) < 10; }
+            default -> { if (MarshintineMonsterMinds.senses(m.kind)) return MarshintineMonsterMinds.hunts(m, w, px, py, pz, dist, dt); return dist < 18 && Math.abs(py - m.y) < 10; }   /* v0.1.247 the night hunters sense you (MarshintineMonsterMinds) */
         }
     }
 
@@ -191,12 +191,18 @@ public final class MarshintineHostiles {
             m.path = null;
             return 0.8;
         }
+        MarshintineMonsterMinds.Sense sense = MarshintineMonsterMinds.of(m);
+        boolean search = MarshintineMonsterMinds.senses(m.kind) && MarshintineMonsterMinds.searching(sense);   /* v0.1.247 out of sight: to where it last sensed you */
+        if (search) { px = sense.lx; py = sense.ly; pz = sense.lz; dx = px - m.x; dz = pz - m.z; dist = Math.hypot(dx, dz); }
+        if (search && dist < 1.5) { m.driven = true; m.state = 3; m.targetX = m.x; m.targetZ = m.z; m.path = null; m.headYaw = MarshintinePassiveMobs.wrap(m.headYaw + 140f * dt); return 0.4; }   /* there, it looks about */
+        if (MarshintineMonsterMinds.retreating(m, dt)) { m.driven = true; m.state = 3; m.path = null; m.targetX = m.x - dx * 2; m.targetZ = m.z - dz * 2; return 1.3; }   /* v0.1.247 badly hurt: backs off */
         m.driven = true; m.state = 3; m.targetX = px; m.targetZ = pz;
         route(m, w, rng, px, py, pz, dist, dt);   // v0.1.67: plan a way round walls, trees and drops
         double reach = m.kind == GAUNT_MINER ? 2.7 : m.kind == BOG_SLIME ? 1.3 + 0.6 * (2 - m.collar) * 0.5 : 2.3;   // walkers stop 2 blocks short
-        boolean close = dist < reach && Math.abs(py - m.y) < 2.0;
+        boolean close = !search && dist < reach && Math.abs(py - m.y) < 2.0;   /* (v0.1.247 never at a place you've left) */
         switch (m.kind) {
             case DRAGGS -> {   // keeps its distance and shoots
+                if (search) return 1.0;   /* v0.1.247 nothing to shoot at where you were */
                 if (dist < 6) { m.targetX = m.x - dx; m.targetZ = m.z - dz; }
                 else if (dist < 14) { m.state = 0; m.stateTimer = 0.5f; m.yaw = (float) Math.toDegrees(Math.atan2(dx, -dz)); }
                 if (dist < 22 && m.attackCooldown <= 0f) {
@@ -224,7 +230,7 @@ public final class MarshintineHostiles {
                 if (MarshintinePassiveMobs.collides(w, fx, m.y + 0.1, fz) && dist > 1.5) m.vy = Math.max(m.vy, 3.4);
             }
             case SKELETON -> {   // lunges from a few blocks out
-                if (dist < 4.5 && dist > 2.0 && m.onGround && m.timer <= 0f) {
+                if (!search && dist < 4.5 && dist > 2.0 && m.onGround && m.timer <= 0f) {
                     m.timer = 2.5f; double l = Math.max(0.01, dist); m.vx += dx / l * 7; m.vz += dz / l * 7; m.vy = 4.5;
                 }
             }
