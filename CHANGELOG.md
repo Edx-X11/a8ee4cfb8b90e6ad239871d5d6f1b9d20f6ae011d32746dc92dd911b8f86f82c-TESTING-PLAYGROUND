@@ -18,6 +18,12 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.250: cave dwellers see you by your light
+
+- **Gaunt Miners and Mould Crawlers live in the dark.** With no light on you they only see you close up. Carry a torch or lantern, or stand in lamplight, and they spot you from far off, sneaking or not.
+- Their hearing is unchanged, so creeping through the dark still works best when you're quiet.
+- Removed Attam.
+
 ## Alpha v0.1.249: lantern light keeps hunters off
 
 - **Lamplit ground is safer:** a night hunter that hasn't noticed you won't wander into ground a lamp lights brightly (about four blocks from a lantern). It turns back to the dark.

@@ -24,6 +24,10 @@ import java.util.WeakHashMap;
  * <p><b>v0.1.249:</b> lantern light keeps them off. A creature of these that hasn't sensed you won't wander into ground a
  * lamp lights to {@link #SHUN_LIGHT} or more (about four blocks from a lantern): it turns back. Hunting, it comes anyway.</p>
  *
+ * <p><b>v0.1.250:</b> cave dwellers (the Gaunt Miner and the Hollow's Mould Crawler) live in the dark. With no light on you they
+ * see you only close by ({@link #DARK_SIGHT}); carry a light, or stand in lamp light, and they see you from far off
+ * ({@link #GLOW_SIGHT}), sneaking or not. Their hearing is everyone's.</p>
+ *
  * <p>Minds aren't saved: they live as long as the creature does, like the animals' (MarshintineMinds).</p>
  */
 public final class MarshintineMonsterMinds {
@@ -31,7 +35,11 @@ public final class MarshintineMonsterMinds {
 
     public static final double SIGHT = 16, SNEAK_SIGHT = 8, HEAR_WALK = 7, HEAR_SPRINT = 14, TOUCH = 2.5, CALL = 12;
     public static final float MEMORY = 12f, RETREAT = 5f, LOOK_EVERY = 0.25f;
-    public static final int SHUN_LIGHT = 11;   /* v0.1.249 lamp light it won't wander into */
+    public static final int SHUN_LIGHT = 11;
+    public static final double DARK_SIGHT = 6, DARK_SNEAK_SIGHT = 3, GLOW_SIGHT = 24;   /* v0.1.250 cave dwellers' eyes */
+    public static final int GLOW_LIGHT = 8;   /* lamp light on you this bright shows you to them */
+    /** v0.1.250: whether you hold something that gives light (set each frame by the game). */
+    public static volatile boolean playerCarriesLight;   /* v0.1.249 lamp light it won't wander into */
 
     /** What a monster knows: where it last sensed you, how long ago, and whether it has already backed off once. */
     public static final class Sense {
@@ -53,6 +61,27 @@ public final class MarshintineMonsterMinds {
         return kind == MarshintineHostiles.LOST_MINER || kind == MarshintineHostiles.PALE_MINER || kind == MarshintineHostiles.CRAG_SPIDER || kind == MarshintineHostiles.DRAGGS;
     }
     public static double sightRange(boolean sneaking) { return sneaking ? SNEAK_SIGHT : SIGHT; }
+    /** v0.1.250: the cave dwellers, who see in the dark by your light. */
+    public static boolean caveDweller(int kind) { return kind == MarshintineHostiles.GAUNT_MINER || kind == MarshintineHollowBiomes.CRAWLER; }
+    /** How far a creature of this kind sees you: a cave dweller by whether you glow, the rest as before. */
+    public static double sightRange(int kind, boolean sneaking, boolean glowing) {
+        if (!caveDweller(kind)) return sightRange(sneaking);
+        return glowing ? GLOW_SIGHT : sneaking ? DARK_SNEAK_SIGHT : DARK_SIGHT;
+    }
+    private static long glowAtMs; private static int glowX = Integer.MIN_VALUE, glowY, glowZ; private static boolean glowLamp;
+    /** Whether you glow: a light in hand, or lamp light on you (looked up at most twice a second, as it's costly). */
+    static boolean playerGlows(InfiniteChunkWorld w, double px, double py, double pz) {
+        if (playerCarriesLight) return true;
+        int x = (int) Math.floor(px), y = (int) Math.floor(py + 0.5), z = (int) Math.floor(pz);
+        long now = System.currentTimeMillis();
+        synchronized (SENSES) {
+            if (x != glowX || y != glowY || z != glowZ || now - glowAtMs > 500) {
+                glowLamp = MarshintineHostiles.lightAt(w, x, y, z, 0f) >= GLOW_LIGHT;
+                glowX = x; glowY = y; glowZ = z; glowAtMs = now;
+            }
+            return glowLamp;
+        }
+    }
     public static double hearRange(boolean moving, boolean sneaking, boolean sprinting) { return !moving || sneaking ? 0 : sprinting ? HEAR_SPRINT : HEAR_WALK; }
     /** Whether a monster this far away (three dimensions) senses you, given whether it has a clear line to you. */
     public static boolean sensed(double dist, boolean clearLine, boolean moving, boolean sneaking, boolean sprinting) {
@@ -106,8 +135,10 @@ public final class MarshintineMonsterMinds {
         if (s.check <= 0f) {
             s.check = LOOK_EVERY + (System.identityHashCode(m) & 7) * 0.01f;   /* spread the looking over the frames */
             double dist = Math.sqrt(flatDist * flatDist + (py - m.y) * (py - m.y));
-            boolean line = dist < sightRange(MarshintineHostiles.playerSneaking) && MarshintineMinds.clearLine(w, m.x, m.y + 1.5, m.z, px, py + 1.6, pz);
-            if (sensed(dist, line, MarshintineHostiles.playerMoving, MarshintineHostiles.playerSneaking, MarshintineMinds.psprint)) {
+            boolean glow = caveDweller(m.kind) && dist < GLOW_SIGHT && playerGlows(w, px, py, pz);   /* v0.1.250 */
+            double sight = sightRange(m.kind, MarshintineHostiles.playerSneaking, glow);
+            boolean line = dist < sight && MarshintineMinds.clearLine(w, m.x, m.y + 1.5, m.z, px, py + 1.6, pz);
+            if (sensed(dist, line && dist < sight, MarshintineHostiles.playerMoving, MarshintineHostiles.playerSneaking, MarshintineMinds.psprint) || (line && dist < sight)) {
                 boolean fresh = !remembers(s);
                 note(s, px, py, pz);
                 if (fresh) alarm(m, px, py, pz, flatDist);

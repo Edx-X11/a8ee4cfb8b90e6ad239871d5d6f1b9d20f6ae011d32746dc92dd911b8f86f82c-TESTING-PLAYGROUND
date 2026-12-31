@@ -77,6 +77,10 @@ The night hunters (**Drovi, Skeleton Swordsmen, Draggs, Bog Slimes, Gaunt Miners
 
 A thinking monster that hasn't noticed you keeps out of lamplight. When it picks a new spot to wander to and lamps light that ground to 11 or more (about four blocks from a lantern), it turns back the other way. Daylight doesn't count; only lamps do. Once it has seen or heard you, it follows you into the light anyway.
 
+### Cave dwellers' eyes (v0.1.250)
+
+Gaunt Miners and the Hollow's Mould Crawlers are used to the dark. If you carry no light and no lamp lights you, they only see you within 6 blocks (3 if you sneak). Hold a torch, lantern or other light, or stand where lamp light is 8 or brighter, and they see you from 24 blocks, sneaking or not. They hear you the same as any other monster. So lamps keep a yard on the surface quiet, but a light carried through a cave gives you away.
+
 ## Notes
 
 Farm animals aren't saved between sessions (only tamed wolves are), so a mind lasts as long as its animal does.

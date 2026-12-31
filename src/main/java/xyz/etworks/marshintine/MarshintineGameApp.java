@@ -2364,6 +2364,7 @@ public final class MarshintineGameApp {
         MarshintineHostiles.playerYaw = yaw; MarshintineHostiles.playerPitch = pitch; MarshintineHostiles.playerEyeY = py + eyeHeight();
         MarshintineHostiles.playerSneaking = GameOptions.isDown(windowHandle, GameOptions.Key.SNEAK);
         MarshintineHostiles.playerMoving = Math.hypot(vx, vz) > 0.5;
+        { int held = spectator ? 0 : menu.invIds[selectedSlot] & 0xFFFF; MarshintineMonsterMinds.playerCarriesLight = held > 0 && (MarshintineHollowBelow.heldLight(held) != null || MarshintineDynamicLights.itemLight(held) != null); }   /* v0.1.250 cave dwellers see a light in hand */
         MarshintineHostiles.raining = weather.current == WeatherSystem.Weather.RAIN;
         MarshintineHostiles.playerCreative = creative;
         MarshintineHostiles.now += dt;
