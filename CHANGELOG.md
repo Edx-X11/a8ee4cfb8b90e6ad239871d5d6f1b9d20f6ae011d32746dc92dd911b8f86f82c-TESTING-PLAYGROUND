@@ -18,6 +18,14 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.237: Highland Industry VI: the Millwright's Bench
+
+- **Millwright's Bench:** a workbench that crafts by itself.
+- Set a chest on top and lay a recipe out in its top-left corner, as on a crafting table. Then use the bench holding one of what the recipe makes.
+- Powered by an axle, it makes a batch every four seconds from the chest on top, into the chest, belt or chute below.
+- Sneak and use it empty-handed to make it forget its recipe.
+- Removed Attam.
+
 ## Alpha v0.1.236: Highland Industry VI: the Sorting Gate
 
 - **Sorting Gate:** a piece of belt under a timber arch.

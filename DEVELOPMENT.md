@@ -131,7 +131,8 @@ section per fix (what broke, where, what must stay). Read the newest ones before
 - v0.1.234 Highland Industry V: the Turntable.
 - v0.1.235 Highland Industry V: Platform Stops.
 - v0.1.236 Highland Industry VI: the Sorting Gate.
-- Next: more of Highland Industry VI (an auto-crafting bench), then Highland Minds (smarter monsters); inspired by Create, Better Than Wolves and IndustrialCraft, all in our own names and code. Then Highland Minds for monsters.
+- v0.1.237 Highland Industry VI: the Millwright's Bench.
+- Next: more of Highland Industry VI (an item counter for signals, filters for chutes), then Highland Minds (smarter monsters); inspired by Create, Better Than Wolves and IndustrialCraft, all in our own names and code. Then Highland Minds for monsters.
 - Then:
   brewing and the copper still, pack sync and Server Textures for servers.
 - Before release: **Profiles and Stores**. Store builds for Steam (Steamworks), Epic (Epic Online Services), GOG

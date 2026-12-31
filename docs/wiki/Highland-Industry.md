@@ -1,6 +1,6 @@
 # Highland Industry
 
-*Part one, "Wheels and Shafts", Alpha v0.1.222. Part two, "Crank, Hammer and Harvest", Alpha v0.1.223. Part three: the Bore Rig (Alpha v0.1.224), belts and chutes (v0.1.225), the winnowing fan (v0.1.226), the Delving Frame and the Spoil Vault (v0.1.227), the Stone Grinder, Pebble Paving and the Void link (v0.1.228). The Power Update (v0.1.229). Part four: the Bellows (v0.1.230), the Screw Press (v0.1.231) and the Mixing Vat (v0.1.232). Part five begins with the Lift Winch (v0.1.233), the Turntable (v0.1.234) and Platform Stops (v0.1.235). Part six begins with the Sorting Gate (v0.1.236).*
+*Part one, "Wheels and Shafts", Alpha v0.1.222. Part two, "Crank, Hammer and Harvest", Alpha v0.1.223. Part three: the Bore Rig (Alpha v0.1.224), belts and chutes (v0.1.225), the winnowing fan (v0.1.226), the Delving Frame and the Spoil Vault (v0.1.227), the Stone Grinder, Pebble Paving and the Void link (v0.1.228). The Power Update (v0.1.229). Part four: the Bellows (v0.1.230), the Screw Press (v0.1.231) and the Mixing Vat (v0.1.232). Part five begins with the Lift Winch (v0.1.233), the Turntable (v0.1.234) and Platform Stops (v0.1.235). Part six begins with the Sorting Gate (v0.1.236) and the Millwright's Bench (v0.1.237).*
 
 Inspired by the feel of mechanical-power mods like Create, Better Than Wolves and IndustrialCraft, done our own way: our own names, code and art.
 
@@ -233,6 +233,24 @@ A piece of belt with a timber arch over it. Put it in a belt line: it turns with
 - **Sneak and use it empty-handed** to clear it. Use it empty-handed to see what it's set to.
 - Named or enchanted things are never sorted out, the same as belts never put them into chests.
 - Chain several gates to sort out several kinds of thing.
+
+## The Millwright's Bench (v0.1.237)
+
+**Craft:** three Timber Planks over a Cobalt Ingot, a Chest and a Cobalt Ingot, over three Timber Planks. It needs **3** power, but only once it knows a recipe.
+
+A workbench that **crafts by itself**.
+
+1. Set a **chest on top** of it and another chest (or a belt or chute) **under** it.
+2. **Lay the recipe out** in the top-left three-by-three of the top chest (the first three slots of each of its top three rows), exactly as on a crafting table.
+3. **Use the bench holding one of what the recipe makes.** It reads the layout and remembers the recipe. If the things are just loose in the chest, it tries to work the recipe out, which works for most recipes.
+4. Keep the top chest stocked, by hand, belts or chutes. Driven by an axle, it makes **one batch every four seconds** at full speed and puts it into the chest, belt or chute below.
+
+- It waits when there isn't enough for a batch, or when its output can't get out.
+- Recipes are saved with the realm. Sneak and use it empty-handed to make it forget. Use it empty-handed to hear what it makes.
+- Each batch is checked against the game's own recipes, so it never makes anything you couldn't craft yourself.
+- Things a recipe would hand back, such as an empty bucket, are not returned.
+
+(The masonry Joiner's Bench is something else: a decorative carving bench.)
 
 ## The kiln
 
