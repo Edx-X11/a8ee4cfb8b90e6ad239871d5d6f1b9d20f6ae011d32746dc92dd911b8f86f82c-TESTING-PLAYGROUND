@@ -1,6 +1,6 @@
 # Highland Industry
 
-*Part one, "Wheels and Shafts", Alpha v0.1.222. Part two, "Crank, Hammer and Harvest", Alpha v0.1.223. Part three: the Bore Rig (Alpha v0.1.224), belts and chutes (v0.1.225), the winnowing fan (v0.1.226), the Delving Frame and the Spoil Vault (v0.1.227), the Stone Grinder, Pebble Paving and the Void link (v0.1.228). The Power Update (v0.1.229). Part four: the Bellows (v0.1.230), the Screw Press (v0.1.231) and the Mixing Vat (v0.1.232). Part five begins with the Lift Winch (v0.1.233), the Turntable (v0.1.234) and Platform Stops (v0.1.235). Part six begins with the Sorting Gate (v0.1.236), the Millwright's Bench (v0.1.237), the Chest Gauge (v0.1.238), the Shaft Clutch (v0.1.239), the Rock Breaker (v0.1.240), the Block Setter (v0.1.241), the Gleaner (v0.1.242), the Bucket Elevator (v0.1.243), the Belt Crossing (v0.1.244) and the Belt Trip (v0.1.245), the Belt Gate (v0.1.251), the Belt Fork (v0.1.252), the Rain Barrel (v0.1.258), the Watering Can (v0.1.260), the Scarecrow (v0.1.261), the Nest Box (v0.1.263), the Timber Feller (v0.1.264) and the Butter Churn (v0.1.268).*
+*Part one, "Wheels and Shafts", Alpha v0.1.222. Part two, "Crank, Hammer and Harvest", Alpha v0.1.223. Part three: the Bore Rig (Alpha v0.1.224), belts and chutes (v0.1.225), the winnowing fan (v0.1.226), the Delving Frame and the Spoil Vault (v0.1.227), the Stone Grinder, Pebble Paving and the Void link (v0.1.228). The Power Update (v0.1.229). Part four: the Bellows (v0.1.230), the Screw Press (v0.1.231) and the Mixing Vat (v0.1.232). Part five begins with the Lift Winch (v0.1.233), the Turntable (v0.1.234) and Platform Stops (v0.1.235). Part six begins with the Sorting Gate (v0.1.236), the Millwright's Bench (v0.1.237), the Chest Gauge (v0.1.238), the Shaft Clutch (v0.1.239), the Rock Breaker (v0.1.240), the Block Setter (v0.1.241), the Gleaner (v0.1.242), the Bucket Elevator (v0.1.243), the Belt Crossing (v0.1.244) and the Belt Trip (v0.1.245), the Belt Gate (v0.1.251), the Belt Fork (v0.1.252), the Rain Barrel (v0.1.258), the Watering Can (v0.1.260), the Scarecrow (v0.1.261), the Nest Box (v0.1.263), the Timber Feller (v0.1.264), the Butter Churn (v0.1.268) and the Cheese Press (v0.1.269).*
 
 Inspired by the feel of mechanical-power mods like Create, Better Than Wolves and IndustrialCraft, done our own way: our own names, code and art.
 
@@ -415,15 +415,28 @@ A post with a crossbar, a sacking coat and a straw head under a dark hat. It nee
 
 - **Hungry hares won't raid crops within eight blocks of it** (and three up or down). Since v0.1.261 hares nibble crops: a crop goes back a stage, a seedling is eaten.
 
+## The Cheese Press (v0.1.269)
+
+**Craft:** Timber Planks round a Bowl, with a Stick above it.
+
+A croft press: a board with a drain lip, a round hooped mould, two posts and a crossbeam, and the screw. It needs no power; time does the pressing.
+
+- **Pour in a Milk Bucket** by using the press with it. You keep the empty bucket. It holds three buckets' worth.
+- **Each bucket presses into two Crowdie in a minute.** Use the press to take them, or a Timber Chute under it runs them into a chest.
+- You can see how it's doing: curds show at the mould's rim while it's pressing, and crowdie rounds wait on the board when there are some to take.
+- **Crowdie** is a soft Highland cheese and a small food (3). **Crowdie and Oatcakes:** craft a Crowdie and an Oatcake; it fills you better than either alone (6).
+- Breaking it drops its crowdie, but spills its milk, as the Butter Churn does. Getting your milk buckets back would mean a free bucket every time.
+
 ## The Butter Churn (v0.1.268)
 
 **Craft:** Timber Planks round a Highland Bucket, with a Stick above it and an Axle below.
 
 A tall staved churn with iron hoops, a lid and its dasher, and a flywheel at the front. Drive it with an axle (load 1.5). It only asks for power while it has milk in it.
 
-- **Pour in a Milk Bucket** by using the churn with it. You keep the empty bucket. It holds four buckets' worth.
+- **Pour in a Milk Bucket** by using the churn with it. You keep the empty bucket. It holds three buckets' worth (four in v0.1.268).
 - **Each bucket churns into two Butter**, eight seconds a bucket at full speed. Use the churn to take the butter, or put a Timber Chute under it to run the butter into a chest.
 - **You can see how it's doing:** milk shows round the lid while there's some in it, and butter waiting sits in pats on the lid.
+- Breaking it drops its butter, but spills its milk (you got the buckets back when you poured it in).
 - **Butter** is a little food on its own (2). **Bannock:** craft two oats and a Butter for two. It's a round griddle bread, scored in four, and more filling than oatcakes (6).
 
 ## The Timber Feller (v0.1.264)

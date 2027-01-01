@@ -38,6 +38,7 @@ public final class MarshintineFood {
             {274, 4, 10},  // cured flesh (v0.1.6, Drovi)
             {220, 8, 80},  // roast venison
             {MarshintineIndustry.BUTTER, 2, 20}, {MarshintineIndustry.BANNOCK, 6, 80},   /* v0.1.268 */
+            {MarshintineIndustry.CROWDIE, 3, 50}, {MarshintineIndustry.CROWDIE_OATCAKES, 6, 90},   /* v0.1.269 */
     };
 
     static {

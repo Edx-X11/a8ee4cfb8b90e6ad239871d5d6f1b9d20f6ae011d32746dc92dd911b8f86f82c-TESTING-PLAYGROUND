@@ -111,6 +111,7 @@ public final class MarshintineLarder {
         if (n == 2 && c.getOrDefault(GLOWBELL, 0) == 2) return new int[]{GLOWBELL_BULB, 1};
         if (n == 3 && c.getOrDefault(OATS, 0) == 3) return new int[]{OATCAKES, 3};
         if (n == 3 && c.getOrDefault(OATS, 0) == 2 && c.getOrDefault(MarshintineIndustry.BUTTER, 0) == 1) return new int[]{MarshintineIndustry.BANNOCK, 2};   /* v0.1.268 */
+        if (n == 2 && c.getOrDefault(MarshintineIndustry.CROWDIE, 0) == 1 && c.getOrDefault(OATCAKES, 0) == 1) return new int[]{MarshintineIndustry.CROWDIE_OATCAKES, 1};   /* v0.1.269 */
         if (n == 3 && c.getOrDefault(OATS, 0) == 1 && c.getOrDefault(BERRIES, 0) == 1 && c.getOrDefault(MarshintineBees.HONEY_BOTTLE, 0) == 1) return new int[]{CRANACHAN, 1};
         if (n == 4 && c.getOrDefault(GLOWBELL, 0) == 2 && c.getOrDefault(SUGAR, 0) == 1 && c.getOrDefault(WHEAT, 0) == 1) return new int[]{GLOWBELL_TART, 1};
         return null;

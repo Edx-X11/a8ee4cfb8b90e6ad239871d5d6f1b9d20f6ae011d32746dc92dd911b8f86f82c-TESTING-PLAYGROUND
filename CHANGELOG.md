@@ -18,6 +18,15 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.269: the Cheese Press
+
+- **Cheese Press:** an unpowered croft press. Pour a Milk Bucket in (you keep the bucket; it holds three), and each bucket presses into two Crowdie in a minute. Take them by hand, or put a Timber Chute under it.
+- You can see it working: curds at the mould's rim, and crowdie rounds waiting on the board.
+- **Crowdie:** a soft Highland cheese. **Crowdie and Oatcakes:** a Crowdie and an Oatcake, more filling than either alone.
+- Craft the press from Timber Planks round a Bowl, with a Stick above.
+- **Fix:** a Butter Churn filled with four buckets of milk came back with only three after a reload. The churn now holds three buckets, which always reload in full. (A churn saved at four in v0.1.268 loads with three.)
+- Removed Attam.
+
 ## Alpha v0.1.268: the Butter Churn
 
 - **Butter Churn:** a new axle-driven machine. Pour a Milk Bucket in (you keep the bucket; it holds four), and it churns each bucket into two Butter. Use it to take the butter, or put a Timber Chute under it.

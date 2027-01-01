@@ -185,6 +185,7 @@ public final class MarshintineIndustry {
     public static final int NEST_BOX = 1319;   /* v0.1.263 */
     public static final int FELLER = 1320;   /* v0.1.264 */
     public static final int CHURN = 1321, BUTTER = 1322, BANNOCK = 1323;   /* v0.1.268 the churn (a block), butter and bannocks (items) */
+    public static final int CHEESE_PRESS = 1324, CROWDIE = 1325, CROWDIE_OATCAKES = 1326;   /* v0.1.269 the press (a block), crowdie and crowdie and oatcakes (items) */
     public static final float GLEANER_LOAD = 1f, GLEAN_SECONDS = 0.4f;
     public static final float SETTER_LOAD = 1f, SET_SECONDS = 1.5f;
     public static final float BREAKER_LOAD = 2f;
@@ -227,10 +228,10 @@ public final class MarshintineIndustry {
     public static final int CAPACITY = 64;
     static final int W = MarshintineHome.T_WOOD, S = MarshintineHome.T_STONE, C = MarshintineHome.T_CLOTH, M = MarshintineLanterns.T_METAL;
 
-    public static boolean owns(int id) { return id >= FIRST && id <= LAST || id == BORE || id == BELT || id == CHUTE || id == FAN || id == DELVER || id == VAULT || id == GRINDER || id >= BIOGEN && id <= TURBINE || id == BELLOWS || id == PRESS || id == VAT || id == WINCH || id == TURNTABLE || id == STOP || id == SORTER || id == BENCH || id == GAUGE || id == CLUTCH || id == BREAKER || id == SETTER || id == GLEANER || id == ELEVATOR || id == JUNCTION || id == TRIP || id == BELT_GATE || id == BELT_FORK || id == RAIN_BARREL || id == SCARECROW || id == NEST_BOX || id == FELLER || id == CHURN; }
+    public static boolean owns(int id) { return id >= FIRST && id <= LAST || id == BORE || id == BELT || id == CHUTE || id == FAN || id == DELVER || id == VAULT || id == GRINDER || id >= BIOGEN && id <= TURBINE || id == BELLOWS || id == PRESS || id == VAT || id == WINCH || id == TURNTABLE || id == STOP || id == SORTER || id == BENCH || id == GAUGE || id == CLUTCH || id == BREAKER || id == SETTER || id == GLEANER || id == ELEVATOR || id == JUNCTION || id == TRIP || id == BELT_GATE || id == BELT_FORK || id == RAIN_BARREL || id == SCARECROW || id == NEST_BOX || id == FELLER || id == CHURN || id == CHEESE_PRESS; }
     public static boolean isMachine(int id) { return id == MILLSTONE || id == SAW || id == HAMMER || id == HARVESTER || id == BORE || id == FAN || id == DELVER || id == GRINDER || id == COMPOSTER || id == BELLOWS || id == PRESS || id == VAT || id == WINCH || id == TURNTABLE || id == STOP || id == BENCH || id == BREAKER || id == SETTER || id == GLEANER || id == FELLER || id == CHURN; }
     /** Items whose icons are drawn here (the grits and pebbles), as well as every industry block. */
-    public static boolean drawsIcon(int id) { return owns(id) || isGrit(id) || id == PEBBLES || id == WATERING_CAN || id == FULL_CAN || id == BUTTER || id == BANNOCK; }   /* v0.1.260 the cans */   /* v0.1.268 butter and bannocks */
+    public static boolean drawsIcon(int id) { return owns(id) || isGrit(id) || id == PEBBLES || id == WATERING_CAN || id == FULL_CAN || id == BUTTER || id == BANNOCK || id == CROWDIE || id == CROWDIE_OATCAKES; }   /* v0.1.260 the cans */   /* v0.1.268 butter and bannocks */
     public static boolean isGenerator(int id) { return id == WATERWHEEL || id == WINDMILL || id == CRANK || id == BIOGEN || id == SOLAR || id == TURBINE; }
     public static boolean isGrit(int id) { return id == COBALT_GRIT || id == ROSE_GRIT; }
     static float load(int machine) { return machine == HAMMER ? HAMMER_LOAD : machine == BORE ? BORE_LOAD : machine == FAN ? FAN_LOAD : machine == DELVER ? DELVE_LOAD : machine == COMPOSTER ? COMPOSTER_LOAD : machine == BELLOWS ? BELLOWS_LOAD : machine == VAT ? VAT_LOAD : machine == WINCH ? WINCH_LOAD : machine == TURNTABLE ? TURNTABLE_LOAD : machine == STOP ? STOP_LOAD : machine == BENCH ? BENCH_LOAD : machine == BREAKER ? BREAKER_LOAD : machine == SETTER ? SETTER_LOAD : machine == GLEANER ? GLEANER_LOAD : machine == FELLER ? FELLER_LOAD : machine == CHURN ? CHURN_LOAD : LOAD; }
@@ -268,8 +269,11 @@ public final class MarshintineIndustry {
         MarshintineFlatBlocks.def(new MarshintineFlatBlocks.Def(FAN, "winnowing_fan", "WINNOWING FAN", CARRIER, W, W, W,   /* v0.1.226 */
                 "Craft: Timber Planks over Timber Planks, a Timber Axle and Timber Planks, over Timber Planks, a Cobalt Ingot and Timber Planks. Driven by an axle (load 2): blows loose things along six blocks. Past water it washes them, past fire or lava it bakes them",
                 MarshintineFlatBlocks.SHAPE_CUBE, false, PLANKS, PLANKS, 0));
+        MarshintineFlatBlocks.def(new MarshintineFlatBlocks.Def(CHEESE_PRESS, "cheese_press", "CHEESE PRESS", CARRIER, W, W, W,   /* v0.1.269 */
+                "Craft: Timber Planks round a Bowl, a Stick above it. Pour a Milk Bucket in (you keep the bucket; it holds three). It needs no power: each bucket presses into two Crowdie in a minute. Use it to take them, or a Timber Chute under it does. Broken, its milk is spilt",
+                MarshintineFlatBlocks.SHAPE_CUBE, false, PLANKS, PLANKS, 0));
         MarshintineFlatBlocks.def(new MarshintineFlatBlocks.Def(CHURN, "butter_churn", "BUTTER CHURN", CARRIER, W, W, W,   /* v0.1.268 */
-                "Craft: Timber Planks round a Highland Bucket, a Stick above it and an Axle below. Pour a Milk Bucket in (you keep the bucket; it holds four). Driven by an axle (load 1.5), it churns each bucket into two Butter: use it to take them, or a Timber Chute under it does",
+                "Craft: Timber Planks round a Highland Bucket, a Stick above it and an Axle below. Pour a Milk Bucket in (you keep the bucket; it holds three). Driven by an axle (load 1.5), it churns each bucket into two Butter: use it to take them, or a Timber Chute under it does",
                 MarshintineFlatBlocks.SHAPE_CUBE, false, PLANKS, PLANKS, 0));
         MarshintineFlatBlocks.def(new MarshintineFlatBlocks.Def(FELLER, "timber_feller", "TIMBER FELLER", CARRIER, W, W, W,   /* v0.1.264 */
                 "Craft: three Cobalt Ingots over Timber Planks, a Saw Bench and Timber Planks, over three Timber Planks. Driven by an axle (load 2): when a grown tree stands in front of it, it fells the whole tree into a chest beside it and plants a sapling in its place. It takes longer the bigger the tree, and waits while the chest is full",
@@ -378,6 +382,7 @@ public final class MarshintineIndustry {
         if (planks(p[0]) && planks(p[1]) && planks(p[2]) && p[3] == COBALT && p[4] == CHEST && p[5] == COBALT && planks(p[6]) && planks(p[7]) && planks(p[8])) return new int[]{BENCH, 1};   /* v0.1.237 */
         if (planks(p[0]) && p[1] == 0 && planks(p[2]) && planks(p[3]) && p[4] == COBALT && planks(p[5]) && planks(p[6]) && planks(p[7]) && planks(p[8])) return new int[]{RAIN_BARREL, 1};   /* v0.1.258 */
         if (p[0] == 0 && p[1] == 0 && p[2] == COBALT && p[3] == COBALT && p[4] == COBALT && p[5] == 0 && p[6] == COBALT && p[7] == COBALT && p[8] == 0) return new int[]{WATERING_CAN, 1};   /* v0.1.260 */
+        if (planks(p[0]) && p[1] == STICK && planks(p[2]) && planks(p[3]) && p[4] == MarshintineItemRegistry.BOWL && planks(p[5]) && planks(p[6]) && planks(p[7]) && planks(p[8])) return new int[]{CHEESE_PRESS, 1};   /* v0.1.269 */
         if (planks(p[0]) && p[1] == STICK && planks(p[2]) && planks(p[3]) && p[4] == MarshintineItemRegistry.HIGHLAND_BUCKET && planks(p[5]) && planks(p[6]) && p[7] == AXLE && planks(p[8])) return new int[]{CHURN, 1};   /* v0.1.268 */
         if (p[0] == COBALT && p[1] == COBALT && p[2] == COBALT && planks(p[3]) && p[4] == SAW && planks(p[5]) && planks(p[6]) && planks(p[7]) && planks(p[8])) return new int[]{FELLER, 1};   /* v0.1.264 */
         if (planks(p[0]) && p[1] == 0 && planks(p[2]) && planks(p[3]) && p[4] == MarshintineItemRegistry.WHEAT && planks(p[5]) && planks(p[6]) && planks(p[7]) && planks(p[8])) return new int[]{NEST_BOX, 1};   /* v0.1.263 */
@@ -689,6 +694,7 @@ public final class MarshintineIndustry {
             if (f == CLUTCH) { clutchTick(app, p[0], p[1], p[2]); continue; }   /* v0.1.239 */
             if (f == GAUGE) { int lv = gaugeLevel(app, p[0], p[1], p[2]); if (lv > 0) NEXT_GAUGE.put(key(p[0], p[1], p[2]), lv); continue; }   /* v0.1.238 */
             if (f == RAIN_BARREL) { barrelTick(app, p[0], p[1], p[2], dt); continue; }   /* v0.1.258 */
+            if (f == CHEESE_PRESS) { pressCheese(BOXES.get(MarshintineStorage.chestKey(p[0], p[1], p[2])), dt); continue; }   /* v0.1.269 */
             if (f == CHUTE) { chuteTick(app, p[0], p[1], p[2], dt); if (!PENDING.isEmpty()) { app.drops.addAll(PENDING); PENDING.clear(); } continue; }   /* v0.1.225 (v0.1.241: before the machines-only line, as a chute isn't a machine; it was never reached) */
             if (!isMachine(f)) continue;
             if (f == HARVESTER) { harvest(app, p[0], p[1], p[2], s, dt); continue; }   /* v0.1.223 */
@@ -775,6 +781,7 @@ public final class MarshintineIndustry {
         if (flat == RAIN_BARREL) { useBarrel(app, held, x, y, z); return; }   /* v0.1.258 */
         if (flat == NEST_BOX) { useNest(app, ck); return; }   /* v0.1.263 */
         if (flat == CHURN) { useChurn(app, held, ck, power); return; }   /* v0.1.268 */
+        if (flat == CHEESE_PRESS) { useCheesePress(app, held, ck); return; }   /* v0.1.269 */
         if (flat == FELLER) { app.chat.addMessage(describeFeller(FELL.get(key(x, y, z)), FELLER_IDLE.contains(key(x, y, z)), power)); return; }   /* v0.1.264 */
         if (flat == SCARECROW) { app.chat.addMessage("THE SCARECROW: HUNGRY HARES WON'T RAID CROPS WITHIN " + SCARE_REACH + " BLOCKS OF IT"); return; }   /* v0.1.261 */
         if (flat == BELT_FORK) { app.chat.addMessage("THE BELT FORK: WHAT COMES ON TO IT GOES STRAIGHT ON AND OFF TO ITS RIGHT IN TURN, SO ONE LINE FEEDS TWO (" + power + ")"); return; }   /* v0.1.252 */
@@ -1358,6 +1365,11 @@ public final class MarshintineIndustry {
                 deliver(app, x, y - 1, z, e.getKey(), false, 1); v.take(e.getKey(), 1);
                 return;
             }
+        } else if (aflat == CHEESE_PRESS) {   /* v0.1.269 a cheese press's crowdie */
+            Box cb = BOXES.get(MarshintineStorage.chestKey(x, y + 1, z));
+            if (cb == null || cb.outCount <= 0 || !deliver(app, x, y - 1, z, cb.out, true, 1)) return;
+            deliver(app, x, y - 1, z, cb.out, false, 1);
+            if (--cb.outCount <= 0) { cb.outCount = 0; cb.out = 0; }
         } else if (aflat == NEST_BOX) {   /* v0.1.263 a nest box's eggs */
             Box nb = BOXES.get(MarshintineStorage.chestKey(x, y + 1, z));
             if (nb == null || nb.outCount <= 0 || !deliver(app, x, y - 1, z, nb.out, true, 1)) return;
@@ -1438,8 +1450,55 @@ public final class MarshintineIndustry {
         BENCHES.put(key, v.clone());
     }
 
+    // ---- the cheese press (v0.1.269) -----------------------------------------------------------------------------------
+    public static final int CHEESE_MAX = COMPOST_PER_MEAL - 1, CHEESE_YIELD = 2;   /* three buckets, as the churn */
+    public static final float CHEESE_SECONDS = 60f;
+    /** Whether the press has milk to press and room for what it makes. */
+    public static boolean cheeseBusy(Box b) { return b != null && b.level > 0 && (b.outCount == 0 || b.out == CROWDIE) && b.outCount + CHEESE_YIELD <= CAPACITY; }
+    /** Presses for dt (no power: time does it): true when a bucket's worth has become crowdie. */
+    public static boolean pressCheese(Box b, float dt) {
+        if (!cheeseBusy(b)) return false;
+        b.done += dt / CHEESE_SECONDS;
+        if (b.done < 1f) return false;
+        b.done = 0f; b.level--; b.out = CROWDIE; b.outCount += CHEESE_YIELD;
+        return true;
+    }
+    static void useCheesePress(MarshintineGameApp app, int held, String ck) {
+        Box b = box(ck);
+        if (held == MarshintineItemRegistry.MILK_BUCKET) {
+            if (b.level >= CHEESE_MAX) { app.chat.addMessage("THE CHEESE PRESS IS FULL (" + CHEESE_MAX + " BUCKETS)"); return; }
+            b.level++; app.consumeHeld(); app.menu.giveOrDrop(MarshintineItemRegistry.HIGHLAND_BUCKET, 1); SoundEngine.playBlock(PLANKS, false);
+            app.chat.addMessage("YOU POUR THE MILK INTO THE CHEESE PRESS (" + b.level + " OF " + CHEESE_MAX + "): CROWDIE IN A MINUTE");
+            return;
+        }
+        if (b.out == CROWDIE && b.outCount > 0) {
+            int n = b.outCount; app.menu.giveOrDrop(CROWDIE, n); b.outCount = 0; b.out = 0; SoundEngine.playPop();
+            app.chat.addMessage("YOU TAKE " + n + " CROWDIE FROM THE PRESS");
+            return;
+        }
+        app.chat.addMessage(b.level > 0 ? "THE CHEESE PRESS: " + b.level + (b.level == 1 ? " BUCKET" : " BUCKETS") + " OF CURDS, " + Math.round(b.done * 100) + "% PRESSED" : "THE CHEESE PRESS IS EMPTY: POUR IN A MILK BUCKET");
+    }
+    static final float[] CURD = {0.95f, 0.94f, 0.88f};
+    /** v0.1.269 a round of crowdie in muslin on a board. */
+    static List<float[]> crowdieParts() {
+        List<float[]> l = new ArrayList<>();
+        l.add(p(1, 0, 3, 15, 1, 13, W, OAK, 1f));
+        l.add(p(3, 1, 4, 13, 7, 12, C, CURD, 1f)); l.add(p(4, 1, 3, 12, 7, 13, C, CURD, 0.97f)); l.add(p(4, 7, 5, 12, 7.6f, 11, C, CURD, 1.03f));
+        l.add(p(2.8f, 3.6f, 3.8f, 13.2f, 4.3f, 12.2f, C, SACKING, 0.9f));
+        return l;
+    }
+
+    static final float[] OATCAKE_C = {0.82f, 0.70f, 0.48f};
+    /** v0.1.269 two oatcake farls, crowdie spread on the top one. */
+    static List<float[]> crowdieOatcakeParts() {
+        List<float[]> l = new ArrayList<>();
+        l.add(p(1, 0, 2, 11, 2, 12, C, OATCAKE_C, 0.92f)); l.add(p(5, 2, 4, 15, 4, 14, C, OATCAKE_C, 1f));
+        l.add(p(6.5f, 4, 5.5f, 13.5f, 6, 12.5f, C, CURD, 1f)); l.add(p(8, 6, 7, 12, 6.8f, 11, C, CURD, 1.03f));
+        return l;
+    }
+
     // ---- the butter churn (v0.1.268) -----------------------------------------------------------------------------------
-    public static final int CHURN_MAX = 4, CHURN_YIELD = 2;
+    public static final int CHURN_MAX = COMPOST_PER_MEAL - 1, CHURN_YIELD = 2;   /* v0.1.269 three buckets: the most a box's level loads as (it shares the composter's field; a fourth was lost on reloading) */
     public static final float CHURN_LOAD = 1.5f, CHURN_SECONDS = 8f;
     /** Whether the churn has milk to churn and room for what it makes. */
     public static boolean churnBusy(Box b) { return b != null && b.level > 0 && (b.outCount == 0 || b.out == BUTTER) && b.outCount + CHURN_YIELD <= CAPACITY; }
@@ -2632,7 +2691,7 @@ public final class MarshintineIndustry {
     }
     // ---- loads you can see (v0.1.266) ----------------------------------------------------------------------------------
     /** Machines that show what's in them and what's ready. */
-    public static boolean showsLoad(int flat) { return flat == MILLSTONE || flat == SAW || flat == HAMMER || flat == GRINDER || flat == PRESS || flat == COMPOSTER || flat == VAT || flat == BIOGEN || flat == CHURN; }   /* v0.1.267 the vat and the generator */   /* v0.1.268 the churn */
+    public static boolean showsLoad(int flat) { return flat == MILLSTONE || flat == SAW || flat == HAMMER || flat == GRINDER || flat == PRESS || flat == COMPOSTER || flat == VAT || flat == BIOGEN || flat == CHURN || flat == CHEESE_PRESS; }   /* v0.1.267 the vat and the generator */   /* v0.1.268 the churn */
     static final float[] L_STONE = {0.52f, 0.51f, 0.49f}, L_GRAVEL = {0.50f, 0.46f, 0.42f}, L_SAND = {0.86f, 0.78f, 0.58f}, L_SANDSTONE = {0.80f, 0.70f, 0.50f},
             L_BONE = {0.92f, 0.90f, 0.84f}, L_MEAL = {0.97f, 0.96f, 0.93f}, L_COBALT = {0.42f, 0.46f, 0.56f}, L_COBALT_GRIT = {0.26f, 0.36f, 0.66f},
             L_ROSE = {0.88f, 0.56f, 0.66f}, L_PEBBLE = {0.66f, 0.65f, 0.62f}, L_BARK = {0.40f, 0.28f, 0.17f}, L_HIDE = {0.72f, 0.58f, 0.42f},
@@ -2714,6 +2773,10 @@ public final class MarshintineIndustry {
                 if (dyeLeft > 0) l.add(p(3, 1.5f, 3, 13, top, 13, C, dyeColour(b.dye), 1f));
                 if (in > 0) { float y0 = dyeLeft > 0 ? Math.max(1.5f, top - 0.6f) : 1.5f, h = Math.min(2.2f, 0.9f + in * 0.15f); l.add(p(4.5f, y0, 9.2f, 9.5f, y0 + h, 12.5f, C, ci, 1f)); }
                 if (out > 0) { int folds = Math.min(4, 1 + out / 6); for (int f = 0; f < folds; f++) l.add(p(10.2f, 13 + f * 0.8f, 10.2f, 15.4f, 13.7f + f * 0.8f, 15.4f, C, co, f % 2 == 0 ? 1f : 0.92f)); }
+            }
+            case CHEESE_PRESS -> {   /* v0.1.269 curds showing at the mould's rim while there's milk in it; crowdie rounds waiting on the board */
+                if (b != null && b.level > 0) l.add(p(4.2f, 6.6f, 4.2f, 11.8f, 7.02f, 11.8f, C, CURD, 1f));
+                if (out > 0) { int n = Math.min(4, 1 + (out - 1) / 4); float[][] at = {{0.6f, 0.6f}, {12.4f, 0.6f}, {0.6f, 12.4f}, {12.4f, 12.4f}}; for (int k = 0; k < n; k++) l.add(p(at[k][0], 2, at[k][1], at[k][0] + 3, 4.2f, at[k][1] + 3, C, CURD, k % 2 == 0 ? 1f : 0.95f)); }
             }
             case CHURN -> {   /* v0.1.268 its butter in pats on the lid; a splash of milk round the lid while there's milk in it */
                 if (b != null && b.level > 0) l.add(p(3.3f, 14.6f, 3.3f, 12.7f, 14.9f, 12.7f, C, CROCK, 1f));
@@ -2830,6 +2893,14 @@ public final class MarshintineIndustry {
                 l.add(p(0, 0, 2, 2, 16, 4, W, DARK, 1f)); l.add(p(14, 0, 2, 16, 16, 4, W, DARK, 1f)); l.add(p(0, 14, 2, 16, 16, 16, W, DARK, 1f));
                 l.add(p(3, 3, 0.6f, 13, 13, 3, W, OAK, 1f));
                 for (int k = 0; k < 4; k++) l.add(p(k % 2 == 0 ? 4 : 10.5f, k < 2 ? 4 : 10.5f, 0.2f, k % 2 == 0 ? 5.5f : 12, k < 2 ? 5.5f : 12, 0.7f, M, IRON, 1f));
+            }
+            case CHEESE_PRESS -> {   /* v0.1.269 a board with a drain lip, a round hooped mould, two posts and a crossbeam, the screw and its follower */
+                l.add(p(0, 0, 0, 16, 2, 16, W, OAK, 1f)); l.add(p(6.5f, 0.6f, -0.8f, 9.5f, 1.6f, 0.2f, W, DARK, 1f));
+                l.add(p(4, 2, 3, 12, 7, 13, W, OAK, 0.95f)); l.add(p(3, 2, 4, 13, 7, 12, W, OAK, 0.92f));
+                l.add(p(3.8f, 3, 2.8f, 12.2f, 4, 13.2f, M, IRON, 0.9f)); l.add(p(2.8f, 3, 3.8f, 13.2f, 4, 12.2f, M, IRON, 0.9f));
+                l.add(p(0.5f, 2, 6.5f, 2.5f, 15, 9.5f, W, DARK, 1f)); l.add(p(13.5f, 2, 6.5f, 15.5f, 15, 9.5f, W, DARK, 1f)); l.add(p(0.5f, 13, 6.5f, 15.5f, 15, 9.5f, W, DARK, 1f));
+                l.add(p(7.2f, 7.5f, 7.2f, 8.8f, 16.5f, 8.8f, M, IRON, 1f)); l.add(p(5, 16, 7.6f, 11, 16.8f, 8.4f, M, IRON, 0.95f));
+                l.add(p(4.5f, 7, 4.5f, 11.5f, 8, 11.5f, W, OAK, 1f));
             }
             case CHURN -> {   /* v0.1.268 a tall staved churn on a board, iron hoops, a lid and its dasher, a gear box at the front */
                 l.add(p(2, 0, 2, 14, 1, 14, W, DARK, 1f));
@@ -3236,6 +3307,8 @@ public final class MarshintineIndustry {
         if (isGrit(id)) return gritIcon(id, S);
         if (id == WATERING_CAN || id == FULL_CAN) return MarshintineHome.iconFromParts(canParts(id == FULL_CAN), S, (tile, size) -> tile == M ? MarshintineLanterns.face(tile, size) : MarshintineHome.face(tile, size));   /* v0.1.260 */
         if (id == PEBBLES) return pebbleIcon(S);   /* v0.1.228 */
+        if (id == CROWDIE_OATCAKES) return MarshintineHome.iconFromParts(crowdieOatcakeParts(), S, (tile, size) -> MarshintineHome.face(tile, size));   /* v0.1.269 */
+        if (id == CROWDIE) return MarshintineHome.iconFromParts(crowdieParts(), S, (tile, size) -> MarshintineHome.face(tile, size));   /* v0.1.269 */
         if (id == BUTTER || id == BANNOCK) return MarshintineHome.iconFromParts(id == BUTTER ? butterParts() : bannockParts(), S, (tile, size) -> MarshintineHome.face(tile, size));   /* v0.1.268 */
         List<float[]> l = new ArrayList<>(still(id)); List<float[]>[] t = turning(id); l.addAll(t[0]);
         if (id == TURBINE) {   /* v0.1.229 the nacelle at its own size, the long blades drawn in to fit */
