@@ -2570,7 +2570,75 @@ public final class MarshintineIndustry {
     public static List<float[]> placed(int flat, int meta, int x, int y, int z) {
         if (flat == RAIN_BARREL) return barrelParts(barrelLevel(meta));
         if (flat == NEST_BOX) return nestParts(eggsShown(nestEggs(x, y, z)));
+        if (showsLoad(flat)) { List<float[]> l = new ArrayList<>(still(flat)); addLoad(flat, BOXES.get(MarshintineStorage.chestKey(x, y, z)), l); return l; }   /* v0.1.266 */
         return still(flat);
+    }
+    // ---- loads you can see (v0.1.266) ----------------------------------------------------------------------------------
+    /** Machines that show what's in them and what's ready. */
+    public static boolean showsLoad(int flat) { return flat == MILLSTONE || flat == SAW || flat == HAMMER || flat == GRINDER || flat == PRESS || flat == COMPOSTER; }
+    static final float[] L_STONE = {0.52f, 0.51f, 0.49f}, L_GRAVEL = {0.50f, 0.46f, 0.42f}, L_SAND = {0.86f, 0.78f, 0.58f}, L_SANDSTONE = {0.80f, 0.70f, 0.50f},
+            L_BONE = {0.92f, 0.90f, 0.84f}, L_MEAL = {0.97f, 0.96f, 0.93f}, L_COBALT = {0.42f, 0.46f, 0.56f}, L_COBALT_GRIT = {0.26f, 0.36f, 0.66f},
+            L_ROSE = {0.88f, 0.56f, 0.66f}, L_PEBBLE = {0.66f, 0.65f, 0.62f}, L_BARK = {0.40f, 0.28f, 0.17f}, L_HIDE = {0.72f, 0.58f, 0.42f},
+            L_LEATHER = {0.48f, 0.30f, 0.17f}, L_HONEY = {0.90f, 0.70f, 0.24f}, L_WAX = {0.94f, 0.84f, 0.52f}, L_REEDS = {0.48f, 0.62f, 0.30f},
+            L_PAPER = {0.94f, 0.92f, 0.86f}, L_BERRY = {0.78f, 0.22f, 0.18f};
+    /** The colour of a load of this: what it is, near enough to know it at a glance (sacking for anything else). */
+    public static float[] loadColour(int id) {
+        if (id == COBBLE || id == 3) return L_STONE;
+        if (id == GRAVEL) return L_GRAVEL;
+        if (id == SAND) return L_SAND;
+        if (id == SANDSTONE) return L_SANDSTONE;
+        if (id == BONE) return L_BONE;
+        if (id == BONE_MEAL) return L_MEAL;
+        if (id == COBALT_ORE) return L_COBALT;
+        if (id == COBALT_GRIT) return L_COBALT_GRIT;
+        if (id == ROSE_CRYSTAL || id == ROSE_GRIT) return L_ROSE;
+        if (id == PEBBLES) return L_PEBBLE;
+        if (id == LOG || id == SKY_LOG || MarshintineWoods.isLog(id)) return L_BARK;
+        if (planks(id) || id == STICK) return OAK;
+        if (id == HIDE) return L_HIDE;
+        if (id == LEATHER_ITEM) return L_LEATHER;
+        if (id == HONEYCOMB) return L_HONEY;
+        if (id == BEESWAX) return L_WAX;
+        if (id == REEDS) return L_REEDS;
+        if (id == PAPER) return L_PAPER;
+        if (id == ROWAN || id == BERRY_DYE) return L_BERRY;
+        return SACKING;
+    }
+    /** How high a heap of n stands, up to max: a little for one, full from about a dozen. */
+    public static float heap(int n, float max) { return n <= 0 ? 0f : max * Math.min(1f, 0.3f + n / 16f); }
+    /** Adds what the machine holds (its load) and what it has made (ready to take), where each sits on it. */
+    static void addLoad(int flat, Box b, List<float[]> l) {
+        int in = b == null ? 0 : b.inCount, out = b == null ? 0 : b.outCount;
+        float[] ci = b == null ? SACKING : loadColour(b.in), co = b == null ? SACKING : loadColour(b.out);
+        switch (flat) {
+            case MILLSTONE -> {   /* the grist heaped on the runner round the spindle, as a miller pours it; the meal lining the trough, up over its lip */
+                if (in > 0) { float h = heap(in, 0.9f); l.add(p(3.5f, 12.5f, 3.5f, 12.5f, 12.5f + h, 12.5f, C, ci, 1f)); l.add(p(5, 12.5f + h, 4.2f, 11, 12.5f + h + 0.5f * h, 8.8f, C, ci, 0.9f)); }
+                if (out > 0) { float t = 7.1f + Math.min(0.5f, out / 64f); l.add(p(0.2f, 6, 0.2f, 15.8f, t, 1.4f, C, co, 1f)); l.add(p(0.2f, 6, 14.6f, 15.8f, t, 15.8f, C, co, 1f)); l.add(p(0.2f, 6, 1.4f, 1.4f, t, 14.6f, C, co, 0.95f)); l.add(p(14.6f, 6, 1.4f, 15.8f, t, 14.6f, C, co, 0.95f)); }
+            }
+            case SAW -> {   /* logs lying to the left of the blade, boards stacked to its right */
+                if (in > 0) { float h = heap(in, 3.5f); l.add(p(1.5f, 12, 4, 6.5f, 12 + h, 12, C, ci, 1f)); l.add(p(1.5f, 12 + h - 0.3f, 3.8f, 6.5f, 12 + h, 4, C, ci, 0.8f)); }
+                if (out > 0) { int rows = Math.min(5, 1 + out / 12); for (int r = 0; r < rows; r++) l.add(p(9.5f + (r % 2) * 0.3f, 12 + r * 0.7f, 4, 14.5f + (r % 2) * 0.3f, 12.6f + r * 0.7f, 12, C, co, r % 2 == 0 ? 1f : 0.9f)); }
+            }
+            case HAMMER -> {   /* ore to the right on the bed, grit to the left */
+                if (in > 0) { float h = heap(in, 2.5f); l.add(p(11, 4, 2, 15, 4 + h, 8, C, ci, 1f)); l.add(p(11.6f, 4 + h, 2.8f, 14.4f, 4 + h + 0.8f, 7.2f, C, ci, 0.88f)); }
+                if (out > 0) { float h = heap(out, 1.6f); l.add(p(1, 4, 2, 5, 4 + h, 8, C, co, 1f)); l.add(p(1.6f, 4 + h, 2.8f, 4.4f, 4 + h + 0.5f, 7.2f, C, co, 0.9f)); }
+            }
+            case GRINDER -> {   /* stone filling the hopper; pebbles gathering at the front */
+                if (in > 0) l.add(p(3, 12, 3, 13, 12 + heap(in, 3.6f), 13, C, ci, 1f));
+                if (out > 0) { float h = heap(out, 1.5f); l.add(p(3, 5, 0.4f, 13, 5 + h, 3.8f, C, co, 1f)); }
+            }
+            case PRESS -> {   /* laid on the board under the platen; what it pressed at the front */
+                if (in > 0) l.add(p(4, 4, 4, 12, 4 + heap(in, 0.9f), 12, C, ci, 1f));
+                if (out > 0) { float h = heap(out, 2f); l.add(p(4, 3, 0.5f, 12, 3 + h, 3.5f, C, co, 1f)); }
+            }
+            case COMPOSTER -> {   /* the heap rises and falls with what's in it; bone meal on top when there's some to take */
+                l.removeIf(q -> q[7] == COMPOST[0] && q[8] == COMPOST[1] && q[9] == COMPOST[2]);
+                float top = 1 + heap(in, 9f);
+                l.add(p(2, 0, 2, 14, top, 14, W, COMPOST, 1f));
+                if (out > 0) l.add(p(3, top, 3, 13, top + 0.5f, 13, C, L_MEAL, 1f));
+            }
+            default -> { }
+        }
     }
     /** Eggs to show in a nest box holding n: none for none, one for the first, up to four for a full box. */
     public static int eggsShown(int n) { return n <= 0 ? 0 : Math.min(4, 1 + (n - 1) * 4 / NEST_MAX); }
@@ -2740,7 +2808,7 @@ public final class MarshintineIndustry {
             case COMPOSTER -> {   /* v0.1.229 a slatted timber bin of dark compost */
                 for (float sx : new float[]{0, 14}) l.add(p(sx, 0, 0, sx + 2, 14, 16, W, OAK, 1f));
                 for (float sz : new float[]{0, 14}) l.add(p(2, 0, sz, 14, 14, sz + 2, W, OAK, 1f));
-                for (float yy : new float[]{3.5f, 7.5f, 11.5f}) { l.add(p(-0.1f, yy, -0.1f, 16.1f, yy + 0.8f, 16.1f, W, DARK, 0.9f)); }
+                for (float yy : new float[]{3.5f, 7.5f, 11.5f}) { l.add(p(-0.1f, yy, -0.1f, 16.1f, yy + 0.8f, 0.3f, W, DARK, 0.9f)); l.add(p(-0.1f, yy, 15.7f, 16.1f, yy + 0.8f, 16.1f, W, DARK, 0.9f)); l.add(p(-0.1f, yy, 0.3f, 0.3f, yy + 0.8f, 15.7f, W, DARK, 0.9f)); l.add(p(15.7f, yy, 0.3f, 16.1f, yy + 0.8f, 15.7f, W, DARK, 0.9f)); }   /* v0.1.266 bands round the outside (they were solid slabs, lidding the bin) */
                 l.add(p(2, 0, 2, 14, 10, 14, W, COMPOST, 1f));
             }
             case SOLAR -> {   /* v0.1.229 a panel of dark blue glass cells in an iron frame, on a post */

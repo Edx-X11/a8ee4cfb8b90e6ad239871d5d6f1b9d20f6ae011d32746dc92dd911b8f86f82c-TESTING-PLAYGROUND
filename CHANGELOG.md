@@ -18,6 +18,15 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.266: Machines Show Their Load
+
+- **See what's in a machine at a glance:** the Millstone, Saw Bench, Trip Hammer, Stone Grinder, Screw Press and Composter now show what they're working on and what they've made.
+- Grist heaps on the millstone's runner and ground meal lines its trough. Logs lie by the saw blade and boards stack beside it. Ore and grit sit on the hammer's bed, stone fills the grinder's hopper, and the press shows what's under its platen and what it's made.
+- The composter's heap rises and falls with what's in it, with bone meal on top when it's ready.
+- Each material has its own colour, and a bigger load stands higher.
+- **Fix:** the composter's dark bands were solid slabs that lidded the bin and hid the compost. They go round the outside now.
+- Removed Attam.
+
 ## Alpha v0.1.265: Quality
 
 - **Fix:** a Timber Feller felling a Scots pine, rowan or alder left the tree's leaves floating. They fall now, dropping that tree's own saplings, as a valley tree's do.

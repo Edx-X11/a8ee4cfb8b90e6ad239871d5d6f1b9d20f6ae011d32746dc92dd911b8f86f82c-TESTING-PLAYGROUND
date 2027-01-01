@@ -2,6 +2,7 @@
 
 | Version | Headline |
 |---|---|
+| 0.1.266 | Machines show their load |
 | 0.1.265 | Quality: felled pines drop their crowns; barrels and nest boxes show what they hold |
 | 0.1.264 | The Timber Feller fells and replants trees |
 | 0.1.263 | The Nest Box: hens lay into it |

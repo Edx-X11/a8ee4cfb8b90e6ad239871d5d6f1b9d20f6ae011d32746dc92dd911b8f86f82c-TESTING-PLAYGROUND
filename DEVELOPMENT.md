@@ -160,6 +160,7 @@ section per fix (what broke, where, what must stay). Read the newest ones before
 - v0.1.263 the Nest Box; goats no longer leap fences.
 - v0.1.264 the Timber Feller.
 - v0.1.265 quality: felled pines drop their crowns; barrels and nest boxes show what they hold.
+- v0.1.266 machines show their load; composter bands fixed.
 - Next: more Highland Minds for monsters (cave dwellers, the Pale Miner by sound), then more industry; inspired by Create, Better Than Wolves and IndustrialCraft, all in our own names and code. Then Highland Minds for monsters.
 - Then:
   brewing and the copper still, pack sync and Server Textures for servers.

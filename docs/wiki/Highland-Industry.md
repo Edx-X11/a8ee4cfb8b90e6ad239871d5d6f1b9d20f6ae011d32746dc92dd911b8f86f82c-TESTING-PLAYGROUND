@@ -370,6 +370,19 @@ A piece of belt with an iron splitter on it.
 - It forgets whose turn it is when the world reloads, and starts straight on.
 - Ideas: two Stone Grinders fed from one quarry line; a Fork before a Sorting Gate so only half a line is sorted; Forks in a row to share one line among three or four.
 
+## Machines show their load (v0.1.266)
+
+The working machines show what's in them and what they've made, so you can see at a glance which need feeding and which need emptying:
+
+- **Millstone:** the grist heaped on the runner round the spindle; the meal lining the trough, up over its lip.
+- **Saw Bench:** logs lying to the left of the blade, sawn boards stacked to its right.
+- **Trip Hammer:** ore to the right on its bed, grit to the left.
+- **Stone Grinder:** stone filling the hopper; pebbles gathering at the front.
+- **Screw Press:** what it's pressing laid on the board under the platen; what it's pressed at the front.
+- **Composter:** the heap rises and falls with what's in it, with white bone meal on top when there's some to take. (Its dark bands were solid slabs across the bin, lidding it; they go round the outside now.)
+
+A bigger load stands higher, up to full from about a dozen. Each thing has its own colour: grey cobblestone, brown gravel, pale sand, bark for logs, timber for planks, blue-grey ore and bright blue grit, tan hide and brown leather, and so on.
+
 ## The Rain Barrel (v0.1.258)
 
 **Craft:** Timber Planks round a Cobalt Ingot, with the top middle left open.
