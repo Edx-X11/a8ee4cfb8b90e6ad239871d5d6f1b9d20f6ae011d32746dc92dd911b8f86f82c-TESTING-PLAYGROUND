@@ -2,6 +2,7 @@
 
 | Version | Headline |
 |---|---|
+| 0.1.253 | Co-op: what racks, pots and jars kept comes out when someone else breaks them; guests keep hunger, saturation and levels |
 | 0.1.252 | Highland Industry: the Belt Fork; the Gleaner leaves every piece of belt alone |
 | 0.1.251 | Highland Industry: the Belt Gate |
 | 0.1.250 | Monster minds: cave dwellers see you by your light |

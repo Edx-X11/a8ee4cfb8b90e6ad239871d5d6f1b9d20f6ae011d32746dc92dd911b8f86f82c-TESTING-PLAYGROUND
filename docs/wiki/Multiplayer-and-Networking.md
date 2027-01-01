@@ -28,6 +28,14 @@ Length-prefixed frames (max 4 MiB): `int length, byte type, payload`.
 The host's world is authoritative. Inputs are bounded (frame sizes, coordinates near the player, finite numbers).
 Silent links time out after 30 s. Protocol 3 (v0.1.170) carries 16-bit block ids for the flattened blocks (see [Blocks, Names and Ids](Blocks-and-Ids.md)). Host commands: `/list`, `/kick`, `/ban`, `/pardon`, `/tp`, `/whitelist`.
 
+### What each player keeps for themselves (v0.1.253)
+
+Chests, barrels, hoppers, frames, a Sorting Gate's setting and a Millwright's Bench's recipe are shared records (KV). Some things are kept by each player on their own machine: what hangs on a drying rack; what's in a cooking pot, on a plate, in a jar or in a flower pot; a millstone's or saw bench's load; a smokehouse's or bloomery's contents. Each player sees and uses their own.
+
+When another player breaks one of those blocks (their change sets the place to air), your share drops where the block stood for you to pick up (`MarshintineCoop.Game.remoteCleared`, on the host for a guest's break and on guests for anyone else's). Before v0.1.253 it stayed stored at the empty place and came back if something was built there. A block that only changes its look keeps its things.
+
+A guest's state kept by the host (STATE) carries inventory, backpack, armour and their tags, coffers, baubles and the worn pack, health, hunger, and since v0.1.253 saturation, exhaustion and experience levels. A kept state from before v0.1.253 has no levels, and the guest's own stay.
+
 ## Chat mesh (`MarshintineIrcMesh`)
 Peer-to-peer, IRC-style channels over UDP, Offline by default, with rate limits and block lists. A hosted realm's
 chat is bridged with `#server-<realm>`.

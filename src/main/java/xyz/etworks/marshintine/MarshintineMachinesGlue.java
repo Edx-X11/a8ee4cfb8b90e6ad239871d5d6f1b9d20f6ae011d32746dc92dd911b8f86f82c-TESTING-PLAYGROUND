@@ -313,6 +313,25 @@ final class MarshintineMachinesGlue {
         }
     }
 
+    /** v0.1.253: what this player kept at a place in the stores each player keeps for themselves (a pot's or plate's food,
+     *  a rack's hangings, a jar's food, a flower pot's plant, a millstone's or saw bench's load, a smokehouse's or bloomery's
+     *  contents), as {id, count, tag} stacks, forgetting it. Shared records (chests, sorting gates, benches) aren't here. */
+    static List<int[]> keptAt(String key) {
+        List<int[]> out = new ArrayList<>();
+        for (int[] d : MarshintineLarder.broken(key)) out.add(new int[]{d[0], d[1], 0});
+        for (int[] d : MarshintineDrying.broken(key)) out.add(new int[]{d[0], 1, 0});
+        for (int[] d : MarshintineBottles.broken(key)) out.add(new int[]{d[0], d[1], 0});
+        int plant = MarshintinePottery.broken(key); if (plant != 0) out.add(new int[]{plant, 1, 0});
+        for (int[] d : MarshintineIndustry.broken(key)) out.add(new int[]{d[0], d[1], 0});
+        for (int[] d : MarshintineSmokeworks.broken(key)) out.add(new int[]{d[0], d[1], 0});
+        return out;
+    }
+    /** v0.1.253: someone else in co-op broke the block at (x, y, z): what this player kept there drops for them to pick up,
+     *  instead of staying keyed at the empty place (to come back if something is built there). */
+    void remoteCleared(int x, int y, int z) {
+        for (int[] d : keptAt(MarshintineStorage.chestKey(x, y, z))) for (int k = 0; k < d[1]; k++) app.drops.add(new MarshintineGameApp.ItemDrop(d[0], x + 0.5, y + 0.4, z + 0.5));
+    }
+
     /** After a v0.1.7 block was broken. */
     void onBroken(int id, int meta, int x, int y, int z) {
         MarshintineStaging.dirty(x, y, z);   /* v0.1.218 staging it held may come down */

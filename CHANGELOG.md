@@ -18,6 +18,12 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.253: co-op fixes
+
+- **Racks, pots and jars in co-op:** what hangs on a drying rack, sits in a pot, plate, jar or flower pot, or waits in a millstone, saw bench, smokehouse or bloomery is kept by each player. When someone else broke one, your share stayed stored at the empty spot and could come back if something was built there. Now it drops where the block stood, for you to pick up.
+- **Co-op guests keep more:** leaving and rejoining a friend's world now keeps your hunger (it was saved but never given back), saturation and experience levels.
+- Removed Attam.
+
 ## Alpha v0.1.252: the Belt Fork
 
 - **Belt Fork:** a piece of belt with an iron splitter. Things that come on to it go straight on and off to its right in turn, so one line feeds two machines or chests evenly.

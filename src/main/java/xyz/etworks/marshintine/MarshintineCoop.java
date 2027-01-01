@@ -58,6 +58,9 @@ public final class MarshintineCoop {
         default Map<String[], int[]> allKv() { return Map.of(); }
         /** v0.1.167 (dedicated server plugins): may this player set this block? false sends them the old block back. Main thread. */
         default boolean allowBlock(UUID who, int x, int y, int z, int id, int meta) { return true; }
+        /** v0.1.253: another player cleared (x, y, z) to air where oldId stood: let go of what this player kept there
+         *  (a rack's, pot's or jar's contents are each player's own). Main thread, while applying the change. */
+        default void remoteCleared(int x, int y, int z, int oldId, int oldMeta) { }
         /** v0.1.167: may this chat line go out? Main thread. */
         default boolean allowChat(UUID who, String line) { return true; }
         /** v0.1.167: a /command a guest sent to a dedicated server; the reply, or null for an unknown command. Main thread. */
@@ -295,7 +298,9 @@ public final class MarshintineCoop {
                 if (r.perm == MarshintineFriends.Permission.VISITOR) { r.conn.send(CHAT, utf("* Visitors can't change this realm")); r.conn.send(BLOCK, blockMsg(x, y, z, game.world().getBlockIdIfLoaded(x, y, z), game.world().getMeta(x, y, z))); return; }
                 mainThread.add(() -> {   // v0.1.167: plugins may refuse the change
                     if (!game.allowBlock(r.uuid, x, y, z, id, meta)) { r.conn.send(BLOCK, blockMsg(x, y, z, game.world().getBlockIdIfLoaded(x, y, z), game.world().getMeta(x, y, z))); return; }
+                    int was = game.world().getBlockIdIfLoaded(x, y, z), wasMeta = game.world().getMeta(x, y, z);   /* v0.1.253 */
                     game.world().setBlock(x, y, z, id, meta);
+                    if (id == 0 && was > 0) game.remoteCleared(x, y, z, was, wasMeta);   /* v0.1.253 a guest broke it: the host's share of what was kept there comes out */
                 });
             }
             case POSE -> {
@@ -505,7 +510,7 @@ public final class MarshintineCoop {
                 DataInputStream i = in(d);
                 switch (type[0]) {
                     case CHUNK -> { InfiniteChunkWorld.Chunk ch = readChunk(i); mainThread.add(() -> { game.world().chunks.put(InfiniteChunkWorld.key(ch.cx, ch.cz), ch); chunksReceived.add(InfiniteChunkWorld.key(ch.cx, ch.cz)); }); }
-                    case BLOCK -> { int x = i.readInt(), y = i.readInt(), z = i.readInt(), id = i.readUnsignedShort(), m = i.readUnsignedByte(); mainThread.add(() -> { applyingRemote = true; try { if (game.world().getBlockIdIfLoaded(x, y, z) != id) game.world().setBlock(x, y, z, id, m); else game.world().setMeta(x, y, z, m); } finally { applyingRemote = false; } }); }
+                    case BLOCK -> { int x = i.readInt(), y = i.readInt(), z = i.readInt(), id = i.readUnsignedShort(), m = i.readUnsignedByte(); mainThread.add(() -> { applyingRemote = true; try { int was = game.world().getBlockIdIfLoaded(x, y, z), wasMeta = game.world().getMeta(x, y, z); if (was != id) game.world().setBlock(x, y, z, id, m); else game.world().setMeta(x, y, z, m); if (id == 0 && was > 0) game.remoteCleared(x, y, z, was, wasMeta); } finally { applyingRemote = false; } }); }   /* v0.1.253 and someone else broke it: this player's share comes out */
                     case POSE -> {
                         String u = i.readUTF(); String n = i.readUTF(); double x = i.readDouble(), y = i.readDouble(), z = i.readDouble(); float yaw = i.readFloat(), pitch = i.readFloat();
                         if (u.equals("tp")) { mainThread.add(() -> game.teleport(x, y, z)); break; }

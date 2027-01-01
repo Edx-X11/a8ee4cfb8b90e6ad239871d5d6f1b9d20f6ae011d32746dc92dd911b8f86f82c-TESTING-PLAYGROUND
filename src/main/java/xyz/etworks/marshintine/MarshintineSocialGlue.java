@@ -95,6 +95,7 @@ final class MarshintineSocialGlue {
         }
         public void teleport(double x, double y, double z) { app.px = x; app.py = y; app.pz = z; app.vx = app.vy = app.vz = 0; app.peakFallY = y; app.wasAirborne = false; }   /* v0.1.120: a /tp mid-fall no longer lands with the old fall's damage */
         // v0.1.13: shared records: display blocks ("disp") and container contents ("chest": 27 ids then 27 counts)
+        @Override public void remoteCleared(int x, int y, int z, int oldId, int oldMeta) { app.machines.remoteCleared(x, y, z); }   /* v0.1.253 */
         public void applyKv(String ns, String key, int[] v) {
             if ("disp".equals(ns)) { if (v == null) app.display.data.remove(key); else app.display.data.put(key, v); }
             else if ("iname".equals(ns)) MarshintineItemNames.applyRemote(key, v);   /* v0.1.162 */
@@ -169,6 +170,7 @@ final class MarshintineSocialGlue {
             try {
                 MarshintinePlayerData.Player p = new MarshintinePlayerData.Player();
                 p.x = app.px; p.y = app.py; p.z = app.pz; p.yaw = app.yaw; p.pitch = app.pitch; p.health = app.playerHealth; p.hunger = app.hungerState.hunger;
+                p.saturation = app.hungerState.saturation; p.exhaustion = app.hungerState.exhaustion; p.xp = MarshintineExperience.save();   /* v0.1.253 a guest's saturation and levels come back too */
                 System.arraycopy(app.menu.invIds, 0, p.invIds, 0, MarshintinePlayerData.INV_SLOTS); System.arraycopy(app.menu.invCounts, 0, p.invCounts, 0, MarshintinePlayerData.INV_SLOTS);
                 System.arraycopy(app.menu.invTags, 0, p.invTags, 0, MarshintinePlayerData.INV_SLOTS);
                 System.arraycopy(app.menu.backpackIds, 0, p.backpackIds, 0, MarshintinePlayerData.BACKPACK_SLOTS); System.arraycopy(app.menu.backpackCounts, 0, p.backpackCounts, 0, MarshintinePlayerData.BACKPACK_SLOTS);
@@ -191,6 +193,10 @@ final class MarshintineSocialGlue {
             try { p = MarshintinePlayerData.readPlayer(tmp); } finally { MarshintineSession.current = keep; }
             if (p == null) return;
             app.px = p.x; app.py = p.y; app.pz = p.z; app.playerHealth = p.health;
+            app.hungerState.hunger = Math.max(0, Math.min(20, p.hunger)); app.playerHunger = app.hungerState.hunger;   /* v0.1.253 hunger was kept but never given back */
+            if (!Float.isNaN(p.saturation)) app.hungerState.saturation = Math.min(p.saturation, app.hungerState.hunger); else app.hungerState.saturation = Math.min(app.hungerState.saturation, app.hungerState.hunger);
+            if (!Float.isNaN(p.exhaustion)) app.hungerState.exhaustion = p.exhaustion;
+            if (p.xp != null) MarshintineExperience.load(p.xp);   /* older kept states have no levels: the guest's own stay */
             System.arraycopy(p.invIds, 0, app.menu.invIds, 0, MarshintinePlayerData.INV_SLOTS); System.arraycopy(p.invCounts, 0, app.menu.invCounts, 0, MarshintinePlayerData.INV_SLOTS);
             System.arraycopy(p.invTags, 0, app.menu.invTags, 0, MarshintinePlayerData.INV_SLOTS);
             System.arraycopy(p.backpackIds, 0, app.menu.backpackIds, 0, MarshintinePlayerData.BACKPACK_SLOTS); System.arraycopy(p.backpackCounts, 0, app.menu.backpackCounts, 0, MarshintinePlayerData.BACKPACK_SLOTS);
