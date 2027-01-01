@@ -45,7 +45,7 @@ public final class MarshintinePassiveMobs {
         if (m.baby && (m.growTimer -= dt) <= 0f) m.baby = false;
         if (isBird(m.kind) && !m.baby) {   // birds lay an egg every 5..10 minutes (v0.1.5)
             if (m.eggTimer < 0) m.eggTimer = nextEggTime(rng);
-            m.eggTimer -= dt;
+            m.eggTimer -= dt * (MarshintineMinds.roosting(m) ? MarshintineMinds.ROOST_LAY : 1f);   /* v0.1.259 a hen at roost lays sooner */
             if (m.eggTimer <= 0f) { m.eggTimer = nextEggTime(rng); pendingDrops.add(new double[]{154, m.x, m.y + 0.3, m.z}); }
         }
 

@@ -18,6 +18,13 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.259: the roost
+
+- **Hens go to roost:** at nightfall a hen looks for cover, under a roof or a tree, and sleeps there rather than out in the open.
+- **A roosting hen lays half again as often,** so a proper hen house means more eggs, and in one place.
+- Sneak and look at a sleeping hen under cover: she's "roosting".
+- Removed Attam.
+
 ## Alpha v0.1.258: the Rain Barrel
 
 - **Rain Barrel:** a timber barrel with iron hoops. Left out under the sky it fills with rain, a bucket about every minute, up to four buckets.

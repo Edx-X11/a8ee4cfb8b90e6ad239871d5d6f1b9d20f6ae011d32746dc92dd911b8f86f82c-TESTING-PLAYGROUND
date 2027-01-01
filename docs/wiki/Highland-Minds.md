@@ -76,6 +76,10 @@ Since v0.1.256 a tree counts as cover, for the rain and for the night animals' d
 - **Snow** works like rain: the same animals seek cover or bunch up with the herd. Ducks don't care about snow. The readout says "sheltering from the snow", "huddling in the snow" and so on.
 - **Thunder:** a lightning strike spooks every animal within 48 blocks, the more the nearer it fell, and the less the bolder the animal. Close by, they bolt away from the strike; farther off they go wary. A sleeping animal close to a strike wakes.
 
+## The roost (v0.1.259)
+
+At nightfall a hen looks for cover within about ten blocks, a roof or a tree's leaves, and goes to sleep under it. A hen roosting under cover **lays half again as often**, so a hen house gives more eggs, and gathers them in one place. Sneak and look at her and she's "roosting".
+
 ## Monsters (v0.1.247)
 
 The night hunters (**Drovi, Skeleton Swordsmen, Draggs, Bog Slimes, Gaunt Miners**, and **Crag Spiders** in the dark) used to know where you were from eighteen blocks away, through rock. Now they have to sense you.

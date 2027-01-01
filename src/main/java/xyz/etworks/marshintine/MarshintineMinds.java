@@ -18,6 +18,8 @@ import java.util.*;
  *   <li><b>v0.1.257, snow and thunder:</b> snowfall sends them to cover and into the herd as rain does (ducks don't
  *       care); a lightning strike spooks every animal within 48 blocks by how near it fell: the nearest bolt away from
  *       it, the rest go wary, and sleepers close by wake.</li>
+ *   <li><b>v0.1.259, the roost:</b> at nightfall a hen looks for cover (a roof or a tree) and sleeps under it, and a
+ *       roosting hen lays half again as often: a hen house pays.</li>
  * </ul>
  * Every animal has a personality (bold or shy, lively or lazy, sociable or a loner, curious or not), needs (hunger for
  * the grazers, tiredness, company), senses (a wide cone of sight that walls block, hearing a sprinting player, touch
@@ -64,6 +66,7 @@ public final class MarshintineMinds {
         public double mateDist = 99, herdX, herdZ;
         public Mood mood = Mood.CALM;
         public String weather;                                 /* v0.1.256 what the rain has it doing, for the readout, or null */
+        public boolean roost;                                  /* v0.1.259 a hen asleep under cover */
         public float speed() { return fleeT > 0 ? sp.fleeSpeed() : 1f; }
         public boolean fleeing() { return fleeT > 0; }
         public boolean staring() { return stareT > 0; }
@@ -187,6 +190,25 @@ public final class MarshintineMinds {
         d.weather = "out in the " + wet;
         return false;
     }
+
+    // ---- the roost (v0.1.259) ------------------------------------------------------------------------------------------
+    public static final float ROOST_LAY = 1.5f;   /* a roosting hen's egg comes this much sooner */
+    /** At night a hen goes to cover and sleeps there. True when that decided what it does next. */
+    static boolean roost(MarshintineGameApp.MobEntity m, Mind d, InfiniteChunkWorld w, Random rng) {
+        if (sheltered(w, m.x, m.y + 1.2, m.z)) {
+            if (d.tired < 0.25f) return false;
+            d.asleep = true; d.roost = true; m.state = 0; m.stateTimer = 5f;
+            return true;
+        }
+        if (d.tired < 0.15f) return false;
+        for (int i = 0; i < 16; i++) {
+            double sx = Math.floor(m.x) + rng.nextInt(21) - 10 + 0.5, sz = Math.floor(m.z) + rng.nextInt(21) - 10 + 0.5;
+            if (sheltered(w, sx, m.y + 1.2, sz)) return goTo(m, sx, sz, 0.5, rng, 10f);
+        }
+        return false;
+    }
+    /** Whether this hen is asleep at roost (its egg comes sooner). */
+    public static boolean roosting(MarshintineGameApp.MobEntity m) { Mind d = MINDS.get(m); return d != null && d.asleep && d.roost; }
 
     /** Senses: can this animal see the player (front cone, nothing solid between)? */
     static boolean seesPlayer(MarshintineGameApp.MobEntity m, InfiniteChunkWorld w, double d, double sightMul) {
@@ -346,9 +368,10 @@ public final class MarshintineMinds {
         if (d.fleeT > 0 || d.stareT > 0) return false;
         double dist = Math.hypot(ppx - m.x, ppz - m.z);
         boolean rest = restTime(d);
-        if (d.asleep && !rest && d.tired < 0.15f + d.lively * 0.1f) d.asleep = false;
+        if (d.asleep && !rest && d.tired < 0.15f + d.lively * 0.1f) { d.asleep = false; d.roost = false; }
         if (d.asleep) { m.state = 0; m.stateTimer = 4f + rng.nextFloat() * 2f; return true; }
         if (rain(m, d, w, rng)) return true;   /* v0.1.256 the weather comes before the rest */
+        if (rest && m.kind == MarshintinePassiveMobs.CHICKEN && w != null && roost(m, d, w, rng)) return true;   /* v0.1.259 */
         if (rest && d.tired > 0.3f && d.sp.nocturnal() && w != null && !sheltered(w, m.x, m.y + 1.2, m.z)) {   /* v0.1.221 night animals find shade under a tree first */
             for (int i = 0; i < 12; i++) {
                 double sx = m.x + rng.nextInt(21) - 10, sz = m.z + rng.nextInt(21) - 10;
@@ -422,6 +445,6 @@ public final class MarshintineMinds {
         if (d == null) return "";
         String p = (d.bold > 0.6f ? "bold" : d.bold < 0.35f ? "shy" : "steady") + ", " + (d.lively > 0.6f ? "lively" : d.lively < 0.35f ? "lazy" : "easy-going")
                 + ", " + (d.social > 0.6f ? "sociable" : d.social < 0.35f ? "a loner" : "friendly") + (d.curious > 0.6f ? ", curious" : "");
-        return p + " - " + d.mood.name().toLowerCase(Locale.ROOT).replace('_', ' ') + (d.weather != null && (raining() || snowing) ? ", " + d.weather : "");   /* v0.1.256 (v0.1.257 and snow) */
+        return p + " - " + (d.asleep && d.roost ? "roosting" : d.mood.name().toLowerCase(Locale.ROOT).replace('_', ' ')) + (d.weather != null && (raining() || snowing) ? ", " + d.weather : "");   /* v0.1.256 (v0.1.257 and snow) */
     }
 }
