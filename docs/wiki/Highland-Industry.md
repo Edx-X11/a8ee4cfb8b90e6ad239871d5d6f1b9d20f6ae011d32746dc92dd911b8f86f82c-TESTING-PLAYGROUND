@@ -135,6 +135,8 @@ Feed the grinder like any machine: by hand, from a chest on top, or from a belt 
 - A **belt** or **chute** that ends in any part of a Void Storage Network (a cable, drive, terminal or bus) **puts what it carries into the network's drives**, as long as the network has a Void Core and room. Named or enchanted things and Void Cells stay out.
 - A **Spoil Vault touching a part of a powered network** sends its hoard into the drives, **64 things a second**, first kinds first, never more than the drives can hold. So a Delving Frame feeds its vault, the vault feeds your network, and the terminal shows everything it dug.
 
+- **Each world has its own network records (v0.1.255).** Drives and buses are kept per world, with the same keys as chests, so a network in the Misty Veil and one at the same spot in the Highlands no longer share a drive's items, and a bus only works in its own world. `voidnet.dat` is version 2 (same layout). In a realm last saved before v0.1.255, a drive or bus outside the Highlands takes over the old record at its place the first time it is used.
+
 ## The Power Update (v0.1.229)
 
 Everything here runs on the same turning power as the axles, so it plugs straight into the networks you've built.

@@ -18,6 +18,12 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.255: each world's Void Storage Network
+
+- **Void networks stay in their own world:** a Void Drive or bus in the Misty Veil (or any other world) and one at the same spot in the Highlands used to be the same record, so they shared items and a bus in one world could feed the other. Each world now keeps its own, the way chests already do.
+- Older saves carry over: the first time you use a drive or bus outside the Highlands in a realm saved before this version, it keeps what it held.
+- Removed Attam.
+
 ## Alpha v0.1.254: Undercity stations in co-op
 
 - **A woken station stays woken for everyone:** in co-op, a guest's game didn't know the host had woken an Undercity Station. Every second it put the breakers, Starcradle and lights back to dark, and the host's game put them back again. Each station's breakers and power are now shared like chests.

@@ -2,6 +2,7 @@
 
 | Version | Headline |
 |---|---|
+| 0.1.255 | The Void Storage Network keeps each world's parts apart |
 | 0.1.254 | Audit: the Undercity station sync (co-op shares each station's state; only the station's own blocks change) |
 | 0.1.253 | Co-op: what racks, pots and jars kept comes out when someone else breaks them; guests keep hunger, saturation and levels |
 | 0.1.252 | Highland Industry: the Belt Fork; the Gleaner leaves every piece of belt alone |

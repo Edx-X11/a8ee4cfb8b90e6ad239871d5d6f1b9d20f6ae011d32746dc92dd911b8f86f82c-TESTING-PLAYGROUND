@@ -149,6 +149,7 @@ section per fix (what broke, where, what must stay). Read the newest ones before
 - v0.1.252 the Belt Fork; the Gleaner leaves every piece of belt alone.
 - v0.1.253 co-op: kept contents come out when someone else breaks them; guests keep hunger, saturation and levels.
 - v0.1.254 audit of the Undercity station sync: shared in co-op, only its own blocks change.
+- v0.1.255 the Void Storage Network keeps each world's parts apart.
 - Next: more Highland Minds for monsters (cave dwellers, the Pale Miner by sound), then more industry; inspired by Create, Better Than Wolves and IndustrialCraft, all in our own names and code. Then Highland Minds for monsters.
 - Then:
   brewing and the copper still, pack sync and Server Textures for servers.

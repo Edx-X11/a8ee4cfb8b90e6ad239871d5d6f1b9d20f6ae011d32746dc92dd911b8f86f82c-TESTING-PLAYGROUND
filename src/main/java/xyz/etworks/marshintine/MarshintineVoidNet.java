@@ -14,6 +14,11 @@ import static org.lwjgl.glfw.GLFW.*;
  * to take out or put in; an <b>Import Bus</b> pulls everything from a chest beside it into the network, and an
  * <b>Export Bus</b> sends one chosen item from the network into a chest beside it. Contents live with the drives in
  * the realm's {@code voidnet.dat}. Original design and code; no other game's or mod's code or art.</p>
+ *
+ * <p><b>v0.1.255:</b> parts are kept per world, with the same keys as chests ("x,y,z" in the Highlands, "dN:x,y,z" in
+ * other worlds). Before, a drive or bus in the Misty Veil and one at the same x,y,z in the Highlands were one record.
+ * voidnet.dat is now version 2 (same layout). In a realm last saved as version 1, a part outside the Highlands takes
+ * over the plain record at its place the first time it is used, as chests did in v0.1.122.</p>
  */
 public final class MarshintineVoidNet {
     private MarshintineVoidNet() {}
@@ -36,8 +41,17 @@ public final class MarshintineVoidNet {
     /** The core glows violet, the terminal a cool blue. */
     public static int lightAs(int meta) { return meta == S_CORE ? 48 : meta == S_TERMINAL ? 236 : 0; }
 
-    static String key(int x, int y, int z) { return x + "," + y + "," + z; }
-    static int[] unkey(String k) { String[] p = k.split(","); return new int[]{Integer.parseInt(p[0]), Integer.parseInt(p[1]), Integer.parseInt(p[2])}; }
+    /** v0.1.255: a part's record key, per world like a chest's (in a realm last saved as version 1, a part outside the
+     *  Highlands adopts the plain record at its place). */
+    static String key(int x, int y, int z) {
+        String k = MarshintineStorage.chestKey(x, y, z);
+        if (MarshintineStorage.dimension == 0 || !state.legacy || state.drives.containsKey(k) || state.buses.containsKey(k)) return k;
+        String plain = x + "," + y + "," + z;
+        Drive d = state.drives.remove(plain); if (d != null) state.drives.put(k, d);
+        Integer bus = state.buses.remove(plain); if (bus != null) state.buses.put(k, bus);
+        return k;
+    }
+    static int[] unkey(String k) { int c = k.indexOf(':'); String[] p = (c >= 0 ? k.substring(c + 1) : k).split(","); return new int[]{Integer.parseInt(p[0]), Integer.parseInt(p[1]), Integer.parseInt(p[2])}; }
 
     // ---- saved state ------------------------------------------------------------------------------------------------
     /** A drive: its cells (tiers) and what it holds. */
@@ -51,6 +65,8 @@ public final class MarshintineVoidNet {
         public final Map<String, Drive> drives = new LinkedHashMap<>();
         /** Buses: position -> export filter item (0 = import bus). */
         public final Map<String, Integer> buses = new LinkedHashMap<>();
+        /** v0.1.255: read from a version 1 file, whose plain keys may belong to any world. */
+        public boolean legacy = false;
     }
     public static State state = new State();
 
@@ -59,7 +75,7 @@ public final class MarshintineVoidNet {
         Files.createDirectories(file.getParent());
         Path tmp = file.resolveSibling(file.getFileName() + ".tmp");
         try (DataOutputStream o = new DataOutputStream(new BufferedOutputStream(Files.newOutputStream(tmp)))) {
-            o.writeInt(MAGIC); o.writeInt(1);
+            o.writeInt(MAGIC); o.writeInt(2);   /* v0.1.255 version 2: keys are per world (same layout) */
             o.writeInt(s.drives.size());
             for (Map.Entry<String, Drive> e : s.drives.entrySet()) {
                 o.writeUTF(e.getKey());
@@ -76,7 +92,7 @@ public final class MarshintineVoidNet {
         if (file == null || !Files.isRegularFile(file)) return s;
         try (DataInputStream in = new DataInputStream(new BufferedInputStream(Files.newInputStream(file)))) {
             if (in.readInt() != MAGIC) return s;
-            in.readInt();
+            s.legacy = in.readInt() < 2;   /* v0.1.255 */
             int nd = in.readInt();
             for (int i = 0; i < nd && i < 100000; i++) {
                 Drive d = new Drive(); String k = in.readUTF();
@@ -225,6 +241,8 @@ public final class MarshintineVoidNet {
         busTimer = 0f;
         int[][] dirs = {{1, 0, 0}, {-1, 0, 0}, {0, 1, 0}, {0, -1, 0}, {0, 0, 1}, {0, 0, -1}};
         for (Map.Entry<String, Integer> e : new ArrayList<>(state.buses.entrySet())) {
+            int kd = MarshintineStorage.keyDimension(e.getKey());
+            if (kd != MarshintineStorage.dimension && !(kd == 0 && state.legacy)) continue;   /* v0.1.255 only this world's buses */
             int[] p = unkey(e.getKey());
             if (Math.abs(p[0] - app.px) > 128 || Math.abs(p[2] - app.pz) > 128) continue;   // only near the player (loaded)
             int m = b.meta(p[0], p[1], p[2]);
