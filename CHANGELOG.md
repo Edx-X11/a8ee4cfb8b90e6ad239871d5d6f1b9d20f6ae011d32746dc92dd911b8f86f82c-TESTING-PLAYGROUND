@@ -25,6 +25,17 @@
 - **Fix:** the Gleaner no longer snatches things off Belt Gates, Belt Trips or Belt Crossings; it leaves anything riding any piece of belt alone.
 - Removed Attam.
 
+Maintenance fixes made on 1 January (in v0.1.252's files):
+- **Your whole pack goes into the death cairn.** With a Rucksack or Delver's Pack on your back, dying put the first
+  18 pack slots in the cairn but kept the rest on you; an Explorer kept them too. Now the cairn holds every slot (three
+  chests still hold a full inventory, armour, backpack and pack), and the pack itself stays worn like every bauble.
+- **The Curse of Vanishing reaches into your pack.** Cursed things in the backpack or a worn pack used to survive death.
+- **Co-op guests keep their enchanted armour.** The state a host keeps for a guest left out the armour's and the
+  backpack's tags, so enchantments, trims, dyes and written books in those slots were lost when the guest rejoined.
+- **Mod items in a worn pack keep their identity** when the realm's id palette changes (a mod switched off or added),
+  like the inventory and backpack already did.
+- Tests: MaintenanceTest (packAudit, 9 new checks).
+
 ## Alpha v0.1.251: the Belt Gate
 
 - **Belt Gate:** a piece of belt with an iron bar across it. While Marshdust powers it, the bar is down and whatever rides onto it waits there. With no power it lifts and things go on.

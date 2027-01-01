@@ -54,6 +54,14 @@ public final class MarshintineCurses {
         int gone = 0;
         for (int i = 0; i < m.invIds.length; i++) if (m.invIds[i] != 0 && has(m.invTags[i], VANISHING)) { m.invIds[i] = 0; m.invCounts[i] = 0; m.invTags[i] = 0; gone++; }
         for (int a = 0; a < 4; a++) if (m.armorIds[a] != 0 && has(m.armorTags[a], VANISHING)) { m.armorIds[a] = 0; m.armorTags[a] = 0; gone++; }
+        gone += vanish(m.backpackIds, m.backpackCounts, m.backpackTags) + vanish(m.packIds, m.packCounts, m.packTags);   /* maintenance 2027-01-01: the backpack and a worn pack too */
+        return gone;
+    }
+
+    /** Empties every slot whose item carries the Curse of Vanishing; returns how many. */
+    static int vanish(int[] ids, int[] counts, int[] tags) {
+        int gone = 0;
+        for (int i = 0; i < Math.min(ids.length, Math.min(counts.length, tags.length)); i++) if (ids[i] != 0 && has(tags[i], VANISHING)) { ids[i] = 0; counts[i] = 0; tags[i] = 0; gone++; }
         return gone;
     }
 

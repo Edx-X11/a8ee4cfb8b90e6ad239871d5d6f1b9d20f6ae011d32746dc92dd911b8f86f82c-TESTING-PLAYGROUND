@@ -25,6 +25,7 @@ final class MarshintineDeathCairn {
         for (int i = 0; i < m.invIds.length; i++) if (m.invIds[i] != 0 && m.invCounts[i] > 0) out.add(new int[]{m.invIds[i], m.invCounts[i], m.invTags[i]});
         for (int i = 0; i < m.armorIds.length; i++) if (m.armorIds[i] != 0) out.add(new int[]{m.armorIds[i], 1, m.armorTags[i]});
         for (int i = 0; i < m.backpackIds.length; i++) if (m.backpackIds[i] != 0 && m.backpackCounts[i] > 0) out.add(new int[]{m.backpackIds[i], m.backpackCounts[i], m.backpackTags[i]});
+        for (int i = 0; i < m.packIds.length; i++) if (m.packIds[i] != 0 && m.packCounts[i] > 0) out.add(new int[]{m.packIds[i], m.packCounts[i], m.packTags[i]});   /* maintenance 2027-01-01: a worn pack's extra slots */
         return out;
     }
 
@@ -32,6 +33,7 @@ final class MarshintineDeathCairn {
         java.util.Arrays.fill(m.invIds, 0); java.util.Arrays.fill(m.invCounts, 0); java.util.Arrays.fill(m.invTags, 0);
         java.util.Arrays.fill(m.armorIds, 0); java.util.Arrays.fill(m.armorTags, 0);
         java.util.Arrays.fill(m.backpackIds, 0); java.util.Arrays.fill(m.backpackCounts, 0); java.util.Arrays.fill(m.backpackTags, 0);
+        java.util.Arrays.fill(m.packIds, 0); java.util.Arrays.fill(m.packCounts, 0); java.util.Arrays.fill(m.packTags, 0);   /* maintenance 2027-01-01 */
     }
 
     /** May a cairn chest go here? Air, water or lava (the chest takes its place). */

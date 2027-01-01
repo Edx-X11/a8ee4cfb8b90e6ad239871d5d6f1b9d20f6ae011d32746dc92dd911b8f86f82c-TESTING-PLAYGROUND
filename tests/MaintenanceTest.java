@@ -14,7 +14,7 @@ public class MaintenanceTest {
     static String src(String f) throws Exception { return Files.readString(ROOT.resolve("src/main/java/xyz/etworks/marshintine/" + f), StandardCharsets.UTF_8); }
 
     public static void main(String[] a) throws Exception {
-        inventory(); terminal(); voidNetAudit(); airshipAudit(); marshdustAudit(); nightlyRelease(); machinesAudit(); nexusAudit(); beesAudit(); regionSaveAudit(); keptByPlaceAudit(); replacedAudit(); ciJdkFallback(); joining(); scrolling(); smallWindows();
+        inventory(); terminal(); voidNetAudit(); airshipAudit(); marshdustAudit(); nightlyRelease(); machinesAudit(); nexusAudit(); beesAudit(); regionSaveAudit(); keptByPlaceAudit(); replacedAudit(); packAudit(); ciJdkFallback(); joining(); scrolling(); smallWindows();
         System.out.println(fails == 0 ? "ALL MAINTENANCE CHECKS PASSED" : fails + " CHECK(S) FAILED");
         System.exit(fails > 0 ? 1 : 0);
     }
@@ -406,6 +406,45 @@ public class MaintenanceTest {
 
     /** 2026-12-25: api.adoptium.net went offline; arm64 runners have no cached Temurin, so every Linux aarch64 build failed. */
     /** 2026-12-26: the Nexus and the Undercity (v0.1.135..139): co-op, and their realm files. */
+    /** 2027-01-01: a worn pack's extra 18 slots, and the backpack, on every path that gathers, clears or carries a player's things. */
+    static void packAudit() throws Exception {
+        BetaMenuSystem m = new BetaMenuSystem(Files.createTempDirectory("pack").resolve("realms.txt"));
+        m.baubleIds[6] = MarshintineBaubles.DELVERS_PACK; m.invIds[0] = 3; m.invCounts[0] = 5;
+        m.backpackIds[17] = 10; m.backpackCounts[17] = 20;
+        m.packIds[0] = 13; m.packCounts[0] = 9; m.packTags[0] = 77; m.packIds[17] = 4; m.packCounts[17] = 64;
+        List<int[]> c = MarshintineDeathCairn.carried(m);
+        check(c.size() == 4 && c.stream().anyMatch(s -> s[0] == 13 && s[1] == 9 && s[2] == 77) && c.stream().anyMatch(s -> s[0] == 4 && s[1] == 64),
+                "the death cairn gathers a worn pack's extra slots too (slots 19..36 of a Rucksack or Delver's Pack were kept through death)");
+        MarshintineDeathCairn.clear(m);
+        boolean empty = true; for (int i = 0; i < 18; i++) empty &= m.packIds[i] == 0 && m.packCounts[i] == 0 && m.packTags[i] == 0;
+        check(empty && MarshintineDeathCairn.carried(m).isEmpty() && m.baubleIds[6] == MarshintineBaubles.DELVERS_PACK,
+                "and clearing empties them (an Explorer carries nothing), while the pack itself, a bauble, stays worn");
+        int fullSlots = 36 + 4 + 18 + 18;
+        check(fullSlots <= MarshintineDeathCairn.MAX_CHESTS * 27, "three cairn chests hold a full inventory, armour, backpack and pack (" + fullSlots + " stacks)");
+        int vanish = MarshintineCurses.withCurse(89, 0, MarshintineCurses.VANISHING);
+        m.backpackIds[3] = 89; m.backpackCounts[3] = 1; m.backpackTags[3] = vanish; m.backpackIds[4] = 89; m.backpackCounts[4] = 1;
+        m.packIds[5] = 89; m.packCounts[5] = 1; m.packTags[5] = vanish; m.packIds[6] = 89; m.packCounts[6] = 1;
+        int gone = MarshintineCurses.died(m);
+        check(gone == 2 && m.backpackIds[3] == 0 && m.backpackTags[3] == 0 && m.packIds[5] == 0 && m.packCounts[5] == 0 && m.backpackIds[4] == 89 && m.packIds[6] == 89,
+                "the Curse of Vanishing takes cursed things from the backpack and a worn pack too (only the inventory and armour were looked at)");
+        String life = src("MarshintineWorldLifecycle.java"), social = src("MarshintineSocialGlue.java");
+        check(life.contains("MarshintineIdPalette.apply(remap, app.menu.packIds);"),
+                "a changed id palette (a mod switched off or added) remaps a worn pack's extra slots like the inventory and backpack");
+        int pb = social.indexOf("byte[] playerBytes()"), ap = social.indexOf("void applyPlayerBytes(byte[] st)");
+        check(pb > 0 && social.indexOf("System.arraycopy(app.menu.backpackTags, 0, p.backpackTags, 0, MarshintinePlayerData.BACKPACK_SLOTS); System.arraycopy(app.menu.armorTags, 0, p.armorTags, 0, 4);", pb) > pb
+                        && social.indexOf("System.arraycopy(app.menu.backpackTags, 0, p.backpackTags, 0, MarshintinePlayerData.BACKPACK_SLOTS)", pb) < ap,
+                "the state a co-op host keeps for a guest carries the backpack's and armour's tags (enchantments, dyes, written books were lost on rejoining)");
+        check(ap > 0 && social.indexOf("System.arraycopy(p.backpackTags, 0, app.menu.backpackTags, 0, MarshintinePlayerData.BACKPACK_SLOTS); System.arraycopy(p.armorTags, 0, app.menu.armorTags, 0, 4);", ap) > ap,
+                "and the guest takes them back when it rejoins");
+        MarshintinePlayerData.Player p = new MarshintinePlayerData.Player();
+        p.x = 1; p.y = 70; p.z = 2; p.backpackTags[5] = 123; p.armorTags[2] = 456; p.packIds[3] = 13; p.packCounts[3] = 2; p.packTags[3] = 9; p.baubles[6] = MarshintineBaubles.RUCKSACK;
+        Path dir = Files.createTempDirectory("packsave");
+        MarshintinePlayerData.writePlayer(dir, p);
+        MarshintinePlayerData.Player q = MarshintinePlayerData.readPlayer(dir);
+        check(q != null && q.backpackTags[5] == 123 && q.armorTags[2] == 456 && q.packIds[3] == 13 && q.packCounts[3] == 2 && q.packTags[3] == 9 && q.baubles[6] == MarshintineBaubles.RUCKSACK,
+                "player.dat keeps backpack and armour tags, the pack's slots and the worn pack (the bytes co-op sends)");
+    }
+
     static void nexusAudit() throws Exception {
         String glue = src("MarshintineMachinesGlue.java");
         check(glue.contains("MarshintineVoidNet.blockEvent(app, app.veil.blocks, \"block_broken\", id, x, y, z); }"), "a blast tells the Void Storage Network about each block it removes (v0.1.134)");

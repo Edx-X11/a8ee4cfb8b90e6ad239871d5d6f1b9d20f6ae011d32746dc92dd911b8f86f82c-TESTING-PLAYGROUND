@@ -494,6 +494,8 @@ and adventure mod, a sky dimension, a giant-creature mod); everything we make is
 - Done 2026-12-30 (`MaintenanceTest.replacedAudit`): `/setblock` and `/fill` spill what a replaced block held
   (`MarshintineBlockCommands.Replaced` -> `MachinesGlue.onBroken`); a spilled container is forgotten in co-op too. Still
   open: a guest breaking a rack, pot, jar or workshop (not shared in co-op) leaves its contents keyed on the host.
+- Done 2027-01-01 (`MaintenanceTest.packAudit`): the BAUB save tag and the worn pack's extra 18 slots on every path
+  (death cairn and Explorer clear, Curse of Vanishing, id palette remap, co-op guest state with backpack/armour tags).
 - Parallel runs: fetch and rebase on `origin/main` right before committing; never commit whole files from an older
   checkout (the v0.1.87 commit silently undid the 2026-12-23 fixes that way).
 

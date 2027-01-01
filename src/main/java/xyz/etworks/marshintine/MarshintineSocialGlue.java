@@ -173,6 +173,7 @@ final class MarshintineSocialGlue {
                 System.arraycopy(app.menu.invTags, 0, p.invTags, 0, MarshintinePlayerData.INV_SLOTS);
                 System.arraycopy(app.menu.backpackIds, 0, p.backpackIds, 0, MarshintinePlayerData.BACKPACK_SLOTS); System.arraycopy(app.menu.backpackCounts, 0, p.backpackCounts, 0, MarshintinePlayerData.BACKPACK_SLOTS);
                 System.arraycopy(app.menu.armorIds, 0, p.armor, 0, 4);
+                System.arraycopy(app.menu.backpackTags, 0, p.backpackTags, 0, MarshintinePlayerData.BACKPACK_SLOTS); System.arraycopy(app.menu.armorTags, 0, p.armorTags, 0, 4);   /* maintenance 2027-01-01: enchantments, dyes, books */
                 MarshintineStorage.cofferToPlayer(app.menu, p); MarshintineBaubles.toPlayer(app.menu, p);   /* v0.1.112 */    // v0.1.13: the host keeps each guest's own coffer store
                 MarshintinePlayerData.writePlayer(tmp, p);
                 return Files.readAllBytes(MarshintinePlayerData.legacyPlayerFile(tmp));
@@ -194,6 +195,7 @@ final class MarshintineSocialGlue {
             System.arraycopy(p.invTags, 0, app.menu.invTags, 0, MarshintinePlayerData.INV_SLOTS);
             System.arraycopy(p.backpackIds, 0, app.menu.backpackIds, 0, MarshintinePlayerData.BACKPACK_SLOTS); System.arraycopy(p.backpackCounts, 0, app.menu.backpackCounts, 0, MarshintinePlayerData.BACKPACK_SLOTS);
             System.arraycopy(p.armor, 0, app.menu.armorIds, 0, 4);
+            System.arraycopy(p.backpackTags, 0, app.menu.backpackTags, 0, MarshintinePlayerData.BACKPACK_SLOTS); System.arraycopy(p.armorTags, 0, app.menu.armorTags, 0, 4);   /* maintenance 2027-01-01 */
             MarshintineStorage.cofferFromPlayer(app.menu, p); MarshintineBaubles.fromPlayer(app.menu, p);   /* v0.1.112 */ 
         } catch (Exception ignored) { }
     }

@@ -279,6 +279,7 @@ public final class MarshintineWorldLifecycle {
         MarshintineStorage.cofferFromPlayer(app.menu, p); MarshintineBaubles.fromPlayer(app.menu, p);   /* v0.1.112 */    // v0.1.13
         if (!remap.isEmpty()) {   // v0.1.17
             MarshintineIdPalette.apply(remap, app.menu.invIds); MarshintineIdPalette.apply(remap, app.menu.backpackIds); MarshintineIdPalette.apply(remap, app.menu.armorIds);
+            MarshintineIdPalette.apply(remap, app.menu.packIds);   /* maintenance 2027-01-01: a worn pack's extra slots hold any item */
             for (java.util.Map.Entry<String, int[]> e : app.menu.chestIds.entrySet()) if (MarshintineStorage.personal(e.getKey())) MarshintineIdPalette.apply(remap, e.getValue());
         }
         app.setGameMode(p.gameMode >= 0 ? p.gameMode : app.worldGameMode);   // v0.1.70: Spectator is kept too
