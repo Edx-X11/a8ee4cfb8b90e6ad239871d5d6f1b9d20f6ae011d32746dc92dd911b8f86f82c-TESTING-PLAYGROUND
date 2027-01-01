@@ -381,6 +381,9 @@ The working machines show what's in them and what they've made, so you can see a
 - **Screw Press:** what it's pressing laid on the board under the platen; what it's pressed at the front.
 - **Composter:** the heap rises and falls with what's in it, with white bone meal on top when there's some to take. (Its dark bands were solid slabs across the bin, lidding it; they go round the outside now.)
 
+- **Mixing Vat** (v0.1.267): its dye shows in the dye's own colour, standing higher the more is left; the wool or harling waiting to be coloured floats in it; the coloured cloth waits folded on the rim in its new colour.
+- **Biofuel Generator** (v0.1.267): its door glows only while it's burning and is dark when it's cold; the fuel waiting to go in is stacked on top.
+
 A bigger load stands higher, up to full from about a dozen. Each thing has its own colour: grey cobblestone, brown gravel, pale sand, bark for logs, timber for planks, blue-grey ore and bright blue grit, tan hide and brown leather, and so on.
 
 ## The Rain Barrel (v0.1.258)

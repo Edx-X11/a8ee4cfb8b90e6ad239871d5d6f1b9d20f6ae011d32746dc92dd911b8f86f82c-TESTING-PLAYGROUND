@@ -18,6 +18,12 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.267: the Dye Vat and the Firebox
+
+- **Mixing Vat:** you can see its dye now, in the dye's own colour, rising with how much is left. The wool or harling waiting to be coloured floats in it, and the finished cloth waits folded on the rim in its new colour. It used to look empty whatever it held.
+- **Biofuel Generator:** its door glows only while it's burning and goes dark when it's cold (it used to glow all the time). The fuel waiting to go in is stacked on top.
+- Removed Attam.
+
 ## Alpha v0.1.266: Machines Show Their Load
 
 - **See what's in a machine at a glance:** the Millstone, Saw Bench, Trip Hammer, Stone Grinder, Screw Press and Composter now show what they're working on and what they've made.

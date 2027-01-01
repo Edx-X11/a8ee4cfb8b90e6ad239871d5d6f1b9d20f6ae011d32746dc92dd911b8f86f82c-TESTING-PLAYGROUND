@@ -2575,7 +2575,7 @@ public final class MarshintineIndustry {
     }
     // ---- loads you can see (v0.1.266) ----------------------------------------------------------------------------------
     /** Machines that show what's in them and what's ready. */
-    public static boolean showsLoad(int flat) { return flat == MILLSTONE || flat == SAW || flat == HAMMER || flat == GRINDER || flat == PRESS || flat == COMPOSTER; }
+    public static boolean showsLoad(int flat) { return flat == MILLSTONE || flat == SAW || flat == HAMMER || flat == GRINDER || flat == PRESS || flat == COMPOSTER || flat == VAT || flat == BIOGEN; }   /* v0.1.267 the vat and the generator */
     static final float[] L_STONE = {0.52f, 0.51f, 0.49f}, L_GRAVEL = {0.50f, 0.46f, 0.42f}, L_SAND = {0.86f, 0.78f, 0.58f}, L_SANDSTONE = {0.80f, 0.70f, 0.50f},
             L_BONE = {0.92f, 0.90f, 0.84f}, L_MEAL = {0.97f, 0.96f, 0.93f}, L_COBALT = {0.42f, 0.46f, 0.56f}, L_COBALT_GRIT = {0.26f, 0.36f, 0.66f},
             L_ROSE = {0.88f, 0.56f, 0.66f}, L_PEBBLE = {0.66f, 0.65f, 0.62f}, L_BARK = {0.40f, 0.28f, 0.17f}, L_HIDE = {0.72f, 0.58f, 0.42f},
@@ -2602,8 +2602,22 @@ public final class MarshintineIndustry {
         if (id == REEDS) return L_REEDS;
         if (id == PAPER) return L_PAPER;
         if (id == ROWAN || id == BERRY_DYE) return L_BERRY;
+        if (id == WOOL) return L_WOOL;   /* v0.1.267 */
+        if (MarshintineColour.isWool(id)) return rgbF(MarshintineColour.WOOL_RGB[id - MarshintineColour.WOOL0]);
+        if (MarshintineColour.isHarling(id)) return rgbF(MarshintineColour.WASH_RGB[id - MarshintineColour.HARLING0]);
         return SACKING;
     }
+    static final float[] L_WOOL = {0.88f, 0.85f, 0.80f}, COLD = {0.10f, 0.09f, 0.08f};
+    static float[] rgbF(int rgb) { return new float[]{(rgb >> 16 & 255) / 255f, (rgb >> 8 & 255) / 255f, (rgb & 255) / 255f}; }
+    /** v0.1.267 the colour of a mixing vat's dye: the dye's own, or the wool it makes for the older dyes. */
+    public static float[] dyeColour(int dye) {
+        int rgb = MarshintineDyes.rgb(dye);
+        if (rgb >= 0) return rgbF(rgb);
+        int[] r = dye > 0 ? vatResult(WOOL, dye) : null;
+        return r != null && MarshintineColour.isWool(r[0]) ? rgbF(MarshintineColour.WOOL_RGB[r[0] - MarshintineColour.WOOL0]) : SACKING;
+    }
+    /** v0.1.267 how high a mixing vat's dye stands: a film for the last of it, near the brim from about a dozen dyes' worth. */
+    public static float vatTop(int dyeLeft) { return dyeLeft <= 0 ? 0f : 1.5f + 9.5f * Math.min(1f, 0.15f + dyeLeft / 48f); }
     /** How high a heap of n stands, up to max: a little for one, full from about a dozen. */
     public static float heap(int n, float max) { return n <= 0 ? 0f : max * Math.min(1f, 0.3f + n / 16f); }
     /** Adds what the machine holds (its load) and what it has made (ready to take), where each sits on it. */
@@ -2636,6 +2650,17 @@ public final class MarshintineIndustry {
                 float top = 1 + heap(in, 9f);
                 l.add(p(2, 0, 2, 14, top, 14, W, COMPOST, 1f));
                 if (out > 0) l.add(p(3, top, 3, 13, top + 0.5f, 13, C, L_MEAL, 1f));
+            }
+            case VAT -> {   /* v0.1.267 its dye in its own colour, as high as is left; the wool to colour afloat in it; the coloured cloth folded on the rim */
+                int dyeLeft = b == null ? 0 : b.dyeLeft;
+                float top = vatTop(dyeLeft);
+                if (dyeLeft > 0) l.add(p(3, 1.5f, 3, 13, top, 13, C, dyeColour(b.dye), 1f));
+                if (in > 0) { float y0 = dyeLeft > 0 ? Math.max(1.5f, top - 0.6f) : 1.5f, h = Math.min(2.2f, 0.9f + in * 0.15f); l.add(p(4.5f, y0, 9.2f, 9.5f, y0 + h, 12.5f, C, ci, 1f)); }
+                if (out > 0) { int folds = Math.min(4, 1 + out / 6); for (int f = 0; f < folds; f++) l.add(p(10.2f, 13 + f * 0.8f, 10.2f, 15.4f, 13.7f + f * 0.8f, 15.4f, C, co, f % 2 == 0 ? 1f : 0.92f)); }
+            }
+            case BIOGEN -> {   /* v0.1.267 the door glows only while it burns; the fuel waiting to go in stacked on top */
+                if (b == null || b.done <= 0) { l.removeIf(q -> q[7] == HOT[0] * 1.2f && q[8] == HOT[1] * 1.2f && q[9] == HOT[2] * 1.2f); l.add(p(6, 3.5f, -0.6f, 10, 6.5f, 0, M, COLD, 1f)); }
+                if (in > 0) { float h = heap(in, 3f); l.add(p(1, 12, 1, 8, 12 + h, 7, C, ci, 1f)); l.add(p(1.6f, 12 + h, 1.6f, 7.4f, 12 + h + 0.6f, 6.4f, C, ci, 0.9f)); }
             }
             default -> { }
         }
