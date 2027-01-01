@@ -36,6 +36,14 @@ When another player breaks one of those blocks (their change sets the place to a
 
 A guest's state kept by the host (STATE) carries inventory, backpack, armour and their tags, coffers, baubles and the worn pack, health, hunger, and since v0.1.253 saturation, exhaustion and experience levels. A kept state from before v0.1.253 has no levels, and the guest's own stay.
 
+### Undercity Stations (v0.1.254)
+
+Each station's breakers and power are a shared record (KV `ucity`, key `x,z`, value `{breakers 0..3, powered 0/1}`), sent when a breaker is thrown or the city wakes, and all of them when someone joins. Before v0.1.254 a guest's game knew nothing of a station the host had woken, put it back to dark every second, and sent those changes to the host, which put them back again.
+
+- A guest leaves the billboards' flicker to the host (each blink is a block change; the host's reach the guest anyway).
+- A guest keeps a station's blocks in line only once the host's station records have arrived.
+- Only the station's own blocks (the Undercity host block) are brought into line: a player's block with the same state number is left alone.
+
 ## Chat mesh (`MarshintineIrcMesh`)
 Peer-to-peer, IRC-style channels over UDP, Offline by default, with rate limits and block lists. A hosted realm's
 chat is bridged with `#server-<realm>`.

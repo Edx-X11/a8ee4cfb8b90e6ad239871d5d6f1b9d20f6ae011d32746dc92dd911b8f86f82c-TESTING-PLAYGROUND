@@ -18,6 +18,13 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.254: Undercity stations in co-op
+
+- **A woken station stays woken for everyone:** in co-op, a guest's game didn't know the host had woken an Undercity Station. Every second it put the breakers, Starcradle and lights back to dark, and the host's game put them back again. Each station's breakers and power are now shared like chests.
+- **Less traffic:** guests no longer send every billboard blink to the host as a block change; they see the host's flicker.
+- **Your blocks stay yours:** the station only relights its own breakers, cradle, arches and billboards, never a block you placed that happened to share a state with one.
+- Removed Attam.
+
 ## Alpha v0.1.253: co-op fixes
 
 - **Racks, pots and jars in co-op:** what hangs on a drying rack, sits in a pot, plate, jar or flower pot, or waits in a millstone, saw bench, smokehouse or bloomery is kept by each player. When someone else broke one, your share stayed stored at the empty spot and could come back if something was built there. Now it drops where the block stood, for you to pick up.

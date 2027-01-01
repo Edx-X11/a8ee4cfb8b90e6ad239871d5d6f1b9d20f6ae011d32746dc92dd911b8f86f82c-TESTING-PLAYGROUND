@@ -27,6 +27,12 @@ import java.util.Random;
  * Blocks follow the state: whenever the player is in a station, the breakers, the cradle, the portals and the billboards
  * there are brought into line with it, so chunks that were not loaded when the city woke catch up when they are.
  * Realms made before v0.1.137 have no breakers; there the Starcradle takes the star at once. Written from scratch.
+ *
+ * <p><b>v0.1.254 (audit):</b> in co-op each station's state is a shared record ("ucity", "x,z" -> {breakers, powered}), so a
+ * guest no longer sees (and keeps asking the host to put back) a dark station the host has woken. Guests leave the
+ * billboards' flicker to the host (every blink is a block change, and the host's reach them anyway), and keep the station
+ * in line only once they have the host's state. Only the station's own blocks are brought into line: a player's block
+ * that happens to share a state number is left alone.</p>
  */
 public final class MarshintineUndercityPower {
     private MarshintineUndercityPower() {}
@@ -38,13 +44,52 @@ public final class MarshintineUndercityPower {
     static final Map<Long, int[]> STATE = new HashMap<>();
     static long key(int x, int z) { return ((long) x << 32) ^ (z & 0xFFFFFFFFL); }
     static int[] state(MarshintineUndercity.Station st) { return STATE.computeIfAbsent(key(st.x(), st.z()), k -> new int[2]); }
+
+    // ---- co-op (v0.1.254) ----
+    /** Whether a co-op host's station states have reached this guest (reset with each load). */
+    static volatile boolean remoteSeen = false;
+    /** The shared record's key for a station. */
+    public static String recordKey(int x, int z) { return x + "," + z; }
+    /** Every station woken or part-way there, as shared records. */
+    public static Map<String, int[]> allRecords() {
+        Map<String, int[]> m = new java.util.LinkedHashMap<>();
+        for (Map.Entry<Long, int[]> e : new ArrayList<>(STATE.entrySet())) {
+            int[] v = e.getValue(); if (v[0] == 0 && v[1] == 0) continue;
+            m.put(recordKey((int) (e.getKey() >> 32), e.getKey().intValue()), new int[]{v[0], v[1]});
+        }
+        return m;
+    }
+    /** A station's state from another player (checked: two numbers, breakers 0..3, powered 0/1; null = back to cold). */
+    public static boolean applyRemote(String key, int[] v) {
+        if (key == null) return false;
+        String[] p = key.split(",");
+        if (p.length != 2) return false;
+        int x, z;
+        try { x = Integer.parseInt(p[0].trim()); z = Integer.parseInt(p[1].trim()); } catch (NumberFormatException e) { return false; }
+        remoteSeen = true;
+        if (v == null) { STATE.remove(key(x, z)); return true; }
+        if (v.length != 2) return false;
+        STATE.put(key(x, z), new int[]{Math.max(0, Math.min(3, v[0])), v[1] != 0 ? 1 : 0});
+        return true;
+    }
+    /** Tells co-op players a station's state changed. */
+    static void share(MarshintineGameApp app, MarshintineUndercity.Station st) {
+        int[] s = state(st);
+        if (app != null && app.social != null) app.social.industryChanged("ucity", recordKey(st.x(), st.z()), new int[]{s[0], s[1]});
+    }
+    /** Joined to someone else's co-op game (not hosting). */
+    static boolean coopGuest(MarshintineGameApp app) {
+        return app != null && app.social != null && app.social.coop != null && app.social.coop.connected() && !app.social.coop.hosting();
+    }
+    /** Whether the block here is the station's own (the Undercity host block), not a player's with the same state number. */
+    static boolean own(InfiniteChunkWorld w, int x, int y, int z) { return w.getBlockIdIfLoaded(x, y, z) == HOST; }
     public static int breakers(MarshintineUndercity.Station st) { return st == null ? 0 : state(st)[0]; }
     public static boolean powered(MarshintineUndercity.Station st) { return st != null && state(st)[1] != 0; }
 
     // ---- saving ----
     public static Path file(Path realmFolder) { return MarshintineRealmLayout.dataDir(realmFolder).resolve("undercity.txt"); }   /* v0.1.174 data/ */
     public static void load(Path f) {
-        STATE.clear(); FLICKER.clear();
+        STATE.clear(); FLICKER.clear(); remoteSeen = false;
         if (f == null || !Files.isRegularFile(f)) return;
         try {
             for (String line : Files.readAllLines(f, StandardCharsets.UTF_8)) {
@@ -120,7 +165,7 @@ public final class MarshintineUndercityPower {
                     case ALREADY -> app.chat.addMessage("The " + name + " breaker is already closed.");
                     case POWERED -> app.chat.addMessage("The city has its power. The breaker hums under your hand.");
                 }
-                sync(app, st, true);
+                share(app, st); sync(app, st, true);   /* v0.1.254 co-op players hear it */
                 return true;
             }
             case MarshintineUndercity.S_CRADLE, MarshintineUndercity.S_CRADLE_LIT -> {
@@ -137,7 +182,7 @@ public final class MarshintineUndercityPower {
                 app.chat.addMessage("Far below, twelve portal arches hum awake. THE CITY WAKES.");
                 MarshintineSubtitles.add("The city wakes", 0);
                 MarshintineScripting.fire("city_wakes", new java.util.LinkedHashMap<>());
-                sync(app, st, true);
+                share(app, st); sync(app, st, true);   /* v0.1.254 co-op players hear it */
                 return true;
             }
             case MarshintineUndercity.S_GATE -> {
@@ -196,9 +241,10 @@ public final class MarshintineUndercityPower {
         if (st == null) return;
         if (MarshintineShowcase.UC_POWER) { state(st)[0] = 3; state(st)[1] = 1; }
         syncTimer -= dt; slowTimer -= dt;
-        if (syncTimer <= 0f) { syncTimer = 1f; boolean slow = slowTimer <= 0f; if (slow) slowTimer = 5f; sync(app, st, slow); }
+        boolean guest = coopGuest(app);   /* v0.1.254 */
+        if (syncTimer <= 0f) { syncTimer = 1f; boolean slow = slowTimer <= 0f; if (slow) slowTimer = 5f; if (!guest || remoteSeen) sync(app, st, slow); }
         if (!powered(st)) return;
-        tickFlicker(app, st, dt);
+        if (!guest) tickFlicker(app, st, dt);   /* v0.1.254 a guest sees the host's flicker */
         humTimer -= dt;
         int dz = (int) Math.floor(app.pz) - st.z();
         if (humTimer <= 0f) {
@@ -215,12 +261,12 @@ public final class MarshintineUndercityPower {
         for (int i = 0; i < 3; i++) {
             int[] p = MarshintineUndercity.breakerPos(st, i);
             int m = w.getMeta(p[0], p[1], p[2]);
-            if (m != MarshintineUndercity.S_BREAKER_OFF && m != MarshintineUndercity.S_BREAKER_ON) continue;
+            if (m != MarshintineUndercity.S_BREAKER_OFF && m != MarshintineUndercity.S_BREAKER_ON || !own(w, p[0], p[1], p[2])) continue;
             int want = pw || i < s[0] ? MarshintineUndercity.S_BREAKER_ON : MarshintineUndercity.S_BREAKER_OFF;
             if (m != want) w.setMeta(p[0], p[1], p[2], want);
         }
         int cy = MarshintineUndercity.Y0 + 3, cm = w.getMeta(st.x(), cy, st.z());
-        if (cm == MarshintineUndercity.S_CRADLE || cm == MarshintineUndercity.S_CRADLE_LIT) {
+        if ((cm == MarshintineUndercity.S_CRADLE || cm == MarshintineUndercity.S_CRADLE_LIT) && own(w, st.x(), cy, st.z())) {
             int want = pw ? MarshintineUndercity.S_CRADLE_LIT : MarshintineUndercity.S_CRADLE;
             if (cm != want) w.setMeta(st.x(), cy, st.z(), want);
         }
@@ -228,7 +274,7 @@ public final class MarshintineUndercityPower {
         int az = st.z() + MarshintineUndercity.ARCH_Z;
         for (int dx = -MarshintineUndercity.F + 1; dx < MarshintineUndercity.F; dx++)
             for (int y = MarshintineUndercity.Y0 + 1; y <= MarshintineUndercity.Y0 + 6; y++)
-                if (w.getMeta(st.x() + dx, y, az) == MarshintineUndercity.S_DEAD_PORTAL) w.setMeta(st.x() + dx, y, az, MarshintineUndercity.S_LIVE_PORTAL);
+                if (w.getMeta(st.x() + dx, y, az) == MarshintineUndercity.S_DEAD_PORTAL && own(w, st.x() + dx, y, az)) w.setMeta(st.x() + dx, y, az, MarshintineUndercity.S_LIVE_PORTAL);
         long seed = app.activeRealmSeed;
         int r0 = MarshintineUndercity.RA + 4, r1 = MarshintineUndercity.RA + 5;
         for (int dx = -r1; dx <= r1; dx++) for (int dz = -r1; dz <= r1; dz++) {
@@ -236,7 +282,7 @@ public final class MarshintineUndercityPower {
             if (r < r0 || r >= r1) continue;
             for (int k = 0; k <= 9; k++) for (int ly = 3; ly <= 6; ly++) {
                 int x = st.x() + dx, y = MarshintineUndercity.Y0 + k * MarshintineUndercity.LH + ly, z = st.z() + dz;
-                if (w.getMeta(x, y, z) != MarshintineUndercity.S_DEAD_SIGN || isFlickering(x, y, z)) continue;
+                if (w.getMeta(x, y, z) != MarshintineUndercity.S_DEAD_SIGN || isFlickering(x, y, z) || !own(w, x, y, z)) continue;
                 int[] lit = MarshintineUndercity.block(seed, st, x, y, z, false);
                 if (lit != null && lit[0] == HOST && (lit[1] == RED || lit[1] == VIOLET)) w.setMeta(x, y, z, lit[1]);
             }
@@ -251,7 +297,7 @@ public final class MarshintineUndercityPower {
             float t = FLICKER_T.get(i) - dt;
             if (t > 0f) { FLICKER_T.set(i, t); continue; }
             int[] f = FLICKER.remove(i); FLICKER_T.remove(i);
-            if (w.getMeta(f[0], f[1], f[2]) == MarshintineUndercity.S_DEAD_SIGN) w.setMeta(f[0], f[1], f[2], f[3]);
+            if (w.getMeta(f[0], f[1], f[2]) == MarshintineUndercity.S_DEAD_SIGN && own(w, f[0], f[1], f[2])) w.setMeta(f[0], f[1], f[2], f[3]);
         }
         flickTimer -= dt;
         if (flickTimer > 0f || FLICKER.size() >= 6) return;
@@ -263,11 +309,11 @@ public final class MarshintineUndercityPower {
         for (int tries = 0; tries < 4; tries++) {
             int y = MarshintineUndercity.Y0 + k * MarshintineUndercity.LH + 4 + RNG.nextInt(2);
             int m = w.getMeta(x, y, z);
-            if (m != RED && m != VIOLET) continue;
+            if (m != RED && m != VIOLET || !own(w, x, y, z)) continue;
             // a whole sign stutters together: this pane and the one above or below it
             for (int yy = y - 1; yy <= y + 1; yy++) {
                 int mm = w.getMeta(x, yy, z);
-                if (mm != RED && mm != VIOLET) continue;
+                if (mm != RED && mm != VIOLET || !own(w, x, yy, z)) continue;
                 w.setMeta(x, yy, z, MarshintineUndercity.S_DEAD_SIGN);
                 FLICKER.add(new int[]{x, yy, z, mm}); FLICKER_T.add(0.05f + RNG.nextFloat() * (RNG.nextInt(6) == 0 ? 1.2f : 0.25f));
             }
@@ -277,7 +323,7 @@ public final class MarshintineUndercityPower {
     /** Lights every blinked pane again (when the player leaves a station, or the realm closes). */
     public static void restoreFlicker(MarshintineGameApp app) {
         if (app != null && app.chunkWorld != null)
-            for (int[] f : FLICKER) if (app.chunkWorld.getMeta(f[0], f[1], f[2]) == MarshintineUndercity.S_DEAD_SIGN) app.chunkWorld.setMeta(f[0], f[1], f[2], f[3]);
+            for (int[] f : FLICKER) if (app.chunkWorld.getMeta(f[0], f[1], f[2]) == MarshintineUndercity.S_DEAD_SIGN && own(app.chunkWorld, f[0], f[1], f[2])) app.chunkWorld.setMeta(f[0], f[1], f[2], f[3]);
         FLICKER.clear(); FLICKER_T.clear();
     }
 }
