@@ -18,6 +18,15 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.268: the Butter Churn
+
+- **Butter Churn:** a new axle-driven machine. Pour a Milk Bucket in (you keep the bucket; it holds four), and it churns each bucket into two Butter. Use it to take the butter, or put a Timber Chute under it.
+- You can see how it's doing: milk shows round the lid, and butter waits in pats on top.
+- **Butter:** a little food on its own.
+- **Bannock:** two oats and a Butter make two. It's a round griddle bread, and more filling than oatcakes.
+- Craft the churn from Timber Planks round a Highland Bucket, with a Stick above and an Axle below.
+- Removed Attam.
+
 ## Alpha v0.1.267: the Dye Vat and the Firebox
 
 - **Mixing Vat:** you can see its dye now, in the dye's own colour, rising with how much is left. The wool or harling waiting to be coloured floats in it, and the finished cloth waits folded on the rim in its new colour. It used to look empty whatever it held.
