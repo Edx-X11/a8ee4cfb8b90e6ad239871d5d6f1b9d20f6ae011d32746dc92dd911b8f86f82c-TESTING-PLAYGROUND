@@ -1,6 +1,6 @@
 # Highland Industry
 
-*Part one, "Wheels and Shafts", Alpha v0.1.222. Part two, "Crank, Hammer and Harvest", Alpha v0.1.223. Part three: the Bore Rig (Alpha v0.1.224), belts and chutes (v0.1.225), the winnowing fan (v0.1.226), the Delving Frame and the Spoil Vault (v0.1.227), the Stone Grinder, Pebble Paving and the Void link (v0.1.228). The Power Update (v0.1.229). Part four: the Bellows (v0.1.230), the Screw Press (v0.1.231) and the Mixing Vat (v0.1.232). Part five begins with the Lift Winch (v0.1.233), the Turntable (v0.1.234) and Platform Stops (v0.1.235). Part six begins with the Sorting Gate (v0.1.236), the Millwright's Bench (v0.1.237), the Chest Gauge (v0.1.238), the Shaft Clutch (v0.1.239), the Rock Breaker (v0.1.240), the Block Setter (v0.1.241), the Gleaner (v0.1.242), the Bucket Elevator (v0.1.243), the Belt Crossing (v0.1.244) and the Belt Trip (v0.1.245), the Belt Gate (v0.1.251), the Belt Fork (v0.1.252) and the Rain Barrel (v0.1.258).*
+*Part one, "Wheels and Shafts", Alpha v0.1.222. Part two, "Crank, Hammer and Harvest", Alpha v0.1.223. Part three: the Bore Rig (Alpha v0.1.224), belts and chutes (v0.1.225), the winnowing fan (v0.1.226), the Delving Frame and the Spoil Vault (v0.1.227), the Stone Grinder, Pebble Paving and the Void link (v0.1.228). The Power Update (v0.1.229). Part four: the Bellows (v0.1.230), the Screw Press (v0.1.231) and the Mixing Vat (v0.1.232). Part five begins with the Lift Winch (v0.1.233), the Turntable (v0.1.234) and Platform Stops (v0.1.235). Part six begins with the Sorting Gate (v0.1.236), the Millwright's Bench (v0.1.237), the Chest Gauge (v0.1.238), the Shaft Clutch (v0.1.239), the Rock Breaker (v0.1.240), the Block Setter (v0.1.241), the Gleaner (v0.1.242), the Bucket Elevator (v0.1.243), the Belt Crossing (v0.1.244) and the Belt Trip (v0.1.245), the Belt Gate (v0.1.251), the Belt Fork (v0.1.252), the Rain Barrel (v0.1.258) and the Watering Can (v0.1.260).*
 
 Inspired by the feel of mechanical-power mods like Create, Better Than Wolves and IndustrialCraft, done our own way: our own names, code and art.
 
@@ -380,6 +380,14 @@ A timber barrel with two iron hoops. It needs no power.
 - **An empty Highland Bucket** takes a bucket of water out. **A Loch Water Bucket** tips one in.
 - **With water in it, it keeps farmland within four blocks wet**, as loch water does (level with the farmland or one above it). So a croft on a dry hillside can still grow well.
 - Right-click it with anything else to see how full it is.
+
+## The Watering Can (v0.1.260)
+
+**Craft:** five Cobalt Ingots: a can and its spout (right column top, a row of three in the middle, two below on the left).
+
+- **Fill it at a Rain Barrel:** use the empty can on a barrel with water in it. It takes a bucket's worth.
+- **Water a bed:** use the full can on farmland, or on a crop standing on it. The **3x3 bed** round it is wet at once and **stays wet for ten minutes**, however far the nearest water is. The can is empty again.
+- A watered bed isn't remembered between sessions: after a reload it dries out at its own pace (in rain or by water it stays wet anyway).
 
 ## The kiln
 

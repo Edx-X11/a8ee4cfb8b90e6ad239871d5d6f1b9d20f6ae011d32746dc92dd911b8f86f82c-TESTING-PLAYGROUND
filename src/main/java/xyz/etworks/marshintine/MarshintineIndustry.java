@@ -143,6 +143,9 @@ import static org.lwjgl.opengl.GL11.*;
  * <p><b>Alpha v0.1.258 the Rain Barrel.</b> A timber barrel that fills with rain under open sky, a bucket about every
  * minute, up to four (kept in its state bits, so it needs no file of its own). Buckets go in and out, and with water in
  * it, it keeps farmland within four blocks wet as loch water does.</p>
+ *
+ * <p><b>Alpha v0.1.260 the Watering Can.</b> An item: fill it at a Rain Barrel (a bucket's worth), and a splash wets the
+ * three-by-three bed of farmland round where it lands for ten minutes, wherever the water is.</p>
  */
 public final class MarshintineIndustry {
     private MarshintineIndustry() {}
@@ -174,6 +177,7 @@ public final class MarshintineIndustry {
     public static final int BELT_GATE = 1313;   /* v0.1.251 */
     public static final int BELT_FORK = 1314;   /* v0.1.252 */
     public static final int RAIN_BARREL = 1315;   /* v0.1.258 */
+    public static final int WATERING_CAN = 1316, FULL_CAN = 1317;   /* v0.1.260 items */
     public static final float GLEANER_LOAD = 1f, GLEAN_SECONDS = 0.4f;
     public static final float SETTER_LOAD = 1f, SET_SECONDS = 1.5f;
     public static final float BREAKER_LOAD = 2f;
@@ -219,7 +223,7 @@ public final class MarshintineIndustry {
     public static boolean owns(int id) { return id >= FIRST && id <= LAST || id == BORE || id == BELT || id == CHUTE || id == FAN || id == DELVER || id == VAULT || id == GRINDER || id >= BIOGEN && id <= TURBINE || id == BELLOWS || id == PRESS || id == VAT || id == WINCH || id == TURNTABLE || id == STOP || id == SORTER || id == BENCH || id == GAUGE || id == CLUTCH || id == BREAKER || id == SETTER || id == GLEANER || id == ELEVATOR || id == JUNCTION || id == TRIP || id == BELT_GATE || id == BELT_FORK || id == RAIN_BARREL; }
     public static boolean isMachine(int id) { return id == MILLSTONE || id == SAW || id == HAMMER || id == HARVESTER || id == BORE || id == FAN || id == DELVER || id == GRINDER || id == COMPOSTER || id == BELLOWS || id == PRESS || id == VAT || id == WINCH || id == TURNTABLE || id == STOP || id == BENCH || id == BREAKER || id == SETTER || id == GLEANER; }
     /** Items whose icons are drawn here (the grits and pebbles), as well as every industry block. */
-    public static boolean drawsIcon(int id) { return owns(id) || isGrit(id) || id == PEBBLES; }
+    public static boolean drawsIcon(int id) { return owns(id) || isGrit(id) || id == PEBBLES || id == WATERING_CAN || id == FULL_CAN; }   /* v0.1.260 the cans */
     public static boolean isGenerator(int id) { return id == WATERWHEEL || id == WINDMILL || id == CRANK || id == BIOGEN || id == SOLAR || id == TURBINE; }
     public static boolean isGrit(int id) { return id == COBALT_GRIT || id == ROSE_GRIT; }
     static float load(int machine) { return machine == HAMMER ? HAMMER_LOAD : machine == BORE ? BORE_LOAD : machine == FAN ? FAN_LOAD : machine == DELVER ? DELVE_LOAD : machine == COMPOSTER ? COMPOSTER_LOAD : machine == BELLOWS ? BELLOWS_LOAD : machine == VAT ? VAT_LOAD : machine == WINCH ? WINCH_LOAD : machine == TURNTABLE ? TURNTABLE_LOAD : machine == STOP ? STOP_LOAD : machine == BENCH ? BENCH_LOAD : machine == BREAKER ? BREAKER_LOAD : machine == SETTER ? SETTER_LOAD : machine == GLEANER ? GLEANER_LOAD : LOAD; }
@@ -354,6 +358,7 @@ public final class MarshintineIndustry {
         if (planks(p[0]) && p[1] == COBALT && planks(p[2]) && planks(p[3]) && p[4] == BELT && planks(p[5]) && planks(p[6]) && planks(p[7]) && planks(p[8])) return new int[]{SORTER, 1};   /* v0.1.236 */
         if (planks(p[0]) && planks(p[1]) && planks(p[2]) && p[3] == COBALT && p[4] == CHEST && p[5] == COBALT && planks(p[6]) && planks(p[7]) && planks(p[8])) return new int[]{BENCH, 1};   /* v0.1.237 */
         if (planks(p[0]) && p[1] == 0 && planks(p[2]) && planks(p[3]) && p[4] == COBALT && planks(p[5]) && planks(p[6]) && planks(p[7]) && planks(p[8])) return new int[]{RAIN_BARREL, 1};   /* v0.1.258 */
+        if (p[0] == 0 && p[1] == 0 && p[2] == COBALT && p[3] == COBALT && p[4] == COBALT && p[5] == 0 && p[6] == COBALT && p[7] == COBALT && p[8] == 0) return new int[]{WATERING_CAN, 1};   /* v0.1.260 */
         if (planks(p[0]) && p[1] == BELT && planks(p[2]) && planks(p[3]) && p[4] == BELT && planks(p[5]) && planks(p[6]) && p[7] == BELT && planks(p[8])) return new int[]{ELEVATOR, 3};   /* v0.1.243 */
         if (p[0] == 0 && p[1] == BELT && p[2] == 0 && p[3] == BELT && p[4] == COBALT && p[5] == BELT && p[6] == 0 && p[7] == BELT && p[8] == 0) return new int[]{JUNCTION, 1};   /* v0.1.244 */
         if (p[0] == 0 && p[1] == GAUGE_DUST && p[2] == 0 && planks(p[3]) && p[4] == GLASS && planks(p[5]) && p[6] == 0 && p[7] == COBALT && p[8] == 0) return new int[]{GAUGE, 1};   /* v0.1.238 */
@@ -1398,6 +1403,18 @@ public final class MarshintineIndustry {
         BENCHES.put(key, v.clone());
     }
 
+    // ---- the watering can (v0.1.260) -----------------------------------------------------------------------------------
+    /** A tin can: a body, a spout reaching up and out, a handle over the top; a full one shows water. */
+    static List<float[]> canParts(boolean full) {
+        List<float[]> l = new ArrayList<>();
+        l.add(p(4, 1, 5, 11, 9, 11, M, IRON, 1f));
+        l.add(p(3.6f, 1, 4.6f, 11.4f, 2, 11.4f, M, IRON, 0.8f)); l.add(p(3.6f, 8, 4.6f, 11.4f, 9, 11.4f, M, IRON, 0.8f));
+        l.add(p(11, 4, 7.2f, 12.5f, 6, 8.8f, M, IRON, 0.95f)); l.add(p(12.5f, 6, 7.3f, 13.8f, 8.5f, 8.7f, M, IRON, 0.95f)); l.add(p(13.6f, 8.5f, 7f, 15f, 10f, 9f, M, IRON, 1f));
+        l.add(p(6.5f, 9, 7.4f, 7.5f, 13, 8.6f, M, IRON, 0.9f)); l.add(p(7.5f, 12.2f, 7.4f, 9f, 13.2f, 8.6f, M, IRON, 0.9f)); l.add(p(9f, 9, 7.4f, 10f, 13.2f, 8.6f, M, IRON, 0.9f));
+        if (full) l.add(p(4.5f, 8.6f, 5.5f, 10.5f, 9.05f, 10.5f, C, WATERY, 1f));
+        return l;
+    }
+
     // ---- the rain barrel (v0.1.258) ------------------------------------------------------------------------------------
     public static final int BARREL_MAX = 4, BARREL_SHIFT = 2;
     public static final float BARREL_SECONDS = 60f;   /* a bucket of rain about every minute */
@@ -1426,6 +1443,12 @@ public final class MarshintineIndustry {
             app.chunkWorld.setMeta(x, y, z, barrelMeta(m, lv - 1));
             app.consumeHeld(); app.menu.giveOrDrop(MarshintineItemRegistry.LOCH_WATER_BUCKET, 1); SoundEngine.playBlock(PLANKS, false);
             app.chat.addMessage("YOU FILL THE BUCKET FROM THE RAIN BARREL (" + (lv - 1) + " OF " + BARREL_MAX + " LEFT)");
+            return;
+        }
+        if (held == WATERING_CAN && lv > 0) {   /* v0.1.260 a can takes a bucket's worth */
+            app.chunkWorld.setMeta(x, y, z, barrelMeta(m, lv - 1));
+            app.menu.invIds[app.selectedSlot] = FULL_CAN; SoundEngine.playBlock(PLANKS, false);
+            app.chat.addMessage("YOU FILL THE WATERING CAN FROM THE RAIN BARREL (" + (lv - 1) + " OF " + BARREL_MAX + " LEFT)");
             return;
         }
         if (held == MarshintineItemRegistry.LOCH_WATER_BUCKET && lv < BARREL_MAX) {
@@ -2835,6 +2858,7 @@ public final class MarshintineIndustry {
     /** Icons: the still and turning parts together, as at rest. */
     public static int[] iconAt(int id, int S) {
         if (isGrit(id)) return gritIcon(id, S);
+        if (id == WATERING_CAN || id == FULL_CAN) return MarshintineHome.iconFromParts(canParts(id == FULL_CAN), S, (tile, size) -> tile == M ? MarshintineLanterns.face(tile, size) : MarshintineHome.face(tile, size));   /* v0.1.260 */
         if (id == PEBBLES) return pebbleIcon(S);   /* v0.1.228 */
         List<float[]> l = new ArrayList<>(still(id)); List<float[]>[] t = turning(id); l.addAll(t[0]);
         if (id == TURBINE) {   /* v0.1.229 the nacelle at its own size, the long blades drawn in to fit */

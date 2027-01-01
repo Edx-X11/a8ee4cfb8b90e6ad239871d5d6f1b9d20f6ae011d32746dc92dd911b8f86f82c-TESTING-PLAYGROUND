@@ -246,6 +246,28 @@ public final class MarshintineFarm {
         if (out != null) out.drop(x, y, z, seedFor(kind(m)), 1);
     }
 
+    // ---- the watering can (v0.1.260) -----------------------------------------------------------------------------------
+    public static final float WATERED_SECONDS = 600f;
+    /** Farmland watered by hand: seconds it stays wet (not saved: after a reload it dries at its own pace). */
+    static final java.util.Map<Long, Float> WATERED = new java.util.concurrent.ConcurrentHashMap<>();
+    static long wkey(int x, int y, int z) { return ((long) x & 0x3FFFFFF) << 38 | ((long) z & 0x3FFFFFF) << 12 | ((long) y & 0xFFF); }
+    public static boolean watered(int x, int y, int z) { Float t = WATERED.get(wkey(x, y, z)); return t != null && t > 0f; }
+    /** A splash from a can at (x, y, z) (farmland, or a crop standing on it): the 3x3 bed round it is wet. How many. */
+    public static int waterBed(InfiniteChunkWorld w, int x, int y, int z) {
+        if (!isFarmland(w.getBlockIfLoaded(x, y, z), w.getMeta(x, y, z))) y--;
+        int n = 0;
+        for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) {
+            int fx = x + dx, fz = z + dz, m = w.getMeta(fx, y, fz);
+            if (!isFarmland(w.getBlockIfLoaded(fx, y, fz), m)) continue;
+            WATERED.put(wkey(fx, y, fz), WATERED_SECONDS);
+            if (!isWet(m)) w.setMeta(fx, y, fz, farmMeta(true, isRich(m)));
+            n++;
+        }
+        return n;
+    }
+    /** The watered beds dry, second by second. */
+    static void dryWatered(float dt) { if (WATERED.isEmpty()) return; WATERED.replaceAll((k, t) -> t - dt); WATERED.values().removeIf(t -> t <= 0f); }
+
     // ---- the world around ------------------------------------------------------------------------------------------
     /** Water within four blocks across, level with the farmland or one above it. */
     public static boolean waterNear(InfiniteChunkWorld w, int x, int y, int z) {
@@ -327,6 +349,7 @@ public final class MarshintineFarm {
      */
     public static void tick(InfiniteChunkWorld w, float dt, double px, double pz, boolean raining, MarshintineStratosphere.Season season, Random rng, Dropper out) {
         inDim(w.dimension);
+        dryWatered(dt);   /* v0.1.260 */
         if (INDEX.isEmpty()) return;
         List<Long> gone = new ArrayList<>();
         for (long k : INDEX) {
@@ -339,7 +362,7 @@ public final class MarshintineFarm {
                 if (above != 0 && MarshintineMeshBuilder.isCutOccluder((byte) above)) { w.setBlock(x, y, z, DIRT, 0); gone.add(k); continue; }
                 boolean wet = isWet(m);
                 if (rng.nextDouble() < dt / 3.0 || (raining && !wet)) {
-                    boolean nowWet = waterNear(w, x, y, z) || (raining && skyOpen(w, x, y, z));
+                    boolean nowWet = waterNear(w, x, y, z) || (raining && skyOpen(w, x, y, z)) || watered(x, y, z);   /* v0.1.260 or a can's splash */
                     if (nowWet != wet) { w.setMeta(x, y, z, farmMeta(nowWet, isRich(m))); wet = nowWet; }
                 }
                 boolean cropAbove = isCrop(above, w.getMeta(x, y + 1, z)) || MarshintineLarder.isCrop(w.getFlatIfLoaded(x, y + 1, z));   /* v0.1.185 */

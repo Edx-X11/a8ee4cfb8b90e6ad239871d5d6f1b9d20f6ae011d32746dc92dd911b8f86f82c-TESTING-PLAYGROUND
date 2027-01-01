@@ -102,7 +102,7 @@ public final class MarshintineRecipeGuide {
             "33A.AAAAAAA",
             "33A.AABA.A.",
             "33A.AABAA.A",
-            "33A.AABAAAA", "33A.AABAACA",
+            "33..AAA.AA.", "33A.AABAAAA", "33A.AABAACA",
             "33AA..B..B.",
             "33AA.AB..B.",
             "33AAA.A.ABA",

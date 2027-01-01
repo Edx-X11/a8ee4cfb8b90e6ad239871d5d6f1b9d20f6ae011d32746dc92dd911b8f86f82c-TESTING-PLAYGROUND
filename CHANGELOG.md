@@ -18,6 +18,13 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.260: the Watering Can
+
+- **Watering Can:** fill it at a Rain Barrel (it takes a bucket's worth). A splash on farmland, or on a crop, wets the 3x3 bed round it for ten minutes, however far the nearest water is. Then the can is empty again.
+- Craft it from five Cobalt Ingots: a can and its spout.
+- A watered bed isn't remembered between sessions: after a reload it dries out at its own pace.
+- Removed Attam.
+
 ## Alpha v0.1.259: the roost
 
 - **Hens go to roost:** at nightfall a hen looks for cover, under a roof or a tree, and sleeps there rather than out in the open.

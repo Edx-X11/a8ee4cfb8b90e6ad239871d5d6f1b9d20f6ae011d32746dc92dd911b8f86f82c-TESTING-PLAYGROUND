@@ -1190,4 +1190,6 @@ game.register_items([
     { id: 1313, key: "belt_gate", name: "BELT GATE", icon: [8, 65549], stack: 64, category: :building_materials },
     { id: 1314, key: "belt_fork", name: "BELT FORK", icon: [9, 65549], stack: 64, category: :building_materials },
     { id: 1315, key: "rain_barrel", name: "RAIN BARREL", icon: [10, 65549], stack: 64, category: :building_materials },
+    { id: 1316, key: "watering_can", name: "WATERING CAN", icon: [11, 65549], stack: 1, category: :tools },
+    { id: 1317, key: "full_watering_can", name: "FULL WATERING CAN", icon: [12, 65549], stack: 1, category: :tools },
 ])

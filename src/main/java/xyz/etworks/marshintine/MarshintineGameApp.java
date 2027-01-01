@@ -2684,6 +2684,10 @@ public final class MarshintineGameApp {
         if (held == MarshintineFarm.BONE_MEAL && MarshintineFarm.boneMeal(chunkWorld, x, y, z, worldRng)) {
             consumeHeld(); MarshintineParticles.WORLD.splash(x + 0.5, y + 0.8, z + 0.5, 6); SoundEngine.playPop(); swingTimer = 1f; return true;
         }
+        if (held == MarshintineIndustry.FULL_CAN && MarshintineFarm.waterBed(chunkWorld, x, y, z) > 0) {   /* v0.1.260 a splash from the can */
+            if (!creative) menu.invIds[selectedSlot] = MarshintineIndustry.WATERING_CAN;
+            MarshintineParticles.WORLD.splash(x + 0.5, y + 1.0, z + 0.5, 12); SoundEngine.playPop(); swingTimer = 1f; return true;
+        }
         if (held == MarshintineFarm.COMPOST && MarshintineFarm.compost(chunkWorld, x, y, z)) {
             consumeHeld(); SoundEngine.playBlock(DIRT, false); chat.addMessage("THE SOIL IS RICH NOW: CROPS GROW FASTER AND GIVE MORE"); swingTimer = 1f; return true;
         }
