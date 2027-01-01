@@ -145,7 +145,7 @@ public final class MarshintineBreeding {
         if (d < 1e-6) return;
         double nx = m.x + dx / d * speed * dt, nz = m.z + dz / d * speed * dt;
         if (!MarshintinePassiveMobs.collides(app.chunkWorld, nx, m.y, nz)) { m.x = nx; m.z = nz; }
-        else if (!MarshintinePassiveMobs.collides(app.chunkWorld, nx, m.y + 1.05, nz)) { m.y += 1.05; m.x = nx; m.z = nz; }
+        else if (!MarshintinePassiveMobs.collides(app.chunkWorld, nx, m.y + 1.05, nz) && !MarshintinePassiveMobs.fenceIn(app.chunkWorld, nx, m.y, nz)) { m.y += 1.05; m.x = nx; m.z = nz; }   /* v0.1.262 not over a fence */
         float want = (float) Math.toDegrees(Math.atan2(dx, -dz));
         m.yaw += MarshintineLeads.wrap(want - m.yaw) * Math.min(1f, dt * 5f); m.bodyYaw = m.yaw;
         m.walkAmount = Math.max(m.walkAmount, 0.6f); m.walkPhase += dt * 8f;

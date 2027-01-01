@@ -147,7 +147,7 @@ public final class MarshintinePassiveMobs {
         if (blocked && m.onGround) {
             // one block in the way with room above it: hop up; otherwise give up on this target
             double lx = Math.sin(rad) * 0.6, lz = -Math.cos(rad) * 0.6;
-            if (!collides(w, m.x + lx, m.y + 1.05, m.z + lz) && collides(w, m.x + lx, m.y, m.z + lz)) m.vy = 8.4;   // v0.1.5: 7.0 only reached 0.875 blocks
+            if (!collides(w, m.x + lx, m.y + 1.05, m.z + lz) && collides(w, m.x + lx, m.y, m.z + lz) && !fenceIn(w, m.x + lx, m.y, m.z + lz)) m.vy = 8.4;   // v0.1.5: 7.0 only reached 0.875 blocks
             else if (m.state != FOLLOW) { m.yaw += 90f + rng.nextFloat() * 90f; m.state = IDLE; m.stateTimer = 0.6f + rng.nextFloat(); }
             else if (m.driven) m.pathTimer = 0f;   // v0.1.67: blocked on the way: plan again now
         }
@@ -252,6 +252,15 @@ public final class MarshintinePassiveMobs {
         return MarshintineMeshBuilder.isCutOccluder((byte) d) || d == 65 || d == 66 || d == 67 || d == 68 || d == 22 || d == 179;
     }
 
+    /** v0.1.262 a fence, wall or shut gate where the body would stand: too tall to hop, as for you. */
+    static boolean fenceIn(InfiniteChunkWorld w, double x, double y, double z) {
+        int x0 = (int) Math.floor(x - WIDTH), x1 = (int) Math.floor(x + WIDTH), z0 = (int) Math.floor(z - WIDTH), z1 = (int) Math.floor(z + WIDTH), by = (int) Math.floor(y);
+        for (int bx = x0; bx <= x1; bx++) for (int bz = z0; bz <= z1; bz++) {
+            int b = w.getBlockIfLoaded(bx, by, bz) & 0xFF;
+            if (MarshintineConnectShapes.isFence(b) || MarshintineConnectShapes.isWall(b) || MarshintineWaterlogging.dryOf((byte) b) == MarshintineConnectShapes.FENCE_GATE) return true;
+        }
+        return false;
+    }
     /** Body box (WIDTH wide, 1.2 tall) intersects a solid or unloaded block. */
     static boolean collides(InfiniteChunkWorld w, double x, double y, double z) {
         int x0 = (int) Math.floor(x - WIDTH), x1 = (int) Math.floor(x + WIDTH);

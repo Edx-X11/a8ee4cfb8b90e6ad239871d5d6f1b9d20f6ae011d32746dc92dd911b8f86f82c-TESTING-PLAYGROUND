@@ -84,6 +84,12 @@ At nightfall a hen looks for cover within about ten blocks, a roof or a tree's l
 
 A hungry hare that finds crops within about eight blocks goes and nibbles one: the crop goes back one stage of growth, and a fresh seedling is eaten whole. It won't raid crops within eight blocks of a **Scarecrow** (see [Highland Industry](Highland-Industry.md)).
 
+## The lamp by the hen run (v0.1.262)
+
+Foxes hunt chickens, ducks and hares. A fox **won't pick prey that stands in lamp light** (as bright as about four blocks from a lantern; daylight doesn't count). If the bird it's stalking runs into lamp light, the fox gives up and waits before hunting again. A fox already in the air still lands its pounce. So a lantern on a post in the hen run keeps your birds safe at night.
+
+The same release fixed animals hopping fences: fences, walls and shut gates are too tall for them to hop, as for you, so a pen holds them even when you tempt them from outside.
+
 ## Monsters (v0.1.247)
 
 The night hunters (**Drovi, Skeleton Swordsmen, Draggs, Bog Slimes, Gaunt Miners**, and **Crag Spiders** in the dark) used to know where you were from eighteen blocks away, through rock. Now they have to sense you.

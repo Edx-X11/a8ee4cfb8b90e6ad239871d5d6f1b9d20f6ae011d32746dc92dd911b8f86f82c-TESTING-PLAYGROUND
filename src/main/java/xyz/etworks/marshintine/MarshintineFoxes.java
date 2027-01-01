@@ -29,6 +29,7 @@ public final class MarshintineFoxes {
     /** What a fox or badger is up to. */
     public static final class Ways {
         public MarshintineGameApp.MobEntity prey; public boolean stalking, leaping, airborne;
+        public float guardCheck;   /* v0.1.262 time to the next look for a lamp by its prey */
         public int item, itemTag; public MarshintineGameApp.ItemDrop after;
         public float hunger = 0.3f, sitT, digT, eatT, anger, biteCd, huntCd;
         public int pin;   /* a showcase pose held: 1 asleep, 2 sitting, 3 stalking, 4 digging */
@@ -93,6 +94,7 @@ public final class MarshintineFoxes {
                 if (!a.mobs.contains(f.prey)) f.hunger = Math.max(0f, f.hunger - 0.5f);   /* caught it */
                 f.prey = null; f.stalking = f.leaping = false; f.huntCd = 6f;
             }
+            if (f.prey != null && !f.leaping && (f.guardCheck -= dt) <= 0f) { f.guardCheck = 1f; if (giveUp(a.chunkWorld, f)) f.huntCd = 6f; }   /* v0.1.262 its prey ran into lamp light */
             if (f.leaping) {   /* in the air; on landing, the pounce */
                 if (!m.onGround) f.airborne = true;
                 else if (f.airborne) {
@@ -109,14 +111,27 @@ public final class MarshintineFoxes {
         BiomeProvider.Biome b = BiomeProvider.getBiomeAt(a.activeRealmSeed, (int) Math.floor(m.x), (int) Math.floor(m.z));
         return b == BiomeProvider.Biome.SNOWY_WOODLAND || b == BiomeProvider.Biome.SNOWY_SPRUCE_FOREST || b == BiomeProvider.Biome.SNOWY_TUNDRA || b == BiomeProvider.Biome.SNOWY_CRAGS;
     }
-    static MarshintineGameApp.MobEntity findPrey(MarshintineGameApp a, MarshintineGameApp.MobEntity m) {
+    /** v0.1.262 lamp light this bright at a bird keeps a fox off it: the crofter's lantern by the hen run. */
+    public static final int GUARD_LIGHT = 11;
+    /** Whether a lamp (not the sun) lights the spot a creature stands on brightly enough to guard it from foxes. */
+    public static boolean lampGuarded(InfiniteChunkWorld w, double x, double y, double z) {
+        return w != null && MarshintineHostiles.lightAt(w, (int) Math.floor(x), (int) Math.floor(y + 0.3), (int) Math.floor(z), 0f) >= GUARD_LIGHT;
+    }
+    static MarshintineGameApp.MobEntity findPrey(MarshintineGameApp a, MarshintineGameApp.MobEntity m) { return pickPrey(a.mobs, m, a.chunkWorld); }
+    /** The nearest prey it can see that no lamp guards (v0.1.262), or null. */
+    static MarshintineGameApp.MobEntity pickPrey(List<MarshintineGameApp.MobEntity> mobs, MarshintineGameApp.MobEntity m, InfiniteChunkWorld w) {
         MarshintineGameApp.MobEntity best = null; double bd = PREY_RANGE;
-        for (MarshintineGameApp.MobEntity o : a.mobs) {
+        for (MarshintineGameApp.MobEntity o : mobs) {
             if (o == m || !isPrey(o.kind) || o.name != null || o.leash != 0 || Math.abs(o.y - m.y) > 3) continue;
             double d = Math.hypot(o.x - m.x, o.z - m.z);
-            if (d < bd && MarshintineMinds.clearLine(a.chunkWorld, m.x, m.y + 0.4, m.z, o.x, o.y + 0.3, o.z)) { bd = d; best = o; }
+            if (d < bd && MarshintineMinds.clearLine(w, m.x, m.y + 0.4, m.z, o.x, o.y + 0.3, o.z) && !lampGuarded(w, o.x, o.y, o.z)) { bd = d; best = o; }
         }
         return best;
+    }
+    /** v0.1.262 the prey it's stalking stands in lamp light: it gives up the hunt. */
+    static boolean giveUp(InfiniteChunkWorld w, Ways f) {
+        if (f.prey == null || f.leaping || !lampGuarded(w, f.prey.x, f.prey.y, f.prey.z)) return false;
+        f.prey = null; f.stalking = false; return true;
     }
     /** Drops what it carries where it stands. */
     static void letGo(MarshintineGameApp a, MarshintineGameApp.MobEntity m, Ways f) {

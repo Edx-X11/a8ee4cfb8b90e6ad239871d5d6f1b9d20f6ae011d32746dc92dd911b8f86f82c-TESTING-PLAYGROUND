@@ -18,6 +18,14 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.262: the Lamp by the Hen Run
+
+- **Foxes fear the lamp:** a fox won't pick a chicken, duck or hare that stands in lamp light. Daylight doesn't count, only lamps and lanterns.
+- If the bird it's stalking runs into lamp light, the fox gives up and waits before hunting again. A fox already in mid-pounce still lands it.
+- A lantern on a post in the hen run keeps your birds safe through the night.
+- **Fix:** farm animals and wildlife could hop over fences, walls and shut gates as if they were one block tall. Pens now hold them, even when you tempt them from outside.
+- Removed Attam.
+
 ## Alpha v0.1.261: the Scarecrow
 
 - **Hares raid gardens:** a hungry hare that finds crops nearby goes and nibbles one, setting it back a stage; a fresh seedling is eaten whole.
