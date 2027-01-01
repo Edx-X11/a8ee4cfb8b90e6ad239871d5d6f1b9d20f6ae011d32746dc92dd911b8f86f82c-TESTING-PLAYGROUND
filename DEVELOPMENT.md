@@ -157,6 +157,7 @@ section per fix (what broke, where, what must stay). Read the newest ones before
 - v0.1.260 the Watering Can.
 - v0.1.261 hares raid crops; the Scarecrow.
 - v0.1.262 foxes won't take prey in lamp light; animals no longer hop fences.
+- v0.1.263 the Nest Box; goats no longer leap fences.
 - Next: more Highland Minds for monsters (cave dwellers, the Pale Miner by sound), then more industry; inspired by Create, Better Than Wolves and IndustrialCraft, all in our own names and code. Then Highland Minds for monsters.
 - Then:
   brewing and the copper still, pack sync and Server Textures for servers.

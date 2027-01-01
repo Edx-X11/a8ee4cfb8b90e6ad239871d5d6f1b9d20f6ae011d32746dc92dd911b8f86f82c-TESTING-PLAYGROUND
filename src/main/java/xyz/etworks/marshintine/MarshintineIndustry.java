@@ -182,6 +182,7 @@ public final class MarshintineIndustry {
     public static final int RAIN_BARREL = 1315;   /* v0.1.258 */
     public static final int WATERING_CAN = 1316, FULL_CAN = 1317;   /* v0.1.260 items */
     public static final int SCARECROW = 1318;   /* v0.1.261 */
+    public static final int NEST_BOX = 1319;   /* v0.1.263 */
     public static final float GLEANER_LOAD = 1f, GLEAN_SECONDS = 0.4f;
     public static final float SETTER_LOAD = 1f, SET_SECONDS = 1.5f;
     public static final float BREAKER_LOAD = 2f;
@@ -224,7 +225,7 @@ public final class MarshintineIndustry {
     public static final int CAPACITY = 64;
     static final int W = MarshintineHome.T_WOOD, S = MarshintineHome.T_STONE, C = MarshintineHome.T_CLOTH, M = MarshintineLanterns.T_METAL;
 
-    public static boolean owns(int id) { return id >= FIRST && id <= LAST || id == BORE || id == BELT || id == CHUTE || id == FAN || id == DELVER || id == VAULT || id == GRINDER || id >= BIOGEN && id <= TURBINE || id == BELLOWS || id == PRESS || id == VAT || id == WINCH || id == TURNTABLE || id == STOP || id == SORTER || id == BENCH || id == GAUGE || id == CLUTCH || id == BREAKER || id == SETTER || id == GLEANER || id == ELEVATOR || id == JUNCTION || id == TRIP || id == BELT_GATE || id == BELT_FORK || id == RAIN_BARREL || id == SCARECROW; }
+    public static boolean owns(int id) { return id >= FIRST && id <= LAST || id == BORE || id == BELT || id == CHUTE || id == FAN || id == DELVER || id == VAULT || id == GRINDER || id >= BIOGEN && id <= TURBINE || id == BELLOWS || id == PRESS || id == VAT || id == WINCH || id == TURNTABLE || id == STOP || id == SORTER || id == BENCH || id == GAUGE || id == CLUTCH || id == BREAKER || id == SETTER || id == GLEANER || id == ELEVATOR || id == JUNCTION || id == TRIP || id == BELT_GATE || id == BELT_FORK || id == RAIN_BARREL || id == SCARECROW || id == NEST_BOX; }
     public static boolean isMachine(int id) { return id == MILLSTONE || id == SAW || id == HAMMER || id == HARVESTER || id == BORE || id == FAN || id == DELVER || id == GRINDER || id == COMPOSTER || id == BELLOWS || id == PRESS || id == VAT || id == WINCH || id == TURNTABLE || id == STOP || id == BENCH || id == BREAKER || id == SETTER || id == GLEANER; }
     /** Items whose icons are drawn here (the grits and pebbles), as well as every industry block. */
     public static boolean drawsIcon(int id) { return owns(id) || isGrit(id) || id == PEBBLES || id == WATERING_CAN || id == FULL_CAN; }   /* v0.1.260 the cans */
@@ -264,6 +265,9 @@ public final class MarshintineIndustry {
                 MarshintineFlatBlocks.SHAPE_CUBE, false, PLANKS, PLANKS, 0));
         MarshintineFlatBlocks.def(new MarshintineFlatBlocks.Def(FAN, "winnowing_fan", "WINNOWING FAN", CARRIER, W, W, W,   /* v0.1.226 */
                 "Craft: Timber Planks over Timber Planks, a Timber Axle and Timber Planks, over Timber Planks, a Cobalt Ingot and Timber Planks. Driven by an axle (load 2): blows loose things along six blocks. Past water it washes them, past fire or lava it bakes them",
+                MarshintineFlatBlocks.SHAPE_CUBE, false, PLANKS, PLANKS, 0));
+        MarshintineFlatBlocks.def(new MarshintineFlatBlocks.Def(NEST_BOX, "nest_box", "NEST BOX", CARRIER, W, W, W,   /* v0.1.263 */
+                "Craft: Timber Planks round Wheat, open at the top. A timber box lined with straw: a hen that lays within four blocks lays into it, up to sixteen eggs. Use it to take them; a Timber Chute under it takes them too. Broken, it drops them",
                 MarshintineFlatBlocks.SHAPE_CUBE, false, PLANKS, PLANKS, 0));
         MarshintineFlatBlocks.def(new MarshintineFlatBlocks.Def(SCARECROW, "scarecrow", "SCARECROW", WALK, W, W, W,   /* v0.1.261 */
                 "Craft: Wool over three Sticks in a row, over a Stick. A post with a crossbar, a sacking coat and a straw head under a hat: hungry hares won't raid crops within eight blocks of it",
@@ -366,6 +370,7 @@ public final class MarshintineIndustry {
         if (planks(p[0]) && planks(p[1]) && planks(p[2]) && p[3] == COBALT && p[4] == CHEST && p[5] == COBALT && planks(p[6]) && planks(p[7]) && planks(p[8])) return new int[]{BENCH, 1};   /* v0.1.237 */
         if (planks(p[0]) && p[1] == 0 && planks(p[2]) && planks(p[3]) && p[4] == COBALT && planks(p[5]) && planks(p[6]) && planks(p[7]) && planks(p[8])) return new int[]{RAIN_BARREL, 1};   /* v0.1.258 */
         if (p[0] == 0 && p[1] == 0 && p[2] == COBALT && p[3] == COBALT && p[4] == COBALT && p[5] == 0 && p[6] == COBALT && p[7] == COBALT && p[8] == 0) return new int[]{WATERING_CAN, 1};   /* v0.1.260 */
+        if (planks(p[0]) && p[1] == 0 && planks(p[2]) && planks(p[3]) && p[4] == MarshintineItemRegistry.WHEAT && planks(p[5]) && planks(p[6]) && planks(p[7]) && planks(p[8])) return new int[]{NEST_BOX, 1};   /* v0.1.263 */
         if (p[0] == 0 && p[1] >= WOOL_FIRST && p[1] <= WOOL_DYED_LAST && p[2] == 0 && p[3] == STICK && p[4] == STICK && p[5] == STICK && p[6] == 0 && p[7] == STICK && p[8] == 0) return new int[]{SCARECROW, 1};   /* v0.1.261 */
         if (planks(p[0]) && p[1] == BELT && planks(p[2]) && planks(p[3]) && p[4] == BELT && planks(p[5]) && planks(p[6]) && p[7] == BELT && planks(p[8])) return new int[]{ELEVATOR, 3};   /* v0.1.243 */
         if (p[0] == 0 && p[1] == BELT && p[2] == 0 && p[3] == BELT && p[4] == COBALT && p[5] == BELT && p[6] == 0 && p[7] == BELT && p[8] == 0) return new int[]{JUNCTION, 1};   /* v0.1.244 */
@@ -755,6 +760,7 @@ public final class MarshintineIndustry {
         if (flat == BORE) { app.chat.addMessage(describe(BORES.get(ck), power)); return; }   /* v0.1.224 */
         if (flat == DELVER) { app.chat.addMessage(describeDelve(DELVES.get(ck), y, power)); return; }   /* v0.1.227 */
         if (flat == RAIN_BARREL) { useBarrel(app, held, x, y, z); return; }   /* v0.1.258 */
+        if (flat == NEST_BOX) { useNest(app, ck); return; }   /* v0.1.263 */
         if (flat == SCARECROW) { app.chat.addMessage("THE SCARECROW: HUNGRY HARES WON'T RAID CROPS WITHIN " + SCARE_REACH + " BLOCKS OF IT"); return; }   /* v0.1.261 */
         if (flat == BELT_FORK) { app.chat.addMessage("THE BELT FORK: WHAT COMES ON TO IT GOES STRAIGHT ON AND OFF TO ITS RIGHT IN TURN, SO ONE LINE FEEDS TWO (" + power + ")"); return; }   /* v0.1.252 */
         if (flat == BELT_GATE) { app.chat.addMessage("THE BELT GATE: " + (gateShut(app.chunkWorld, x, y, z) ? "MARSHDUST POWERS IT: THE BAR IS DOWN AND THINGS WAIT ON IT" : "NO POWER: THE BAR IS UP AND THINGS GO ON. POWER IT WITH MARSHDUST (A CHEST GAUGE OR BELT TRIP WILL DO) TO HOLD THEM") + " (" + power + ")"); return; }   /* v0.1.251 */
@@ -1337,6 +1343,11 @@ public final class MarshintineIndustry {
                 deliver(app, x, y - 1, z, e.getKey(), false, 1); v.take(e.getKey(), 1);
                 return;
             }
+        } else if (aflat == NEST_BOX) {   /* v0.1.263 a nest box's eggs */
+            Box nb = BOXES.get(MarshintineStorage.chestKey(x, y + 1, z));
+            if (nb == null || nb.outCount <= 0 || !deliver(app, x, y - 1, z, nb.out, true, 1)) return;
+            deliver(app, x, y - 1, z, nb.out, false, 1);
+            if (--nb.outCount <= 0) { nb.outCount = 0; nb.out = 0; }
         } else if (isMachine(aflat)) {
             Box b = BOXES.get(MarshintineStorage.chestKey(x, y + 1, z));
             if (b == null || b.outCount <= 0 || !deliver(app, x, y - 1, z, b.out, true, 1)) return;
@@ -1410,6 +1421,36 @@ public final class MarshintineIndustry {
         for (int i = 0; i < 9; i++) if (v[i] < 0 || v[i] > 0 && MarshintineItemRegistry.get(v[i]) == null) { BENCHES.remove(key); return; }
         if (needs(v).isEmpty()) { BENCHES.remove(key); return; }
         BENCHES.put(key, v.clone());
+    }
+
+    // ---- the nest box (v0.1.263) ---------------------------------------------------------------------------------------
+    public static final int NEST_REACH = 4, NEST_MAX = 16;
+    /** The nearest nest box with room within NEST_REACH blocks across (two down, one up) of a hen at (x, y, z), as {x, y, z}, or null. */
+    public static int[] nestNear(InfiniteChunkWorld w, double x, double y, double z) {
+        if (w == null) return null;
+        int hx = (int) Math.floor(x), hy = (int) Math.floor(y), hz = (int) Math.floor(z); int[] best = null; int bd = Integer.MAX_VALUE;
+        for (int dx = -NEST_REACH; dx <= NEST_REACH; dx++) for (int dz = -NEST_REACH; dz <= NEST_REACH; dz++) for (int dy = -2; dy <= 1; dy++) {
+            if (w.getFlatIfLoaded(hx + dx, hy + dy, hz + dz) != NEST_BOX || nestEggs(hx + dx, hy + dy, hz + dz) >= NEST_MAX) continue;
+            int d = dx * dx + dz * dz + dy * dy;
+            if (d < bd) { bd = d; best = new int[]{hx + dx, hy + dy, hz + dz}; }
+        }
+        return best;
+    }
+    /** Eggs in the nest box at this place. */
+    public static int nestEggs(int x, int y, int z) { Box b = BOXES.get(MarshintineStorage.chestKey(x, y, z)); return b == null || b.out != MarshintineItemRegistry.EGG ? 0 : b.outCount; }
+    /** A hen at (x, y, z) lays: into the nearest nest box with room, if there is one (true), else it's left to drop (false). */
+    public static boolean layInNest(InfiniteChunkWorld w, double x, double y, double z) {
+        int[] n = nestNear(w, x, y, z);
+        if (n == null) return false;
+        Box b = box(MarshintineStorage.chestKey(n[0], n[1], n[2]));
+        b.out = MarshintineItemRegistry.EGG; b.outCount = Math.min(NEST_MAX, b.outCount + 1);
+        return true;
+    }
+    static void useNest(MarshintineGameApp app, String ck) {
+        Box b = BOXES.get(ck); int n = b == null || b.out != MarshintineItemRegistry.EGG ? 0 : b.outCount;
+        if (n <= 0) { app.chat.addMessage("THE NEST BOX IS EMPTY. A HEN THAT LAYS WITHIN " + NEST_REACH + " BLOCKS LAYS INTO IT"); return; }
+        app.menu.giveOrDrop(MarshintineItemRegistry.EGG, n); b.outCount = 0; b.out = 0; SoundEngine.playPop();
+        app.chat.addMessage("YOU TAKE " + n + (n == 1 ? " EGG" : " EGGS") + " FROM THE NEST BOX");
     }
 
     // ---- the scarecrow (v0.1.261) ---------------------------------------------------------------------------------------
@@ -2421,6 +2462,7 @@ public final class MarshintineIndustry {
     static final float[] ROPE_TAN = {0.74f, 0.62f, 0.42f};   /* v0.1.233 */
     static final float[] COMPOST = {0.25f, 0.18f, 0.12f}, PANEL = {0.18f, 0.26f, 0.48f}, BLADE = {0.95f, 0.94f, 0.9f};   /* v0.1.229 */
     static final float[] WATERY = {0.22f, 0.36f, 0.42f};   /* v0.1.258 the water in a rain barrel */
+    static final float[] EGGSHELL = {0.93f, 0.86f, 0.74f};   /* v0.1.263 the nest box */
     static final float[] SACKING = {0.58f, 0.50f, 0.38f}, STRAW = {0.86f, 0.74f, 0.42f};   /* v0.1.261 the scarecrow */
     static final float[] OAK = {0.62f, 0.45f, 0.29f}, DARK = {0.42f, 0.30f, 0.19f}, IRON = {0.34f, 0.35f, 0.39f}, STONE = {0.74f, 0.72f, 0.68f}, CANVAS = {0.93f, 0.9f, 0.82f};
     static float[] p(float x0, float y0, float z0, float x1, float y1, float z1, int tile, float[] c, float k) { return MarshintineLarder.p(x0, y0, z0, x1, y1, z1, tile, c, k); }
@@ -2444,6 +2486,13 @@ public final class MarshintineIndustry {
             case HAMMER -> {
                 l.add(p(1, 0, 3, 15, 4, 13, S, STONE, 0.9f)); l.add(p(5, 4, 1, 11, 7, 7, M, IRON, 0.95f));   /* the bed and its anvil */
                 l.add(p(1, 4, 11, 4, 14, 14, W, DARK, 1f)); l.add(p(12, 4, 11, 15, 14, 14, W, DARK, 1f)); l.add(p(1, 12, 11, 15, 14, 14, W, OAK, 0.95f));   /* the frame the helve swings in */
+            }
+            case NEST_BOX -> {   /* v0.1.263 a low timber box, straw inside, two eggs in the straw */
+                l.add(p(1, 0, 1, 15, 1, 15, W, DARK, 1f));
+                l.add(p(1, 0, 1, 15, 8, 2.5f, W, OAK, 1f)); l.add(p(1, 0, 13.5f, 15, 8, 15, W, OAK, 1f));
+                l.add(p(1, 0, 2.5f, 2.5f, 8, 13.5f, W, OAK, 0.95f)); l.add(p(13.5f, 0, 2.5f, 15, 8, 13.5f, W, OAK, 0.95f));
+                l.add(p(2.5f, 1, 2.5f, 13.5f, 5.5f, 13.5f, C, STRAW, 1f)); l.add(p(3.5f, 5.5f, 3.5f, 12.5f, 6.2f, 12.5f, C, STRAW, 0.9f));
+                l.add(p(5, 5.8f, 6, 7.4f, 8.6f, 8.4f, C, EGGSHELL, 1f)); l.add(p(8.6f, 5.8f, 7.6f, 11f, 8.6f, 10f, C, EGGSHELL, 0.93f));
             }
             case SCARECROW -> {   /* v0.1.261 a post and crossbar, a sacking coat, a straw head, a dark hat */
                 l.add(p(7.2f, 0, 7.2f, 8.8f, 13, 8.8f, W, DARK, 1f));

@@ -18,6 +18,14 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.263: the Nest Box
+
+- **Nest Box:** a low timber box lined with straw. A hen that lays within four blocks of one lays into it instead of on the ground. It holds sixteen eggs.
+- Use it to take the eggs, or put a Timber Chute under it to gather them into a chest. Breaking it drops its eggs.
+- Craft it from Timber Planks round Wheat, with the top middle left open.
+- **Fix:** goats could still leap fences with their own ledge jump. They can't now.
+- Removed Attam.
+
 ## Alpha v0.1.262: the Lamp by the Hen Run
 
 - **Foxes fear the lamp:** a fox won't pick a chicken, duck or hare that stands in lamp light. Daylight doesn't count, only lamps and lanterns.

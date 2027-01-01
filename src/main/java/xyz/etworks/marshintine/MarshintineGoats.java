@@ -280,7 +280,7 @@ public final class MarshintineGoats {
             double r = Math.toRadians(m.yaw), ax = m.x + Math.sin(r) * 0.7, az = m.z - Math.cos(r) * 0.7;
             boolean step1 = MarshintinePassiveMobs.collides(w, ax, m.y + 0.2, az), step2 = MarshintinePassiveMobs.collides(w, ax, m.y + 1.2, az), clear = !MarshintinePassiveMobs.collides(w, ax, m.y + 2.2, az);
             if (step1 && step2 && clear) m.vy = 7.6;
-            else if (step1 && !step2) m.vy = Math.max(m.vy, 5.2);
+            else if (step1 && !step2 && !MarshintinePassiveMobs.fenceIn(w, ax, m.y, az)) m.vy = Math.max(m.vy, 5.2);   /* v0.1.263 audit: not over a fence */
             else if (rng.nextFloat() < dt * 0.05f) m.vy = 4.0;   /* a skip for the joy of it */
         }
         return s;

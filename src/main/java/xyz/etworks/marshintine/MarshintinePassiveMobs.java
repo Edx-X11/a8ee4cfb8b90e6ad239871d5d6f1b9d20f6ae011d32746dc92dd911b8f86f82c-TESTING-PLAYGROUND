@@ -46,7 +46,7 @@ public final class MarshintinePassiveMobs {
         if (isBird(m.kind) && !m.baby) {   // birds lay an egg every 5..10 minutes (v0.1.5)
             if (m.eggTimer < 0) m.eggTimer = nextEggTime(rng);
             m.eggTimer -= dt * (MarshintineMinds.roosting(m) ? MarshintineMinds.ROOST_LAY : 1f);   /* v0.1.259 a hen at roost lays sooner */
-            if (m.eggTimer <= 0f) { m.eggTimer = nextEggTime(rng); pendingDrops.add(new double[]{154, m.x, m.y + 0.3, m.z}); }
+            if (m.eggTimer <= 0f) { m.eggTimer = nextEggTime(rng); if (!MarshintineIndustry.layInNest(w, m.x, m.y, m.z)) pendingDrops.add(new double[]{154, m.x, m.y + 0.3, m.z}); }   /* v0.1.263 into a nest box near, if any */
         }
 
         // Wildlife (v0.1.5) steers itself; jellyfish move entirely on their own

@@ -170,6 +170,7 @@ public final class MarshintineMechanisms {
      * and crates, frames and wall racks, beds. Takes the full id (flattened blocks have no meaning in the low byte).
      */
     public static boolean keepsByPlace(int full, int meta) {
+        if (full == MarshintineIndustry.NEST_BOX) return true;   /* v0.1.263 its eggs */
         if (MarshintineSmokeworks.isWorkshop(full) || MarshintineIndustry.isMachine(full) || full == MarshintineDrying.RACK || MarshintineBottles.isJar(full)
                 || MarshintineLarder.isModel(full) || MarshintinePottery.isFlowerPot(full) || MarshintineBeds.isBed(full)) return true;
         if (full == MarshintineStates114.STONE_HOST) return MarshintineLibrary.isState(meta) || MarshintineBees.isHome(meta) || MarshintineWaystations.isState(meta);
