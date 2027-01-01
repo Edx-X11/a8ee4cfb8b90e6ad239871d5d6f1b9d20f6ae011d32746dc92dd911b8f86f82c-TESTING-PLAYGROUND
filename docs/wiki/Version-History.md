@@ -2,6 +2,7 @@
 
 | Version | Headline |
 |---|---|
+| 0.1.261 | Hares raid crops; the Scarecrow keeps them off |
 | 0.1.260 | The Watering Can: filled at a Rain Barrel, a splash waters a 3x3 bed |
 | 0.1.259 | Highland Minds: hens go to roost; a roosting hen lays sooner |
 | 0.1.258 | The Rain Barrel: catches rain, holds four buckets, waters farmland |

@@ -1192,4 +1192,5 @@ game.register_items([
     { id: 1315, key: "rain_barrel", name: "RAIN BARREL", icon: [10, 65549], stack: 64, category: :building_materials },
     { id: 1316, key: "watering_can", name: "WATERING CAN", icon: [11, 65549], stack: 1, category: :tools },
     { id: 1317, key: "full_watering_can", name: "FULL WATERING CAN", icon: [12, 65549], stack: 1, category: :tools },
+    { id: 1318, key: "scarecrow", name: "SCARECROW", icon: [13, 65549], stack: 64, category: :decoration },
 ])

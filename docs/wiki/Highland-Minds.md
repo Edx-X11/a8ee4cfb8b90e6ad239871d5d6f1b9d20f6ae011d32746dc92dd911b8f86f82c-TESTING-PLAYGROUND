@@ -80,6 +80,10 @@ Since v0.1.256 a tree counts as cover, for the rain and for the night animals' d
 
 At nightfall a hen looks for cover within about ten blocks, a roof or a tree's leaves, and goes to sleep under it. A hen roosting under cover **lays half again as often**, so a hen house gives more eggs, and gathers them in one place. Sneak and look at her and she's "roosting".
 
+## The raid (v0.1.261)
+
+A hungry hare that finds crops within about eight blocks goes and nibbles one: the crop goes back one stage of growth, and a fresh seedling is eaten whole. It won't raid crops within eight blocks of a **Scarecrow** (see [Highland Industry](Highland-Industry.md)).
+
 ## Monsters (v0.1.247)
 
 The night hunters (**Drovi, Skeleton Swordsmen, Draggs, Bog Slimes, Gaunt Miners**, and **Crag Spiders** in the dark) used to know where you were from eighteen blocks away, through rock. Now they have to sense you.

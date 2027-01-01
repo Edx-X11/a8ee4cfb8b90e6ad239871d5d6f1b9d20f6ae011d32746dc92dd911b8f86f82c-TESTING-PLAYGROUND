@@ -20,6 +20,8 @@ import java.util.*;
  *       it, the rest go wary, and sleepers close by wake.</li>
  *   <li><b>v0.1.259, the roost:</b> at nightfall a hen looks for cover (a roof or a tree) and sleeps under it, and a
  *       roosting hen lays half again as often: a hen house pays.</li>
+ *   <li><b>v0.1.261, the raid:</b> a hungry hare near crops goes and nibbles one, setting it back a stage (a seedling is
+ *       eaten whole), unless a Scarecrow stands within eight blocks.</li>
  * </ul>
  * Every animal has a personality (bold or shy, lively or lazy, sociable or a loner, curious or not), needs (hunger for
  * the grazers, tiredness, company), senses (a wide cone of sight that walls block, hearing a sprinting player, touch
@@ -383,6 +385,7 @@ public final class MarshintineMinds {
             return goTo(m, d.herdX, d.herdZ, 1.5, rng, 8f);
         }
         if (d.lonely > 0.5f && d.social > 0.35f && d.mateDist < 99) return goTo(m, d.herdX, d.herdZ, 2.0, rng, 8f);
+        if (m.kind == MarshintineFauna.HARE && d.hunger > 0.6f && w != null && raid(m, d, w, rng)) return true;   /* v0.1.261 */
         if (d.sp.grazes() && d.hunger > 0.6f) {
             if (onGrass(w, m)) { m.state = 2; m.stateTimer = 2.5f + rng.nextFloat() * 2f; return true; }
             double[] g = findGrass(w, m, d, rng);
@@ -419,6 +422,39 @@ public final class MarshintineMinds {
     static boolean onGrass(InfiniteChunkWorld w, MarshintineGameApp.MobEntity m) {
         return w != null && w.getBlockIfLoaded((int) Math.floor(m.x), (int) Math.floor(m.y - 0.1), (int) Math.floor(m.z)) == 1;
     }
+    // ---- the raid (v0.1.261) ------------------------------------------------------------------------------------------
+    /** A crop a hungry hare could raid near it (not by a scarecrow), as {x, y, z}, or null: a few looks, no search. */
+    static int[] findCrop(InfiniteChunkWorld w, MarshintineGameApp.MobEntity m, Random rng) {
+        int y0 = (int) Math.floor(m.y + 0.1);
+        for (int i = 0; i < 16; i++) {
+            int x = (int) Math.floor(m.x) + rng.nextInt(17) - 8, z = (int) Math.floor(m.z) + rng.nextInt(17) - 8;
+            for (int dy = -1; dy <= 1; dy++) {
+                int y = y0 + dy;
+                if (!MarshintineFarm.isCrop(w.getBlockIfLoaded(x, y, z), w.getMeta(x, y, z))) continue;
+                if (MarshintineIndustry.scarecrowNear(w, x, y, z)) return null;   /* it won't go near */
+                return new int[]{x, y, z};
+            }
+        }
+        return null;
+    }
+    /** Nibble a crop: back one stage, or a seedling gone. */
+    public static void nibble(InfiniteChunkWorld w, int x, int y, int z) {
+        int m = w.getMeta(x, y, z);
+        if (!MarshintineFarm.isCrop(w.getBlockIfLoaded(x, y, z), m)) return;
+        int age = MarshintineFarm.age(m);
+        if (age <= 0) w.setBlock(x, y, z, 0, 0);
+        else w.setMeta(x, y, z, MarshintineFarm.cropMeta(MarshintineFarm.kind(m), age - 1));
+    }
+    /** A hungry hare raids a crop: goes to it, then nibbles. True when that decided what it does next. */
+    static boolean raid(MarshintineGameApp.MobEntity m, Mind d, InfiniteChunkWorld w, Random rng) {
+        int fx = (int) Math.floor(m.x), fz = (int) Math.floor(m.z), fy = (int) Math.floor(m.y + 0.1);
+        if (MarshintineFarm.isCrop(w.getBlockIfLoaded(fx, fy, fz), w.getMeta(fx, fy, fz)) && !MarshintineIndustry.scarecrowNear(w, fx, fy, fz)) {
+            nibble(w, fx, fy, fz); d.hunger = 0f; d.contentT = 10f; m.state = 2; m.stateTimer = 2f + rng.nextFloat(); return true;
+        }
+        int[] c = findCrop(w, m, rng);
+        return c != null && goTo(m, c[0] + 0.5, c[2] + 0.5, 0.3, rng, 8f);
+    }
+
     /** Grass near home first, then near itself: a few looks, no search. */
     static double[] findGrass(InfiniteChunkWorld w, MarshintineGameApp.MobEntity m, Mind d, Random rng) {
         if (w == null) return null;

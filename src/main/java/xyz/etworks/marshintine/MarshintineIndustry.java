@@ -146,6 +146,9 @@ import static org.lwjgl.opengl.GL11.*;
  *
  * <p><b>Alpha v0.1.260 the Watering Can.</b> An item: fill it at a Rain Barrel (a bucket's worth), and a splash wets the
  * three-by-three bed of farmland round where it lands for ten minutes, wherever the water is.</p>
+ *
+ * <p><b>Alpha v0.1.261 the Scarecrow.</b> A post with a crossbar, a sacking coat and a straw head under a hat: hungry hares
+ * (which nibble crops since v0.1.261) won't raid crops within eight blocks of one.</p>
  */
 public final class MarshintineIndustry {
     private MarshintineIndustry() {}
@@ -178,6 +181,7 @@ public final class MarshintineIndustry {
     public static final int BELT_FORK = 1314;   /* v0.1.252 */
     public static final int RAIN_BARREL = 1315;   /* v0.1.258 */
     public static final int WATERING_CAN = 1316, FULL_CAN = 1317;   /* v0.1.260 items */
+    public static final int SCARECROW = 1318;   /* v0.1.261 */
     public static final float GLEANER_LOAD = 1f, GLEAN_SECONDS = 0.4f;
     public static final float SETTER_LOAD = 1f, SET_SECONDS = 1.5f;
     public static final float BREAKER_LOAD = 2f;
@@ -220,7 +224,7 @@ public final class MarshintineIndustry {
     public static final int CAPACITY = 64;
     static final int W = MarshintineHome.T_WOOD, S = MarshintineHome.T_STONE, C = MarshintineHome.T_CLOTH, M = MarshintineLanterns.T_METAL;
 
-    public static boolean owns(int id) { return id >= FIRST && id <= LAST || id == BORE || id == BELT || id == CHUTE || id == FAN || id == DELVER || id == VAULT || id == GRINDER || id >= BIOGEN && id <= TURBINE || id == BELLOWS || id == PRESS || id == VAT || id == WINCH || id == TURNTABLE || id == STOP || id == SORTER || id == BENCH || id == GAUGE || id == CLUTCH || id == BREAKER || id == SETTER || id == GLEANER || id == ELEVATOR || id == JUNCTION || id == TRIP || id == BELT_GATE || id == BELT_FORK || id == RAIN_BARREL; }
+    public static boolean owns(int id) { return id >= FIRST && id <= LAST || id == BORE || id == BELT || id == CHUTE || id == FAN || id == DELVER || id == VAULT || id == GRINDER || id >= BIOGEN && id <= TURBINE || id == BELLOWS || id == PRESS || id == VAT || id == WINCH || id == TURNTABLE || id == STOP || id == SORTER || id == BENCH || id == GAUGE || id == CLUTCH || id == BREAKER || id == SETTER || id == GLEANER || id == ELEVATOR || id == JUNCTION || id == TRIP || id == BELT_GATE || id == BELT_FORK || id == RAIN_BARREL || id == SCARECROW; }
     public static boolean isMachine(int id) { return id == MILLSTONE || id == SAW || id == HAMMER || id == HARVESTER || id == BORE || id == FAN || id == DELVER || id == GRINDER || id == COMPOSTER || id == BELLOWS || id == PRESS || id == VAT || id == WINCH || id == TURNTABLE || id == STOP || id == BENCH || id == BREAKER || id == SETTER || id == GLEANER; }
     /** Items whose icons are drawn here (the grits and pebbles), as well as every industry block. */
     public static boolean drawsIcon(int id) { return owns(id) || isGrit(id) || id == PEBBLES || id == WATERING_CAN || id == FULL_CAN; }   /* v0.1.260 the cans */
@@ -260,6 +264,9 @@ public final class MarshintineIndustry {
                 MarshintineFlatBlocks.SHAPE_CUBE, false, PLANKS, PLANKS, 0));
         MarshintineFlatBlocks.def(new MarshintineFlatBlocks.Def(FAN, "winnowing_fan", "WINNOWING FAN", CARRIER, W, W, W,   /* v0.1.226 */
                 "Craft: Timber Planks over Timber Planks, a Timber Axle and Timber Planks, over Timber Planks, a Cobalt Ingot and Timber Planks. Driven by an axle (load 2): blows loose things along six blocks. Past water it washes them, past fire or lava it bakes them",
+                MarshintineFlatBlocks.SHAPE_CUBE, false, PLANKS, PLANKS, 0));
+        MarshintineFlatBlocks.def(new MarshintineFlatBlocks.Def(SCARECROW, "scarecrow", "SCARECROW", WALK, W, W, W,   /* v0.1.261 */
+                "Craft: Wool over three Sticks in a row, over a Stick. A post with a crossbar, a sacking coat and a straw head under a hat: hungry hares won't raid crops within eight blocks of it",
                 MarshintineFlatBlocks.SHAPE_CUBE, false, PLANKS, PLANKS, 0));
         MarshintineFlatBlocks.def(new MarshintineFlatBlocks.Def(RAIN_BARREL, "rain_barrel", "RAIN BARREL", CARRIER, W, W, W,   /* v0.1.258 */
                 "Craft: Timber Planks round a Cobalt Ingot, open at the top. A timber barrel with iron hoops: out under the sky it fills with rain, a bucket about every minute, up to four. An empty Highland Bucket takes a bucket of water from it; a Loch Water Bucket tips one in. With water in it, it keeps farmland within four blocks wet",
@@ -359,6 +366,7 @@ public final class MarshintineIndustry {
         if (planks(p[0]) && planks(p[1]) && planks(p[2]) && p[3] == COBALT && p[4] == CHEST && p[5] == COBALT && planks(p[6]) && planks(p[7]) && planks(p[8])) return new int[]{BENCH, 1};   /* v0.1.237 */
         if (planks(p[0]) && p[1] == 0 && planks(p[2]) && planks(p[3]) && p[4] == COBALT && planks(p[5]) && planks(p[6]) && planks(p[7]) && planks(p[8])) return new int[]{RAIN_BARREL, 1};   /* v0.1.258 */
         if (p[0] == 0 && p[1] == 0 && p[2] == COBALT && p[3] == COBALT && p[4] == COBALT && p[5] == 0 && p[6] == COBALT && p[7] == COBALT && p[8] == 0) return new int[]{WATERING_CAN, 1};   /* v0.1.260 */
+        if (p[0] == 0 && p[1] >= WOOL_FIRST && p[1] <= WOOL_DYED_LAST && p[2] == 0 && p[3] == STICK && p[4] == STICK && p[5] == STICK && p[6] == 0 && p[7] == STICK && p[8] == 0) return new int[]{SCARECROW, 1};   /* v0.1.261 */
         if (planks(p[0]) && p[1] == BELT && planks(p[2]) && planks(p[3]) && p[4] == BELT && planks(p[5]) && planks(p[6]) && p[7] == BELT && planks(p[8])) return new int[]{ELEVATOR, 3};   /* v0.1.243 */
         if (p[0] == 0 && p[1] == BELT && p[2] == 0 && p[3] == BELT && p[4] == COBALT && p[5] == BELT && p[6] == 0 && p[7] == BELT && p[8] == 0) return new int[]{JUNCTION, 1};   /* v0.1.244 */
         if (p[0] == 0 && p[1] == GAUGE_DUST && p[2] == 0 && planks(p[3]) && p[4] == GLASS && planks(p[5]) && p[6] == 0 && p[7] == COBALT && p[8] == 0) return new int[]{GAUGE, 1};   /* v0.1.238 */
@@ -747,6 +755,7 @@ public final class MarshintineIndustry {
         if (flat == BORE) { app.chat.addMessage(describe(BORES.get(ck), power)); return; }   /* v0.1.224 */
         if (flat == DELVER) { app.chat.addMessage(describeDelve(DELVES.get(ck), y, power)); return; }   /* v0.1.227 */
         if (flat == RAIN_BARREL) { useBarrel(app, held, x, y, z); return; }   /* v0.1.258 */
+        if (flat == SCARECROW) { app.chat.addMessage("THE SCARECROW: HUNGRY HARES WON'T RAID CROPS WITHIN " + SCARE_REACH + " BLOCKS OF IT"); return; }   /* v0.1.261 */
         if (flat == BELT_FORK) { app.chat.addMessage("THE BELT FORK: WHAT COMES ON TO IT GOES STRAIGHT ON AND OFF TO ITS RIGHT IN TURN, SO ONE LINE FEEDS TWO (" + power + ")"); return; }   /* v0.1.252 */
         if (flat == BELT_GATE) { app.chat.addMessage("THE BELT GATE: " + (gateShut(app.chunkWorld, x, y, z) ? "MARSHDUST POWERS IT: THE BAR IS DOWN AND THINGS WAIT ON IT" : "NO POWER: THE BAR IS UP AND THINGS GO ON. POWER IT WITH MARSHDUST (A CHEST GAUGE OR BELT TRIP WILL DO) TO HOLD THEM") + " (" + power + ")"); return; }   /* v0.1.251 */
         if (flat == TRIP) { app.chat.addMessage("THE BELT TRIP: " + (gaugeAt(x, y, z) > 0 ? "SOMETHING IS ON IT: MARSHDUST BESIDE IT HAS A FULL SIGNAL" : "NOTHING ON IT. WHILE SOMETHING RIDES OVER IT, MARSHDUST WIRE BESIDE IT GETS A FULL SIGNAL") + " (" + power + ")"); return; }   /* v0.1.245 */
@@ -1401,6 +1410,16 @@ public final class MarshintineIndustry {
         for (int i = 0; i < 9; i++) if (v[i] < 0 || v[i] > 0 && MarshintineItemRegistry.get(v[i]) == null) { BENCHES.remove(key); return; }
         if (needs(v).isEmpty()) { BENCHES.remove(key); return; }
         BENCHES.put(key, v.clone());
+    }
+
+    // ---- the scarecrow (v0.1.261) ---------------------------------------------------------------------------------------
+    public static final int SCARE_REACH = 8;
+    /** Whether a scarecrow stands within SCARE_REACH blocks across (and three up or down) of this place. */
+    public static boolean scarecrowNear(InfiniteChunkWorld w, int x, int y, int z) {
+        if (w == null) return false;
+        for (int dx = -SCARE_REACH; dx <= SCARE_REACH; dx++) for (int dz = -SCARE_REACH; dz <= SCARE_REACH; dz++) for (int dy = -3; dy <= 3; dy++)
+            if (w.getFlatIfLoaded(x + dx, y + dy, z + dz) == SCARECROW) return true;
+        return false;
     }
 
     // ---- the watering can (v0.1.260) -----------------------------------------------------------------------------------
@@ -2402,6 +2421,7 @@ public final class MarshintineIndustry {
     static final float[] ROPE_TAN = {0.74f, 0.62f, 0.42f};   /* v0.1.233 */
     static final float[] COMPOST = {0.25f, 0.18f, 0.12f}, PANEL = {0.18f, 0.26f, 0.48f}, BLADE = {0.95f, 0.94f, 0.9f};   /* v0.1.229 */
     static final float[] WATERY = {0.22f, 0.36f, 0.42f};   /* v0.1.258 the water in a rain barrel */
+    static final float[] SACKING = {0.58f, 0.50f, 0.38f}, STRAW = {0.86f, 0.74f, 0.42f};   /* v0.1.261 the scarecrow */
     static final float[] OAK = {0.62f, 0.45f, 0.29f}, DARK = {0.42f, 0.30f, 0.19f}, IRON = {0.34f, 0.35f, 0.39f}, STONE = {0.74f, 0.72f, 0.68f}, CANVAS = {0.93f, 0.9f, 0.82f};
     static float[] p(float x0, float y0, float z0, float x1, float y1, float z1, int tile, float[] c, float k) { return MarshintineLarder.p(x0, y0, z0, x1, y1, z1, tile, c, k); }
     /** The still parts, drawn as if facing north (generators' axles along z). */
@@ -2424,6 +2444,13 @@ public final class MarshintineIndustry {
             case HAMMER -> {
                 l.add(p(1, 0, 3, 15, 4, 13, S, STONE, 0.9f)); l.add(p(5, 4, 1, 11, 7, 7, M, IRON, 0.95f));   /* the bed and its anvil */
                 l.add(p(1, 4, 11, 4, 14, 14, W, DARK, 1f)); l.add(p(12, 4, 11, 15, 14, 14, W, DARK, 1f)); l.add(p(1, 12, 11, 15, 14, 14, W, OAK, 0.95f));   /* the frame the helve swings in */
+            }
+            case SCARECROW -> {   /* v0.1.261 a post and crossbar, a sacking coat, a straw head, a dark hat */
+                l.add(p(7.2f, 0, 7.2f, 8.8f, 13, 8.8f, W, DARK, 1f));
+                l.add(p(1, 10, 7.3f, 15, 11.2f, 8.7f, W, DARK, 1f));
+                l.add(p(5, 5.5f, 6.2f, 11, 11.6f, 9.8f, C, SACKING, 1f)); l.add(p(2, 9.6f, 6.6f, 5, 11.6f, 9.4f, C, SACKING, 0.92f)); l.add(p(11, 9.6f, 6.6f, 14, 11.6f, 9.4f, C, SACKING, 0.92f));
+                l.add(p(6, 11.6f, 6, 10, 15, 10, C, STRAW, 1f));
+                l.add(p(5, 14.6f, 5, 11, 15.2f, 11, W, DARK, 0.8f)); l.add(p(6.4f, 15.2f, 6.4f, 9.6f, 16, 9.6f, W, DARK, 0.8f));
             }
             case RAIN_BARREL -> {   /* v0.1.258 staves round the sides, two iron hoops, a dark inside */
                 l.add(p(2, 0, 2, 14, 1, 14, W, DARK, 1f));
