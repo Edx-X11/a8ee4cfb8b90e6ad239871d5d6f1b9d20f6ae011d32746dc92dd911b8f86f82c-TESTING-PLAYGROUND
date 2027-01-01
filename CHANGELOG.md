@@ -18,6 +18,13 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.265: Quality
+
+- **Fix:** a Timber Feller felling a Scots pine, rowan or alder left the tree's leaves floating. They fall now, dropping that tree's own saplings, as a valley tree's do.
+- **Rain Barrel:** now a tall staved barrel with three iron hoops. You can see how full it is: the water rises with each bucket, and an empty barrel is dry.
+- **Nest Box:** shows what's in it, from bare straw when empty up to four eggs when full. Corner posts and loose straw added.
+- Removed Attam.
+
 ## Alpha v0.1.264: the Timber Feller
 
 - **Timber Feller:** a new axle-driven machine with a round saw blade. Face it at the trunk of a grown tree and it fells the whole tree, branches and all, into a chest beside it.

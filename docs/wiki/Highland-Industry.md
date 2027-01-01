@@ -381,6 +381,8 @@ A timber barrel with two iron hoops. It needs no power.
 - **With water in it, it keeps farmland within four blocks wet**, as loch water does (level with the farmland or one above it). So a croft on a dry hillside can still grow well.
 - Right-click it with anything else to see how full it is.
 
+- **Since v0.1.265** it's a tall staved barrel with three iron hoops, and you can see how full it is: the water rises a quarter of the way for each bucket it holds, and an empty barrel is dry inside.
+
 ## The Watering Can (v0.1.260)
 
 **Craft:** five Cobalt Ingots: a can and its spout (right column top, a row of three in the middle, two below on the left).
@@ -409,6 +411,8 @@ A timber machine on a stone sill with a round iron saw blade at the front. Drive
 - **It replants.** If the trunk stood on grass or dirt, a sapling of the same tree goes in where it stood, so a feller facing a sapling becomes a tree farm: the sapling grows, the feller fells it, and the logs pile up.
 - It knows valley trees, Scots pines, rowans and alders by their own leaves. It leaves alone anything that isn't a tree: logs with fewer than three leaves on them (a log wall or a fallen trunk), more than 160 logs, or logs spreading more than five blocks across or forty up (a building).
 
+- **Since v0.1.265** a felled Scots pine, rowan or alder drops its crown like a valley tree does. Before, only valley trees' leaves fell, and the others were left floating.
+
 ## The Nest Box (v0.1.263)
 
 **Craft:** Timber Planks round Wheat, with the top middle left open (the Rain Barrel's shape, with Wheat where the barrel has Cobalt).
@@ -418,6 +422,8 @@ A low timber box lined with straw. It needs no power.
 - **A hen that lays within four blocks of a Nest Box lays into it** (two blocks down to one up), into the nearest one with room. Each box holds sixteen eggs; when it's full, eggs drop on the ground again.
 - **Use it** to take all its eggs. A **Timber Chute** under it takes them one at a time, so a chute and a chest can gather them for you.
 - Breaking it drops its eggs. Hens roosting under a roof lay half again as often (v0.1.259), so put nest boxes in the hen house.
+
+- **Since v0.1.265** you can see what's in it: an empty box is bare straw, the first egg shows one, and a full box shows four.
 
 ## The kiln
 

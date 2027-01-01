@@ -1485,7 +1485,7 @@ public final class MarshintineIndustry {
         if (tree.isEmpty()) return false;
         int[] base = tree.get(0); int log = logAt(w, base[0], base[1], base[2]);
         for (int[] c : tree) w.setBlock(c[0], c[1], c[2], 0);
-        if (log == MarshintineWoods.LOG) for (int i = 0; i < tree.size(); i += 3) { int[] c = tree.get(i); MarshintineLeafDecay.blockBroken(w, MarshintineWoods.LOG, c[0], c[1], c[2], rng); }
+        for (int i = 0; i < tree.size(); i += 3) { int[] c = tree.get(i); MarshintineLeafDecay.blockBroken(w, MarshintineWoods.LOG, c[0], c[1], c[2], rng); }   /* v0.1.265 every kind's leaves (the woods' leaves stand on the valley's leaf block), not just the valley's */
         int under = w.getBlockIfLoaded(base[0], base[1] - 1, base[2]) & 0xFF;
         if (w.getFlatIfLoaded(base[0], base[1] - 1, base[2]) != 0 || under != MarshintineWoods.GRASS && under != MarshintineWoods.DIRT || log == 0) return false;
         w.setBlock(base[0], base[1], base[2], saplingFor(log), 0);
@@ -2566,6 +2566,43 @@ public final class MarshintineIndustry {
     static final float[] SACKING = {0.58f, 0.50f, 0.38f}, STRAW = {0.86f, 0.74f, 0.42f};   /* v0.1.261 the scarecrow */
     static final float[] OAK = {0.62f, 0.45f, 0.29f}, DARK = {0.42f, 0.30f, 0.19f}, IRON = {0.34f, 0.35f, 0.39f}, STONE = {0.74f, 0.72f, 0.68f}, CANVAS = {0.93f, 0.9f, 0.82f};
     static float[] p(float x0, float y0, float z0, float x1, float y1, float z1, int tile, float[] c, float k) { return MarshintineLarder.p(x0, y0, z0, x1, y1, z1, tile, c, k); }
+    /** v0.1.265 the still parts of a block where it stands: a rain barrel's water as high as it holds, a nest box's eggs as many as it holds. */
+    public static List<float[]> placed(int flat, int meta, int x, int y, int z) {
+        if (flat == RAIN_BARREL) return barrelParts(barrelLevel(meta));
+        if (flat == NEST_BOX) return nestParts(eggsShown(nestEggs(x, y, z)));
+        return still(flat);
+    }
+    /** Eggs to show in a nest box holding n: none for none, one for the first, up to four for a full box. */
+    public static int eggsShown(int n) { return n <= 0 ? 0 : Math.min(4, 1 + (n - 1) * 4 / NEST_MAX); }
+    /** v0.1.265 a low timber box with corner posts, straw heaped inside, and this many eggs (0..4) in the straw. */
+    public static List<float[]> nestParts(int eggs) {
+        List<float[]> l = new ArrayList<>();
+        l.add(p(1, 0, 1, 15, 1, 15, W, DARK, 1f));
+        l.add(p(2, 0, 1, 14, 7, 2.5f, W, OAK, 1f)); l.add(p(2, 0, 13.5f, 14, 8, 15, W, OAK, 1f));
+        l.add(p(1, 0, 2.5f, 2.5f, 7.5f, 13.5f, W, OAK, 0.95f)); l.add(p(13.5f, 0, 2.5f, 15, 7.5f, 13.5f, W, OAK, 0.95f));
+        for (float[] c : new float[][]{{1, 1}, {13, 1}, {1, 13}, {13, 13}}) l.add(p(c[0], 0, c[1], c[0] + 2, 8.6f, c[1] + 2, W, DARK, 1f));   /* corner posts */
+        l.add(p(2.5f, 1, 2.5f, 13.5f, 5, 13.5f, C, STRAW, 1f)); l.add(p(3.5f, 5, 3.5f, 12.5f, 5.8f, 12.5f, C, STRAW, 0.9f));
+        l.add(p(2.8f, 4.6f, 5, 4.2f, 6.4f, 5.6f, C, STRAW, 0.82f)); l.add(p(11.6f, 4.6f, 9.6f, 13, 6.2f, 10.2f, C, STRAW, 0.82f));   /* stray stalks */
+        float[][] at = {{5, 6}, {8.6f, 7.6f}, {6.2f, 9.6f}, {9.4f, 4.6f}};
+        for (int e = 0; e < Math.min(4, eggs); e++) l.add(p(at[e][0], 5.4f, at[e][1], at[e][0] + 2.4f, 8.2f, at[e][1] + 2.4f, C, EGGSHELL, e % 2 == 0 ? 1f : 0.93f));
+        return l;
+    }
+    /** v0.1.265 a tall timber barrel: a base, staves round the sides with darker joints, three iron hoops, a rim, and water at this level (0..BARREL_MAX). */
+    public static List<float[]> barrelParts(int level) {
+        List<float[]> l = new ArrayList<>();
+        l.add(p(2, 0, 2, 14, 1, 14, W, DARK, 1f));
+        l.add(p(2, 0, 1, 14, 15, 2, W, OAK, 1f)); l.add(p(2, 0, 14, 14, 15, 15, W, OAK, 1f));
+        l.add(p(1, 0, 2, 2, 15, 14, W, OAK, 0.95f)); l.add(p(14, 0, 2, 15, 15, 14, W, OAK, 0.95f));
+        for (float v : new float[]{5, 8, 11}) { l.add(p(v - 0.2f, 0.5f, 0.85f, v + 0.2f, 14.5f, 1.05f, W, DARK, 0.85f)); l.add(p(v - 0.2f, 0.5f, 14.95f, v + 0.2f, 14.5f, 15.15f, W, DARK, 0.85f)); l.add(p(0.85f, 0.5f, v - 0.2f, 1.05f, 14.5f, v + 0.2f, W, DARK, 0.85f)); l.add(p(14.95f, 0.5f, v - 0.2f, 15.15f, 14.5f, v + 0.2f, W, DARK, 0.85f)); }   /* stave joints */
+        for (float h : new float[]{2, 7.2f, 12.4f}) {
+            l.add(p(1.8f, h, 0.7f, 14.2f, h + 1.4f, 1.2f, M, IRON, 1f)); l.add(p(1.8f, h, 14.8f, 14.2f, h + 1.4f, 15.3f, M, IRON, 1f));
+            l.add(p(0.7f, h, 1.8f, 1.2f, h + 1.4f, 14.2f, M, IRON, 1f)); l.add(p(14.8f, h, 1.8f, 15.3f, h + 1.4f, 14.2f, M, IRON, 1f));
+        }
+        l.add(p(1, 15, 1, 15, 15.6f, 2, W, DARK, 1f)); l.add(p(1, 15, 14, 15, 15.6f, 15, W, DARK, 1f)); l.add(p(1, 15, 2, 2, 15.6f, 14, W, DARK, 1f)); l.add(p(14, 15, 2, 15, 15.6f, 14, W, DARK, 1f));   /* the rim */
+        int lv = Math.max(0, Math.min(BARREL_MAX, level));
+        if (lv > 0) { float top = 1 + lv * 13f / BARREL_MAX; l.add(p(2, top - 0.6f, 2, 14, top, 14, C, WATERY, 1f)); }
+        return l;
+    }
     /** The still parts, drawn as if facing north (generators' axles along z). */
     public static List<float[]> still(int flat) {
         List<float[]> l = new ArrayList<>();
@@ -2587,13 +2624,7 @@ public final class MarshintineIndustry {
                 l.add(p(1, 0, 3, 15, 4, 13, S, STONE, 0.9f)); l.add(p(5, 4, 1, 11, 7, 7, M, IRON, 0.95f));   /* the bed and its anvil */
                 l.add(p(1, 4, 11, 4, 14, 14, W, DARK, 1f)); l.add(p(12, 4, 11, 15, 14, 14, W, DARK, 1f)); l.add(p(1, 12, 11, 15, 14, 14, W, OAK, 0.95f));   /* the frame the helve swings in */
             }
-            case NEST_BOX -> {   /* v0.1.263 a low timber box, straw inside, two eggs in the straw */
-                l.add(p(1, 0, 1, 15, 1, 15, W, DARK, 1f));
-                l.add(p(1, 0, 1, 15, 8, 2.5f, W, OAK, 1f)); l.add(p(1, 0, 13.5f, 15, 8, 15, W, OAK, 1f));
-                l.add(p(1, 0, 2.5f, 2.5f, 8, 13.5f, W, OAK, 0.95f)); l.add(p(13.5f, 0, 2.5f, 15, 8, 13.5f, W, OAK, 0.95f));
-                l.add(p(2.5f, 1, 2.5f, 13.5f, 5.5f, 13.5f, C, STRAW, 1f)); l.add(p(3.5f, 5.5f, 3.5f, 12.5f, 6.2f, 12.5f, C, STRAW, 0.9f));
-                l.add(p(5, 5.8f, 6, 7.4f, 8.6f, 8.4f, C, EGGSHELL, 1f)); l.add(p(8.6f, 5.8f, 7.6f, 11f, 8.6f, 10f, C, EGGSHELL, 0.93f));
-            }
+            case NEST_BOX -> l.addAll(nestParts(2));   /* v0.1.263 (v0.1.265 as many eggs as it holds, where it stands) */
             case SCARECROW -> {   /* v0.1.261 a post and crossbar, a sacking coat, a straw head, a dark hat */
                 l.add(p(7.2f, 0, 7.2f, 8.8f, 13, 8.8f, W, DARK, 1f));
                 l.add(p(1, 10, 7.3f, 15, 11.2f, 8.7f, W, DARK, 1f));
@@ -2601,14 +2632,7 @@ public final class MarshintineIndustry {
                 l.add(p(6, 11.6f, 6, 10, 15, 10, C, STRAW, 1f));
                 l.add(p(5, 14.6f, 5, 11, 15.2f, 11, W, DARK, 0.8f)); l.add(p(6.4f, 15.2f, 6.4f, 9.6f, 16, 9.6f, W, DARK, 0.8f));
             }
-            case RAIN_BARREL -> {   /* v0.1.258 staves round the sides, two iron hoops, a dark inside */
-                l.add(p(2, 0, 2, 14, 1, 14, W, DARK, 1f));
-                l.add(p(2, 0, 1, 14, 14, 2, W, OAK, 1f)); l.add(p(2, 0, 14, 14, 14, 15, W, OAK, 1f));
-                l.add(p(1, 0, 2, 2, 14, 14, W, OAK, 1f)); l.add(p(14, 0, 2, 15, 14, 14, W, OAK, 1f));
-                l.add(p(1.8f, 2.5f, 0.8f, 14.2f, 4, 1.2f, M, IRON, 1f)); l.add(p(1.8f, 2.5f, 14.8f, 14.2f, 4, 15.2f, M, IRON, 1f)); l.add(p(0.8f, 2.5f, 1.8f, 1.2f, 4, 14.2f, M, IRON, 1f)); l.add(p(14.8f, 2.5f, 1.8f, 15.2f, 4, 14.2f, M, IRON, 1f));
-                l.add(p(1.8f, 10, 0.8f, 14.2f, 11.5f, 1.2f, M, IRON, 1f)); l.add(p(1.8f, 10, 14.8f, 14.2f, 11.5f, 15.2f, M, IRON, 1f)); l.add(p(0.8f, 10, 1.8f, 1.2f, 11.5f, 14.2f, M, IRON, 1f)); l.add(p(14.8f, 10, 1.8f, 15.2f, 11.5f, 14.2f, M, IRON, 1f));
-                l.add(p(2, 11, 2, 14, 11.6f, 14, C, WATERY, 1f));
-            }
+            case RAIN_BARREL -> l.addAll(barrelParts(BARREL_MAX));   /* v0.1.258 (v0.1.265 taller, its water as high as it holds) */
             case BELT_FORK -> {   /* v0.1.252 a belt between rails, an iron splitter wedge on the left half pointing back, a post at its tail */
                 l.add(p(0, 0, 0, 2, 3.5f, 16, W, DARK, 1f)); l.add(p(14, 0, 0, 16, 3.5f, 16, W, DARK, 1f));
                 l.add(p(2, 0, 0.5f, 14, 2, 2.5f, M, IRON, 0.9f)); l.add(p(2, 0, 13.5f, 14, 2, 15.5f, M, IRON, 0.9f));
@@ -2906,7 +2930,7 @@ public final class MarshintineIndustry {
             glPushMatrix(); glTranslated(x + 0.5, y + 0.5, z + 0.5);
             orient(id, meta);
             glTranslated(-0.5, -0.5, -0.5);
-            MarshintineSwingLanterns.drawParts(lit(still(id), light));
+            MarshintineSwingLanterns.drawParts(lit(placed(id, meta, x, y, z), light));   /* v0.1.265 as it stands: a barrel's water, a box's eggs */
             List<float[]>[] tp = turning(id);
             for (int set = 0; set < 2; set++) {
                 if (tp[set].isEmpty()) continue;
