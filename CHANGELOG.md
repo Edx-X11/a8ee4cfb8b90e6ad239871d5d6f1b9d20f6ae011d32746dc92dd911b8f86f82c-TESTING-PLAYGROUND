@@ -18,6 +18,13 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.256: animals mind the rain
+
+- **Rain changes how the animals behave.** Hens, hares, squirrels, foxes and wildcats run for a roof or a tree and wait the shower out under it. The Coo, the Baa, red deer and goats don't mind getting wet but bunch up with their herd. Ducks love it.
+- Sneak and look at an animal to see what it's doing: "sheltering from the rain", "running for shelter", "huddling in the rain" or "enjoying the rain".
+- **Fix:** foxes, badgers and wildcats looking for shade to sleep in by day can now use a tree; before, only a solid roof counted.
+- Removed Attam.
+
 ## Alpha v0.1.255: each world's Void Storage Network
 
 - **Void networks stay in their own world:** a Void Drive or bus in the Misty Veil (or any other world) and one at the same spot in the Highlands used to be the same record, so they shared items and a bus in one world could feed the other. Each world now keeps its own, the way chests already do.

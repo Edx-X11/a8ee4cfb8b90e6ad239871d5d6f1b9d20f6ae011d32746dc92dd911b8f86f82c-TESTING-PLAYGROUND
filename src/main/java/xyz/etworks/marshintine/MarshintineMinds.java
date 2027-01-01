@@ -12,6 +12,9 @@ import java.util.*;
  *       bold the animal is, whether you sneak, and whether it trusts you. Holding its food keeps it from bolting.
  *       Foxes, badgers and wildcats sleep by day and roam at night. Wild wolves keep their distance, and curious ones
  *       shadow you from about nine blocks. The floating mood marks of v0.1.219 are gone: moods show in how they act.</li>
+ *   <li><b>v0.1.256, the rain:</b> animals mind the weather, each in its own way. Hens, hares, squirrels, foxes and
+ *       wildcats run for a roof or a tree and wait the shower out under it; the Coo, the Baa, red deer and goats don't
+ *       mind the wet but bunch up with the herd; ducks love it. Sneak and look to see who is sheltering.</li>
  * </ul>
  * Every animal has a personality (bold or shy, lively or lazy, sociable or a loner, curious or not), needs (hunger for
  * the grazers, tiredness, company), senses (a wide cone of sight that walls block, hearing a sprinting player, touch
@@ -57,6 +60,7 @@ public final class MarshintineMinds {
         public double homeX, homeZ; public boolean hasHome;
         public double mateDist = 99, herdX, herdZ;
         public Mood mood = Mood.CALM;
+        public String weather;                                 /* v0.1.256 what the rain has it doing, for the readout, or null */
         public float speed() { return fleeT > 0 ? sp.fleeSpeed() : 1f; }
         public boolean fleeing() { return fleeT > 0; }
         public boolean staring() { return stareT > 0; }
@@ -100,6 +104,53 @@ public final class MarshintineMinds {
     public static boolean night() { return daylight < 0.2f; }
     /** Time to rest: the night for most, the day for night animals. */
     static boolean restTime(Mind d) { return d.sp.nocturnal() ? daylight > 0.5f : night(); }
+
+    // ---- the rain (v0.1.256) -------------------------------------------------------------------------------------------
+    public enum RainWay { NONE, SHELTER, HUDDLE, DABBLE }
+    /** How a kind takes the rain. */
+    public static RainWay rainWay(int kind) {
+        if (kind == MarshintinePassiveMobs.CHICKEN || kind == MarshintineFauna.HARE || kind == MarshintineFauna.SQUIRREL || kind == MarshintineFauna.FOX || kind == MarshintineFauna.WILDCAT) return RainWay.SHELTER;
+        if (kind == MarshintinePassiveMobs.COO || kind == MarshintinePassiveMobs.BAA || kind == MarshintineWildlife.DEER || kind == MarshintineGoats.GOAT) return RainWay.HUDDLE;
+        if (kind == MarshintinePassiveMobs.DUCK) return RainWay.DABBLE;
+        return RainWay.NONE;
+    }
+    /** v0.1.256: cover overhead, for rain or the day's sleep: a solid roof, or a tree's leaves (the renderer's roof test
+     *  leaves out leaves and logs, so a tree was never cover). */
+    public static boolean sheltered(InfiniteChunkWorld w, double x, double eyeY, double z) {
+        if (w == null) return false;
+        int bx = (int) Math.floor(x), bz = (int) Math.floor(z);
+        InfiniteChunkWorld.Chunk c = w.chunks.get(InfiniteChunkWorld.key(Math.floorDiv(bx, 16), Math.floorDiv(bz, 16)));
+        if (c == null) return false;
+        int top = c.columnTop(Math.floorMod(bx, 16), Math.floorMod(bz, 16));
+        for (int y = (int) Math.floor(eyeY) + 1; y <= top && y <= eyeY + 24; y++) {
+            int f = w.getBlockIdIfLoaded(bx, y, bz);
+            if (f <= 0) continue;
+            if (MarshintineLeafDecay.isLeaf(f) || MarshintineWoods.isLeaves(f)) return true;
+            if (f < 256 && f != 4 && f != 6 && MarshintineMeshBuilder.isCutOccluder((byte) f)) return true;
+        }
+        return false;
+    }
+    /** Whether it's raining where the animals are (set by the game each frame). */
+    static boolean raining() { return MarshintineHostiles.raining; }
+    /** In the rain: shelter, huddle or dabble. True when that decided what it does next. */
+    static boolean rain(MarshintineGameApp.MobEntity m, Mind d, InfiniteChunkWorld w, Random rng) {
+        RainWay way = raining() ? rainWay(m.kind) : RainWay.NONE;
+        if (way == RainWay.NONE) { d.weather = null; return false; }
+        if (way == RainWay.DABBLE) { d.weather = "enjoying the rain"; d.contentT = Math.max(d.contentT, 6f); return false; }
+        if (way == RainWay.HUDDLE) {
+            d.weather = "huddling in the rain";
+            if (d.mateDist < 99 && d.mateDist > 2.5) return goTo(m, d.herdX, d.herdZ, 1.5, rng, 8f);
+            return false;
+        }
+        if (w == null) return false;
+        if (sheltered(w, m.x, m.y + 1.2, m.z)) { d.weather = "sheltering from the rain"; m.state = 0; m.stateTimer = 3f + rng.nextFloat() * 2f; return true; }
+        for (int i = 0; i < 16; i++) {
+            double sx = Math.floor(m.x) + rng.nextInt(21) - 10 + 0.5, sz = Math.floor(m.z) + rng.nextInt(21) - 10 + 0.5;
+            if (sheltered(w, sx, m.y + 1.2, sz)) { d.weather = "running for shelter"; return goTo(m, sx, sz, 0.5, rng, 10f); }
+        }
+        d.weather = "out in the rain";
+        return false;
+    }
 
     /** Senses: can this animal see the player (front cone, nothing solid between)? */
     static boolean seesPlayer(MarshintineGameApp.MobEntity m, InfiniteChunkWorld w, double d, double sightMul) {
@@ -261,10 +312,11 @@ public final class MarshintineMinds {
         boolean rest = restTime(d);
         if (d.asleep && !rest && d.tired < 0.15f + d.lively * 0.1f) d.asleep = false;
         if (d.asleep) { m.state = 0; m.stateTimer = 4f + rng.nextFloat() * 2f; return true; }
-        if (rest && d.tired > 0.3f && d.sp.nocturnal() && w != null && !MarshintineTerrainRenderer.hasRoofAbove(w, m.x, m.y + 1.2, m.z)) {   /* v0.1.221 night animals find shade under a tree first */
+        if (rain(m, d, w, rng)) return true;   /* v0.1.256 the weather comes before the rest */
+        if (rest && d.tired > 0.3f && d.sp.nocturnal() && w != null && !sheltered(w, m.x, m.y + 1.2, m.z)) {   /* v0.1.221 night animals find shade under a tree first */
             for (int i = 0; i < 12; i++) {
                 double sx = m.x + rng.nextInt(21) - 10, sz = m.z + rng.nextInt(21) - 10;
-                if (MarshintineTerrainRenderer.hasRoofAbove(w, sx, m.y + 1.2, sz)) return goTo(m, sx, sz, 0.5, rng, 10f);
+                if (sheltered(w, sx, m.y + 1.2, sz)) return goTo(m, sx, sz, 0.5, rng, 10f);   /* v0.1.256 leaves count now */
             }
         }
         if (rest && d.tired > 0.45f) {
@@ -334,6 +386,6 @@ public final class MarshintineMinds {
         if (d == null) return "";
         String p = (d.bold > 0.6f ? "bold" : d.bold < 0.35f ? "shy" : "steady") + ", " + (d.lively > 0.6f ? "lively" : d.lively < 0.35f ? "lazy" : "easy-going")
                 + ", " + (d.social > 0.6f ? "sociable" : d.social < 0.35f ? "a loner" : "friendly") + (d.curious > 0.6f ? ", curious" : "");
-        return p + " - " + d.mood.name().toLowerCase(Locale.ROOT).replace('_', ' ');
+        return p + " - " + d.mood.name().toLowerCase(Locale.ROOT).replace('_', ' ') + (d.weather != null && raining() ? ", " + d.weather : "");   /* v0.1.256 */
     }
 }

@@ -56,6 +56,21 @@ Each species has its own nature:
 - **Food:** holding what an animal likes stops it bolting on sight.
 - A hurt wild wolf still calls its pack on you, as before.
 
+## The rain (v0.1.256)
+
+Each animal takes the rain its own way.
+
+| Who | In the rain |
+|---|---|
+| Hens, hares, squirrels, foxes, wildcats | run for cover within about ten blocks (a roof, or a tree's leaves) and wait there until it stops |
+| The Coo, the Baa, red deer, goats | don't mind the wet, but move in to the middle of their herd |
+| Ducks | love it: they go about content |
+| Wolves, seals, puffins, badgers | pay it no mind |
+
+Sneak and look at an animal in the rain and its line ends with what the weather has it doing: "sheltering from the rain", "running for shelter", "huddling in the rain", "enjoying the rain" or "out in the rain" (no cover close enough).
+
+Since v0.1.256 a tree counts as cover, for the rain and for the night animals' daytime sleep. Before, foxes, badgers and wildcats could only find shade under a solid roof.
+
 ## Monsters (v0.1.247)
 
 The night hunters (**Drovi, Skeleton Swordsmen, Draggs, Bog Slimes, Gaunt Miners**, and **Crag Spiders** in the dark) used to know where you were from eighteen blocks away, through rock. Now they have to sense you.
