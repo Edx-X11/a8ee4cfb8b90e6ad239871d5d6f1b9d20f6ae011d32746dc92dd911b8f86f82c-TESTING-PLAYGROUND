@@ -252,6 +252,7 @@ public final class MarshintineFarm {
         for (int dy = 0; dy <= 1; dy++) for (int dx = -4; dx <= 4; dx++) for (int dz = -4; dz <= 4; dz++) {
             int b = w.getBlockIfLoaded(x + dx, y + dy, z + dz) & 0xFF;
             if ((b == MarshintineGameApp.WATER && !MarshintineLava.isLava(w, x + dx, y + dy, z + dz)) || MarshintineWaterlogging.isWaterlogged((byte) b)) return true;
+            if (MarshintineIndustry.barrelWater(w, x + dx, y + dy, z + dz)) return true;   /* v0.1.258 a rain barrel with water in it */
         }
         return false;
     }

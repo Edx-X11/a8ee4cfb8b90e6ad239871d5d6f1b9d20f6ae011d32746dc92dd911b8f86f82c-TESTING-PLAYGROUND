@@ -2,6 +2,7 @@
 
 | Version | Headline |
 |---|---|
+| 0.1.258 | The Rain Barrel: catches rain, holds four buckets, waters farmland |
 | 0.1.257 | Highland Minds: snow sends animals to cover; thunder spooks them |
 | 0.1.256 | Highland Minds: animals mind the rain |
 | 0.1.255 | The Void Storage Network keeps each world's parts apart |

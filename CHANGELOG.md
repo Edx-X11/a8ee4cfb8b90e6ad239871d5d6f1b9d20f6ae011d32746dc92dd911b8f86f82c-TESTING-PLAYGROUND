@@ -18,6 +18,14 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.258: the Rain Barrel
+
+- **Rain Barrel:** a timber barrel with iron hoops. Left out under the sky it fills with rain, a bucket about every minute, up to four buckets.
+- Use an empty Highland Bucket on it to fill the bucket, or tip a Loch Water Bucket into it.
+- With water in it, it keeps farmland within four blocks wet, like loch water, so a croft far from any water can still grow well.
+- Craft it from Timber Planks round a Cobalt Ingot, with the top middle left open.
+- Removed Attam.
+
 ## Alpha v0.1.257: snow and thunder
 
 - **Snow:** animals take snowfall as they take rain. Hens, hares, squirrels, foxes and wildcats find cover; the Coo, the Baa, deer and goats bunch up. Ducks don't care.

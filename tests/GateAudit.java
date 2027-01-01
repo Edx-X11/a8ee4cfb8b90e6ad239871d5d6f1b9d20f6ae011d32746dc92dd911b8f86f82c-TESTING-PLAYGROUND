@@ -174,6 +174,7 @@ public class GateAudit {
         { int[] o = MarshintineLarder.recipe(new int[]{MarshintineNewBlocks.MARSHDUST_WIRE, 1284, 85}, 3, 1); if (o != null) outputs.add(o[0]); }   /* v0.1.245 the belt trip */
         { int[] o = MarshintineLarder.recipe(new int[]{85, 1284, MarshintineNewBlocks.MARSHDUST_WIRE}, 1, 3); if (o != null) outputs.add(o[0]); }   /* v0.1.251 the belt gate */
         { int[] o = MarshintineLarder.recipe(new int[]{1284, 85, 1284}, 1, 3); if (o != null) outputs.add(o[0]); }   /* v0.1.252 the belt fork */
+        { int[] o = MarshintineLarder.recipe(new int[]{10, 0, 10, 10, 85, 10, 10, 10, 10}, 3, 3); if (o != null) outputs.add(o[0]); }   /* v0.1.258 the rain barrel */
         List<String> noRecipe = new ArrayList<>();
         for (int id = 245; id <= last; id++) {
             var d = MarshintineItemRegistry.get(id);

@@ -139,6 +139,10 @@ import static org.lwjgl.opengl.GL11.*;
  * <p><b>Alpha v0.1.252 the Belt Fork.</b> A piece of belt with an iron splitter: what comes on to it goes straight on and
  * off to its right in turn, so one line feeds two machines or chests evenly. (And the Gleaner leaves alone whatever rides
  * on any piece of belt, not only plain belts and sorting gates.)</p>
+ *
+ * <p><b>Alpha v0.1.258 the Rain Barrel.</b> A timber barrel that fills with rain under open sky, a bucket about every
+ * minute, up to four (kept in its state bits, so it needs no file of its own). Buckets go in and out, and with water in
+ * it, it keeps farmland within four blocks wet as loch water does.</p>
  */
 public final class MarshintineIndustry {
     private MarshintineIndustry() {}
@@ -169,6 +173,7 @@ public final class MarshintineIndustry {
     public static final int TRIP = 1312;   /* v0.1.245 */
     public static final int BELT_GATE = 1313;   /* v0.1.251 */
     public static final int BELT_FORK = 1314;   /* v0.1.252 */
+    public static final int RAIN_BARREL = 1315;   /* v0.1.258 */
     public static final float GLEANER_LOAD = 1f, GLEAN_SECONDS = 0.4f;
     public static final float SETTER_LOAD = 1f, SET_SECONDS = 1.5f;
     public static final float BREAKER_LOAD = 2f;
@@ -211,7 +216,7 @@ public final class MarshintineIndustry {
     public static final int CAPACITY = 64;
     static final int W = MarshintineHome.T_WOOD, S = MarshintineHome.T_STONE, C = MarshintineHome.T_CLOTH, M = MarshintineLanterns.T_METAL;
 
-    public static boolean owns(int id) { return id >= FIRST && id <= LAST || id == BORE || id == BELT || id == CHUTE || id == FAN || id == DELVER || id == VAULT || id == GRINDER || id >= BIOGEN && id <= TURBINE || id == BELLOWS || id == PRESS || id == VAT || id == WINCH || id == TURNTABLE || id == STOP || id == SORTER || id == BENCH || id == GAUGE || id == CLUTCH || id == BREAKER || id == SETTER || id == GLEANER || id == ELEVATOR || id == JUNCTION || id == TRIP || id == BELT_GATE || id == BELT_FORK; }
+    public static boolean owns(int id) { return id >= FIRST && id <= LAST || id == BORE || id == BELT || id == CHUTE || id == FAN || id == DELVER || id == VAULT || id == GRINDER || id >= BIOGEN && id <= TURBINE || id == BELLOWS || id == PRESS || id == VAT || id == WINCH || id == TURNTABLE || id == STOP || id == SORTER || id == BENCH || id == GAUGE || id == CLUTCH || id == BREAKER || id == SETTER || id == GLEANER || id == ELEVATOR || id == JUNCTION || id == TRIP || id == BELT_GATE || id == BELT_FORK || id == RAIN_BARREL; }
     public static boolean isMachine(int id) { return id == MILLSTONE || id == SAW || id == HAMMER || id == HARVESTER || id == BORE || id == FAN || id == DELVER || id == GRINDER || id == COMPOSTER || id == BELLOWS || id == PRESS || id == VAT || id == WINCH || id == TURNTABLE || id == STOP || id == BENCH || id == BREAKER || id == SETTER || id == GLEANER; }
     /** Items whose icons are drawn here (the grits and pebbles), as well as every industry block. */
     public static boolean drawsIcon(int id) { return owns(id) || isGrit(id) || id == PEBBLES; }
@@ -251,6 +256,9 @@ public final class MarshintineIndustry {
                 MarshintineFlatBlocks.SHAPE_CUBE, false, PLANKS, PLANKS, 0));
         MarshintineFlatBlocks.def(new MarshintineFlatBlocks.Def(FAN, "winnowing_fan", "WINNOWING FAN", CARRIER, W, W, W,   /* v0.1.226 */
                 "Craft: Timber Planks over Timber Planks, a Timber Axle and Timber Planks, over Timber Planks, a Cobalt Ingot and Timber Planks. Driven by an axle (load 2): blows loose things along six blocks. Past water it washes them, past fire or lava it bakes them",
+                MarshintineFlatBlocks.SHAPE_CUBE, false, PLANKS, PLANKS, 0));
+        MarshintineFlatBlocks.def(new MarshintineFlatBlocks.Def(RAIN_BARREL, "rain_barrel", "RAIN BARREL", CARRIER, W, W, W,   /* v0.1.258 */
+                "Craft: Timber Planks round a Cobalt Ingot, open at the top. A timber barrel with iron hoops: out under the sky it fills with rain, a bucket about every minute, up to four. An empty Highland Bucket takes a bucket of water from it; a Loch Water Bucket tips one in. With water in it, it keeps farmland within four blocks wet",
                 MarshintineFlatBlocks.SHAPE_CUBE, false, PLANKS, PLANKS, 0));
         MarshintineFlatBlocks.def(new MarshintineFlatBlocks.Def(BELT_FORK, "belt_fork", "BELT FORK", WALK, W, W, W,   /* v0.1.252 */
                 "Craft: a Cobalt Ingot between two Conveyor Belts. A piece of belt with an iron splitter: what comes on to it goes straight on and off to its right in turn, so one line feeds two. It turns with the belts",
@@ -345,6 +353,7 @@ public final class MarshintineIndustry {
         if (h != 3 || w != 3) return null;
         if (planks(p[0]) && p[1] == COBALT && planks(p[2]) && planks(p[3]) && p[4] == BELT && planks(p[5]) && planks(p[6]) && planks(p[7]) && planks(p[8])) return new int[]{SORTER, 1};   /* v0.1.236 */
         if (planks(p[0]) && planks(p[1]) && planks(p[2]) && p[3] == COBALT && p[4] == CHEST && p[5] == COBALT && planks(p[6]) && planks(p[7]) && planks(p[8])) return new int[]{BENCH, 1};   /* v0.1.237 */
+        if (planks(p[0]) && p[1] == 0 && planks(p[2]) && planks(p[3]) && p[4] == COBALT && planks(p[5]) && planks(p[6]) && planks(p[7]) && planks(p[8])) return new int[]{RAIN_BARREL, 1};   /* v0.1.258 */
         if (planks(p[0]) && p[1] == BELT && planks(p[2]) && planks(p[3]) && p[4] == BELT && planks(p[5]) && planks(p[6]) && p[7] == BELT && planks(p[8])) return new int[]{ELEVATOR, 3};   /* v0.1.243 */
         if (p[0] == 0 && p[1] == BELT && p[2] == 0 && p[3] == BELT && p[4] == COBALT && p[5] == BELT && p[6] == 0 && p[7] == BELT && p[8] == 0) return new int[]{JUNCTION, 1};   /* v0.1.244 */
         if (p[0] == 0 && p[1] == GAUGE_DUST && p[2] == 0 && planks(p[3]) && p[4] == GLASS && planks(p[5]) && p[6] == 0 && p[7] == COBALT && p[8] == 0) return new int[]{GAUGE, 1};   /* v0.1.238 */
@@ -650,6 +659,7 @@ public final class MarshintineIndustry {
             }
             if (f == CLUTCH) { clutchTick(app, p[0], p[1], p[2]); continue; }   /* v0.1.239 */
             if (f == GAUGE) { int lv = gaugeLevel(app, p[0], p[1], p[2]); if (lv > 0) NEXT_GAUGE.put(key(p[0], p[1], p[2]), lv); continue; }   /* v0.1.238 */
+            if (f == RAIN_BARREL) { barrelTick(app, p[0], p[1], p[2], dt); continue; }   /* v0.1.258 */
             if (f == CHUTE) { chuteTick(app, p[0], p[1], p[2], dt); if (!PENDING.isEmpty()) { app.drops.addAll(PENDING); PENDING.clear(); } continue; }   /* v0.1.225 (v0.1.241: before the machines-only line, as a chute isn't a machine; it was never reached) */
             if (!isMachine(f)) continue;
             if (f == HARVESTER) { harvest(app, p[0], p[1], p[2], s, dt); continue; }   /* v0.1.223 */
@@ -731,6 +741,7 @@ public final class MarshintineIndustry {
         }
         if (flat == BORE) { app.chat.addMessage(describe(BORES.get(ck), power)); return; }   /* v0.1.224 */
         if (flat == DELVER) { app.chat.addMessage(describeDelve(DELVES.get(ck), y, power)); return; }   /* v0.1.227 */
+        if (flat == RAIN_BARREL) { useBarrel(app, held, x, y, z); return; }   /* v0.1.258 */
         if (flat == BELT_FORK) { app.chat.addMessage("THE BELT FORK: WHAT COMES ON TO IT GOES STRAIGHT ON AND OFF TO ITS RIGHT IN TURN, SO ONE LINE FEEDS TWO (" + power + ")"); return; }   /* v0.1.252 */
         if (flat == BELT_GATE) { app.chat.addMessage("THE BELT GATE: " + (gateShut(app.chunkWorld, x, y, z) ? "MARSHDUST POWERS IT: THE BAR IS DOWN AND THINGS WAIT ON IT" : "NO POWER: THE BAR IS UP AND THINGS GO ON. POWER IT WITH MARSHDUST (A CHEST GAUGE OR BELT TRIP WILL DO) TO HOLD THEM") + " (" + power + ")"); return; }   /* v0.1.251 */
         if (flat == TRIP) { app.chat.addMessage("THE BELT TRIP: " + (gaugeAt(x, y, z) > 0 ? "SOMETHING IS ON IT: MARSHDUST BESIDE IT HAS A FULL SIGNAL" : "NOTHING ON IT. WHILE SOMETHING RIDES OVER IT, MARSHDUST WIRE BESIDE IT GETS A FULL SIGNAL") + " (" + power + ")"); return; }   /* v0.1.245 */
@@ -1385,6 +1396,46 @@ public final class MarshintineIndustry {
         for (int i = 0; i < 9; i++) if (v[i] < 0 || v[i] > 0 && MarshintineItemRegistry.get(v[i]) == null) { BENCHES.remove(key); return; }
         if (needs(v).isEmpty()) { BENCHES.remove(key); return; }
         BENCHES.put(key, v.clone());
+    }
+
+    // ---- the rain barrel (v0.1.258) ------------------------------------------------------------------------------------
+    public static final int BARREL_MAX = 4, BARREL_SHIFT = 2;
+    public static final float BARREL_SECONDS = 60f;   /* a bucket of rain about every minute */
+    /** Buckets of water in a barrel with this state (its state's bits 2..4; bits 0..1 stay as they are). */
+    public static int barrelLevel(int meta) { return Math.max(0, Math.min(BARREL_MAX, (meta >> BARREL_SHIFT) & 7)); }
+    public static int barrelMeta(int meta, int level) { return (meta & 3) | (Math.max(0, Math.min(BARREL_MAX, level)) << BARREL_SHIFT); }
+    /** Whether a rain barrel with water stands here (for the farm's "water near"). */
+    public static boolean barrelWater(InfiniteChunkWorld w, int x, int y, int z) {
+        return w != null && w.getFlatIfLoaded(x, y, z) == RAIN_BARREL && barrelLevel(w.getMeta(x, y, z)) > 0;
+    }
+    static final Map<Long, Float> BARREL_FILL = new ConcurrentHashMap<>();
+    /** Out in the rain with open sky above, a barrel fills. */
+    static void barrelTick(MarshintineGameApp app, int x, int y, int z, float dt) {
+        long k = key(x, y, z);
+        int m = app.chunkWorld.getMeta(x, y, z), lv = barrelLevel(m);
+        if (lv >= BARREL_MAX || !MarshintineHostiles.raining || !MarshintineFarm.skyOpen(app.chunkWorld, x, y, z)) { BARREL_FILL.remove(k); return; }
+        float t = BARREL_FILL.getOrDefault(k, 0f) + dt;
+        if (t < BARREL_SECONDS) { BARREL_FILL.put(k, t); return; }
+        BARREL_FILL.remove(k);
+        app.chunkWorld.setMeta(x, y, z, barrelMeta(m, lv + 1));
+    }
+    /** An empty bucket takes a bucket of water; a full one tips one in; anything else: how full it is. */
+    static void useBarrel(MarshintineGameApp app, int held, int x, int y, int z) {
+        int m = app.chunkWorld.getMeta(x, y, z), lv = barrelLevel(m);
+        if (held == MarshintineItemRegistry.HIGHLAND_BUCKET && lv > 0) {
+            app.chunkWorld.setMeta(x, y, z, barrelMeta(m, lv - 1));
+            app.consumeHeld(); app.menu.giveOrDrop(MarshintineItemRegistry.LOCH_WATER_BUCKET, 1); SoundEngine.playBlock(PLANKS, false);
+            app.chat.addMessage("YOU FILL THE BUCKET FROM THE RAIN BARREL (" + (lv - 1) + " OF " + BARREL_MAX + " LEFT)");
+            return;
+        }
+        if (held == MarshintineItemRegistry.LOCH_WATER_BUCKET && lv < BARREL_MAX) {
+            app.chunkWorld.setMeta(x, y, z, barrelMeta(m, lv + 1));
+            app.consumeHeld(); app.menu.giveOrDrop(MarshintineItemRegistry.HIGHLAND_BUCKET, 1); SoundEngine.playBlock(PLANKS, false);
+            app.chat.addMessage("YOU TIP THE WATER INTO THE RAIN BARREL (" + (lv + 1) + " OF " + BARREL_MAX + ")");
+            return;
+        }
+        app.chat.addMessage("THE RAIN BARREL: " + (lv == 0 ? "EMPTY" : lv + " OF " + BARREL_MAX + " BUCKETS OF WATER") + (MarshintineHostiles.raining && MarshintineFarm.skyOpen(app.chunkWorld, x, y, z) && lv < BARREL_MAX ? ", FILLING IN THE RAIN" : "")
+                + ". AN EMPTY BUCKET TAKES WATER; WITH WATER IN IT, IT KEEPS FARMLAND WITHIN FOUR BLOCKS WET");
     }
 
     // ---- the belt fork (v0.1.252) ---------------------------------------------------------------------------------------
@@ -2327,6 +2378,7 @@ public final class MarshintineIndustry {
     static final float[] LEATHER = {0.46f, 0.3f, 0.2f};   /* v0.1.230 */
     static final float[] ROPE_TAN = {0.74f, 0.62f, 0.42f};   /* v0.1.233 */
     static final float[] COMPOST = {0.25f, 0.18f, 0.12f}, PANEL = {0.18f, 0.26f, 0.48f}, BLADE = {0.95f, 0.94f, 0.9f};   /* v0.1.229 */
+    static final float[] WATERY = {0.22f, 0.36f, 0.42f};   /* v0.1.258 the water in a rain barrel */
     static final float[] OAK = {0.62f, 0.45f, 0.29f}, DARK = {0.42f, 0.30f, 0.19f}, IRON = {0.34f, 0.35f, 0.39f}, STONE = {0.74f, 0.72f, 0.68f}, CANVAS = {0.93f, 0.9f, 0.82f};
     static float[] p(float x0, float y0, float z0, float x1, float y1, float z1, int tile, float[] c, float k) { return MarshintineLarder.p(x0, y0, z0, x1, y1, z1, tile, c, k); }
     /** The still parts, drawn as if facing north (generators' axles along z). */
@@ -2349,6 +2401,14 @@ public final class MarshintineIndustry {
             case HAMMER -> {
                 l.add(p(1, 0, 3, 15, 4, 13, S, STONE, 0.9f)); l.add(p(5, 4, 1, 11, 7, 7, M, IRON, 0.95f));   /* the bed and its anvil */
                 l.add(p(1, 4, 11, 4, 14, 14, W, DARK, 1f)); l.add(p(12, 4, 11, 15, 14, 14, W, DARK, 1f)); l.add(p(1, 12, 11, 15, 14, 14, W, OAK, 0.95f));   /* the frame the helve swings in */
+            }
+            case RAIN_BARREL -> {   /* v0.1.258 staves round the sides, two iron hoops, a dark inside */
+                l.add(p(2, 0, 2, 14, 1, 14, W, DARK, 1f));
+                l.add(p(2, 0, 1, 14, 14, 2, W, OAK, 1f)); l.add(p(2, 0, 14, 14, 14, 15, W, OAK, 1f));
+                l.add(p(1, 0, 2, 2, 14, 14, W, OAK, 1f)); l.add(p(14, 0, 2, 15, 14, 14, W, OAK, 1f));
+                l.add(p(1.8f, 2.5f, 0.8f, 14.2f, 4, 1.2f, M, IRON, 1f)); l.add(p(1.8f, 2.5f, 14.8f, 14.2f, 4, 15.2f, M, IRON, 1f)); l.add(p(0.8f, 2.5f, 1.8f, 1.2f, 4, 14.2f, M, IRON, 1f)); l.add(p(14.8f, 2.5f, 1.8f, 15.2f, 4, 14.2f, M, IRON, 1f));
+                l.add(p(1.8f, 10, 0.8f, 14.2f, 11.5f, 1.2f, M, IRON, 1f)); l.add(p(1.8f, 10, 14.8f, 14.2f, 11.5f, 15.2f, M, IRON, 1f)); l.add(p(0.8f, 10, 1.8f, 1.2f, 11.5f, 14.2f, M, IRON, 1f)); l.add(p(14.8f, 10, 1.8f, 15.2f, 11.5f, 14.2f, M, IRON, 1f));
+                l.add(p(2, 11, 2, 14, 11.6f, 14, C, WATERY, 1f));
             }
             case BELT_FORK -> {   /* v0.1.252 a belt between rails, an iron splitter wedge on the left half pointing back, a post at its tail */
                 l.add(p(0, 0, 0, 2, 3.5f, 16, W, DARK, 1f)); l.add(p(14, 0, 0, 16, 3.5f, 16, W, DARK, 1f));

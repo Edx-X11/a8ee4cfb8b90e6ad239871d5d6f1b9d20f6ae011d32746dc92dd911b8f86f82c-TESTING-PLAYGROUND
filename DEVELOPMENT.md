@@ -152,6 +152,7 @@ section per fix (what broke, where, what must stay). Read the newest ones before
 - v0.1.255 the Void Storage Network keeps each world's parts apart.
 - v0.1.256 Highland Minds: animals mind the rain; trees are shade for night animals.
 - v0.1.257 Highland Minds: snow sends animals to cover; thunder spooks them.
+- v0.1.258 the Rain Barrel.
 - Next: more Highland Minds for monsters (cave dwellers, the Pale Miner by sound), then more industry; inspired by Create, Better Than Wolves and IndustrialCraft, all in our own names and code. Then Highland Minds for monsters.
 - Then:
   brewing and the copper still, pack sync and Server Textures for servers.

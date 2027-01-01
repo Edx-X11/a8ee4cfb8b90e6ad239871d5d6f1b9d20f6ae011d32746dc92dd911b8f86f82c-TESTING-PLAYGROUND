@@ -1,6 +1,6 @@
 # Highland Industry
 
-*Part one, "Wheels and Shafts", Alpha v0.1.222. Part two, "Crank, Hammer and Harvest", Alpha v0.1.223. Part three: the Bore Rig (Alpha v0.1.224), belts and chutes (v0.1.225), the winnowing fan (v0.1.226), the Delving Frame and the Spoil Vault (v0.1.227), the Stone Grinder, Pebble Paving and the Void link (v0.1.228). The Power Update (v0.1.229). Part four: the Bellows (v0.1.230), the Screw Press (v0.1.231) and the Mixing Vat (v0.1.232). Part five begins with the Lift Winch (v0.1.233), the Turntable (v0.1.234) and Platform Stops (v0.1.235). Part six begins with the Sorting Gate (v0.1.236), the Millwright's Bench (v0.1.237), the Chest Gauge (v0.1.238), the Shaft Clutch (v0.1.239), the Rock Breaker (v0.1.240), the Block Setter (v0.1.241), the Gleaner (v0.1.242), the Bucket Elevator (v0.1.243), the Belt Crossing (v0.1.244) and the Belt Trip (v0.1.245), the Belt Gate (v0.1.251) and the Belt Fork (v0.1.252).*
+*Part one, "Wheels and Shafts", Alpha v0.1.222. Part two, "Crank, Hammer and Harvest", Alpha v0.1.223. Part three: the Bore Rig (Alpha v0.1.224), belts and chutes (v0.1.225), the winnowing fan (v0.1.226), the Delving Frame and the Spoil Vault (v0.1.227), the Stone Grinder, Pebble Paving and the Void link (v0.1.228). The Power Update (v0.1.229). Part four: the Bellows (v0.1.230), the Screw Press (v0.1.231) and the Mixing Vat (v0.1.232). Part five begins with the Lift Winch (v0.1.233), the Turntable (v0.1.234) and Platform Stops (v0.1.235). Part six begins with the Sorting Gate (v0.1.236), the Millwright's Bench (v0.1.237), the Chest Gauge (v0.1.238), the Shaft Clutch (v0.1.239), the Rock Breaker (v0.1.240), the Block Setter (v0.1.241), the Gleaner (v0.1.242), the Bucket Elevator (v0.1.243), the Belt Crossing (v0.1.244) and the Belt Trip (v0.1.245), the Belt Gate (v0.1.251), the Belt Fork (v0.1.252) and the Rain Barrel (v0.1.258).*
 
 Inspired by the feel of mechanical-power mods like Create, Better Than Wolves and IndustrialCraft, done our own way: our own names, code and art.
 
@@ -369,6 +369,17 @@ A piece of belt with an iron splitter on it.
 - Something dropped straight on to it by hand goes straight on.
 - It forgets whose turn it is when the world reloads, and starts straight on.
 - Ideas: two Stone Grinders fed from one quarry line; a Fork before a Sorting Gate so only half a line is sorted; Forks in a row to share one line among three or four.
+
+## The Rain Barrel (v0.1.258)
+
+**Craft:** Timber Planks round a Cobalt Ingot, with the top middle left open.
+
+A timber barrel with two iron hoops. It needs no power.
+
+- **Under open sky in the rain** it fills, about **one bucket a minute**, up to **four buckets**. (Leaves overhead let the rain through; a roof doesn't.)
+- **An empty Highland Bucket** takes a bucket of water out. **A Loch Water Bucket** tips one in.
+- **With water in it, it keeps farmland within four blocks wet**, as loch water does (level with the farmland or one above it). So a croft on a dry hillside can still grow well.
+- Right-click it with anything else to see how full it is.
 
 ## The kiln
 
