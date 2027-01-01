@@ -2,6 +2,7 @@
 
 | Version | Headline |
 |---|---|
+| 0.1.264 | The Timber Feller fells and replants trees |
 | 0.1.263 | The Nest Box: hens lay into it |
 | 0.1.262 | A lamp by the hen run keeps the foxes off; animals no longer hop fences |
 | 0.1.261 | Hares raid crops; the Scarecrow keeps them off |

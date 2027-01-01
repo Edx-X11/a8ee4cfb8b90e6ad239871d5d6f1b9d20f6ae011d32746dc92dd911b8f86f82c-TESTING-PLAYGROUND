@@ -183,6 +183,7 @@ public final class MarshintineIndustry {
     public static final int WATERING_CAN = 1316, FULL_CAN = 1317;   /* v0.1.260 items */
     public static final int SCARECROW = 1318;   /* v0.1.261 */
     public static final int NEST_BOX = 1319;   /* v0.1.263 */
+    public static final int FELLER = 1320;   /* v0.1.264 */
     public static final float GLEANER_LOAD = 1f, GLEAN_SECONDS = 0.4f;
     public static final float SETTER_LOAD = 1f, SET_SECONDS = 1.5f;
     public static final float BREAKER_LOAD = 2f;
@@ -225,13 +226,13 @@ public final class MarshintineIndustry {
     public static final int CAPACITY = 64;
     static final int W = MarshintineHome.T_WOOD, S = MarshintineHome.T_STONE, C = MarshintineHome.T_CLOTH, M = MarshintineLanterns.T_METAL;
 
-    public static boolean owns(int id) { return id >= FIRST && id <= LAST || id == BORE || id == BELT || id == CHUTE || id == FAN || id == DELVER || id == VAULT || id == GRINDER || id >= BIOGEN && id <= TURBINE || id == BELLOWS || id == PRESS || id == VAT || id == WINCH || id == TURNTABLE || id == STOP || id == SORTER || id == BENCH || id == GAUGE || id == CLUTCH || id == BREAKER || id == SETTER || id == GLEANER || id == ELEVATOR || id == JUNCTION || id == TRIP || id == BELT_GATE || id == BELT_FORK || id == RAIN_BARREL || id == SCARECROW || id == NEST_BOX; }
-    public static boolean isMachine(int id) { return id == MILLSTONE || id == SAW || id == HAMMER || id == HARVESTER || id == BORE || id == FAN || id == DELVER || id == GRINDER || id == COMPOSTER || id == BELLOWS || id == PRESS || id == VAT || id == WINCH || id == TURNTABLE || id == STOP || id == BENCH || id == BREAKER || id == SETTER || id == GLEANER; }
+    public static boolean owns(int id) { return id >= FIRST && id <= LAST || id == BORE || id == BELT || id == CHUTE || id == FAN || id == DELVER || id == VAULT || id == GRINDER || id >= BIOGEN && id <= TURBINE || id == BELLOWS || id == PRESS || id == VAT || id == WINCH || id == TURNTABLE || id == STOP || id == SORTER || id == BENCH || id == GAUGE || id == CLUTCH || id == BREAKER || id == SETTER || id == GLEANER || id == ELEVATOR || id == JUNCTION || id == TRIP || id == BELT_GATE || id == BELT_FORK || id == RAIN_BARREL || id == SCARECROW || id == NEST_BOX || id == FELLER; }
+    public static boolean isMachine(int id) { return id == MILLSTONE || id == SAW || id == HAMMER || id == HARVESTER || id == BORE || id == FAN || id == DELVER || id == GRINDER || id == COMPOSTER || id == BELLOWS || id == PRESS || id == VAT || id == WINCH || id == TURNTABLE || id == STOP || id == BENCH || id == BREAKER || id == SETTER || id == GLEANER || id == FELLER; }
     /** Items whose icons are drawn here (the grits and pebbles), as well as every industry block. */
     public static boolean drawsIcon(int id) { return owns(id) || isGrit(id) || id == PEBBLES || id == WATERING_CAN || id == FULL_CAN; }   /* v0.1.260 the cans */
     public static boolean isGenerator(int id) { return id == WATERWHEEL || id == WINDMILL || id == CRANK || id == BIOGEN || id == SOLAR || id == TURBINE; }
     public static boolean isGrit(int id) { return id == COBALT_GRIT || id == ROSE_GRIT; }
-    static float load(int machine) { return machine == HAMMER ? HAMMER_LOAD : machine == BORE ? BORE_LOAD : machine == FAN ? FAN_LOAD : machine == DELVER ? DELVE_LOAD : machine == COMPOSTER ? COMPOSTER_LOAD : machine == BELLOWS ? BELLOWS_LOAD : machine == VAT ? VAT_LOAD : machine == WINCH ? WINCH_LOAD : machine == TURNTABLE ? TURNTABLE_LOAD : machine == STOP ? STOP_LOAD : machine == BENCH ? BENCH_LOAD : machine == BREAKER ? BREAKER_LOAD : machine == SETTER ? SETTER_LOAD : machine == GLEANER ? GLEANER_LOAD : LOAD; }
+    static float load(int machine) { return machine == HAMMER ? HAMMER_LOAD : machine == BORE ? BORE_LOAD : machine == FAN ? FAN_LOAD : machine == DELVER ? DELVE_LOAD : machine == COMPOSTER ? COMPOSTER_LOAD : machine == BELLOWS ? BELLOWS_LOAD : machine == VAT ? VAT_LOAD : machine == WINCH ? WINCH_LOAD : machine == TURNTABLE ? TURNTABLE_LOAD : machine == STOP ? STOP_LOAD : machine == BENCH ? BENCH_LOAD : machine == BREAKER ? BREAKER_LOAD : machine == SETTER ? SETTER_LOAD : machine == GLEANER ? GLEANER_LOAD : machine == FELLER ? FELLER_LOAD : LOAD; }
     /** Meta: an axle's axis (0 x, 1 y, 2 z); anything else's facing (0..3, as MarshintineBlockStates). */
     public static int axisOf(int flat, int meta) {
         if (flat == AXLE) return meta & 3;
@@ -265,6 +266,9 @@ public final class MarshintineIndustry {
                 MarshintineFlatBlocks.SHAPE_CUBE, false, PLANKS, PLANKS, 0));
         MarshintineFlatBlocks.def(new MarshintineFlatBlocks.Def(FAN, "winnowing_fan", "WINNOWING FAN", CARRIER, W, W, W,   /* v0.1.226 */
                 "Craft: Timber Planks over Timber Planks, a Timber Axle and Timber Planks, over Timber Planks, a Cobalt Ingot and Timber Planks. Driven by an axle (load 2): blows loose things along six blocks. Past water it washes them, past fire or lava it bakes them",
+                MarshintineFlatBlocks.SHAPE_CUBE, false, PLANKS, PLANKS, 0));
+        MarshintineFlatBlocks.def(new MarshintineFlatBlocks.Def(FELLER, "timber_feller", "TIMBER FELLER", CARRIER, W, W, W,   /* v0.1.264 */
+                "Craft: three Cobalt Ingots over Timber Planks, a Saw Bench and Timber Planks, over three Timber Planks. Driven by an axle (load 2): when a grown tree stands in front of it, it fells the whole tree into a chest beside it and plants a sapling in its place. It takes longer the bigger the tree, and waits while the chest is full",
                 MarshintineFlatBlocks.SHAPE_CUBE, false, PLANKS, PLANKS, 0));
         MarshintineFlatBlocks.def(new MarshintineFlatBlocks.Def(NEST_BOX, "nest_box", "NEST BOX", CARRIER, W, W, W,   /* v0.1.263 */
                 "Craft: Timber Planks round Wheat, open at the top. A timber box lined with straw: a hen that lays within four blocks lays into it, up to sixteen eggs. Use it to take them; a Timber Chute under it takes them too. Broken, it drops them",
@@ -370,6 +374,7 @@ public final class MarshintineIndustry {
         if (planks(p[0]) && planks(p[1]) && planks(p[2]) && p[3] == COBALT && p[4] == CHEST && p[5] == COBALT && planks(p[6]) && planks(p[7]) && planks(p[8])) return new int[]{BENCH, 1};   /* v0.1.237 */
         if (planks(p[0]) && p[1] == 0 && planks(p[2]) && planks(p[3]) && p[4] == COBALT && planks(p[5]) && planks(p[6]) && planks(p[7]) && planks(p[8])) return new int[]{RAIN_BARREL, 1};   /* v0.1.258 */
         if (p[0] == 0 && p[1] == 0 && p[2] == COBALT && p[3] == COBALT && p[4] == COBALT && p[5] == 0 && p[6] == COBALT && p[7] == COBALT && p[8] == 0) return new int[]{WATERING_CAN, 1};   /* v0.1.260 */
+        if (p[0] == COBALT && p[1] == COBALT && p[2] == COBALT && planks(p[3]) && p[4] == SAW && planks(p[5]) && planks(p[6]) && planks(p[7]) && planks(p[8])) return new int[]{FELLER, 1};   /* v0.1.264 */
         if (planks(p[0]) && p[1] == 0 && planks(p[2]) && planks(p[3]) && p[4] == MarshintineItemRegistry.WHEAT && planks(p[5]) && planks(p[6]) && planks(p[7]) && planks(p[8])) return new int[]{NEST_BOX, 1};   /* v0.1.263 */
         if (p[0] == 0 && p[1] >= WOOL_FIRST && p[1] <= WOOL_DYED_LAST && p[2] == 0 && p[3] == STICK && p[4] == STICK && p[5] == STICK && p[6] == 0 && p[7] == STICK && p[8] == 0) return new int[]{SCARECROW, 1};   /* v0.1.261 */
         if (planks(p[0]) && p[1] == BELT && planks(p[2]) && planks(p[3]) && p[4] == BELT && planks(p[5]) && planks(p[6]) && p[7] == BELT && planks(p[8])) return new int[]{ELEVATOR, 3};   /* v0.1.243 */
@@ -592,7 +597,7 @@ public final class MarshintineIndustry {
             }
             float supply = 0, demand = 0;
             for (int[] c : net) if (isGenerator(c[3])) supply += output(w, c[3], c[4], c[0], c[1], c[2], weather); else if (c[3] == BELT || c[3] == SORTER || c[3] == ELEVATOR) demand += BELT_LOAD; else if (c[3] == JUNCTION || c[3] == TRIP) demand += BELT_LOAD; else if (c[3] == BELT_GATE) demand += BELT_LOAD; else if (c[3] == BELT_FORK) demand += BELT_LOAD;
-            for (int[] c : machines) if (c[3] == BELLOWS ? true : c[3] == WINCH || c[3] == TURNTABLE || c[3] == STOP ? true : c[3] == BENCH ? BENCHES.containsKey(MarshintineStorage.chestKey(c[0], c[1], c[2])) : c[3] == BREAKER ? !BREAKER_IDLE.contains(key(c[0], c[1], c[2])) : c[3] == SETTER ? !SETTER_IDLE.contains(key(c[0], c[1], c[2])) : c[3] == GLEANER ? !GLEANER_IDLE.contains(key(c[0], c[1], c[2])) : c[3] == DELVER ? delving(MarshintineStorage.chestKey(c[0], c[1], c[2])) : c[3] == FAN ? true : c[3] == BORE ? boring(MarshintineStorage.chestKey(c[0], c[1], c[2])) : c[3] == HARVESTER ? HARVESTING.contains(key(c[0], c[1], c[2])) : working(c[3], BOXES.get(MarshintineStorage.chestKey(c[0], c[1], c[2])))) demand += load(c[3]);
+            for (int[] c : machines) if (c[3] == BELLOWS ? true : c[3] == WINCH || c[3] == TURNTABLE || c[3] == STOP ? true : c[3] == BENCH ? BENCHES.containsKey(MarshintineStorage.chestKey(c[0], c[1], c[2])) : c[3] == BREAKER ? !BREAKER_IDLE.contains(key(c[0], c[1], c[2])) : c[3] == SETTER ? !SETTER_IDLE.contains(key(c[0], c[1], c[2])) : c[3] == GLEANER ? !GLEANER_IDLE.contains(key(c[0], c[1], c[2])) : c[3] == FELLER ? !FELLER_IDLE.contains(key(c[0], c[1], c[2])) : c[3] == DELVER ? delving(MarshintineStorage.chestKey(c[0], c[1], c[2])) : c[3] == FAN ? true : c[3] == BORE ? boring(MarshintineStorage.chestKey(c[0], c[1], c[2])) : c[3] == HARVESTER ? HARVESTING.contains(key(c[0], c[1], c[2])) : working(c[3], BOXES.get(MarshintineStorage.chestKey(c[0], c[1], c[2])))) demand += load(c[3]);
             float gen = supply;
             for (int[] c : net) { if (c[3] != BATTERY) continue; long k = key(c[0], c[1], c[2]); String bk = MarshintineStorage.chestKey(c[0], c[1], c[2]);   /* v0.1.229 batteries even it out */
                 float have = CHARGE.getOrDefault(bk, 0f);
@@ -688,6 +693,7 @@ public final class MarshintineIndustry {
             if (f == BREAKER) { breakerTick(app, p[0], p[1], p[2], s, dt); continue; }   /* v0.1.240 */
             if (f == SETTER) { setterTick(app, p[0], p[1], p[2], s, dt); continue; }   /* v0.1.241 */
             if (f == GLEANER) { gleanerTick(app, p[0], p[1], p[2], s, dt); continue; }   /* v0.1.242 */
+            if (f == FELLER) { fellerTick(app, p[0], p[1], p[2], s, dt); continue; }   /* v0.1.264 */
             if (f == BENCH) { benchTick(app, p[0], p[1], p[2], s, dt); if (!PENDING.isEmpty()) { app.drops.addAll(PENDING); PENDING.clear(); } continue; }   /* v0.1.237 */
             if (f == BELLOWS || f == WINCH) continue;   /* v0.1.230 its kiln asks how hard it blows (v0.1.233 and the player asks the winch) */
             if (f == FAN) { fanTick(app, p[0], p[1], p[2], s, dt); if (!PENDING.isEmpty()) { app.drops.addAll(PENDING); PENDING.clear(); } continue; }   /* v0.1.226 */
@@ -761,6 +767,7 @@ public final class MarshintineIndustry {
         if (flat == DELVER) { app.chat.addMessage(describeDelve(DELVES.get(ck), y, power)); return; }   /* v0.1.227 */
         if (flat == RAIN_BARREL) { useBarrel(app, held, x, y, z); return; }   /* v0.1.258 */
         if (flat == NEST_BOX) { useNest(app, ck); return; }   /* v0.1.263 */
+        if (flat == FELLER) { app.chat.addMessage(describeFeller(FELL.get(key(x, y, z)), FELLER_IDLE.contains(key(x, y, z)), power)); return; }   /* v0.1.264 */
         if (flat == SCARECROW) { app.chat.addMessage("THE SCARECROW: HUNGRY HARES WON'T RAID CROPS WITHIN " + SCARE_REACH + " BLOCKS OF IT"); return; }   /* v0.1.261 */
         if (flat == BELT_FORK) { app.chat.addMessage("THE BELT FORK: WHAT COMES ON TO IT GOES STRAIGHT ON AND OFF TO ITS RIGHT IN TURN, SO ONE LINE FEEDS TWO (" + power + ")"); return; }   /* v0.1.252 */
         if (flat == BELT_GATE) { app.chat.addMessage("THE BELT GATE: " + (gateShut(app.chunkWorld, x, y, z) ? "MARSHDUST POWERS IT: THE BAR IS DOWN AND THINGS WAIT ON IT" : "NO POWER: THE BAR IS UP AND THINGS GO ON. POWER IT WITH MARSHDUST (A CHEST GAUGE OR BELT TRIP WILL DO) TO HOLD THEM") + " (" + power + ")"); return; }   /* v0.1.251 */
@@ -1421,6 +1428,99 @@ public final class MarshintineIndustry {
         for (int i = 0; i < 9; i++) if (v[i] < 0 || v[i] > 0 && MarshintineItemRegistry.get(v[i]) == null) { BENCHES.remove(key); return; }
         if (needs(v).isEmpty()) { BENCHES.remove(key); return; }
         BENCHES.put(key, v.clone());
+    }
+
+    // ---- the timber feller (v0.1.264) ----------------------------------------------------------------------------------
+    public static final int FELL_REACH = 5, FELL_HEIGHT = 40, FELL_MAX = 160, FELL_LEAVES = 3;
+    public static final float FELLER_LOAD = 2f, FELL_PER_LOG = 0.5f, FELL_MIN = 2f;
+    static final Set<Long> FELLER_IDLE = ConcurrentHashMap.newKeySet();
+    /** By feller: {progress 0..1, seconds to the next look, logs in the tree it last saw, trees felled}. */
+    static final Map<Long, float[]> FELL = new ConcurrentHashMap<>();
+    /** The log this cell holds, as a full id (a Scots pine, rowan or alder log, or a valley log, 4), or 0. */
+    static int logAt(InfiniteChunkWorld w, int x, int y, int z) {
+        int fl = w.getFlatIfLoaded(x, y, z);
+        if (fl != 0) return MarshintineWoods.isLog(fl) ? fl : 0;
+        return (w.getBlockIfLoaded(x, y, z) & 0xFF) == MarshintineWoods.LOG ? MarshintineWoods.LOG : 0;
+    }
+    /** Whether this cell holds leaves of the same tree as this log. */
+    static boolean leafOf(InfiniteChunkWorld w, int log, int x, int y, int z) {
+        int fl = w.getFlatIfLoaded(x, y, z);
+        if (log == MarshintineWoods.LOG) return fl == 0 && MarshintineLeafDecay.isLeaf(w.getBlockIfLoaded(x, y, z) & 0xFF);
+        return fl == MarshintineWoods.leaves(MarshintineWoods.species(log));
+    }
+    /**
+     * The tree whose trunk stands at (x, y, z): its logs as {x, y, z}, the base first, or an empty list when it isn't one:
+     * not a log, too big (more than FELL_MAX logs, or reaching past FELL_REACH across or FELL_HEIGHT up: a building, not a
+     * tree), or with fewer than FELL_LEAVES leaves on it (a log wall or a fallen trunk). It never goes below the base.
+     */
+    public static List<int[]> treeAt(InfiniteChunkWorld w, int x, int y, int z) {
+        List<int[]> logs = new ArrayList<>();
+        int log = w == null ? 0 : logAt(w, x, y, z);
+        if (log == 0) return logs;
+        Set<Long> seen = new HashSet<>(); ArrayDeque<int[]> q = new ArrayDeque<>();
+        q.add(new int[]{x, y, z}); seen.add(key(x, y, z));
+        int leaves = 0;
+        while (!q.isEmpty()) {
+            int[] c = q.poll(); logs.add(c);
+            if (logs.size() > FELL_MAX) return new ArrayList<>();
+            for (int[] d : SIDES) if (leaves < FELL_LEAVES && leafOf(w, log, c[0] + d[0], c[1] + d[1], c[2] + d[2])) leaves++;
+            for (int dx = -1; dx <= 1; dx++) for (int dy = 0; dy <= 1; dy++) for (int dz = -1; dz <= 1; dz++) {
+                if (dx == 0 && dy == 0 && dz == 0) continue;
+                int nx = c[0] + dx, ny = c[1] + dy, nz = c[2] + dz;
+                if (ny < y || ny - y > FELL_HEIGHT || logAt(w, nx, ny, nz) != log || !seen.add(key(nx, ny, nz))) continue;
+                if (Math.abs(nx - x) > FELL_REACH || Math.abs(nz - z) > FELL_REACH) return new ArrayList<>();
+                q.add(new int[]{nx, ny, nz});
+            }
+        }
+        return leaves >= FELL_LEAVES ? logs : new ArrayList<>();
+    }
+    /** Seconds to fell a tree of this many logs at full speed. */
+    public static float fellSeconds(int logs) { return Math.max(FELL_MIN, logs * FELL_PER_LOG); }
+    /** What a felled log of this kind gives. */
+    public static int logDrop(int log) { return log == MarshintineWoods.LOG ? MarshintineBlockData.dropId(MarshintineWoods.LOG) : log; }
+    /** The sapling that grows this kind of tree, as a full id. */
+    public static int saplingFor(int log) { return log == MarshintineWoods.LOG ? MarshintineWoods.SAPLING : MarshintineWoods.sapling(MarshintineWoods.species(log)); }
+    /** Fells the tree (its logs gone, the valley's leaves set falling) and plants its sapling at the base if it stands on grass or dirt: true if it did. */
+    public static boolean fell(InfiniteChunkWorld w, List<int[]> tree, Random rng) {
+        if (tree.isEmpty()) return false;
+        int[] base = tree.get(0); int log = logAt(w, base[0], base[1], base[2]);
+        for (int[] c : tree) w.setBlock(c[0], c[1], c[2], 0);
+        if (log == MarshintineWoods.LOG) for (int i = 0; i < tree.size(); i += 3) { int[] c = tree.get(i); MarshintineLeafDecay.blockBroken(w, MarshintineWoods.LOG, c[0], c[1], c[2], rng); }
+        int under = w.getBlockIfLoaded(base[0], base[1] - 1, base[2]) & 0xFF;
+        if (w.getFlatIfLoaded(base[0], base[1] - 1, base[2]) != 0 || under != MarshintineWoods.GRASS && under != MarshintineWoods.DIRT || log == 0) return false;
+        w.setBlock(base[0], base[1], base[2], saplingFor(log), 0);
+        return true;
+    }
+    static void fellerTick(MarshintineGameApp app, int x, int y, int z, float speed, float dt) {
+        long k = key(x, y, z);
+        InfiniteChunkWorld w = app.chunkWorld;
+        int[] f = front(w.getMeta(x, y, z));
+        int tx = x + f[0], tz = z + f[1];
+        float[] s = FELL.computeIfAbsent(k, kk -> new float[4]);
+        s[1] -= dt;
+        if (s[1] <= 0f) { s[1] = 1f; s[2] = treeAt(w, tx, y, tz).size(); }   /* a look each second: a tree is costly to find */
+        boolean idle = s[2] <= 0;
+        if (idle != FELLER_IDLE.contains(k)) { if (idle) FELLER_IDLE.add(k); else FELLER_IDLE.remove(k); solveT = 0f; }
+        if (idle) { s[0] = 0f; return; }
+        if (speed <= 0) return;
+        s[0] = Math.min(1f, s[0] + dt * speed / fellSeconds((int) s[2]));
+        if (app.worldRng.nextInt(10) == 0) MarshintineParticles.WORLD.blockBreak(tx, y, tz, app.debrisColor(MarshintineWoods.LOG));   /* chips from the trunk */
+        if (s[0] < 1f) return;
+        List<int[]> tree = treeAt(w, tx, y, tz);
+        if (tree.isEmpty()) { s[0] = 0f; s[2] = 0f; return; }
+        int drop = logDrop(logAt(w, tx, y, tz));
+        List<int[]> got = new ArrayList<>(); for (int n = tree.size(); n > 0; n -= 64) got.add(new int[]{drop, Math.min(64, n)});
+        if (!roomBeside(app, x, y, z, got)) return;   /* waits for room in its chest */
+        fell(w, tree, app.worldRng);
+        if (app.net != null) { for (int[] c : tree) app.net.sendBlock(c[0], c[1], c[2], 0); int sap = w.getFlatIfLoaded(tx, y, tz); app.net.sendBlock(tx, y, tz, sap != 0 ? sap : w.getBlockIfLoaded(tx, y, tz) & 0xFF); }
+        for (int[] st : got) store(app, x, y, z, st[0], st[1]);
+        SoundEngine.playBlock(MarshintineWoods.LOG, true);
+        s[0] = 0f; s[1] = 0f; s[2] = 0f; s[3]++;
+    }
+    static String describeFeller(float[] s, boolean idle, String power) {
+        String felled = s == null || s[3] <= 0 ? "" : ", " + (int) s[3] + ((int) s[3] == 1 ? " TREE" : " TREES") + " FELLED";
+        if (idle || s == null || s[2] <= 0) return "THE TIMBER FELLER: NO GROWN TREE IN FRONT OF IT (" + power + felled + "). IT NEEDS A CHEST BESIDE IT";
+        return "THE TIMBER FELLER: FELLING A TREE OF " + (int) s[2] + " LOGS, " + Math.round(s[0] * 100) + "% THROUGH (" + power + felled + ")";
     }
 
     // ---- the nest box (v0.1.263) ---------------------------------------------------------------------------------------
@@ -2553,6 +2653,12 @@ public final class MarshintineIndustry {
                 l.add(p(3, 3, 0.6f, 13, 13, 3, W, OAK, 1f));
                 for (int k = 0; k < 4; k++) l.add(p(k % 2 == 0 ? 4 : 10.5f, k < 2 ? 4 : 10.5f, 0.2f, k % 2 == 0 ? 5.5f : 12, k < 2 ? 5.5f : 12, 0.7f, M, IRON, 1f));
             }
+            case FELLER -> {   /* v0.1.264 a timber body on a stone sill, an arm out to the front carrying the blade's hub */
+                l.add(p(0, 0, 4, 16, 3, 16, S, STONE, 0.9f));
+                l.add(p(1, 3, 5, 15, 12, 16, W, OAK, 1f));
+                l.add(p(0, 3, 4, 2, 13, 6, W, DARK, 1f)); l.add(p(14, 3, 4, 16, 13, 6, W, DARK, 1f)); l.add(p(0, 12, 4, 16, 13.5f, 16, W, DARK, 1f));
+                l.add(p(6.5f, 6.5f, 2, 9.5f, 9.5f, 5, M, IRON, 1f));
+            }
             case BREAKER -> {   /* v0.1.240 a stone body in a timber frame, an iron bearing at the front */
                 l.add(p(1, 0, 3, 15, 14, 16, S, STONE, 0.9f));
                 l.add(p(0, 0, 2, 2, 16, 4, W, DARK, 1f)); l.add(p(14, 0, 2, 16, 16, 4, W, DARK, 1f)); l.add(p(0, 14, 2, 16, 16, 16, W, DARK, 1f));
@@ -2697,6 +2803,13 @@ public final class MarshintineIndustry {
                 for (int k = 0; k < 4; k++) s[1].add(p(k < 2 ? 3 : 7.4f, 4, k < 2 ? 7.4f : 3, k < 2 ? 13 : 8.6f, 9, k < 2 ? 8.6f : 13, C, ROPE_TAN, 0.9f));
             }
             case SETTER -> { s[0].add(p(5, 16, 5, 11, 17.4f, 11, M, IRON, 1f)); s[1].add(p(5.05f, 16.02f, 5.05f, 10.95f, 17.35f, 10.95f, M, IRON, 1f)); s[0].add(p(7.4f, 17.3f, 4, 8.6f, 18, 12, W, DARK, 1f)); }   /* v0.1.241 a turning hand-wheel on top */
+            case FELLER -> {   /* v0.1.264 a round iron saw blade at the front, turning, with its teeth */
+                s[0].add(p(3, 5.5f, 0.6f, 13, 10.5f, 1.6f, M, IRON, 1f)); s[0].add(p(5.5f, 3, 0.6f, 10.5f, 13, 1.6f, M, IRON, 1f));
+                s[1].add(p(4, 4, 0.6f, 12, 12, 1.6f, M, IRON, 0.92f));
+                s[0].add(p(7.3f, 13, 0.7f, 8.7f, 14.6f, 1.5f, M, IRON, 0.8f)); s[0].add(p(7.3f, 1.4f, 0.7f, 8.7f, 3, 1.5f, M, IRON, 0.8f)); s[0].add(p(1.4f, 7.3f, 0.7f, 3, 8.7f, 1.5f, M, IRON, 0.8f)); s[0].add(p(13, 7.3f, 0.7f, 14.6f, 8.7f, 1.5f, M, IRON, 0.8f));   /* teeth */
+                s[1].add(p(11.2f, 11.2f, 0.7f, 12.8f, 12.8f, 1.5f, M, IRON, 0.8f)); s[1].add(p(3.2f, 3.2f, 0.7f, 4.8f, 4.8f, 1.5f, M, IRON, 0.8f)); s[1].add(p(3.2f, 11.2f, 0.7f, 4.8f, 12.8f, 1.5f, M, IRON, 0.8f)); s[1].add(p(11.2f, 3.2f, 0.7f, 12.8f, 4.8f, 1.5f, M, IRON, 0.8f));
+                s[0].add(p(7, 7, 0.2f, 9, 9, 2.2f, W, DARK, 1f));
+            }
             case BREAKER -> {   /* v0.1.240 a spiked iron head turning at the front */
                 s[0].add(p(3, 3, 0, 13, 13, 1.6f, M, IRON, 1f)); s[1].add(p(3.05f, 3.05f, 0.02f, 12.95f, 12.95f, 1.55f, M, IRON, 0.92f));
                 s[0].add(p(7, 1, -0.8f, 9, 3, 0.4f, M, IRON, 0.8f)); s[0].add(p(7, 13, -0.8f, 9, 15, 0.4f, M, IRON, 0.8f)); s[0].add(p(1, 7, -0.8f, 3, 9, 0.4f, M, IRON, 0.8f)); s[0].add(p(13, 7, -0.8f, 15, 9, 0.4f, M, IRON, 0.8f));

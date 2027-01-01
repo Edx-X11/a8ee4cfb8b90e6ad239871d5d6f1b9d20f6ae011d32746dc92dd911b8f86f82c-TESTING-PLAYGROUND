@@ -1,6 +1,6 @@
 # Highland Industry
 
-*Part one, "Wheels and Shafts", Alpha v0.1.222. Part two, "Crank, Hammer and Harvest", Alpha v0.1.223. Part three: the Bore Rig (Alpha v0.1.224), belts and chutes (v0.1.225), the winnowing fan (v0.1.226), the Delving Frame and the Spoil Vault (v0.1.227), the Stone Grinder, Pebble Paving and the Void link (v0.1.228). The Power Update (v0.1.229). Part four: the Bellows (v0.1.230), the Screw Press (v0.1.231) and the Mixing Vat (v0.1.232). Part five begins with the Lift Winch (v0.1.233), the Turntable (v0.1.234) and Platform Stops (v0.1.235). Part six begins with the Sorting Gate (v0.1.236), the Millwright's Bench (v0.1.237), the Chest Gauge (v0.1.238), the Shaft Clutch (v0.1.239), the Rock Breaker (v0.1.240), the Block Setter (v0.1.241), the Gleaner (v0.1.242), the Bucket Elevator (v0.1.243), the Belt Crossing (v0.1.244) and the Belt Trip (v0.1.245), the Belt Gate (v0.1.251), the Belt Fork (v0.1.252), the Rain Barrel (v0.1.258), the Watering Can (v0.1.260), the Scarecrow (v0.1.261) and the Nest Box (v0.1.263).*
+*Part one, "Wheels and Shafts", Alpha v0.1.222. Part two, "Crank, Hammer and Harvest", Alpha v0.1.223. Part three: the Bore Rig (Alpha v0.1.224), belts and chutes (v0.1.225), the winnowing fan (v0.1.226), the Delving Frame and the Spoil Vault (v0.1.227), the Stone Grinder, Pebble Paving and the Void link (v0.1.228). The Power Update (v0.1.229). Part four: the Bellows (v0.1.230), the Screw Press (v0.1.231) and the Mixing Vat (v0.1.232). Part five begins with the Lift Winch (v0.1.233), the Turntable (v0.1.234) and Platform Stops (v0.1.235). Part six begins with the Sorting Gate (v0.1.236), the Millwright's Bench (v0.1.237), the Chest Gauge (v0.1.238), the Shaft Clutch (v0.1.239), the Rock Breaker (v0.1.240), the Block Setter (v0.1.241), the Gleaner (v0.1.242), the Bucket Elevator (v0.1.243), the Belt Crossing (v0.1.244) and the Belt Trip (v0.1.245), the Belt Gate (v0.1.251), the Belt Fork (v0.1.252), the Rain Barrel (v0.1.258), the Watering Can (v0.1.260), the Scarecrow (v0.1.261), the Nest Box (v0.1.263) and the Timber Feller (v0.1.264).*
 
 Inspired by the feel of mechanical-power mods like Create, Better Than Wolves and IndustrialCraft, done our own way: our own names, code and art.
 
@@ -396,6 +396,18 @@ A timber barrel with two iron hoops. It needs no power.
 A post with a crossbar, a sacking coat and a straw head under a dark hat. It needs no power.
 
 - **Hungry hares won't raid crops within eight blocks of it** (and three up or down). Since v0.1.261 hares nibble crops: a crop goes back a stage, a seedling is eaten.
+
+## The Timber Feller (v0.1.264)
+
+**Craft:** three Cobalt Ingots over Timber Planks, a Saw Bench and Timber Planks, over three Timber Planks.
+
+A timber machine on a stone sill with a round iron saw blade at the front. Drive it with an axle (load 2). It only asks for power while a tree stands in front of it.
+
+- **Set it facing the trunk of a grown tree.** It fells the whole tree at once: every log joined to that trunk, branches included, going up (never down) from the block in front of it. The tree's leaves are left to fall on their own, dropping saplings and the rest as usual.
+- **It takes longer the bigger the tree:** half a second a log at full speed, two seconds at least.
+- **The logs go into a chest beside it.** It needs one, and while the chest has no room it waits.
+- **It replants.** If the trunk stood on grass or dirt, a sapling of the same tree goes in where it stood, so a feller facing a sapling becomes a tree farm: the sapling grows, the feller fells it, and the logs pile up.
+- It knows valley trees, Scots pines, rowans and alders by their own leaves. It leaves alone anything that isn't a tree: logs with fewer than three leaves on them (a log wall or a fallen trunk), more than 160 logs, or logs spreading more than five blocks across or forty up (a building).
 
 ## The Nest Box (v0.1.263)
 

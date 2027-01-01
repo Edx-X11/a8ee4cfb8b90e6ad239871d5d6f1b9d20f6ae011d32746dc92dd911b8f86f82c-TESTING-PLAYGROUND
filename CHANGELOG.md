@@ -18,6 +18,15 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.264: the Timber Feller
+
+- **Timber Feller:** a new axle-driven machine with a round saw blade. Face it at the trunk of a grown tree and it fells the whole tree, branches and all, into a chest beside it.
+- **It replants:** if the tree stood on grass or dirt, a sapling of the same kind goes in, so a feller facing a sapling is a tree farm.
+- Bigger trees take longer. It waits while its chest is full, and only draws power while a tree is in front of it.
+- It knows valley trees, Scots pines, rowans and alders by their own leaves, and leaves log walls and buildings alone.
+- Craft it from three Cobalt Ingots over Timber Planks, a Saw Bench and Timber Planks, over three Timber Planks.
+- Removed Attam.
+
 ## Alpha v0.1.263: the Nest Box
 
 - **Nest Box:** a low timber box lined with straw. A hen that lays within four blocks of one lays into it instead of on the ground. It holds sixteen eggs.
