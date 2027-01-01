@@ -71,6 +71,11 @@ Sneak and look at an animal in the rain and its line ends with what the weather 
 
 Since v0.1.256 a tree counts as cover, for the rain and for the night animals' daytime sleep. Before, foxes, badgers and wildcats could only find shade under a solid roof.
 
+## Snow and thunder (v0.1.257)
+
+- **Snow** works like rain: the same animals seek cover or bunch up with the herd. Ducks don't care about snow. The readout says "sheltering from the snow", "huddling in the snow" and so on.
+- **Thunder:** a lightning strike spooks every animal within 48 blocks, the more the nearer it fell, and the less the bolder the animal. Close by, they bolt away from the strike; farther off they go wary. A sleeping animal close to a strike wakes.
+
 ## Monsters (v0.1.247)
 
 The night hunters (**Drovi, Skeleton Swordsmen, Draggs, Bog Slimes, Gaunt Miners**, and **Crag Spiders** in the dark) used to know where you were from eighteen blocks away, through rock. Now they have to sense you.

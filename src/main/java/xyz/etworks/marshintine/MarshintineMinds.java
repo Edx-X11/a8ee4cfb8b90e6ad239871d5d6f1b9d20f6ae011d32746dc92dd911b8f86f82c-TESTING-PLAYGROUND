@@ -15,6 +15,9 @@ import java.util.*;
  *   <li><b>v0.1.256, the rain:</b> animals mind the weather, each in its own way. Hens, hares, squirrels, foxes and
  *       wildcats run for a roof or a tree and wait the shower out under it; the Coo, the Baa, red deer and goats don't
  *       mind the wet but bunch up with the herd; ducks love it. Sneak and look to see who is sheltering.</li>
+ *   <li><b>v0.1.257, snow and thunder:</b> snowfall sends them to cover and into the herd as rain does (ducks don't
+ *       care); a lightning strike spooks every animal within 48 blocks by how near it fell: the nearest bolt away from
+ *       it, the rest go wary, and sleepers close by wake.</li>
  * </ul>
  * Every animal has a personality (bold or shy, lively or lazy, sociable or a loner, curious or not), needs (hunger for
  * the grazers, tiredness, company), senses (a wide cone of sight that walls block, hearing a sprinting player, touch
@@ -132,23 +135,56 @@ public final class MarshintineMinds {
     }
     /** Whether it's raining where the animals are (set by the game each frame). */
     static boolean raining() { return MarshintineHostiles.raining; }
+    /** v0.1.257: whether it's snowing (set by the game each frame). */
+    public static volatile boolean snowing = false;
+    /** How a kind takes the snow: as the rain, but ducks don't care. */
+    public static RainWay snowWay(int kind) { RainWay r = rainWay(kind); return r == RainWay.DABBLE ? RainWay.NONE : r; }
+
+    // ---- thunder (v0.1.257) ---------------------------------------------------------------------------------------------
+    public static final double THUNDER_REACH = 48;
+    /** How much a strike this far off frightens an animal: 1 close by, 0 at THUNDER_REACH. */
+    public static float thunderFright(double dist) { return dist >= THUNDER_REACH ? 0f : (float) (1 - dist / THUNDER_REACH); }
+    /** A lightning strike at (sx, sz): every minded animal in reach is spooked by how near it fell. */
+    public static void thunder(double sx, double sz, List<MarshintineGameApp.MobEntity> mobs, Random rng) {
+        if (mobs == null) return;
+        for (MarshintineGameApp.MobEntity o : new ArrayList<>(mobs)) {
+            if (!applies(o)) continue;
+            Mind d = MINDS.get(o); if (d == null) continue;
+            float how = thunderFright(Math.hypot(o.x - sx, o.z - sz));
+            if (how <= 0f) continue;
+            float scare = Math.min(1f, how * (1.25f - d.bold));
+            if (d.asleep && how > 0.3f) d.asleep = false;
+            d.alarm = Math.max(d.alarm, scare);
+            if (scare > 0.45f && !d.asleep) fleeFrom(o, d, rng, scare, sx, sz);
+            else if (scare > 0.1f) d.mood = Mood.WARY;
+        }
+    }
+    /** Off it goes, away from a place (not the player). */
+    static void fleeFrom(MarshintineGameApp.MobEntity m, Mind d, Random rng, float how, double fx, double fz) {
+        double ax = m.x - fx, az = m.z - fz, l = Math.hypot(ax, az);
+        if (l < 0.01) { double a = rng.nextDouble() * Math.PI * 2; ax = Math.cos(a); az = Math.sin(a); l = 1; }
+        double run = 6 + how * 6;
+        m.state = 1; m.targetX = m.x + ax / l * run; m.targetZ = m.z + az / l * run; m.stateTimer = 5f;
+        d.fleeT = 2.5f + how * 2f; d.stareT = 0; d.mood = Mood.FRIGHTENED;
+    }
     /** In the rain: shelter, huddle or dabble. True when that decided what it does next. */
     static boolean rain(MarshintineGameApp.MobEntity m, Mind d, InfiniteChunkWorld w, Random rng) {
-        RainWay way = raining() ? rainWay(m.kind) : RainWay.NONE;
+        RainWay way = raining() ? rainWay(m.kind) : snowing ? snowWay(m.kind) : RainWay.NONE;   /* v0.1.257 the snow too */
+        String wet = raining() ? "rain" : "snow";
         if (way == RainWay.NONE) { d.weather = null; return false; }
         if (way == RainWay.DABBLE) { d.weather = "enjoying the rain"; d.contentT = Math.max(d.contentT, 6f); return false; }
         if (way == RainWay.HUDDLE) {
-            d.weather = "huddling in the rain";
+            d.weather = "huddling in the " + wet;
             if (d.mateDist < 99 && d.mateDist > 2.5) return goTo(m, d.herdX, d.herdZ, 1.5, rng, 8f);
             return false;
         }
         if (w == null) return false;
-        if (sheltered(w, m.x, m.y + 1.2, m.z)) { d.weather = "sheltering from the rain"; m.state = 0; m.stateTimer = 3f + rng.nextFloat() * 2f; return true; }
+        if (sheltered(w, m.x, m.y + 1.2, m.z)) { d.weather = "sheltering from the " + wet; m.state = 0; m.stateTimer = 3f + rng.nextFloat() * 2f; return true; }
         for (int i = 0; i < 16; i++) {
             double sx = Math.floor(m.x) + rng.nextInt(21) - 10 + 0.5, sz = Math.floor(m.z) + rng.nextInt(21) - 10 + 0.5;
             if (sheltered(w, sx, m.y + 1.2, sz)) { d.weather = "running for shelter"; return goTo(m, sx, sz, 0.5, rng, 10f); }
         }
-        d.weather = "out in the rain";
+        d.weather = "out in the " + wet;
         return false;
     }
 
@@ -386,6 +422,6 @@ public final class MarshintineMinds {
         if (d == null) return "";
         String p = (d.bold > 0.6f ? "bold" : d.bold < 0.35f ? "shy" : "steady") + ", " + (d.lively > 0.6f ? "lively" : d.lively < 0.35f ? "lazy" : "easy-going")
                 + ", " + (d.social > 0.6f ? "sociable" : d.social < 0.35f ? "a loner" : "friendly") + (d.curious > 0.6f ? ", curious" : "");
-        return p + " - " + d.mood.name().toLowerCase(Locale.ROOT).replace('_', ' ') + (d.weather != null && raining() ? ", " + d.weather : "");   /* v0.1.256 */
+        return p + " - " + d.mood.name().toLowerCase(Locale.ROOT).replace('_', ' ') + (d.weather != null && (raining() || snowing) ? ", " + d.weather : "");   /* v0.1.256 (v0.1.257 and snow) */
     }
 }

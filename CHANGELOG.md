@@ -18,6 +18,12 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.257: snow and thunder
+
+- **Snow:** animals take snowfall as they take rain. Hens, hares, squirrels, foxes and wildcats find cover; the Coo, the Baa, deer and goats bunch up. Ducks don't care.
+- **Thunder:** a lightning strike spooks every animal within 48 blocks by how near it fell. The nearest bolt away from it, the rest go wary, and sleepers close by wake. Bold animals mind it less.
+- Removed Attam.
+
 ## Alpha v0.1.256: animals mind the rain
 
 - **Rain changes how the animals behave.** Hens, hares, squirrels, foxes and wildcats run for a roof or a tree and wait the shower out under it. The Coo, the Baa, red deer and goats don't mind getting wet but bunch up with their herd. Ducks love it.

@@ -74,6 +74,7 @@ public final class MarshintineGameApp {
         double dist = Math.hypot(hit[0] + 0.5 - px, hit[2] + 0.5 - pz);
         SoundEngine.playThunder(dist);
         lightningFlash = 1f;
+        MarshintineMinds.thunder(hit[0] + 0.5, hit[2] + 0.5, mobs, worldRng);   /* v0.1.257 the strike spooks the animals round it */
         bolt = MarshintineStratosphere.boltPath(chunkWorld.seed(), hit[0], hit[1], hit[2]); boltTime = 0.35f;
         if (hit[3] == 1) MarshintineStratosphere.strikeRod(hit[0], hit[1], hit[2]);   // the rod takes it: a 15-strength Marshdust pulse
         else if (dist < 3.0 && Math.abs(hit[1] + 1 - py) < 3.0 && !creative) hurtPlayer(5, "STRUCK BY LIGHTNING");
@@ -2366,6 +2367,7 @@ public final class MarshintineGameApp {
         MarshintineHostiles.playerMoving = Math.hypot(vx, vz) > 0.5;
         { int held = spectator ? 0 : menu.invIds[selectedSlot] & 0xFFFF; MarshintineMonsterMinds.playerCarriesLight = held > 0 && (MarshintineHollowBelow.heldLight(held) != null || MarshintineDynamicLights.itemLight(held) != null); }   /* v0.1.250 cave dwellers see a light in hand */
         MarshintineHostiles.raining = weather.current == WeatherSystem.Weather.RAIN;
+        MarshintineMinds.snowing = weather.current == WeatherSystem.Weather.SNOW;   /* v0.1.257 */
         MarshintineHostiles.playerCreative = creative;
         MarshintineHostiles.now += dt;
         MarshintineDelta.playerPlants = MarshintineDelta.carriesPlants(menu.invIds) || MarshintineShrines.blessed(MarshintineShrines.MORAG);   // v0.1.75: the Mist-Mother's children MarshintineDelta.haar = MarshintineAtmosphere.haar;   // v0.1.72
