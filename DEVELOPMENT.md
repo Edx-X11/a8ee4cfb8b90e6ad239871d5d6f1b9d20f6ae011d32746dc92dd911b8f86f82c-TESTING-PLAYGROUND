@@ -164,6 +164,7 @@ section per fix (what broke, where, what must stay). Read the newest ones before
 - v0.1.267 the vat shows its dye; the generator glows only while it burns.
 - v0.1.268 the Butter Churn, butter and bannocks.
 - v0.1.269 the Cheese Press and crowdie; churn milk fix.
+- v0.1.270 machines' work no longer carries between realms.
 - Next: more Highland Minds for monsters (cave dwellers, the Pale Miner by sound), then more industry; inspired by Create, Better Than Wolves and IndustrialCraft, all in our own names and code. Then Highland Minds for monsters.
 - Then:
   brewing and the copper still, pack sync and Server Textures for servers.

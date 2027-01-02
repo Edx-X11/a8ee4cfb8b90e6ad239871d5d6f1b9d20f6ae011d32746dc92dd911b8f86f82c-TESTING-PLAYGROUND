@@ -2,6 +2,7 @@
 
 | Version | Headline |
 |---|---|
+| 0.1.270 | Machines' work no longer carries from one realm into another |
 | 0.1.269 | The Cheese Press and crowdie; a churn's milk no longer shrinks on reload |
 | 0.1.268 | The Butter Churn, Butter and Bannocks |
 | 0.1.267 | The Mixing Vat shows its dye; the generator glows only while it burns |

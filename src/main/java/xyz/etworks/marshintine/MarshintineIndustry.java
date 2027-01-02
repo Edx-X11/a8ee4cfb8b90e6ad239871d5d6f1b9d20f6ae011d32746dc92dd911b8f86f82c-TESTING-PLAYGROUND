@@ -892,8 +892,21 @@ public final class MarshintineIndustry {
         return out;
     }
 
+    /**
+     * v0.1.270 forgets every machine's work in hand: progress, stalls and timers kept by place. They're keyed by position
+     * alone, so before this a Rock Breaker half through a block, a Feller's felled count or a barrel's rain went on at the
+     * same coordinates in the next realm opened. None of it is saved (industry.txt keeps the boxes, bores, delving,
+     * batteries, sorts and benches, each reloaded by its own open).
+     */
+    static void forgetWork() {
+        CRANKED.clear(); HARVESTING.clear(); REAP.clear(); FLOW.clear(); DRILL.clear(); CHUTED.clear();
+        FELLER_IDLE.clear(); FELL.clear(); BARREL_FILL.clear(); FORK_TURN.clear(); FORKWAY.clear(); HEADING.clear();
+        GLEANER_IDLE.clear(); GLEANING.clear(); SETTER_IDLE.clear(); SETTING.clear(); BREAKER_IDLE.clear(); BREAKING.clear();
+        DECKS.clear(); TURNED.clear(); LINKED.clear(); synchronized (TREATING) { TREATING.clear(); }
+    }
     public static void open(Path realmFolder) {
         BOXES.clear(); SPEED.clear(); POWER.clear(); ANGLE.clear();
+        forgetWork();   /* v0.1.270 no machine's half-done work, stall or timer carries from one realm into the next */
         openBores(realmFolder);   /* v0.1.224 */
         openDelving(realmFolder);   /* v0.1.227 */
         openBatteries(realmFolder);   /* v0.1.229 */

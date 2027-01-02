@@ -18,6 +18,11 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.270: Each Realm Its Own Work
+
+- **Fix:** after opening another realm, a machine standing at the same coordinates carried on with the last realm's work in hand. A Rock Breaker could start part way through a block, a Timber Feller kept the other realm's felled count, a Rain Barrel its rain, and a Watering Can's wet beds stayed wet. Opening a realm now starts all of that afresh, while everything a realm saves still comes back with it.
+- Removed Attam.
+
 ## Alpha v0.1.269: the Cheese Press
 
 - **Cheese Press:** an unpowered croft press. Pour a Milk Bucket in (you keep the bucket; it holds three), and each bucket presses into two Crowdie in a minute. Take them by hand, or put a Timber Chute under it.

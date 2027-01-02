@@ -118,7 +118,7 @@ public final class MarshintineFarm {
     public static int tracked() { int n = 0; for (Set<Long> s : BY_DIM.values()) n += s.size(); return n; }
     /** How many farm blocks a dimension tracks. */
     public static int tracked(int d) { Set<Long> s = BY_DIM.get(d); return s == null ? 0 : s.size(); }
-    public static void reset() { BY_DIM.clear(); dim = 0; INDEX = indexOf(0); }
+    public static void reset() { BY_DIM.clear(); dim = 0; INDEX = indexOf(0); WATERED.clear(); }   /* v0.1.270 a Watering Can's wet beds stay in their own realm */
     public static List<int[]> save() { List<int[]> out = new ArrayList<>(); for (java.util.Map.Entry<Integer, Set<Long>> e : BY_DIM.entrySet()) for (long k : e.getValue()) out.add(new int[]{ux(k), uy(k) + DIM_STRIDE * e.getKey(), uz(k)}); return out; }
     public static void load(List<int[]> ps) { reset(); if (ps != null) for (int[] p : ps) if (p.length >= 3) { int d = Math.floorDiv(p[1] + DIM_STRIDE / 2, DIM_STRIDE); indexOf(d).add(pack(p[0], p[1] - DIM_STRIDE * d, p[2])); } }
 

@@ -465,6 +465,10 @@ A low timber box lined with straw. It needs no power.
 
 - **Since v0.1.265** you can see what's in it: an empty box is bare straw, the first egg shows one, and a full box shows four.
 
+## Machines and realms (v0.1.270)
+
+Each realm keeps its own machines' work. Before v0.1.270, a machine's work in hand (a Rock Breaker part way through a block, a Gleaner or Block Setter mid-job, a Timber Feller's felled count, a Rain Barrel's rain, a crank's spin, a turntable's turn) was kept by position alone. So after you opened another realm, a machine standing at the same coordinates carried on from it. A Watering Can's wet beds did the same. Now opening a realm starts all of it afresh. What a realm saves (machine loads, bores, delving, batteries, sorting gates and benches) still comes back with it.
+
 ## The kiln
 
 Since v0.1.223 the Rose Kiln smelts **Deep Cobalt Ore** into a Cobalt Ingot and **Rose Crystal** into a Rose Gold Ingot (it couldn't before), as well as both grits.
