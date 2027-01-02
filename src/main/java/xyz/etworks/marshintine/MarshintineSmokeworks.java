@@ -72,6 +72,7 @@ public final class MarshintineSmokeworks {
 
     /** Seconds of smoulder a fuel gives the Smokehouse (peat burns low and long: the peat reek). */
     public static float smokeFuel(int id) {
+        if (id == MarshintineIndustry.DRIED_PEAT) return 150f;   /* v0.1.271 a dried turf: two smoulder longer than the block they came from */
         return switch (id) { case PEAT -> 240f; case CHARCOAL -> 90f; case LOG -> 60f; case PLANKS -> 15f; default -> 0f; };
     }
     /** Seconds of fire a fuel gives the Bloomery: charcoal only. */

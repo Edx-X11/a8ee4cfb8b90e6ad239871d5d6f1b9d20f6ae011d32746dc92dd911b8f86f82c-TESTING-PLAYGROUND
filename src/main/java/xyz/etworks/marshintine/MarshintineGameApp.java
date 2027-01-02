@@ -2684,6 +2684,13 @@ public final class MarshintineGameApp {
         if (held == MarshintineFarm.BONE_MEAL && MarshintineFarm.boneMeal(chunkWorld, x, y, z, worldRng)) {
             consumeHeld(); MarshintineParticles.WORLD.splash(x + 0.5, y + 0.8, z + 0.5, 6); SoundEngine.playPop(); swingTimer = 1f; return true;
         }
+        if (held == MarshintineIndustry.TUSHKAR && (id == MarshintineIndustry.PEAT_BLOCK || id == 1 || id == 2)) {   /* v0.1.271 cutting peat */
+            int n = MarshintineIndustry.cutPeat(chunkWorld, x, y, z, worldRng);
+            if (n <= 0) { chat.addMessage("A TUSHKAR CUTS PEAT: FIND A PEAT BOG AND USE IT ON THE PEAT"); return true; }
+            if (net != null) net.sendBlock(x, y, z, 0);
+            dropItem(x, y, z, MarshintineIndustry.PEAT_TURF, n); SoundEngine.playBlock(2, true); MarshintineParticles.WORLD.blockBreak(x, y, z, debrisColor(2));
+            return true;
+        }
         if (held == MarshintineIndustry.FULL_CAN && MarshintineFarm.waterBed(chunkWorld, x, y, z) > 0) {   /* v0.1.260 a splash from the can */
             if (!creative) menu.invIds[selectedSlot] = MarshintineIndustry.WATERING_CAN;
             MarshintineParticles.WORLD.splash(x + 0.5, y + 1.0, z + 0.5, 12); SoundEngine.playPop(); swingTimer = 1f; return true;

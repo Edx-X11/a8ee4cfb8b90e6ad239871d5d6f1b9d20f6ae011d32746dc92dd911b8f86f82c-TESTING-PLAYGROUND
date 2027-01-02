@@ -18,6 +18,14 @@
   cauldrons, lifts and stew pots) and items 294-323. Free: items 324-328.
 - **Tests**: V019Test, V0110Test, V0111Test, V0112Test, BaaTest and GateAudit join the earlier suites; all pass.
 
+## Alpha v0.1.271: the Tushkar and Dried Peat
+
+- **Tushkar:** the peat spade. Craft it from two Sticks over two Cobalt Ingots.
+- **Cut peat properly:** use the Tushkar on Peat in a peat bog. It cuts the block into two Peat Turves, now and then three, where a shovel digs one block.
+- **Dry the turves** on a Drying Rack. Wet turves won't burn, but two Dried Peat outburn the Peat block they came from, in kilns, the furnace, the Biofuel Generator and the Smokehouse.
+
+- Removed Attam.
+
 ## Alpha v0.1.270: Each Realm Its Own Work
 
 - **Fix:** after opening another realm, a machine standing at the same coordinates carried on with the last realm's work in hand. A Rock Breaker could start part way through a block, a Timber Feller kept the other realm's felled count, a Rain Barrel its rain, and a Watering Can's wet beds stayed wet. Opening a realm now starts all of that afresh, while everything a realm saves still comes back with it.

@@ -2,6 +2,7 @@
 
 | Version | Headline |
 |---|---|
+| 0.1.271 | The Tushkar cuts Peat into turves; dried, they burn longer |
 | 0.1.270 | Machines' work no longer carries from one realm into another |
 | 0.1.269 | The Cheese Press and crowdie; a churn's milk no longer shrinks on reload |
 | 0.1.268 | The Butter Churn, Butter and Bannocks |

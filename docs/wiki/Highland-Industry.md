@@ -465,6 +465,15 @@ A low timber box lined with straw. It needs no power.
 
 - **Since v0.1.265** you can see what's in it: an empty box is bare straw, the first egg shows one, and a full box shows four.
 
+## The Tushkar and Dried Peat (v0.1.271)
+
+Peat is the old fuel of the Highlands. It lies in the **peat bogs** as **Peat** blocks, which a shovel digs one at a time, and which burn slow. The Smokehouse likes peat best. The Tushkar cuts it the crofters' way.
+
+- **Tushkar** (craft: two Sticks over two Cobalt Ingots): the peat spade, with a narrow blade and its wing at a right angle.
+- **Cut peat:** use the Tushkar on a Peat block. The block is cut into **two Peat Turves**, now and then three, where a shovel gives one block. (On grass or soil it tells you to find a peat bog.)
+- **Dry it:** a Peat Turf is too wet to burn. Hang it on a **Drying Rack** and it dries to **Dried Peat**, shrinking a little in its twine sling.
+- **Burn it:** two Dried Peat outburn the Peat block they were cut from, in kilns, the furnace, the Biofuel Generator and the Smokehouse.
+
 ## Machines and realms (v0.1.270)
 
 Each realm keeps its own machines' work. Before v0.1.270, a machine's work in hand (a Rock Breaker part way through a block, a Gleaner or Block Setter mid-job, a Timber Feller's felled count, a Rain Barrel's rain, a crank's spin, a turntable's turn) was kept by position alone. So after you opened another realm, a machine standing at the same coordinates carried on from it. A Watering Can's wet beds did the same. Now opening a realm starts all of it afresh. What a realm saves (machine loads, bores, delving, batteries, sorting gates and benches) still comes back with it.

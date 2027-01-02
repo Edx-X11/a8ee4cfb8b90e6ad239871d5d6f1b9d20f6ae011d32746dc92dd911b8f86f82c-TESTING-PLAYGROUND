@@ -183,6 +183,7 @@ public class GateAudit {
         { int[] o = MarshintineLarder.recipe(new int[]{1182, 1322, 1182}, 1, 3); if (o != null) outputs.add(o[0]); }   /* v0.1.268 bannocks */
         { int[] o = MarshintineLarder.recipe(new int[]{10, 12, 10, 10, 150, 10, 10, 10, 10}, 3, 3); if (o != null) outputs.add(o[0]); }   /* v0.1.269 the cheese press */
         { int[] o = MarshintineLarder.recipe(new int[]{1325, 1198}, 1, 2); if (o != null) outputs.add(o[0]); }   /* v0.1.269 crowdie and oatcakes */
+        { int[] o = MarshintineLarder.recipe(new int[]{0, 12, 0, 0, 12, 0, 85, 85, 0}, 3, 3); if (o != null) outputs.add(o[0]); }   /* v0.1.271 the tushkar */
         List<String> noRecipe = new ArrayList<>();
         for (int id = 245; id <= last; id++) {
             var d = MarshintineItemRegistry.get(id);

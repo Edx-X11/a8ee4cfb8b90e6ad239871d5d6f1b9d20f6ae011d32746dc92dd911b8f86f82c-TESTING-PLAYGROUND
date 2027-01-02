@@ -185,6 +185,7 @@ public final class MarshintineIndustry {
     public static final int NEST_BOX = 1319;   /* v0.1.263 */
     public static final int FELLER = 1320;   /* v0.1.264 */
     public static final int CHURN = 1321, BUTTER = 1322, BANNOCK = 1323;   /* v0.1.268 the churn (a block), butter and bannocks (items) */
+    public static final int TUSHKAR = 1327, PEAT_TURF = 1328, DRIED_PEAT = 1329;   /* v0.1.271 peat: the spade, the wet turf and the dried fuel (items) */
     public static final int CHEESE_PRESS = 1324, CROWDIE = 1325, CROWDIE_OATCAKES = 1326;   /* v0.1.269 the press (a block), crowdie and crowdie and oatcakes (items) */
     public static final float GLEANER_LOAD = 1f, GLEAN_SECONDS = 0.4f;
     public static final float SETTER_LOAD = 1f, SET_SECONDS = 1.5f;
@@ -231,7 +232,7 @@ public final class MarshintineIndustry {
     public static boolean owns(int id) { return id >= FIRST && id <= LAST || id == BORE || id == BELT || id == CHUTE || id == FAN || id == DELVER || id == VAULT || id == GRINDER || id >= BIOGEN && id <= TURBINE || id == BELLOWS || id == PRESS || id == VAT || id == WINCH || id == TURNTABLE || id == STOP || id == SORTER || id == BENCH || id == GAUGE || id == CLUTCH || id == BREAKER || id == SETTER || id == GLEANER || id == ELEVATOR || id == JUNCTION || id == TRIP || id == BELT_GATE || id == BELT_FORK || id == RAIN_BARREL || id == SCARECROW || id == NEST_BOX || id == FELLER || id == CHURN || id == CHEESE_PRESS; }
     public static boolean isMachine(int id) { return id == MILLSTONE || id == SAW || id == HAMMER || id == HARVESTER || id == BORE || id == FAN || id == DELVER || id == GRINDER || id == COMPOSTER || id == BELLOWS || id == PRESS || id == VAT || id == WINCH || id == TURNTABLE || id == STOP || id == BENCH || id == BREAKER || id == SETTER || id == GLEANER || id == FELLER || id == CHURN; }
     /** Items whose icons are drawn here (the grits and pebbles), as well as every industry block. */
-    public static boolean drawsIcon(int id) { return owns(id) || isGrit(id) || id == PEBBLES || id == WATERING_CAN || id == FULL_CAN || id == BUTTER || id == BANNOCK || id == CROWDIE || id == CROWDIE_OATCAKES; }   /* v0.1.260 the cans */   /* v0.1.268 butter and bannocks */
+    public static boolean drawsIcon(int id) { return owns(id) || isGrit(id) || id == PEBBLES || id == WATERING_CAN || id == FULL_CAN || id == BUTTER || id == BANNOCK || id == CROWDIE || id == CROWDIE_OATCAKES || id == TUSHKAR || id == PEAT_TURF || id == DRIED_PEAT; }   /* v0.1.260 the cans */   /* v0.1.268 butter and bannocks */
     public static boolean isGenerator(int id) { return id == WATERWHEEL || id == WINDMILL || id == CRANK || id == BIOGEN || id == SOLAR || id == TURBINE; }
     public static boolean isGrit(int id) { return id == COBALT_GRIT || id == ROSE_GRIT; }
     static float load(int machine) { return machine == HAMMER ? HAMMER_LOAD : machine == BORE ? BORE_LOAD : machine == FAN ? FAN_LOAD : machine == DELVER ? DELVE_LOAD : machine == COMPOSTER ? COMPOSTER_LOAD : machine == BELLOWS ? BELLOWS_LOAD : machine == VAT ? VAT_LOAD : machine == WINCH ? WINCH_LOAD : machine == TURNTABLE ? TURNTABLE_LOAD : machine == STOP ? STOP_LOAD : machine == BENCH ? BENCH_LOAD : machine == BREAKER ? BREAKER_LOAD : machine == SETTER ? SETTER_LOAD : machine == GLEANER ? GLEANER_LOAD : machine == FELLER ? FELLER_LOAD : machine == CHURN ? CHURN_LOAD : LOAD; }
@@ -382,6 +383,7 @@ public final class MarshintineIndustry {
         if (planks(p[0]) && planks(p[1]) && planks(p[2]) && p[3] == COBALT && p[4] == CHEST && p[5] == COBALT && planks(p[6]) && planks(p[7]) && planks(p[8])) return new int[]{BENCH, 1};   /* v0.1.237 */
         if (planks(p[0]) && p[1] == 0 && planks(p[2]) && planks(p[3]) && p[4] == COBALT && planks(p[5]) && planks(p[6]) && planks(p[7]) && planks(p[8])) return new int[]{RAIN_BARREL, 1};   /* v0.1.258 */
         if (p[0] == 0 && p[1] == 0 && p[2] == COBALT && p[3] == COBALT && p[4] == COBALT && p[5] == 0 && p[6] == COBALT && p[7] == COBALT && p[8] == 0) return new int[]{WATERING_CAN, 1};   /* v0.1.260 */
+        if (p[0] == 0 && p[1] == STICK && p[2] == 0 && p[3] == 0 && p[4] == STICK && p[5] == 0 && p[6] == COBALT && p[7] == COBALT && p[8] == 0) return new int[]{TUSHKAR, 1};   /* v0.1.271 */
         if (planks(p[0]) && p[1] == STICK && planks(p[2]) && planks(p[3]) && p[4] == MarshintineItemRegistry.BOWL && planks(p[5]) && planks(p[6]) && planks(p[7]) && planks(p[8])) return new int[]{CHEESE_PRESS, 1};   /* v0.1.269 */
         if (planks(p[0]) && p[1] == STICK && planks(p[2]) && planks(p[3]) && p[4] == MarshintineItemRegistry.HIGHLAND_BUCKET && planks(p[5]) && planks(p[6]) && p[7] == AXLE && planks(p[8])) return new int[]{CHURN, 1};   /* v0.1.268 */
         if (p[0] == COBALT && p[1] == COBALT && p[2] == COBALT && planks(p[3]) && p[4] == SAW && planks(p[5]) && planks(p[6]) && planks(p[7]) && planks(p[8])) return new int[]{FELLER, 1};   /* v0.1.264 */
@@ -1461,6 +1463,36 @@ public final class MarshintineIndustry {
         for (int i = 0; i < 9; i++) if (v[i] < 0 || v[i] > 0 && MarshintineItemRegistry.get(v[i]) == null) { BENCHES.remove(key); return; }
         if (needs(v).isEmpty()) { BENCHES.remove(key); return; }
         BENCHES.put(key, v.clone());
+    }
+
+    // ---- peat (v0.1.271) -----------------------------------------------------------------------------------------------
+    /** The peat bogs' own Peat block (worldgen, dug with a shovel for one block of fuel). */
+    public static final int PEAT_BLOCK = 232;
+    /** Whether a tushkar cuts here: a Peat block from the bogs. */
+    public static boolean bog(InfiniteChunkWorld w, int x, int y, int z) {
+        return w != null && w.getFlatIfLoaded(x, y, z) == 0 && (w.getBlockIfLoaded(x, y, z) & 0xFF) == PEAT_BLOCK;
+    }
+    /** Cuts a Peat block with the tushkar: it's gone, and gives this many turves (two, now and then three); 0 where it isn't peat. */
+    public static int cutPeat(InfiniteChunkWorld w, int x, int y, int z, Random rng) {
+        if (!bog(w, x, y, z)) return 0;
+        w.setBlock(x, y, z, 0);
+        return rng.nextInt(3) == 0 ? 3 : 2;
+    }
+    static final float[] PEAT_WET = {0.23f, 0.17f, 0.11f}, PEAT_DRY = {0.42f, 0.31f, 0.21f}, TUSK_HANDLE = {0.55f, 0.40f, 0.24f};
+    /** v0.1.271 a turf of peat: a rough brick, dark and wet, or paler and cracked once dried. */
+    static List<float[]> peatParts(boolean dry) {
+        float[] c = dry ? PEAT_DRY : PEAT_WET; List<float[]> l = new ArrayList<>();
+        l.add(p(2, 0, 4, 14, 6, 12, C, c, 1f)); l.add(p(3, 6, 5, 13, 7, 11, C, c, dry ? 1.1f : 0.9f));
+        if (dry) { l.add(p(6, 6.9f, 5, 6.6f, 7.2f, 11, C, c, 0.6f)); l.add(p(9.5f, 6.9f, 5, 10.1f, 7.2f, 11, C, c, 0.6f)); }
+        else l.add(p(2.4f, 2, 3.8f, 13.6f, 2.6f, 12.2f, C, c, 0.75f));
+        return l;
+    }
+    /** v0.1.271 the tushkar: a long handle and a narrow iron blade with its wing at a right angle. */
+    static List<float[]> tushkarParts() {
+        List<float[]> l = new ArrayList<>();
+        l.add(p(7.2f, 5, 7.2f, 8.8f, 16, 8.8f, W, TUSK_HANDLE, 1f)); l.add(p(6, 15, 7.4f, 10, 16, 8.6f, W, TUSK_HANDLE, 0.9f));
+        l.add(p(6.5f, 0, 7.4f, 9.5f, 5.5f, 8.6f, M, IRON, 1f)); l.add(p(9.5f, 0, 7.4f, 11.5f, 4.5f, 8.6f, M, IRON, 0.9f));
+        return l;
     }
 
     // ---- the cheese press (v0.1.269) -----------------------------------------------------------------------------------
@@ -3320,6 +3352,7 @@ public final class MarshintineIndustry {
         if (isGrit(id)) return gritIcon(id, S);
         if (id == WATERING_CAN || id == FULL_CAN) return MarshintineHome.iconFromParts(canParts(id == FULL_CAN), S, (tile, size) -> tile == M ? MarshintineLanterns.face(tile, size) : MarshintineHome.face(tile, size));   /* v0.1.260 */
         if (id == PEBBLES) return pebbleIcon(S);   /* v0.1.228 */
+        if (id == TUSHKAR || id == PEAT_TURF || id == DRIED_PEAT) return MarshintineHome.iconFromParts(id == TUSHKAR ? tushkarParts() : peatParts(id == DRIED_PEAT), S, (tile, size) -> tile == M ? MarshintineLanterns.face(tile, size) : MarshintineHome.face(tile, size));   /* v0.1.271 */
         if (id == CROWDIE_OATCAKES) return MarshintineHome.iconFromParts(crowdieOatcakeParts(), S, (tile, size) -> MarshintineHome.face(tile, size));   /* v0.1.269 */
         if (id == CROWDIE) return MarshintineHome.iconFromParts(crowdieParts(), S, (tile, size) -> MarshintineHome.face(tile, size));   /* v0.1.269 */
         if (id == BUTTER || id == BANNOCK) return MarshintineHome.iconFromParts(id == BUTTER ? butterParts() : bannockParts(), S, (tile, size) -> MarshintineHome.face(tile, size));   /* v0.1.268 */

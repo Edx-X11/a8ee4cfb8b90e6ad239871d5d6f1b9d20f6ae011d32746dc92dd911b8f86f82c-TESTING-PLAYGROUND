@@ -45,6 +45,7 @@ public final class MarshintineDrying {
             case 600: return DRIED_SALMON;
             case RAW_HIDE: return LEATHER;
             case MONSTER_FLESH: return MONSTER_JERKY;
+            case MarshintineIndustry.PEAT_TURF: return MarshintineIndustry.DRIED_PEAT;   /* v0.1.271 */
             default: for (int f : FISH) if (f == id) return STOCKFISH; return 0;
         }
     }
@@ -81,7 +82,7 @@ public final class MarshintineDrying {
     static final Set<String> CHANGED = ConcurrentHashMap.newKeySet();
     static Path file;
     public static Rack rack(String key) { return RACKS.get(key); }
-    public static boolean dried(int id) { return id == LEATHER || (id >= BEEF_JERKY && id <= MONSTER_JERKY); }
+    public static boolean dried(int id) { return id == LEATHER || (id >= BEEF_JERKY && id <= MONSTER_JERKY) || id == MarshintineIndustry.DRIED_PEAT; }   /* v0.1.271 dried peat */
 
     /** Hangs (1, one used) or takes down (2, out[0]) a piece; 0 when nothing happens. */
     public static int use(String key, int held, int[] out, String[] msg) {
@@ -176,6 +177,7 @@ public final class MarshintineDrying {
             case 183 -> 0xB8463E; case 182 -> 0xC85A50; case 219 -> 0x8E2E2A; case 190 -> 0xE0A890; case 600 -> 0xE87A5A; case RAW_HIDE -> 0xA87A52;
             case MONSTER_FLESH -> 0x7A8A4A; case LEATHER -> 0x8A5630; case BEEF_JERKY -> 0x6E2C1E; case VENISON_JERKY -> 0x4E1E1C; case MUTTON_JERKY -> 0x7A3A28;
             case POULTRY_JERKY -> 0xA8704A; case DRIED_SALMON -> 0xB8603A; case STOCKFISH -> 0xC8B89A; case MONSTER_JERKY -> 0x4A5228;
+            case MarshintineIndustry.PEAT_TURF -> 0x3A2B1C; case MarshintineIndustry.DRIED_PEAT -> 0x6B4F36;   /* v0.1.271 */
             default -> 0xB8B8B0;   // other fish
         };
         return new float[]{(rgb >> 16 & 255) / 255f, (rgb >> 8 & 255) / 255f, (rgb & 255) / 255f};
@@ -212,6 +214,10 @@ public final class MarshintineDrying {
                 l.add(pw(cx - 1.1f + sw, 6.4f, zc - 0.22f, cx + 1.0f + sw, 9.4f, zc + 0.22f, tile, c[0] * 0.96f, c[1] * 0.96f, c[2] * 0.96f));
                 l.add(pw(cx - 0.8f + sw, 4.6f, zc - 0.2f, cx + 0.5f + sw, 6.4f, zc + 0.2f, tile, c[0] * 0.92f, c[1] * 0.92f, c[2] * 0.92f));
                 l.add(pw(cx + 0.2f + sw, 5.2f, zc - 0.2f, cx + 0.9f + sw, 6.4f, zc + 0.2f, tile, c[0] * 0.92f, c[1] * 0.92f, c[2] * 0.92f));
+            } else if (it == MarshintineIndustry.PEAT_TURF || it == MarshintineIndustry.DRIED_PEAT) {   /* v0.1.271 a turf of peat in a twine sling: squarish, shrinking a little as it dries */
+                float d = dry ? 0.88f : 1f;
+                l.add(pw(cx - 0.95f * d, 7.2f, zc - 0.55f * d, cx + 0.95f * d, 11.6f, zc + 0.55f * d, T_DRIED, c[0], c[1], c[2]));
+                l.add(pw(cx - 1.0f * d, 7.0f, zc - 0.1f, cx + 1.0f * d, 7.4f, zc + 0.1f, T_TWINE, 1f, 1f, 1f));
             } else if (fish) {   // a split fish hung by its tail: tail fins up top, the body, the head low down
                 float d = dry ? 0.85f : 1f;
                 l.add(pw(cx - 0.9f, 11.2f, zc - 0.15f, cx + 0.9f, 12.0f, zc + 0.15f, tile, c[0] * 0.8f, c[1] * 0.8f, c[2] * 0.8f));
