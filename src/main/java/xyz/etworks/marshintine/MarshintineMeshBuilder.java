@@ -488,7 +488,7 @@ public final class MarshintineMeshBuilder {
     private MeshData run(Snapshot s, int revision) {
         MarshintineSwingLanterns.begin(); MarshintineIndustry.begin();   /* v0.1.222 */
         MeshData md = runSection(s, revision);
-        MarshintineSwingLanterns.publish(s.baseWx, s.baseWz, s.yBase); MarshintineIndustry.publish(s.baseWx, s.baseWz, s.yBase);
+        MarshintineSwingLanterns.publish(s.baseWx, s.baseWz, s.yBase, s.yCount); MarshintineIndustry.publish(s.baseWx, s.baseWz, s.yBase, s.yCount);   /* maintenance 2027-01-02 the band's height, so a column's older overlapping bands go */
         return md;
     }
     private MeshData runSection(Snapshot s, int revision) {

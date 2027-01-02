@@ -26,6 +26,15 @@
 
 - Removed Attam.
 
+Maintenance fixes made on 2 January (in v0.1.271's files):
+- **Machines no longer run at double speed or leave ghosts behind.** Machines and swinging lanterns are noted per
+  meshed band, and a chunk's band starts at the lowest section in use round it, so when a neighbouring chunk loaded or
+  someone dug lower the same machine was noted a second time. It then worked twice a frame (a millstone, churn or
+  feller at twice the speed) and was drawn twice, and once broken its old copy stayed on screen. Each machine and
+  lantern is now listed once, and a machine is only drawn where its block still stands (also after opening another
+  realm or world at the same place).
+- Tests: MaintenanceTest (bandsAudit, 9 new checks).
+
 ## Alpha v0.1.270: Each Realm Its Own Work
 
 - **Fix:** after opening another realm, a machine standing at the same coordinates carried on with the last realm's work in hand. A Rock Breaker could start part way through a block, a Timber Feller kept the other realm's felled count, a Rain Barrel its rain, and a Watering Can's wet beds stayed wet. Opening a realm now starts all of that afresh, while everything a realm saves still comes back with it.

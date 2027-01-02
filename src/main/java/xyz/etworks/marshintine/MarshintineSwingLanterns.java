@@ -35,10 +35,27 @@ public final class MarshintineSwingLanterns {
         COUNT.set(n + 1);
     }
     /** The mesher, done with a section: its lanterns replace what it held before. */
-    public static void publish(int baseWx, int baseWz, int yBase) {
-        int n = COUNT.get();
-        long k = sectionKey(baseWx, baseWz, yBase);
-        if (n == 0) FOUND.remove(k); else FOUND.put(k, Arrays.copyOf(BUF.get(), n * 5));
+    public static void publish(int baseWx, int baseWz, int yBase) { publish(baseWx, baseWz, yBase, 16); }
+    /**
+     * Maintenance 2027-01-02: {@code yCount} is the band's height. A column's band starts at the lowest section in use
+     * round it, so the same lantern can be meshed under another key later (a neighbour loads, someone digs lower);
+     * every older band of this column that overlaps this one is dropped, or the lantern was listed twice and a broken
+     * one stayed behind.
+     */
+    public static void publish(int baseWx, int baseWz, int yBase, int yCount) {
+        replaceBand(FOUND, BANDS, sectionKey(baseWx, baseWz, yBase), baseWx, baseWz, yBase, yCount, BUF.get(), COUNT.get());
+    }
+    /** Maintenance 2027-01-02: what each published key covers: {baseWx, baseWz, lowest y, highest y + 1}. */
+    static final Map<Long, int[]> BANDS = new ConcurrentHashMap<>();
+    /** Puts a band's finds under its key (none: forgets the key), dropping the same column's overlapping older bands. */
+    static void replaceBand(Map<Long, int[]> found, Map<Long, int[]> bands, long k, int baseWx, int baseWz, int yBase, int yCount, int[] buf, int n) {
+        int yHi = yBase + Math.max(1, yCount);
+        for (Iterator<Map.Entry<Long, int[]>> it = bands.entrySet().iterator(); it.hasNext(); ) {
+            Map.Entry<Long, int[]> e = it.next(); int[] r = e.getValue();
+            if (e.getKey().longValue() != k && r[0] == baseWx && r[1] == baseWz && r[2] < yHi && yBase < r[3]) { found.remove(e.getKey()); it.remove(); }
+        }
+        if (n == 0) { found.remove(k); bands.remove(k); }
+        else { found.put(k, Arrays.copyOf(buf, n * 5)); bands.put(k, new int[]{baseWx, baseWz, yBase, yHi}); }
     }
     /** Whether the mesher should leave this lantern to us. */
     public static boolean swings(int flat, int meta) { return enabled && MarshintineLanterns.isLantern(flat) && MarshintineLanterns.hanging(meta); }

@@ -14,7 +14,7 @@ public class MaintenanceTest {
     static String src(String f) throws Exception { return Files.readString(ROOT.resolve("src/main/java/xyz/etworks/marshintine/" + f), StandardCharsets.UTF_8); }
 
     public static void main(String[] a) throws Exception {
-        inventory(); terminal(); voidNetAudit(); airshipAudit(); marshdustAudit(); nightlyRelease(); machinesAudit(); nexusAudit(); beesAudit(); regionSaveAudit(); keptByPlaceAudit(); replacedAudit(); packAudit(); ciJdkFallback(); joining(); scrolling(); smallWindows();
+        inventory(); terminal(); voidNetAudit(); airshipAudit(); marshdustAudit(); nightlyRelease(); machinesAudit(); nexusAudit(); beesAudit(); regionSaveAudit(); keptByPlaceAudit(); replacedAudit(); packAudit(); bandsAudit(); ciJdkFallback(); joining(); scrolling(); smallWindows();
         System.out.println(fails == 0 ? "ALL MAINTENANCE CHECKS PASSED" : fails + " CHECK(S) FAILED");
         System.exit(fails > 0 ? 1 : 0);
     }
@@ -638,5 +638,48 @@ public class MaintenanceTest {
         int H = MarshintineHiDpi.MIN_UI_H, y0 = H / 2 - 230;
         check(y0 >= 0 && y0 + 470 <= H, "the Void Terminal fits the smallest UI");
         check(MarshintineHiDpi.fit(1f, 1, 1) == 1f && MarshintineHiDpi.fit(1f, 200, 100) == 0.5f && MarshintineHiDpi.fit(0.5f, 100, 50) == 0.5f, "a tiny or minimised window never makes the UI vanish");
+    }
+
+    /** Maintenance 2027-01-02: machines and swinging lanterns the mesher finds, listed once per place whatever band they were meshed in. */
+    static void bandsAudit() throws Exception {
+        MarshintineItemRegistry.get(1);
+        MarshintineIndustry.FOUND.clear(); MarshintineIndustry.BANDS.clear();
+        InfiniteChunkWorld w = new InfiniteChunkWorld();
+        for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) {
+            InfiniteChunkWorld.Chunk ch = new InfiniteChunkWorld.Chunk(dx, dz);
+            for (int x = 0; x < 16; x++) for (int z = 0; z < 16; z++) for (int y = 0; y <= 60; y++) ch.set(x, y, z, (byte) 3);
+            w.chunks.put(InfiniteChunkWorld.key(dx, dz), ch);
+        }
+        w.setBlockId(5, 61, 5, MarshintineIndustry.MILLSTONE);
+        InfiniteChunkWorld.Chunk c0 = w.chunks.get(InfiniteChunkWorld.key(0, 0));
+        MarshintineMeshBuilder.build(MarshintineMeshBuilder.captureSnapshot(w, c0, 1L, 8, 64, 8, 0, 0.5f), 1);
+        check(MarshintineIndustry.places().size() == 1, "a meshed millstone is found once");
+        int base1 = MarshintineMeshBuilder.captureSnapshot(w, c0, 1L, 8, 64, 8, 0, 0.5f).yBase;
+        w.chunks.get(InfiniteChunkWorld.key(1, 0)).set(3, -40, 3, (byte) 3);   // a neighbour reaches lower: the column's band starts lower
+        int base2 = MarshintineMeshBuilder.captureSnapshot(w, c0, 1L, 8, 64, 8, 0, 0.5f).yBase;
+        MarshintineMeshBuilder.build(MarshintineMeshBuilder.captureSnapshot(w, c0, 1L, 8, 64, 8, 0, 0.5f), 1);
+        int raw = 0; for (int[] f : MarshintineIndustry.FOUND.values()) raw += f.length / 5;
+        check(base1 != base2 && raw == 1 && MarshintineIndustry.FOUND.size() == 1 && MarshintineIndustry.places().size() == 1,
+                "meshed again under a lower band, it is still listed once (it was listed twice: ticked at twice the speed and drawn twice) " + base1 + "/" + base2 + " raw " + raw);
+        w.setBlockId(5, 61, 5, 0); w.setBlock(5, 61, 5, (byte) 0);
+        MarshintineMeshBuilder.build(MarshintineMeshBuilder.captureSnapshot(w, c0, 1L, 8, 64, 8, 0, 0.5f), 1);
+        check(MarshintineIndustry.FOUND.isEmpty() && MarshintineIndustry.places().isEmpty() && MarshintineIndustry.BANDS.isEmpty(), "broken and meshed again, nothing is left behind to draw (a ghost millstone stayed)");
+        MarshintineIndustry.FOUND.put(1L, new int[]{1, 2, 3, MarshintineIndustry.MILLSTONE, 0}); MarshintineIndustry.FOUND.put(2L, new int[]{1, 2, 3, MarshintineIndustry.MILLSTONE, 0, 4, 5, 6, MarshintineIndustry.SAW, 0});
+        check(MarshintineIndustry.places().size() == 2, "places() gives each place once even when two keys hold it");
+        MarshintineIndustry.FOUND.clear();
+        // the swinging lanterns share the same keeping
+        MarshintineSwingLanterns.FOUND.clear(); MarshintineSwingLanterns.BANDS.clear();
+        MarshintineSwingLanterns.begin(); MarshintineSwingLanterns.found(3, 70, 3, MarshintineLanterns.IRON_LANTERN, MarshintineLanterns.HANGING); MarshintineSwingLanterns.publish(0, 0, 0, 90);
+        MarshintineSwingLanterns.begin(); MarshintineSwingLanterns.found(3, -7000, 3, MarshintineLanterns.IRON_LANTERN, MarshintineLanterns.HANGING); MarshintineSwingLanterns.publish(0, 0, -7008, 40);
+        MarshintineSwingLanterns.begin(); MarshintineSwingLanterns.found(19, 70, 3, MarshintineLanterns.IRON_LANTERN, MarshintineLanterns.HANGING); MarshintineSwingLanterns.publish(16, 0, 0, 90);
+        MarshintineSwingLanterns.begin(); MarshintineSwingLanterns.found(3, 70, 3, MarshintineLanterns.IRON_LANTERN, MarshintineLanterns.HANGING); MarshintineSwingLanterns.publish(0, 0, -48, 138);
+        check(MarshintineSwingLanterns.count() == 3, "a lantern meshed in a taller band replaces its old band; the deep band and the next column stay (" + MarshintineSwingLanterns.count() + ")");
+        MarshintineSwingLanterns.begin(); MarshintineSwingLanterns.publish(0, 0, 16, 64);
+        check(MarshintineSwingLanterns.count() == 2, "a band meshed with no lantern clears the overlapping old band");
+        MarshintineSwingLanterns.FOUND.clear(); MarshintineSwingLanterns.BANDS.clear();
+        String mb = src("MarshintineMeshBuilder.java"), ind = src("MarshintineIndustry.java");
+        check(mb.contains("MarshintineSwingLanterns.publish(s.baseWx, s.baseWz, s.yBase, s.yCount); MarshintineIndustry.publish(s.baseWx, s.baseWz, s.yBase, s.yCount);"), "the mesher passes each band's height");
+        check(ind.contains("app.chunkWorld.getFlatIfLoaded(x, y, z) != id) continue;") && ind.contains("app.chunkWorld.getFlatIfLoaded(x, y, z) != DELVER) continue;"),
+                "machines are drawn only where the block still is (after another realm or world opens at the same place)");
     }
 }

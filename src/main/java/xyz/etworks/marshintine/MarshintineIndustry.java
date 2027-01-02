@@ -636,12 +636,22 @@ public final class MarshintineIndustry {
         b[n * 5] = x; b[n * 5 + 1] = y; b[n * 5 + 2] = z; b[n * 5 + 3] = id; b[n * 5 + 4] = meta;
         COUNT.set(n + 1);
     }
-    public static void publish(int baseWx, int baseWz, int yBase) {
-        int n = COUNT.get();
-        long k = MarshintineSwingLanterns.sectionKey(baseWx, baseWz, yBase);
-        if (n == 0) FOUND.remove(k); else FOUND.put(k, Arrays.copyOf(BUF.get(), n * 5));
+    public static void publish(int baseWx, int baseWz, int yBase) { publish(baseWx, baseWz, yBase, 16); }
+    /**
+     * Maintenance 2027-01-02: a column's band starts at the lowest section in use round it, so a machine meshed again
+     * after a neighbour loaded or someone dug lower came under a second key: it was ticked twice a frame (twice the
+     * speed) and drawn twice, and once broken its old copy stayed drawn. Older overlapping bands of the column go now.
+     */
+    public static void publish(int baseWx, int baseWz, int yBase, int yCount) {
+        MarshintineSwingLanterns.replaceBand(FOUND, BANDS, MarshintineSwingLanterns.sectionKey(baseWx, baseWz, yBase), baseWx, baseWz, yBase, yCount, BUF.get(), COUNT.get());
     }
-    static List<int[]> places() { List<int[]> l = new ArrayList<>(); for (int[] a : FOUND.values()) for (int i = 0; i + 4 < a.length; i += 5) l.add(new int[]{a[i], a[i + 1], a[i + 2]}); return l; }
+    static final Map<Long, int[]> BANDS = new ConcurrentHashMap<>();
+    /** Every industry block found, once each (maintenance 2027-01-02: never twice, whatever the bands). */
+    static List<int[]> places() {
+        List<int[]> l = new ArrayList<>(); Set<Long> seen = new HashSet<>();
+        for (int[] a : FOUND.values()) for (int i = 0; i + 4 < a.length; i += 5) if (seen.add(key(a[i], a[i + 1], a[i + 2]))) l.add(new int[]{a[i], a[i + 1], a[i + 2]});
+        return l;
+    }
 
     // ---- the game -----------------------------------------------------------------------------------------------------
     static float solveT;
@@ -3205,6 +3215,7 @@ public final class MarshintineIndustry {
         for (int[] a : FOUND.values()) for (int i = 0; i + 4 < a.length; i += 5) {
             int x = a[i], y = a[i + 1], z = a[i + 2], id = a[i + 3], meta = a[i + 4];
             if (Math.abs(x - app.px) > 80 || Math.abs(z - app.pz) > 80) continue;
+            if (app.chunkWorld != null && app.chunkWorld.getFlatIfLoaded(x, y, z) != id) continue;   /* maintenance 2027-01-02 not where it's gone (broken, another realm or world) */
             float ang = ANGLE.getOrDefault(key(x, y, z), 0f);
             glPushMatrix(); glTranslated(x + 0.5, y + 0.5, z + 0.5);
             orient(id, meta);
@@ -3290,6 +3301,7 @@ public final class MarshintineIndustry {
         for (int[] a : FOUND.values()) for (int i = 0; i + 4 < a.length; i += 5) if (a[i + 3] == DELVER) {   /* v0.1.227 the frame over its chunk, the gantry and the drill head */
             int x = a[i], y = a[i + 1], z = a[i + 2];
             if (Math.abs(x - app.px) > 96 || Math.abs(z - app.pz) > 96) continue;
+            if (app.chunkWorld != null && app.chunkWorld.getFlatIfLoaded(x, y, z) != DELVER) continue;   /* maintenance 2027-01-02 */
             Delve st = DELVES.get(MarshintineStorage.chestKey(x, y, z));
             glPushMatrix(); glTranslated(Math.floorDiv(x, 16) * 16, y, Math.floorDiv(z, 16) * 16);
             MarshintineSwingLanterns.drawParts(lit(frameParts(st, y, st != null && st.cool > 0), light));
